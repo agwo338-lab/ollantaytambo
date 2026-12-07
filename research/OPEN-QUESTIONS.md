@@ -16,25 +16,35 @@ history), **dropped**.
 |---|---|---|---|---|
 | T1 | Block and kancha dimensions, street layout as built (Protzen Figs. 2.10, 2.13; Bingham maps 554–555) | site-layout 2, landmark-coordinates 3, town-plan 1, data-sources-survey | partial | Model uses OSM centrelines; Protzen's figures (open OCR and PDF on archive.org) not yet compared |
 | T2 | Inca plaza: location and extent (up to four blocks, open to the east?) | landmark-coordinates 2 | modelled | Blocks 11–12 open in the model (choice) |
-| T3 | Original kancha door heights: 2.70 m (Gasparini & Margolies) vs "not much taller than modern" (Protzen) | town-plan 9 | modelled | Model uses 2.1 m (choice) |
+| T3 | Original kancha door heights: 2.70 m (Gasparini & Margolies) vs "not much taller than modern" (Protzen) | town-plan 9, construction-details | modelled | Model uses 2.1 m (choice). G&M's 2.70 m is an average not shown to come from Ollantaytambo; a scaled drawing (Protzen Fig. 2.19 or the Fig. 2.13 section) would settle it |
 | T4 | Plaster colour per building; Late Inca vs Classic | town-plan 7 | modelled | Random per kancha from three hues (choice) |
-| T5 | Street water channels: width, position (centre or along doors) | town-plan 3, data-sources-survey | partial | Size from Valer Barcena 2024 (UNSAAC thesis): 0.25–0.60 m wide, Lariscalle 0.54 × 0.40 m; position still open (Protzen's Pata Calle account, Fig. 2.6). Not modelled |
-| T6 | Thatch thickness on houses vs Cobo's "two cubits" | town-plan 11, data-sources-survey | open | Model uses 0.35 m; lead: Chinchero roofing studies |
+| T5 | Street water channels: width, position (centre or along doors) | town-plan 3, data-sources-survey, construction-details | partial | Valer Barcena 2024 pp. 126–135, 174–185: along the kancha wall base in Pata, Horno and Chaupi Calle, against the terrace wall in Lari Calle, centred only in the first transverse street (0.15 × 0.06 m); 0.54 × 0.40 m (Pata, Lari), 0.25 × 0.12 m (Chaupi); fall 2–5 cm/m. All restored in cement (see C5). Protzen's Fig. 2.6 is the Hundred Niches wall, not a street channel. Not modelled |
+| T6 | Thatch thickness on houses vs Cobo's "two cubits" | town-plan 11, data-sources-survey, construction-details | open | Model uses 0.35 m; Cobo's figure (over about 0.85 m) describes old royal houses. Leads: Nair 2018 (Chinchero, paywalled), the Andean Past roofing article, UVA Incamisana theses |
 | T7 | Magnetic declination for Protzen's 110.5° bearing (c. 1989) | town-plan 2 | open | Grid orientation comes from OSM instead |
 | T8 | Gibaja (1984) and Hyslop (1990) not read | town-plan 12, data-sources-survey | open | Neither found online |
-| T9 | Roof pitch: Protzen gives 55–58° from surviving gables; the model uses 60° | data-sources-survey | open | Proposed 56.5° (sourced) in the survey's parameters block; not yet promoted |
+| T9 | Roof pitch | data-sources-survey, construction-details | answered | construction-details: Protzen ch. 2 gives 55–58° for gables in the kancha, ch. 13 gives 60 ± 3° for standing gables in general; the Manyaraki hall implies about 61°. Registry 57.5° (in both ranges), checked against the OCR |
 
 ## Temple Hill, terraces and defences
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| D1 | Wall of the Six Monoliths and Sun Temple platform: position, size; monolith dimensions (Protzen Fig. 14.2) | landmark-coordinates 1, town-plan 4 | open | |
-| D2 | Pumatallis terraces: number, heights, widths, steps (Protzen Figs. 3.2, 3.8, 3.12) | town-plan 5 | open | Needed before terraces are modelled |
-| D3 | Valley-floor terrace heights; Inca river walls and canalisation of the Urubamba and Patakancha (Farrington 1983) | town-plan 10, landscape 2, in-1536 9 | open | |
+| D1 | Wall of the Six Monoliths and Sun Temple platform: position, size; monolith dimensions (Protzen Fig. 14.2) | landmark-coordinates 1, town-plan 4, construction-details | open | Dimensions are only in Fig. 14.2, not the text; the gap to the temple's NE wall is 4 m (ch. 14) |
+| D2 | Pumatallis terraces: number, heights, widths, steps (Protzen Figs. 3.2, 3.8, 3.12) | town-plan 5, construction-details | open | Needed before terraces are modelled. Text gives the ramp (over 350 m, 8°, retaining wall up to 16 m) and the Andenes Graciles (up to 18 m) |
+| D3 | Valley-floor terrace heights; Inca river walls and canalisation of the Urubamba and Patakancha (Farrington 1983) | town-plan 10, landscape 2, in-1536 9, construction-details | partial | Maskabamba terrace walls average 2.90 m, the wall above Lari Calle 2.46–2.60 m (Valer 2024); Farrington not read |
 | D4 | Which defensive works existed by 11 June 1536 (T'iyupunku, Choqana, perimeter wall, Pinkuylluna towers, Pachar bank) | site-layout 4, landmark-coordinates 7, in-1536 5, town-plan 8 | open | No excavation dating exists (Protzen) |
 | D5 | Was work on Temple Hill in progress in June 1536? | in-1536 6, site-layout 5 | open | |
 | D6 | Was the Temple of the Sun meant to be roofed; plaster on ashlar? | town-plan 6 | open | |
 | D7 | Documented solstice alignments of Temple Hill or Pinkuylluna | anchor-date 2 | open | |
+
+## Construction details
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| C1 | Kancha floor level relative to street and court; courtyard surface | construction-details | open | Leads: Protzen's epilogue on the COPESCO 1993–94 plaza excavations; the 1988–89 survey of block 7 (Fig. 2.13 section) |
+| C2 | Height of kancha perimeter walls to the eaves, and of the dressed base per block (0.80–2.20 m, varying "de manzana a manzana") | construction-details | open | Needs Figs. 2.10, 2.13 or imagery. Model uses 3.0 m walls (choice), no base course |
+| C3 | Was the dressed base plastered? | construction-details | open | Protzen thinks probably; overlaps D6 |
+| C4 | Foundations, batter and terrace fill elsewhere: Wright & Valencia Zegarra (2000), Kendall (1985), Hyslop (1990) | construction-details | open | None reachable in the run. Protzen gives batter 2–6°, mostly 4° (ch. 12); the model's walls are still vertical |
+| C5 | Which of Valer's street-channel figures are original and which restored (Horno Calle: 0.17 × 0.27 m on p. 130, 0.54 × 0.40 m on p. 181) | construction-details | open | The UNSAAC plates (láminas 3, 3A, 4) or a field check |
 
 ## Landmarks and positions
 
@@ -88,4 +98,4 @@ history), **dropped**.
 | A1 | ESRI LULC (signed URLs), ETH canopy, Hansen tile, CHM v2, Dynamic World | appearance 7 | dropped | WorldCover and Sentinel-2 suffice for now |
 | A2 | Does CORONA/KH-9 imagery cover the valley (EarthExplorer needs an account)? | data-sources-survey | open | |
 | A3 | Does the AMNH Shippee-Johnson 1931 set contain an Ollantaytambo frame, and under what terms? | data-sources-survey | open | Finding aid returned 403 |
-| A4 | Licence of the UNSAAC repository (Valer thesis); Ministerio de Cultura / Qhapaq Ñan GIS layers: downloadable, licence? | data-sources-survey | open | Sites unreachable from the run |
+| A4 | Licence of the UNSAAC repository (Valer thesis); Ministerio de Cultura / Qhapaq Ñan GIS layers: downloadable, licence? | data-sources-survey, construction-details | partial | The Valer thesis PDF is downloadable from repositorio.unsaac.edu.pe; licence not checked. Ministerio de Cultura and Qhapaq Ñan still unreached |
