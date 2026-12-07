@@ -78,6 +78,7 @@ history), **dropped**.
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
 | S1 | Local sunrise over the real horizon on 11 June 1536 | anchor-date 1 | answered | local-sunrise |
+| S2 | Clear-sky turbidity and the ratio of diffuse to direct light on level ground at Ollantaytambo in June, 09:00 | model (sky) | modelled | Turbidity 2.5 and ratio 0.163 are choices; lead: Fashé-Raymundo et al. (2024), Front. Earth Sci., doi:10.3389/feart.2024.1399971, on diffuse fraction in the Peruvian central Andes |
 
 ## Data access
 

@@ -27,7 +27,8 @@ import { inputHash } from './bake/cache.mjs';
 import { writeScene } from './bake/export.mjs';
 import { encodeGreyPng } from './bake/png.mjs';
 import { shadowField } from './bake/shadowfield.mjs';
-import { LIGHTING, skyRadiance } from './bake/lighting.mjs';
+import { createSky, LIGHTING } from './bake/lighting.mjs';
+import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { terrainParts } from './bake/parts/terrain.mjs';
 import { townParts } from './bake/parts/town.mjs';
 import { vegetationPart } from './bake/parts/vegetation.mjs';
@@ -120,7 +121,8 @@ const textured = parts.map((p) => {
 
 const geometryKey = digest((h) => {
   for (const f of ['radiance.mjs', 'shadowfield.mjs']) h.update(readFileSync(new URL(`./bake/${f}`, import.meta.url)));
-  h.update(JSON.stringify({ tracedLighting, sky: skyRadiance.toString(), S, UP }));
+  h.update(readFileSync(new URL('../src/shared/sky.js', import.meta.url)));
+  h.update(JSON.stringify({ tracedLighting, S, UP }));
   for (const p of parts) {
     h.update(`${p.name}|${p.footprint ?? 0}|${p.bias ?? ''}|${JSON.stringify(p.sunTexture ?? null)}|`);
     h.update(bytes(p.geometry.attributes.position.array));
@@ -259,14 +261,18 @@ const sunMaps = parts.map((p, pi) => {
   return { png: encodeGreyPng(light.maps[ti], t.width, t.height), bounds: [t.x0, t.z0, t.width * t.texel, t.height * t.texel] };
 });
 
-// Sky and fog as radiance, tone-mapped at runtime like the ground.
-const skyAt = (d) => skyRadiance(d, S, [0, 0, 0]);
-const horizonDir = [S[0], 0, S[2]];
-const hl = Math.hypot(...horizonDir) || 1;
+// Sky and fog as radiance, tone-mapped at runtime like the ground: the sky
+// model's uniforms for the dome, the horizon's mean radiance for fog.
+const skyModel = createSky(S).model;
+const horizon = [0, 0, 0];
+for (let k = 0; k < 64; k++) {
+  const a = (k / 64) * Math.PI * 2;
+  const r = skyRadianceFrom(skyModel, [Math.cos(a), 0, Math.sin(a)]);
+  for (let c = 0; c < 3; c++) horizon[c] += r[c] / 64;
+}
 const sky = {
-  zenith: skyAt([0, 1, 0]),
-  horizon: skyAt([-horizonDir[0] / hl, 0, -horizonDir[2] / hl]),
-  horizonSunward: skyAt([horizonDir[0] / hl, 0, horizonDir[2] / hl]),
+  model: skyUniforms(skyModel),
+  horizon,
   sunDisc: LIGHTING.sunColor.map((c) => c * LIGHTING.sunIntensity * 6),
 };
 

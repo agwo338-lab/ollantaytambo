@@ -1,17 +1,18 @@
 // The lighting model. The bake uses it to compute irradiance; `exposure` and
 // `toe` are passed to the runtime display transform (src/render/tonemap.js:
 // the ACES fit of Narkowicz 2015, whose linear coefficient, 0.03 there, is
-// `toe`). All radiance values are linear RGB in arbitrary units.
+// `toe`). Radiance and irradiance are linear RGB in arbitrary units: the sun
+// delivers sunColor·sunIntensity on a surface facing it.
+
+import { values, SKY } from '../../src/shared/params/index.js';
+import { preethamSky, skyRadianceFrom } from '../../src/shared/sky.js';
 
 export const LIGHTING = {
-  // Clear dry-season sky at ~2,800 m: a deep zenith and a pale horizon.
-  // Skylight on level ground is about 15% of the direct sun on it, as for a
-  // clear sky at altitude (a diffuse fraction of 10-15% of global irradiance).
   sunColor: [1.0, 0.94, 0.84],
   sunIntensity: 3.2,
-  skyZenith: [0.10, 0.24, 0.62],
-  skyHorizon: [0.50, 0.62, 0.80],
-  skyIntensity: 0.8,
+  // The sky: Preetham's clear sky at this turbidity, scaled so that
+  // skylight on level ground is skyToSun times the direct sun on it.
+  ...values(SKY),
   // Albedos are measured surface reflectances (0.04-0.13 for this ground),
   // so the exposure is set like a camera's on a dark landscape: sunlit dry
   // grass lands in the middle of the display range. The toe is lifted from
@@ -19,8 +20,8 @@ export const LIGHTING = {
   // exposure and toe are applied at runtime: changing them needs no ray tracing.
   exposure: 0.8,
   toe: 0.10,
-  // Bounce light: the hit surface's own sky light is approximated as this
-  // fraction of the mean sky radiance.
+  // Bounce light: the hit surface's own skylight is approximated as this
+  // fraction of the skylight on level ground.
   bounceSky: 0.6,
   // Rays per vertex for sky visibility and one-bounce indirect light.
   skySamples: 48,
@@ -31,15 +32,32 @@ export const LIGHTING = {
   bias: 0.5,
 };
 
-/** Sky radiance arriving from direction d (unit, y up). Sun disc excluded. */
-export function skyRadiance(d, sunDir, out = [0, 0, 0]) {
-  const up = Math.max(0, d[1]);
-  const t = Math.sqrt(up);
-  // Mild circumsolar brightening.
-  const cosSun = d[0] * sunDir[0] + d[1] * sunDir[1] + d[2] * sunDir[2];
-  const halo = 1 + 0.6 * Math.max(0, cosSun) ** 8;
-  for (let i = 0; i < 3; i++) {
-    out[i] = (LIGHTING.skyHorizon[i] * (1 - t) + LIGHTING.skyZenith[i] * t) * LIGHTING.skyIntensity * halo;
+const luminance = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+/** Irradiance on an upward surface from the sky radiance function f(d). */
+export function horizontalIrradiance(f, n = 64) {
+  const e = [0, 0, 0], r = [0, 0, 0];
+  const dTheta = Math.PI / 2 / n, dPhi = Math.PI / n;
+  for (let i = 0; i < n; i++) {
+    const th = (i + 0.5) * dTheta;
+    for (let j = 0; j < 2 * n; j++) {
+      const ph = (j + 0.5) * dPhi;
+      f([Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)], r);
+      const w = Math.cos(th) * Math.sin(th) * dTheta * dPhi;
+      for (let k = 0; k < 3; k++) e[k] += r[k] * w;
+    }
   }
-  return out;
+  return e;
+}
+
+/**
+ * The sky for sun direction S, in the bake's units: a model for
+ * src/shared/sky.js, and its irradiance on level ground (`horizontal`).
+ */
+export function createSky(S) {
+  const unit = preethamSky(S, LIGHTING.turbidity);
+  const sunOnGround = luminance(LIGHTING.sunColor) * LIGHTING.sunIntensity * Math.max(0, S[1]);
+  const e = horizontalIrradiance((d, out) => skyRadianceFrom(unit, d, out));
+  const sky = preethamSky(S, LIGHTING.turbidity, (LIGHTING.skyToSun * sunOnGround) / luminance(e));
+  return { model: sky, horizontal: horizontalIrradiance((d, out) => skyRadianceFrom(sky, d, out)) };
 }

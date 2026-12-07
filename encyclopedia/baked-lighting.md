@@ -15,11 +15,15 @@ hierarchy, and computes for every vertex:
   points spread across the area the vertex represents, projected onto the
   surface. The average softens shadow edges that would otherwise follow the
   triangle grid.
-- **Skylight.** 48 rays in a cosine-weighted hemisphere sample an analytic
-  clear sky, deep blue at the zenith and pale at the horizon, with slight
-  brightening towards the sun. On level ground the sky contributes about 15%
-  of the light the sun does, a value typical of a clear sky at high altitude,
-  where diffuse light makes up 10–15% of global irradiance.
+- **Skylight.** 48 rays in a cosine-weighted hemisphere sample the clear-sky
+  model of Preetham, Shirley and Smits (1999), which gives the sky's
+  luminance and colour in every direction from the sun's position and the
+  atmosphere's turbidity. The model sets the sky's distribution and colour;
+  its overall brightness is scaled so that skylight on level ground is 0.163
+  of the direct sun on it. Both the turbidity of 2.5, between the model's
+  "very clear" and "clear", and the brightness ratio are modelling choices,
+  listed with the other [model parameters](model-parameters.md); the ratio
+  keeps the calibration of the [ground-cover model](ground-cover-model.md).
 - **One bounce.** Rays that hit a surface instead of sky take the albedo of the
   surface they hit, multiplied by its direct sunlight and an ambient term.
 
@@ -29,9 +33,9 @@ by an exposure factor and tone-maps it with a filmic curve. The curve is the
 Narkowicz fit to ACES with its linear coefficient raised from 0.03 to 0.10,
 which lifts the toe so that ground in shade keeps visible detail.
 
-The bake also records the radiance of the zenith, the horizon and the sun
-disc. The browser draws the sky dome from them through the same exposure and
-curve, and fades distant ground towards the horizon radiance before tone
+The browser evaluates the same sky model for the sky dome, with the
+coefficients the bake used, and draws it through the same exposure and curve.
+It fades distant ground towards the mean radiance of the horizon before tone
 mapping, so the sky matches the ground.
 
 ## Shadow textures
@@ -103,3 +107,6 @@ the sunlight of the surface over it.
   doi:10.4086/toc.2012.v008a019.
 - Green, C. (2007). "Improved alpha-tested magnification for vector textures
   and special effects". *SIGGRAPH 2007 Courses*. Valve Corporation.
+- Preetham, A. J.; Shirley, P.; Smits, B. (1999). "A practical analytic
+  model for daylight". *Proceedings of SIGGRAPH 99*: 91–100.
+  doi:10.1145/311535.311545.

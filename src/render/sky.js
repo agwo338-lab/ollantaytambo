@@ -1,20 +1,23 @@
-// Sky dome drawn from the radiances the bake used, through the same display
-// transform as the scene, so sky and ground match. Camera-centred.
+// Sky dome drawn from the sky model the bake used (src/shared/sky.js),
+// through the same display transform as the scene, so sky and ground match.
+// Camera-centred.
 
 import * as THREE from 'three';
+import { SKY_GLSL } from '../shared/sky.js';
 import { TONEMAP_GLSL } from './tonemap.js';
 
-export function createSky({ zenith, horizon, horizonSunward, sunDisc }, sunDirection, { exposure, toe = 0.03 }) {
+export function createSky({ model, sunDisc }, sunDirection, { exposure, toe = 0.03 }) {
+  const uniforms = {
+    exposure: { value: exposure },
+    toe: { value: toe },
+    sunDisc: { value: new THREE.Color().setRGB(...sunDisc) },
+    sunDir: { value: new THREE.Vector3(...sunDirection).normalize() },
+  };
+  for (const [k, v] of Object.entries(model)) {
+    uniforms[k] = { value: Array.isArray(v) && v.length === 3 ? new THREE.Vector3(...v) : v };
+  }
   const material = new THREE.ShaderMaterial({
-    uniforms: {
-      exposure: { value: exposure },
-      toe: { value: toe },
-      zenith: { value: new THREE.Color().setRGB(...zenith) },
-      horizon: { value: new THREE.Color().setRGB(...horizon) },
-      horizonSunward: { value: new THREE.Color().setRGB(...horizonSunward) },
-      sunDisc: { value: new THREE.Color().setRGB(...sunDisc) },
-      sunDir: { value: new THREE.Vector3(...sunDirection).normalize() },
-    },
+    uniforms,
     vertexShader: /* glsl */ `
       varying vec3 vDir;
       void main() {
@@ -23,20 +26,15 @@ export function createSky({ zenith, horizon, horizonSunward, sunDisc }, sunDirec
         gl_Position = p.xyww; // at the far plane
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 zenith, horizon, horizonSunward, sunDisc, sunDir;
+      uniform vec3 sunDisc, sunDir;
       uniform float exposure, toe;
       varying vec3 vDir;
+      ${SKY_GLSL}
       ${TONEMAP_GLSL}
       void main() {
         vec3 d = normalize(vDir);
-        vec2 hs = normalize(sunDir.xz);
-        float sunward = 0.5 + 0.5 * dot(normalize(d.xz + 1e-5), hs);
-        vec3 hor = mix(horizon, horizonSunward, sunward * sunward);
-        vec3 col = mix(hor, zenith, sqrt(max(d.y, 0.0)));
-        if (d.y < 0.0) col = hor * 0.9;
-        float c = dot(d, sunDir);
-        col += sunDisc * smoothstep(0.99995, 0.99999, c);
-        col += sunDisc * 0.04 * pow(max(c, 0.0), 300.0);
+        vec3 col = skyRadiance(d);
+        col += sunDisc * smoothstep(0.99995, 0.99999, dot(d, sunDir));
         gl_FragColor = vec4(tonemap(col, exposure, toe), 1.0);
         #include <colorspace_fragment>
       }`,

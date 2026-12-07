@@ -58,6 +58,13 @@ surface reflectances in red, green and blue.
 | High-altitude bog | (0.05, 0.062, 0.038) | Inferred[^sentinel2] |  |
 | River water | (0.046, 0.056, 0.06) | Inferred[^sentinel2] | Measured body reflectance (0.028, 0.034, 0.022) plus a diffuse equivalent of reflected sky. |
 
+## Sky
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Atmospheric turbidity | 2.5 Linke-type T | Modelling choice | Preetham et al. (1999) define T = 2 as very clear and T = 3 as clear. A dry-season morning at 2,850 m is taken as between the two; June haze from burning is an open question. |
+| Skylight on level ground relative to direct sun | 0.163 ratio of illuminances | Modelling choice | Sets the sky's absolute brightness; the Preetham model supplies only its distribution and colour. The value keeps the calibration of the ground-cover model against Sentinel-2. No measurement for the valley has been found. |
+
 ## References
 
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.

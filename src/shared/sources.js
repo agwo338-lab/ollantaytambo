@@ -29,6 +29,10 @@ export const SOURCES = {
     licence: 'Copernicus open data licence',
     attribution: 'Contains modified Copernicus Sentinel data (2021, 2023).',
   },
+  preetham1999: {
+    kind: 'work',
+    cite: 'Preetham, A. J.; Shirley, Peter; Smits, Brian (1999). "A practical analytic model for daylight". *Proceedings of SIGGRAPH 99*: 91–100. doi:10.1145/311535.311545.',
+  },
   osm: {
     kind: 'dataset',
     cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.',

@@ -5,7 +5,8 @@
 
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import { LIGHTING, skyRadiance } from './lighting.mjs';
+import { createSky, LIGHTING } from './lighting.mjs';
+import { skyRadianceFrom } from '../../src/shared/sky.js';
 import { EMPTY, LIT, UNLIT } from './shadowfield.mjs';
 
 export const hash = (i) => {
@@ -69,6 +70,7 @@ export function createKernel(scene, sun, samples) {
   const HIT_BIAS = 0.02;
 
   const sky = [0, 0, 0];
+  const skyModel = createSky(S);
   /**
    * Light arriving at a vertex: `direct` is the sun's n·S averaged over the
    * vertex's footprint with shadowing (skipped when `withSun` is false),
@@ -104,18 +106,19 @@ export function createKernel(scene, sun, samples) {
       const d = [0, 1, 2].map((c) => tx[c] * u + ty[c] * v + n[c] * w);
       const hit = occluded(o, d);
       if (!hit) {
-        skyRadiance(d, S, sky);
-        for (let c = 0; c < 3; c++) ind[c] += sky[c];
+        // Cosine-weighted directions: irradiance is π times the mean radiance.
+        skyRadianceFrom(skyModel.model, d, sky);
+        for (let c = 0; c < 3; c++) ind[c] += Math.PI * sky[c];
       } else {
-        // One bounce: the hit surface's albedo times its direct sun plus a
-        // flat ambient estimate of its own sky light.
+        // One bounce: the hit surface reflects albedo/π of its direct sun
+        // plus a flat estimate of its own skylight (times π, as above).
         const fi = hit.faceIndex * 3;
         const a = mIndex[fi], b = mIndex[fi + 1], cc = mIndex[fi + 2];
         const hn = hit.face.normal;
         const hd = sunlit([hit.point.x, hit.point.y, hit.point.z], [hn.x, hn.y, hn.z], HIT_BIAS);
         for (let c = 0; c < 3; c++) {
           const alb = (mergedAlbedo[a * 3 + c] + mergedAlbedo[b * 3 + c] + mergedAlbedo[cc * 3 + c]) / 3;
-          const ambient = (LIGHTING.skyHorizon[c] + LIGHTING.skyZenith[c]) * 0.5 * LIGHTING.skyIntensity * LIGHTING.bounceSky;
+          const ambient = skyModel.horizontal[c] * LIGHTING.bounceSky;
           ind[c] += alb * (sunRadiance[c] * hd + ambient);
         }
       }
