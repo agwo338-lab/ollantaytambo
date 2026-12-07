@@ -28,8 +28,9 @@ npm run bake
 
 `npm run bake:quick` uses fewer sky samples for faster iteration; `npm run
 build` always replaces a quick bake with a full one. The bake runs on all
-cores (`-- --threads=N` to limit it) and writes `baked/scene.glb` plus
-`baked/scene.json` (input hash).
+cores (`-- --threads=N` to limit it) and writes one file per part group and
+moment, `baked/<moment>/<group>.glb`, plus `baked/manifest.json` (moments,
+files, lighting, input hash). `?moment=<id>` in the URL picks a moment.
 
 Append `#stats` to the URL for frame time, draw calls and triangle counts.
 
@@ -63,7 +64,7 @@ view's pitch, and touching the ground while flying lands you.
 | `tools/fetch-osm.mjs` | Downloads OpenStreetMap streets and waterways for the town to `data/osm/` |
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/osm/waterways.json` |
 | `tools/fetch-landcover.mjs` | Downloads ESA WorldCover and a June Sentinel-2 composite, resampled to `data/landcover/` |
-| `tools/bake.mjs` | Ray-traced light bake; writes `baked/scene.glb` |
+| `tools/bake.mjs` | Ray-traced light bake; writes `baked/` |
 | `tools/bake/` | Lighting kernel and worker, exporter, input hash, ground cover of 1536 (`landcover.mjs`) |
 | `tools/bake/parts/` | Scene parts the bake assembles: terrain, town, vegetation |
 | `tools/bake/vegetation/` | Where trees, shrubs and cacti stand |

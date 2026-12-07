@@ -11,11 +11,14 @@ export const SITE = {
   spacing: 30,
 };
 
-// The moment the model shows. 1536 predates the Gregorian reform, so the date
-// is given in the Julian calendar, as contemporary Spanish sources would.
-// The June solstice of 1536 fell at about 23h UT on 11 June (Julian), which is
-// late afternoon of 11 June local time (21 June, proleptic Gregorian).
-export const MOMENT = {
+// The moments the bake lights, each written to baked/<id>/; the viewer opens
+// the first unless the URL asks for another (?moment=<id>). One for now.
+// 1536 predates the Gregorian reform, so dates are Julian, as contemporary
+// Spanish sources would give them. The June solstice of 1536 fell at about
+// 23h UT on 11 June (Julian), late afternoon of 11 June local time (21 June,
+// proleptic Gregorian).
+export const MOMENTS = [{
+  id: '1536-06-11T0900',
   calendar: 'julian',
   year: 1536,
   month: 6,
@@ -23,7 +26,10 @@ export const MOMENT = {
   // Local apparent solar time, in hours. 9.0 puts the sun about 33 deg up in
   // the north-east (azimuth ~50 deg).
   solarHours: 9.0,
-};
+}];
+// The reference moment, for the few inputs that are not relit per moment
+// (where crown shadows darken the coarse terrain's albedo).
+export const MOMENT = MOMENTS[0];
 
 const M_PER_DEG_LAT = 110574;
 const mPerDegLon = (lat) => 111320 * Math.cos((lat * Math.PI) / 180);

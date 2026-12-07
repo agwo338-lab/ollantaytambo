@@ -81,13 +81,16 @@ while geometry and lighting are unchanged, so a change to albedos, exposure or
 the tone curve takes a few seconds; the bounce term then still reflects the
 previous albedos until the next full trace.
 
-The result is written to `baked/scene.glb`, with albedo and irradiance stored
-as two 16-bit vertex attributes and the shadow textures as greyscale PNG
-images. Each part is cut into square
-tiles so that the browser can skip those out of view; positions are stored as
-16-bit integers on a common grid (`KHR_mesh_quantization`), so that tiles and
-parts meet without gaps, and the buffers are compressed with meshopt. The
-scene of about 1.1 million vertices occupies 15.7 MB.
+The result is written as one glTF file per group of parts (terrain, town,
+vegetation) for each moment the bake lights, with albedo and irradiance
+stored as two 16-bit vertex attributes and the shadow textures as greyscale
+PNG images. A manifest lists the files in loading order with each moment's
+exposure and sky; the browser starts once terrain and town have loaded and
+adds the vegetation afterwards. Each part is cut into square tiles so that
+the browser can skip those out of view; positions are stored as 16-bit
+integers on a common grid (`KHR_mesh_quantization`), so that tiles and parts
+meet without gaps, and the buffers are compressed with meshopt. The scene of
+about 1.1 million vertices occupies 15.8 MB, of which the town takes 7.0 MB.
 
 ## Limitations
 

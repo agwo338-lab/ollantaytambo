@@ -16,7 +16,7 @@ for commands and layout.
   a top-down shadow texture instead: a signed distance field
   (`tools/bake/shadowfield.mjs`) whose edge contour the shader extracts, so
   shadow edges stay straight up close. Traced light is cached
-  (`baked/light.bin`) keyed on geometry and lighting, so albedo/exposure
+  (`baked/<moment>/light.bin`) keyed on geometry and lighting, so albedo/exposure
   changes re-export in seconds; `--relight` forces a trace. The lighting
   kernel (`tools/bake/radiance.mjs`) runs in worker threads; results must not
   depend on the thread count (seeds are per vertex and texel).
@@ -30,8 +30,13 @@ for commands and layout.
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.
-- The browser imports the GLB as a hashed asset (`baked/scene.glb?url`);
-  `/assets/*` is served immutable. `predev`/`prebuild` rebake only when the
+- The bake lights every moment in `MOMENTS` (`src/shared/config.js`) and
+  writes `baked/<moment>/<group>.glb` per part group (terrain, town,
+  vegetation; set by `GROUPS` in `tools/bake.mjs`) plus
+  `baked/manifest.json` with each moment's lighting, sky and files in load
+  order. The browser imports the manifest and the GLBs as hashed assets
+  (`import.meta.glob`); `/assets/*` is served immutable. A new time of day is
+  one more `MOMENTS` entry, a new region one more group. `predev`/`prebuild` rebake only when the
   input hash in `tools/bake/cache.mjs` changes; add new bake inputs to its
   `ROOTS`. Vercel builds run the bake without network access, so everything
   it reads must be committed.

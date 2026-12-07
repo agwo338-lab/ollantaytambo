@@ -19,4 +19,4 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Report scene size
-        run: ls -l dist/assets/*.glb
+        run: ls -l dist/assets/*.glb && du -ch dist/assets/*.glb | tail -1

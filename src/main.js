@@ -12,8 +12,11 @@ import { attributions } from './shared/sources.js';
 import { STATUS } from './shared/params/schema.js';
 import { createStats } from './render/stats.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
-// Imported as a URL so the build content-hashes it and it can be cached forever.
-import sceneUrl from '../baked/scene.glb?url';
+// The bake's manifest, and its scene files imported as URLs so the build
+// content-hashes them and they can be cached forever.
+import manifest from '../baked/manifest.json';
+
+const sceneUrls = import.meta.glob('../baked/*/*.glb', { query: '?url', import: 'default', eager: true });
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -36,18 +39,9 @@ for (const line of attributions()) {
   el.textContent = line;
   document.getElementById('attribution').append(el);
 }
-const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(sceneUrl, (e) => {
-  if (e.total) status.textContent = `Loading ${Math.round((e.loaded / e.total) * 100)}%`;
-}).catch((err) => {
-  status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
-  throw err;
-});
-scene.add(gltf.scene);
-// The scene is static: compute its matrices once.
-gltf.scene.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
-gltf.scene.updateMatrixWorld(true);
-
-const info = gltf.scene.userData;
+// The moment to show: ?moment=<id>, else the first the bake wrote.
+const wanted = new URLSearchParams(location.search).get('moment');
+const info = manifest.moments.find((m) => m.id === wanted) ?? manifest.moments[0];
 const sky = createSky(info.sky, info.sun.direction, info.lighting);
 scene.add(sky);
 // Fog fades to the horizon sky's radiance, before tone mapping. Parts with a
@@ -55,35 +49,74 @@ scene.add(sky);
 // by evidence class, for the overlay.
 const fog = { color: info.sky.horizon, near: 4000, far: 30000 };
 const materials = new Map();
+let evidenceMix = 0; // the evidence overlay's strength, 0 when off
 const materialFor = (o) => {
   const { sunMap, part, evidence } = o.userData;
   const key = `${sunMap ? part : ''}|${evidence}`;
   if (!materials.has(key)) {
     const map = sunMap ? { texture: o.material.map, bounds: sunMap } : null;
-    materials.set(key, createBakedMaterial(info.lighting, fog, map, EVIDENCE_COLORS[evidence]));
+    const material = createBakedMaterial(info.lighting, fog, map, EVIDENCE_COLORS[evidence]);
+    material.uniforms.evidenceMix.value = evidenceMix;
+    materials.set(key, material);
   }
   return materials.get(key);
 };
-gltf.scene.traverse((o) => {
-  if (!o.isMesh) return;
-  o.geometry.setAttribute('irradiance', o.geometry.getAttribute('_irradiance'));
-  o.geometry.deleteAttribute('_irradiance');
-  const material = materialFor(o);
-  o.material.dispose();
-  o.material = material;
-});
 
 // collide: 'ground' meshes carry the player; 'solid' ones also block
-// sideways movement (true, from older bakes, counts as ground).
+// sideways movement. Ground and buildings get bounds trees at once, for
+// collision and picking; other meshes get theirs once the browser is idle.
 const colliders = [];
 const solids = [];
-gltf.scene.traverse((o) => {
-  if (o.isMesh && o.userData.collide) {
+const pickables = [];
+const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+function addGroup(gltf) {
+  const root = gltf.scene;
+  // The scene is static: compute its matrices once.
+  root.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
+  root.updateMatrixWorld(true);
+  const later = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.setAttribute('irradiance', o.geometry.getAttribute('_irradiance'));
+    o.geometry.deleteAttribute('_irradiance');
+    const material = materialFor(o);
+    o.material.dispose();
+    o.material = material;
+    if (o.userData.collide) {
+      o.geometry.computeBoundsTree();
+      colliders.push(o);
+      pickables.push(o);
+      if (o.userData.collide === 'solid') solids.push(o);
+    } else {
+      later.push(o);
+    }
+  });
+  idle(function more() {
+    const o = later.pop();
+    if (!o) return;
     o.geometry.computeBoundsTree();
-    colliders.push(o);
-    if (o.userData.collide === 'solid') solids.push(o);
-  }
-});
+    pickables.push(o);
+    idle(more);
+  });
+  scene.add(root);
+}
+
+// Groups load in the manifest's order; exploring starts once the required
+// ones are in, and the rest stream in afterwards.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const required = info.groups.filter((g) => g.required);
+const requiredBytes = required.reduce((s, g) => s + g.bytes, 0);
+let loadedBytes = 0;
+const loadGroup = (g, report) => loader.loadAsync(sceneUrls[`../baked/${g.file}`], (e) => {
+  if (report) status.textContent = `Loading ${Math.round(((loadedBytes + e.loaded) / requiredBytes) * 100)}%`;
+}).then((gltf) => { if (report) loadedBytes += g.bytes; addGroup(gltf); });
+try {
+  for (const g of required) await loadGroup(g, true);
+} catch (err) {
+  status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
+  throw err;
+}
+(async () => { for (const g of info.groups.filter((x) => !x.required)) await loadGroup(g, false); })();
 
 const raycaster = new THREE.Raycaster();
 raycaster.firstHitOnly = true;
@@ -145,25 +178,12 @@ const hud = document.getElementById('hud');
 const legend = document.getElementById('legend');
 fillLegend(legend);
 function toggleEvidence() {
-  const on = legend.classList.toggle('shown');
-  for (const m of materials.values()) m.uniforms.evidenceMix.value = on ? 0.75 : 0;
+  evidenceMix = legend.classList.toggle('shown') ? 0.75 : 0;
+  for (const m of materials.values()) m.uniforms.evidenceMix.value = evidenceMix;
 }
 
 // What the crosshair rests on, named in the readout; I opens its article.
-// Ground and buildings have bounds trees for collision; the rest get theirs
-// once the browser is idle.
 const lookAt = document.getElementById('lookat');
-const pickables = [...colliders];
-const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
-const pending = [];
-gltf.scene.traverse((o) => { if (o.isMesh && !o.userData.collide) pending.push(o); });
-idle(function more() {
-  const o = pending.pop();
-  if (!o) return;
-  o.geometry.computeBoundsTree();
-  pickables.push(o);
-  idle(more);
-});
 const picker = new THREE.Raycaster();
 picker.firstHitOnly = true;
 picker.far = 3000;
