@@ -1,0 +1,22 @@
+# Tests, then the production build exactly as Vercel runs it: a full,
+# network-free bake from committed data, then the Vite build.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # the bake must stay well inside Vercel's build limit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Report scene size
+        run: ls -l dist/assets/*.glb
