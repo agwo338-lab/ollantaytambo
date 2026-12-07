@@ -48,12 +48,24 @@ gltf.scene.updateMatrixWorld(true);
 const info = gltf.scene.userData;
 const sky = createSky(info.sky, info.sun.direction, info.lighting);
 scene.add(sky);
-// Fog fades to the horizon sky's radiance, before tone mapping.
-const material = createBakedMaterial(info.lighting, { color: info.sky.horizon, near: 4000, far: 30000 });
+// Fog fades to the horizon sky's radiance, before tone mapping. Parts with a
+// shadow texture get their own material carrying it.
+const fog = { color: info.sky.horizon, near: 4000, far: 30000 };
+const materials = new Map();
+const materialFor = (o) => {
+  const key = o.userData.sunMap ? o.userData.part : '';
+  if (!materials.has(key)) {
+    const sunMap = o.userData.sunMap ? { texture: o.material.map, bounds: o.userData.sunMap } : null;
+    materials.set(key, createBakedMaterial(info.lighting, fog, sunMap));
+  }
+  return materials.get(key);
+};
 gltf.scene.traverse((o) => {
   if (!o.isMesh) return;
   o.geometry.setAttribute('irradiance', o.geometry.getAttribute('_irradiance'));
   o.geometry.deleteAttribute('_irradiance');
+  const material = materialFor(o);
+  o.material.dispose();
   o.material = material;
 });
 

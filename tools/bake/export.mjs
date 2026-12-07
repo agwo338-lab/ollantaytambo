@@ -20,7 +20,7 @@ const DEFAULT_STEP = 0.01; // m, quantization step
 
 /**
  * Splits indexed triangles into tiles by centroid. `attributes` maps names to
- * per-vertex arrays with three components (any typed array). Returns
+ * per-vertex arrays (any typed array, any component count). Returns
  * [{ key, positions (Float32Array), attributes, index }].
  */
 export function tileMesh(positions, attributes, index, tile) {
@@ -45,9 +45,11 @@ export function tileMesh(positions, attributes, index, tile) {
         idx[j * 3 + k] = remap[v];
       }
     });
+    const vertexCount = positions.length / 3;
     const pick = (src) => {
-      const out = new src.constructor(used.length * 3);
-      used.forEach((v, i) => { for (let k = 0; k < 3; k++) out[i * 3 + k] = src[v * 3 + k]; });
+      const n = src.length / vertexCount;
+      const out = new src.constructor(used.length * n);
+      used.forEach((v, i) => { for (let k = 0; k < n; k++) out[i * n + k] = src[v * n + k]; });
       return out;
     };
     const tileAttributes = Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, pick(a)]));
@@ -82,9 +84,12 @@ export function quantize(positions, step) {
 }
 
 /**
- * @param parts [{ name, geometry, collide, attributes, tile?, step? }]
- *   attributes: glTF attribute name -> Uint16Array (3 per vertex, stored
- *   normalized), e.g. COLOR_0 (albedo) and _IRRADIANCE.
+ * @param parts [{ name, geometry, collide, evidence, attributes, sunMap?, tile?, step? }]
+ *   attributes: glTF attribute name -> Uint16Array (stored normalized; the
+ *   component count follows from the length), e.g. COLOR_0 (albedo, VEC3)
+ *   and _IRRADIANCE (VEC4).
+ *   sunMap: { png, bounds: [x0, z0, width, height] } — a top-down shadow
+ *   texture, attached as the part's material texture.
  *   step: quantization step [x, y, z] in metres; parts that meet at seams
  *   must use the same step.
  */
@@ -103,12 +108,20 @@ export async function writeScene(file, parts, extras) {
   const scene = doc.createScene('ollantaytambo-1536');
   const stats = { tiles: 0, floatTiles: 0 };
 
+  const TYPES = { 1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4' };
   for (const part of parts) {
     const g = part.geometry;
+    let partMaterial = material;
+    if (part.sunMap) {
+      const texture = doc.createTexture(`${part.name}-sun`).setImage(part.sunMap.png).setMimeType('image/png');
+      partMaterial = doc.createMaterial(`baked-${part.name}`)
+        .setExtension('KHR_materials_unlit', unlit.createUnlit())
+        .setBaseColorTexture(texture);
+    }
     const step = part.step ?? [DEFAULT_STEP, DEFAULT_STEP, DEFAULT_STEP];
     const tiles = tileMesh(g.attributes.position.array, part.attributes, g.index.array, part.tile ?? DEFAULT_TILE);
     for (const t of tiles) {
-      const node = doc.createNode(`${part.name}:${t.key}`).setExtras({ collide: part.collide || false, part: part.name, evidence: part.evidence ?? null });
+      const node = doc.createNode(`${part.name}:${t.key}`).setExtras({ collide: part.collide || false, part: part.name, evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null });
       const q = quantize(t.positions, step);
       const position = doc.createAccessor().setType('VEC3').setBuffer(buffer);
       if (q) {
@@ -120,10 +133,11 @@ export async function writeScene(file, parts, extras) {
       }
       const vertexCount = t.positions.length / 3;
       const prim = doc.createPrimitive()
-        .setMaterial(material)
+        .setMaterial(partMaterial)
         .setAttribute('POSITION', position);
       for (const [name, array] of Object.entries(t.attributes)) {
-        prim.setAttribute(name, doc.createAccessor().setType('VEC3').setBuffer(buffer).setArray(array).setNormalized(true));
+        const type = TYPES[array.length / vertexCount];
+        prim.setAttribute(name, doc.createAccessor().setType(type).setBuffer(buffer).setArray(array).setNormalized(true));
       }
       prim.setIndices(doc.createAccessor().setType('SCALAR').setBuffer(buffer)
           .setArray(vertexCount <= 65535 ? Uint16Array.from(t.index) : t.index));

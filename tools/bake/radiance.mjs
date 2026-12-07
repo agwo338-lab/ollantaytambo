@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { LIGHTING, skyRadiance } from './lighting.mjs';
+import { EMPTY, LIT, UNLIT } from './shadowfield.mjs';
 
 export const hash = (i) => {
   let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
@@ -56,17 +57,24 @@ export function createKernel(scene, sun, samples) {
     return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)];
   });
 
-  const sunlit = (p, n) => {
+  // Sun visibility (n·S when lit, else 0) from p, offset by `bias` along n.
+  const sunlit = (p, n, bias) => {
     const ndl = n[0] * S[0] + n[1] * S[1] + n[2] * S[2];
     if (ndl <= 0) return 0;
-    const o = [p[0] + n[0] * LIGHTING.bias, p[1] + n[1] * LIGHTING.bias, p[2] + n[2] * LIGHTING.bias];
+    const o = [p[0] + n[0] * bias, p[1] + n[1] * bias, p[2] + n[2] * bias];
     return occluded(o, S) ? 0 : ndl;
   };
+  // Hit points lie exactly on a face and use its own normal, so a small
+  // offset suffices there.
+  const HIT_BIAS = 0.02;
 
   const sky = [0, 0, 0];
-  function radianceAt(p, n, seed, footprint) {
-    const E = [0, 0, 0];
-
+  /**
+   * Light arriving at a vertex: `direct` is the sun's n·S averaged over the
+   * vertex's footprint with shadowing (skipped when `withSun` is false),
+   * `ndl` the unshadowed n·S, `indirect` the sky and one-bounce irradiance.
+   */
+  function lightAt(p, n, seed, footprint, bias, withSun) {
     // Tangent frame, rotated by a per-vertex angle.
     const t = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     let tx = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]];
@@ -77,17 +85,18 @@ export function createKernel(scene, sun, samples) {
 
     // Direct sun, averaged over the vertex's footprint on its tangent plane.
     let direct = 0;
-    for (let k = 0; k < LIGHTING.sunSamples; k++) {
-      const r = k === 0 ? 0 : footprint;
-      const a = rot + (k * Math.PI * 2) / Math.max(1, LIGHTING.sunSamples - 1);
-      const u = r * Math.cos(a), v = r * Math.sin(a);
-      if (r === 0) { direct += sunlit(p, n); continue; }
-      const q = projectToSurface([0, 1, 2].map((c) => p[c] + tx[c] * u + ty[c] * v), n, footprint);
-      direct += sunlit(q.p, q.n);
+    if (withSun) {
+      for (let k = 0; k < LIGHTING.sunSamples; k++) {
+        const r = k === 0 ? 0 : footprint;
+        const a = rot + (k * Math.PI * 2) / Math.max(1, LIGHTING.sunSamples - 1);
+        const u = r * Math.cos(a), v = r * Math.sin(a);
+        if (r === 0) { direct += sunlit(p, n, bias); continue; }
+        const q = projectToSurface([0, 1, 2].map((c) => p[c] + tx[c] * u + ty[c] * v), n, footprint);
+        direct += sunlit(q.p, q.n, bias);
+      }
+      direct /= LIGHTING.sunSamples;
     }
-    direct /= LIGHTING.sunSamples;
-    for (let c = 0; c < 3; c++) E[c] += sunRadiance[c] * direct;
-    const o = [p[0] + n[0] * LIGHTING.bias, p[1] + n[1] * LIGHTING.bias, p[2] + n[2] * LIGHTING.bias];
+    const o = [p[0] + n[0] * bias, p[1] + n[1] * bias, p[2] + n[2] * bias];
 
     const ind = [0, 0, 0];
     for (const [u0, v0, w] of pattern) {
@@ -103,7 +112,7 @@ export function createKernel(scene, sun, samples) {
         const fi = hit.faceIndex * 3;
         const a = mIndex[fi], b = mIndex[fi + 1], cc = mIndex[fi + 2];
         const hn = hit.face.normal;
-        const hd = sunlit([hit.point.x, hit.point.y, hit.point.z], [hn.x, hn.y, hn.z]);
+        const hd = sunlit([hit.point.x, hit.point.y, hit.point.z], [hn.x, hn.y, hn.z], HIT_BIAS);
         for (let c = 0; c < 3; c++) {
           const alb = (mergedAlbedo[a * 3 + c] + mergedAlbedo[b * 3 + c] + mergedAlbedo[cc * 3 + c]) / 3;
           const ambient = (LIGHTING.skyHorizon[c] + LIGHTING.skyZenith[c]) * 0.5 * LIGHTING.skyIntensity * LIGHTING.bounceSky;
@@ -111,24 +120,63 @@ export function createKernel(scene, sun, samples) {
         }
       }
     }
-    for (let c = 0; c < 3; c++) E[c] += ind[c] / samples;
-    return E;
+    const ndl = Math.max(0, n[0] * S[0] + n[1] * S[1] + n[2] * S[2]);
+    return { direct, ndl, indirect: ind.map((x) => x / samples) };
   }
 
   /**
-   * Bakes the irradiance arriving at vertices [start, end) of a part into
-   * `out` (linear RGB, unbounded). Albedo, exposure and tone mapping are
-   * applied at runtime, so they can change without tracing rays again.
+   * Bakes vertices [start, end) of a part into `out`, 5 floats per vertex:
+   * indirect RGB, shadowed direct n·S, unshadowed n·S. Vertices whose sun
+   * comes from a shadow texture (`part.textured[i]`) skip the direct term.
    */
-  function bakeRange(part, start, end, out) {
-    const { positions: pos, normals: nor, footprint, seedBase } = part;
+  function bakeVertices(part, start, end, out) {
+    const { positions: pos, normals: nor, footprint, seedBase, bias, textured } = part;
     for (let i = start; i < end; i++) {
       const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
       const n = [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
-      const E = radianceAt(p, n, i + seedBase, footprint);
-      out[i * 3] = E[0]; out[i * 3 + 1] = E[1]; out[i * 3 + 2] = E[2];
+      const L = lightAt(p, n, i + seedBase, footprint, bias, !(textured && textured[i]));
+      out.set([...L.indirect, L.direct, L.ndl], i * 5);
     }
   }
 
-  return { radianceAt, bakeRange };
+  /**
+   * Bakes texels [start, end) of a top-down sun-visibility texture: each
+   * texel finds the part's uppermost surface by a ray down onto the part
+   * alone, then tests the sun against the whole scene, on a k×k grid of
+   * sub-samples. Writes 0–255 to `out`, or leaves 0 and marks `empty` where
+   * the part has no surface.
+   */
+  const partBvhs = new Map();
+  // Shadow-texture samples: k×k per texel, written to `out` on the sample grid
+  // ((width·k) wide) as LIT, UNLIT or EMPTY (see shadowfield.mjs).
+  function bakeTexels(tex, start, end, out) {
+    let own = partBvhs.get(tex.part);
+    if (!own) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(tex.positions, 3));
+      g.setIndex(new THREE.BufferAttribute(tex.index, 1));
+      own = new MeshBVH(g);
+      partBvhs.set(tex.part, own);
+    }
+    const { x0, z0, texel, width, k, top, bias } = tex;
+    const W = width * k;
+    const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+    for (let i = start; i < end; i++) {
+      const cx = i % width, cz = Math.floor(i / width);
+      for (let sz = 0; sz < k; sz++) {
+        for (let sx = 0; sx < k; sx++) {
+          const j = (cz * k + sz) * W + cx * k + sx;
+          down.origin.set(x0 + (cx + (sx + 0.5) / k) * texel, top, z0 + (cz + (sz + 0.5) / k) * texel);
+          const hit = own.raycastFirst(down, THREE.DoubleSide);
+          if (!hit) { out[j] = EMPTY; continue; }
+          const n = hit.face.normal;
+          const p = [hit.point.x, hit.point.y, hit.point.z];
+          const o = [p[0] + n.x * bias, p[1] + n.y * bias, p[2] + n.z * bias];
+          out[j] = occluded(o, S) ? UNLIT : LIT;
+        }
+      }
+    }
+  }
+
+  return { bakeVertices, bakeTexels };
 }

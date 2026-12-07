@@ -20,9 +20,11 @@ let cached = null;
 /**
  * The terrain grid: positions, normals, per-vertex albedo, the HeightField,
  * normalAt(x, z) (vertex normals interpolated as the mesh shades them) and
- * albedoAt(x, z, scale), the ground albedo for a vertex standing for a patch
- * of about `scale` metres. Every ground part takes its albedo from albedoAt,
- * so their colours meet at seams.
+ * albedoAt(x, z, scale, traced), the ground albedo for a vertex standing for a
+ * patch of about `scale` metres. Every ground part takes its albedo from
+ * albedoAt, so their colours meet at seams. `traced` marks parts whose crown
+ * shadows come from a shadow texture; the others darken the ground under
+ * and beside crowns instead.
  */
 export function loadTerrain() {
   if (cached) return cached;
@@ -89,7 +91,7 @@ export function loadTerrain() {
     return lc.cls[Math.min(ln - 1, Math.max(0, r)) * ln + Math.min(ln - 1, Math.max(0, c))];
   };
 
-  const albedoAt = (x, z, scale = lsp) => {
+  const albedoAt = (x, z, scale = lsp, traced = false) => {
     const a = sampleRaster(scale > 1.5 * lsp ? blurred : lc.albedo, x, z);
     const cls = classAt(x, z);
     // Sub-grid variation: brightness over 3-400 m, hue over 25-800 m.
@@ -102,8 +104,8 @@ export function loadTerrain() {
     const riv = lc.ways.nearest(x, z, true);
     const w = coverage(riv.dist, riv.width, scale);
     for (let k = 0; k < 3; k++) a[k] += (ALBEDO.water[k] - a[k]) * w;
-    // Ground under tree crowns: shade and leaf litter the mesh cannot resolve.
-    const f = canopy(x, z, scale);
+    // Ground under tree crowns: shade the mesh cannot resolve.
+    const f = traced ? 0 : canopy(x, z, scale);
     if (f > 0) for (let k = 0; k < 3; k++) a[k] *= 1 - 0.5 * f;
     return a;
   };
@@ -181,7 +183,7 @@ export function terrainParts({ hole = null } = {}) {
       const i = r * nx + c, x = NEAR.x0 + c * st, z = NEAR.z0 + r * st;
       pos.set([x, t.hf.heightAt(x, z), z], i * 3);
       nor.set(t.normalAt(x, z), i * 3);
-      alb.set(t.albedoAt(x, z, st), i * 3);
+      alb.set(t.albedoAt(x, z, st, true), i * 3);
     }
   }
   const sub = sp / st;
@@ -197,6 +199,7 @@ export function terrainParts({ hole = null } = {}) {
   // footprint: radius (m) of surface each vertex stands for, for shadow sampling.
   return [
     { name: 'terrain', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
-    { name: 'terrain-near', evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4 },
+    { name: 'terrain-near', evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4,
+      bias: 0.2, sunTexture: { texel: 2, k: 2 } },
   ];
 }

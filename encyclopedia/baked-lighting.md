@@ -2,8 +2,9 @@
 
 The **baked lighting** of the Ollantaytambo reconstruction is computed once,
 offline, for the scene's fixed moment of 09:00 local apparent solar time on
-11 June 1536. The browser applies no lighting: every surface is drawn with the
-final colour stored in its vertices.
+11 June 1536. The browser applies no lights of its own: every surface is drawn
+from light stored in its vertices and, for direct sun on upward-facing
+ground and roofs, in shadow textures.
 
 ## Method
 
@@ -33,6 +34,28 @@ disc. The browser draws the sky dome from them through the same exposure and
 curve, and fades distant ground towards the horizon radiance before tone
 mapping, so the sky matches the ground.
 
+## Shadow textures
+
+Per-vertex sunlight cannot carry a shadow edge sharper than the mesh spacing.
+For ground and roofs, whose shadows are the most visible, direct sunlight on
+surfaces facing upward comes instead from a texture seen from above: 0.25 m
+per texel over the town, 2 m over the surrounding valley floor and slopes.
+Each texel is sampled at 4 × 4 points in the town and 2 × 2 outside, each
+tested for sight of the sun from the highest surface of the part beneath it.
+
+The texture does not store the lit fraction of each texel. Interpolated
+between texels, a lit fraction turns a straight shadow edge into a row of
+scallops one texel apart. It stores instead the signed distance from the
+texel centre to the nearest shadow edge, computed from the samples with an
+exact Euclidean distance transform (Felzenszwalb and Huttenlocher, 2012).
+Distance to a straight edge varies linearly, so interpolation preserves it,
+and the browser draws the edge where the interpolated distance is zero. The
+technique is the one Green (2007) described for magnifying glyphs. In the
+town the edge falls within 2 cm of its traced position, and it is
+anti-aliased over about one screen pixel. The sun's disc of 0.53° gives real
+shadows here penumbrae of a few centimetres, narrower than a texel, so the
+edges are drawn hard.
+
 ## Surface colours and exposure
 
 Albedos are surface reflectances. On the terrain they come from the
@@ -46,8 +69,8 @@ the display range, and the sky remains darker than white.
 
 ## Running and output
 
-`npm run bake` performs a full bake in about 105 seconds on four processor
-cores; the vertices are shared out among worker threads. `npm run bake:quick`
+`npm run bake` performs a full bake in about 150 seconds on four processor
+cores; vertices and texels are shared out among worker threads. `npm run bake:quick`
 uses 12 sky rays instead of 48. The parameters are in
 `tools/bake/lighting.mjs`. Traced irradiance is kept between runs and reused
 while geometry and lighting are unchanged, so a change to albedos, exposure or
@@ -55,15 +78,28 @@ the tone curve takes a few seconds; the bounce term then still reflects the
 previous albedos until the next full trace.
 
 The result is written to `baked/scene.glb`, with albedo and irradiance stored
-as two 16-bit vertex attributes. Each part is cut into square
+as two 16-bit vertex attributes and the shadow textures as greyscale PNG
+images. Each part is cut into square
 tiles so that the browser can skip those out of view; positions are stored as
 16-bit integers on a common grid (`KHR_mesh_quantization`), so that tiles and
 parts meet without gaps, and the buffers are compressed with meshopt. The
-scene of about 1.3 million vertices occupies 15.8 MB.
+scene of about 1.1 million vertices occupies 15.7 MB.
 
 ## Limitations
 
-Lighting is stored per vertex, so detail finer than the mesh spacing is lost:
-30 m on the outer terrain, 10 m around the town and 1 m in it. Tree shadows on
-the 10 m mesh are therefore blurred, and the ground under crowns is darkened
-in its albedo instead.
+Skylight and bounced light are stored per vertex, so their detail is limited
+to the mesh spacing: 30 m on the outer terrain, 10 m around the town and 1 m
+in it. Walls and vegetation also take their sunlight from the vertices.
+Beyond the 4 × 3 km around the town the terrain carries no shadow texture;
+there, tree shadows are represented by darkening the ground's albedo under
+and beside each crown. A shadow texture holds one value per point seen from
+above, so a surface under an overhang, such as ground beneath eaves, takes
+the sunlight of the surface over it.
+
+## References
+
+- Felzenszwalb, P. F.; Huttenlocher, D. P. (2012). "Distance transforms of
+  sampled functions". *Theory of Computing* 8: 415–428.
+  doi:10.4086/toc.2012.v008a019.
+- Green, C. (2007). "Improved alpha-tested magnification for vector textures
+  and special effects". *SIGGRAPH 2007 Courses*. Valve Corporation.

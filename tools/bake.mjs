@@ -9,8 +9,8 @@
 //   node tools/bake.mjs --relight             trace rays even if cached irradiance fits
 //   node tools/bake.mjs --threads=N           worker threads (default: all cores)
 //
-// Rays are traced only when geometry or lighting change. Irradiance is cached
-// in baked/irradiance.bin, keyed on geometry and lighting; an albedo or
+// Rays are traced only when geometry or lighting change. Traced light is cached
+// in baked/light.bin, keyed on geometry and lighting; an albedo or
 // exposure change reuses it and only re-exports (the bounce term then uses
 // the previous albedo; --strict, as in `npm run build`, traces again).
 
@@ -25,6 +25,8 @@ import { MOMENT, SITE } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { inputHash } from './bake/cache.mjs';
 import { writeScene } from './bake/export.mjs';
+import { encodeGreyPng } from './bake/png.mjs';
+import { shadowField } from './bake/shadowfield.mjs';
 import { LIGHTING, skyRadiance } from './bake/lighting.mjs';
 import { terrainParts } from './bake/parts/terrain.mjs';
 import { townParts } from './bake/parts/town.mjs';
@@ -49,12 +51,22 @@ if (args.has('--if-stale') && existsSync(OUT) && existsSync(META)) {
 const t0 = Date.now();
 
 // Scene parts. Each is { name, geometry (indexed, with normals), albedo
-// (Float32 RGB per vertex), collide, footprint (m), tile? (m), step? }.
-// collide is 'ground' (walkable surface), 'solid' (also blocks sideways
-// movement) or false. evidence is the part's STATUS key
-// (src/shared/params/schema.js), stored in its nodes' extras. tile and step control export (see bake/export.mjs);
-// parts that meet at a seam must share a step. Add structures here as they
-// are built.
+// (Float32 RGB per vertex), collide, evidence, footprint (m), bias? (m),
+// sunTexture?, tile? (m), step? }.
+// - collide: 'ground' (walkable surface), 'solid' (also blocks sideways
+//   movement) or false.
+// - evidence: the part's STATUS key (src/shared/params/schema.js), stored in
+//   its nodes' extras.
+// - bias: ray origin offset along the normal; small for flat-shaded
+//   buildings, larger for coarse smooth-shaded terrain (default
+//   LIGHTING.bias).
+// - sunTexture { texel (m), k (k×k samples per texel) }: direct sun on the
+//   part's upward faces comes from a top-down shadow texture at this
+//   resolution instead of from the vertices, for sharp shadows. The texture
+//   stores a signed distance to the shadow edge (bake/shadowfield.mjs).
+// - tile, step: export (see bake/export.mjs); parts that meet at a seam
+//   must share a step.
+// Add structures here as they are built.
 const GROUND_STEP = [0.02, 0.02, 0.02];
 const town = townParts();
 const parts = [...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000 })), ...town.parts, vegetationPart()];
@@ -69,17 +81,46 @@ const sun = sunAtApparentSolarTime({ jd0, solarHours: MOMENT.solarHours, ...SITE
 const S = sun.direction;
 console.log(`Sun: altitude ${sun.altitude.toFixed(2)}°, azimuth ${sun.azimuth.toFixed(2)}°`);
 
-// --- Irradiance cache --------------------------------------------------------
-const IRR = 'baked/irradiance.bin';
-const IRR_META = 'baked/irradiance.json';
+// --- Light cache -------------------------------------------------------------
+// Traced light (per-vertex sky, bounce and sun terms, and shadow textures) is
+// cached, keyed on geometry and lighting but not albedo, exposure or tone.
+const CACHE = 'baked/light.bin';
+const CACHE_META = 'baked/light.json';
 const digest = (feed) => { const h = createHash('sha256'); feed(h); return h.digest('hex').slice(0, 16); };
 const bytes = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 const { exposure, toe, ...tracedLighting } = LIGHTING; // runtime-only settings
+const UP = 0.3; // faces with n.y above this take their sun from the texture
+
+// Shadow-texture layout: the part's x/z bounds on its texel grid.
+const textures = [];
+parts.forEach((p, pi) => {
+  if (!p.sunTexture) return;
+  const pos = p.geometry.attributes.position.array;
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, top = -Infinity;
+  for (let i = 0; i < pos.length; i += 3) {
+    minX = Math.min(minX, pos[i]); maxX = Math.max(maxX, pos[i]);
+    minZ = Math.min(minZ, pos[i + 2]); maxZ = Math.max(maxZ, pos[i + 2]);
+    top = Math.max(top, pos[i + 1]);
+  }
+  const { texel, k = 1 } = p.sunTexture;
+  const x0 = Math.floor(minX / texel) * texel, z0 = Math.floor(minZ / texel) * texel;
+  const width = Math.ceil((maxX - x0) / texel), height = Math.ceil((maxZ - z0) / texel);
+  if (width > 4096 || height > 4096) throw new Error(`${p.name}: shadow texture ${width}×${height} exceeds 4096`);
+  textures.push({ pi, part: p.name, x0, z0, texel, k, width, height, top: top + 1, bias: p.bias ?? LIGHTING.bias });
+});
+const textured = parts.map((p) => {
+  if (!p.sunTexture) return null;
+  const n = p.geometry.attributes.normal.array;
+  const flags = new Uint8Array(n.length / 3);
+  for (let i = 0; i < flags.length; i++) flags[i] = n[i * 3 + 1] > UP ? 1 : 0;
+  return flags;
+});
+
 const geometryKey = digest((h) => {
-  h.update(readFileSync(new URL('./bake/radiance.mjs', import.meta.url)));
-  h.update(JSON.stringify({ tracedLighting, sky: skyRadiance.toString(), S }));
+  for (const f of ['radiance.mjs', 'shadowfield.mjs']) h.update(readFileSync(new URL(`./bake/${f}`, import.meta.url)));
+  h.update(JSON.stringify({ tracedLighting, sky: skyRadiance.toString(), S, UP }));
   for (const p of parts) {
-    h.update(`${p.name}|${p.footprint ?? 0}|`);
+    h.update(`${p.name}|${p.footprint ?? 0}|${p.bias ?? ''}|${JSON.stringify(p.sunTexture ?? null)}|`);
     h.update(bytes(p.geometry.attributes.position.array));
     h.update(bytes(p.geometry.attributes.normal.array));
     h.update(bytes(p.geometry.index.array));
@@ -87,28 +128,31 @@ const geometryKey = digest((h) => {
 });
 const albedoKey = digest((h) => { for (const p of parts) h.update(bytes(p.albedo)); });
 const total = parts.reduce((s, p) => s + p.geometry.attributes.position.count, 0);
+const totalTexels = textures.reduce((s, t) => s + t.width * t.height, 0);
 
-let irradiance = null; // one Float32Array per part
+let light = null; // { vertices: Float32Array[] (5 per vertex), maps: Uint8Array[] }
 let tracedSamples = samples;
-if (!args.has('--relight') && existsSync(IRR) && existsSync(IRR_META)) {
-  const meta = JSON.parse(readFileSync(IRR_META, 'utf8'));
+if (!args.has('--relight') && existsSync(CACHE) && existsSync(CACHE_META)) {
+  const meta = JSON.parse(readFileSync(CACHE_META, 'utf8'));
   const fits = meta.geometryKey === geometryKey && meta.samples >= samples
     && !(args.has('--strict') && meta.albedoKey !== albedoKey);
   if (fits) {
-    const buf = readFileSync(IRR);
-    const all = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    const buf = readFileSync(CACHE);
+    const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
     let o = 0;
-    irradiance = parts.map((p) => { const n = p.geometry.attributes.position.count * 3; const a = all.subarray(o, o + n); o += n; return a; });
+    const vertices = parts.map((p) => { const n = p.geometry.attributes.position.count * 5; const a = new Float32Array(ab, o, n); o += n * 4; return a; });
+    const maps = textures.map((t) => { const n = t.width * t.height; const a = new Uint8Array(ab, o, n); o += n; return a; });
+    light = { vertices, maps };
     tracedSamples = meta.samples;
-    console.log(`Reusing traced irradiance (${meta.samples} sky samples${meta.albedoKey === albedoKey ? '' : '; bounce light from previous albedo'}).`);
+    console.log(`Reusing traced light (${meta.samples} sky samples${meta.albedoKey === albedoKey ? '' : '; bounce light from previous albedo'}).`);
   }
 }
 
-// --- Bake ------------------------------------------------------------------
-// Vertices go out in batches from a shared counter, so fast and slow regions
+// --- Trace -------------------------------------------------------------------
+// Work goes out in batches from a shared counter, so fast and slow regions
 // balance across workers. Seeds depend only on the vertex, so the result does
 // not depend on the thread count.
-if (!irradiance) {
+if (!light) {
   const merged = mergeGeometries(parts.map((p) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', p.geometry.attributes.position);
@@ -125,30 +169,42 @@ if (!irradiance) {
     albedo: mergedAlbedo,
     bvh: MeshBVH.serialize(bvh, { cloneBuffers: false }),
   };
-  const BATCH = 2048;
   const jobs = parts.map((p, pi) => ({
     positions: p.geometry.attributes.position.array,
     normals: p.geometry.attributes.normal.array,
     footprint: p.footprint ?? 0,
+    bias: p.bias ?? LIGHTING.bias,
     seedBase: pi * 1e7,
-    irradiance: new SharedArrayBuffer(p.geometry.attributes.position.count * 3 * 4),
+    textured: textured[pi],
+    out: new SharedArrayBuffer(p.geometry.attributes.position.count * 5 * 4),
+  }));
+  const texJobs = textures.map((t) => ({
+    ...t,
+    positions: parts[t.pi].geometry.attributes.position.array,
+    index: parts[t.pi].geometry.index.array,
+    out: new SharedArrayBuffer(t.width * t.height * t.k * t.k),
   }));
   const batches = [];
   parts.forEach((p, pi) => {
     const count = p.geometry.attributes.position.count;
-    for (let s = 0; s < count; s += BATCH) batches.push([pi, s, Math.min(count, s + BATCH)]);
+    for (let s = 0; s < count; s += 2048) batches.push(['v', pi, s, Math.min(count, s + 2048)]);
+  });
+  texJobs.forEach((t, ti) => {
+    const count = t.width * t.height;
+    for (let s = 0; s < count; s += 16384) batches.push(['t', ti, s, Math.min(count, s + 16384)]);
   });
   const counter = new SharedArrayBuffer(4);
-  let done = 0, lastReport = 0;
+  const done = { v: 0, t: 0 };
+  let lastReport = 0;
   await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
     const w = new Worker(new URL('./bake/worker.mjs', import.meta.url), {
-      workerData: { scene, sun: S, samples, parts: jobs, batches, counter },
+      workerData: { scene, sun: S, samples, parts: jobs, textures: texJobs, batches, counter },
     });
     w.on('message', (m) => {
-      done += m.done;
-      if (Date.now() - lastReport > 1000 || done === total) {
+      done[m.kind] += m.done;
+      if (Date.now() - lastReport > 1000) {
         lastReport = Date.now();
-        process.stdout.write(`\rTracing ${((done / total) * 100).toFixed(0)}% of ${total} vertices`);
+        process.stdout.write(`\rTracing ${((done.v / total) * 100).toFixed(0)}% of ${total} vertices, ${((done.t / Math.max(1, totalTexels)) * 100).toFixed(0)}% of ${totalTexels} texels`);
       }
     });
     w.on('error', reject);
@@ -156,27 +212,50 @@ if (!irradiance) {
   })));
   process.stdout.write('\n');
   console.log(`Traced in ${((Date.now() - t0) / 1000).toFixed(1)} s with ${samples} sky samples on ${threads} threads`);
-  irradiance = jobs.map((j) => new Float32Array(j.irradiance));
+  const maps = texJobs.map((t) => shadowField(new Uint8Array(t.out), t.width, t.height, t.k));
+  light = { vertices: jobs.map((j) => new Float32Array(j.out)), maps };
   mkdirSync('baked', { recursive: true });
-  const all = new Float32Array(total * 3);
-  let off = 0;
-  for (const a of irradiance) { all.set(a, off); off += a.length; }
-  writeFileSync(IRR, bytes(all));
-  writeFileSync(IRR_META, `${JSON.stringify({ geometryKey, albedoKey, samples }, null, 2)}\n`);
+  writeFileSync(CACHE, Buffer.concat([...light.vertices.map(bytes), ...light.maps.map(bytes)]));
+  writeFileSync(CACHE_META, `${JSON.stringify({ geometryKey, albedoKey, samples }, null, 2)}\n`);
 }
 
 // --- Export ----------------------------------------------------------------
-// Stored per vertex: albedo (linear, COLOR_0) and irradiance (_IRRADIANCE,
-// divided by irradianceScale), both 16-bit normalized. The runtime shader
-// multiplies them, adds fog and tone-maps with `exposure` and `toe`.
-const toU16 = (a, scale) => {
-  const out = new Uint16Array(a.length);
-  for (let i = 0; i < a.length; i++) out[i] = Math.round(Math.min(1, Math.max(0, a[i] / scale)) * 65535);
+// Stored per vertex: albedo (COLOR_0, linear) and _IRRADIANCE (VEC4): RGB is
+// sky + bounce, plus the shadowed sun where the vertex carries it, divided by
+// irradianceScale; A is n·S for faces whose sun visibility comes from the
+// part's shadow texture. The runtime shader multiplies them out, adds fog
+// and tone-maps with `exposure` and `toe`.
+const sunRadiance = LIGHTING.sunColor.map((c) => c * LIGHTING.sunIntensity);
+const irradiance = parts.map((p, pi) => {
+  const L = light.vertices[pi];
+  const n = p.geometry.attributes.position.count;
+  const rgb = new Float32Array(n * 3), a = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const viaTexture = textured[pi]?.[i];
+    for (let c = 0; c < 3; c++) rgb[i * 3 + c] = L[i * 5 + c] + (viaTexture ? 0 : sunRadiance[c] * L[i * 5 + 3]);
+    a[i] = viaTexture ? L[i * 5 + 4] : 0;
+  }
+  return { rgb, a };
+});
+let peak = 0;
+for (const { rgb } of irradiance) for (let i = 0; i < rgb.length; i++) if (rgb[i] > peak) peak = rgb[i];
+const irradianceScale = Math.ceil(peak * 4) / 4 || 1;
+const u16 = (x) => Math.round(Math.min(1, Math.max(0, x)) * 65535);
+const packIrradiance = ({ rgb, a }) => {
+  const out = new Uint16Array(a.length * 4);
+  for (let i = 0; i < a.length; i++) {
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = u16(rgb[i * 3 + c] / irradianceScale);
+    out[i * 4 + 3] = u16(a[i]);
+  }
   return out;
 };
-let peak = 0;
-for (const a of irradiance) for (let i = 0; i < a.length; i++) if (a[i] > peak) peak = a[i];
-const irradianceScale = Math.ceil(peak * 4) / 4 || 1;
+const packAlbedo = (alb) => Uint16Array.from(alb, u16);
+const sunMaps = parts.map((p, pi) => {
+  const ti = textures.findIndex((t) => t.pi === pi);
+  if (ti < 0) return null;
+  const t = textures[ti];
+  return { png: encodeGreyPng(light.maps[ti], t.width, t.height), bounds: [t.x0, t.z0, t.width * t.texel, t.height * t.texel] };
+});
 
 // Sky and fog as radiance, tone-mapped at runtime like the ground.
 const skyAt = (d) => skyRadiance(d, S, [0, 0, 0]);
@@ -192,11 +271,12 @@ const sky = {
 mkdirSync('baked', { recursive: true });
 const stats = await writeScene(OUT, parts.map((p, pi) => ({
   ...p,
-  attributes: { COLOR_0: toU16(p.albedo, 1), _IRRADIANCE: toU16(irradiance[pi], irradianceScale) },
+  attributes: { COLOR_0: packAlbedo(p.albedo), _IRRADIANCE: packIrradiance(irradiance[pi]) },
+  sunMap: sunMaps[pi],
 })), {
   moment: { ...MOMENT },
   sun: { altitude: sun.altitude, azimuth: sun.azimuth, direction: S },
-  lighting: { exposure: LIGHTING.exposure, toe: LIGHTING.toe, irradianceScale },
+  lighting: { exposure: LIGHTING.exposure, toe: LIGHTING.toe, irradianceScale, sunRadiance },
   sky,
   origin: SITE.origin,
   spawn: town.spawn,

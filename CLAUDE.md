@@ -12,17 +12,21 @@ for commands and layout.
   multiplies them, applies fog in radiance space, exposure and the tone curve
   (`src/render/tonemap.js`); there are no runtime lights. Sky radiances,
   exposure and the irradiance scale travel in the scene's `extras`.
-  Irradiance is cached (`baked/irradiance.bin`) keyed on geometry and
-  lighting, so albedo/exposure changes re-export in seconds; `--relight`
-  forces a trace. The lighting kernel
-  (`tools/bake/radiance.mjs`) runs in worker threads; results must not depend
-  on the thread count (seeds are per vertex).
+  Parts with a `sunTexture` take direct sun on upward faces (n.y > 0.3) from
+  a top-down shadow texture instead: a signed distance field
+  (`tools/bake/shadowfield.mjs`) whose edge contour the shader extracts, so
+  shadow edges stay straight up close. Traced light is cached
+  (`baked/light.bin`) keyed on geometry and lighting, so albedo/exposure
+  changes re-export in seconds; `--relight` forces a trace. The lighting
+  kernel (`tools/bake/radiance.mjs`) runs in worker threads; results must not
+  depend on the thread count (seeds are per vertex and texel).
 - New geometry goes in as a part under `tools/bake/parts/` returning
-  `{ name, geometry, albedo, collide, footprint, tile?, step? }`, registered in
-  the `parts` list in `tools/bake.mjs`. `collide` is `'ground'` (walkable),
-  `'solid'` (also blocks sideways movement) or `false`. Vertex baking needs
-  vertices dense enough to carry shadows; large flat faces should be
-  subdivided (or move to lightmaps).
+  `{ name, geometry, albedo, collide, footprint, evidence, bias?, sunTexture?,
+  tile?, step? }`, registered in the `parts` list in `tools/bake.mjs` (fields
+  documented there). `collide` is `'ground'` (walkable), `'solid'` (also
+  blocks sideways movement) or `false`. Vertex baking needs vertices dense
+  enough to carry shadows; upward surfaces that receive sharp shadows should
+  use a `sunTexture` rather than finer meshes.
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.

@@ -1,18 +1,21 @@
 // Bake worker: rebuilds the lighting kernel from shared data, then takes
-// batches of vertices from a shared counter until none are left.
+// batches from a shared counter until none are left. A batch is either a
+// range of a part's vertices or a range of a shadow texture's texels.
 
 import { parentPort, workerData } from 'node:worker_threads';
 import { createKernel } from './radiance.mjs';
 
-const { scene, sun, samples, parts, batches, counter } = workerData;
+const { scene, sun, samples, parts, textures, batches, counter } = workerData;
 const kernel = createKernel(scene, sun, samples);
 const next = new Int32Array(counter);
-const outputs = parts.map((p) => new Float32Array(p.irradiance));
+const vertexOut = parts.map((p) => new Float32Array(p.out));
+const texelOut = textures.map((t) => new Uint8Array(t.out));
 
 for (;;) {
   const b = Atomics.add(next, 0, 1);
   if (b >= batches.length) break;
-  const [pi, start, end] = batches[b];
-  kernel.bakeRange(parts[pi], start, end, outputs[pi]);
-  parentPort.postMessage({ done: end - start });
+  const [kind, i, start, end] = batches[b];
+  if (kind === 'v') kernel.bakeVertices(parts[i], start, end, vertexOut[i]);
+  else kernel.bakeTexels(textures[i], start, end, texelOut[i]);
+  parentPort.postMessage({ kind, done: end - start });
 }
