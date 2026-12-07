@@ -73,6 +73,7 @@ view's pitch, and touching the ground while flying lands you.
 | `data/osm/` | OpenStreetMap extracts: the town, and waterways over the tile (committed; ODbL) |
 | `data/landcover/` | Land cover and surface reflectance on a 10 m grid (committed) |
 | `research/` | Working notes from research runs |
+| `log/` | Running project log, one file per day |
 | `encyclopedia/` | Articles on the site, the period and the model; rendered to HTML by `tools/encyclopedia.mjs` |
 | `tests/` | `npm test` |
 

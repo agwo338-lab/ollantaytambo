@@ -55,6 +55,12 @@ for commands and layout.
   pure functions; keep it DOM-free and covered by `tests/physics.test.js`.
   Flying altitude must stay exactly constant without vertical input.
 
+## Log
+
+Keep `log/YYYY-MM-DD.md`, one file per day (see `log/README.md`): append an
+entry for each piece of work with what changed, why, decisions and rejected
+options, open threads and commit hashes. Do not rewrite past days.
+
 ## Tests
 
 Keep tests few. Test only logic that is subtle, stable and not exercised by
