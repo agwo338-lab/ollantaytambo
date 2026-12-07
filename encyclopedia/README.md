@@ -6,6 +6,10 @@ Reference articles on Ollantaytambo, its history and this reconstruction.
 
 ### The site and its history
 - [Ollantaytambo](ollantaytambo.md)
+- [Inca town of Ollantaytambo](inca-town-of-ollantaytambo.md)
+- [Temple Hill](temple-hill.md)
+- [Defences of Ollantaytambo](defences-of-ollantaytambo.md)
+- [Landscape of Ollantaytambo in 1536](landscape-of-ollantaytambo-in-1536.md)
 - [June solstice of 1536](june-solstice-of-1536.md)
 
 ### The model

@@ -29,11 +29,19 @@ The sun's declination was +23.50° and the equation of time −0.6 minutes. The
 positions are computed with the low-precision solar algorithm of Meeus, which
 is accurate to about 0.01°.[^meeus]
 
+Over the real horizon, computed from the [terrain model](terrain-model.md),
+the sun reaches Temple Hill at about 07:20 and the town centre at about 08:35;
+the storehouses of Pinkuylluna, on the north-east side of the valley, stay in
+shade until about 09:35.
+
 ## Historical context
 
-The Incas celebrated the June solstice with Inti Raymi, the festival of the
-sun, held in Cusco.[^inti] In June 1536 Cusco was under siege by the forces of
-Manco Inca, which had surrounded the city in early May.[^siege]
+The Incas held Inti Raymi, the principal festival of the sun, in Cusco after
+the June solstice.[^garcilaso] In June 1536 Cusco was under siege by the forces
+of Manco Inca, who had surrounded the city on 6 May and directed the siege
+from Calca.[^siege] In the agricultural year recorded by Guaman Poma, the maize
+harvest falls in May, and June is a month of rest after the harvest, given to
+digging tubers and storing food.[^guamanpoma]
 
 ## In the model
 
@@ -44,5 +52,6 @@ them requires a new [light bake](baked-lighting.md).
 ## References
 
 [^meeus]: Meeus, Jean (1998). *Astronomical Algorithms* (2nd ed.). Richmond, VA: Willmann-Bell. Chapters 25 and 28.
-[^inti]: "Inti Raymi". *Wikipedia*. https://en.wikipedia.org/wiki/Inti_Raymi
+[^garcilaso]: Garcilaso de la Vega (1609). *Comentarios reales de los Incas*. Book VI, chapter XX.
+[^guamanpoma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 1154–1158. https://poma.kb.dk/
 [^siege]: "Siege of Cusco". *Wikipedia*. https://en.wikipedia.org/wiki/Siege_of_Cusco
