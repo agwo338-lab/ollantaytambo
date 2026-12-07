@@ -14,14 +14,15 @@ history), **dropped**.
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| T1 | Block and kancha dimensions, street layout as built (Protzen Figs. 2.10, 2.13; Bingham maps 554–555) | site-layout 2, landmark-coordinates 3, town-plan 1 | partial | Model uses OSM centrelines; Protzen's figures not yet compared |
+| T1 | Block and kancha dimensions, street layout as built (Protzen Figs. 2.10, 2.13; Bingham maps 554–555) | site-layout 2, landmark-coordinates 3, town-plan 1, data-sources-survey | partial | Model uses OSM centrelines; Protzen's figures (open OCR and PDF on archive.org) not yet compared |
 | T2 | Inca plaza: location and extent (up to four blocks, open to the east?) | landmark-coordinates 2 | modelled | Blocks 11–12 open in the model (choice) |
 | T3 | Original kancha door heights: 2.70 m (Gasparini & Margolies) vs "not much taller than modern" (Protzen) | town-plan 9 | modelled | Model uses 2.1 m (choice) |
 | T4 | Plaster colour per building; Late Inca vs Classic | town-plan 7 | modelled | Random per kancha from three hues (choice) |
-| T5 | Street water channels: width, position (centre or along doors) | town-plan 3 | open | Not modelled |
-| T6 | Thatch thickness on houses vs Cobo's "two cubits" | town-plan 11 | open | Model uses 0.35 m |
+| T5 | Street water channels: width, position (centre or along doors) | town-plan 3, data-sources-survey | partial | Size from Valer Barcena 2024 (UNSAAC thesis): 0.25–0.60 m wide, Lariscalle 0.54 × 0.40 m; position still open (Protzen's Pata Calle account, Fig. 2.6). Not modelled |
+| T6 | Thatch thickness on houses vs Cobo's "two cubits" | town-plan 11, data-sources-survey | open | Model uses 0.35 m; lead: Chinchero roofing studies |
 | T7 | Magnetic declination for Protzen's 110.5° bearing (c. 1989) | town-plan 2 | open | Grid orientation comes from OSM instead |
-| T8 | Gibaja (1984) and Hyslop (1990) not read | town-plan 12 | open | |
+| T8 | Gibaja (1984) and Hyslop (1990) not read | town-plan 12, data-sources-survey | open | Neither found online |
+| T9 | Roof pitch: Protzen gives 55–58° from surviving gables; the model uses 60° | data-sources-survey | open | Proposed 56.5° (sourced) in the survey's parameters block; not yet promoted |
 
 ## Temple Hill, terraces and defences
 
@@ -52,12 +53,12 @@ history), **dropped**.
 | V1 | Replace the albedos with measured values? | appearance 1 | answered | Calibrated in the model (ground-cover model) |
 | V2 | Sentinel-2 integer offset; broadband coefficients | appearance 1 | open | |
 | V3 | Pure-surface spectra for grass, granite, rhyolite, phyllite; bedrock map (INGEMMET) | appearance 2–3 | open | |
-| V4 | Field state in June 1536: bare, stubble or green; harvest dates (Cieza, Guaman Poma, Garcilaso) | appearance 4, landscape 6 | modelled | Modern June NDVI pattern used |
-| V5 | Native taxa and densities on the dry lower slopes (Furcraea, Opuntia, Kageneckia, Tecoma); Sacred Valley floristic source | appearance 5, landscape 8 | modelled | Densities are choices |
+| V4 | Field state in June 1536: bare, stubble or green; harvest dates (Cieza, Guaman Poma, Garcilaso) | appearance 4, landscape 6 | modelled | Modern June NDVI pattern used; Marcacocha record (V5) may bear on maize |
+| V5 | Native taxa and densities on the dry lower slopes (Furcraea, Opuntia, Kageneckia, Tecoma); Sacred Valley floristic source | appearance 5, landscape 8, data-sources-survey | modelled | Densities are choices. Lead: Marcacocha palaeoenvironmental dataset (BGS, OGL, doi:10.5285/58d434f7-81ab-4086-b6f2-d90a775ff439), decadal pollen over ~1,200 years; not downloaded |
 | V6 | Agave americana, Opuntia ficus-indica before 1536 | appearance 6 | open | Eucalyptus and Spartium settled as absent |
 | V7 | Date of eucalyptus introduction in the Cusco valleys (1860s single-sourced) | landscape 4 | open | Does not affect the model |
 | V8 | Separating eucalyptus from native stands in modern imagery | appearance 8 | modelled | Plantations replaced by scrub woodland |
-| V9 | Modern features in the DEM: railway, station, road, bridges, flood walls, buildings | landscape 1 | open | Still in the elevation data |
+| V9 | Modern features in the DEM: railway, station, road, bridges, flood walls, buildings | landscape 1, data-sources-survey | open | Still in the elevation data. Leads: Zenodo 18920925 (UAV LiDAR DEM, CC BY 4.0, extent unknown); SAN 1956 aerial frames 8485-1022 to -1024 (licence unknown) |
 | V10 | Debris flows on the Patakancha fan since 1536 | landscape 3 | open | |
 | V11 | Veronica's glacier c. 1536; visibility from town | landscape 5 | open | |
 | V12 | June haze and burning; climate normals (SENAMHI) | landscape 7 | open | |
@@ -85,3 +86,6 @@ history), **dropped**.
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
 | A1 | ESRI LULC (signed URLs), ETH canopy, Hansen tile, CHM v2, Dynamic World | appearance 7 | dropped | WorldCover and Sentinel-2 suffice for now |
+| A2 | Does CORONA/KH-9 imagery cover the valley (EarthExplorer needs an account)? | data-sources-survey | open | |
+| A3 | Does the AMNH Shippee-Johnson 1931 set contain an Ollantaytambo frame, and under what terms? | data-sources-survey | open | Finding aid returned 403 |
+| A4 | Licence of the UNSAAC repository (Valer thesis); Ministerio de Cultura / Qhapaq Ñan GIS layers: downloadable, licence? | data-sources-survey | open | Sites unreachable from the run |
