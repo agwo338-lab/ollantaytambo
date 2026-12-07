@@ -7,6 +7,10 @@
 // Call engage() from a click to capture the mouse. Where the browser refuses
 // pointer lock (some embedded frames), it falls back to drag-to-look.
 //
+// Browsers (notably Chrome) occasionally report a single mousemove with a huge
+// bogus movement under pointer lock, which made the view jump. Raw
+// (unaccelerated) input avoids it where supported, and outliers are dropped.
+//
 // Ctrl is not used for sprint (Minecraft's default) because Ctrl+W closes the
 // browser tab.
 
@@ -29,13 +33,15 @@ export class PlayerControls {
     this.active = false; // receiving input (pointer locked, or drag fallback)
     this.dragMode = false;
     this.sensitivity = 0.0022;
+    this.maxMovement = 200; // px per event; larger is treated as a glitch
+    this.skipMoves = 0;
     this.lastForwardPress = -Infinity;
     this.onActiveChange = () => {};
 
     element.addEventListener('click', () => { if (!this.active) this.engage(); });
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === element;
-      if (locked) this.dragMode = false;
+      if (locked) { this.dragMode = false; this.skipMoves = 2; }
       if (!this.dragMode) this.#setActive(locked);
     });
     document.addEventListener('pointerlockerror', () => this.#fallBack());
@@ -47,12 +53,23 @@ export class PlayerControls {
 
   engage() {
     if (this.dragMode) { this.#setActive(true); return; }
+    const plain = () => {
+      try {
+        const request = this.element.requestPointerLock();
+        if (request && request.catch) request.catch(() => this.#fallBack());
+      } catch {
+        this.#fallBack();
+      }
+    };
+    let raw;
     try {
-      const request = this.element.requestPointerLock();
-      if (request && request.catch) request.catch(() => this.#fallBack());
+      raw = this.element.requestPointerLock({ unadjustedMovement: true });
     } catch {
-      this.#fallBack();
+      plain();
+      return;
     }
+    // Browsers without raw input reject with NotSupportedError: retry plainly.
+    if (raw && raw.catch) raw.catch((err) => (err && err.name === 'NotSupportedError' ? plain() : this.#fallBack()));
   }
 
   #fallBack() {
@@ -71,6 +88,9 @@ export class PlayerControls {
     if (!this.active) return;
     // In drag mode, look only while the left button is held.
     if (this.dragMode && !(e.buttons & 1)) return;
+    // The first events after locking can carry the cursor's jump to centre.
+    if (this.skipMoves > 0) { this.skipMoves--; return; }
+    if (Math.abs(e.movementX) > this.maxMovement || Math.abs(e.movementY) > this.maxMovement) return;
     const p = this.player;
     p.yaw -= e.movementX * this.sensitivity;
     p.pitch -= e.movementY * this.sensitivity;
