@@ -4,6 +4,9 @@
 //   double-tap W    sprint            Shift        sneak / fly down
 //   mouse wheel     flight speed      Esc          release the mouse
 //
+// Call engage() from a click to capture the mouse. Where the browser refuses
+// pointer lock (some embedded frames), it falls back to drag-to-look.
+//
 // Ctrl is not used for sprint (Minecraft's default) because Ctrl+W closes the
 // browser tab.
 
@@ -23,25 +26,51 @@ export class PlayerControls {
     this.player = player;
     this.element = element;
     this.input = { forward: false, back: false, left: false, right: false, up: false, down: false };
-    this.locked = false;
+    this.active = false; // receiving input (pointer locked, or drag fallback)
+    this.dragMode = false;
     this.sensitivity = 0.0022;
     this.lastForwardPress = -Infinity;
-    this.onLockChange = () => {};
+    this.onActiveChange = () => {};
 
-    element.addEventListener('click', () => element.requestPointerLock());
+    element.addEventListener('click', () => { if (!this.active) this.engage(); });
     document.addEventListener('pointerlockchange', () => {
-      this.locked = document.pointerLockElement === element;
-      if (!this.locked) for (const k in this.input) this.input[k] = false;
-      this.onLockChange(this.locked);
+      const locked = document.pointerLockElement === element;
+      if (locked) this.dragMode = false;
+      if (!this.dragMode) this.#setActive(locked);
     });
+    document.addEventListener('pointerlockerror', () => this.#fallBack());
     document.addEventListener('mousemove', (e) => this.#look(e));
     document.addEventListener('keydown', (e) => this.#key(e, true));
     document.addEventListener('keyup', (e) => this.#key(e, false));
     element.addEventListener('wheel', (e) => this.#wheel(e), { passive: false });
   }
 
+  engage() {
+    if (this.dragMode) { this.#setActive(true); return; }
+    try {
+      const request = this.element.requestPointerLock();
+      if (request && request.catch) request.catch(() => this.#fallBack());
+    } catch {
+      this.#fallBack();
+    }
+  }
+
+  #fallBack() {
+    this.dragMode = true;
+    this.#setActive(true);
+  }
+
+  #setActive(active) {
+    if (active === this.active) return;
+    this.active = active;
+    if (!active) for (const k in this.input) this.input[k] = false;
+    this.onActiveChange(active, this.dragMode);
+  }
+
   #look(e) {
-    if (!this.locked) return;
+    if (!this.active) return;
+    // In drag mode, look only while the left button is held.
+    if (this.dragMode && !(e.buttons & 1)) return;
     const p = this.player;
     p.yaw -= e.movementX * this.sensitivity;
     p.pitch -= e.movementY * this.sensitivity;
@@ -50,8 +79,12 @@ export class PlayerControls {
   }
 
   #key(e, down) {
+    if (this.dragMode && this.active && down && e.code === 'Escape') {
+      this.#setActive(false);
+      return;
+    }
     const action = KEYS[e.code];
-    if (!action || !this.locked) return;
+    if (!action || !this.active) return;
     e.preventDefault();
     if (down && !e.repeat) {
       if (action === 'up') pressJump(this.player, e.timeStamp);
@@ -64,7 +97,7 @@ export class PlayerControls {
   }
 
   #wheel(e) {
-    if (!this.locked) return;
+    if (!this.active) return;
     e.preventDefault();
     const p = this.player;
     const f = e.deltaY < 0 ? 1.25 : 0.8;

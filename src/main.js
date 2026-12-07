@@ -61,9 +61,15 @@ player.position.y = groundAt(0, 0, 10000) ?? 2850;
 
 const controls = new PlayerControls(player, renderer.domElement);
 const overlay = document.getElementById('overlay');
-controls.onLockChange = (locked) => overlay.classList.toggle('hidden', locked);
+overlay.addEventListener('click', () => controls.engage());
+controls.onActiveChange = (active, dragMode) => {
+  overlay.classList.toggle('hidden', active);
+  document.body.classList.toggle('drag-look', active && dragMode);
+  if (!active && dragMode) status.textContent = 'Click to continue (drag to look)';
+};
 document.getElementById('moment').textContent = formatMoment(info.moment);
 status.textContent = 'Click to explore';
+overlay.classList.add('ready');
 const hud = document.getElementById('hud');
 
 window.addEventListener('resize', () => {
