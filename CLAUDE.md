@@ -8,13 +8,25 @@ for commands and layout.
 
 - Lighting is baked. `tools/bake.mjs` ray-traces sun (soft, footprint-sampled),
   sky visibility and one bounce per vertex, tone-maps, and writes unlit vertex
-  colours to `public/baked/scene.glb` (KHR_materials_unlit). The runtime uses
+  colours to `baked/scene.glb` (KHR_materials_unlit). The runtime uses
   no lights and `NoToneMapping`. Sky dome and fog colours are computed by the
-  bake and passed in the scene's `extras`.
+  bake and passed in the scene's `extras`. The lighting kernel
+  (`tools/bake/radiance.mjs`) runs in worker threads; results must not depend
+  on the thread count (seeds are per vertex).
 - New geometry goes in as a part under `tools/bake/parts/` returning
-  `{ name, geometry, albedo, collide, footprint }`, registered in the `parts`
-  list in `tools/bake.mjs`. Vertex baking needs vertices dense enough to carry
-  shadows; large flat faces should be subdivided (or move to lightmaps).
+  `{ name, geometry, albedo, collide, footprint, tile?, step? }`, registered in
+  the `parts` list in `tools/bake.mjs`. `collide` is `'ground'` (walkable),
+  `'solid'` (also blocks sideways movement) or `false`. Vertex baking needs
+  vertices dense enough to carry shadows; large flat faces should be
+  subdivided (or move to lightmaps).
+- Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
+  quantizes positions to 16 bits on a global grid and compresses with meshopt.
+  Parts that meet at a seam must share a quantization `step`.
+- The browser imports the GLB as a hashed asset (`baked/scene.glb?url`);
+  `/assets/*` is served immutable. `predev`/`prebuild` rebake only when the
+  input hash in `tools/bake/cache.mjs` changes; add new bake inputs to its
+  `ROOTS`. Vercel builds run the bake without network access, so everything
+  it reads must be committed.
 - Scene frame: x east, y metres above sea level (EGM2008), z south; origin at
   the town centre (13.2581° S, 72.2633° W). Convert with `lonLatToScene` /
   `sceneToLonLat` in `src/shared/config.js`.

@@ -1,16 +1,20 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { SITE } from './shared/config.js';
 import { createPlayer, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
 import { createSky } from './render/sky.js';
 import { formatMoment, updateHud } from './hud.js';
+import { createStats } from './render/stats.js';
+// Imported as a URL so the build content-hashes it and it can be cached forever.
+import sceneUrl from '../baked/scene.glb?url';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 // Lighting and tone mapping are baked into the vertex colours.
@@ -22,13 +26,16 @@ const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerH
 camera.rotation.order = 'YXZ';
 
 const status = document.getElementById('status');
-const gltf = await new GLTFLoader().loadAsync('baked/scene.glb', (e) => {
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(sceneUrl, (e) => {
   if (e.total) status.textContent = `Loading ${Math.round((e.loaded / e.total) * 100)}%`;
 }).catch((err) => {
-  status.textContent = 'Could not load baked/scene.glb. Run `npm run bake`.';
+  status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
 });
 scene.add(gltf.scene);
+// The scene is static: compute its matrices once.
+gltf.scene.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
+gltf.scene.updateMatrixWorld(true);
 
 const info = gltf.scene.userData;
 const sky = createSky(info.sky, info.sun.direction);
@@ -102,6 +109,7 @@ document.getElementById('moment').textContent = formatMoment(info.moment);
 status.textContent = 'Click to explore';
 overlay.classList.add('ready');
 const hud = document.getElementById('hud');
+const stats = createStats(renderer); // shown with #stats in the URL
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -118,7 +126,8 @@ renderer.setAnimationLoop(() => {
   sky.position.copy(camera.position);
   updateHud(hud, player);
   renderer.render(scene, camera);
+  stats?.update();
 });
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene };
+window.__app = { player, camera, scene, controls };

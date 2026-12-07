@@ -1,35 +1,56 @@
 // Bakes the scene's lighting for the configured moment and writes
-// public/baked/scene.glb: unlit meshes whose vertex colours carry the final
-// lit, tone-mapped colour. The browser does no lighting at all.
+// baked/scene.glb: unlit meshes whose vertex colours carry the final lit,
+// tone-mapped colour. The browser does no lighting at all.
 //
-//   node tools/bake.mjs               full bake
-//   node tools/bake.mjs --quick       fewer sky samples, for iteration
-//   node tools/bake.mjs --if-missing  bake only if the output does not exist
+//   node tools/bake.mjs                       full bake
+//   node tools/bake.mjs --quick               fewer sky samples, for iteration
+//   node tools/bake.mjs --if-stale            skip if inputs are unchanged since the last bake
+//   node tools/bake.mjs --if-stale --strict   ...and treat a --quick bake as stale
+//   node tools/bake.mjs --threads=N           worker threads (default: all cores)
 
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { Document, NodeIO } from '@gltf-transform/core';
-import { KHRMaterialsUnlit } from '@gltf-transform/extensions';
 import { MOMENT, SITE } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
+import { inputHash } from './bake/cache.mjs';
+import { writeScene } from './bake/export.mjs';
 import { LIGHTING, skyRadiance, tonemap } from './bake/lighting.mjs';
 import { terrainPart } from './bake/parts/terrain.mjs';
 import { townParts } from './bake/parts/town.mjs';
 
-const OUT = 'public/baked/scene.glb';
-const args = new Set(process.argv.slice(2));
-if (args.has('--if-missing') && existsSync(OUT)) process.exit(0);
-const samples = args.has('--quick') ? 12 : LIGHTING.skySamples;
+const OUT = 'baked/scene.glb';
+const META = 'baked/scene.json';
+const argv = process.argv.slice(2);
+const args = new Set(argv);
+const quick = args.has('--quick');
+const samples = quick ? 12 : LIGHTING.skySamples;
+const threads = Number(argv.find((a) => a.startsWith('--threads='))?.split('=')[1]) || availableParallelism();
+
+const hash = inputHash();
+if (args.has('--if-stale') && existsSync(OUT) && existsSync(META)) {
+  const last = JSON.parse(readFileSync(META, 'utf8'));
+  if (last.hash === hash && !(args.has('--strict') && last.quick)) {
+    console.log(`Bake is up to date (${hash}${last.quick ? ', quick' : ''}).`);
+    process.exit(0);
+  }
+}
+const t0 = Date.now();
 
 // Scene parts. Each is { name, geometry (indexed, with normals), albedo
-// (Float32 RGB per vertex), collide, footprint (m) }. collide is 'ground'
-// (walkable surface), 'solid' (also blocks sideways movement) or false.
-// Add structures here as they are built.
+// (Float32 RGB per vertex), collide, footprint (m), tile? (m), step? }.
+// collide is 'ground' (walkable surface), 'solid' (also blocks sideways
+// movement) or false. tile and step control export (see bake/export.mjs);
+// parts that meet at a seam must share a step. Add structures here as they
+// are built.
+const GROUND_STEP = [0.02, 0.02, 0.02];
 const town = townParts();
-const parts = [terrainPart({ hole: town.hole }), ...town.parts];
+const parts = [{ ...terrainPart({ hole: town.hole }), tile: 1000 }, ...town.parts];
 for (const p of parts) {
+  if (p.collide === 'ground') p.step ??= GROUND_STEP;
   console.log(`${p.name}: ${p.geometry.attributes.position.count} vertices, ${p.geometry.index.count / 3} triangles`);
 }
 
@@ -38,7 +59,6 @@ const jd0 = jdFromJulianCalendar(MOMENT.year, MOMENT.month, MOMENT.day);
 const sun = sunAtApparentSolarTime({ jd0, solarHours: MOMENT.solarHours, ...SITE.origin });
 const S = sun.direction;
 console.log(`Sun: altitude ${sun.altitude.toFixed(2)}°, azimuth ${sun.azimuth.toFixed(2)}°`);
-const sunRadiance = LIGHTING.sunColor.map((c) => c * LIGHTING.sunIntensity);
 
 // --- Occlusion structure over all parts -------------------------------------
 const merged = mergeGeometries(parts.map((p) => {
@@ -52,125 +72,57 @@ const mergedAlbedo = new Float32Array(merged.attributes.position.count * 3);
   let o = 0;
   for (const p of parts) { mergedAlbedo.set(p.albedo, o); o += p.albedo.length; }
 }
-const bvh = new MeshBVH(merged);
-const ray = new THREE.Ray();
-const mIndex = merged.index.array;
-
-function occluded(origin, dir, near = 0, far = Infinity) {
-  ray.origin.set(origin[0], origin[1], origin[2]);
-  ray.direction.set(dir[0], dir[1], dir[2]);
-  return bvh.raycastFirst(ray, THREE.DoubleSide, near, far);
-}
-
-// Moves a point on a vertex's tangent plane onto the actual surface, so that
-// footprint samples on curved ground are not buried or floating.
-function projectToSurface(q, n, reach) {
-  const from = [q[0] + n[0] * reach, q[1] + n[1] * reach, q[2] + n[2] * reach];
-  const hit = occluded(from, [-n[0], -n[1], -n[2]], 0, reach * 2);
-  if (!hit) return { p: q, n };
-  const hn = hit.face.normal;
-  return { p: [hit.point.x, hit.point.y, hit.point.z], n: [hn.x, hn.y, hn.z] };
-}
-
-// Fixed cosine-weighted hemisphere pattern (Fibonacci spiral on the disc),
-// rotated per vertex by a hash so the pattern does not band.
-const golden = Math.PI * (3 - Math.sqrt(5));
-const pattern = Array.from({ length: samples }, (_, i) => {
-  const r = Math.sqrt((i + 0.5) / samples);
-  const a = i * golden;
-  return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)];
-});
-const hash = (i) => {
-  let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
-  x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16;
-  return (x >>> 0) / 4294967296;
+const bvh = new MeshBVH(merged, { maxDepth: 64 });
+const scene = {
+  positions: merged.attributes.position.array,
+  index: merged.index.array,
+  albedo: mergedAlbedo,
+  bvh: MeshBVH.serialize(bvh, { cloneBuffers: false }),
 };
-
-const sunlit = (p, n) => {
-  const ndl = n[0] * S[0] + n[1] * S[1] + n[2] * S[2];
-  if (ndl <= 0) return 0;
-  const o = [p[0] + n[0] * LIGHTING.bias, p[1] + n[1] * LIGHTING.bias, p[2] + n[2] * LIGHTING.bias];
-  return occluded(o, S) ? 0 : ndl;
-};
-
-const sky = [0, 0, 0];
-function radianceAt(p, n, seed, footprint) {
-  const E = [0, 0, 0];
-
-  // Tangent frame, rotated by a per-vertex angle.
-  const t = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
-  let tx = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]];
-  const tl = Math.hypot(...tx); tx = tx.map((v) => v / tl);
-  const ty = [n[1] * tx[2] - n[2] * tx[1], n[2] * tx[0] - n[0] * tx[2], n[0] * tx[1] - n[1] * tx[0]];
-  const rot = hash(seed) * Math.PI * 2;
-  const cr = Math.cos(rot), sr = Math.sin(rot);
-
-  // Direct sun, averaged over the vertex's footprint on its tangent plane.
-  let direct = 0;
-  for (let k = 0; k < LIGHTING.sunSamples; k++) {
-    const r = k === 0 ? 0 : footprint;
-    const a = rot + (k * Math.PI * 2) / Math.max(1, LIGHTING.sunSamples - 1);
-    const u = r * Math.cos(a), v = r * Math.sin(a);
-    if (r === 0) { direct += sunlit(p, n); continue; }
-    const q = projectToSurface([0, 1, 2].map((c) => p[c] + tx[c] * u + ty[c] * v), n, footprint);
-    direct += sunlit(q.p, q.n);
-  }
-  direct /= LIGHTING.sunSamples;
-  for (let c = 0; c < 3; c++) E[c] += sunRadiance[c] * direct;
-  const o = [p[0] + n[0] * LIGHTING.bias, p[1] + n[1] * LIGHTING.bias, p[2] + n[2] * LIGHTING.bias];
-
-  const ind = [0, 0, 0];
-  for (const [u0, v0, w] of pattern) {
-    const u = u0 * cr - v0 * sr, v = u0 * sr + v0 * cr;
-    const d = [0, 1, 2].map((c) => tx[c] * u + ty[c] * v + n[c] * w);
-    const hit = occluded(o, d);
-    if (!hit) {
-      skyRadiance(d, S, sky);
-      for (let c = 0; c < 3; c++) ind[c] += sky[c];
-    } else {
-      // One bounce: the hit surface's albedo times its direct sun plus a
-      // flat ambient estimate of its own sky light.
-      const fi = hit.faceIndex * 3;
-      const a = mIndex[fi], b = mIndex[fi + 1], cc = mIndex[fi + 2];
-      const hn = hit.face.normal;
-      const hnArr = [hn.x, hn.y, hn.z];
-      const hp = [hit.point.x, hit.point.y, hit.point.z];
-      const hd = sunlit(hp, hnArr);
-      for (let c = 0; c < 3; c++) {
-        const alb = (mergedAlbedo[a * 3 + c] + mergedAlbedo[b * 3 + c] + mergedAlbedo[cc * 3 + c]) / 3;
-        const ambient = (LIGHTING.skyHorizon[c] + LIGHTING.skyZenith[c]) * 0.5 * LIGHTING.skyIntensity * 0.6;
-        ind[c] += alb * (sunRadiance[c] * hd + ambient);
-      }
-    }
-  }
-  for (let c = 0; c < 3; c++) E[c] += ind[c] / samples;
-  return E;
-}
 
 // --- Bake ------------------------------------------------------------------
-const t0 = Date.now();
-const baked = parts.map((part, pi) => {
-  const pos = part.geometry.attributes.position.array;
-  const nor = part.geometry.attributes.normal.array;
-  const count = pos.length / 3;
-  const colors = new Uint16Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
-    const n = [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
-    const E = radianceAt(p, n, i + pi * 1e7, part.footprint ?? 0);
-    const out = tonemap([0, 1, 2].map((c) => part.albedo[i * 3 + c] * E[c]));
-    for (let c = 0; c < 3; c++) colors[i * 3 + c] = Math.round(out[c] * 65535);
-    if (i % 20000 === 0) process.stdout.write(`\r${part.name}: ${((i / count) * 100).toFixed(0)}%`);
-  }
-  process.stdout.write(`\r${part.name}: 100%\n`);
-  return { part, colors };
+// Vertices go out in batches from a shared counter, so fast and slow regions
+// balance across workers. Seeds depend only on the vertex, so the result does
+// not depend on the thread count.
+const BATCH = 2048;
+const jobs = parts.map((p, pi) => ({
+  positions: p.geometry.attributes.position.array,
+  normals: p.geometry.attributes.normal.array,
+  albedo: p.albedo,
+  footprint: p.footprint ?? 0,
+  seedBase: pi * 1e7,
+  colors: new SharedArrayBuffer(p.geometry.attributes.position.count * 3 * 2),
+}));
+const batches = [];
+parts.forEach((p, pi) => {
+  const count = p.geometry.attributes.position.count;
+  for (let s = 0; s < count; s += BATCH) batches.push([pi, s, Math.min(count, s + BATCH)]);
 });
-console.log(`Baked in ${((Date.now() - t0) / 1000).toFixed(1)} s with ${samples} sky samples`);
+const total = parts.reduce((s, p) => s + p.geometry.attributes.position.count, 0);
+const counter = new SharedArrayBuffer(4);
+let done = 0, lastReport = 0;
+await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
+  const w = new Worker(new URL('./bake/worker.mjs', import.meta.url), {
+    workerData: { scene, sun: S, samples, parts: jobs, batches, counter },
+  });
+  w.on('message', (m) => {
+    done += m.done;
+    if (Date.now() - lastReport > 1000 || done === total) {
+      lastReport = Date.now();
+      process.stdout.write(`\rBaking ${((done / total) * 100).toFixed(0)}% of ${total} vertices`);
+    }
+  });
+  w.on('error', reject);
+  w.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`bake worker exited with ${code}`))));
+})));
+process.stdout.write('\n');
+console.log(`Baked in ${((Date.now() - t0) / 1000).toFixed(1)} s with ${samples} sky samples on ${threads} threads`);
 
 // Display colours for the runtime sky dome and fog, through the same tonemap.
 const skyAt = (d) => tonemap(skyRadiance(d, S));
 const horizonDir = [S[0], 0, S[2]];
 const hl = Math.hypot(...horizonDir) || 1;
+const sunRadiance = LIGHTING.sunColor.map((c) => c * LIGHTING.sunIntensity);
 const display = {
   zenith: skyAt([0, 1, 0]),
   horizon: skyAt([-horizonDir[0] / hl, 0, -horizonDir[2] / hl]),
@@ -179,36 +131,14 @@ const display = {
 };
 
 // --- Export ----------------------------------------------------------------
-const doc = new Document();
-const unlit = doc.createExtension(KHRMaterialsUnlit).setRequired(true);
-const buffer = doc.createBuffer();
-const material = doc.createMaterial('baked')
-  .setExtension('KHR_materials_unlit', unlit.createUnlit())
-  .setBaseColorFactor([1, 1, 1, 1]);
-const scene = doc.createScene('ollantaytambo-1536');
-
-for (const { part, colors } of baked) {
-  const g = part.geometry;
-  const prim = doc.createPrimitive()
-    .setMaterial(material)
-    .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setBuffer(buffer)
-      .setArray(new Float32Array(g.attributes.position.array)))
-    .setAttribute('COLOR_0', doc.createAccessor().setType('VEC3').setBuffer(buffer)
-      .setArray(colors).setNormalized(true))
-    .setIndices(doc.createAccessor().setType('SCALAR').setBuffer(buffer)
-      .setArray(new Uint32Array(g.index.array)));
-  const mesh = doc.createMesh(part.name).addPrimitive(prim);
-  scene.addChild(doc.createNode(part.name).setMesh(mesh).setExtras({ collide: part.collide || false }));
-}
-
-scene.setExtras({
+mkdirSync('baked', { recursive: true });
+const stats = await writeScene(OUT, parts.map((p, pi) => ({ ...p, colors: new Uint16Array(jobs[pi].colors) })), {
   moment: { ...MOMENT },
   sun: { altitude: sun.altitude, azimuth: sun.azimuth, direction: S },
   sky: display,
   origin: SITE.origin,
   spawn: town.spawn,
 });
-
-mkdirSync('public/baked', { recursive: true });
-await new NodeIO().registerExtensions([KHRMaterialsUnlit]).write(OUT, doc);
-console.log(`Wrote ${OUT}`);
+writeFileSync(META, `${JSON.stringify({ hash, quick, samples, builtAt: new Date().toISOString() }, null, 2)}\n`);
+console.log(`Wrote ${OUT}: ${(statSync(OUT).size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles` +
+  (stats.floatTiles ? ` (${stats.floatTiles} unquantized)` : '') + `, total ${((Date.now() - t0) / 1000).toFixed(1)} s`);

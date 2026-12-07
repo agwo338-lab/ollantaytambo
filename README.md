@@ -15,14 +15,20 @@ npm install
 npm run dev
 ```
 
-`npm run dev` bakes the lighting first if `public/baked/scene.glb` does not
-exist. After changing the scene, the lighting model or the moment, rebake:
+`npm run dev` and `npm run build` bake the lighting first when anything the
+bake reads has changed since the last bake (bake code, `src/shared/`, `data/`,
+locked dependencies). To rebake by hand:
 
 ```bash
 npm run bake
 ```
 
-`npm run bake -- --quick` uses fewer sky samples for faster iteration.
+`npm run bake:quick` uses fewer sky samples for faster iteration; `npm run
+build` always replaces a quick bake with a full one. The bake runs on all
+cores (`-- --threads=N` to limit it) and writes `baked/scene.glb` plus
+`baked/scene.json` (input hash).
+
+Append `#stats` to the URL for frame time, draw calls and triangle counts.
 
 ## Controls
 
@@ -47,11 +53,15 @@ view's pitch, and touching the ground while flying lands you.
 |---|---|
 | `src/shared/` | Code used by both the bake and the browser: scene constants, solar position |
 | `src/player/` | Player physics (pure, tested) and DOM input |
-| `src/render/` | Sky dome |
+| `src/render/` | Sky dome, `#stats` readout |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/terrain/` |
-| `tools/bake.mjs` | Ray-traced light bake; writes `public/baked/scene.glb` |
-| `tools/bake/parts/` | Scene parts the bake assembles (currently terrain only) |
+| `tools/fetch-osm.mjs` | Downloads OpenStreetMap streets and waterways for the town to `data/osm/` |
+| `tools/bake.mjs` | Ray-traced light bake; writes `baked/scene.glb` |
+| `tools/bake/` | Lighting kernel and worker, exporter, input hash |
+| `tools/bake/parts/` | Scene parts the bake assembles: terrain, town |
+| `tools/bake/town/` | Street grid from OpenStreetMap; building geometry |
 | `data/terrain/` | Resampled heightmap (committed) |
+| `data/osm/` | OpenStreetMap extract for the town (committed; ODbL) |
 | `research/` | Working notes from research runs |
 | `encyclopedia/` | Articles on the site, the period and the model |
 | `tests/` | `npm test` |
