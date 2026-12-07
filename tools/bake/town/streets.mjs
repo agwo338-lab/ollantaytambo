@@ -207,7 +207,7 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
   const keys = [groundEntry];
   const entry = (e) => { const i = keys.findIndex((k) => k.key === e.key); return i >= 0 ? i : keys.push(e) - 1; };
   const paveEntry = (chain) => entry({
-    key: `street:${chain.name}`, label: `${chain.name}: paved carriageway`, kind: 'street', evidence: 'inferred', source: 'valer2024',
+    key: `street:${chain.name}`, label: `${chain.name}: paved carriageway`, kind: 'street', pattern: 'paving', evidence: 'inferred', source: 'valer2024',
     ref: 'pp. 133–135, small flat stones in clay mortar, described for Chachacomayoq and Chaupi Calle (restored in cement)',
   });
   const channelEntry = (ch) => entry({ key: `channel:${ch.key}`, label: ch.label, kind: 'canal', evidence: 'sourced', source: 'valer2024', ref: `${ch.ref}; section restored in cement` });

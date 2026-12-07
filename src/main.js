@@ -5,7 +5,8 @@ import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { SITE } from './shared/config.js';
 import { createPlayer, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
-import { createBakedMaterial, featureColorTexture } from './render/bakedMaterial.js';
+import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
+import { TOWN } from './shared/params/index.js';
 import { createSky } from './render/sky.js';
 import { formatMoment, updateHud } from './hud.js';
 import { attributions, SOURCES } from './shared/sources.js';
@@ -51,7 +52,7 @@ scene.add(sky);
 // the readout its text and the evidence overlay its colour.
 const fog = { color: info.sky.horizon, near: 4000, far: 30000 };
 const featureTable = manifest.features ?? [];
-const featureColors = featureColorTexture(featureTable, (e) => EVIDENCE_COLORS[e.evidence] ?? [1, 1, 1]);
+const featureColors = featureColorTexture(featureTable, (e) => EVIDENCE_COLORS[e.evidence] ?? [1, 1, 1], (e) => PATTERNS[e.pattern] ?? 0);
 const materials = new Map();
 let evidenceMix = 0; // the evidence overlay's strength, 0 when off
 const materialFor = (o) => {
@@ -59,7 +60,7 @@ const materialFor = (o) => {
   const key = sunMap ? part : '';
   if (!materials.has(key)) {
     const map = sunMap ? { texture: o.material.map, bounds: sunMap } : null;
-    const material = createBakedMaterial(info.lighting, fog, map, featureColors);
+    const material = createBakedMaterial(info.lighting, fog, map, featureColors, TOWN.street.stoneSize.value);
     material.uniforms.evidenceMix.value = evidenceMix;
     materials.set(key, material);
   }

@@ -79,6 +79,8 @@ export const TOWN = {
   street: {
     crossFall: p('Carriageway cross-fall toward the channel', 0.03, 'm/m', 'sourced', 'valer2024',
       'Measured on Chachacomayoq toward its central channel (p. 135); Valer reads Chaupi Calle as sloping toward its channels.'),
+    stoneSize: p('Paving stone size', 0.2, 'm', 'choice', 'valer2024',
+      'Valer describes the carriageway stones as small, flat and laid face up (pp. 133–135) without a size; drawn as a pattern on the paving in the viewer.'),
     supplyLevel: p('Water level in the supply channels', 0.5, 'of depth', 'choice', null,
       'Valer, after Gibaja, gives the Pata, Horno and Laris Calle channels a supply function (consumption, irrigation, ritual) fed from the Patacancha; they run today. Half-full is a modelling choice for the dry-season morning.'),
     channel: {

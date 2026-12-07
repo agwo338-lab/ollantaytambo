@@ -52,6 +52,7 @@ surface reflectances in red, green and blue.
 | Great hall eave height | 4.5 m | Modelling choice |  |
 | Great hall setback from the street | 2 m | Modelling choice |  |
 | Carriageway cross-fall toward the channel | 0.03 m/m | Documented[^valer2024] | Measured on Chachacomayoq toward its central channel (p. 135); Valer reads Chaupi Calle as sloping toward its channels. |
+| Paving stone size | 0.2 m | Modelling choice[^valer2024] | Valer describes the carriageway stones as small, flat and laid face up (pp. 133–135) without a size; drawn as a pattern on the paving in the viewer. |
 | Water level in the supply channels | 0.5 of depth | Modelling choice | Valer, after Gibaja, gives the Pata, Horno and Laris Calle channels a supply function (consumption, irrigation, ritual) fed from the Patacancha; they run today. Half-full is a modelling choice for the dry-season morning. |
 | Pata Calle channel width | 0.54 m | Documented[^valer2024] | Sect. 4.4.2.1, Fig. 26 (p. 175); 0.40 m in the lower, disturbed stretch (p. 128). |
 | Pata Calle channel depth | 0.4 m | Documented[^valer2024] | Sect. 4.4.2.1, Fig. 26 (p. 175). |
