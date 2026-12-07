@@ -83,8 +83,45 @@ tile roofs and other details that Protzen considers mistaken.[^protzen]
 
 ## In the model
 
-The town is not yet modelled. The street grid will be placed from
-OpenStreetMap street centrelines, which follow the Inca streets.[^osm]
+The street grid is placed from OpenStreetMap centrelines of the present
+streets, which follow the Inca ones.[^osm] Four long streets run at a bearing
+of about 20°, up the fan towards the north. Seven cross streets are numbered as
+in Protzen; the southern edge is taken as the line of the present Pasaje
+Horno, half a block north of the modern Plaza de Armas, and street 4 crosses
+only the western column of blocks.[^protzen] Streets are 1.8 m wide.
+
+Each block holds two kanchas, west and east, separated by a party wall. Each
+kancha follows the arrangement Protzen describes:[^protzen]
+
+- an open hall (A) on the long street, with a hipped roof and a double-jambed
+  gate in its back wall;
+- gabled houses (B and D) along the north and south compound walls, each with
+  two doors to the courtyard;
+- a two-storey house (C) straddling the party wall, with three doors to each
+  courtyard.
+
+Compound walls are 1.0 m thick and 3 m high and follow the slope of the
+ground. Roofs are thatched and pitched at 60°. Walls are plastered in ochre or
+red; the colour is chosen per kancha.
+
+The blocks between streets 3 and 5 east of street 4 (blocks 11 and 12) are left
+open as the plaza. The two blocks north of it (15 and 16) carry great halls
+facing south onto the plaza, each 37 m long inside with a span of 7.55 m and
+seven doorways, the dimensions Protzen gives for the hall of block 15.[^protzen]
+The northern row of blocks, which is about twice as deep as the others, is
+divided into two kanchas from north to south.
+
+Several dimensions are modelling choices rather than measurements:
+
+- the clear spans of the buildings (4–5 m) and their eave heights (3 m; 4.6 m
+  for house C);
+- the open corners left between buildings;
+- the treatment of the plaza as two blocks;
+- the plain building on the north side of each hall block.
+
+The town stands on a 1 m ground mesh that follows the terrain model. This
+replaces the 30 m terrain grid under the town so that the shadows of walls and
+roofs can be baked onto it.
 
 ## References
 
