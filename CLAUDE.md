@@ -61,7 +61,17 @@ duplicate coverage; prefer extending an existing test file to adding one.
   be marked as unsourced recollection; mark confidence where it matters; end
   with open questions.
 - Research files are working notes and are not rewritten later; a follow-up
-  run writes a new file that refers to the old one.
+  run writes a new file that refers to the old one. The index in
+  `research/README.md` is maintained: set *Status* and *Supersedes* when a run
+  corrects an earlier one.
+- Brief runs from `research/OPEN-QUESTIONS.md`. After a run, merge its open
+  questions into that ledger and mark the ones it answered.
+- When a run yields values the model could use, end the file with a fenced
+  `json` block headed "Proposed parameters", one object per value in the
+  registry's shape: `{ "key", "label", "value", "unit", "status", "source",
+  "note" }` (see `src/shared/params/schema.js`). Promoting a value means
+  moving it into the registry; conflicting values are settled there, with the
+  other view in the note.
 - Network access depends on the cloud environment's policy; check before a
   run. overpass-api.de tends to time out; the overpass.kumi.systems mirror
   works. archive.org has full OCR text of Protzen (Spanish 2nd ed.) and

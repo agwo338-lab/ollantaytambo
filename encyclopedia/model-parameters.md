@@ -30,7 +30,7 @@ surface reflectances in red, green and blue.
 | Gate height | 2.6 m | Modelling choice |  |
 | Doorway width at the threshold | 1 m | Modelling choice |  |
 | Doorway width under the lintel | 0.8 m | Modelling choice |  |
-| Doorway height | 2.1 m | Modelling choice |  |
+| Doorway height | 2.1 m | Modelling choice | Gasparini and Margolies give 2.70 m; Protzen describes doors as not much taller than modern ones. |
 | Great hall span | 7.55 m | Documented[^protzen2014] | Hall of block 15. |
 | Great hall inner length | 37 m | Inferred[^protzen2014] | From the reported floor area of 280 m² and span. |
 | Great hall doorways | 7 | Documented[^protzen2014] |  |

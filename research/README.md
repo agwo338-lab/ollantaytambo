@@ -5,15 +5,22 @@ Working notes from research runs, one file per run, named
 claim carries a source or is marked as unsourced, and each file ends with its
 open questions. Files are not revised after the run; later runs add new files.
 
-Findings that hold up are written into the [encyclopedia](../encyclopedia/).
+Findings that hold up are written into the [encyclopedia](../encyclopedia/);
+values the model uses go into the parameter registry (`src/shared/params/`).
+Open questions from all runs are merged in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md),
+the starting point for briefing a new run.
 
-| Date | File | Topic |
-|---|---|---|
-| 2026-12-07 | [anchor-date-and-sun](2026-12-07-anchor-date-and-sun.md) | Choice of date and time; solar position computation |
-| 2026-12-07 | [site-layout-and-landmarks](2026-12-07-site-layout-and-landmarks.md) | Landmark coordinates, state of the site in 1536, town plan (network-limited run) |
-| 2026-12-07 | [landmark-coordinates](2026-12-07-landmark-coordinates.md) | Landmark positions and outlines from OSM, Wikidata, Protzen 1985; street centrelines; machine-readable points |
-| 2026-12-07 | [ollantaytambo-in-1536](2026-12-07-ollantaytambo-in-1536.md) | Manco Inca's movements 1536–37, defences, population, the battle, construction stoppage |
-| 2026-12-07 | [town-plan-and-architecture](2026-12-07-town-plan-and-architecture.md) | Grid, kancha buildings, materials, Temple Hill, terraces; measurements from Protzen and Gasparini & Margolies |
-| 2026-12-07 | [landscape-and-vegetation-1536](2026-12-07-landscape-and-vegetation-1536.md) | Modern features in the DEM, rivers, vegetation, agriculture, glaciers, sky |
-| 2026-12-07 | [local-sunrise](2026-12-07-local-sunrise.md) | Sunrise over the DEM horizon at key landmarks on 11 June 1536 |
-| 2026-12-07 | [ground-and-vegetation-appearance](2026-12-07-ground-and-vegetation-appearance.md) | Ground-cover classes, measured June albedos (Sentinel-2), tree structure, land-cover dataset access, rendering notes |
+The index below is maintained even though the notes are not: *Status* says
+whether a file is still current, and *Supersedes* names earlier files it
+corrects or replaces in part.
+
+| Date | File | Topic | Status | Supersedes |
+|---|---|---|---|---|
+| 2026-12-07 | [anchor-date-and-sun](2026-12-07-anchor-date-and-sun.md) | Choice of date and time; solar position computation | current |  |
+| 2026-12-07 | [site-layout-and-landmarks](2026-12-07-site-layout-and-landmarks.md) | Landmark coordinates, state of the site in 1536, town plan (network-limited run) | partly superseded |  |
+| 2026-12-07 | [landmark-coordinates](2026-12-07-landmark-coordinates.md) | Landmark positions and outlines from OSM, Wikidata, Protzen 1985; street centrelines; machine-readable points | current | site-layout-and-landmarks (coordinates) |
+| 2026-12-07 | [ollantaytambo-in-1536](2026-12-07-ollantaytambo-in-1536.md) | Manco Inca's movements 1536–37, defences, population, the battle, construction stoppage | current |  |
+| 2026-12-07 | [town-plan-and-architecture](2026-12-07-town-plan-and-architecture.md) | Grid, kancha buildings, materials, Temple Hill, terraces; measurements from Protzen and Gasparini & Margolies | current |  |
+| 2026-12-07 | [landscape-and-vegetation-1536](2026-12-07-landscape-and-vegetation-1536.md) | Modern features in the DEM, rivers, vegetation, agriculture, glaciers, sky | current |  |
+| 2026-12-07 | [local-sunrise](2026-12-07-local-sunrise.md) | Sunrise over the DEM horizon at key landmarks on 11 June 1536 | current |  |
+| 2026-12-07 | [ground-and-vegetation-appearance](2026-12-07-ground-and-vegetation-appearance.md) | Ground-cover classes, measured June albedos (Sentinel-2), tree structure, land-cover dataset access, rendering notes | current |  |

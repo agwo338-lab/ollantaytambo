@@ -26,7 +26,8 @@ export const TOWN = {
   door: {
     width: p('Doorway width at the threshold', 1.0, 'm', 'choice'),
     topWidth: p('Doorway width under the lintel', 0.8, 'm', 'choice'),
-    height: p('Doorway height', 2.1, 'm', 'choice'),
+    height: p('Doorway height', 2.1, 'm', 'choice', null,
+      'Gasparini and Margolies give 2.70 m; Protzen describes doors as not much taller than modern ones.'),
   },
   hall: {
     span: p('Great hall span', 7.55, 'm', 'sourced', 'protzen2014', 'Hall of block 15.'),
