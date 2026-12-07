@@ -1,0 +1,125 @@
+// Player movement, modelled on Minecraft's walking and creative flight.
+// Pure functions over plain objects, so it can be unit-tested without a DOM.
+//
+// Flight: horizontal movement follows the view's yaw only (looking down does
+// not make you descend); Space rises, Shift sinks, and with neither held the
+// altitude stays where it is. Double-tap Space toggles flight; touching the
+// ground while flying lands you.
+
+export const PLAYER = {
+  eyeHeight: 1.6,
+  walkSpeed: 4.3,
+  sprintSpeed: 5.6,
+  sneakSpeed: 1.3,
+  flySpeed: 11,
+  flySprintSpeed: 22,
+  flyVerticalSpeed: 8,
+  gravity: 24,
+  jumpHeight: 1.25,
+  doubleTapMs: 300,
+  // Response rates (1/s) for velocity smoothing.
+  groundResponse: 14,
+  airResponse: 3,
+  flyResponse: 5,
+  flyVerticalResponse: 20,
+  minFlyScale: 0.25,
+  maxFlyScale: 32,
+};
+
+export function createPlayer({ x = 0, y = 0, z = 0, yaw = 0, pitch = 0 } = {}) {
+  return {
+    position: { x, y, z }, // feet
+    velocity: { x: 0, y: 0, z: 0 },
+    yaw,
+    pitch,
+    flying: false,
+    sprinting: false,
+    onGround: false,
+    flyScale: 1,
+    lastJumpPress: -Infinity,
+  };
+}
+
+/** Space pressed (not a key repeat). Double-tap toggles flight. */
+export function pressJump(state, timeMs) {
+  if (timeMs - state.lastJumpPress < PLAYER.doubleTapMs) {
+    state.flying = !state.flying;
+    state.velocity.y = 0;
+    state.lastJumpPress = -Infinity;
+    return true;
+  }
+  state.lastJumpPress = timeMs;
+  return false;
+}
+
+const approach = (v, target, rate, dt) => v + (target - v) * (1 - Math.exp(-rate * dt));
+
+/**
+ * Advance the player by dt seconds.
+ * @param input {forward, back, left, right, up, down}
+ * @param groundAt (x, z, fromY) => ground height below fromY, or null
+ * @param bounds {minX, maxX, minZ, maxZ, maxY}
+ */
+export function stepPlayer(state, input, dt, groundAt, bounds) {
+  const p = state.position, v = state.velocity;
+
+  // Wish direction on the horizontal plane, from yaw only.
+  const fwd = (input.forward ? 1 : 0) - (input.back ? 1 : 0);
+  const side = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if (fwd <= 0) state.sprinting = false;
+  const sin = Math.sin(state.yaw), cos = Math.cos(state.yaw);
+  let wx = -sin * fwd + cos * side;
+  let wz = -cos * fwd - sin * side;
+  const wl = Math.hypot(wx, wz);
+  if (wl > 0) { wx /= wl; wz /= wl; }
+
+  if (state.flying) {
+    const speed = (state.sprinting ? PLAYER.flySprintSpeed : PLAYER.flySpeed) * state.flyScale;
+    v.x = approach(v.x, wx * speed, PLAYER.flyResponse, dt);
+    v.z = approach(v.z, wz * speed, PLAYER.flyResponse, dt);
+    const vertical = (input.up ? 1 : 0) - (input.down ? 1 : 0);
+    const vTarget = vertical * PLAYER.flyVerticalSpeed * Math.max(1, state.flyScale);
+    v.y = approach(v.y, vTarget, PLAYER.flyVerticalResponse, dt);
+    // Sticky altitude: once the keys are released and the residual velocity is
+    // tiny, stop exactly rather than creeping.
+    if (vertical === 0 && Math.abs(v.y) < 0.05) v.y = 0;
+  } else {
+    const speed = input.down ? PLAYER.sneakSpeed : state.sprinting ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
+    const rate = state.onGround ? PLAYER.groundResponse : PLAYER.airResponse;
+    v.x = approach(v.x, wx * speed, rate, dt);
+    v.z = approach(v.z, wz * speed, rate, dt);
+    if (state.onGround && input.up) {
+      v.y = Math.sqrt(2 * PLAYER.gravity * PLAYER.jumpHeight);
+      state.onGround = false;
+    } else {
+      v.y -= PLAYER.gravity * dt;
+    }
+  }
+
+  const wasOnGround = state.onGround;
+  p.x = Math.min(bounds.maxX, Math.max(bounds.minX, p.x + v.x * dt));
+  p.z = Math.min(bounds.maxZ, Math.max(bounds.minZ, p.z + v.z * dt));
+  p.y = Math.min(bounds.maxY, p.y + v.y * dt);
+
+  // Ground contact. While walking downhill, stay glued to the slope instead of
+  // launching off it.
+  // Probe from above the feet by enough to catch rising slopes at any speed;
+  // if that finds nothing, the player has ended up inside terrain, so probe
+  // from the top of the world and put them back on the surface.
+  const climb = 2 + Math.hypot(v.x, v.z) * dt * 3;
+  let ground = groundAt(p.x, p.z, p.y + climb);
+  if (ground === null) {
+    ground = groundAt(p.x, p.z, bounds.maxY);
+    if (ground !== null && ground < p.y) ground = null; // genuinely off the edge
+  }
+  state.onGround = false;
+  if (ground !== null) {
+    const snap = !state.flying && wasOnGround && v.y <= 0 ? Math.hypot(v.x, v.z) * dt * 1.5 + 0.05 : 0;
+    if (p.y <= ground + snap) {
+      p.y = ground;
+      if (v.y < 0) v.y = 0;
+      state.onGround = true;
+      if (state.flying && v.y <= 0) state.flying = false;
+    }
+  }
+}

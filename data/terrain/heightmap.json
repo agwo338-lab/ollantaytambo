@@ -1,0 +1,12 @@
+{
+  "size": 335,
+  "spacing": 30,
+  "originX": -5010,
+  "originZ": -5010,
+  "rowOrder": "north-to-south",
+  "minHeight": 2768.5,
+  "maxHeight": 4813.8,
+  "verticalDatum": "EGM2008",
+  "source": "Copernicus GLO-30 DEM, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM",
+  "attribution": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
+}

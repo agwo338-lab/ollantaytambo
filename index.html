@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ollantaytambo, 1536</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #8aa4c4; }
+    canvas { display: block; }
+    body { font: 14px/1.4 system-ui, sans-serif; color: #fff; }
+    #hud { position: fixed; top: 12px; left: 14px; text-shadow: 0 1px 2px #0008; pointer-events: none; }
+    #crosshair { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #fffa; pointer-events: none; }
+    #overlay { position: fixed; inset: 0; display: grid; place-items: center; background: #0006; cursor: pointer; }
+    #overlay.hidden { display: none; }
+    .card { max-width: 30rem; padding: 1.5rem 2rem; background: #1b1712e6; border-radius: 8px; }
+    .card h1 { margin: 0 0 .25rem; font-size: 1.5rem; font-weight: 600; }
+    .card p { margin: .25rem 0 1rem; color: #d9cfc2; }
+    .card dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: 0 0 1rem; }
+    .card dt { color: #e8c88a; }
+    .card dd { margin: 0; }
+    #status { color: #e8c88a; font-weight: 600; }
+    .attribution { font-size: 11px; color: #a89c8c; margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="hud"></div>
+  <div id="crosshair"></div>
+  <div id="overlay">
+    <div class="card">
+      <h1>Ollantaytambo</h1>
+      <p id="moment"></p>
+      <dl>
+        <dt>WASD</dt><dd>Move (double-tap W to sprint)</dd>
+        <dt>Mouse</dt><dd>Look</dd>
+        <dt>Space</dt><dd>Jump; double-tap to fly</dd>
+        <dt>Space / Shift</dt><dd>Fly up / down</dd>
+        <dt>Wheel</dt><dd>Flight speed</dd>
+        <dt>Esc</dt><dd>Release mouse</dd>
+      </dl>
+      <p id="status">Loading…</p>
+      <p class="attribution">Terrain: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.</p>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

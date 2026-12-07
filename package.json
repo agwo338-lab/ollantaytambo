@@ -1,0 +1,27 @@
+{
+  "name": "ollantaytambo-1536",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Walkable reconstruction of Ollantaytambo on the June solstice of 1536",
+  "scripts": {
+    "fetch-dem": "node tools/fetch-dem.mjs",
+    "bake": "node tools/bake.mjs",
+    "predev": "node tools/bake.mjs --if-missing",
+    "dev": "vite",
+    "prebuild": "node tools/bake.mjs --if-missing",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "three-mesh-bvh": "^0.10.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "geotiff": "^3.0.5",
+    "vite": "^8.4.1"
+  }
+}

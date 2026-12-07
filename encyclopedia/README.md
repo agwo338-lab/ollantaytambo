@@ -1,0 +1,42 @@
+# Encyclopedia
+
+Reference articles on Ollantaytambo, its history and this reconstruction.
+
+## Articles
+
+### The site and its history
+- [Ollantaytambo](ollantaytambo.md)
+- [June solstice of 1536](june-solstice-of-1536.md)
+
+### The model
+- [Terrain model](terrain-model.md)
+- [Baked lighting](baked-lighting.md)
+
+## Style guide
+
+Articles follow the conventions of Wikipedia.
+
+- **Opening.** The first sentence names the subject in bold and says what it
+  is. The lead paragraph summarises the article and stands on its own.
+- **Tone.** Neutral, third person, past tense for history. State facts
+  directly. Do not hedge ("it is possible that", "arguably"), qualify
+  for its own sake, or tell the reader what is interesting or important.
+- **Uncertainty.** Where sources disagree, say so once and attribute each view:
+  "Protzen proposes that…", "The cause is unknown." Unsourced material does
+  not go in.
+- **Prose.** Write paragraphs. Use lists and tables for data, not for
+  argument. Do not end sections with summaries or restate the lead.
+- **Scope.** One subject per article. Explain only what the subject needs;
+  link to other articles for the rest, with relative links such as
+  `[Ollantaytambo](ollantaytambo.md)`.
+- **Model content.** Articles about the reconstruction describe what it does
+  and how, as documentation would. Articles about history may end with a
+  short "In the model" section.
+- **Citations.** Markdown footnotes (`[^1]`) after the claim they support,
+  with a "References" section at the end. Cite the source actually consulted.
+- **Conventions.** Metric units. Dates before October 1582 are given in the
+  Julian calendar, with the proleptic Gregorian date in parentheses where it
+  matters. Quechua place names follow the spelling of the cited sources, with
+  common variants given once in the lead.
+- **Files.** Lowercase, hyphenated titles: `june-solstice-of-1536.md`. Add
+  every new article to the list above.
