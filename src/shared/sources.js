@@ -29,6 +29,10 @@ export const SOURCES = {
     licence: 'Copernicus open data licence',
     attribution: 'Contains modified Copernicus Sentinel data (2021, 2023).',
   },
+  valer2024: {
+    kind: 'work',
+    cite: 'Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Escuela Profesional de Arqueología, Universidad Nacional de San Antonio Abad del Cusco.',
+  },
   preetham1999: {
     kind: 'work',
     cite: 'Preetham, A. J.; Shirley, Peter; Smits, Brian (1999). "A practical analytic model for daylight". *Proceedings of SIGGRAPH 99*: 91–100. doi:10.1145/311535.311545.',

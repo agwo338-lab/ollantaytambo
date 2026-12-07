@@ -10,6 +10,7 @@
 // dry, sun-facing ground low down. No eucalyptus, no retama. Densities are
 // modelling choices: no source gives them for this valley.
 
+import { loadFeatures } from '../features.mjs';
 import { COVER } from '../landcover.mjs';
 import { loadGrid } from '../town/grid.mjs';
 
@@ -101,7 +102,7 @@ let cached = null;
  * Places the plants. Returns a list of { species, x, z, y (ground height),
  * scale, seed } and canopyAt(x, z, scale), the fraction of a patch of side
  * `scale` that lies under crowns or their shadows.
- * @param hf terrain HeightField; @param lc land cover from loadLandcover().
+ * @param hf the edited ground (heightAt, normalAt); @param lc land cover from loadLandcover().
  * @param sun unit vector towards the sun, for placing crown shadows.
  */
 export function placeVegetation(hf, lc, sun) {
@@ -114,6 +115,7 @@ export function placeVegetation(hf, lc, sun) {
     grid.blocks.find((b) => b.row === 5 && b.col === 0).corners[3],
   ];
   const inArea = (a, x, z) => x >= a.x0 && x < a.x1 && z >= a.z0 && z < a.z1;
+  const { claimed } = loadFeatures(); // buildings, compounds, platforms, claims
   const { n, spacing: sp } = lc;
   const plants = [];
   const A = VEG_AREA.trees;
@@ -140,6 +142,7 @@ export function placeVegetation(hf, lc, sun) {
         for (let j = 0; j < k; j++) {
           const px = x + (hash(c, r, 200 + si * 10 + j) - 0.5) * sp;
           const pz = z + (hash(c, r, 300 + si * 10 + j) - 0.5) * sp;
+          if (claimed('vegetation', px, pz)) continue;
           plants.push({ species: sp_, x: px, z: pz, y: hf.heightAt(px, pz), scale: 0.75 + 0.5 * hash(c, r, 400 + si * 10 + j), seed: Math.floor(hash(c, r, 500 + si * 10 + j) * 2 ** 31) });
         }
       });

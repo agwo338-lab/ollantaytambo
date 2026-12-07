@@ -52,7 +52,7 @@ export function tileMesh(positions, attributes, index, tile) {
       used.forEach((v, i) => { for (let k = 0; k < n; k++) out[i * n + k] = src[v * n + k]; });
       return out;
     };
-    const tileAttributes = Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, pick(a)]));
+    const tileAttributes = Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, a.array ? { ...a, array: pick(a.array) } : pick(a)]));
     tiles.push({ key, positions: pick(positions), attributes: tileAttributes, index: idx });
     for (const v of used) remap[v] = -1;
   }
@@ -89,7 +89,8 @@ export function quantize(positions, step) {
  *   article (slug) it links to.
  *   attributes: glTF attribute name -> Uint16Array (stored normalized; the
  *   component count follows from the length), e.g. COLOR_0 (albedo, VEC3)
- *   and _IRRADIANCE (VEC4).
+ *   and _IRRADIANCE (VEC4), or -> { array, normalized: false } for integers
+ *   such as _FEATURE (index into the scene's feature table).
  *   sunMap: { png, bounds: [x0, z0, width, height] } — a top-down shadow
  *   texture, attached as the part's material texture.
  *   step: quantization step [x, y, z] in metres; parts that meet at seams
@@ -140,9 +141,10 @@ export async function writeScene(file, parts, extras) {
       const prim = doc.createPrimitive()
         .setMaterial(partMaterial)
         .setAttribute('POSITION', position);
-      for (const [name, array] of Object.entries(t.attributes)) {
+      for (const [name, a] of Object.entries(t.attributes)) {
+        const { array, normalized = true } = a.array ? a : { array: a };
         const type = TYPES[array.length / vertexCount];
-        prim.setAttribute(name, doc.createAccessor().setType(type).setBuffer(buffer).setArray(array).setNormalized(true));
+        prim.setAttribute(name, doc.createAccessor().setType(type).setBuffer(buffer).setArray(array).setNormalized(normalized));
       }
       prim.setIndices(doc.createAccessor().setType('SCALAR').setBuffer(buffer)
           .setArray(vertexCount <= 65535 ? Uint16Array.from(t.index) : t.index));

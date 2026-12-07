@@ -5,10 +5,10 @@ import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { SITE } from './shared/config.js';
 import { createPlayer, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
-import { createBakedMaterial } from './render/bakedMaterial.js';
+import { createBakedMaterial, featureColorTexture } from './render/bakedMaterial.js';
 import { createSky } from './render/sky.js';
 import { formatMoment, updateHud } from './hud.js';
-import { attributions } from './shared/sources.js';
+import { attributions, SOURCES } from './shared/sources.js';
 import { STATUS } from './shared/params/schema.js';
 import { createStats } from './render/stats.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
@@ -45,17 +45,20 @@ const info = manifest.moments.find((m) => m.id === wanted) ?? manifest.moments[0
 const sky = createSky(info.sky, info.sun.direction, info.lighting);
 scene.add(sky);
 // Fog fades to the horizon sky's radiance, before tone mapping. Parts with a
-// shadow texture get their own material carrying it; materials also differ
-// by evidence class, for the overlay.
+// shadow texture get their own material carrying it. Every vertex names its
+// entry in the feature table (a part, or a surveyed feature), which gives
+// the readout its text and the evidence overlay its colour.
 const fog = { color: info.sky.horizon, near: 4000, far: 30000 };
+const featureTable = manifest.features ?? [];
+const featureColors = featureColorTexture(featureTable, (e) => EVIDENCE_COLORS[e.evidence] ?? [1, 1, 1]);
 const materials = new Map();
 let evidenceMix = 0; // the evidence overlay's strength, 0 when off
 const materialFor = (o) => {
-  const { sunMap, part, evidence } = o.userData;
-  const key = `${sunMap ? part : ''}|${evidence}`;
+  const { sunMap, part } = o.userData;
+  const key = sunMap ? part : '';
   if (!materials.has(key)) {
     const map = sunMap ? { texture: o.material.map, bounds: sunMap } : null;
-    const material = createBakedMaterial(info.lighting, fog, map, EVIDENCE_COLORS[evidence]);
+    const material = createBakedMaterial(info.lighting, fog, map, featureColors);
     material.uniforms.evidenceMix.value = evidenceMix;
     materials.set(key, material);
   }
@@ -77,8 +80,10 @@ function addGroup(gltf) {
   const later = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
-    o.geometry.setAttribute('irradiance', o.geometry.getAttribute('_irradiance'));
-    o.geometry.deleteAttribute('_irradiance');
+    for (const name of ['irradiance', 'feature']) {
+      o.geometry.setAttribute(name, o.geometry.getAttribute(`_${name}`));
+      o.geometry.deleteAttribute(`_${name}`);
+    }
     const material = materialFor(o);
     o.material.dispose();
     o.material = material;
@@ -194,15 +199,19 @@ function updateLookAt(now) {
   lastPick = now;
   picker.setFromCamera(centre, camera);
   const hit = picker.intersectObjects(pickables, false)[0];
-  const d = hit?.object.userData ?? null;
-  if (d?.label === lookedAt?.label) return;
+  const id = hit?.face ? hit.object.geometry.getAttribute('feature')?.getX(hit.face.a) : undefined;
+  const d = id === undefined ? null : featureTable[id] ?? null;
+  if (d === lookedAt) return;
   lookedAt = d;
   lookAt.replaceChildren();
   if (!d) return;
   const chip = document.createElement('span');
   chip.className = 'chip';
   chip.style.background = `rgb(${(EVIDENCE_COLORS[d.evidence] ?? [1, 1, 1]).map((c) => Math.round(c * 255)).join(',')})`;
-  lookAt.append(chip, `${d.label} · ${STATUS[d.evidence] ?? 'Unknown'}`);
+  // Surveyed features name their source: "Protzen 2014, Fig. 2.13".
+  const source = d.source ? SOURCES[d.source]?.cite.match(/^([^,;(]+)[^(]*\((\d{4})/) : null;
+  const cite = source ? ` · ${source[1].trim()} ${source[2]}${d.ref ? `, ${d.ref}` : ''}` : '';
+  lookAt.append(chip, `${d.label} · ${STATUS[d.evidence] ?? 'Unknown'}${cite}`);
   if (d.article) {
     const hint = document.createElement('span');
     hint.className = 'hint';

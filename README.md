@@ -57,7 +57,7 @@ view's pitch, and touching the ground while flying lands you.
 
 | Path | Contents |
 |---|---|
-| `src/shared/` | Code used by both the bake and the browser: scene constants, solar position |
+| `src/shared/` | Code used by both the bake and the browser: scene constants, solar position, sky, parameter and source registries, feature schema |
 | `src/player/` | Player physics (pure, tested) and DOM input |
 | `src/render/` | Baked-scene shader, sky dome, evidence overlay, `#stats` readout |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/terrain/` |
@@ -65,13 +65,14 @@ view's pitch, and touching the ground while flying lands you.
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/osm/waterways.json` |
 | `tools/fetch-landcover.mjs` | Downloads ESA WorldCover and a June Sentinel-2 composite, resampled to `data/landcover/` |
 | `tools/bake.mjs` | Ray-traced light bake; writes `baked/` |
-| `tools/bake/` | Lighting kernel and worker, exporter, input hash, ground cover of 1536 (`landcover.mjs`) |
-| `tools/bake/parts/` | Scene parts the bake assembles: terrain, town, vegetation |
+| `tools/bake/` | Lighting kernel and worker, exporter, input hash, ground cover of 1536 (`landcover.mjs`), feature layers and the edited ground (`features.mjs`, `ground.mjs`) |
+| `tools/bake/parts/` | Scene parts the bake assembles: terrain, typological town, surveyed structures, vegetation |
 | `tools/bake/vegetation/` | Where trees, shrubs and cacti stand |
 | `tools/bake/town/` | Street grid from OpenStreetMap; building geometry |
 | `data/terrain/` | Resampled heightmap (committed) |
 | `data/osm/` | OpenStreetMap extracts: the town, and waterways over the tile (committed; ODbL) |
 | `data/landcover/` | Land cover and surface reflectance on a 10 m grid (committed) |
+| `data/features/` | Surveyed and traced features (GeoJSON), each with source and evidence; see its README |
 | `research/` | Working notes from research runs |
 | `log/` | Running project log, one file per day |
 | `encyclopedia/` | Articles on the site, the period and the model; rendered to HTML by `tools/encyclopedia.mjs` |

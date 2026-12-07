@@ -32,6 +32,8 @@ import { shadowField } from './bake/shadowfield.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { terrainParts } from './bake/parts/terrain.mjs';
+import { loadFeatures } from './bake/features.mjs';
+import { surveyedParts } from './bake/parts/surveyed.mjs';
 import { townParts } from './bake/parts/town.mjs';
 import { vegetationPart } from './bake/parts/vegetation.mjs';
 
@@ -55,13 +57,17 @@ const t0 = Date.now();
 
 // Scene parts. Each is { name, label, article, geometry (indexed, with
 // normals), albedo (Float32 RGB per vertex), collide, evidence, footprint (m),
-// bias? (m), sunTexture?, tile? (m), step? }.
+// features?, bias? (m), sunTexture?, tile? (m), step? }.
 // - label, article: the name the viewer shows for the part and the
 //   encyclopedia article (file name without .md) it links to.
 // - collide: 'ground' (walkable surface), 'solid' (also blocks sideways
 //   movement) or false.
 // - evidence: the part's STATUS key (src/shared/params/schema.js), stored in
 //   its nodes' extras.
+// - features { keys, ids }: for parts built from feature layers, the feature
+//   each vertex comes from: ids (Uint16 per vertex) index `keys`, feature
+//   keys (`layer:id`); key null, and parts without `features`, stand for the
+//   part itself. The bake turns these into the scene's feature table.
 // - bias: ray origin offset along the normal; small for flat-shaded
 //   buildings, larger for coarse smooth-shaded terrain (default
 //   LIGHTING.bias).
@@ -80,16 +86,47 @@ const GROUPS = [
   { name: 'vegetation', required: false },
 ];
 const GROUND_STEP = [0.02, 0.02, 0.02];
+// Build order follows data/features/README.md: the terrain loads the edited
+// ground; the surveyed structures and the claims-aware typology stand on it.
 const town = townParts();
 const parts = [
   ...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
   ...town.parts.map((p) => ({ ...p, group: 'town' })),
+  ...surveyedParts().map((p) => ({ ...p, group: 'town' })),
   { ...vegetationPart(), group: 'vegetation' },
 ];
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;
   console.log(`${p.name}: ${p.geometry.attributes.position.count} vertices, ${p.geometry.index.count / 3} triangles`);
 }
+
+// --- Feature table ---------------------------------------------------------
+// One entry per part and per feature that geometry came from; every vertex
+// stores its entry's index (_FEATURE). The viewer names what the crosshair
+// rests on and colours the evidence overlay from this table.
+const featureTable = [];
+const featureIndex = new Map();
+const featureByKey = new Map(loadFeatures().features.map((f) => [f.key, f]));
+const tableEntry = (key, make) => {
+  if (!featureIndex.has(key)) { featureIndex.set(key, featureTable.length); featureTable.push({ key, ...make() }); }
+  return featureIndex.get(key);
+};
+const describeFeature = (f, part) => ({
+  label: f.label, kind: f.kind, evidence: f.evidence, source: f.source, ref: f.ref, article: f.article ?? part.article ?? null,
+  // Attributes the feature gives, each with its own status; the rest are typology.
+  attributes: Object.fromEntries(Object.entries(f.attributes).map(([k, v]) => [k,
+    v && typeof v === 'object' && 'value' in v ? { value: v.value, status: v.status } : { value: v, status: f.evidence }])),
+});
+const vertexFeatures = parts.map((p) => {
+  const own = tableEntry(`part:${p.name}`, () => ({ label: p.label ?? p.name, kind: 'part', evidence: p.evidence ?? null, article: p.article ?? null }));
+  const ids = new Uint16Array(p.geometry.attributes.position.count).fill(own);
+  if (p.features) {
+    const map = p.features.keys.map((k) => (k === null ? own : tableEntry(k, () => describeFeature(featureByKey.get(k), p))));
+    for (let i = 0; i < ids.length; i++) ids[i] = map[p.features.ids[i]];
+  }
+  return ids;
+});
+if (featureTable.length > 65535) throw new Error('feature table exceeds 16-bit ids');
 
 /** Traces (or reuses) and writes one moment; returns its manifest entry. */
 async function bakeMoment(MOMENT) {
@@ -298,7 +335,10 @@ async function bakeMoment(MOMENT) {
     const members = parts.map((p, pi) => ({ p, pi })).filter(({ p }) => p.group === group.name);
     const stats = await writeScene(`baked/${file}`, members.map(({ p, pi }) => ({
       ...p,
-      attributes: { COLOR_0: packAlbedo(p.albedo), _IRRADIANCE: packIrradiance(irradiance[pi]) },
+      attributes: {
+        COLOR_0: packAlbedo(p.albedo), _IRRADIANCE: packIrradiance(irradiance[pi]),
+        _FEATURE: { array: vertexFeatures[pi], normalized: false },
+      },
       sunMap: sunMaps[pi],
     })), { moment: MOMENT.id, group: group.name });
     const size = statSync(`baked/${file}`).size;
@@ -322,7 +362,7 @@ const moments = [];
 for (const m of MOMENTS) moments.push(await bakeMoment(m));
 const quickBake = moments.some((m) => m.samples < LIGHTING.skySamples);
 writeFileSync(`${MANIFEST}.tmp`, `${JSON.stringify({
-  hash, quick: quickBake, builtAt: new Date().toISOString(), moments,
+  hash, quick: quickBake, builtAt: new Date().toISOString(), moments, features: featureTable,
 }, null, 2)}\n`);
 renameSync(`${MANIFEST}.tmp`, MANIFEST);
 // Outputs of earlier layouts.

@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { MOMENT, SITE } from '../../../src/shared/config.js';
 import { HeightField } from '../../../src/shared/heightfield.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../../../src/shared/sun.js';
+import { loadFeatures } from '../features.mjs';
+import { editGround } from '../ground.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover } from '../landcover.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
 
@@ -19,7 +21,9 @@ let cached = null;
 
 /**
  * The terrain grid: positions, normals, per-vertex albedo, the HeightField,
- * normalAt(x, z) (vertex normals interpolated as the mesh shades them) and
+ * `ground` (the HeightField with the feature layers' surface edits, which
+ * everything near the town stands on; ../ground.mjs), normalAt(x, z) (vertex
+ * normals interpolated as the mesh shades them) and
  * albedoAt(x, z, scale, traced), the ground albedo for a vertex standing for a
  * patch of about `scale` metres. Every ground part takes its albedo from
  * albedoAt, so their colours meet at seams. `traced` marks parts whose crown
@@ -33,6 +37,10 @@ export function loadTerrain() {
   const heights = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
   const n = meta.size;
   const hf = new HeightField(heights, meta);
+  // Edits keep 60 m clear of the near region's border, where it meets the
+  // unedited coarse mesh.
+  const ground = editGround(hf, loadFeatures().surfaceEdits,
+    { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 });
 
   const positions = new Float32Array(n * n * 3);
   for (let row = 0; row < n; row++) {
@@ -69,7 +77,7 @@ export function loadTerrain() {
   const sun = sunAtApparentSolarTime({
     jd0: jdFromJulianCalendar(MOMENT.year, MOMENT.month, MOMENT.day), solarHours: MOMENT.solarHours, ...SITE.origin,
   }).direction;
-  const vegetation = placeVegetation(hf, lc, sun);
+  const vegetation = placeVegetation(ground, lc, sun);
   const canopy = vegetation.canopyAt;
   const ln = lc.n, lsp = lc.spacing;
   // A copy smoothed with a 30 m tent filter, for the coarse mesh.
@@ -113,7 +121,7 @@ export function loadTerrain() {
   const albedo = new Float32Array(n * n * 3);
   for (let i = 0; i < n * n; i++) albedo.set(albedoAt(positions[i * 3], positions[i * 3 + 2], meta.spacing), i * 3);
 
-  cached = { meta, n, hf, positions, normals, normalAt, albedo, albedoAt, landcover: lc, vegetation, sun };
+  cached = { meta, n, hf, ground, positions, normals, normalAt, albedo, albedoAt, landcover: lc, vegetation, sun };
   return cached;
 }
 
@@ -174,15 +182,16 @@ export function terrainParts({ hole = null } = {}) {
   coarse.setIndex(new THREE.BufferAttribute(cellIndices(t.n, t.n, inRange(near)), 1));
 
   // Near mesh: the same surface (heights on the 30 m triangles, normals
-  // interpolated as the coarse mesh shades them), sampled every NEAR.step.
+  // interpolated as the coarse mesh shades them), sampled every NEAR.step,
+  // with surface edits applied.
   const st = NEAR.step;
   const nx = Math.round((NEAR.x1 - NEAR.x0) / st) + 1, nz = Math.round((NEAR.z1 - NEAR.z0) / st) + 1;
   const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), alb = new Float32Array(nx * nz * 3);
   for (let r = 0; r < nz; r++) {
     for (let c = 0; c < nx; c++) {
       const i = r * nx + c, x = NEAR.x0 + c * st, z = NEAR.z0 + r * st;
-      pos.set([x, t.hf.heightAt(x, z), z], i * 3);
-      nor.set(t.normalAt(x, z), i * 3);
+      pos.set([x, t.ground.heightAt(x, z), z], i * 3);
+      nor.set(t.ground.touches(x, z) ? t.ground.normalAt(x, z) : t.normalAt(x, z), i * 3);
       alb.set(t.albedoAt(x, z, st, true), i * 3);
     }
   }

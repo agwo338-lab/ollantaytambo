@@ -27,6 +27,20 @@ for commands and layout.
   blocks sideways movement) or `false`. Vertex baking needs vertices dense
   enough to carry shadows; upward surfaces that receive sharp shadows should
   use a `sunTexture` rather than finer meshes.
+- Surveyed and traced features live in `data/features/*.geojson` (format and
+  build order in its README; kinds and attributes in
+  `src/shared/features/schema.js`; loader `tools/bake/features.mjs`). Each
+  feature carries kind, source, ref and evidence, and attributes override
+  registry defaults. The bake composes them in a fixed order: ground
+  (`surface` edits, `tools/bake/ground.mjs`; parts near the town sample
+  `loadTerrain().ground`, never the raw HeightField), claims (kanchas,
+  buildings, platforms and `claim` areas keep the typology and vegetation
+  out), structures (`tools/bake/parts/surveyed.mjs`), then procedural fill.
+  Kinds not built yet are reported by the bake. Every vertex stores
+  `_FEATURE`, an index into the manifest's `features` table (parts and
+  features with label, evidence, source, ref, article); the readout and
+  evidence overlay read it. Parts built from features return
+  `features: { keys, ids }`. Do not commit scans; traced coordinates only.
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.

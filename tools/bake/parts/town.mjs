@@ -20,12 +20,12 @@ import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferG
 import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
 import { gableRoof, hipRoof, place, subdivide, wall } from '../town/shapes.mjs';
+import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
 
 // Dimensions and surfaces, with their evidence, are in src/shared/params/town.js.
 const T = values(TOWN);
 const PITCH = (T.roofPitch * Math.PI) / 180;
-const TAN = Math.tan(PITCH);
 
 const DIM = {
   ...T,
@@ -88,20 +88,32 @@ const rotY = (x, z, theta) => {
   return [x * c + z * s, -x * s + z * c];
 };
 
+/** The frame of geometry given directly in scene x/z. */
+export const SCENE_FRAME = { map: (x, z) => ({ x, z }), mapNormal: (x, z, nx, nz) => [nx, nz] };
+
 /**
  * Collects geometry in block-local coordinates, then maps it into the scene.
  * `floor` is either a number (level, absolute metres) or 'terrain' (each
  * vertex is lifted by the ground height under it, for walls that follow the
- * slope).
+ * slope). `feature` is the key of the feature layer entry the geometry
+ * builds (null for typology); build() returns it per vertex. `claimed(x, z)`
+ * tells the typological builders where surveyed features take over.
  */
-class Collector {
-  constructor(hf) {
-    this.hf = hf;
+export class Collector {
+  constructor(ground, claimed = () => false) {
+    this.hf = ground;
+    this.claimed = claimed;
     this.items = { walls: [], roofs: [] };
   }
 
-  add(kind, frame, geos, color, floor) {
-    for (const g of [].concat(geos)) this.items[kind].push({ frame, g, color, floor });
+  add(kind, frame, geos, color, floor, feature = null) {
+    for (const g of [].concat(geos)) this.items[kind].push({ frame, g, color, floor, feature });
+  }
+
+  /** Whether block-local (x, z) lies in an area a feature layer claims. */
+  isClaimed(frame, x, z) {
+    const p = frame.map(x, z);
+    return this.claimed(p.x, p.z);
   }
 
   /** Level floor and foundation depth for a building-frame rectangle. */
@@ -116,7 +128,8 @@ class Collector {
   }
 
   build(kind) {
-    const geos = this.items[kind].map(({ frame, g, color, floor }) => {
+    const keys = [null];
+    const geos = this.items[kind].map(({ frame, g, color, floor, feature }) => {
       // Flat normals and vertex sharing are settled in the block frame, where
       // faces are exactly planar; the bilinear map then bends them slightly.
       let sub = subdivide(g, MAX_EDGE[kind]);
@@ -135,12 +148,18 @@ class Collector {
       const col = new Float32Array(p.length);
       for (let i = 0; i < col.length; i += 3) col.set(color, i);
       sub.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      if (feature !== null && !keys.includes(feature)) keys.push(feature);
+      sub.setAttribute('feature', new THREE.BufferAttribute(new Uint16Array(p.length / 3).fill(keys.indexOf(feature)), 1));
       return sub;
     });
+    if (!geos.length) return null;
     const geometry = mergeGeometries(geos);
     const albedo = new Float32Array(geometry.attributes.color.array);
+    const ids = new Uint16Array(geometry.attributes.feature.array);
     geometry.deleteAttribute('color');
-    return { geometry, albedo };
+    geometry.deleteAttribute('feature');
+    // Per-vertex feature: an index into `keys`, where 0 is the part itself.
+    return { geometry, albedo, features: keys.length > 1 ? { keys, ids } : null };
   }
 }
 
@@ -148,8 +167,10 @@ class Collector {
  * A rectangular building in its own frame. Front wall at z'=depth; optional
  * back wall at z'=0 (otherwise the compound wall serves as its back).
  */
-function building({ L, depth, eave, roof, foundation, front = [], back = null, frontBoth = false, divider = null }) {
-  const t = DIM.inner;
+export function building({ L, depth, eave, roof, foundation, front = [], back = null, frontBoth = false, divider = null,
+  thickness = DIM.inner, pitch = PITCH }) {
+  const t = thickness;
+  const TAN = Math.tan(pitch);
   const walls = [];
   const gable = roof === 'gable' ? (depth / 2) * TAN : 0;
   const z0 = back || frontBoth ? 0 : 0.05; // keep clear of the compound wall's face
@@ -164,26 +185,35 @@ function building({ L, depth, eave, roof, foundation, front = [], back = null, f
     walls.push(...wall({ ...common, thickness: divider.thickness, height: eave + (depth / 2 - divider.thickness / 2) * TAN,
       a: { x: t, z: depth / 2 - divider.thickness / 2 }, b: { x: L - t, z: depth / 2 - divider.thickness / 2 }, inward: { x: 0, z: 1 } }));
   }
-  const roofs = [roof === 'gable'
-    ? gableRoof({ length: L, span: depth, eave, pitch: PITCH })
-    : hipRoof({ length: L, span: depth, eave, pitch: PITCH })];
+  const roofs = roof === 'none' ? [] : [roof === 'gable'
+    ? gableRoof({ length: L, span: depth, eave, pitch })
+    : hipRoof({ length: L, span: depth, eave, pitch })];
   return { walls, roofs };
 }
 
 const evenly = (length, count, spec) =>
   Array.from({ length: count }, (_, i) => ({ ...spec, at: (length * (i + 1)) / (count + 1) }));
 
-function addBuilding(col, frame, pl, spec, color) {
-  const { floor, foundation } = col.ground(frame, pl, spec.L, spec.depth);
-  const b = building({ ...spec, foundation });
+/**
+ * Adds a building placed at `pl` in `frame`. Typological buildings (no
+ * `feature`) are left out where a feature layer claims their centre or a
+ * corner. `floor` overrides the level taken from the ground.
+ */
+export function addBuilding(col, frame, pl, spec, color, feature = null, floor = null) {
+  const probes = [[0.5, 0.5], [0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => rotY(u * spec.L, v * spec.depth, pl.theta));
+  if (!feature && probes.some(([x, z]) => col.isClaimed(frame, pl.x + x, pl.z + z))) return;
+  const site = col.ground(frame, pl, spec.L, spec.depth);
+  const level = floor ?? site.floor;
+  const b = building({ ...spec, foundation: site.foundation + (level - site.floor) });
   const put = (g) => place(g, pl);
-  col.add('walls', frame, b.walls.map(put), color, floor);
-  col.add('roofs', frame, b.roofs.map(put), THATCH, floor);
+  col.add('walls', frame, b.walls.map(put), color, level, feature);
+  col.add('roofs', frame, b.roofs.map(put), THATCH, level, feature);
 }
 
 /** Compound wall along block-local points a→b, following the ground. */
 function addCompoundWall(col, frame, a, b, inward, thickness, doors, color) {
   if (dist(a, b) < 0.2) return;
+  if (col.isClaimed(frame, (a.x + b.x) / 2 + inward.x * thickness / 2, (a.z + b.z) / 2 + inward.z * thickness / 2)) return;
   col.add('walls', frame, wall({ a, b, inward, thickness, floor: 0, height: DIM.perimeter.height, foundation: 0.3, doors }), color, 'terrain');
 }
 
@@ -205,8 +235,11 @@ function kanchaBlock(col, frame, seed) {
 
   // Compound walls: south and north full width, west and east between them.
   const gate = (L) => [{ ...DIM.gate, at: L / 2 }];
-  addCompoundWall(col, frame, { x: 0, z: 0 }, { x: W, z: 0 }, { x: 0, z: -1 }, T, [], colors[0]);
-  addCompoundWall(col, frame, { x: W, z: -D }, { x: 0, z: -D }, { x: 0, z: 1 }, T, [], colors[1]);
+  // (South and north walls in two halves, so that each kancha can be claimed.)
+  addCompoundWall(col, frame, { x: 0, z: 0 }, { x: half, z: 0 }, { x: 0, z: -1 }, T, [], colors[0]);
+  addCompoundWall(col, frame, { x: half, z: 0 }, { x: W, z: 0 }, { x: 0, z: -1 }, T, [], colors[1]);
+  addCompoundWall(col, frame, { x: W, z: -D }, { x: half, z: -D }, { x: 0, z: 1 }, T, [], colors[1]);
+  addCompoundWall(col, frame, { x: half, z: -D }, { x: 0, z: -D }, { x: 0, z: 1 }, T, [], colors[0]);
   // West wall runs north→south so the gate sits at A's centre (block-local z = zMid).
   addCompoundWall(col, frame, { x: 0, z: -T }, { x: 0, z: -D + T }, { x: 1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[0]);
   addCompoundWall(col, frame, { x: W, z: -T }, { x: W, z: -D + T }, { x: -1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[1]);
@@ -281,14 +314,16 @@ function quadDistance(q, p) {
 }
 
 /**
- * Builds the town. Returns its parts, the terrain cells its ground patch
- * replaces, and a spawn point on the plaza.
+ * Builds the typological town: everything the feature layers do not claim
+ * (surveyed structures are built by ./surveyed.mjs). Returns its parts, the
+ * terrain cells its ground patch replaces, and a spawn point on the plaza.
  */
 export function townParts() {
   const terrain = loadTerrain();
-  const { hf, meta } = terrain;
+  const { ground: hf, meta } = terrain; // the edited ground
   const grid = loadGrid();
-  const col = new Collector(hf);
+  const { claimed } = loadFeatures();
+  const col = new Collector(hf, (x, z) => claimed('town', x, z));
   const halfStreet = STREET_WIDTH / 2;
 
   let plaza = null;

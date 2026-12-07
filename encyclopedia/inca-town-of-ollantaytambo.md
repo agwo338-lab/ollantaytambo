@@ -43,13 +43,17 @@ or more.[^protzen]
 ## Construction
 
 Walls are of fieldstone laid in clay mortar, 65–90 cm thick, and 1 m or more
-where they carry an upper floor. The perimeter walls of the kancha, 95–100 cm
+where they carry an upper floor. On unstable ground they stand on footings of
+stacked fieldstone in trenches 30–50 cm deep, 8–15 cm wider than the wall on
+each face; on bedrock, a level seat was cut for the first course. The perimeter walls of the kancha, 95–100 cm
 thick, have an outer face of cut and fitted welded tuff to a height of
 0.8–2.2 m, with fieldstone above; the gables are of adobe. Walls lean inwards
 by 2–6°, most by 4°.[^protzen]
 
 Roofs were thatched with *ichu* grass sewn to a woven mat laid over a frame of
-round timbers, all lashed without nails, and pitched at about 60°. Most
+round timbers, all lashed without nails. Protzen gives the pitch of the gables
+still standing as about 60 ± 3°, and that of the gables in kancha K7W as about
+55–58°. Most
 buildings span 2.8–4.5 m; the larger buildings of the kancha span up to
 6.5 m.[^protzen] No Inca roof survives.
 
@@ -101,8 +105,10 @@ kancha follows the arrangement Protzen describes:[^protzen]
   courtyard.
 
 Compound walls are 1.0 m thick and 3 m high and follow the slope of the
-ground. Roofs are thatched and pitched at 60°. Walls are plastered in ochre or
-red; the colour is chosen per kancha.
+ground. Roofs are thatched and pitched at 57.5°, a value within both of
+Protzen's ranges. Walls are plastered in ochre or red; the colour is chosen
+per kancha. The walls are vertical: the inward lean of 2–6° is not yet
+modelled.
 
 The blocks between streets 3 and 5 east of street 4 (blocks 11 and 12) are left
 open as the plaza. The two blocks north of it (15 and 16) carry great halls
@@ -120,6 +126,14 @@ The main ones are:
 - the open corners left between buildings;
 - the treatment of the plaza as two blocks;
 - the plain building on the north side of each hall block.
+
+Walls, compounds and buildings traced from published plans, where they exist,
+take precedence over this arrangement. A traced compound or building claims
+its area, and no typological building is placed where it would touch one.
+Traced structures take the dimensions their source gives and the values above
+for the rest. Each part of the scene records whether it is traced or
+typological, and from which source and figure, and the viewer's readout and
+evidence overlay show this.
 
 The town stands on a 1 m ground mesh that follows the terrain model. This
 replaces the 30 m terrain grid under the town so that the shadows of walls and

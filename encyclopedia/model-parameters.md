@@ -13,11 +13,12 @@ surface reflectances in red, green and blue.
 | Parameter | Value | Basis | Notes |
 |---|---|---|---|
 | Street width | 1.8 m | Documented[^protzen2014] | Measurement by Gibaja, reported by Protzen. |
-| Roof pitch | 60° | Documented[^protzen2014] |  |
-| Compound wall thickness | 1 m | Documented[^protzen2014] | Walls of 0.65–1.0 m are reported; the upper value is used. |
+| Roof pitch | 57.5° | Documented[^protzen2014] | Protzen gives 55–58° as the approximate pitch of gables in the kancha (ch. 2, on K7W) and 60 ± 3° for standing gables in general (ch. 13, "Los techos", Fig. 13.14); 57.5° lies in both ranges. His Manyaraki hall figures (ridge about 10 m over an 11.10 m span) imply about 61°. |
+| Compound wall thickness | 1 m | Documented[^protzen2014] | Protzen gives 95–100 cm for the kancha perimeter walls in the south of the town (ch. 12). |
 | Compound wall height | 3 m | Modelling choice |  |
 | Party wall thickness | 1 m | Inferred[^protzen2014] | Taken as equal to the compound walls. |
-| Building front and end wall thickness | 0.8 m | Inferred[^protzen2014] | Within the reported range of wall thicknesses. |
+| Building front and end wall thickness | 0.8 m | Documented[^protzen2014] | Mortared fieldstone walls are 65–90 cm thick, most about 80 cm; walls carrying an upper floor 1 m or more (Protzen ch. 12). |
+| Foundation trench depth | 0.4 m | Documented[^protzen2014] | Trenches of 30–50 cm on unstable ground, the footing 8–15 cm wider than the wall on each face; on bedrock, a level seat cut in the rock (Protzen ch. 13). |
 | Open corner between buildings | 1.5 m | Modelling choice |  |
 | Eave height, single-storey buildings | 3 m | Modelling choice |  |
 | Eave height, two-storey house C | 4.6 m | Modelling choice |  |
