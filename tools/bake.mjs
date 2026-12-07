@@ -9,7 +9,7 @@
 //   node tools/bake.mjs --if-stale            skip if inputs are unchanged since the last bake
 //   node tools/bake.mjs --if-stale --strict   ...and treat a --quick bake as stale
 //   node tools/bake.mjs --relight             trace rays even if cached irradiance fits
-//   node tools/bake.mjs --threads=N           worker threads (default: all cores)
+//   node tools/bake.mjs --threads=N           worker threads (default: all cores the CPU quota allows)
 //
 // Rays are traced only when geometry or lighting change. Traced light is cached
 // in baked/<moment>/light.bin, keyed on geometry and lighting; an albedo or
@@ -42,7 +42,21 @@ const argv = process.argv.slice(2);
 const args = new Set(argv);
 const quick = args.has('--quick');
 const samples = quick ? 12 : LIGHTING.skySamples;
-const threads = Number(argv.find((a) => a.startsWith('--threads='))?.split('=')[1]) || availableParallelism();
+const threads = Number(argv.find((a) => a.startsWith('--threads='))?.split('=')[1]) || cpuLimit();
+
+/**
+ * Cores the process may use: the CPU quota of its cgroup where one is set
+ * (build containers such as Vercel's may report the host's cores), else all.
+ * Each worker holds a copy of the scene's BVH, so oversubscribing costs memory.
+ */
+function cpuLimit() {
+  const cores = availableParallelism();
+  try {
+    const [quota, period] = readFileSync('/sys/fs/cgroup/cpu.max', 'utf8').trim().split(/\s+/);
+    if (quota !== 'max') return Math.max(1, Math.min(cores, Math.floor(Number(quota) / Number(period))));
+  } catch { /* no cgroup v2 quota */ }
+  return cores;
+}
 
 const hash = inputHash();
 if (args.has('--if-stale') && existsSync(MANIFEST)) {

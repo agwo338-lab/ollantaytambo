@@ -6,3 +6,5 @@ data/raw/
 baked/
 # Agent worktrees.
 .claude/worktrees/
+# Vercel CLI and build cache.
+.vercel/
