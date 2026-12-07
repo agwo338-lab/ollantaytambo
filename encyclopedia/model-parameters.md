@@ -115,6 +115,23 @@ surface reflectances in red, green and blue.
 | Sacks and bundles per house | (0, 3) count | Modelling choice |  |
 | Houses with a jar beside the hearth | 0.6 fraction | Modelling choice |  |
 
+## Terrain
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Tree cover that marks a terrain node as wooded | 0.2 fraction | Modelling choice | Share of ESA WorldCover tree pixels in the 50 m square around a 30 m node. Wooded nodes form the patches that are corrected; open nodes are the ground they are fitted to. |
+| Tree cover lowered in full | 0.5 fraction | Modelling choice | Between this and the threshold above, a node is lowered in proportion, so that a patch fades into the open ground at its edge. |
+| Search radius for the valley bottom | 300 m | Modelling choice | The lowest node within this distance stands for the river or stream below. |
+| Greatest height of a valley-floor node above the valley bottom | 35 m | Modelling choice | Generous enough to include a crown 20 m tall on a floodplain 15 m above the river; excludes the town fan and the slopes. With the slope limit below, it keeps patches on the floor from joining the woods on the slopes. |
+| Steepest valley-floor ground | 10° | Modelling choice | Measured across 180 m, wider than a grove, so that the flanks of a crown hump do not count as slope. |
+| Width of open ground fitted around a patch | 60 m | Modelling choice | Two grid nodes. A ring three nodes wide reaches the river channel and the foot of the slopes beside the grove west of the town and fails the level test there. |
+| Residual beyond which a ring node is dropped from the fit | 2.5 m | Modelling choice | Drops crowns and buildings outside the patch, and the river bank, from the ground estimate. |
+| Share of the ring that must fit the ground plane | 0.6 fraction | Modelling choice |  |
+| Largest scatter of the ring about its plane | 1.5 m | Modelling choice | Above it the ground around the patch is not level enough (a terrace riser, a scarp edge, a slope foot) and the patch is left as it is. |
+| Steepest ground plane under a patch | 6° | Modelling choice |  |
+| Height left above the ground plane | 1 m | Modelling choice | About the scatter of the open ground, so that the correction removes crowns and not the relief of the floodplain. |
+| Lowest crown hump that is corrected | 3 m | Modelling choice | Patches standing less than this above their ground plane are noise and are left alone; this also keeps small garden trees in the town untouched. |
+
 ## Ground cover
 
 | Parameter | Value | Basis | Notes |

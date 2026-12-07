@@ -1,4 +1,5 @@
-// Terrain parts: the 30 m heightfield from data/terrain/heightmap.*, and a
+// Terrain parts: the 30 m heightfield from data/terrain/heightmap.* (with
+// tree crowns on the valley floor removed, ../crowns.mjs), and a
 // 10 m mesh over the same surface around the town, where the ground cover
 // and its shadows need finer vertices. Albedo comes from the land-cover model
 // (../landcover.mjs) with fractal noise below the data's resolution.
@@ -7,10 +8,12 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { MOMENT, SITE } from '../../../src/shared/config.js';
 import { HeightField } from '../../../src/shared/heightfield.js';
+import { TERRAIN, values } from '../../../src/shared/params/index.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../../../src/shared/sun.js';
 import { loadFeatures } from '../features.mjs';
 import { editGround } from '../ground.mjs';
-import { ALBEDO, COVER, coverage, fbm, loadLandcover } from '../landcover.mjs';
+import { removeCrowns } from '../crowns.mjs';
+import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover } from '../landcover.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
 
 // The near region, in scene metres, with its mesh spacing. Its edges lie on
@@ -22,7 +25,8 @@ let cached = null;
 /**
  * The terrain grid: positions, normals, per-vertex albedo, the HeightField,
  * `ground` (the HeightField with the feature layers' surface edits, which
- * everything near the town stands on; ../ground.mjs), normalAt(x, z) (vertex
+ * everything near the town stands on; ../ground.mjs), crowns (the tree-crown
+ * patches lowered on the valley floor; ../crowns.mjs), normalAt(x, z) (vertex
  * normals interpolated as the mesh shades them) and
  * albedoAt(x, z, scale, traced), the ground albedo for a vertex standing for a
  * patch of about `scale` metres. Every ground part takes its albedo from
@@ -34,7 +38,14 @@ export function loadTerrain() {
   if (cached) return cached;
   const meta = JSON.parse(readFileSync('data/terrain/heightmap.json', 'utf8'));
   const buf = readFileSync('data/terrain/heightmap.f32');
-  const heights = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
+  // Tree crowns on the valley floor are lowered to the ground (../crowns.mjs)
+  // before anything reads the heights, so every mesh and part agrees.
+  const raw = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
+  const { heights, patches: crowns } = removeCrowns(raw, meta, loadWorldCover(), values(TERRAIN.crowns));
+  if (crowns.length) {
+    const nodes = crowns.reduce((s, p) => s + p.lowered, 0), max = Math.max(...crowns.map((p) => p.max));
+    console.log(`Terrain: tree crowns lowered on ${crowns.length} valley-floor patches (${nodes} nodes, up to ${max.toFixed(1)} m)`);
+  }
   const n = meta.size;
   const hf = new HeightField(heights, meta);
   // Edits keep 60 m clear of the near region's border, where it meets the
@@ -121,7 +132,7 @@ export function loadTerrain() {
   const albedo = new Float32Array(n * n * 3);
   for (let i = 0; i < n * n; i++) albedo.set(albedoAt(positions[i * 3], positions[i * 3 + 2], meta.spacing), i * 3);
 
-  cached = { meta, n, hf, ground, positions, normals, normalAt, albedo, albedoAt, landcover: lc, vegetation, sun };
+  cached = { meta, n, hf, ground, crowns, positions, normals, normalAt, albedo, albedoAt, landcover: lc, vegetation, sun };
   return cached;
 }
 

@@ -289,6 +289,17 @@ export function boxBlur(src, n, ch, r) {
   return out;
 }
 
+let worldCover = null;
+
+/** The ESA WorldCover classes on the land-cover grid: { meta, wc }. */
+export function loadWorldCover() {
+  if (!worldCover) {
+    const meta = JSON.parse(readFileSync('data/landcover/landcover.json', 'utf8'));
+    worldCover = { meta, wc: readU8(`data/landcover/${meta.layers.worldcover.file}`) };
+  }
+  return worldCover;
+}
+
 let cached = null;
 
 /**
@@ -298,9 +309,8 @@ let cached = null;
  */
 export function loadLandcover(hf) {
   if (cached) return cached;
-  const meta = JSON.parse(readFileSync('data/landcover/landcover.json', 'utf8'));
+  const { meta, wc } = loadWorldCover();
   const n = meta.size, sp = meta.spacing;
-  const wc = readU8(`data/landcover/${meta.layers.worldcover.file}`);
   const rgb8 = readU8(`data/landcover/${meta.layers.s2rgb.file}`);
   const ndvi8 = readU8(`data/landcover/${meta.layers.s2ndvi.file}`);
   const xOf = (c) => meta.originX + c * sp, zOf = (r) => meta.originZ + r * sp;

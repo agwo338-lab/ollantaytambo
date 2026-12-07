@@ -2,11 +2,13 @@ export { STATUS, entries, p, values } from './schema.js';
 export { LANDCOVER } from './landcover.js';
 export { LIFE } from './life.js';
 export { SKY } from './sky.js';
+export { TERRAIN } from './terrain.js';
 export { TOWN } from './town.js';
 import { LANDCOVER } from './landcover.js';
 import { LIFE } from './life.js';
 import { SKY } from './sky.js';
+import { TERRAIN } from './terrain.js';
 import { TOWN } from './town.js';
 
 /** All parameter groups, in the order the parameter list presents them. */
-export const GROUPS = [TOWN, LIFE, LANDCOVER, SKY];
+export const GROUPS = [TOWN, LIFE, TERRAIN, LANDCOVER, SKY];

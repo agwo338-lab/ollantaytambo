@@ -2,7 +2,8 @@
 
 The **terrain model** is the ground surface of the Ollantaytambo
 reconstruction: a 10,020 m square heightfield centred on the town, sampled
-every 30 m from the Copernicus GLO-30 digital elevation model.[^copdem]
+every 30 m from the Copernicus GLO-30 digital elevation model,[^copdem] with
+the crowns of trees on the valley floor removed.
 
 ## Source data
 
@@ -23,6 +24,40 @@ floats, rows running from north to south.
 
 Heights within the tile range from 2,768 m on the floor of the Urubamba valley
 to 4,814 m on the ridges. At the scene origin the model gives 2,852 m.
+
+## Tree crowns
+
+Because GLO-30 records the crowns of trees, wooded patches on the valley floor
+stand above the fields around them. The largest near the town, a grove
+between the railway and the Urubamba 1.4 km west of the town (about
+13.2599° S, 72.2760° W), reached 2,815 m in the grid, against 2,793 to
+2,797 m on the floodplain around it. The bake lowers such patches before any
+mesh is built, using the tree class of the ESA WorldCover map.[^worldcover]
+
+A grid point counts as wooded where tree pixels cover at least a fifth of the
+50 m square around it and no water pixel falls in its central 30 m. Only
+wooded points on the valley floor are considered: those no more than 35 m
+above the lowest point within 300 m, on ground no steeper than 10° measured
+across 180 m, a baseline wider than the groves so that their own flanks do
+not count as slope. Adjacent wooded points form a patch. The open ground in
+a 60 m ring around each patch is fitted with a plane, discarding points more
+than 2.5 m off it and fitting again. Where at least 60% of the ring fits, its scatter
+about the plane is at most 1.5 m and the plane is no steeper than 6°, and the
+patch stands at least 3 m above the plane, each wooded point is lowered to
+1 m above the plane: in full where tree pixels cover half of its square or
+more, in proportion below that. No point is raised. Around terrace risers,
+the scarp below the town and the foot of the slopes the ring is not level, and
+the grid there is left as the data give it. The thresholds are listed among
+the [model parameters](model-parameters.md).
+
+Over the whole square the correction lowers 55 grid points in seven patches.
+In the grove west of the town 25 points come down by up to 17 m, leaving the
+ground there at 2,794 to 2,800 m, level with the floodplain; elsewhere near
+the town no point drops by more than 3 m. Because the
+[ground-cover model](ground-cover-model.md) reads slope from the corrected
+surface, the grove's former flanks count as valley floor, where modern trees
+away from water stand for fields; the riparian woodland along the river is
+kept.
 
 ## Meshes
 
@@ -62,14 +97,16 @@ south, so that north is the camera's default forward direction (−z).
 
 - At 30 m the grid does not resolve Inca terraces, walls or streets, which
   need to be modelled separately.
-- Modern buildings and tree crowns are not removed. A grove between the
-  railway and the Urubamba 1.4 km west of the town stands 10 to 16 m above
-  the floodplain in the grid.
+- Modern buildings are not removed. Tree crowns are removed only from
+  patches on level valley-floor ground; crowns on slopes, at the foot of
+  slopes and beside the river remain, as do the edges of crowns that reach
+  beyond the pixels WorldCover maps as trees.
 - Mountains beyond the 10 km square are absent, so the far horizon and its
   shading are incomplete.
 
 ## References
 
 [^copdem]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model
+[^worldcover]: Zanaga, D. et al. (2022). *ESA WorldCover 10 m 2021 v200*. Zenodo. https://doi.org/10.5281/zenodo.7254221. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
 [^osm]: OpenStreetMap contributors, ways 5404247, 520915783 and 46162876 (Ferrocarril Santa Ana) and node 7179907919 (Ollantaytambo station), data retrieved 2026 (ODbL). https://www.openstreetmap.org/way/520915783
 [^antiquity]: "Structural transformation of Ollantaytambo's Inka ecology under Spanish rule". *Antiquity* (2024). https://www.cambridge.org/core/journals/antiquity/article/structural-transformation-of-ollantaytambos-inka-ecology-under-spanish-rule/2C16EA948CFE43A89AF6679CE0F4C5ED

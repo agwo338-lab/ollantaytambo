@@ -72,7 +72,7 @@ history), **dropped**.
 | V10 | Debris flows on the Patakancha fan since 1536 | landscape 3 | open | |
 | V11 | Veronica's glacier c. 1536; visibility from town | landscape 5 | open | |
 | V12 | June haze and burning; climate normals (SENAMHI) | landscape 7 | open | |
-| V13 | Tree crowns in the DEM on the valley floor: remove by a surface offset over wooded floodplain, or subtract an estimated crown height? | modern-earthworks | open | Grove between railway and Urubamba at about −13.2599, −72.2760 stands 10–16 m above the floodplain; 1536 trees are placed on top of it |
+| V13 | Tree crowns in the DEM on the valley floor: remove by a surface offset over wooded floodplain, or subtract an estimated crown height? | modern-earthworks | modelled | Neither: tools/bake/crowns.mjs lowers wooded valley-floor patches (WorldCover trees) to a plane fitted to the open ground around them, where that ground is level, before any mesh is built (thresholds in src/shared/params/terrain.js, choice). 55 nodes in 7 patches; the grove west of the station comes down by up to 17 m to 2,794–2,800 m, other near-town nodes by under 3 m. The bumps at x 90–240, z 570–600 and x −540…−510, z 630–690 are the scarp shoulder and the terrace step (monotonic in the grid), not crowns, and are left. Open: crowns on slopes and slope feet; crown skirts beyond the WorldCover pixels (up to ~4 m at one far patch); one 2.6 m lowering at a slope foot (x −1050, z −480); FABDEM (GLO-30 with forests and buildings removed) as an alternative source, licence to check |
 
 ## History of 1536
 
