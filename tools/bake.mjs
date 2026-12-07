@@ -51,7 +51,8 @@ const t0 = Date.now();
 // Scene parts. Each is { name, geometry (indexed, with normals), albedo
 // (Float32 RGB per vertex), collide, footprint (m), tile? (m), step? }.
 // collide is 'ground' (walkable surface), 'solid' (also blocks sideways
-// movement) or false. tile and step control export (see bake/export.mjs);
+// movement) or false. evidence is the part's STATUS key
+// (src/shared/params/schema.js), stored in its nodes' extras. tile and step control export (see bake/export.mjs);
 // parts that meet at a seam must share a step. Add structures here as they
 // are built.
 const GROUND_STEP = [0.02, 0.02, 0.02];

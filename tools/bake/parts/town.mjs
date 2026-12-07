@@ -17,36 +17,24 @@
 
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
 import { gableRoof, hipRoof, place, subdivide, wall } from '../town/shapes.mjs';
 import { loadTerrain } from './terrain.mjs';
 
-const PITCH = (60 * Math.PI) / 180; // Protzen: roofs pitched at about 60°
+// Dimensions and surfaces, with their evidence, are in src/shared/params/town.js.
+const T = values(TOWN);
+const PITCH = (T.roofPitch * Math.PI) / 180;
 const TAN = Math.tan(PITCH);
 
 const DIM = {
-  perimeter: { thickness: 1.0, height: 3.0 }, // walls 0.65–1.0 m thick (Protzen)
-  party: 1.0,
-  inner: 0.8, // building front and end walls
-  court: 1.5, // open corner between neighbouring buildings (modelling choice)
-  eave: 3.0, // single-storey eave height (modelling choice)
-  eaveC: 4.6, // two-storey house C (modelling choice)
-  spanA: 4.0, spanB: 5.0, spanC: 4.0, // clear spans (modelling choice)
-  maxLength: 16,
-  gate: { width: 1.6, topWidth: 1.35, height: 2.6, doubleJamb: true },
-  door: { width: 1.0, topWidth: 0.8, height: 2.1 },
-  hall: { span: 7.55, length: 37, doors: 7, eave: 4.5, setback: 2.0 }, // block 15 hall (Protzen)
+  ...T,
+  gate: { ...T.gate, doubleJamb: true },
 };
-
-// Linear albedos (surface reflectance), calibrated with the terrain's
-// measured values (tools/bake/landcover.mjs): trodden earth matches bare soil
-// on the valley floor in Sentinel-2 imagery (0.13, 0.10, 0.075). Plaster
-// colours from the pigments reported on Inca walls.
-const PLASTER = [[0.22, 0.14, 0.06], [0.21, 0.09, 0.06], [0.24, 0.17, 0.09]];
-const STONE = [0.16, 0.14, 0.12];
-const THATCH = [0.19, 0.15, 0.08];
-const EARTH = [0.135, 0.10, 0.07];
-const PLAZA_EARTH = [0.16, 0.125, 0.09];
+const PLASTER = T.albedo.plaster;
+const THATCH = T.albedo.thatch;
+const EARTH = T.albedo.earth;
+const PLAZA_EARTH = T.albedo.plazaEarth;
 
 const MAX_EDGE = { walls: 1.2, roofs: 1.3 };
 const GROUND_STEP = 1; // m; must divide the terrain spacing
@@ -375,9 +363,9 @@ export function townParts() {
     hole,
     spawn: { x: centre.x, z: centre.z, yaw: Math.atan2(-grid.U.x, -grid.U.z) }, // looking up the valley (yaw 0 faces -z)
     parts: [
-      { name: 'town-ground', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4 },
-      { name: 'town-walls', ...walls, collide: 'solid', footprint: MAX_EDGE.walls * 0.5 },
-      { name: 'town-roofs', ...roofs, collide: 'solid', footprint: MAX_EDGE.roofs * 0.5 },
+      { name: 'town-ground', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4 },
+      { name: 'town-walls', evidence: 'inferred', ...walls, collide: 'solid', footprint: MAX_EDGE.walls * 0.5 },
+      { name: 'town-roofs', evidence: 'inferred', ...roofs, collide: 'solid', footprint: MAX_EDGE.roofs * 0.5 },
     ],
   };
 }

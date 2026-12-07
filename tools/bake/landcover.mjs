@@ -15,6 +15,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { lonLatToScene } from '../../src/shared/config.js';
+import { LANDCOVER, values } from '../../src/shared/params/index.js';
 
 export const COVER = {
   WATER: 1, // river channel
@@ -28,25 +29,8 @@ export const COVER = {
   WETLAND: 9, // high-altitude bog (bofedal)
 };
 
-// Linear RGB albedo per 1536 class. Measured (Sentinel-2, June 2023) unless
-// marked as an estimate.
-export const ALBEDO = {
-  stubble: [0.094, 0.081, 0.053], // floor fields, median
-  bareSoil: [0.130, 0.103, 0.075], // floor fields with NDVI < 0.35
-  greenPlot: [0.042, 0.057, 0.030], // floor fields with NDVI > 0.7
-  terrace: [0.085, 0.072, 0.050], // estimate: between fields and slope grass
-  grass: [0.072, 0.061, 0.045], // slope grass 2,800-3,900 m
-  puna: [0.074, 0.061, 0.042], // grass 3,900-4,500 m
-  shrub: [0.045, 0.044, 0.032],
-  wood: [0.056, 0.052, 0.037], // estimate: native scrub mixed with grass
-  rock: [0.100, 0.087, 0.072],
-  riparian: [0.048, 0.050, 0.034], // estimate: shrub and tree margins
-  wetland: [0.050, 0.062, 0.038], // estimate: cushion bog, green in June
-  // River water as seen at a low angle: the measured body reflectance
-  // (0.028, 0.034, 0.022) plus a diffuse equivalent of reflected sky
-  // (estimate; the runtime has no specular term).
-  water: [0.046, 0.056, 0.060],
-};
+// Linear RGB albedo per 1536 class, with evidence: src/shared/params/landcover.js.
+export const ALBEDO = values(LANDCOVER.albedo);
 
 const smooth = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));

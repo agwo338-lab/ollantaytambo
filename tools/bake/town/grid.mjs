@@ -7,6 +7,7 @@
 
 import { readFileSync } from 'node:fs';
 import { lonLatToScene } from '../../../src/shared/config.js';
+import { TOWN } from '../../../src/shared/params/index.js';
 
 // Long streets, west to east, by Protzen's names, with OSM way ids.
 export const LONG_STREETS = [
@@ -36,7 +37,7 @@ export const PARTIAL_STREETS = [
   { name: "Atoq K'iklla", number: 4, ways: [345124737], row: 3, col: 0 },
 ];
 
-export const STREET_WIDTH = 1.8; // Gibaja via Protzen
+export const STREET_WIDTH = TOWN.streetWidth.value;
 
 const sub = (a, b) => ({ x: a.x - b.x, z: a.z - b.z });
 const add = (a, b) => ({ x: a.x + b.x, z: a.z + b.z });

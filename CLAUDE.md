@@ -31,6 +31,13 @@ for commands and layout.
   input hash in `tools/bake/cache.mjs` changes; add new bake inputs to its
   `ROOTS`. Vercel builds run the bake without network access, so everything
   it reads must be committed.
+- Parameters with evidence live in `src/shared/params/` (value, unit, status
+  measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
+  Code reads values from there rather than hard-coding them; after changing
+  one, run `npm run params` to regenerate `encyclopedia/model-parameters.md`.
+  Datasets carry their licence and attribution in `sources.js`; the overlay's
+  credits are built from it. Parts set `evidence` (a status key) for the
+  scene's extras.
 - Scene frame: x east, y metres above sea level (EGM2008), z south; origin at
   the town centre (13.2581° S, 72.2633° W). Convert with `lonLatToScene` /
   `sceneToLonLat` in `src/shared/config.js`.

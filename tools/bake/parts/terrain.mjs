@@ -196,7 +196,7 @@ export function terrainParts({ hole = null } = {}) {
 
   // footprint: radius (m) of surface each vertex stands for, for shadow sampling.
   return [
-    { name: 'terrain', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
-    { name: 'terrain-near', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4 },
+    { name: 'terrain', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
+    { name: 'terrain-near', evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4 },
   ];
 }

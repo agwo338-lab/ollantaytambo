@@ -8,6 +8,7 @@ import { PlayerControls } from './player/PlayerControls.js';
 import { createBakedMaterial } from './render/bakedMaterial.js';
 import { createSky } from './render/sky.js';
 import { formatMoment, updateHud } from './hud.js';
+import { attributions } from './shared/sources.js';
 import { createStats } from './render/stats.js';
 // Imported as a URL so the build content-hashes it and it can be cached forever.
 import sceneUrl from '../baked/scene.glb?url';
@@ -27,6 +28,12 @@ const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerH
 camera.rotation.order = 'YXZ';
 
 const status = document.getElementById('status');
+for (const line of attributions()) {
+  const el = document.createElement('p');
+  el.className = 'attribution';
+  el.textContent = line;
+  document.getElementById('attribution').append(el);
+}
 const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(sceneUrl, (e) => {
   if (e.total) status.textContent = `Loading ${Math.round((e.loaded / e.total) * 100)}%`;
 }).catch((err) => {

@@ -108,7 +108,7 @@ export async function writeScene(file, parts, extras) {
     const step = part.step ?? [DEFAULT_STEP, DEFAULT_STEP, DEFAULT_STEP];
     const tiles = tileMesh(g.attributes.position.array, part.attributes, g.index.array, part.tile ?? DEFAULT_TILE);
     for (const t of tiles) {
-      const node = doc.createNode(`${part.name}:${t.key}`).setExtras({ collide: part.collide || false, part: part.name });
+      const node = doc.createNode(`${part.name}:${t.key}`).setExtras({ collide: part.collide || false, part: part.name, evidence: part.evidence ?? null });
       const q = quantize(t.positions, step);
       const position = doc.createAccessor().setType('VEC3').setBuffer(buffer);
       if (q) {

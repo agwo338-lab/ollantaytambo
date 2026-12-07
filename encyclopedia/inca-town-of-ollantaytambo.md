@@ -111,7 +111,9 @@ seven doorways, the dimensions Protzen gives for the hall of block 15.[^protzen]
 The northern row of blocks, which is about twice as deep as the others, is
 divided into two kanchas from north to south.
 
-Several dimensions are modelling choices rather than measurements:
+Several dimensions are modelling choices rather than measurements; the
+[model parameters](model-parameters.md) list gives the basis of each value.
+The main ones are:
 
 - the clear spans of the buildings (4–5 m) and their eave heights (3 m; 4.6 m
   for house C);
