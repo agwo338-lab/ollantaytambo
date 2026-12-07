@@ -117,11 +117,16 @@ Only promote material into the encyclopedia once it is sourced; unresolved
 questions are stated as open or disputed, with who holds which view. Update
 the index in `encyclopedia/README.md` when adding an article. The build
 publishes the articles as HTML (`tools/encyclopedia.mjs`); parts link to
-them through their `article` field, which the viewer opens with I.
+them through their `article` field, which the viewer shows in its side panel (Q) for the place the player stands in.
 
 ## Visual design
 
 `ART-DIRECTION.md` is binding: physical light, measured or recorded
-reflectances, no invented detail, no post effects. Visual choices without
-evidence go in the parameter registry as `choice`, so the evidence overlay
-(U) shows them.
+reflectances, no post effects. The aim is twofold: faithful where there is
+evidence, and alive where there is not. Every build step should also ask
+what would make the place feel inhabited: fill evidence gaps with Inca
+design, craft and articles of daily life drawn from the comparative record,
+never leaving the scene bare by default. Work intricate forms from published
+figures and photographs where they exist. Every fill is recorded as
+`inferred` (comparative evidence) or `choice`, with its reasoning, so the
+evidence overlay (U) keeps the two apart.

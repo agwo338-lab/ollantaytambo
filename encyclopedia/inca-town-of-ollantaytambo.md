@@ -71,6 +71,33 @@ Walls were plastered inside and out, to their full height, with two coats of
 clay 2–4 cm thick. Two clays were used, one pinkish red and one ochre
 yellow.[^protzen]
 
+## Streets and channels
+
+The streets were paved with small stones laid flat face up in clay mortar
+between the dressed bases of the kancha walls. Water channels of stone in
+clay mortar run along them. In Pata Calle, Horno Calle and Laris Calle a
+channel runs on the east flank of the carriageway, against the kancha fronts
+or, in Laris Calle, against the retaining wall of the terrace at the foot of
+Pinkuylluna. In Chaupi Calle a smaller channel alternates sides against the
+kancha fronts along the three southern blocks, and in Chachacomayoq, the first
+transverse street, a small drain runs down the middle of the carriageway,
+which falls toward it by 3 cm per metre. The channels of Pata, Horno and Lari
+Calle carry water from the Patacancha and served for consumption, irrigation
+and ritual; those of Chaupi Calle and Chachacomayoq drained rainwater.[^valer]
+
+| Street | Channel (width × depth) | Fall |
+|---|---|---|
+| Pata Calle | 0.54 × 0.40 m | 5 cm/m |
+| Horno Calle | 0.17 × 0.27 m | 3 cm/m |
+| Laris Calle | 0.54 × 0.40 m | 3 cm/m |
+| Chaupi Calle | 0.25 × 0.12 m | 2 cm/m |
+| Chachacomayoq | 0.15 × 0.06 m | 2 cm/m |
+
+These measurements were taken on channels and carriageways that the
+municipality and the Ministry of Culture have restored in cement and sand, so
+the sections may not be original.[^valer] Valer's thesis gives two sections
+for the Horno Calle channel; the smaller is the one its conclusions retain.
+
 ## Population
 
 Protzen estimates that about 1,000 people lived permanently in the town. The
@@ -107,8 +134,43 @@ kancha follows the arrangement Protzen describes:[^protzen]
 Compound walls are 1.0 m thick and 3 m high and follow the slope of the
 ground. Roofs are thatched and pitched at 57.5°, a value within both of
 Protzen's ranges. Walls are plastered in ochre or red; the colour is chosen
-per kancha. The walls are vertical: the inward lean of 2–6° is not yet
-modelled.
+per kancha. Outer faces lean inwards by 4° and inner faces stand vertical, so
+walls thin towards the top; roofs sit on the narrowed wall heads.
+
+Wall furnishings follow the patterns Protzen records for each building of the
+kancha, with dimensions measured from his plan and elevations of building B in
+kancha K6E (Fig. 2.21):[^protzen]
+
+- B and D have six niches in the back wall, three in each gable wall, two
+  doors to the courtyard flanked by niches, three vents of 30 cm under the
+  front eave and again in the back wall, a small window under each gable peak,
+  and a row of stone pegs along the gables, 65 cm apart;
+- A has six niches in its back wall either side of the gate, niches in its
+  end walls, and a narrow side door to the corner court;
+- C has eight niches per room on the party wall, two in each gable wall, and
+  a window under each gable;
+- stone rings are set at 1.9 m: on the pier of A, at the centre of the fronts
+  of B and D, and two between the doors of C.
+
+Niches are 0.9 m high, 0.5 m wide at the base and 0.4 m at the top, 0.35 m
+deep, with their sills 1.35 m above the floor.
+
+Block 7 is traced from Protzen's plan of the block (Fig. 2.13): its two
+kanchas, their compound and party walls, buildings A, B, C and D and the
+positions of their doorways. The outer walls of blocks 2, 3, 5 and 6 are
+traced from his plan of the town (Fig. 2.10); the interiors of these blocks
+remain typological. The scan of Fig. 2.10 available online repeats a strip
+about 30 m wide west of a stitching seam, so nothing west of the seam is
+traced from it.[^protzen]
+
+Streets are paved, with a reflectance chosen for small stones of the local
+pink rhyolite in clay mortar, and carry the channels Valer records, in the
+sections and positions given above; the paving falls toward the channel at
+3 cm per metre. Each channel keeps a level that never rises downstream. The
+supply channels of Pata, Horno and Laris Calle run half full, a modelling
+choice for a dry-season morning; the rain drains are dry. Where a channel
+begins or ends inside the model it passes under a stone slab.[^valer] Where a
+traced wall runs along a street, the street edge follows the wall.
 
 The blocks between streets 3 and 5 east of street 4 (blocks 11 and 12) are left
 open as the plaza. The two blocks north of it (15 and 16) carry great halls
@@ -143,4 +205,5 @@ roofs can be baked onto it.
 
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 1, 2, 7, 12 and 13 and epilogue.
 [^gm]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press. pp. 68–72, 187–190.
+[^valer]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Universidad Nacional de San Antonio Abad del Cusco. Sections 4.3.2 and 4.4.2, pp. 126–135, 174–185; Figs. 26–31.
 [^osm]: OpenStreetMap contributors, ways 23812357, 23803959–23803969, data retrieved 2026.

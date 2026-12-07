@@ -5,16 +5,26 @@
 // town. Every vertex carries the key of the feature it builds, so the viewer
 // can name the feature and show its own evidence.
 //
+// How traced pieces fit together, following Protzen's plans of block 7
+// (Fig. 2.13): a building whose long side runs along a traced compound wall
+// uses that wall as its back wall; a wall running through a building's middle
+// (house C over the party wall) becomes its divider; walls lean towards the
+// kancha they enclose. What the tracing does not record (niches, vents,
+// windows, pegs, rings) follows the pattern Protzen describes for each
+// building type, as in the typology, and counts as inferred.
+//
 // Kinds the bake does not build yet are counted and reported, not dropped
 // silently.
 
 import { TOWN, values } from '../../../src/shared/params/index.js';
-import { loadFeatures } from '../features.mjs';
+import { inRing, loadFeatures } from '../features.mjs';
 import { wall } from '../town/shapes.mjs';
-import { addBuilding, Collector, SCENE_FRAME } from './town.mjs';
+import { addBuilding, Collector, nicheRow, SCENE_FRAME } from './town.mjs';
 import { loadTerrain } from './terrain.mjs';
 
 const T = values(TOWN);
+const DEG = Math.PI / 180;
+const LEAN = Math.tan(T.batter.outer * DEG);
 // Kinds handled elsewhere: claims and kanchas keep the generators out,
 // surfaces edit the ground, openings are cut into walls and buildings.
 const ELSEWHERE = new Set(['claim', 'kancha', 'surface', 'opening']);
@@ -27,16 +37,17 @@ const hash = (s) => {
   return (h >>> 0) / 4294967296;
 };
 const plaster = (key) => T.albedo.plaster[Math.floor(hash(key) * T.albedo.plaster.length)];
+const dot = (p, v) => p.x * v.x + p.z * v.z;
+const add = (p, v, k = 1) => ({ x: p.x + v.x * k, z: p.z + v.z * k });
 
 /** Door spec for shapes.wall from an opening feature, `at` metres along its wall. */
 function doorSpec(o, at) {
   const type = o.attr('type', 'door');
   const base = type === 'gate' || type === 'double-jamb' ? T.gate : T.door;
   const width = o.attr('width', base.width);
-  return {
-    at, width, topWidth: o.attr('topWidth', base.topWidth ?? width * 0.85), height: o.attr('height', base.height),
-    doubleJamb: type === 'double-jamb',
-  };
+  // Wide openings (the open fronts of halls A) rise to 2.5 m, as in the typology.
+  const height = o.attr('height', width > 2 ? 2.5 : base.height);
+  return { at, width, topWidth: o.attr('topWidth', width > 2 ? width * 0.95 : base.topWidth ?? width * 0.85), height, doubleJamb: type === 'double-jamb' };
 }
 
 /**
@@ -51,11 +62,16 @@ function rectangle(ring) {
     const l = Math.hypot(b.x - a.x, b.z - a.z);
     if (l > best) { best = l; e = { x: (b.x - a.x) / l, z: (b.z - a.z) / l }; }
   }
+  return frameRect(ring, e);
+}
+function frameRect(ring, e) {
   const d = { x: -e.z, z: e.x };
-  const pe = ring.map((p) => p.x * e.x + p.z * e.z), pd = ring.map((p) => p.x * d.x + p.z * d.z);
+  const pe = ring.map((p) => dot(p, e)), pd = ring.map((p) => dot(p, d));
   const [e0, e1, d0, d1] = [Math.min(...pe), Math.max(...pe), Math.min(...pd), Math.max(...pd)];
   return { origin: { x: e.x * e0 + d.x * d0, z: e.z * e0 + d.z * d0 }, e, d, L: e1 - e0, depth: d1 - d0 };
 }
+const flip = (r) => frameRect([r.origin, add(r.origin, r.e, r.L), add(add(r.origin, r.e, r.L), r.d, r.depth), add(r.origin, r.d, r.depth)],
+  { x: -r.e.x, z: -r.e.z });
 
 export function surveyedParts() {
   const { ground } = loadTerrain();
@@ -63,84 +79,170 @@ export function surveyedParts() {
   const col = new Collector(ground);
   const unbuilt = {};
   for (const f of F.features) if (!BUILT.has(f.kind) && !ELSEWHERE.has(f.kind)) unbuilt[f.kind] = (unbuilt[f.kind] ?? 0) + 1;
+  const kanchas = F.byKind('kancha');
 
-  // Openings go to the nearest wall segment or building side within SNAP.
-  // Each candidate host: { key, a, b, onSegment(at) }.
-  const hosts = [];
-  const doorsOf = new Map(); // host id -> [door]
-  const unplaced = [];
-
-  // --- Walls ---------------------------------------------------------------
+  // --- Wall segments ---------------------------------------------------------
   const walls = F.byKind('wall').map((f) => {
     const thickness = f.attr('thickness', T.perimeter.thickness);
+    const pts = f.points;
+    const closed = pts.length > 3 && Math.hypot(pts[0].x - pts.at(-1).x, pts[0].z - pts.at(-1).z) < 0.5;
+    const centroid = pts.reduce((acc, p) => add(acc, p, 1 / pts.length), { x: 0, z: 0 });
     const segments = [];
-    for (let i = 0; i + 1 < f.points.length; i++) {
-      const a = f.points[i], b = f.points[i + 1];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1];
       const l = Math.hypot(b.x - a.x, b.z - a.z);
       if (l < 0.05) continue;
       const s = { x: (b.x - a.x) / l, z: (b.z - a.z) / l };
-      // Interior joints overlap by half the thickness, so corners close.
-      const ext0 = i > 0 ? thickness / 2 : 0, ext1 = i + 2 < f.points.length ? thickness / 2 : 0;
-      const seg = { id: `${f.key}#${i}`, a, b, s, l, ext0, ext1 };
-      segments.push(seg);
-      hosts.push(seg);
+      const n = { x: -s.z, z: s.x };
+      // Lean towards the kancha on one side; a wall between two (or none, on
+      // an open line) thins symmetrically; a closed outline leans inwards.
+      const mid = add(a, s, l / 2);
+      const side = (k) => kanchas.some((K) => inRing(K.ring, ...Object.values(add(mid, n, k * (thickness / 2 + 1)))));
+      const [left, right] = [side(1), side(-1)];
+      let inward = n, symmetric = false;
+      if (left !== right) inward = left ? n : { x: -n.x, z: -n.z };
+      else if (closed && !left) inward = dot({ x: centroid.x - mid.x, z: centroid.z - mid.z }, n) > 0 ? n : { x: -n.x, z: -n.z };
+      else symmetric = true;
+      const ends = closed || (i > 0 && i + 2 < pts.length) ? [true, true] : [i > 0, i + 2 < pts.length];
+      segments.push({ f, id: `${f.key}#${i}`, a, b, s, l, inward, symmetric, thickness,
+        ext0: ends[0] ? thickness / 2 : 0, ext1: ends[1] ? thickness / 2 : 0, cutouts: [] });
     }
     return { f, thickness, segments };
   });
+  const segments = walls.flatMap((w) => w.segments);
 
-  // --- Buildings ---------------------------------------------------------------
+  // --- Buildings: back wall, divider, hosts for openings --------------------------
+  const along = (seg, p) => dot({ x: p.x - seg.a.x, z: p.z - seg.a.z }, seg.s);
+  const off = (seg, p) => dot({ x: p.x - seg.a.x, z: p.z - seg.a.z }, { x: -seg.s.z, z: seg.s.x });
+  const parallel = (seg, e) => Math.abs(dot(seg.s, e)) > 0.985;
+  /** Traced wall segment running along the line p + e·t (t in 0..L) within `tol`. */
+  const runsAlong = (p, e, L, tol) => segments.find((seg) => parallel(seg, e)
+    && Math.abs(off(seg, add(p, e, L / 2))) < tol
+    && Math.min(along(seg, p), along(seg, add(p, e, L))) < seg.l - L * 0.25
+    && Math.max(along(seg, p), along(seg, add(p, e, L))) > L * 0.25);
+
+  const hosts = [];
   const buildings = F.byKind('building').map((f) => {
-    const r = rectangle(f.ring);
-    // Front (z' = depth) and back (z' = 0) walls can take openings.
+    let r = rectangle(f.ring);
     const t = f.attr('thickness', T.inner);
-    const at = (z) => ({ x: r.origin.x + r.d.x * z, z: r.origin.z + r.d.z * z });
-    const front = { id: `${f.key}#front`, a: at(r.depth), s: r.e, l: r.L, ext0: -t, ext1: 0 };
-    const back = { id: `${f.key}#back`, a: at(0), s: r.e, l: r.L, ext0: -t, ext1: 0 };
-    for (const h of [front, back]) { h.b = { x: h.a.x + h.s.x * h.l, z: h.a.z + h.s.z * h.l }; hosts.push(h); }
-    return { f, r, t, front, back };
+    // A compound wall along the front side? Turn the frame so it is the back.
+    const sideWall = (rr, z) => runsAlong(add(rr.origin, rr.d, z), rr.e, rr.L, 1.2);
+    if (!sideWall(r, 0) && sideWall(r, r.depth)) r = flip(r);
+    const backWall = sideWall(r, 0);
+    let divider = null;
+    if (backWall) {
+      // The footprint runs to the compound wall's outer face; the building
+      // starts at its inner face.
+      const shift = Math.min(r.depth * 0.4, Math.max(0, backWall.thickness / 2 + dot({ x: backWall.a.x - r.origin.x, z: backWall.a.z - r.origin.z }, r.d)));
+      r = { ...r, origin: add(r.origin, r.d, shift), depth: r.depth - shift };
+    } else {
+      // A wall through the middle, along the length: the party wall under house C.
+      const mid = runsAlong(add(r.origin, r.d, r.depth / 2), r.e, r.L, 1.0);
+      if (mid) {
+        divider = { thickness: mid.thickness };
+        // The divider is built with the house, up to the ridge: cut the wall there.
+        const a0 = along(mid, r.origin), a1 = along(mid, add(r.origin, r.e, r.L));
+        mid.cutouts.push([Math.min(a0, a1) + 0.05, Math.max(a0, a1) - 0.05]);
+      }
+    }
+    const at = (x, z) => add(add(r.origin, r.e, x), r.d, z);
+    const mk = (id, a, s, l, ext0) => { const h = { id: `${f.key}#${id}`, a, s, l, ext0, b: add(a, s, l) }; hosts.push(h); return h; };
+    const sides = {
+      front: mk('front', at(0, r.depth), r.e, r.L, -t),
+      back: backWall ? null : mk('back', at(0, 0), r.e, r.L, -t),
+      end0: mk('end0', at(0, 0), r.d, r.depth, -(backWall ? 0.05 : t)),
+      end1: mk('end1', at(r.L, 0), r.d, r.depth, -(backWall ? 0.05 : t)),
+    };
+    return { f, r, t, backWall, divider, sides };
   });
+  // Wall segments host openings too (gates).
+  for (const seg of segments) hosts.push({ ...seg, ext0: seg.ext0 });
 
+  // --- Openings ---------------------------------------------------------------
+  const doorsOf = new Map(); // host id -> [door]
+  const unplaced = [];
   for (const o of F.byKind('opening')) {
     const p = o.points[0];
     let best = null;
     for (const h of hosts) {
-      const along = (p.x - h.a.x) * h.s.x + (p.z - h.a.z) * h.s.z;
-      if (along < 0 || along > h.l) continue;
-      const off = Math.abs((p.x - h.a.x) * -h.s.z + (p.z - h.a.z) * h.s.x);
-      if (off < SNAP && (!best || off < best.off)) best = { h, along, off };
+      const u = along(h, p);
+      if (u < 0 || u > h.l) continue;
+      const d = Math.abs(off(h, p));
+      if (d < SNAP && (!best || d < best.d)) best = { h, u, d };
     }
     const type = o.attr('type', 'door');
     if (!best || type === 'window' || type === 'niche') { unplaced.push(o.key); continue; }
-    // `at` counts from the start of the extruded wall, which begins ext0 earlier.
-    const door = doorSpec(o, best.along + best.h.ext0);
+    // `at` counts from the start of the built wall, which begins ext0 earlier.
     if (!doorsOf.has(best.h.id)) doorsOf.set(best.h.id, []);
-    doorsOf.get(best.h.id).push(door);
+    doorsOf.get(best.h.id).push(doorSpec(o, best.u + best.h.ext0));
   }
 
-  for (const { f, thickness, segments } of walls) {
+  // --- Build walls ---------------------------------------------------------------
+  const nearBuildingEnd = (p) => buildings.some(({ r }) => {
+    const u = dot({ x: p.x - r.origin.x, z: p.z - r.origin.z }, r.e), v = dot({ x: p.x - r.origin.x, z: p.z - r.origin.z }, r.d);
+    return v > -1.5 && v < r.depth + 0.5 && (Math.abs(u) < 0.9 || Math.abs(u - r.L) < 0.9);
+  });
+  for (const { f, thickness, segments: segs } of walls) {
     const height = f.attr('height', T.perimeter.height);
     const foundation = f.attr('foundationDepth', T.foundation);
     const color = plaster(f.key);
-    for (const seg of segments) {
-      // The feature gives the centreline; shapes.wall takes the face a→b
-      // and the direction the body extends in.
-      const n = { x: -seg.s.z, z: seg.s.x };
-      const a = { x: seg.a.x - seg.s.x * seg.ext0 - n.x * thickness / 2, z: seg.a.z - seg.s.z * seg.ext0 - n.z * thickness / 2 };
-      const b = { x: seg.b.x + seg.s.x * seg.ext1 - n.x * thickness / 2, z: seg.b.z + seg.s.z * seg.ext1 - n.z * thickness / 2 };
-      const doors = (doorsOf.get(seg.id) ?? []).filter((d) => d.at - d.width / 2 > 0.1 && d.at + d.width / 2 < seg.l + seg.ext0 + seg.ext1 - 0.1);
-      col.add('walls', SCENE_FRAME, wall({ a, b, inward: n, thickness, floor: 0, height, foundation, doors }), color, 'terrain', f.key);
+    for (const seg of segs) {
+      const n = seg.inward;
+      // Pieces of the segment outside cut-outs (dividers built with houses).
+      let pieces = [[-seg.ext0, seg.l + seg.ext1]];
+      for (const [c0, c1] of seg.cutouts) pieces = pieces.flatMap(([u0, u1]) => [[u0, Math.min(u1, c0)], [Math.max(u0, c1), u1]]).filter(([u0, u1]) => u1 - u0 > 0.2);
+      const doors = doorsOf.get(seg.id) ?? [];
+      for (const [u0, u1] of pieces) {
+        const len = u1 - u0;
+        // The feature gives the centreline; shapes.wall takes the face a→b and
+        // the direction the body extends in.
+        const a = add(add(seg.a, seg.s, u0), n, -thickness / 2);
+        const b = add(add(seg.a, seg.s, u1), n, -thickness / 2);
+        const local = doors.map((d) => ({ ...d, at: d.at - seg.ext0 - u0 }))
+          .filter((d) => d.at - d.width / 2 > 0.1 && d.at + d.width / 2 < len - 0.1);
+        // Niches all along the inner face of compound walls, as Fig. 2.13
+        // draws them, clear of doorways and of the buildings' end walls.
+        const niches = seg.symmetric ? [] : nicheRow(Math.floor(len / 1.4), 0.5, len - 0.5).filter((nc) => {
+          const p = add(add(a, seg.s, nc.at), n, thickness + 0.3);
+          return !local.some((d) => Math.abs(d.at - nc.at) < d.width / 2 + 0.6) && !nearBuildingEnd(p);
+        });
+        const batter = seg.symmetric ? { outer: LEAN / 2, inner: -LEAN / 2 } : { outer: LEAN, inner: 0 };
+        const taper = [u0 < 0 && !seg.symmetric ? LEAN : 0, u1 > seg.l && !seg.symmetric ? LEAN : 0];
+        col.add('walls', SCENE_FRAME, wall({ a, b, inward: n, thickness, floor: 0, height, foundation, doors: local, niches, batter, taper }),
+          color, 'terrain', f.key);
+      }
     }
   }
 
-  for (const { f, r, t, front, back } of buildings) {
+  // --- Build buildings ---------------------------------------------------------------
+  for (const { f, r, t, backWall, divider, sides } of buildings) {
     const roof = f.attr('roof', 'gable');
+    const type = /Building ([ABCD])\b/.exec(f.label)?.[1] ?? null;
+    const front = doorsOf.get(sides.front.id) ?? [];
+    const back = sides.back ? doorsOf.get(sides.back.id) ?? [] : [];
+    // End doors count from the room's start, as building() expects.
+    const ends = [doorsOf.get(sides.end0.id) ?? [], doorsOf.get(sides.end1.id) ?? []];
+    const sorted = (ds) => [...ds].sort((p, q) => p.at - q.at);
+    const between = (ds) => sorted(ds).slice(1).map((d, i) => (sorted(ds)[i].at + d.at) / 2);
+    const run = r.L - 2 * t;
+    // Furnishing by type, after Protzen ch. 2 (as in the typology).
+    const fit = {
+      A: { frontNiches: true, endNiches: 3, rings: front.length === 2 ? between(front) : [run / 2] },
+      B: { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [run / 2] },
+      D: { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [run / 2] },
+      C: { backNiches: 8, endNiches: 2, frontNiches: true, gableWindow: true, gablePegs: true, rings: between(front) },
+    }[type] ?? { backNiches: 6, endNiches: 3, frontNiches: true, gablePegs: true };
+    fit.endDoors = ends;
     const spec = {
       L: r.L, depth: r.depth, thickness: t,
       eave: f.attr('eave', f.attr('storeys', 1) > 1 ? T.eaveC : T.eave),
-      roof: roof === 'unknown' ? 'gable' : roof === 'shed' ? 'gable' : roof,
-      pitch: (f.attr('pitch', T.roofPitch) * Math.PI) / 180,
-      front: doorsOf.get(front.id) ?? [],
-      back: { doors: doorsOf.get(back.id) ?? [] },
+      roof: roof === 'unknown' || roof === 'shed' ? 'gable' : roof,
+      pitch: f.attr('pitch', T.roofPitch) * DEG,
+      front,
+      back: backWall ? null : { doors: back },
+      frontBoth: !!divider,
+      divider,
+      fit,
     };
     // Building frame: x' along e, z' along d; rotY(1, 0) = e requires theta = atan2(-e.z, e.x).
     const pl = { theta: Math.atan2(-r.e.z, r.e.x), x: r.origin.x, z: r.origin.z };
@@ -149,7 +251,7 @@ export function surveyedParts() {
 
   const report = [F.summary()];
   if (Object.keys(unbuilt).length) report.push(`not yet built: ${Object.entries(unbuilt).map(([k, n]) => `${n} ${k}`).join(', ')}`);
-  if (unplaced.length) report.push(`openings not placed (no wall within ${SNAP} m, or windows and niches): ${unplaced.length}`);
+  if (unplaced.length) report.push(`openings not placed (no wall within ${SNAP} m, or windows and niches): ${unplaced.join(', ')}`);
   console.log(report.join('; '));
 
   const builtWalls = col.build('walls');

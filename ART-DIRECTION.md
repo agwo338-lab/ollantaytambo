@@ -1,18 +1,23 @@
 # Art direction
 
-One rule: **restrained physical plausibility, no invented detail.** The scene
-should look like a photograph of what the evidence supports, taken at 09:00
-on 11 June 1536, and plainer wherever the evidence runs out.
+Two aims, in this order of authority: **faithful where there is evidence,
+alive where there is not.** The scene should look like a photograph taken at
+09:00 on 11 June 1536 of a town in use: built from the evidence, and filled
+where the evidence runs out with what Inca design, craft and daily life make
+likely, so that it does not read as an empty diagram. Every filled gap is
+labelled as such, so the two never blur.
 
 ## Light and colour
 
 - Light is physical and fixed: one sun position, one sky, traced once
   (`encyclopedia/baked-lighting.md`). There are no fill lights, rim lights,
-  ambient-occlusion darkening or other effects added for mood.
+  ambient-occlusion darkening or other effects added for mood. Liveliness
+  comes from what is in the scene, never from how it is lit or graded.
 - Colours are reflectances, not paint. Ground takes measured Sentinel-2
-  values; built materials use reflectances on the same scale. A colour is
-  changed by changing the reflectance in `src/shared/params/`, with its
-  evidence, never by grading the image.
+  values; built materials and objects use reflectances on the same scale. A
+  colour is changed by changing the reflectance in `src/shared/params/`,
+  with its basis, never by grading the image. Dyed textiles and painted
+  ceramics use the colours of surviving Inca pieces and their dyes.
 - The display transform is a camera's: one exposure and a filmic curve,
   shared by ground and sky. No bloom, vignette, colour grading, outlines or
   depth of field.
@@ -21,25 +26,40 @@ on 11 June 1536, and plainer wherever the evidence runs out.
 
 ## Form and detail
 
-- Geometry follows sources: OSM and Protzen for the town plan, the
-  Copernicus DEM for the land, the cited floras for plants. Where a source
-  gives a dimension, the model uses it; where none does, the value is
-  recorded as a modelling choice in the parameter registry.
-- Unknown detail stays unmodelled rather than guessed: no masonry patterns,
-  doors, ornament, wear, people or objects that no source places there.
-  Plain surfaces are an honest default; a believable invention is not.
-- Where a choice must be made (plaster hue per kancha, plant density), it is
-  simple, recorded with status `choice`, and visible as such under the
-  evidence overlay (U).
-- Texture detail, when added, must come from measurement or a cited
-  description of the material at the site, and modulates the baked light
-  rather than replacing it.
+- **Evidence first.** Where a survey, plan, figure or text gives a form or a
+  dimension, the model uses it. For intricate things (niche rows, openings,
+  masonry, terraces) work from the published figures and photographs as the
+  reference, not from a summary of them.
+- **Fill the gaps, in the Inca idiom.** Where nothing survives, the model
+  fills in rather than leaving the scene bare: furnishings, articles of
+  daily life, textiles, ceramics, crops and work in progress, animals,
+  wear and use. Each fill follows Inca design principles and material
+  culture as recorded at other sites, in museum collections, in the
+  chronicles and in ethnography: trapezoidal openings, the kancha's
+  inward-facing life, tocapu and banded textiles, aryballos jars, grinding
+  stones, looms tied to the stone rings, maize drying in June. Nothing
+  post-Conquest, non-Andean or generically "ancient".
+- **Label every fill.** A filled gap is recorded with status `inferred`
+  (comparative evidence: another site, a collection, a chronicle) or
+  `choice` (no direct evidence, an informed design decision), with its
+  reasoning in the registry or the feature's note. The evidence overlay (U)
+  then shows it for what it is.
+- **Plausible density and variety.** A lived-in town is uneven: kanchas
+  differ in their objects, state of repair and activity. Variation is drawn
+  from seeded, recorded rules rather than placed by hand without record, so
+  it can be revised.
+- Texture and small-scale detail come from measurement or cited
+  description where they exist (plaster, tuff, thatch, earth) and otherwise
+  from the comparative record; they modulate the baked light rather than
+  replacing it.
+- People are a later, deliberate decision: none until their clothing,
+  activities and number for this day can be argued from sources.
 
 ## Interface
 
 - Text overlays are small, sparse and factual: position, moment, the feature
   in view and its evidence class. They link to the encyclopedia rather than
   explaining in place.
-- The encyclopedia carries the argument; the scene carries the picture. A
-  visual decision that cannot be justified in an encyclopedia sentence with
-  a citation, or recorded as a choice, does not go in.
+- The encyclopedia carries the argument; the scene carries the picture.
+  Fills are described there too, as reconstruction, with the comparative
+  evidence they rest on.

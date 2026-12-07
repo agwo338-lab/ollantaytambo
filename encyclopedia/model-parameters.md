@@ -23,9 +23,23 @@ surface reflectances in red, green and blue.
 | Eave height, single-storey buildings | 3 m | Modelling choice |  |
 | Eave height, two-storey house C | 4.6 m | Modelling choice |  |
 | Clear span, hall A | 4 m | Modelling choice |  |
-| Clear span, houses B and D | 5 m | Modelling choice |  |
+| Clear span, houses B and D | 6.4 m | Documented[^protzen2014] | Building B of kancha K6E, measured on the plan of Fig. 2.21 (4 m scale bar); Protzen gives "at most almost 6.5 m" for these buildings (ch. 13). |
 | Clear span per side, house C | 4 m | Modelling choice |  |
 | Greatest building length in a kancha | 16 m | Modelling choice |  |
+| Wall batter, outer face | 4° | Documented[^protzen2014] | Enclosing walls lean towards the building's interior by 2–6°, most by 4°, and are thinner at the top than at the base (ch. 12). |
+| Wall batter, inner face | 0° | Modelling choice | Protzen gives the walls as thinner at the top but no angle for the inner face; it is taken as vertical. |
+| Niche height | 0.9 m | Documented[^protzen2014] | Typical kancha niche (ch. 13, Fig. 13.5). |
+| Niche width at the base | 0.5 m | Documented[^protzen2014] | Ch. 13, Fig. 13.5. |
+| Niche width under the lintel | 0.4 m | Documented[^protzen2014] | Ch. 13, Fig. 13.5. |
+| Niche depth | 0.35 m | Documented[^protzen2014] | Ch. 13. |
+| Niche sill height | 1.35 m | Documented[^protzen2014] | Sills at 1.2–1.5 m (ch. 13); about 1.5 m in the interior elevations of Building B, K6E (Fig. 2.21). |
+| Square vent under the eaves | 0.3 m | Documented[^protzen2014] | Three vents of about 30 cm, directly under the eaves at the centre of the front wall of buildings B and D, repeated in the back wall (ch. 2, Figs. 2.19, 2.22). |
+| Gable window width | 0.4 m | Inferred[^protzen2014] | A high window just under the apex of the gables of buildings B, C and D (ch. 2); size estimated against the wall courses in the photograph of Fig. 2.20. |
+| Gable window height | 0.7 m | Inferred[^protzen2014] | As the width. |
+| Stone peg diameter | 0.15 m | Documented[^protzen2014] | Cylindrical pegs of 15 cm between the niches of house C (ch. 2); 12 cm on the gables of the storehouses (ch. 13). |
+| Stone peg projection | 0.2 m | Documented[^protzen2014] | Gable pegs project almost 20 cm (ch. 13). |
+| Spacing of pegs along the gables | 0.65 m | Documented[^protzen2014] | Storehouse gables (ch. 13); kancha gables also carried pegs along the eaves (ch. 2, building D of K7E). |
+| Height of the stone rings (argollas) | 1.9 m | Documented[^protzen2014] | Rings stand 1.8–2 m above the ground: one on the pier of hall A, one at the centre of B and D, two between the doors of house C (ch. 2, Fig. 2.26). |
 | Gate width at the threshold | 1.6 m | Modelling choice |  |
 | Gate width under the lintel | 1.35 m | Modelling choice |  |
 | Gate height | 2.6 m | Modelling choice |  |
@@ -37,6 +51,25 @@ surface reflectances in red, green and blue.
 | Great hall doorways | 7 | Documented[^protzen2014] |  |
 | Great hall eave height | 4.5 m | Modelling choice |  |
 | Great hall setback from the street | 2 m | Modelling choice |  |
+| Carriageway cross-fall toward the channel | 0.03 m/m | Documented[^valer2024] | Measured on Chachacomayoq toward its central channel (p. 135); Valer reads Chaupi Calle as sloping toward its channels. |
+| Water level in the supply channels | 0.5 of depth | Modelling choice | Valer, after Gibaja, gives the Pata, Horno and Laris Calle channels a supply function (consumption, irrigation, ritual) fed from the Patacancha; they run today. Half-full is a modelling choice for the dry-season morning. |
+| Pata Calle channel width | 0.54 m | Documented[^valer2024] | Sect. 4.4.2.1, Fig. 26 (p. 175); 0.40 m in the lower, disturbed stretch (p. 128). |
+| Pata Calle channel depth | 0.4 m | Documented[^valer2024] | Sect. 4.4.2.1, Fig. 26 (p. 175). |
+| Pata Calle channel fall | 0.05 m/m | Documented[^valer2024] | Sect. 4.4.2.1. |
+| Horno Calle channel width | 0.17 m | Documented[^valer2024] | Sect. 4.3.2.3 (p. 130). Sect. 4.4.2.3 repeats 0.54 × 0.40 m, but the thesis concludes that the Horno Calle channel is smaller than those of Pata and Laris Calle (Conclusions). |
+| Horno Calle channel depth | 0.27 m | Documented[^valer2024] | Sect. 4.3.2.3 (p. 130). |
+| Horno Calle channel fall | 0.03 m/m | Documented[^valer2024] | Sect. 4.4.2.3. |
+| Chaupi Calle channel width | 0.25 m | Documented[^valer2024] | Sect. 4.4.2.5 (p. 184). A rain drain, alternating sides against the kancha fronts on the three southern blocks. |
+| Chaupi Calle channel depth | 0.12 m | Documented[^valer2024] | Sect. 4.4.2.5 (p. 184). |
+| Chaupi Calle channel fall | 0.02 m/m | Documented[^valer2024] | Sect. 4.4.2.5, where the sentence names Patacalle, apparently copied from the preceding section. |
+| Laris Calle channel width | 0.54 m | Documented[^valer2024] | Sect. 4.4.2.2, Figs. 27–28 (p. 178). |
+| Laris Calle channel depth | 0.4 m | Documented[^valer2024] | Sect. 4.4.2.2 (p. 178). |
+| Laris Calle channel fall | 0.03 m/m | Documented[^valer2024] | Sect. 4.4.2.2.4 (p. 180). |
+| Chachacomayoq central drain width | 0.15 m | Documented[^valer2024] | Sect. 4.4.2.4, Fig. 30 (p. 183): the only transverse street with a channel, in the middle of the carriageway. |
+| Chachacomayoq central drain depth | 0.06 m | Documented[^valer2024] | Sect. 4.4.2.4, Fig. 30 (p. 183). |
+| Chachacomayoq central drain fall | 0.02 m/m | Documented[^valer2024] | Sect. 4.4.2.4.4 (p. 184). |
+| Street paving albedo | (0.155, 0.12, 0.105) | Modelling choice[^valer2024] | Small flat stones laid face up in clay mortar between the kancha walls (Valer pp. 133–135); the stone is the pink-violet rhyolite and granitic porphyry of the channels (p. 176). Reflectance set between the measured bare soil and a light pink stone. |
+| Channel masonry albedo | (0.15, 0.115, 0.105) | Modelling choice[^valer2024] | Rhyolite and granitic porphyry, pink-violet, in clay mortar (p. 176), darker with damp. |
 | Plaster albedo (ochre, red, pale ochre) | (0.22, 0.14, 0.06); (0.21, 0.09, 0.06); (0.24, 0.17, 0.09) | Modelling choice | Hues after pigments reported on Inca walls; reflectance scaled to the measured ground. |
 | Thatch albedo | (0.19, 0.15, 0.08) | Modelling choice |  |
 | Trodden earth albedo | (0.135, 0.1, 0.07) | Measured[^sentinel2] | Bare soil of the valley floor. |
@@ -69,4 +102,5 @@ surface reflectances in red, green and blue.
 ## References
 
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.
+[^valer2024]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Escuela Profesional de Arqueología, Universidad Nacional de San Antonio Abad del Cusco.
 [^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023, via Earth Search (Element 84).

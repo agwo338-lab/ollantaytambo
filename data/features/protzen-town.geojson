@@ -1,0 +1,1793 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Kancha walls, buildings and doorways traced from Protzen's plans of the Inca town (pilot)",
+  "source": "protzen2014",
+  "ref": "Figs. 2.10 and 2.13 (PDF pp. 97, 103)",
+  "method": "Figures taken from the archive.org copy of the 2nd edition (item arquitectura-y-construccion-incas-en-ollantaytambo, an ebook rendered to PDF; page numbers are PDF pages, as the copy has no printed ones). Each figure georeferenced separately on street-centreline intersections matched to OpenStreetMap centrelines (data/osm/town.json, the ways used by tools/bake/town/grid.mjs), affine transform; a similarity transform was fitted for comparison. Wall faces located semi-automatically (sub-pixel edge scans along each face, robust line fit) and checked on overlays; buildings are the polygons between the fitted outer faces; doorways are the ink-free gaps along each wall, placed on the wall centreline.",
+  "georeference": [
+   {
+    "figure": "Fig. 2.13 (PDF p. 103)",
+    "transform": "affine",
+    "controlPoints": [
+     {
+      "image": [
+       60.5,
+       472.9
+      ],
+      "lonlat": [
+       -72.263818,
+       -13.2574628
+      ],
+      "what": "Pata Calle × street 2: midpoint between block 7's outer face and the opposite street edge drawn in the plan, matched to the OSM centreline intersection",
+      "residual": 0.17,
+      "residualSimilarity": 1.45
+     },
+     {
+      "image": [
+       630.9,
+       474.5
+      ],
+      "lonlat": [
+       -72.263361,
+       -13.2576197
+      ],
+      "what": "Chaupi Calle × street 2: midpoint between block 7's outer face and the opposite street edge drawn in the plan, matched to the OSM centreline intersection",
+      "residual": 0.17,
+      "residualSimilarity": 1.53
+     },
+     {
+      "image": [
+       653.6,
+       198.4
+      ],
+      "lonlat": [
+       -72.2632585,
+       -13.2573803
+      ],
+      "what": "Chaupi Calle × street 3: midpoint between block 7's outer face and the opposite street edge drawn in the plan, matched to the OSM centreline intersection",
+      "residual": 0.17,
+      "residualSimilarity": 1.56
+     },
+     {
+      "image": [
+       91.0,
+       196.6
+      ],
+      "lonlat": [
+       -72.263703,
+       -13.2572267
+      ],
+      "what": "Pata Calle × street 3: midpoint between block 7's outer face and the opposite street edge drawn in the plan, matched to the OSM centreline intersection",
+      "residual": 0.17,
+      "residualSimilarity": 1.71
+     }
+    ],
+    "rmse": 0.17,
+    "maxResidual": 0.17,
+    "similarity": {
+     "rmse": 1.56,
+     "maxResidual": 1.71,
+     "metresPerPixel": 0.0938,
+     "rotationDeg": 19.07
+    },
+    "affine": {
+     "matrix": [
+      [
+       0.086331,
+       0.029996
+      ],
+      [
+       -0.03435,
+       0.098073
+      ],
+      [
+       -44.946404,
+       -118.60657
+      ]
+     ],
+     "metresPerPixelX": 0.0914,
+     "metresPerPixelY": 0.1039,
+     "axisAngleDeg": 90.14,
+     "note": "Rows map [image x, image y, 1] to scene [x east, z south] in metres (origin 13.2581° S, 72.2633° W)."
+    },
+    "image": "Embedded raster of the figure (its soft mask), 886 × 554 px, x right, y down, pixel centres at integers.",
+    "printedScale": "Bar 0–10 m = 114 px along image x (11.4 px/m); the fit gives 10.9 px/m along x. North arrow (magnetic) about 20° left of image up.",
+    "appliesTo": "Features of block 7.",
+    "crossCheck": "Block 7's north-east and south-east wall corners traced independently on Fig. 2.10 fall 0.7 m and 2.3 m from those of Fig. 2.13."
+   },
+   {
+    "figure": "Fig. 2.10 (PDF p. 97)",
+    "transform": "affine",
+    "controlPoints": [
+     {
+      "image": [
+       179.0,
+       313.5
+      ],
+      "lonlat": [
+       -72.2634648,
+       -13.2578565
+      ],
+      "what": "Chaupi Calle × street 1 (Chachacomayoc), street centreline intersection (OSM)",
+      "residual": 0.94,
+      "residualSimilarity": 2.3
+     },
+     {
+      "image": [
+       240.0,
+       315.5
+      ],
+      "lonlat": [
+       -72.263361,
+       -13.2576197
+      ],
+      "what": "Chaupi Calle × street 2 (Kiswar), street centreline intersection (OSM)",
+      "residual": 0.88,
+      "residualSimilarity": 1.28
+     },
+     {
+      "image": [
+       297.0,
+       317.5
+      ],
+      "lonlat": [
+       -72.2632585,
+       -13.2573803
+      ],
+      "what": "Chaupi Calle × street 3 (T'ika K'iklla), street centreline intersection (OSM)",
+      "residual": 0.62,
+      "residualSimilarity": 1.26
+     },
+     {
+      "image": [
+       405.0,
+       320.5
+      ],
+      "lonlat": [
+       -72.2630739,
+       -13.2569579
+      ],
+      "what": "Chaupi Calle × street 5 (Sipas K'iklla), street centreline intersection (OSM)",
+      "residual": 2.2,
+      "residualSimilarity": 2.03
+     },
+     {
+      "image": [
+       487.5,
+       330.5
+      ],
+      "lonlat": [
+       -72.2629063,
+       -13.2565905
+      ],
+      "what": "Chaupi Calle × street 6 (Q'oya Rumiyoq), street centreline intersection (OSM)",
+      "residual": 2.6,
+      "residualSimilarity": 2.94
+     },
+     {
+      "image": [
+       650.0,
+       332.5
+      ],
+      "lonlat": [
+       -72.2626334,
+       -13.2559515
+      ],
+      "what": "Chaupi Calle × street 7 (Uma K'iklla), street centreline intersection (OSM)",
+      "residual": 0.83,
+      "residualSimilarity": 2.03
+     },
+     {
+      "image": [
+       181.0,
+       411.5
+      ],
+      "lonlat": [
+       -72.2630376,
+       -13.2580062
+      ],
+      "what": "Horno Calle × street 1 (Chachacomayoc), street centreline intersection (OSM)",
+      "residual": 1.04,
+      "residualSimilarity": 1.59
+     },
+     {
+      "image": [
+       242.0,
+       410.5
+      ],
+      "lonlat": [
+       -72.262948,
+       -13.2577614
+      ],
+      "what": "Horno Calle × street 2 (Kiswar), street centreline intersection (OSM)",
+      "residual": 0.94,
+      "residualSimilarity": 0.76
+     },
+     {
+      "image": [
+       299.0,
+       410.0
+      ],
+      "lonlat": [
+       -72.2628593,
+       -13.2575182
+      ],
+      "what": "Horno Calle × street 3 (T'ika K'iklla), street centreline intersection (OSM)",
+      "residual": 1.17,
+      "residualSimilarity": 1.02
+     },
+     {
+      "image": [
+       406.5,
+       408.0
+      ],
+      "lonlat": [
+       -72.2627024,
+       -13.2570884
+      ],
+      "what": "Horno Calle × street 5 (Sipas K'iklla), street centreline intersection (OSM)",
+      "residual": 2.23,
+      "residualSimilarity": 2.27
+     },
+     {
+      "image": [
+       489.5,
+       406.5
+      ],
+      "lonlat": [
+       -72.262554,
+       -13.2567214
+      ],
+      "what": "Horno Calle × street 6 (Q'oya Rumiyoq), street centreline intersection (OSM)",
+      "residual": 1.12,
+      "residualSimilarity": 1.03
+     },
+     {
+      "image": [
+       650.0,
+       403.0
+      ],
+      "lonlat": [
+       -72.2623092,
+       -13.2560556
+      ],
+      "what": "Horno Calle × street 7 (Uma K'iklla), street centreline intersection (OSM)",
+      "residual": 1.02,
+      "residualSimilarity": 1.72
+     },
+     {
+      "image": [
+       183.0,
+       509.5
+      ],
+      "lonlat": [
+       -72.2625927,
+       -13.2581621
+      ],
+      "what": "Laris Calle × street 1 (Chachacomayoc), street centreline intersection (OSM)",
+      "residual": 0.59,
+      "residualSimilarity": 2.26
+     },
+     {
+      "image": [
+       243.5,
+       506.0
+      ],
+      "lonlat": [
+       -72.2625055,
+       -13.2579133
+      ],
+      "what": "Laris Calle × street 2 (Kiswar), street centreline intersection (OSM)",
+      "residual": 0.8,
+      "residualSimilarity": 2.92
+     },
+     {
+      "image": [
+       303.5,
+       502.2
+      ],
+      "lonlat": [
+       -72.2624282,
+       -13.2576672
+      ],
+      "what": "Laris Calle × street 3 (T'ika K'iklla), street centreline intersection (OSM)",
+      "residual": 1.25,
+      "residualSimilarity": 3.18
+     }
+    ],
+    "rmse": 1.36,
+    "maxResidual": 2.6,
+    "similarity": {
+     "rmse": 2.04,
+     "maxResidual": 3.18,
+     "metresPerPixel": 0.4935,
+     "rotationDeg": -69.48
+    },
+    "affine": {
+     "matrix": [
+      [
+       0.174035,
+       -0.457435
+      ],
+      [
+       0.481494,
+       0.181689
+      ],
+      [
+       -200.695371,
+       -1.430304
+      ]
+     ],
+     "metresPerPixelX": 0.4894,
+     "metresPerPixelY": 0.5146,
+     "axisAngleDeg": 89.84,
+     "note": "Rows map [image x, image y, 1] to scene [x east, z south] in metres (origin 13.2581° S, 72.2633° W)."
+    },
+    "image": "Embedded raster of the figure (its soft mask), 886 × 611 px, x right, y down, pixel centres at integers.",
+    "printedScale": "Bar 0–50 m = 102.8 px along image x (0.487 m/px); the north arrow (magnetic) points to image upper right, the plan having north to the right.",
+    "appliesTo": "Features from Fig. 2.10 (blocks 2, 3, 5, 6). Only the part of the image east of a stitching seam at image y ≈ 245 is used (see notes).",
+    "checkPoints": [
+     {
+      "image": [
+       123.0,
+       312.0
+      ],
+      "lonlat": [
+       -72.263595,
+       -13.2581563
+      ],
+      "what": "south street × Chaupi Calle vs. OSM Pasaje Horno line",
+      "residual": 7.8
+     },
+     {
+      "image": [
+       119.0,
+       412.5
+      ],
+      "lonlat": [
+       -72.2631629,
+       -13.2582969
+      ],
+      "what": "south street × Horno Calle vs. OSM Pasaje Horno line",
+      "residual": 4.6
+     },
+     {
+      "image": [
+       173.0,
+       148.0
+      ],
+      "lonlat": [
+       -72.2639396,
+       -13.2576902
+      ],
+      "what": "Pata Calle × street 1, west of the seam",
+      "residual": 31.2
+     },
+     {
+      "image": [
+       399.0,
+       152.0
+      ],
+      "lonlat": [
+       -72.2635,
+       -13.2568082
+      ],
+      "what": "Pata Calle × street 5, west of the seam",
+      "residual": 38.8
+     }
+    ]
+   }
+  ],
+  "notes": "Scans are not committed (copyright); the figures were read from data/raw/protzen/. Control coordinates derive from OpenStreetMap (ODbL). Reproduction defects: (1) in this copy Fig. 2.10 was stitched from two overlapping scans and repeats a strip about 30 m wide parallel to Pata Calle (seam at image y ≈ 245, through blocks 1, 4, 7, 10, 13, 14 and 17, whose block numbers appear twice); west of the seam the plan is shifted about 30 m and does not fit the streets, so nothing is traced there. (2) Both rasters are compressed along image y (by about 5% in Fig. 2.10 and 14% in Fig. 2.13, consistent with the printed scale bars and the north-arrow ellipses), which is why the affine fit is used. Fig. 2.10 legend: walls drawn solid were measured, walls in outline were recorded by eye. Building footprints run to the outer face of the compound wall where that wall is their back wall, so a building and its compound wall overlap there. Blocks 2, 3, 5 and 6 carry only their outer walls and are not claimed from the typological generator; block 7 is claimed by its two kancha polygons. The side doors of halls A lie within 1 m of the compound wall centreline."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2637966,
+       -13.2574619
+      ],
+      [
+       -72.2635827,
+       -13.2575354
+      ],
+      [
+       -72.2634811,
+       -13.2573123
+      ],
+      [
+       -72.2636932,
+       -13.2572395
+      ],
+      [
+       -72.2637966,
+       -13.2574619
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w",
+    "kind": "kancha",
+    "label": "Kancha K7W (block 7, west half)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "note": "Outer faces of the compound walls; the east side is the centreline of the party wall."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2635827,
+       -13.2575354
+      ],
+      [
+       -72.2633703,
+       -13.2576085
+      ],
+      [
+       -72.2632716,
+       -13.2573842
+      ],
+      [
+       -72.2634811,
+       -13.2573123
+      ],
+      [
+       -72.2635827,
+       -13.2575354
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e",
+    "kind": "kancha",
+    "label": "Kancha K7E (block 7, east half)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "note": "Outer faces of the compound walls; the west side is the centreline of the party wall. Protzen names K7E the best-preserved kancha of the town."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2635809,
+      -13.2575314
+     ],
+     [
+      -72.2637905,
+      -13.2574593
+     ],
+     [
+      -72.2636908,
+      -13.257245
+     ],
+     [
+      -72.2634829,
+      -13.2573164
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-wall",
+    "kind": "wall",
+    "label": "Compound wall of kancha K7W (south, west and north sides)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "thickness": {
+      "value": 0.975,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 362 (ch. 12)",
+      "note": "Kancha perimeter walls in the south of the town are 95–100 cm thick; midpoint."
+     }
+    },
+    "note": "Centreline, half the published thickness inside the traced outer face. Hatched (standing) in the plan along its whole length."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2634829,
+      -13.2573164
+     ],
+     [
+      -72.2632777,
+      -13.2573868
+     ],
+     [
+      -72.2633728,
+      -13.257603
+     ],
+     [
+      -72.2635809,
+      -13.2575314
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-wall",
+    "kind": "wall",
+    "label": "Compound wall of kancha K7E (north, east and south sides)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "thickness": {
+      "value": 0.975,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 362 (ch. 12)",
+      "note": "Kancha perimeter walls in the south of the town are 95–100 cm thick; midpoint."
+     }
+    },
+    "note": "Centreline, half the published thickness inside the traced outer face."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2635809,
+      -13.2575314
+     ],
+     [
+      -72.2634829,
+      -13.2573164
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-party-wall",
+    "kind": "wall",
+    "label": "Party wall between kanchas K7W and K7E",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "note": "Centreline traced from the plan; Protzen gives no thickness for party walls (drawn about 1.0–1.1 m)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2637184,
+       -13.2572936
+      ],
+      [
+       -72.2637725,
+       -13.25741
+      ],
+      [
+       -72.2637175,
+       -13.257429
+      ],
+      [
+       -72.2636657,
+       -13.2573155
+      ],
+      [
+       -72.2637184,
+       -13.2572936
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-a",
+    "kind": "building",
+    "label": "Building A of K7W: open-fronted entrance hall",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "roof": {
+      "value": "hip",
+      "status": "inferred",
+      "source": "protzen2014",
+      "ref": "PDF p. 111",
+      "note": "No gables survive on the open-fronted halls; Protzen assumes hipped roofs."
+     }
+    },
+    "note": "Back wall is the compound wall, which holds the gate. The southern end of the front wall is drawn in outline only."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2636394,
+       -13.257258
+      ],
+      [
+       -72.263663,
+       -13.2573258
+      ],
+      [
+       -72.2635551,
+       -13.2573625
+      ],
+      [
+       -72.2635219,
+       -13.2572983
+      ],
+      [
+       -72.2636394,
+       -13.257258
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-b",
+    "kind": "building",
+    "label": "Building B of K7W (north side of the courtyard)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "roof": {
+      "value": "gable",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 109",
+      "note": "The original gables of B and D survive in K7E, with their high windows; Protzen rejects the hipped roofs of Gasparini and Margolies."
+     }
+    },
+    "note": "Back wall is the compound wall: the footprint runs to its outer face."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.263704,
+       -13.2574226
+      ],
+      [
+       -72.2637385,
+       -13.2574819
+      ],
+      [
+       -72.263624,
+       -13.2575213
+      ],
+      [
+       -72.2636021,
+       -13.2574579
+      ],
+      [
+       -72.263704,
+       -13.2574226
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-d",
+    "kind": "building",
+    "label": "Building D of K7W (south side of the courtyard)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "roof": {
+      "value": "gable",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 109",
+      "note": "The original gables of B and D survive in K7E, with their high windows; Protzen rejects the hipped roofs of Gasparini and Margolies."
+     }
+    },
+    "note": "Back wall is the compound wall: the footprint runs to its outer face."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2635446,
+       -13.2573576
+      ],
+      [
+       -72.2635982,
+       -13.2574708
+      ],
+      [
+       -72.2635233,
+       -13.2574965
+      ],
+      [
+       -72.263473,
+       -13.2573828
+      ],
+      [
+       -72.2635446,
+       -13.2573576
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-c",
+    "kind": "building",
+    "label": "Building C of block 7: two-storey house astride the party wall",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "storeys": {
+      "value": 2,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 107"
+     },
+     "roof": {
+      "value": "gable",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 107",
+      "note": "One gable roof over both halves."
+     },
+     "thickness": {
+      "value": 1.0,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 357",
+      "note": "Walls carrying an upper floor are 1 m or more (general statement)."
+     }
+    },
+    "note": "Divided inside, floor to ridge, by the party wall into two halves that do not connect, one opening on each courtyard (PDF p. 105–107)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2632962,
+       -13.2574401
+      ],
+      [
+       -72.2633547,
+       -13.2574198
+      ],
+      [
+       -72.2634047,
+       -13.2575335
+      ],
+      [
+       -72.2633462,
+       -13.2575537
+      ],
+      [
+       -72.2632962,
+       -13.2574401
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-a",
+    "kind": "building",
+    "label": "Building A of K7E: open-fronted entrance hall",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "roof": {
+      "value": "hip",
+      "status": "inferred",
+      "source": "protzen2014",
+      "ref": "PDF p. 111",
+      "note": "No gables survive on the open-fronted halls; Protzen assumes hipped roofs."
+     }
+    },
+    "note": "Back wall is the compound wall, which holds the gate."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2634442,
+       -13.257325
+      ],
+      [
+       -72.2634676,
+       -13.2573925
+      ],
+      [
+       -72.2633678,
+       -13.2574261
+      ],
+      [
+       -72.2633351,
+       -13.2573624
+      ],
+      [
+       -72.2634442,
+       -13.257325
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-b",
+    "kind": "building",
+    "label": "Building B of K7E (north side of the courtyard)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "roof": {
+      "value": "gable",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 109",
+      "note": "The original gables of B and D survive in K7E, with their high windows; Protzen rejects the hipped roofs of Gasparini and Margolies."
+     }
+    },
+    "note": "Back wall is the compound wall: the footprint runs to its outer face."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2635123,
+       -13.2574881
+      ],
+      [
+       -72.2635418,
+       -13.2575495
+      ],
+      [
+       -72.2634366,
+       -13.2575857
+      ],
+      [
+       -72.2634105,
+       -13.2575227
+      ],
+      [
+       -72.2635123,
+       -13.2574881
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-d",
+    "kind": "building",
+    "label": "Building D of K7E (south side of the courtyard)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "roof": {
+      "value": "gable",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 109",
+      "note": "The original gables of B and D survive in K7E, with their high windows; Protzen rejects the hipped roofs of Gasparini and Margolies."
+     }
+    },
+    "note": "Back wall is the compound wall: the footprint runs to its outer face."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.263586,
+     -13.2573482
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-b-1",
+    "kind": "opening",
+    "label": "Doorway of building B, K7W (1 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 1.25,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2636229,
+     -13.2573356
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-b-2",
+    "kind": "opening",
+    "label": "Doorway of building B, K7W (2 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 1.1,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2633992,
+     -13.2574117
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-b-1",
+    "kind": "opening",
+    "label": "Doorway of building B, K7E (1 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.8,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2634347,
+     -13.2573997
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-b-2",
+    "kind": "opening",
+    "label": "Doorway of building B, K7E (2 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 1.05,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.263673,
+     -13.2574372
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-d-1",
+    "kind": "opening",
+    "label": "Doorway of building D, K7W (1 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 1.05,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2636357,
+     -13.2574501
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-d-2",
+    "kind": "opening",
+    "label": "Doorway of building D, K7W (2 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 1.05,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2634449,
+     -13.2575149
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-d-1",
+    "kind": "opening",
+    "label": "Doorway of building D, K7E (1 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 1.1,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2634799,
+     -13.257503
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-d-2",
+    "kind": "opening",
+    "label": "Doorway of building D, K7E (2 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.95,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2635543,
+     -13.2573868
+    ]
+   },
+   "properties": {
+    "id": "b7-c-w-1",
+    "kind": "opening",
+    "label": "Doorway of building C, K7W side (1 of 3)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.75,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2635675,
+     -13.2574146
+    ]
+   },
+   "properties": {
+    "id": "b7-c-w-2",
+    "kind": "opening",
+    "label": "Doorway of building C, K7W side (2 of 3)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.75,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.26358,
+     -13.2574409
+    ]
+   },
+   "properties": {
+    "id": "b7-c-w-3",
+    "kind": "opening",
+    "label": "Doorway of building C, K7W side (3 of 3)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.85,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2634894,
+     -13.2574106
+    ]
+   },
+   "properties": {
+    "id": "b7-c-e-1",
+    "kind": "opening",
+    "label": "Doorway of building C, K7E side (1 of 3)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.75,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2635016,
+     -13.2574382
+    ]
+   },
+   "properties": {
+    "id": "b7-c-e-2",
+    "kind": "opening",
+    "label": "Doorway of building C, K7E side (2 of 3)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.85,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2635135,
+     -13.2574652
+    ]
+   },
+   "properties": {
+    "id": "b7-c-e-3",
+    "kind": "opening",
+    "label": "Doorway of building C, K7E side (3 of 3)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.75,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2636861,
+     -13.2573514
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-a-front-1",
+    "kind": "opening",
+    "label": "Opening in the front of hall A, K7W (1 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 3.2,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    },
+    "note": "One of two wide openings either side of a central pillar (PDF p. 111)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2637038,
+     -13.2573901
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-a-front-2",
+    "kind": "opening",
+    "label": "Opening in the front of hall A, K7W (2 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 3.2,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    },
+    "note": "One of two wide openings either side of a central pillar (PDF p. 111)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.263368,
+     -13.2574593
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-a-front-1",
+    "kind": "opening",
+    "label": "Opening in the front of hall A, K7E (1 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 3.25,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    },
+    "note": "One of two wide openings either side of a central pillar (PDF p. 111)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2633848,
+     -13.2574974
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-a-front-2",
+    "kind": "opening",
+    "label": "Opening in the front of hall A, K7E (2 of 2)",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 3.2,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    },
+    "note": "One of two wide openings either side of a central pillar (PDF p. 111)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2637603,
+     -13.2574103
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-a-side",
+    "kind": "opening",
+    "label": "Side door of hall A to the south-west corner court, K7W",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.8,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2633594,
+     -13.2575453
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-a-side",
+    "kind": "opening",
+    "label": "Side door of hall A to the south-east corner court, K7E",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": "door",
+     "width": {
+      "value": 0.75,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Clear gap in the plan between the drawn wall ends; reproduction resolution about 0.1 m per pixel."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2637584,
+     -13.2573902
+    ]
+   },
+   "properties": {
+    "id": "b7-k7w-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K7W from Pata Calle",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Kancha are entered through a double-jambed gateway; in the plan the opening steps from an outer recess to a narrower passage."
+     },
+     "width": {
+      "value": 0.65,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Inner passage between the drawn jambs; the outer recess is about 1.4 m wide and about 0.2 m deep in the plan. Drawn lines may narrow the gap by about 0.1 m."
+     }
+    },
+    "note": "At the stone slab bridge over the street channel."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2633415,
+     -13.257532
+    ]
+   },
+   "properties": {
+    "id": "b7-k7e-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K7E from Chaupi Calle",
+    "source": "protzen2014",
+    "ref": "Fig. 2.13 (plan of block 7), PDF p. 103",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Kancha are entered through a double-jambed gateway; in the plan the opening steps from an outer recess to a narrower passage."
+     },
+     "width": {
+      "value": 0.6,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 2.13, scaled",
+      "note": "Inner passage between the drawn jambs; the outer recess is about 1.4 m wide and about 0.45 m deep in the plan. Drawn lines may narrow the gap by about 0.1 m."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2633514,
+      -13.2581866
+     ],
+     [
+      -72.263561,
+      -13.2581097
+     ],
+     [
+      -72.2634609,
+      -13.2578801
+     ],
+     [
+      -72.2630536,
+      -13.2580209
+     ],
+     [
+      -72.2631418,
+      -13.2582636
+     ],
+     [
+      -72.2633514,
+      -13.2581866
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b2-wall",
+    "kind": "wall",
+    "label": "Outer compound wall of block 2",
+    "source": "protzen2014",
+    "ref": "Fig. 2.10 (town plan), PDF p. 97",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "thickness": {
+      "value": 0.975,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 362 (ch. 12)",
+      "note": "Kancha perimeter walls in the south of the town are 95–100 cm thick; midpoint."
+     }
+    },
+    "note": "Centreline of the drawn wall. The plan draws these walls partly solid (measured) and partly in outline (recorded by eye); the reproduction (about 0.5 m per pixel) does not separate the two reliably along each side, nor resolve gates. Interior walls and the party wall are not traced. The block is not claimed from the typological generator."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2628979,
+      -13.2583396
+     ],
+     [
+      -72.2631085,
+      -13.2582667
+     ],
+     [
+      -72.2630229,
+      -13.2580325
+     ],
+     [
+      -72.2626108,
+      -13.2581743
+     ],
+     [
+      -72.2626872,
+      -13.2584125
+     ],
+     [
+      -72.2628979,
+      -13.2583396
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b3-wall",
+    "kind": "wall",
+    "label": "Outer compound wall of block 3",
+    "source": "protzen2014",
+    "ref": "Fig. 2.10 (town plan), PDF p. 97",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "thickness": {
+      "value": 0.975,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 362 (ch. 12)",
+      "note": "Kancha perimeter walls in the south of the town are 95–100 cm thick; midpoint."
+     }
+    },
+    "note": "Centreline of the drawn wall. The plan draws these walls partly solid (measured) and partly in outline (recorded by eye); the reproduction (about 0.5 m per pixel) does not separate the two reliably along each side, nor resolve gates. Interior walls and the party wall are not traced. The block is not claimed from the typological generator."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2632493,
+      -13.2579263
+     ],
+     [
+      -72.2634534,
+      -13.2578557
+     ],
+     [
+      -72.2633545,
+      -13.2576311
+     ],
+     [
+      -72.2629573,
+      -13.2577594
+     ],
+     [
+      -72.2630452,
+      -13.2579969
+     ],
+     [
+      -72.2632493,
+      -13.2579263
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b5-wall",
+    "kind": "wall",
+    "label": "Outer compound wall of block 5",
+    "source": "protzen2014",
+    "ref": "Fig. 2.10 (town plan), PDF p. 97",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "thickness": {
+      "value": 0.975,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 362 (ch. 12)",
+      "note": "Kancha perimeter walls in the south of the town are 95–100 cm thick; midpoint."
+     }
+    },
+    "note": "Centreline of the drawn wall. The plan draws these walls partly solid (measured) and partly in outline (recorded by eye); the reproduction (about 0.5 m per pixel) does not separate the two reliably along each side, nor resolve gates. Interior walls and the party wall are not traced. The block is not claimed from the typological generator."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2628084,
+      -13.2580794
+     ],
+     [
+      -72.2630142,
+      -13.2580082
+     ],
+     [
+      -72.26293,
+      -13.2577765
+     ],
+     [
+      -72.2625273,
+      -13.2579163
+     ],
+     [
+      -72.2626025,
+      -13.2581506
+     ],
+     [
+      -72.2628084,
+      -13.2580794
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b6-wall",
+    "kind": "wall",
+    "label": "Outer compound wall of block 6",
+    "source": "protzen2014",
+    "ref": "Fig. 2.10 (town plan), PDF p. 97",
+    "evidence": "sourced",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "thickness": {
+      "value": 0.975,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 362 (ch. 12)",
+      "note": "Kancha perimeter walls in the south of the town are 95–100 cm thick; midpoint."
+     }
+    },
+    "note": "Centreline of the drawn wall. The plan draws these walls partly solid (measured) and partly in outline (recorded by eye); the reproduction (about 0.5 m per pixel) does not separate the two reliably along each side, nor resolve gates. Interior walls and the party wall are not traced. The block is not claimed from the typological generator."
+   }
+  }
+ ]
+}

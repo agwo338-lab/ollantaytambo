@@ -66,8 +66,9 @@ const t0 = Date.now();
 //   its nodes' extras.
 // - features { keys, ids }: for parts built from feature layers, the feature
 //   each vertex comes from: ids (Uint16 per vertex) index `keys`, feature
-//   keys (`layer:id`); key null, and parts without `features`, stand for the
-//   part itself. The bake turns these into the scene's feature table.
+//   keys (`layer:id`) or inline entries for generated features (street
+//   channels); key null, and parts without `features`, stand for the part
+//   itself. The bake turns these into the scene's feature table.
 // - bias: ray origin offset along the normal; small for flat-shaded
 //   buildings, larger for coarse smooth-shaded terrain (default
 //   LIGHTING.bias).
@@ -121,7 +122,11 @@ const vertexFeatures = parts.map((p) => {
   const own = tableEntry(`part:${p.name}`, () => ({ label: p.label ?? p.name, kind: 'part', evidence: p.evidence ?? null, article: p.article ?? null }));
   const ids = new Uint16Array(p.geometry.attributes.position.count).fill(own);
   if (p.features) {
-    const map = p.features.keys.map((k) => (k === null ? own : tableEntry(k, () => describeFeature(featureByKey.get(k), p))));
+    // A key is null (the part), a feature key, or an entry described inline
+    // ({ key, label, kind, evidence, source?, ref? }) for generated features.
+    const map = p.features.keys.map((k) => (k === null ? own
+      : typeof k === 'object' ? tableEntry(k.key, () => { const { key, ...rest } = k; return { article: p.article ?? null, ...rest }; })
+      : tableEntry(k, () => describeFeature(featureByKey.get(k), p))));
     for (let i = 0; i < ids.length; i++) ids[i] = map[p.features.ids[i]];
   }
   return ids;

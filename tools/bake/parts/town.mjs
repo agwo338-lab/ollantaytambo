@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
+import { buildStreets } from '../town/streets.mjs';
 import { gableRoof, hipRoof, place, subdivide, wall } from '../town/shapes.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
@@ -100,14 +101,20 @@ export const SCENE_FRAME = { map: (x, z) => ({ x, z }), mapNormal: (x, z, nx, nz
  * tells the typological builders where surveyed features take over.
  */
 export class Collector {
-  constructor(ground, claimed = () => false) {
+  constructor(ground, claimed = () => false, nearestWall = () => Infinity) {
     this.hf = ground;
     this.claimed = claimed;
+    this.nearestWall = nearestWall;
     this.items = { walls: [], roofs: [] };
   }
 
   add(kind, frame, geos, color, floor, feature = null) {
     for (const g of [].concat(geos)) this.items[kind].push({ frame, g, color, floor, feature });
+  }
+
+  /** Whether a block-local wall a→b runs along a traced wall (within `r` m). */
+  isTraced(frame, a, b, r = 3) {
+    return [0.15, 0.5, 0.85].every((t) => { const p = frame.map(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t); return this.nearestWall(p.x, p.z) < r; });
   }
 
   /** Whether block-local (x, z) lies in an area a feature layer claims. */
@@ -163,31 +170,118 @@ export class Collector {
   }
 }
 
+// Furnishing of walls (Protzen ch. 2 and 13; params in src/shared/params/town.js).
+const DEG = Math.PI / 180;
+const LEAN = { outer: Math.tan(DIM.batter.outer * DEG), inner: Math.tan(DIM.batter.inner * DEG) };
+const NICHE = DIM.niche;
+
+/**
+ * `n` niches spread evenly over [from, to] along a wall (fewer if they would
+ * crowd closer than their width plus 0.3 m).
+ */
+export function nicheRow(n, from, to) {
+  const span = to - from;
+  const k = Math.max(0, Math.min(n, Math.floor(span / (NICHE.width + 0.3))));
+  return Array.from({ length: k }, (_, i) => ({ ...NICHE, at: from + ((i + 0.5) * span) / k }));
+}
+
+/** One niche in the middle of each stretch of wall between doors, where it fits. */
+function nichesBetween(length, doors) {
+  const cuts = [0, ...[...doors].sort((p, q) => p.at - q.at).flatMap((d) => [d.at - d.width / 2, d.at + d.width / 2]), length];
+  const out = [];
+  for (let i = 0; i < cuts.length; i += 2) {
+    const [x0, x1] = [cuts[i], cuts[i + 1]];
+    if (x1 - x0 >= NICHE.width + 0.6) out.push({ ...NICHE, at: (x0 + x1) / 2 });
+  }
+  return out;
+}
+
+/** Three square vents centred at `at`, just under the eave. */
+export function ventsAt(at, eave) {
+  return [-0.7, 0, 0.7].map((o) => ({ at: at + o, bottom: eave - 0.15 - DIM.vent, width: DIM.vent, height: DIM.vent }));
+}
+
 /**
  * A rectangular building in its own frame. Front wall at z'=depth; optional
  * back wall at z'=0 (otherwise the compound wall serves as its back).
+ *
+ * fit: what the building's walls carry, after the patterns Protzen records
+ * for each type (ch. 2): { backNiches, endNiches (per end, per room),
+ * frontNiches (one between doors), vents (three under the front eave),
+ * gableWindow, gablePegs, rings: [positions along the front's outer face] }.
  */
 export function building({ L, depth, eave, roof, foundation, front = [], back = null, frontBoth = false, divider = null,
-  thickness = DIM.inner, pitch = PITCH }) {
+  thickness = DIM.inner, pitch = PITCH, fit = {} }) {
   const t = thickness;
   const TAN = Math.tan(pitch);
   const walls = [];
   const gable = roof === 'gable' ? (depth / 2) * TAN : 0;
-  const z0 = back || frontBoth ? 0 : 0.05; // keep clear of the compound wall's face
-  const common = { thickness: t, floor: 0, height: eave, foundation };
-  walls.push(...wall({ ...common, a: { x: 0, z: z0 }, b: { x: 0, z: depth }, inward: { x: 1, z: 0 }, gable }));
-  walls.push(...wall({ ...common, a: { x: L, z: z0 }, b: { x: L, z: depth }, inward: { x: -1, z: 0 }, gable }));
-  walls.push(...wall({ ...common, a: { x: t, z: depth }, b: { x: L - t, z: depth }, inward: { x: 0, z: -1 }, doors: front }));
-  if (back || frontBoth) {
-    walls.push(...wall({ ...common, a: { x: t, z: 0 }, b: { x: L - t, z: 0 }, inward: { x: 0, z: 1 }, doors: frontBoth ? front : back.doors ?? [] }));
+  const hasBack = !!(back || frontBoth);
+  const z0 = hasBack ? 0 : 0.05; // keep clear of the compound wall's face
+  const batter = { outer: LEAN.outer, inner: LEAN.inner };
+  const common = { thickness: t, floor: 0, height: eave, foundation, batter };
+
+  // End (gable) walls run from z0 to depth; their ends draw in where the
+  // battered front and back walls meet them. Niches in each room.
+  const rooms = divider ? [[t, depth / 2 - divider.thickness / 2], [depth / 2 + divider.thickness / 2, depth - t]]
+    : [[hasBack ? t : 0.05, depth - t]];
+  // Per-end niche counts and doors: a number applies to both ends.
+  const perEnd = (v, k) => (Array.isArray(v) ? v[k] : v) ?? 0;
+  const endDoors = (k) => (fit.endDoors?.[k] ?? []).map((d) => ({ ...d, at: d.at + (hasBack ? t : 0.05) - z0 }));
+  const endNiches = (k) => (endDoors(k).length
+    ? nichesBetween(depth - z0 - t, endDoors(k)).filter((n) => n.at > (hasBack ? t : 0) + 0.3)
+    : rooms.flatMap(([r0, r1]) => nicheRow(perEnd(fit.endNiches, k), r0 - z0 + 0.3, r1 - z0 - 0.3)));
+  const windows = [];
+  if (fit.gableWindow && gable > 1.5) {
+    const W = DIM.gableWindow;
+    const offsets = divider ? [-(divider.thickness / 2 + W.width / 2 + 0.25), divider.thickness / 2 + W.width / 2 + 0.25] : [0];
+    for (const o of offsets) {
+      const top = eave + gable - (Math.abs(o) + W.width / 2) * TAN - 0.35;
+      if (top - W.height > eave + 0.2) windows.push({ at: depth / 2 + o - z0, bottom: top - W.height, width: W.width, height: W.height });
+    }
+  }
+  const gablePegs = [];
+  if (fit.gablePegs && gable > 0) {
+    const run = depth / 2, step = DIM.peg.gableSpacing * Math.cos(pitch);
+    for (let x = step / 2; x < run - 0.2; x += step) {
+      for (const along of [x, depth - x]) {
+        const y = eave + Math.min(along, depth - along) * TAN - 0.25;
+        gablePegs.push({ at: along - z0, y, face: 'outer', length: DIM.peg.projection, radius: DIM.peg.diameter / 2 });
+      }
+    }
+  }
+  const endWall = (x, inward, k) => wall({ ...common, a: { x, z: z0 }, b: { x, z: depth }, inward, gable,
+    taper: [hasBack ? LEAN.outer : 0, LEAN.outer], doors: endDoors(k), niches: endNiches(k), holes: windows, pegs: gablePegs });
+  walls.push(...endWall(0, { x: 1, z: 0 }, 0), ...endWall(L, { x: -1, z: 0 }, 1));
+
+  const runLength = L - 2 * t;
+  const frontFit = (doors) => ({
+    doors,
+    niches: fit.frontNiches ? nichesBetween(runLength, doors) : [],
+    holes: fit.vents ? ventsAt(runLength / 2, eave) : [],
+    rings: (fit.rings ?? []).map((at) => ({ at, y: DIM.ring, face: 'outer' })),
+  });
+  walls.push(...wall({ ...common, a: { x: t, z: depth }, b: { x: L - t, z: depth }, inward: { x: 0, z: -1 }, ...frontFit(front) }));
+  if (hasBack) {
+    const backDoors = frontBoth ? back?.doors ?? front : back.doors ?? [];
+    walls.push(...wall({ ...common, a: { x: t, z: 0 }, b: { x: L - t, z: 0 }, inward: { x: 0, z: 1 },
+      ...(frontBoth ? frontFit(backDoors) : { doors: backDoors, niches: nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6) }) }));
   }
   if (divider) {
-    walls.push(...wall({ ...common, thickness: divider.thickness, height: eave + (depth / 2 - divider.thickness / 2) * TAN,
-      a: { x: t, z: depth / 2 - divider.thickness / 2 }, b: { x: L - t, z: depth / 2 - divider.thickness / 2 }, inward: { x: 0, z: 1 } }));
+    // The party wall carried up to the ridge, built as two halves back to
+    // back so that each room's face carries its row of niches.
+    const dz = depth / 2 - divider.thickness / 2;
+    const n = nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6);
+    for (const dir of [-1, 1]) {
+      walls.push(...wall({ ...common, batter: null, thickness: divider.thickness / 2, height: eave + dz * TAN,
+        a: { x: t, z: depth / 2 }, b: { x: L - t, z: depth / 2 }, inward: { x: 0, z: dir }, niches: n }));
+    }
   }
+  // Roofs rest on the wall heads, which the batter draws in by eave × tan.
+  const lean = eave * LEAN.outer;
   const roofs = roof === 'none' ? [] : [roof === 'gable'
-    ? gableRoof({ length: L, span: depth, eave, pitch })
-    : hipRoof({ length: L, span: depth, eave, pitch })];
+    ? gableRoof({ length: L, span: depth - 2 * lean, eave, pitch }).translate(0, 0, lean)
+    : hipRoof({ length: L - 2 * lean, span: depth - 2 * lean, eave, pitch }).translate(lean, 0, lean)];
   return { walls, roofs };
 }
 
@@ -211,10 +305,14 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
 }
 
 /** Compound wall along block-local points a→b, following the ground. */
-function addCompoundWall(col, frame, a, b, inward, thickness, doors, color) {
+function addCompoundWall(col, frame, a, b, inward, thickness, doors, color, extra = {}) {
   if (dist(a, b) < 0.2) return;
   if (col.isClaimed(frame, (a.x + b.x) / 2 + inward.x * thickness / 2, (a.z + b.z) / 2 + inward.z * thickness / 2)) return;
-  col.add('walls', frame, wall({ a, b, inward, thickness, floor: 0, height: DIM.perimeter.height, foundation: 0.3, doors }), color, 'terrain');
+  // A traced wall along the same line takes its place.
+  const c = { x: inward.x * thickness / 2, z: inward.z * thickness / 2 };
+  if (col.isTraced(frame, { x: a.x + c.x, z: a.z + c.z }, { x: b.x + c.x, z: b.z + c.z })) return;
+  col.add('walls', frame, wall({ a, b, inward, thickness, floor: 0, height: DIM.perimeter.height, foundation: 0.3, doors,
+    batter: LEAN, ...extra }), color, 'terrain');
 }
 
 /** A block of two kanchas, west and east, sharing a party wall. */
@@ -233,42 +331,82 @@ function kanchaBlock(col, frame, seed) {
   const zS = zMid + lenNS / 2; // south end of A and C
   const zN = zMid - lenNS / 2;
 
-  // Compound walls: south and north full width, west and east between them.
+  // The compound walls are the back walls of A, B and D, so they carry those
+  // buildings' niches and vents (Protzen ch. 2): six niches and three vents
+  // behind B and D, six niches either side of the gate behind A.
+  const t = DIM.inner;
+  const backs = { s0: { niches: [], holes: [] }, s1: { niches: [], holes: [] }, n0: { niches: [], holes: [] }, n1: { niches: [], holes: [] } };
+  if (lenEW > 3) {
+    for (const [k, x0] of [[0, depthA + g], [1, half + halfC + g]]) {
+      const xs = nicheRow(6, x0 + t + 0.6, x0 + lenEW - t - 0.6).map((n) => n.at);
+      const centre = x0 + lenEW / 2;
+      // South walls run +x from 0 (west) or half (east); north walls run -x from half or W.
+      const south = backs[`s${k}`], north = backs[`n${k}`];
+      const sAt = (x) => x - (k ? half : 0), nAt = (x) => (k ? W : half) - x;
+      south.niches.push(...xs.map((x) => ({ ...NICHE, at: sAt(x) })));
+      north.niches.push(...xs.map((x) => ({ ...NICHE, at: nAt(x) })));
+      south.holes.push(...ventsAt(sAt(centre), DIM.eave));
+      north.holes.push(...ventsAt(nAt(centre), DIM.eave));
+    }
+  }
+  // Compound walls: south and north full width (in halves, so that each
+  // kancha can be claimed), west and east between them. Outer faces lean
+  // in; the ends at the block's corners draw in with the walls they meet.
   const gate = (L) => [{ ...DIM.gate, at: L / 2 }];
-  // (South and north walls in two halves, so that each kancha can be claimed.)
-  addCompoundWall(col, frame, { x: 0, z: 0 }, { x: half, z: 0 }, { x: 0, z: -1 }, T, [], colors[0]);
-  addCompoundWall(col, frame, { x: half, z: 0 }, { x: W, z: 0 }, { x: 0, z: -1 }, T, [], colors[1]);
-  addCompoundWall(col, frame, { x: W, z: -D }, { x: half, z: -D }, { x: 0, z: 1 }, T, [], colors[1]);
-  addCompoundWall(col, frame, { x: half, z: -D }, { x: 0, z: -D }, { x: 0, z: 1 }, T, [], colors[0]);
-  // West wall runs north→south so the gate sits at A's centre (block-local z = zMid).
-  addCompoundWall(col, frame, { x: 0, z: -T }, { x: 0, z: -D + T }, { x: 1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[0]);
-  addCompoundWall(col, frame, { x: W, z: -T }, { x: W, z: -D + T }, { x: -1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[1]);
-  // Party wall, interrupted where house C stands over it.
-  const party = (z1, z2) => addCompoundWall(col, frame, { x: half - P / 2, z: z1 }, { x: half - P / 2, z: z2 }, { x: 1, z: 0 }, P, [], colors[0]);
+  const o = LEAN.outer;
+  addCompoundWall(col, frame, { x: 0, z: 0 }, { x: half, z: 0 }, { x: 0, z: -1 }, T, [], colors[0], { ...backs.s0, taper: [o, 0] });
+  addCompoundWall(col, frame, { x: half, z: 0 }, { x: W, z: 0 }, { x: 0, z: -1 }, T, [], colors[1], { ...backs.s1, taper: [0, o] });
+  addCompoundWall(col, frame, { x: W, z: -D }, { x: half, z: -D }, { x: 0, z: 1 }, T, [], colors[1], { ...backs.n1, taper: [o, 0] });
+  addCompoundWall(col, frame, { x: half, z: -D }, { x: 0, z: -D }, { x: 0, z: 1 }, T, [], colors[0], { ...backs.n0, taper: [0, o] });
+  // West and east walls run north→south so the gate sits at A's centre
+  // (block-local z = zMid); positions along them are -T - z.
+  const gateAt = D / 2 - T, gw = DIM.gate.width / 2 + 0.55;
+  const aNiches = lenNS > 3 ? [
+    ...nicheRow(3, -T - zS + t + 0.4, gateAt - gw), ...nicheRow(3, gateAt + gw, -T - zN - t - 0.4),
+  ] : [];
+  addCompoundWall(col, frame, { x: 0, z: -T }, { x: 0, z: -D + T }, { x: 1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[0], { niches: aNiches });
+  addCompoundWall(col, frame, { x: W, z: -T }, { x: W, z: -D + T }, { x: -1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[1], { niches: aNiches });
+  // Party wall, interrupted where house C stands over it. It belongs to both
+  // kanchas, so both faces lean in by half the batter (modelling choice).
+  const party = (z1, z2) => addCompoundWall(col, frame, { x: half - P / 2, z: z1 }, { x: half - P / 2, z: z2 }, { x: 1, z: 0 }, P, [], colors[0],
+    { batter: { outer: o / 2, inner: -o / 2 } });
   if (lenNS > 3) { party(-T, zS); party(zN, -D + T); } else party(-T, -D + T);
 
   if (lenNS > 3) {
-    // A: open entrance halls with two wide openings and a central pier.
-    const pier = 1.0, w = (lenNS - 2 * DIM.inner - pier - 2 * 0.8) / 2;
+    // A: open entrance halls with two wide openings, a central pier with a
+    // stone ring, a niche at each end of the front, two niches and a narrow
+    // door to the corner court in the south wall, three in the north wall
+    // (Protzen ch. 2, Fig. 2.24).
+    const run = lenNS - 2 * t, pier = 1.0, end = 1.2, w = (run - pier - 2 * end) / 2;
     const openings = [
-      { at: 0.8 + w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
-      { at: lenNS - 2 * DIM.inner - 0.8 - w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
+      { at: end + w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
+      { at: run - end - w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
     ];
+    const narrow = [{ at: (depthA - t) / 2, width: 0.8, topWidth: 0.65, height: 2.0 }]; // size: modelling choice
+    const fitA = (southFirst) => ({ frontNiches: true, rings: [run / 2],
+      endNiches: southFirst ? [2, 3] : [3, 2], endDoors: southFirst ? [narrow, []] : [[], narrow] });
     const specA = { L: lenNS, depth: depthA, eave: DIM.eave, roof: 'hip', front: w > 0.8 ? openings : [] };
-    addBuilding(col, frame, { theta: Math.PI / 2, x: 0, z: zS }, specA, colors[0]);
-    addBuilding(col, frame, { theta: -Math.PI / 2, x: W, z: zN }, specA, colors[1]);
-    // C: two storeys over the party wall, three doors to each courtyard.
+    addBuilding(col, frame, { theta: Math.PI / 2, x: 0, z: zS }, { ...specA, fit: fitA(true) }, colors[0]);
+    addBuilding(col, frame, { theta: -Math.PI / 2, x: W, z: zN }, { ...specA, fit: fitA(false) }, colors[1]);
+    // C: two storeys over the party wall, three doors to each courtyard with
+    // niches beside them and two stone rings between, eight niches along the
+    // party wall in each room, two in each gable and a window under the apex.
     const specC = {
       L: lenNS, depth: 2 * halfC, eave: DIM.eaveC, roof: 'gable', frontBoth: true,
-      front: evenly(lenNS - 2 * DIM.inner, 3, { ...DIM.door, height: 2.2 }),
+      front: evenly(run, 3, { ...DIM.door, height: 2.2 }),
       divider: { thickness: P },
+      fit: { backNiches: 8, endNiches: 2, frontNiches: true, gableWindow: true, gablePegs: true, rings: [run * 3 / 8, run * 5 / 8] },
     };
     addBuilding(col, frame, { theta: Math.PI / 2, x: half - halfC, z: zS }, specC, colors[(seed >> 1) & 1]);
   }
   if (lenEW > 3) {
-    // B (north) and D (south) in each kancha: two doors to the courtyard.
-    const doors = evenly(lenEW - 2 * DIM.inner, 2, DIM.door);
-    const specB = { L: lenEW, depth: depthB, eave: DIM.eave, roof: 'gable', front: doors };
+    // B (north) and D (south) in each kancha: two doors to the courtyard
+    // flanked by niches, three vents under the eave and a stone ring at the
+    // centre of the front, three niches and a window in each gable, pegs
+    // along the gables (Protzen ch. 2, Figs. 2.19-2.21).
+    const doors = evenly(lenEW - 2 * t, 2, DIM.door);
+    const specB = { L: lenEW, depth: depthB, eave: DIM.eave, roof: 'gable', front: doors,
+      fit: { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [(lenEW - 2 * t) / 2] } };
     for (const [k, x0] of [[0, depthA + g], [1, half + halfC + g]]) {
       addBuilding(col, frame, { theta: 0, x: x0, z: -D }, specB, colors[k]);
       addBuilding(col, frame, { theta: Math.PI, x: x0 + lenEW, z: 0 }, specB, colors[k]);
@@ -285,13 +423,14 @@ function hallBlock(col, frame, seed) {
   const front = evenly(L - 2 * DIM.inner, h.doors, { width: 1.6, topWidth: 1.35, height: 3.0 });
   const color = PLASTER[Math.floor(rand(seed) * PLASTER.length)];
   // Front (z' = depth) faces south, set back from the street.
-  const spec = { L, depth, eave: h.eave, roof: 'gable', front, back: { doors: [] } };
+  const spec = { L, depth, eave: h.eave, roof: 'gable', front, back: { doors: [] }, fit: { gablePegs: true } };
   addBuilding(col, frame, { theta: 0, x: (W - L) / 2, z: -h.setback - depth }, spec, color);
   // A second, plain building along the north edge (modelling choice: the
   // sources describe the halls but not the rest of these blocks).
   const L2 = Math.min(24, W - 6);
   const spec2 = { L: L2, depth: DIM.spanB + 2 * DIM.inner, eave: DIM.eave, roof: 'gable',
-    front: evenly(L2 - 2 * DIM.inner, 3, DIM.door), back: { doors: [] } };
+    front: evenly(L2 - 2 * DIM.inner, 3, DIM.door), back: { doors: [] },
+    fit: { backNiches: 6, endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true } };
   if (D > depth + spec2.depth + 10) addBuilding(col, frame, { theta: 0, x: (W - L2) / 2, z: -D + 1 }, spec2, color);
 }
 
@@ -322,8 +461,8 @@ export function townParts() {
   const terrain = loadTerrain();
   const { ground: hf, meta } = terrain; // the edited ground
   const grid = loadGrid();
-  const { claimed } = loadFeatures();
-  const col = new Collector(hf, (x, z) => claimed('town', x, z));
+  const { claimed, nearestWall } = loadFeatures();
+  const col = new Collector(hf, (x, z) => claimed('town', x, z), nearestWall);
   const halfStreet = STREET_WIDTH / 2;
 
   let plaza = null;
@@ -366,6 +505,21 @@ export function townParts() {
   const gx0 = meta.originX + hole.col0 * sp, gz0 = meta.originZ + hole.row0 * sp;
   const nx = ((hole.col1 - hole.col0) * sp) / GROUND_STEP + 1;
   const nz = ((hole.row1 - hole.row0) * sp) / GROUND_STEP + 1;
+  // Bare, trodden earth in town, fading into the terrain's own cover.
+  const groundAlbedo = (x, z, jitter = 1) => {
+    const p = { x, z };
+    const town = smooth(15, 0, quadDistance(outline, p));
+    const onPlaza = plazaQuads.some((q) => quadDistance(q, p) < 0);
+    const local = onPlaza ? PLAZA_EARTH : EARTH;
+    const base = terrain.albedoAt(x, z, GROUND_STEP, true);
+    return [0, 1, 2].map((k) => base[k] + (local[k] * jitter - base[k]) * town);
+  };
+  const streets = buildStreets({
+    grid, ground: hf, groundAlbedo, nearestWall, halfStreet,
+    groundEntry: { key: 'part:town-ground', label: 'Streets and courtyards', kind: 'part', evidence: 'measured' },
+  });
+  console.log(streets.summary);
+
   const pos = new Float32Array(nx * nz * 3);
   const alb = new Float32Array(nx * nz * 3);
   for (let r = 0; r < nz; r++) {
@@ -373,23 +527,23 @@ export function townParts() {
       const i = r * nx + c;
       const x = gx0 + c * GROUND_STEP, z = gz0 + r * GROUND_STEP;
       pos[i * 3] = x; pos[i * 3 + 1] = hf.heightAt(x, z); pos[i * 3 + 2] = z;
-      const p = { x, z };
-      // Bare, trodden earth in town, fading into the terrain's own cover.
-      const town = smooth(15, 0, quadDistance(outline, p));
-      const onPlaza = plazaQuads.some((q) => quadDistance(q, p) < 0);
-      const local = onPlaza ? PLAZA_EARTH : EARTH;
-      const base = terrain.albedoAt(x, z, GROUND_STEP, true);
-      const jitter = 0.94 + 0.12 * rand(i);
-      for (let k = 0; k < 3; k++) alb[i * 3 + k] = (base[k] + (local[k] * jitter - base[k]) * town);
+      alb.set(groundAlbedo(x, z, 0.94 + 0.12 * rand(i)), i * 3);
     }
   }
+  // Cells that would show inside an open street channel are left out; the
+  // street mesh covers the gap.
   const index = [];
+  const P = (i) => ({ x: pos[i * 3], z: pos[i * 3 + 2] });
+  let cut = 0;
+  const push = (a, b, c) => { if (streets.cutsGround(P(a), P(b), P(c))) cut++; else index.push(a, b, c); };
   for (let r = 0; r < nz - 1; r++) {
     for (let c = 0; c < nx - 1; c++) {
       const i = r * nx + c;
-      index.push(i, i + nx, i + 1, i + 1, i + nx, i + nx + 1);
+      push(i, i + nx, i + 1);
+      push(i + 1, i + nx, i + nx + 1);
     }
   }
+  console.log(`town ground: ${cut} triangles cut under open channels`);
   const ground = new THREE.BufferGeometry();
   ground.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   ground.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
@@ -402,6 +556,9 @@ export function townParts() {
     parts: [
       { name: 'town-ground', label: 'Streets and courtyards', article: 'inca-town-of-ollantaytambo', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4,
         bias: 0.05, sunTexture: { texel: 0.25, k: 4 } },
+      { name: 'town-streets', label: 'Streets and channels', article: 'inca-town-of-ollantaytambo', evidence: 'sourced',
+        geometry: streets.geometry, albedo: streets.albedo, features: streets.features, collide: 'ground', footprint: 0.3, bias: 0.02,
+        sunTexture: { texel: 0.25, k: 4 }, step: [0.005, 0.005, 0.005] },
       { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02 },
       { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
         bias: 0.02, sunTexture: { texel: 0.25, k: 4 } },

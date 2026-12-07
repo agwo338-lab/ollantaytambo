@@ -56,7 +56,8 @@ let cached = null;
 /**
  * @returns {{
  *   features: Array<{ key, layer, id, kind, label, article, source, ref, evidence, attributes, attr(name), points?, ring? }>,
- *   byKind(kind): Array, claimed(generator, x, z): boolean, surfaceEdits: Array, summary(): string
+ *   byKind(kind): Array, claimed(generator, x, z): boolean, nearestWall(x, z): number,
+ *   surfaceEdits: Array, summary(): string
  * }}
  */
 export function loadFeatures() {
@@ -104,6 +105,19 @@ export function loadFeatures() {
   }
   const claimed = (generator, x, z) => (claimAreas[generator] ?? []).some((c) => inBox(c.box, x, z) && inRing(c.ring, x, z));
 
+  // Distance to the nearest traced wall centreline, for generators that
+  // give way to a traced wall they would duplicate.
+  const wallSegments = byKind('wall').flatMap((f) => f.points.slice(1).map((q, i) => [f.points[i], q]));
+  const nearestWall = (x, z) => {
+    let best = Infinity;
+    for (const [p, q] of wallSegments) {
+      const ex = q.x - p.x, ez = q.z - p.z, l2 = ex * ex + ez * ez || 1;
+      const t = Math.min(1, Math.max(0, ((x - p.x) * ex + (z - p.z) * ez) / l2));
+      best = Math.min(best, Math.hypot(x - p.x - ex * t, z - p.z - ez * t));
+    }
+    return best;
+  };
+
   const surfaceEdits = byKind('surface').map((f) => {
     const blend = f.attr('blend', 2);
     return { feature: f, level: f.attr('level'), offset: f.attr('offset', 0), blend, box: bbox(f.ring, blend) };
@@ -116,6 +130,6 @@ export function loadFeatures() {
     return files.length ? `Features: ${files.length} layer(s), ${list || 'empty'}${superseded.size ? `, ${superseded.size} superseded` : ''}` : 'Features: none';
   };
 
-  cached = { features, byKind, claimed, surfaceEdits, summary, kinds: Object.keys(KINDS) };
+  cached = { features, byKind, claimed, nearestWall, surfaceEdits, summary, kinds: Object.keys(KINDS) };
   return cached;
 }
