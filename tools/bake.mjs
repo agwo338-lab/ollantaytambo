@@ -50,9 +50,11 @@ if (args.has('--if-stale') && existsSync(OUT) && existsSync(META)) {
 }
 const t0 = Date.now();
 
-// Scene parts. Each is { name, geometry (indexed, with normals), albedo
-// (Float32 RGB per vertex), collide, evidence, footprint (m), bias? (m),
-// sunTexture?, tile? (m), step? }.
+// Scene parts. Each is { name, label, article, geometry (indexed, with
+// normals), albedo (Float32 RGB per vertex), collide, evidence, footprint (m),
+// bias? (m), sunTexture?, tile? (m), step? }.
+// - label, article: the name the viewer shows for the part and the
+//   encyclopedia article (file name without .md) it links to.
 // - collide: 'ground' (walkable surface), 'solid' (also blocks sideways
 //   movement) or false.
 // - evidence: the part's STATUS key (src/shared/params/schema.js), stored in

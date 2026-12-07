@@ -23,11 +23,20 @@
     .card dd { margin: 0; }
     #status { color: #e8c88a; font-weight: 600; }
     .attribution { font-size: 11px; color: #a89c8c; margin: 0; }
+    .card a { color: #e8c88a; }
+    #lookat { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); text-shadow: 0 1px 2px #000a; pointer-events: none; white-space: nowrap; }
+    #lookat .hint { color: #ddd8; }
+    #legend { position: fixed; right: 14px; top: 12px; padding: .5rem .7rem; background: #1b1712cc; border-radius: 6px; font-size: 13px; display: none; pointer-events: none; }
+    #legend.shown { display: block; }
+    #legend::before { content: 'Evidence'; display: block; color: #e8c88a; margin-bottom: .2rem; }
+    .chip { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .45em; vertical-align: -0.05em; }
   </style>
 </head>
 <body>
   <div id="hud"></div>
   <div id="crosshair"></div>
+  <div id="lookat"></div>
+  <div id="legend"></div>
   <div id="overlay">
     <div class="card">
       <h1>Ollantaytambo</h1>
@@ -38,8 +47,11 @@
         <dt>Space</dt><dd>Jump; double-tap to fly</dd>
         <dt>Space / Shift</dt><dd>Fly up / down</dd>
         <dt>Wheel</dt><dd>Flight speed</dd>
+        <dt>U</dt><dd>Show how each part is known</dd>
+        <dt>I</dt><dd>Read about what you are looking at</dd>
         <dt>Esc</dt><dd>Release mouse</dd>
       </dl>
+      <p><a href="encyclopedia/index.html" target="_blank">Encyclopedia</a></p>
       <p id="status">Loading…</p>
       <!-- Filled from src/shared/sources.js. -->
       <div id="attribution"></div>

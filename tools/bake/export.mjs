@@ -84,7 +84,9 @@ export function quantize(positions, step) {
 }
 
 /**
- * @param parts [{ name, geometry, collide, evidence, attributes, sunMap?, tile?, step? }]
+ * @param parts [{ name, label, article, geometry, collide, evidence, attributes, sunMap?, tile?, step? }]
+ *   label, article: what the viewer names the part and the encyclopedia
+ *   article (slug) it links to.
  *   attributes: glTF attribute name -> Uint16Array (stored normalized; the
  *   component count follows from the length), e.g. COLOR_0 (albedo, VEC3)
  *   and _IRRADIANCE (VEC4).
@@ -121,7 +123,10 @@ export async function writeScene(file, parts, extras) {
     const step = part.step ?? [DEFAULT_STEP, DEFAULT_STEP, DEFAULT_STEP];
     const tiles = tileMesh(g.attributes.position.array, part.attributes, g.index.array, part.tile ?? DEFAULT_TILE);
     for (const t of tiles) {
-      const node = doc.createNode(`${part.name}:${t.key}`).setExtras({ collide: part.collide || false, part: part.name, evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null });
+      const node = doc.createNode(`${part.name}:${t.key}`).setExtras({
+        collide: part.collide || false, part: part.name, label: part.label ?? part.name, article: part.article ?? null,
+        evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null,
+      });
       const q = quantize(t.positions, step);
       const position = doc.createAccessor().setType('VEC3').setBuffer(buffer);
       if (q) {

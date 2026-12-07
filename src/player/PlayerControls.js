@@ -72,6 +72,12 @@ export class PlayerControls {
     if (raw && raw.catch) raw.catch((err) => (err && err.name === 'NotSupportedError' ? plain() : this.#fallBack()));
   }
 
+  /** Releases the mouse, e.g. before opening another page. */
+  disengage() {
+    if (document.pointerLockElement === this.element) document.exitPointerLock();
+    else this.#setActive(false);
+  }
+
   #fallBack() {
     this.dragMode = true;
     this.#setActive(true);

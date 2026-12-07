@@ -3,7 +3,10 @@
 A walkable, flyable reconstruction of Ollantaytambo in Peru's Sacred Valley as
 it stood on the June solstice of 1536 (11 June, Julian calendar), at 09:00
 local solar time. It runs in the browser with three.js. All lighting is baked
-ahead of time; the browser draws unlit vertex colours.
+ahead of time; the browser only combines stored light with surface colour.
+The [encyclopedia](encyclopedia/README.md), published with the site at
+`/encyclopedia/`, documents the site and the model; `ART-DIRECTION.md` states
+the visual rules.
 
 ## Running
 
@@ -42,6 +45,8 @@ Append `#stats` to the URL for frame time, draw calls and triangle counts.
 | Space / Shift (flying) | Rise / sink; altitude holds when released |
 | Shift (walking) | Sneak |
 | Mouse wheel | Flight speed (×0.25 to ×32) |
+| U | Tint the scene by evidence class (measured, documented, inferred, choice) |
+| I | Open the encyclopedia article for what the crosshair rests on |
 | Esc | Release the mouse |
 
 Flight works like Minecraft's creative mode: horizontal movement ignores the
@@ -53,7 +58,7 @@ view's pitch, and touching the ground while flying lands you.
 |---|---|
 | `src/shared/` | Code used by both the bake and the browser: scene constants, solar position |
 | `src/player/` | Player physics (pure, tested) and DOM input |
-| `src/render/` | Sky dome, `#stats` readout |
+| `src/render/` | Baked-scene shader, sky dome, evidence overlay, `#stats` readout |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/terrain/` |
 | `tools/fetch-osm.mjs` | Downloads OpenStreetMap streets and waterways for the town to `data/osm/` |
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/osm/waterways.json` |
@@ -67,7 +72,7 @@ view's pitch, and touching the ground while flying lands you.
 | `data/osm/` | OpenStreetMap extracts: the town, and waterways over the tile (committed; ODbL) |
 | `data/landcover/` | Land cover and surface reflectance on a 10 m grid (committed) |
 | `research/` | Working notes from research runs |
-| `encyclopedia/` | Articles on the site, the period and the model |
+| `encyclopedia/` | Articles on the site, the period and the model; rendered to HTML by `tools/encyclopedia.mjs` |
 | `tests/` | `npm test` |
 
 ## Terrain data

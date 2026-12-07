@@ -365,10 +365,10 @@ export function townParts() {
     hole,
     spawn: { x: centre.x, z: centre.z, yaw: Math.atan2(-grid.U.x, -grid.U.z) }, // looking up the valley (yaw 0 faces -z)
     parts: [
-      { name: 'town-ground', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4,
+      { name: 'town-ground', label: 'Streets and courtyards', article: 'inca-town-of-ollantaytambo', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4,
         bias: 0.05, sunTexture: { texel: 0.25, k: 4 } },
-      { name: 'town-walls', evidence: 'inferred', ...walls, collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02 },
-      { name: 'town-roofs', evidence: 'inferred', ...roofs, collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
+      { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02 },
+      { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
         bias: 0.02, sunTexture: { texel: 0.25, k: 4 } },
     ],
   };

@@ -16,8 +16,10 @@ NO_SUN_MAP.needsUpdate = true;
  * @param lighting scene extras: { exposure, toe, irradianceScale, sunRadiance }
  * @param fog { color (radiance), near, far }
  * @param sunMap optional { texture, bounds: [x0, z0, width, height] }
+ * @param evidence optional sRGB colour of the part's evidence class, shown
+ *   when the `evidenceMix` uniform is above 0 (src/render/evidence.js).
  */
-export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0] }, fog, sunMap = null) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0] }, fog, sunMap = null, evidence = [1, 1, 1]) {
   if (sunMap) {
     sunMap.texture.colorSpace = THREE.NoColorSpace; // visibility, not colour
     sunMap.texture.needsUpdate = true;
@@ -27,6 +29,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
+      evidence: { value: new THREE.Color().setRGB(...evidence, THREE.SRGBColorSpace) },
+      evidenceMix: { value: 0 },
       irradianceScale: { value: irradianceScale },
       sunRadiance: { value: new THREE.Vector3(...sunRadiance) },
       sunMap: { value: sunMap?.texture ?? NO_SUN_MAP },
@@ -53,8 +57,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float exposure, toe, irradianceScale, fogNear, fogFar;
-      uniform vec3 fogColor, sunRadiance;
+      uniform float exposure, toe, irradianceScale, fogNear, fogFar, evidenceMix;
+      uniform vec3 fogColor, sunRadiance, evidence;
       uniform sampler2D sunMap;
       varying vec3 vAlbedo;
       varying vec4 vIrradiance;
@@ -74,7 +78,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec3 E = vIrradiance.rgb * irradianceScale;
         if (vIrradiance.a > 0.0) E += sunRadiance * vIrradiance.a * sunVisibility(vSunUv);
         vec3 radiance = mix(vAlbedo * E, fogColor, smoothstep(fogNear, fogFar, vDepth));
-        gl_FragColor = vec4(tonemap(radiance, exposure, toe), 1.0);
+        vec3 color = tonemap(radiance, exposure, toe);
+        // Evidence overlay: the class colour, shaded by the scene's brightness.
+        float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        color = mix(color, evidence * (0.3 + 1.2 * l), evidenceMix);
+        gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }`,
   });

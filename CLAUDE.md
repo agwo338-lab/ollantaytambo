@@ -21,8 +21,8 @@ for commands and layout.
   kernel (`tools/bake/radiance.mjs`) runs in worker threads; results must not
   depend on the thread count (seeds are per vertex and texel).
 - New geometry goes in as a part under `tools/bake/parts/` returning
-  `{ name, geometry, albedo, collide, footprint, evidence, bias?, sunTexture?,
-  tile?, step? }`, registered in the `parts` list in `tools/bake.mjs` (fields
+  `{ name, label, article, geometry, albedo, collide, footprint, evidence,
+  bias?, sunTexture?, tile?, step? }`, registered in the `parts` list in `tools/bake.mjs` (fields
   documented there). `collide` is `'ground'` (walkable), `'solid'` (also
   blocks sideways movement) or `false`. Vertex baking needs vertices dense
   enough to carry shadows; upward surfaces that receive sharp shadows should
@@ -90,4 +90,13 @@ duplicate coverage; prefer extending an existing test file to adding one.
 hedging or filler, no reference to agents, prompts or research runs as such.
 Only promote material into the encyclopedia once it is sourced; unresolved
 questions are stated as open or disputed, with who holds which view. Update
-the index in `encyclopedia/README.md` when adding an article.
+the index in `encyclopedia/README.md` when adding an article. The build
+publishes the articles as HTML (`tools/encyclopedia.mjs`); parts link to
+them through their `article` field, which the viewer opens with I.
+
+## Visual design
+
+`ART-DIRECTION.md` is binding: physical light, measured or recorded
+reflectances, no invented detail, no post effects. Visual choices without
+evidence go in the parameter registry as `choice`, so the evidence overlay
+(U) shows them.

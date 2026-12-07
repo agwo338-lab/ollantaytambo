@@ -9,7 +9,9 @@ import { createBakedMaterial } from './render/bakedMaterial.js';
 import { createSky } from './render/sky.js';
 import { formatMoment, updateHud } from './hud.js';
 import { attributions } from './shared/sources.js';
+import { STATUS } from './shared/params/schema.js';
 import { createStats } from './render/stats.js';
+import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 // Imported as a URL so the build content-hashes it and it can be cached forever.
 import sceneUrl from '../baked/scene.glb?url';
 
@@ -49,14 +51,16 @@ const info = gltf.scene.userData;
 const sky = createSky(info.sky, info.sun.direction, info.lighting);
 scene.add(sky);
 // Fog fades to the horizon sky's radiance, before tone mapping. Parts with a
-// shadow texture get their own material carrying it.
+// shadow texture get their own material carrying it; materials also differ
+// by evidence class, for the overlay.
 const fog = { color: info.sky.horizon, near: 4000, far: 30000 };
 const materials = new Map();
 const materialFor = (o) => {
-  const key = o.userData.sunMap ? o.userData.part : '';
+  const { sunMap, part, evidence } = o.userData;
+  const key = `${sunMap ? part : ''}|${evidence}`;
   if (!materials.has(key)) {
-    const sunMap = o.userData.sunMap ? { texture: o.material.map, bounds: o.userData.sunMap } : null;
-    materials.set(key, createBakedMaterial(info.lighting, fog, sunMap));
+    const map = sunMap ? { texture: o.material.map, bounds: sunMap } : null;
+    materials.set(key, createBakedMaterial(info.lighting, fog, map, EVIDENCE_COLORS[evidence]));
   }
   return materials.get(key);
 };
@@ -136,6 +140,65 @@ document.getElementById('moment').textContent = formatMoment(info.moment);
 status.textContent = 'Click to explore';
 overlay.classList.add('ready');
 const hud = document.getElementById('hud');
+
+// U tints the scene by evidence class.
+const legend = document.getElementById('legend');
+fillLegend(legend);
+function toggleEvidence() {
+  const on = legend.classList.toggle('shown');
+  for (const m of materials.values()) m.uniforms.evidenceMix.value = on ? 0.75 : 0;
+}
+
+// What the crosshair rests on, named in the readout; I opens its article.
+// Ground and buildings have bounds trees for collision; the rest get theirs
+// once the browser is idle.
+const lookAt = document.getElementById('lookat');
+const pickables = [...colliders];
+const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+const pending = [];
+gltf.scene.traverse((o) => { if (o.isMesh && !o.userData.collide) pending.push(o); });
+idle(function more() {
+  const o = pending.pop();
+  if (!o) return;
+  o.geometry.computeBoundsTree();
+  pickables.push(o);
+  idle(more);
+});
+const picker = new THREE.Raycaster();
+picker.firstHitOnly = true;
+picker.far = 3000;
+const centre = new THREE.Vector2(0, 0);
+let lookedAt = null, lastPick = 0;
+function updateLookAt(now) {
+  if (now - lastPick < 150) return;
+  lastPick = now;
+  picker.setFromCamera(centre, camera);
+  const hit = picker.intersectObjects(pickables, false)[0];
+  const d = hit?.object.userData ?? null;
+  if (d?.label === lookedAt?.label) return;
+  lookedAt = d;
+  lookAt.replaceChildren();
+  if (!d) return;
+  const chip = document.createElement('span');
+  chip.className = 'chip';
+  chip.style.background = `rgb(${(EVIDENCE_COLORS[d.evidence] ?? [1, 1, 1]).map((c) => Math.round(c * 255)).join(',')})`;
+  lookAt.append(chip, `${d.label} · ${STATUS[d.evidence] ?? 'Unknown'}`);
+  if (d.article) {
+    const hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = ' · I: read more';
+    lookAt.append(hint);
+  }
+}
+const articleUrl = (slug) => `encyclopedia/${slug}.html`;
+document.addEventListener('keydown', (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyU') toggleEvidence();
+  if (e.code === 'KeyI' && lookedAt?.article) {
+    controls.disengage();
+    window.open(articleUrl(lookedAt.article), '_blank', 'noopener');
+  }
+});
 const stats = createStats(renderer); // shown with #stats in the URL
 
 window.addEventListener('resize', () => {
@@ -152,6 +215,7 @@ renderer.setAnimationLoop(() => {
   camera.rotation.set(player.pitch, player.yaw, 0);
   sky.position.copy(camera.position);
   updateHud(hud, player);
+  updateLookAt(performance.now());
   renderer.render(scene, camera);
   stats?.update();
 });
