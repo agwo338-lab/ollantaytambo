@@ -68,10 +68,11 @@ history), **dropped**.
 | V6 | Agave americana, Opuntia ficus-indica before 1536 | appearance 6 | open | Eucalyptus and Spartium settled as absent |
 | V7 | Date of eucalyptus introduction in the Cusco valleys (1860s single-sourced) | landscape 4 | open | Does not affect the model |
 | V8 | Separating eucalyptus from native stands in modern imagery | appearance 8 | modelled | Plantations replaced by scrub woodland |
-| V9 | Modern features in the DEM: railway, station, road, bridges, flood walls, buildings | landscape 1, data-sources-survey | open | Still in the elevation data. Leads: Zenodo 18920925 (UAV LiDAR DEM, CC BY 4.0, extent unknown); SAN 1956 aerial frames 8485-1022 to -1024 (licence unknown) |
+| V9 | Modern features in the DEM: railway, station, road, bridges, flood walls, buildings | landscape 1, data-sources-survey, modern-earthworks | partial | modern-earthworks: railway, station yard, roads and car parks are below the 30 m grid's resolution (cuttings smoothed over, no embankment on open ground), so no surface edits; river banks cannot be told from Inca walls. Remaining artefacts: tree crowns (grove west of the station 10–16 m; see V13) and buildings. Zenodo 18920925 covers Cusco (UTM 19S), not Ollantaytambo. Lead for finer ground: SAN 1956 aerial frames 8485-1022 to -1024 (licence unknown) |
 | V10 | Debris flows on the Patakancha fan since 1536 | landscape 3 | open | |
 | V11 | Veronica's glacier c. 1536; visibility from town | landscape 5 | open | |
 | V12 | June haze and burning; climate normals (SENAMHI) | landscape 7 | open | |
+| V13 | Tree crowns in the DEM on the valley floor: remove by a surface offset over wooded floodplain, or subtract an estimated crown height? | modern-earthworks | open | Grove between railway and Urubamba at about −13.2599, −72.2760 stands 10–16 m above the floodplain; 1536 trees are placed on top of it |
 
 ## History of 1536
 

@@ -9,8 +9,8 @@ every 30 m from the Copernicus GLO-30 digital elevation model.[^copdem]
 GLO-30 is a global digital surface model with a grid of one arc-second (about
 30 m) and heights referenced to the EGM2008 geoid.[^copdem] The site falls in
 tile `S14 W073`. As a surface model it records the tops of buildings and
-vegetation, so the modern town, the railway along the Urubamba and present-day
-tree cover are part of the data.
+vegetation, so the roofs of the modern town and present-day tree cover are
+part of the data.
 
 ## Processing
 
@@ -36,6 +36,23 @@ them. They exist to carry finer colour and shadow, as lighting is stored per
 vertex (see [baked lighting](baked-lighting.md)); colours come from the
 [ground-cover model](ground-cover-model.md).
 
+## Modern earthworks
+
+The model applies no corrections for the railway, roads and station, because
+the grid does not resolve them. The Santa Ana railway from Cusco follows the
+right bank of the Urubamba past the town, with its station at the mouth of
+the Patakancha,[^osm] and runs at grade on the floodplain upstream and
+downstream. Past the south edge of the town it lies on a bench cut into the
+foot of the scarp between the Patakancha fan and the river. The grid's nodes
+fall on the scarp, at 2,806 to 2,819 m on the line, while the floodplain at
+either end of that stretch lies at about 2,802 m, so the surface follows the
+slope as it was before the cut. On open ground no railway or road embankment
+stands more than about 1.5 m above the surrounding surface in the grid. The
+station yard does not stand out from the toe of the fan. The Incas confined
+the Urubamba between retaining walls;[^antiquity] beside the railway, where
+such walls and modern fill cannot be told apart in the grid, the river bank
+is left as the data give it.
+
 ## Scene frame
 
 The scene uses x for east, y for height above sea level in metres and z for
@@ -45,11 +62,14 @@ south, so that north is the camera's default forward direction (−z).
 
 - At 30 m the grid does not resolve Inca terraces, walls or streets, which
   need to be modelled separately.
-- Modern features, including buildings, the railway and river embankments, are
-  not yet removed.
+- Modern buildings and tree crowns are not removed. A grove between the
+  railway and the Urubamba 1.4 km west of the town stands 10 to 16 m above
+  the floodplain in the grid.
 - Mountains beyond the 10 km square are absent, so the far horizon and its
   shading are incomplete.
 
 ## References
 
 [^copdem]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model
+[^osm]: OpenStreetMap contributors, ways 5404247, 520915783 and 46162876 (Ferrocarril Santa Ana) and node 7179907919 (Ollantaytambo station), data retrieved 2026 (ODbL). https://www.openstreetmap.org/way/520915783
+[^antiquity]: "Structural transformation of Ollantaytambo's Inka ecology under Spanish rule". *Antiquity* (2024). https://www.cambridge.org/core/journals/antiquity/article/structural-transformation-of-ollantaytambos-inka-ecology-under-spanish-rule/2C16EA948CFE43A89AF6679CE0F4C5ED
