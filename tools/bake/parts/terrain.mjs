@@ -1,28 +1,28 @@
-// Terrain part: a heightfield mesh from data/terrain/heightmap.*, with a
-// per-vertex albedo derived from slope and elevation.
+// Terrain parts: the 30 m heightfield from data/terrain/heightmap.*, and a
+// 10 m mesh over the same surface around the town, where the ground cover
+// and its shadows need finer vertices. Albedo comes from the land-cover model
+// (../landcover.mjs) with fractal noise below the data's resolution.
 
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
+import { MOMENT, SITE } from '../../../src/shared/config.js';
 import { HeightField } from '../../../src/shared/heightfield.js';
+import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../../../src/shared/sun.js';
+import { ALBEDO, COVER, coverage, fbm, loadLandcover } from '../landcover.mjs';
+import { placeVegetation } from '../vegetation/place.mjs';
 
-const lerp3 = (a, b, t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t);
-const smooth = (e0, e1, x) => {
-  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
-  return t * t * (3 - 2 * t);
-};
-
-// Linear albedos. June is the dry season: valley grass is straw-coloured.
-const DRY_GRASS = [0.32, 0.27, 0.15];
-const SCRUB = [0.16, 0.17, 0.10];
-const ROCK = [0.22, 0.19, 0.16];
-const PUNA = [0.36, 0.31, 0.20];
-const SNOW = [0.80, 0.82, 0.86];
+// The near region, in scene metres, with its mesh spacing. Its edges lie on
+// the 30 m grid lines.
+export const NEAR = { x0: -2010, x1: 2010, z0: -1500, z1: 1500, step: 10 };
 
 let cached = null;
 
 /**
  * The terrain grid: positions, normals, per-vertex albedo, the HeightField,
- * and albedoAt(x, z), which interpolates the albedo exactly as the mesh does.
+ * normalAt(x, z) (vertex normals interpolated as the mesh shades them) and
+ * albedoAt(x, z, scale), the ground albedo for a vertex standing for a patch
+ * of about `scale` metres. Every ground part takes its albedo from albedoAt,
+ * so their colours meet at seams.
  */
 export function loadTerrain() {
   if (cached) return cached;
@@ -43,57 +43,160 @@ export function loadTerrain() {
   }
   const full = new THREE.BufferGeometry();
   full.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  full.setIndex(new THREE.BufferAttribute(cellIndices(n, () => false), 1));
+  full.setIndex(new THREE.BufferAttribute(cellIndices(n, n, () => false), 1));
   full.computeVertexNormals();
   const normals = full.attributes.normal.array;
 
-  const albedo = new Float32Array(n * n * 3);
-  const channels = [0, 1, 2].map(() => new Float32Array(n * n));
-  for (let i = 0; i < n * n; i++) {
-    const h = positions[i * 3 + 1];
-    const ny = normals[i * 3 + 1];
-    const steep = smooth(0.85, 0.6, ny); // 0 flat, 1 cliff
-    let c = lerp3(DRY_GRASS, SCRUB, smooth(0.9, 0.75, ny) * 0.6);
-    c = lerp3(c, ROCK, steep);
-    c = lerp3(c, PUNA, smooth(3900, 4300, h) * (1 - steep));
-    c = lerp3(c, SNOW, smooth(4650, 4780, h) * (1 - steep * 0.7));
-    albedo.set(c, i * 3);
-    for (let k = 0; k < 3; k++) channels[k][i] = c[k];
-  }
-  const albedoFields = channels.map((ch) => new HeightField(ch, meta));
-  const albedoAt = (x, z) => albedoFields.map((f) => f.heightAt(x, z));
+  const normalAt = (x, z) => {
+    const { col, row, u, v } = hf.cell(x, z);
+    const N = (c, r) => { const i = (r * n + c) * 3; return [normals[i], normals[i + 1], normals[i + 2]]; };
+    let out;
+    if (u + v <= 1) {
+      const a = N(col, row), b = N(col + 1, row), c = N(col, row + 1);
+      out = a.map((_, k) => a[k] + u * (b[k] - a[k]) + v * (c[k] - a[k]));
+    } else {
+      const a = N(col + 1, row + 1), b = N(col, row + 1), c = N(col + 1, row);
+      out = a.map((_, k) => a[k] + (1 - u) * (b[k] - a[k]) + (1 - v) * (c[k] - a[k]));
+    }
+    const l = Math.hypot(...out);
+    return out.map((x) => x / l);
+  };
 
-  cached = { meta, n, hf, positions, normals, albedo, albedoAt };
+  // --- Albedo ------------------------------------------------------------
+  const lc = loadLandcover(hf);
+  const sun = sunAtApparentSolarTime({
+    jd0: jdFromJulianCalendar(MOMENT.year, MOMENT.month, MOMENT.day), solarHours: MOMENT.solarHours, ...SITE.origin,
+  }).direction;
+  const vegetation = placeVegetation(hf, lc, sun);
+  const canopy = vegetation.canopyAt;
+  const ln = lc.n, lsp = lc.spacing;
+  // A copy smoothed with a 30 m tent filter, for the coarse mesh.
+  const blurred = tentFilter(lc.albedo, ln, 2);
+
+  const sampleRaster = (raster, x, z) => {
+    const fx = Math.min(ln - 1.001, Math.max(0, (x - lc.meta.originX) / lsp));
+    const fz = Math.min(ln - 1.001, Math.max(0, (z - lc.meta.originZ) / lsp));
+    const c0 = Math.floor(fx), r0 = Math.floor(fz), tx = fx - c0, tz = fz - r0;
+    const out = [0, 0, 0];
+    for (let k = 0; k < 3; k++) {
+      const at = (r, c) => raster[(r * ln + c) * 3 + k];
+      out[k] = (at(r0, c0) * (1 - tx) + at(r0, c0 + 1) * tx) * (1 - tz) + (at(r0 + 1, c0) * (1 - tx) + at(r0 + 1, c0 + 1) * tx) * tz;
+    }
+    return out;
+  };
+  const classAt = (x, z) => {
+    const c = Math.round((x - lc.meta.originX) / lsp), r = Math.round((z - lc.meta.originZ) / lsp);
+    return lc.cls[Math.min(ln - 1, Math.max(0, r)) * ln + Math.min(ln - 1, Math.max(0, c))];
+  };
+
+  const albedoAt = (x, z, scale = lsp) => {
+    const a = sampleRaster(scale > 1.5 * lsp ? blurred : lc.albedo, x, z);
+    const cls = classAt(x, z);
+    // Sub-grid variation: brightness over 3-400 m, hue over 25-800 m.
+    // Fields vary most (plots in different states), water least.
+    const amp = cls === COVER.FIELD ? 0.22 : cls === COVER.WATER ? 0.05 : 0.15;
+    const lum = Math.exp(amp * fbm(x, z, { minWave: 3, maxWave: 400, scale, seed: 11 }));
+    const hue = 0.05 * fbm(x, z, { minWave: 25, maxWave: 800, scale, seed: 23 });
+    a[0] *= lum * (1 + hue); a[1] *= lum; a[2] *= lum * (1 - hue);
+    // River channels narrower than the raster, drawn at the sample's scale.
+    const riv = lc.ways.nearest(x, z, true);
+    const w = coverage(riv.dist, riv.width, scale);
+    for (let k = 0; k < 3; k++) a[k] += (ALBEDO.water[k] - a[k]) * w;
+    // Ground under tree crowns: shade and leaf litter the mesh cannot resolve.
+    const f = canopy(x, z, scale);
+    if (f > 0) for (let k = 0; k < 3; k++) a[k] *= 1 - 0.5 * f;
+    return a;
+  };
+
+  const albedo = new Float32Array(n * n * 3);
+  for (let i = 0; i < n * n; i++) albedo.set(albedoAt(positions[i * 3], positions[i * 3 + 2], meta.spacing), i * 3);
+
+  cached = { meta, n, hf, positions, normals, normalAt, albedo, albedoAt, landcover: lc, vegetation, sun };
   return cached;
 }
 
-function cellIndices(n, isHole) {
+/** Separable tent filter of radius `r` cells over an RGB raster. */
+function tentFilter(src, n, r) {
+  const w = Array.from({ length: 2 * r + 1 }, (_, i) => r + 1 - Math.abs(i - r));
+  const ws = w.reduce((s, v) => s + v, 0);
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+  for (const [from, to, horizontal] of [[src, tmp, true], [tmp, out, false]]) {
+    for (let r0 = 0; r0 < n; r0++) {
+      for (let c0 = 0; c0 < n; c0++) {
+        for (let k = 0; k < 3; k++) {
+          let s = 0;
+          for (let j = -r; j <= r; j++) {
+            const c = horizontal ? Math.min(n - 1, Math.max(0, c0 + j)) : c0;
+            const rr = horizontal ? r0 : Math.min(n - 1, Math.max(0, r0 + j));
+            s += from[(rr * n + c) * 3 + k] * w[j + r];
+          }
+          to[(r0 * n + c0) * 3 + k] = s / ws;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function cellIndices(nx, nz, isHole) {
   const out = [];
-  for (let row = 0; row < n - 1; row++) {
-    for (let col = 0; col < n - 1; col++) {
+  for (let row = 0; row < nz - 1; row++) {
+    for (let col = 0; col < nx - 1; col++) {
       if (isHole(col, row)) continue;
-      const i = row * n + col;
-      out.push(i, i + n, i + 1, i + 1, i + n, i + n + 1);
+      const i = row * nx + col;
+      out.push(i, i + nx, i + 1, i + 1, i + nx, i + nx + 1);
     }
   }
   return new Uint32Array(out);
 }
 
 /**
- * @param hole optional { col0, col1, row0, row1 }: cells left out (half-open
- *   ranges) because another part covers them in more detail.
+ * @param hole optional { col0, col1, row0, row1 }: 30 m cells (half-open
+ *   ranges) that another part covers in more detail; must lie inside NEAR.
+ * @returns [coarse terrain, near terrain]
  */
-export function terrainPart({ hole = null } = {}) {
+export function terrainParts({ hole = null } = {}) {
   const t = loadTerrain();
-  const isHole = hole
-    ? (c, r) => c >= hole.col0 && c < hole.col1 && r >= hole.row0 && r < hole.row1
-    : () => false;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(t.positions, 3));
+  const { meta } = t;
+  const sp = meta.spacing;
+  const near = {
+    col0: Math.round((NEAR.x0 - meta.originX) / sp), col1: Math.round((NEAR.x1 - meta.originX) / sp),
+    row0: Math.round((NEAR.z0 - meta.originZ) / sp), row1: Math.round((NEAR.z1 - meta.originZ) / sp),
+  };
+  const inRange = (h) => (c, r) => c >= h.col0 && c < h.col1 && r >= h.row0 && r < h.row1;
+
+  const coarse = new THREE.BufferGeometry();
+  coarse.setAttribute('position', new THREE.BufferAttribute(t.positions, 3));
   // Normals from the full grid, so the rim of a hole matches the patch in it.
-  geometry.setAttribute('normal', new THREE.BufferAttribute(t.normals, 3));
-  geometry.setIndex(new THREE.BufferAttribute(cellIndices(t.n, isHole), 1));
+  coarse.setAttribute('normal', new THREE.BufferAttribute(t.normals, 3));
+  coarse.setIndex(new THREE.BufferAttribute(cellIndices(t.n, t.n, inRange(near)), 1));
+
+  // Near mesh: the same surface (heights on the 30 m triangles, normals
+  // interpolated as the coarse mesh shades them), sampled every NEAR.step.
+  const st = NEAR.step;
+  const nx = Math.round((NEAR.x1 - NEAR.x0) / st) + 1, nz = Math.round((NEAR.z1 - NEAR.z0) / st) + 1;
+  const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), alb = new Float32Array(nx * nz * 3);
+  for (let r = 0; r < nz; r++) {
+    for (let c = 0; c < nx; c++) {
+      const i = r * nx + c, x = NEAR.x0 + c * st, z = NEAR.z0 + r * st;
+      pos.set([x, t.hf.heightAt(x, z), z], i * 3);
+      nor.set(t.normalAt(x, z), i * 3);
+      alb.set(t.albedoAt(x, z, st), i * 3);
+    }
+  }
+  const sub = sp / st;
+  const townHole = hole ? inRange({
+    col0: (hole.col0 - near.col0) * sub, col1: (hole.col1 - near.col0) * sub,
+    row0: (hole.row0 - near.row0) * sub, row1: (hole.row1 - near.row0) * sub,
+  }) : () => false;
+  const fine = new THREE.BufferGeometry();
+  fine.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  fine.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  fine.setIndex(new THREE.BufferAttribute(cellIndices(nx, nz, townHole), 1));
 
   // footprint: radius (m) of surface each vertex stands for, for shadow sampling.
-  return { name: 'terrain', geometry, albedo: t.albedo, collide: 'ground', footprint: t.meta.spacing * 0.4 };
+  return [
+    { name: 'terrain', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
+    { name: 'terrain-near', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4 },
+  ];
 }

@@ -19,8 +19,9 @@ import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.
 import { inputHash } from './bake/cache.mjs';
 import { writeScene } from './bake/export.mjs';
 import { LIGHTING, skyRadiance, tonemap } from './bake/lighting.mjs';
-import { terrainPart } from './bake/parts/terrain.mjs';
+import { terrainParts } from './bake/parts/terrain.mjs';
 import { townParts } from './bake/parts/town.mjs';
+import { vegetationPart } from './bake/parts/vegetation.mjs';
 
 const OUT = 'baked/scene.glb';
 const META = 'baked/scene.json';
@@ -48,7 +49,7 @@ const t0 = Date.now();
 // are built.
 const GROUND_STEP = [0.02, 0.02, 0.02];
 const town = townParts();
-const parts = [{ ...terrainPart({ hole: town.hole }), tile: 1000 }, ...town.parts];
+const parts = [...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000 })), ...town.parts, vegetationPart()];
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;
   console.log(`${p.name}: ${p.geometry.attributes.position.count} vertices, ${p.geometry.index.count / 3} triangles`);

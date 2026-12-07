@@ -1,0 +1,430 @@
+// Ground cover of 1536 and its albedo, derived from modern land cover.
+//
+// Inputs (data/landcover/, from tools/fetch-landcover.mjs): ESA WorldCover
+// 2021 classes and a June 2023 Sentinel-2 reflectance composite on a 10 m grid,
+// plus OpenStreetMap waterways (data/osm/waterways.json). The modern classes
+// are mapped to what grew in 1536 (classify1536), each 1536 class has a
+// calibrated albedo (ALBEDO), and the imagery supplies the variation within a
+// class where the modern surface still stands for the old one.
+//
+// Albedo values are linear surface reflectance, mostly the Sentinel-2 class
+// medians measured in research/2026-12-07-ground-and-vegetation-appearance.md
+// (section 2.4). They are 10 m pixel means and so already include the shadows
+// of tussocks, shrubs and stones that the bake cannot resolve.
+
+import { existsSync, readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { lonLatToScene } from '../../src/shared/config.js';
+
+export const COVER = {
+  WATER: 1, // river channel
+  FIELD: 2, // irrigated valley-floor fields after the maize harvest
+  TERRACE: 3, // fields on slopes: terraces and their walls
+  GRASS: 4, // dry grass and scrub on slopes; puna grassland higher up
+  SHRUB: 5, // shrub thicket
+  WOOD: 6, // native scrub woodland where plantations now stand
+  ROCK: 7, // bare rock, scree
+  RIPARIAN: 8, // wooded river margins
+  WETLAND: 9, // high-altitude bog (bofedal)
+};
+
+// Linear RGB albedo per 1536 class. Measured (Sentinel-2, June 2023) unless
+// marked as an estimate.
+export const ALBEDO = {
+  stubble: [0.094, 0.081, 0.053], // floor fields, median
+  bareSoil: [0.130, 0.103, 0.075], // floor fields with NDVI < 0.35
+  greenPlot: [0.042, 0.057, 0.030], // floor fields with NDVI > 0.7
+  terrace: [0.085, 0.072, 0.050], // estimate: between fields and slope grass
+  grass: [0.072, 0.061, 0.045], // slope grass 2,800-3,900 m
+  puna: [0.074, 0.061, 0.042], // grass 3,900-4,500 m
+  shrub: [0.045, 0.044, 0.032],
+  wood: [0.056, 0.052, 0.037], // estimate: native scrub mixed with grass
+  rock: [0.100, 0.087, 0.072],
+  riparian: [0.048, 0.050, 0.034], // estimate: shrub and tree margins
+  wetland: [0.050, 0.062, 0.038], // estimate: cushion bog, green in June
+  // River water as seen at a low angle: the measured body reflectance
+  // (0.028, 0.034, 0.022) plus a diffuse equivalent of reflected sky
+  // (estimate; the runtime has no specular term).
+  water: [0.046, 0.056, 0.060],
+};
+
+const smooth = (e0, e1, x) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/**
+ * The 1536 cover of a cell from its modern WorldCover class, height (m),
+ * slope (degrees) and distance to the nearest river or stream (m).
+ * Modern built-up land and floor plantations become fields, slope plantations
+ * (mostly eucalyptus) become native scrub woodland, and woody growth along
+ * watercourses stays as a riparian strip.
+ */
+export function classify1536(wc, height, slope, waterDist) {
+  const floor = slope < 10;
+  const nearWater = waterDist < 30;
+  switch (wc) {
+    case 80: return COVER.WATER;
+    case 40: return floor ? COVER.FIELD : COVER.TERRACE;
+    case 50: return slope < 12 ? COVER.FIELD : COVER.GRASS;
+    case 10:
+      if (waterDist < (floor ? 50 : 30)) return COVER.RIPARIAN;
+      return floor && height < 3300 ? COVER.FIELD : COVER.WOOD;
+    case 20: return nearWater ? COVER.RIPARIAN : COVER.SHRUB;
+    case 60: case 70: return COVER.ROCK;
+    case 90: return COVER.WETLAND;
+    default: // 30 grass, 100 moss and lichen
+      return slope < 6 && height < 3300 ? COVER.FIELD : COVER.GRASS;
+  }
+}
+
+/** Albedo of a field cell from the June NDVI of its modern counterpart. */
+export function fieldAlbedo(ndvi) {
+  if (!Number.isFinite(ndvi)) return ALBEDO.stubble;
+  // Bare tilled soil at low NDVI, stubble in the middle; the greenest
+  // modern plots (alfalfa, wheat) become partly green canal-side plots.
+  if (ndvi < 0.45) return lerp3(ALBEDO.bareSoil, ALBEDO.stubble, smooth(0.2, 0.45, ndvi));
+  return lerp3(ALBEDO.stubble, ALBEDO.greenPlot, smooth(0.65, 0.9, ndvi) * 0.6);
+}
+
+/** Base albedo of a class, before imagery and noise. */
+export function classAlbedo(cls, height, ndvi) {
+  switch (cls) {
+    case COVER.WATER: return ALBEDO.water;
+    case COVER.FIELD: return fieldAlbedo(ndvi);
+    case COVER.TERRACE: return ALBEDO.terrace;
+    case COVER.SHRUB: return ALBEDO.shrub;
+    case COVER.WOOD: return ALBEDO.wood;
+    case COVER.ROCK: return ALBEDO.rock;
+    case COVER.RIPARIAN: return ALBEDO.riparian;
+    case COVER.WETLAND: return ALBEDO.wetland;
+    default: return lerp3(ALBEDO.grass, ALBEDO.puna, smooth(3900, 4300, height));
+  }
+}
+
+// Classes whose modern imagery stands for the 1536 surface. Fields (modern
+// crops), plantations and water take no imagery.
+const TINTED = new Set([COVER.GRASS, COVER.SHRUB, COVER.ROCK, COVER.TERRACE, COVER.RIPARIAN, COVER.WETLAND]);
+
+/**
+ * Relative colour of an observed pixel against its class median: a luminance
+ * ratio clamped to [0.6, 1.6] and a chromatic ratio per channel clamped to
+ * ±15%, so imagery modulates the class colour without replacing it.
+ */
+export function tintRatio(obs, median) {
+  const lo = obs[0] + obs[1] + obs[2], lm = median[0] + median[1] + median[2];
+  const L = Math.min(1.6, Math.max(0.6, lo / lm));
+  return [0, 1, 2].map((c) => {
+    const chroma = (obs[c] / lo) / (median[c] / lm);
+    return L * Math.min(1.15, Math.max(0.85, chroma));
+  });
+}
+
+// --- Noise -------------------------------------------------------------------
+
+const hash2 = (ix, iz, seed) => {
+  let h = Math.imul(ix, 0x27d4eb2d) ^ Math.imul(iz, 0x165667b1) ^ Math.imul(seed, 0x9e3779b9);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+
+/** Smooth value noise in [-1, 1] with unit lattice spacing. */
+export function valueNoise(x, z, seed = 0) {
+  const ix = Math.floor(x), iz = Math.floor(z);
+  const fx = x - ix, fz = z - iz;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash2(ix, iz, seed), b = hash2(ix + 1, iz, seed);
+  const c = hash2(ix, iz + 1, seed), d = hash2(ix + 1, iz + 1, seed);
+  return 2 * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) - 1;
+}
+
+/**
+ * Fractal noise over wavelengths minWave..maxWave (m), with octaves shorter
+ * than about three times `scale` (the spacing of the samples) faded out so
+ * that coarse meshes do not alias. Standard deviation about 0.5 when
+ * unfiltered, rarely beyond ±1.8.
+ */
+export function fbm(x, z, { minWave, maxWave, scale = 0, seed = 0 }) {
+  let sum = 0, norm = 0;
+  let k = 0;
+  for (let w = maxWave; w >= minWave; w /= 2, k++) {
+    const weight = Math.sqrt(w / maxWave);
+    norm += weight * weight;
+    const amp = weight * (scale > 0 ? smooth(2 * scale, 4 * scale, w) : 1);
+    if (amp <= 0) continue;
+    sum += amp * valueNoise(x / w + k * 17.31, z / w - k * 9.17, seed + k);
+  }
+  // Normalised by the root of the summed variances of all octaves, so that
+  // filtering removes variance instead of rescaling it.
+  return norm > 0 ? (sum / Math.sqrt(norm)) * 1.2 : 0;
+}
+
+// --- Rasters -------------------------------------------------------------------
+
+const readU8 = (path) => new Uint8Array(gunzipSync(readFileSync(path)));
+const fromSrgbByte = (b) => {
+  const s = b / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+};
+
+/** River widths (m) by OSM waterway type; streams count for distance only. */
+const RIVER_WIDTH = { 'Río Urubamba': 18, 'Río Patacancha': 6 };
+const widthOf = (tags) => RIVER_WIDTH[tags.name] ?? (tags.waterway === 'river' ? 4 : 0);
+
+/** Polylines of waterways in scene coordinates, with a coarse spatial index. */
+function loadWaterways() {
+  const path = 'data/osm/waterways.json';
+  const lines = [];
+  if (existsSync(path)) {
+    const osm = JSON.parse(readFileSync(path, 'utf8'));
+    for (const w of osm.ways) {
+      if (!['river', 'stream', 'canal'].includes(w.tags.waterway)) continue;
+      lines.push({ width: widthOf(w.tags), pts: w.coords.map(([lat, lon]) => lonLatToScene(lon, lat)) });
+    }
+  }
+  const CELL = 100;
+  const index = new Map();
+  lines.forEach((l, li) => {
+    for (let i = 0; i + 1 < l.pts.length; i++) {
+      const a = l.pts[i], b = l.pts[i + 1];
+      const pad = 60;
+      for (let cx = Math.floor((Math.min(a.x, b.x) - pad) / CELL); cx <= Math.floor((Math.max(a.x, b.x) + pad) / CELL); cx++) {
+        for (let cz = Math.floor((Math.min(a.z, b.z) - pad) / CELL); cz <= Math.floor((Math.max(a.z, b.z) + pad) / CELL); cz++) {
+          const key = cx * 100003 + cz;
+          if (!index.has(key)) index.set(key, []);
+          index.get(key).push([li, i]);
+        }
+      }
+    }
+  });
+  /** Nearest river centreline within 60 m: { dist, width } (dist Infinity if none). */
+  const nearest = (x, z, riversOnly) => {
+    const segs = index.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL));
+    let best = { dist: Infinity, width: 0 };
+    if (!segs) return best;
+    for (const [li, i] of segs) {
+      const l = lines[li];
+      if (riversOnly && l.width === 0) continue;
+      const a = l.pts[i], b = l.pts[i + 1];
+      const ex = b.x - a.x, ez = b.z - a.z;
+      const t = Math.min(1, Math.max(0, ((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez || 1)));
+      const d = Math.hypot(x - a.x - ex * t, z - a.z - ez * t);
+      if (d - l.width / 2 < best.dist - best.width / 2) best = { dist: d, width: l.width };
+    }
+    return best;
+  };
+  return { lines, nearest };
+}
+
+/** Euclidean-ish (chamfer 3-4) distance in metres to cells where `seed` is set. */
+function distanceField(seed, n, spacing) {
+  const d = new Float32Array(n * n).fill(1e9);
+  for (let i = 0; i < n * n; i++) if (seed[i]) d[i] = 0;
+  const a = spacing, b = spacing * Math.SQRT2;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const i = r * n + c;
+      if (c > 0) d[i] = Math.min(d[i], d[i - 1] + a);
+      if (r > 0) {
+        d[i] = Math.min(d[i], d[i - n] + a);
+        if (c > 0) d[i] = Math.min(d[i], d[i - n - 1] + b);
+        if (c < n - 1) d[i] = Math.min(d[i], d[i - n + 1] + b);
+      }
+    }
+  }
+  for (let r = n - 1; r >= 0; r--) {
+    for (let c = n - 1; c >= 0; c--) {
+      const i = r * n + c;
+      if (c < n - 1) d[i] = Math.min(d[i], d[i + 1] + a);
+      if (r < n - 1) {
+        d[i] = Math.min(d[i], d[i + n] + a);
+        if (c < n - 1) d[i] = Math.min(d[i], d[i + n + 1] + b);
+        if (c > 0) d[i] = Math.min(d[i], d[i + n - 1] + b);
+      }
+    }
+  }
+  return d;
+}
+
+/**
+ * Fills cells where `valid` is 0 with a smooth average of their valid
+ * neighbourhood (push-pull over a box pyramid). `values` has `ch` channels.
+ */
+export function fillHoles(values, valid, n, ch) {
+  if (n <= 1) return;
+  const m = Math.ceil(n / 2);
+  const sv = new Float32Array(m * m * ch), sw = new Float32Array(m * m);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const i = r * n + c;
+      if (!valid[i]) continue;
+      const j = (r >> 1) * m + (c >> 1);
+      sw[j] += 1;
+      for (let k = 0; k < ch; k++) sv[j * ch + k] += values[i * ch + k];
+    }
+  }
+  const coarseValid = new Uint8Array(m * m);
+  for (let j = 0; j < m * m; j++) {
+    if (sw[j] > 0) { coarseValid[j] = 1; for (let k = 0; k < ch; k++) sv[j * ch + k] /= sw[j]; }
+  }
+  if (coarseValid.some((v) => !v)) fillHoles(sv, coarseValid, m, ch);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const i = r * n + c;
+      if (valid[i]) continue;
+      // Bilinear from the coarse level (cell centres at 2j + 0.5).
+      const fr = Math.min(m - 1, Math.max(0, (r - 0.5) / 2)), fc = Math.min(m - 1, Math.max(0, (c - 0.5) / 2));
+      const r0 = Math.floor(fr), c0 = Math.floor(fc), r1 = Math.min(m - 1, r0 + 1), c1 = Math.min(m - 1, c0 + 1);
+      const tr = fr - r0, tc = fc - c0;
+      for (let k = 0; k < ch; k++) {
+        const at = (rr, cc) => sv[(rr * m + cc) * ch + k];
+        values[i * ch + k] = (at(r0, c0) * (1 - tc) + at(r0, c1) * tc) * (1 - tr) + (at(r1, c0) * (1 - tc) + at(r1, c1) * tc) * tr;
+      }
+    }
+  }
+}
+
+/** Separable box blur of radius `r` cells over an n x n raster with `ch` channels. */
+export function boxBlur(src, n, ch, r) {
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+  for (const [from, to, horizontal] of [[src, tmp, true], [tmp, out, false]]) {
+    for (let line = 0; line < n; line++) {
+      for (let k = 0; k < ch; k++) {
+        const at = (p) => from[(horizontal ? line * n + p : p * n + line) * ch + k];
+        let s = 0;
+        for (let p = -r; p <= r; p++) s += at(Math.min(n - 1, Math.max(0, p)));
+        for (let p = 0; p < n; p++) {
+          to[(horizontal ? line * n + p : p * n + line) * ch + k] = s / (2 * r + 1);
+          s += at(Math.min(n - 1, p + r + 1)) - at(Math.max(0, p - r));
+        }
+      }
+    }
+  }
+  return out;
+}
+
+let cached = null;
+
+/**
+ * Loads the land-cover rasters and derives, on their 10 m grid: the 1536
+ * class, the distance to water, and the base albedo (class colour times the
+ * imagery's relative tint). `hf` is the terrain HeightField.
+ */
+export function loadLandcover(hf) {
+  if (cached) return cached;
+  const meta = JSON.parse(readFileSync('data/landcover/landcover.json', 'utf8'));
+  const n = meta.size, sp = meta.spacing;
+  const wc = readU8(`data/landcover/${meta.layers.worldcover.file}`);
+  const rgb8 = readU8(`data/landcover/${meta.layers.s2rgb.file}`);
+  const ndvi8 = readU8(`data/landcover/${meta.layers.s2ndvi.file}`);
+  const xOf = (c) => meta.originX + c * sp, zOf = (r) => meta.originZ + r * sp;
+
+  // Height and slope from the terrain surface.
+  const height = new Float32Array(n * n), slope = new Float32Array(n * n);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const x = xOf(c), z = zOf(r), i = r * n + c;
+      height[i] = hf.heightAt(x, z);
+      const dx = (hf.heightAt(x + sp, z) - hf.heightAt(x - sp, z)) / (2 * sp);
+      const dz = (hf.heightAt(x, z + sp) - hf.heightAt(x, z - sp)) / (2 * sp);
+      slope[i] = (Math.atan(Math.hypot(dx, dz)) * 180) / Math.PI;
+    }
+  }
+
+  // Water: WorldCover water cells and river channels from OSM; distance to
+  // any watercourse, streams included.
+  const ways = loadWaterways();
+  const channel = new Float32Array(n * n); // fraction of the cell that is river
+  const nearWay = new Uint8Array(n * n);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const i = r * n + c;
+      const near = ways.nearest(xOf(c), zOf(r), false);
+      if (near.dist < sp * 0.75) nearWay[i] = 1;
+      const riv = ways.nearest(xOf(c), zOf(r), true);
+      channel[i] = coverage(riv.dist, riv.width, sp);
+      if (wc[i] === 80) channel[i] = 1;
+    }
+  }
+  const waterDist = distanceField(Uint8Array.from(channel, (v, i) => (v > 0.3 || nearWay[i] ? 1 : 0)), n, sp);
+
+  const cls = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++) {
+    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classify1536(wc[i], height[i], slope[i], waterDist[i]);
+  }
+
+  // Imagery: per-class median colour, then each pixel's tint relative to it.
+  const obs = new Float32Array(n * n * 3);
+  const hasObs = (i) => rgb8[i * 3] > 0;
+  for (let i = 0; i < n * n; i++) for (let k = 0; k < 3; k++) obs[i * 3 + k] = fromSrgbByte(rgb8[i * 3 + k]);
+  const medians = {};
+  for (const c of TINTED) {
+    const hist = [0, 1, 2].map(() => new Uint32Array(256));
+    let count = 0;
+    for (let i = 0; i < n * n; i++) {
+      if (cls[i] !== c || !hasObs(i)) continue;
+      for (let k = 0; k < 3; k++) hist[k][rgb8[i * 3 + k]]++;
+      count++;
+    }
+    if (count < 50) continue;
+    medians[c] = hist.map((h) => {
+      let acc = 0;
+      for (let b = 0; b < 256; b++) { acc += h[b]; if (acc >= count / 2) return fromSrgbByte(b); }
+      return 0;
+    });
+  }
+  const tint = new Float32Array(n * n * 3).fill(1);
+  const tintValid = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++) {
+    const m = medians[cls[i]];
+    if (!m || !hasObs(i)) continue;
+    tint.set(tintRatio([obs[i * 3], obs[i * 3 + 1], obs[i * 3 + 2]], m), i * 3);
+    tintValid[i] = 1;
+  }
+  // Cells without a usable observation (shadowed at acquisition, or a class
+  // the imagery does not represent) take the smoothed tint around them plus
+  // fine detail borrowed from observed ground a few hundred metres away, so
+  // that they keep the texture of their surroundings.
+  const low = Float32Array.from(tint);
+  fillHoles(low, tintValid, n, 3);
+  const lowBlur = boxBlur(low, n, 3, 4);
+  const OFFSETS = [[37, 11], [-29, 23], [13, -41], [-43, -17], [61, -7]];
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const i = r * n + c;
+      if (tintValid[i]) continue;
+      let j = -1;
+      for (const [dc, dr] of OFFSETS) {
+        const rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < n && cc >= 0 && cc < n && tintValid[rr * n + cc]) { j = rr * n + cc; break; }
+      }
+      for (let k = 0; k < 3; k++) {
+        tint[i * 3 + k] = lowBlur[i * 3 + k] + (j >= 0 ? tint[j * 3 + k] - lowBlur[j * 3 + k] : 0);
+      }
+    }
+  }
+
+  const albedo = new Float32Array(n * n * 3);
+  for (let i = 0; i < n * n; i++) {
+    const ndvi = ndvi8[i] === 255 ? NaN : ndvi8[i] / 127 - 1;
+    let a = classAlbedo(cls[i], height[i], ndvi);
+    // Imagery tint on everything but fields and water. Classes the imagery
+    // does not represent (WOOD) carry the filled tint of their surroundings.
+    if (cls[i] !== COVER.FIELD && cls[i] !== COVER.WATER) a = a.map((v, k) => v * tint[i * 3 + k]);
+    // Steep ground shows more bare rock than its class suggests.
+    const rock = cls[i] === COVER.ROCK || cls[i] === COVER.WATER ? 0 : smooth(38, 58, slope[i]) * 0.5;
+    if (rock > 0) a = lerp3(a, ALBEDO.rock.map((v, k) => v * tint[i * 3 + k]), rock);
+    albedo.set(a, i * 3);
+  }
+
+  cached = { meta, n, spacing: sp, xOf, zOf, wc, cls, height, slope, waterDist, channel, albedo, ways };
+  return cached;
+}
+
+/** Fraction of a sample footprint of size `scale` covered by a channel of `width` at distance `dist`. */
+export function coverage(dist, width, scale) {
+  if (!(width > 0)) return 0;
+  return Math.min(1, Math.max(0, (width / 2 - dist) / Math.max(scale, 1e-6) + 0.5)) * Math.min(1, width / Math.max(scale, 1e-6));
+}
