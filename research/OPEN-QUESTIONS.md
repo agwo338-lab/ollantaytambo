@@ -14,14 +14,14 @@ history), **dropped**.
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| T1 | Block and kancha dimensions, street layout as built (Protzen Figs. 2.10, 2.13; Bingham maps 554–555) | site-layout 2, landmark-coordinates 3, town-plan 1, data-sources-survey | partial | Model uses OSM centrelines; Protzen's figures (open OCR and PDF on archive.org) not yet compared |
+| T1 | Block and kancha dimensions, street layout as built (Protzen Figs. 2.10, 2.13; Bingham maps 554–555) | site-layout 2, landmark-coordinates 3, town-plan 1, data-sources-survey | partial | Model uses OSM centrelines. Block 7 traced from Fig. 2.13 (affine fit, RMSE 0.17 m) and the outer walls of blocks 2, 3, 5, 6 from Fig. 2.10 (RMSE 1.36 m) in data/features/protzen-town.geojson; traced walls sit 0.1–1.2 m off the OSM-derived street edges. The archive.org scan of Fig. 2.10 repeats a ~30 m strip west of a stitching seam, so the western blocks are untraced. Open: a clean scan of Fig. 2.10; the remaining blocks |
 | T2 | Inca plaza: location and extent (up to four blocks, open to the east?) | landmark-coordinates 2 | modelled | Blocks 11–12 open in the model (choice) |
 | T3 | Original kancha door heights: 2.70 m (Gasparini & Margolies) vs "not much taller than modern" (Protzen) | town-plan 9, construction-details | modelled | Model uses 2.1 m (choice). G&M's 2.70 m is an average not shown to come from Ollantaytambo; a scaled drawing (Protzen Fig. 2.19 or the Fig. 2.13 section) would settle it |
-| T4 | Plaster colour per building; Late Inca vs Classic | town-plan 7 | modelled | Random per kancha from three hues (choice) |
-| T5 | Street water channels: width, position (centre or along doors) | town-plan 3, data-sources-survey, construction-details | partial | Valer Barcena 2024 pp. 126–135, 174–185: along the kancha wall base in Pata, Horno and Chaupi Calle, against the terrace wall in Lari Calle, centred only in the first transverse street (0.15 × 0.06 m); 0.54 × 0.40 m (Pata, Lari), 0.25 × 0.12 m (Chaupi); fall 2–5 cm/m. All restored in cement (see C5). Protzen's Fig. 2.6 is the Hundred Niches wall, not a street channel. Not modelled |
+| T4 | Plaster colour per building; Late Inca vs Classic | town-plan 7, daily-life 8 | modelled | Random per kancha from three hues (choice). daily-life §7 and params list Protzen's dark yellow ochre and pinkish red (red pigment at Soq'amarka); clay sources and per-building colour still unknown (see M7) |
+| T5 | Street water channels: width, position (centre or along doors) | town-plan 3, data-sources-survey, construction-details | partial | Valer Barcena 2024 pp. 126–135, 174–185: along the kancha wall base in Pata, Horno and Chaupi Calle, against the terrace wall in Lari Calle, centred only in the first transverse street (0.15 × 0.06 m); 0.54 × 0.40 m (Pata, Lari), 0.25 × 0.12 m (Chaupi); fall 2–5 cm/m. All restored in cement (see C5). Protzen's Fig. 2.6 is the Hundred Niches wall, not a street channel. Horno Calle: two sections in the thesis (0.17 × 0.27 m, sect. 4.3.2.3; 0.54 × 0.40 m, sect. 4.4.2.3); the conclusions retain the smaller. Modelled (tools/bake/town/streets.mjs). Open: original sections under the cement; Chaupi Calle's alternation order (sides read here as W, E, W from the south); the Laris Calle terrace wall itself |
 | T6 | Thatch thickness on houses vs Cobo's "two cubits" | town-plan 11, data-sources-survey, construction-details | open | Model uses 0.35 m; Cobo's figure (over about 0.85 m) describes old royal houses. Leads: Nair 2018 (Chinchero, paywalled), the Andean Past roofing article, UVA Incamisana theses |
 | T7 | Magnetic declination for Protzen's 110.5° bearing (c. 1989) | town-plan 2 | open | Grid orientation comes from OSM instead |
-| T8 | Gibaja (1984) and Hyslop (1990) not read | town-plan 12, data-sources-survey | open | Neither found online |
+| T8 | Gibaja (1984) and Hyslop (1990) not read | town-plan 12, data-sources-survey, daily-life 1 | open | Neither found online. Gibaja and Nuñez del Prado (1966–67) are also the basis of the loom attribution for the stone rings (see M1) |
 | T9 | Roof pitch | data-sources-survey, construction-details | answered | construction-details: Protzen ch. 2 gives 55–58° for gables in the kancha, ch. 13 gives 60 ± 3° for standing gables in general; the Manyaraki hall implies about 61°. Registry 57.5° (in both ranges), checked against the OCR |
 
 ## Temple Hill, terraces and defences
@@ -63,7 +63,7 @@ history), **dropped**.
 | V1 | Replace the albedos with measured values? | appearance 1 | answered | Calibrated in the model (ground-cover model) |
 | V2 | Sentinel-2 integer offset; broadband coefficients | appearance 1 | open | |
 | V3 | Pure-surface spectra for grass, granite, rhyolite, phyllite; bedrock map (INGEMMET) | appearance 2–3 | open | |
-| V4 | Field state in June 1536: bare, stubble or green; harvest dates (Cieza, Guaman Poma, Garcilaso) | appearance 4, landscape 6 | modelled | Modern June NDVI pattern used; Marcacocha record (V5) may bear on maize |
+| V4 | Field state in June 1536: bare, stubble or green; harvest dates (Cieza, Guaman Poma, Garcilaso) | appearance 4, landscape 6 | modelled | Modern June NDVI pattern used; Marcacocha record (V5) may bear on maize. daily-life §3.1 (Guaman Poma's May and June pages, viewed): maize cut and stooked in May, potatoes dug in June; written c. 1615, so partial support only |
 | V5 | Native taxa and densities on the dry lower slopes (Furcraea, Opuntia, Kageneckia, Tecoma); Sacred Valley floristic source | appearance 5, landscape 8, data-sources-survey | modelled | Densities are choices. Lead: Marcacocha palaeoenvironmental dataset (BGS, OGL, doi:10.5285/58d434f7-81ab-4086-b6f2-d90a775ff439), decadal pollen over ~1,200 years; not downloaded |
 | V6 | Agave americana, Opuntia ficus-indica before 1536 | appearance 6 | open | Eucalyptus and Spartium settled as absent |
 | V7 | Date of eucalyptus introduction in the Cusco valleys (1860s single-sourced) | landscape 4 | open | Does not affect the model |
@@ -79,10 +79,25 @@ history), **dropped**.
 |---|---|---|---|---|
 | H1 | Where Manco was in May–September 1536 (Calca or Ollantaytambo) | site-layout 3, in-1536 1, town-plan 8 | open | Titu Cusi, Hemming, Pedro Pizarro unread |
 | H2 | Exact date of Hernando Pizarro's attack | in-1536 4 | open | |
-| H3 | Population and garrison in June 1536 | in-1536 7 | partial | Protzen's ~1,000 only |
-| H4 | Any Inti Raymi-type ceremony in June 1536 | in-1536 8 | open | |
-| H5 | Hemming's text; Relación del sitio del Cuzco; Herrera, Cobo, Betanzos, Murúa | in-1536 2–3 | open | |
+| H3 | Population and garrison in June 1536 | in-1536 7, daily-life 11 | partial | Protzen's ~1,000 only. daily-life 11 adds whether the town was provisioned for war (Titu Cusi, Pedro Pizarro, Hemming unread; see H5) |
+| H4 | Any Inti Raymi-type ceremony in June 1536 | in-1536 8, daily-life 4 | partial | daily-life §3.5 (Garcilaso Bk. VI ch. XX): Cuzco's three-day no-fire fast precedes the festival, so 11 June could fall in the fast, which bears on hearth smoke at 09:00. Whether provincial estates observed it, and the Julian/Gregorian question for the Inca calendar (Molina, Cobo, Betanzos), are open (see M3) |
+| H5 | Hemming's text; Relación del sitio del Cuzco; Herrera, Cobo, Betanzos, Murúa | in-1536 2–3, daily-life 11 | open | daily-life adds Titu Cusi (1570) and Pedro Pizarro (1571) read directly; Cobo and Betanzos reached only through Bray |
 | H6 | Which river was diverted for the 1537 flooding | site-layout 6 | open | |
+
+## Daily life and material culture
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| M1 | What Nuñez del Prado (1966–67) and Gibaja (1984) based the loom attribution of the stone rings on; any loom parts, spindle whorls or weaving tools from the kanchas; which loom type and height a ring at 1.8–2.0 m implies (Guaman Poma's weaving drawings not viewed) | daily-life 1, 3 | open | Overlaps T8. Protzen finds no archaeological evidence for looms |
+| M2 | Cobo Bk. 14 ch. 4 in full (house, doors, beds, mats) and Rowe (1946: 223–224, 292) in the original | daily-life 2 | open | Currently read via Bray (2003) and via Protzen ch. 2; archive.org copies are lending-only |
+| M3 | Whether the three-day fire fast was observed outside Cuzco and falls on 11 June 1536 | daily-life 4 | open | Same as the second half of H4; Betanzos, Molina, Cobo |
+| M4 | Number and type of animals kept in a kancha; llama herds, corrals and colour proportions (Guaman Poma, Flores Ochoa, Cieza, Cobo Bk. 9) | daily-life 5 | open | Counts in the proposed parameters are choices |
+| M5 | Dimensions and stone types of batan and una from Cuzco-region excavations (Machu Picchu, Chokepukio, Pisaq); Yale Peabody Machu Picchu catalogue | daily-life 6 | open | Proposed batan size is a recollection range |
+| M6 | A household assemblage from Machu Picchu (Bingham; Burger & Salazar 2003, 2004): counts of aryballos, plates, spindle whorls, tweezers, needles, grinding stones | daily-life 7 | open | |
+| M7 | Colour of Ollantaytambo plaster and mortar (Munsell samples) and soot evidence on interior walls; reconcile with the model's three-hue choice | daily-life 8 | open | Overlaps T4 |
+| M8 | Reflectance of Inca camelid fibre dyed with cochineal, Relbunium, indigo; Munsell values from conservation reports (Phipps 2011; Cardon 2007) | daily-life 9 | open | Museum colour samples in the note are display-referred, not albedo |
+| M9 | Whether maize was stored shelled in jars or on the cob in bins, and in which buildings | daily-life 10 | open | Protzen ch. 5 finds no pottery in the qollqa |
+| M10 | Weapons and equipment of Inca soldiers in 1536 (Guaman Poma, Betanzos) | daily-life 12 | open | Bears on the 0–4 armed men proposed for the street |
 
 ## Sun and sky
 

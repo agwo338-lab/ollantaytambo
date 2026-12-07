@@ -37,6 +37,29 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Preetham, A. J.; Shirley, Peter; Smits, Brian (1999). "A practical analytic model for daylight". *Proceedings of SIGGRAPH 99*: 91–100. doi:10.1145/311535.311545.',
   },
+  cobo1653: {
+    kind: 'work',
+    cite: 'Cobo, Bernabé (1964 [1653]). *Historia del Nuevo Mundo*, Bk. 14. Biblioteca de Autores Españoles 91–92. Madrid: Atlas. Read through the quotations in Bray (2003).',
+  },
+  bray2003: {
+    kind: 'work',
+    cite: 'Bray, Tamara L. (2003). "Imperial pottery, commensal politics, and the Inca state". In Bray, T. L. (ed.), *The Archaeology and Politics of Food and Feasting in Early States and Empires*. New York: Kluwer Academic/Plenum, pp. 93–142.',
+  },
+  garcilaso1609: {
+    kind: 'work',
+    cite: 'Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.',
+  },
+  guamanPoma1615: {
+    kind: 'dataset',
+    cite: 'Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.',
+    licence: 'Public domain (manuscript c. 1615); Royal Danish Library digitisation',
+  },
+  metCollection: {
+    kind: 'dataset',
+    cite: 'The Metropolitan Museum of Art, Open Access collection records for Inca objects, via the Met Collection API (collectionapi.metmuseum.org), accessed 2026-12-07.',
+    licence: 'CC0 1.0 (Met Open Access)',
+    attribution: 'Object data: The Metropolitan Museum of Art, Open Access (CC0).',
+  },
   osm: {
     kind: 'dataset',
     cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.',
