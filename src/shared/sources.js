@@ -60,6 +60,10 @@ export const SOURCES = {
     licence: 'CC0 1.0 (Met Open Access)',
     attribution: 'Object data: The Metropolitan Museum of Art, Open Access (CC0).',
   },
+  pennMuseum: {
+    kind: 'dataset',
+    cite: 'Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.',
+  },
   osm: {
     kind: 'dataset',
     cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.',
