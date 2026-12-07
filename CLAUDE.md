@@ -35,6 +35,13 @@ for commands and layout.
   pure functions; keep it DOM-free and covered by `tests/physics.test.js`.
   Flying altitude must stay exactly constant without vertical input.
 
+## Tests
+
+Keep tests few. Test only logic that is subtle, stable and not exercised by
+anything else (solar position, physics invariants, seam-safe quantization).
+Do not add tests that restate the implementation, check constants, or
+duplicate coverage; prefer extending an existing test file to adding one.
+
 ## Research runs
 
 - Run research as subagents on **Sonnet** (`model: "sonnet"`).
