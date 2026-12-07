@@ -16,3 +16,4 @@ Findings that hold up are written into the [encyclopedia](../encyclopedia/).
 | 2026-12-07 | [town-plan-and-architecture](2026-12-07-town-plan-and-architecture.md) | Grid, kancha buildings, materials, Temple Hill, terraces; measurements from Protzen and Gasparini & Margolies |
 | 2026-12-07 | [landscape-and-vegetation-1536](2026-12-07-landscape-and-vegetation-1536.md) | Modern features in the DEM, rivers, vegetation, agriculture, glaciers, sky |
 | 2026-12-07 | [local-sunrise](2026-12-07-local-sunrise.md) | Sunrise over the DEM horizon at key landmarks on 11 June 1536 |
+| 2026-12-07 | [ground-and-vegetation-appearance](2026-12-07-ground-and-vegetation-appearance.md) | Ground-cover classes, measured June albedos (Sentinel-2), tree structure, land-cover dataset access, rendering notes |

@@ -35,11 +35,15 @@ const sky = createSky(info.sky, info.sun.direction);
 scene.add(sky);
 scene.fog = new THREE.Fog(new THREE.Color().setRGB(...info.sky.horizon), 4000, 30000);
 
+// collide: 'ground' meshes carry the player; 'solid' ones also block
+// sideways movement (true, from older bakes, counts as ground).
 const colliders = [];
+const solids = [];
 gltf.scene.traverse((o) => {
   if (o.isMesh && o.userData.collide) {
     o.geometry.computeBoundsTree();
     colliders.push(o);
+    if (o.userData.collide === 'solid') solids.push(o);
   }
 });
 
@@ -53,11 +57,38 @@ function groundAt(x, z, fromY) {
   return hit ? hit.point.y : null;
 }
 
+// Sideways collision: rays along the move at knee, waist and head height,
+// from the player's centre and both sides, clip it to stay `radius` clear.
+const side = new THREE.Vector3();
+const dir = new THREE.Vector3();
+const sideRay = new THREE.Raycaster();
+sideRay.firstHitOnly = true;
+const HEIGHTS = [PLAYER.stepHeight + 0.05, 1.0, PLAYER.height - 0.05];
+function collide(x, y, z, dx, dz) {
+  const d = Math.hypot(dx, dz);
+  if (d === 0 || solids.length === 0) return [dx, dz];
+  dir.set(dx / d, 0, dz / d);
+  const r = PLAYER.radius;
+  let allowed = d;
+  for (const h of HEIGHTS) {
+    for (const o of [-r, 0, r]) {
+      // Offset perpendicular to the move.
+      side.set(x - dir.z * o, y + h, z + dir.x * o);
+      sideRay.set(side, dir);
+      sideRay.far = d + r;
+      const hit = sideRay.intersectObjects(solids, false)[0];
+      if (hit) allowed = Math.min(allowed, Math.max(0, hit.distance - r));
+    }
+  }
+  return [dir.x * allowed, dir.z * allowed];
+}
+
 const half = SITE.extent / 2 - 10;
 const bounds = { minX: -half, maxX: half, minZ: -half, maxZ: half, maxY: 7000 };
 
-const player = createPlayer({ yaw: Math.PI * 0.75 });
-player.position.y = groundAt(0, 0, 10000) ?? 2850;
+const spawn = info.spawn ?? { x: 0, z: 0, yaw: Math.PI * 0.75 };
+const player = createPlayer({ x: spawn.x, z: spawn.z, yaw: spawn.yaw });
+player.position.y = groundAt(spawn.x, spawn.z, 10000) ?? 2850;
 
 const controls = new PlayerControls(player, renderer.domElement);
 const overlay = document.getElementById('overlay');
@@ -81,7 +112,7 @@ window.addEventListener('resize', () => {
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
-  stepPlayer(player, controls.input, dt, groundAt, bounds);
+  stepPlayer(player, controls.input, dt, groundAt, bounds, collide);
   camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight, player.position.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
   sky.position.copy(camera.position);

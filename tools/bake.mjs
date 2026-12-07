@@ -16,15 +16,22 @@ import { MOMENT, SITE } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { LIGHTING, skyRadiance, tonemap } from './bake/lighting.mjs';
 import { terrainPart } from './bake/parts/terrain.mjs';
+import { townParts } from './bake/parts/town.mjs';
 
 const OUT = 'public/baked/scene.glb';
 const args = new Set(process.argv.slice(2));
 if (args.has('--if-missing') && existsSync(OUT)) process.exit(0);
 const samples = args.has('--quick') ? 12 : LIGHTING.skySamples;
 
-// Scene parts. Each returns { name, geometry (indexed, with normals), albedo
-// (Float32 RGB per vertex), collide, footprint (m) }. Add structures here as they are built.
-const parts = [terrainPart()];
+// Scene parts. Each is { name, geometry (indexed, with normals), albedo
+// (Float32 RGB per vertex), collide, footprint (m) }. collide is 'ground'
+// (walkable surface), 'solid' (also blocks sideways movement) or false.
+// Add structures here as they are built.
+const town = townParts();
+const parts = [terrainPart({ hole: town.hole }), ...town.parts];
+for (const p of parts) {
+  console.log(`${p.name}: ${p.geometry.attributes.position.count} vertices, ${p.geometry.index.count / 3} triangles`);
+}
 
 // --- Sun -------------------------------------------------------------------
 const jd0 = jdFromJulianCalendar(MOMENT.year, MOMENT.month, MOMENT.day);
@@ -191,7 +198,7 @@ for (const { part, colors } of baked) {
     .setIndices(doc.createAccessor().setType('SCALAR').setBuffer(buffer)
       .setArray(new Uint32Array(g.index.array)));
   const mesh = doc.createMesh(part.name).addPrimitive(prim);
-  scene.addChild(doc.createNode(part.name).setMesh(mesh).setExtras({ collide: !!part.collide }));
+  scene.addChild(doc.createNode(part.name).setMesh(mesh).setExtras({ collide: part.collide || false }));
 }
 
 scene.setExtras({
@@ -199,6 +206,7 @@ scene.setExtras({
   sun: { altitude: sun.altitude, azimuth: sun.azimuth, direction: S },
   sky: display,
   origin: SITE.origin,
+  spawn: town.spawn,
 });
 
 mkdirSync('public/baked', { recursive: true });

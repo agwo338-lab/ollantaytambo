@@ -77,3 +77,13 @@ test('a player left inside terrain is put back on the surface', () => {
   stepPlayer(p, none, 1 / 60, ground, bounds);
   assert.equal(p.position.y, 100);
 });
+
+test('walls stop sideways movement and the player slides along them', () => {
+  // A wall occupying x >= 5 (feet-level obstacle model: clip the move).
+  const collide = (x, y, z, dx, dz) => [x + dx > 4.7 ? Math.max(0, 4.7 - x) : dx, dz];
+  const p = createPlayer();
+  p.yaw = -Math.PI / 4; // facing north-east
+  for (let t = 0; t < 3; t += 1 / 60) stepPlayer(p, { ...none, forward: true }, 1 / 60, flat(0), bounds, collide);
+  assert.ok(Math.abs(p.position.x - 4.7) < 1e-9, 'stopped at the wall');
+  assert.ok(p.position.z < -5, 'kept moving along it');
+});

@@ -16,6 +16,9 @@ export const PLAYER = {
   flyVerticalSpeed: 8,
   gravity: 24,
   jumpHeight: 1.25,
+  stepHeight: 0.6,
+  radius: 0.3,
+  height: 1.8,
   doubleTapMs: 300,
   // Response rates (1/s) for velocity smoothing.
   groundResponse: 14,
@@ -59,8 +62,11 @@ const approach = (v, target, rate, dt) => v + (target - v) * (1 - Math.exp(-rate
  * @param input {forward, back, left, right, up, down}
  * @param groundAt (x, z, fromY) => ground height below fromY, or null
  * @param bounds {minX, maxX, minZ, maxZ, maxY}
+ * @param collide optional (x, y, z, dx, dz) => [dx, dz]: clips a horizontal
+ *   move from feet position (x, y, z) against solid obstacles. Called once per
+ *   axis, Minecraft-style, so the player slides along walls.
  */
-export function stepPlayer(state, input, dt, groundAt, bounds) {
+export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
   const p = state.position, v = state.velocity;
 
   // Wish direction on the horizontal plane, from yaw only.
@@ -97,16 +103,27 @@ export function stepPlayer(state, input, dt, groundAt, bounds) {
   }
 
   const wasOnGround = state.onGround;
-  p.x = Math.min(bounds.maxX, Math.max(bounds.minX, p.x + v.x * dt));
-  p.z = Math.min(bounds.maxZ, Math.max(bounds.minZ, p.z + v.z * dt));
+  let dx = v.x * dt, dz = v.z * dt;
+  if (collide) {
+    const cx = collide(p.x, p.y, p.z, dx, 0)[0];
+    if (cx !== dx) v.x = 0;
+    p.x += cx;
+    const cz = collide(p.x, p.y, p.z, 0, dz)[1];
+    if (cz !== dz) v.z = 0;
+    p.z += cz;
+    dx = dz = 0;
+  }
+  p.x = Math.min(bounds.maxX, Math.max(bounds.minX, p.x + dx));
+  p.z = Math.min(bounds.maxZ, Math.max(bounds.minZ, p.z + dz));
   p.y = Math.min(bounds.maxY, p.y + v.y * dt);
 
   // Ground contact. While walking downhill, stay glued to the slope instead of
   // launching off it.
-  // Probe from above the feet by enough to catch rising slopes at any speed;
-  // if that finds nothing, the player has ended up inside terrain, so probe
-  // from the top of the world and put them back on the surface.
-  const climb = 2 + Math.hypot(v.x, v.z) * dt * 3;
+  // Probe from above the feet by a step height plus enough to catch rising
+  // slopes at any speed (but below door lintels); if that finds nothing, the
+  // player has ended up inside terrain, so probe from the top of the world
+  // and put them back on the surface.
+  const climb = PLAYER.stepHeight + Math.hypot(v.x, v.z) * dt * 3;
   let ground = groundAt(p.x, p.z, p.y + climb);
   if (ground === null) {
     ground = groundAt(p.x, p.z, bounds.maxY);
