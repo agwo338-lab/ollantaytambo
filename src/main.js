@@ -39,7 +39,7 @@ gltf.scene.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
 gltf.scene.updateMatrixWorld(true);
 
 const info = gltf.scene.userData;
-const sky = createSky(info.sky, info.sun.direction, info.lighting.exposure);
+const sky = createSky(info.sky, info.sun.direction, info.lighting);
 scene.add(sky);
 // Fog fades to the horizon sky's radiance, before tone mapping.
 const material = createBakedMaterial(info.lighting, { color: info.sky.horizon, near: 4000, far: 30000 });

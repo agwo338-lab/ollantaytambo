@@ -1,15 +1,24 @@
-// The lighting model. The bake uses it to compute irradiance; exposure and
-// the tone curve are applied at runtime (src/render/tonemap.js mirrors
-// `tonemap` below). All radiance values are linear RGB in arbitrary units.
+// The lighting model. The bake uses it to compute irradiance; `exposure` and
+// `toe` are passed to the runtime display transform (src/render/tonemap.js:
+// the ACES fit of Narkowicz 2015, whose linear coefficient, 0.03 there, is
+// `toe`). All radiance values are linear RGB in arbitrary units.
 
 export const LIGHTING = {
   // Clear dry-season sky at ~2,800 m: a deep zenith and a pale horizon.
+  // Skylight on level ground is about 15% of the direct sun on it, as for a
+  // clear sky at altitude (a diffuse fraction of 10-15% of global irradiance).
   sunColor: [1.0, 0.94, 0.84],
   sunIntensity: 3.2,
-  skyZenith: [0.16, 0.30, 0.62],
-  skyHorizon: [0.52, 0.62, 0.76],
-  skyIntensity: 1.0,
-  exposure: 0.42, // runtime only: changing it needs no ray tracing
+  skyZenith: [0.10, 0.24, 0.62],
+  skyHorizon: [0.50, 0.62, 0.80],
+  skyIntensity: 0.8,
+  // Albedos are measured surface reflectances (0.04-0.13 for this ground),
+  // so the exposure is set like a camera's on a dark landscape: sunlit dry
+  // grass lands in the middle of the display range. The toe is lifted from
+  // the ACES fit's 0.03 so that shade keeps some detail.
+  // exposure and toe are applied at runtime: changing them needs no ray tracing.
+  exposure: 0.8,
+  toe: 0.10,
   // Bounce light: the hit surface's own sky light is approximated as this
   // fraction of the mean sky radiance.
   bounceSky: 0.6,
@@ -33,12 +42,4 @@ export function skyRadiance(d, sunDir, out = [0, 0, 0]) {
     out[i] = (LIGHTING.skyHorizon[i] * (1 - t) + LIGHTING.skyZenith[i] * t) * LIGHTING.skyIntensity * halo;
   }
   return out;
-}
-
-/** ACES filmic fit (Narkowicz 2015) with exposure; same as the runtime shader. */
-export function tonemap(c) {
-  return c.map((x) => {
-    x *= LIGHTING.exposure;
-    return Math.min(1, Math.max(0, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)));
-  });
 }

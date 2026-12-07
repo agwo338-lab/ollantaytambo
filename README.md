@@ -56,12 +56,16 @@ view's pitch, and touching the ground while flying lands you.
 | `src/render/` | Sky dome, `#stats` readout |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/terrain/` |
 | `tools/fetch-osm.mjs` | Downloads OpenStreetMap streets and waterways for the town to `data/osm/` |
+| `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/osm/waterways.json` |
+| `tools/fetch-landcover.mjs` | Downloads ESA WorldCover and a June Sentinel-2 composite, resampled to `data/landcover/` |
 | `tools/bake.mjs` | Ray-traced light bake; writes `baked/scene.glb` |
-| `tools/bake/` | Lighting kernel and worker, exporter, input hash |
-| `tools/bake/parts/` | Scene parts the bake assembles: terrain, town |
+| `tools/bake/` | Lighting kernel and worker, exporter, input hash, ground cover of 1536 (`landcover.mjs`) |
+| `tools/bake/parts/` | Scene parts the bake assembles: terrain, town, vegetation |
+| `tools/bake/vegetation/` | Where trees, shrubs and cacti stand |
 | `tools/bake/town/` | Street grid from OpenStreetMap; building geometry |
 | `data/terrain/` | Resampled heightmap (committed) |
-| `data/osm/` | OpenStreetMap extract for the town (committed; ODbL) |
+| `data/osm/` | OpenStreetMap extracts: the town, and waterways over the tile (committed; ODbL) |
+| `data/landcover/` | Land cover and surface reflectance on a 10 m grid (committed) |
 | `research/` | Working notes from research runs |
 | `encyclopedia/` | Articles on the site, the period and the model |
 | `tests/` | `npm test` |
@@ -73,3 +77,14 @@ produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defenc
 and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and
 ESA; all rights reserved. `npm run fetch-dem` regenerates `data/terrain/` from
 the source tile.
+
+## Land-cover data
+
+Ground colours and vegetation follow modern land cover, corrected to 1536 by
+the bake. `npm run fetch-landcover` regenerates `data/landcover/` from ESA
+WorldCover 10 m 2021 v200 (© ESA WorldCover project 2021 / Contains modified
+Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; CC BY
+4.0) and six clear Sentinel-2 L2A scenes of June and July 2023 (contains
+modified Copernicus Sentinel data 2023), read from the Earth Search catalogue.
+`npm run fetch-waterways` regenerates `data/osm/waterways.json` (© OpenStreetMap
+contributors, ODbL 1.0). Raw downloads are cached in `data/raw/`.

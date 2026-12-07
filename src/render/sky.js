@@ -4,10 +4,11 @@
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
 
-export function createSky({ zenith, horizon, horizonSunward, sunDisc }, sunDirection, exposure) {
+export function createSky({ zenith, horizon, horizonSunward, sunDisc }, sunDirection, { exposure, toe = 0.03 }) {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       exposure: { value: exposure },
+      toe: { value: toe },
       zenith: { value: new THREE.Color().setRGB(...zenith) },
       horizon: { value: new THREE.Color().setRGB(...horizon) },
       horizonSunward: { value: new THREE.Color().setRGB(...horizonSunward) },
@@ -23,7 +24,7 @@ export function createSky({ zenith, horizon, horizonSunward, sunDisc }, sunDirec
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 zenith, horizon, horizonSunward, sunDisc, sunDir;
-      uniform float exposure;
+      uniform float exposure, toe;
       varying vec3 vDir;
       ${TONEMAP_GLSL}
       void main() {
@@ -36,7 +37,7 @@ export function createSky({ zenith, horizon, horizonSunward, sunDisc }, sunDirec
         float c = dot(d, sunDir);
         col += sunDisc * smoothstep(0.99995, 0.99999, c);
         col += sunDisc * 0.04 * pow(max(c, 0.0), 300.0);
-        gl_FragColor = vec4(tonemap(col, exposure), 1.0);
+        gl_FragColor = vec4(tonemap(col, exposure, toe), 1.0);
         #include <colorspace_fragment>
       }`,
     side: THREE.BackSide,

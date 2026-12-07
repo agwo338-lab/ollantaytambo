@@ -38,12 +38,15 @@ const DIM = {
   hall: { span: 7.55, length: 37, doors: 7, eave: 4.5, setback: 2.0 }, // block 15 hall (Protzen)
 };
 
-// Linear albedos. Plaster colours from the pigments reported on Inca walls.
-const PLASTER = [[0.42, 0.27, 0.11], [0.40, 0.17, 0.12], [0.45, 0.33, 0.18]];
-const STONE = [0.30, 0.26, 0.22];
-const THATCH = [0.36, 0.28, 0.15];
-const EARTH = [0.26, 0.19, 0.13];
-const PLAZA_EARTH = [0.31, 0.24, 0.17];
+// Linear albedos (surface reflectance), calibrated with the terrain's
+// measured values (tools/bake/landcover.mjs): trodden earth matches bare soil
+// on the valley floor in Sentinel-2 imagery (0.13, 0.10, 0.075). Plaster
+// colours from the pigments reported on Inca walls.
+const PLASTER = [[0.22, 0.14, 0.06], [0.21, 0.09, 0.06], [0.24, 0.17, 0.09]];
+const STONE = [0.16, 0.14, 0.12];
+const THATCH = [0.19, 0.15, 0.08];
+const EARTH = [0.135, 0.10, 0.07];
+const PLAZA_EARTH = [0.16, 0.125, 0.09];
 
 const MAX_EDGE = { walls: 1.2, roofs: 1.3 };
 const GROUND_STEP = 1; // m; must divide the terrain spacing
@@ -350,7 +353,7 @@ export function townParts() {
       const town = smooth(15, 0, quadDistance(outline, p));
       const onPlaza = plazaQuads.some((q) => quadDistance(q, p) < 0);
       const local = onPlaza ? PLAZA_EARTH : EARTH;
-      const base = terrain.albedoAt(x, z);
+      const base = terrain.albedoAt(x, z, GROUND_STEP);
       const jitter = 0.94 + 0.12 * rand(i);
       for (let k = 0; k < 3; k++) alb[i * 3 + k] = (base[k] + (local[k] * jitter - base[k]) * town);
     }

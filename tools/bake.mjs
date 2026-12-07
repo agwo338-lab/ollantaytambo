@@ -26,8 +26,9 @@ import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.
 import { inputHash } from './bake/cache.mjs';
 import { writeScene } from './bake/export.mjs';
 import { LIGHTING, skyRadiance } from './bake/lighting.mjs';
-import { terrainPart } from './bake/parts/terrain.mjs';
+import { terrainParts } from './bake/parts/terrain.mjs';
 import { townParts } from './bake/parts/town.mjs';
+import { vegetationPart } from './bake/parts/vegetation.mjs';
 
 const OUT = 'baked/scene.glb';
 const META = 'baked/scene.json';
@@ -55,7 +56,7 @@ const t0 = Date.now();
 // are built.
 const GROUND_STEP = [0.02, 0.02, 0.02];
 const town = townParts();
-const parts = [{ ...terrainPart({ hole: town.hole }), tile: 1000 }, ...town.parts];
+const parts = [...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000 })), ...town.parts, vegetationPart()];
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;
   console.log(`${p.name}: ${p.geometry.attributes.position.count} vertices, ${p.geometry.index.count / 3} triangles`);
@@ -72,7 +73,7 @@ const IRR = 'baked/irradiance.bin';
 const IRR_META = 'baked/irradiance.json';
 const digest = (feed) => { const h = createHash('sha256'); feed(h); return h.digest('hex').slice(0, 16); };
 const bytes = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-const { exposure, ...tracedLighting } = LIGHTING;
+const { exposure, toe, ...tracedLighting } = LIGHTING; // runtime-only settings
 const geometryKey = digest((h) => {
   h.update(readFileSync(new URL('./bake/radiance.mjs', import.meta.url)));
   h.update(JSON.stringify({ tracedLighting, sky: skyRadiance.toString(), S }));
@@ -166,7 +167,7 @@ if (!irradiance) {
 // --- Export ----------------------------------------------------------------
 // Stored per vertex: albedo (linear, COLOR_0) and irradiance (_IRRADIANCE,
 // divided by irradianceScale), both 16-bit normalized. The runtime shader
-// multiplies them, adds fog and tone-maps with `exposure`.
+// multiplies them, adds fog and tone-maps with `exposure` and `toe`.
 const toU16 = (a, scale) => {
   const out = new Uint16Array(a.length);
   for (let i = 0; i < a.length; i++) out[i] = Math.round(Math.min(1, Math.max(0, a[i] / scale)) * 65535);
@@ -194,7 +195,7 @@ const stats = await writeScene(OUT, parts.map((p, pi) => ({
 })), {
   moment: { ...MOMENT },
   sun: { altitude: sun.altitude, azimuth: sun.azimuth, direction: S },
-  lighting: { exposure: LIGHTING.exposure, irradianceScale },
+  lighting: { exposure: LIGHTING.exposure, toe: LIGHTING.toe, irradianceScale },
   sky,
   origin: SITE.origin,
   spawn: town.spawn,

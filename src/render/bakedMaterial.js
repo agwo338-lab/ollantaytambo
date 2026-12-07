@@ -6,10 +6,11 @@
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
 
-export function createBakedMaterial({ exposure, irradianceScale }, fog) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale }, fog) {
   return new THREE.ShaderMaterial({
     uniforms: {
       exposure: { value: exposure },
+      toe: { value: toe },
       irradianceScale: { value: irradianceScale },
       fogColor: { value: new THREE.Color().setRGB(...fog.color) },
       fogNear: { value: fog.near },
@@ -29,7 +30,7 @@ export function createBakedMaterial({ exposure, irradianceScale }, fog) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float exposure, irradianceScale, fogNear, fogFar;
+      uniform float exposure, toe, irradianceScale, fogNear, fogFar;
       uniform vec3 fogColor;
       varying vec3 vAlbedo;
       varying vec3 vIrradiance;
@@ -38,7 +39,7 @@ export function createBakedMaterial({ exposure, irradianceScale }, fog) {
       void main() {
         vec3 radiance = vAlbedo * vIrradiance * irradianceScale;
         radiance = mix(radiance, fogColor, smoothstep(fogNear, fogFar, vDepth));
-        gl_FragColor = vec4(tonemap(radiance, exposure), 1.0);
+        gl_FragColor = vec4(tonemap(radiance, exposure, toe), 1.0);
         #include <colorspace_fragment>
       }`,
   });

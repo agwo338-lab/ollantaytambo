@@ -6,6 +6,8 @@
   "description": "Walkable reconstruction of Ollantaytambo on the June solstice of 1536",
   "scripts": {
     "fetch-dem": "node tools/fetch-dem.mjs",
+    "fetch-landcover": "node tools/fetch-landcover.mjs",
+    "fetch-waterways": "node tools/fetch-waterways.mjs",
     "bake": "node tools/bake.mjs",
     "predev": "node tools/bake.mjs --if-stale",
     "dev": "vite",

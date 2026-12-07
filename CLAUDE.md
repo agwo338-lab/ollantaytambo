@@ -7,10 +7,14 @@ for commands and layout.
 ## Architecture
 
 - Lighting is baked. `tools/bake.mjs` ray-traces sun (soft, footprint-sampled),
-  sky visibility and one bounce per vertex, tone-maps, and writes unlit vertex
-  colours to `baked/scene.glb` (KHR_materials_unlit). The runtime uses
-  no lights and `NoToneMapping`. Sky dome and fog colours are computed by the
-  bake and passed in the scene's `extras`. The lighting kernel
+  sky visibility and one bounce per vertex and stores irradiance; albedo is a
+  separate vertex attribute. The browser (`src/render/bakedMaterial.js`)
+  multiplies them, applies fog in radiance space, exposure and the tone curve
+  (`src/render/tonemap.js`); there are no runtime lights. Sky radiances,
+  exposure and the irradiance scale travel in the scene's `extras`.
+  Irradiance is cached (`baked/irradiance.bin`) keyed on geometry and
+  lighting, so albedo/exposure changes re-export in seconds; `--relight`
+  forces a trace. The lighting kernel
   (`tools/bake/radiance.mjs`) runs in worker threads; results must not depend
   on the thread count (seeds are per vertex).
 - New geometry goes in as a part under `tools/bake/parts/` returning

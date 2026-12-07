@@ -55,10 +55,16 @@ Cordillera Urubamba lost 64% of their area between 1975 and 2020.[^frontiers]
 
 ## In the model
 
-The terrain is coloured for the dry season: straw-coloured grass on gentle
-slopes, grading to rock on steep ground and to high grassland above about
-4,000 m. Modern features recorded in the elevation data, such as buildings and
-tree cover, have not yet been removed.
+The ground follows the [ground-cover model](ground-cover-model.md), which
+starts from 2021 land cover and June 2023 Sentinel-2 imagery. The modern town
+and roads become irrigated fields, shown harvested or fallow; eucalyptus
+plantations on the slopes become native scrub woodland; and wooded river
+margins are kept. Willows and alders line the Urubamba and Patakancha, molles
+stand among the fields and on the lower slopes, kiswar, chachacomo and
+*Polylepis* grow in gullies higher up, and columnar cacti on dry slopes facing
+the sun. Colours are the measured June reflectances of each kind of ground.
+Inca terraces are not yet modelled, and the elevation data still contain the
+heights of modern buildings and trees.
 
 ## References
 
