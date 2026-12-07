@@ -16,32 +16,49 @@ hierarchy, and computes for every vertex:
   triangle grid.
 - **Skylight.** 48 rays in a cosine-weighted hemisphere sample an analytic
   clear sky, deep blue at the zenith and pale at the horizon, with slight
-  brightening towards the sun.
-- **One bounce.** Rays that hit terrain instead of sky take the albedo of the
+  brightening towards the sun. On level ground the sky contributes about 15%
+  of the light the sun does, a value typical of a clear sky at high altitude,
+  where diffuse light makes up 10–15% of global irradiance.
+- **One bounce.** Rays that hit a surface instead of sky take the albedo of the
   surface they hit, multiplied by its direct sunlight and an ambient term.
 
 The total is multiplied by the surface albedo, scaled by an exposure factor
-and tone-mapped with a filmic curve (the Narkowicz fit to ACES). The result is
-stored as 16-bit vertex colours in `public/baked/scene.glb`, with the
-`KHR_materials_unlit` material extension.
+and tone-mapped with a filmic curve. The curve is the Narkowicz fit to ACES
+with its linear coefficient raised from 0.03 to 0.10, which lifts the toe so
+that ground in shade keeps visible detail.
 
 The bake also writes the colours of the zenith, the horizon and the sun disc
 through the same tone curve, and the browser uses them for the sky dome and
 distance fog, so the sky matches the ground.
 
-## Surface colours
+## Surface colours and exposure
 
-Terrain albedo depends on slope and height. Gentle slopes are dry-season
-grass; steep slopes grade to rock; ground above about 4,000 m turns to the
-tan of high grassland; and the highest summits carry snow.
+Albedos are surface reflectances. On the terrain they come from the
+[ground-cover model](ground-cover-model.md) and lie mostly between 0.04 and
+0.13, the values Sentinel-2 records for this ground in June. Earthen plaster,
+stone, thatch and trodden earth in the [town](inca-town-of-ollantaytambo.md)
+use reflectances on the same scale, between 0.06 and 0.24 per channel. With
+such dark ground the exposure is set as a camera would set it for a dark
+landscape in sun: dry grass on a slope facing the sun appears in the middle of
+the display range, and the sky remains darker than white.
 
-## Running
+## Running and output
 
-`npm run bake` performs a full bake in about 15 seconds. `npm run bake --
---quick` uses 12 sky rays instead of 48. The parameters are in
+`npm run bake` performs a full bake in about 110 seconds on four processor
+cores; the vertices are shared out among worker threads. `npm run bake:quick`
+uses 12 sky rays instead of 48. The parameters are in
 `tools/bake/lighting.mjs`.
+
+The result is written to `baked/scene.glb` with the `KHR_materials_unlit`
+material extension and 16-bit vertex colours. Each part is cut into square
+tiles so that the browser can skip those out of view; positions are stored as
+16-bit integers on a common grid (`KHR_mesh_quantization`), so that tiles and
+parts meet without gaps, and the buffers are compressed with meshopt. The
+scene of about 1.3 million vertices occupies 12.5 MB.
 
 ## Limitations
 
-Lighting is stored per vertex, so detail finer than the mesh spacing, 30 m on
-the terrain, is lost. Structures will need denser meshes or lightmaps.
+Lighting is stored per vertex, so detail finer than the mesh spacing is lost:
+30 m on the outer terrain, 10 m around the town and 1 m in it. Tree shadows on
+the 10 m mesh are therefore blurred, and the ground under crowns is darkened
+in its albedo instead.

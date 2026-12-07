@@ -24,6 +24,18 @@ floats, rows running from north to south.
 Heights within the tile range from 2,768 m on the floor of the Urubamba valley
 to 4,814 m on the ridges. At the scene origin the model gives 2,852 m.
 
+## Meshes
+
+The bake draws the surface as three meshes. The full grid, at 30 m, covers
+the square except for a rectangle of 4.02 by 3 km around the town, which a
+mesh with vertices every 10 m covers instead; inside that, the ground of the
+[Inca town](inca-town-of-ollantaytambo.md) is a third mesh at 1 m. The finer
+meshes lie on the same surface as the coarse one: their heights are taken on
+the 30 m triangles and their normals interpolated as the coarse mesh shades
+them. They exist to carry finer colour and shadow, as lighting is stored per
+vertex (see [baked lighting](baked-lighting.md)); colours come from the
+[ground-cover model](ground-cover-model.md).
+
 ## Scene frame
 
 The scene uses x for east, y for height above sea level in metres and z for

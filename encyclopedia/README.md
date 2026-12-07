@@ -15,6 +15,7 @@ Reference articles on Ollantaytambo, its history and this reconstruction.
 ### The model
 - [Terrain model](terrain-model.md)
 - [Baked lighting](baked-lighting.md)
+- [Ground-cover model](ground-cover-model.md)
 
 ## Style guide
 
