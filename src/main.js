@@ -11,6 +11,7 @@ import { formatMoment, updateHud } from './hud.js';
 import { attributions, SOURCES } from './shared/sources.js';
 import { STATUS } from './shared/params/schema.js';
 import { createStats } from './render/stats.js';
+import { createReader } from './reader.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 // The bake's manifest, and its scene files imported as URLs so the build
 // content-hashes them and they can be cached forever.
@@ -187,7 +188,7 @@ function toggleEvidence() {
   for (const m of materials.values()) m.uniforms.evidenceMix.value = evidenceMix;
 }
 
-// What the crosshair rests on, named in the readout; I opens its article.
+// What the crosshair rests on, named in the readout.
 const lookAt = document.getElementById('lookat');
 const picker = new THREE.Raycaster();
 picker.firstHitOnly = true;
@@ -212,22 +213,62 @@ function updateLookAt(now) {
   const source = d.source ? SOURCES[d.source]?.cite.match(/^([^,;(]+)[^(]*\((\d{4})/) : null;
   const cite = source ? ` · ${source[1].trim()} ${source[2]}${d.ref ? `, ${d.ref}` : ''}` : '';
   lookAt.append(chip, `${d.label} · ${STATUS[d.evidence] ?? 'Unknown'}${cite}`);
-  if (d.article) {
-    const hint = document.createElement('span');
-    hint.className = 'hint';
-    hint.textContent = ' · I: read more';
-    lookAt.append(hint);
-  }
 }
-const articleUrl = (slug) => `encyclopedia/${slug}.html`;
-document.addEventListener('keydown', (e) => {
+
+// Q opens a panel with the article for where the player stands: the feature
+// under their feet if it is a surveyed one, else the smallest surveyed area
+// (kancha, building, platform, street) around them, else the ground part's
+// article, else the town's. The panel follows the player while open.
+const TOWN_ARTICLE = 'inca-town-of-ollantaytambo';
+const places = featureTable.filter((e) => e.ring && e.article).map((e) => {
+  const r = e.ring;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, area = 0;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]);
+    area += (r[j] - r[i]) * (r[j + 1] + r[i + 1]);
+  }
+  return { entry: e, ring: r, x0, x1, z0, z1, area: Math.abs(area / 2) };
+}).sort((a, b) => a.area - b.area);
+const inRing = (r, x, z) => {
+  let inside = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    if ((r[i + 1] > z) !== (r[j + 1] > z) && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) inside = !inside;
+  }
+  return inside;
+};
+function articleAt({ x, y, z }) {
+  raycaster.set(origin.set(x, y + 0.5, z), down);
+  const hit = raycaster.intersectObjects(colliders, false)[0];
+  const id = hit?.face ? hit.object.geometry.getAttribute('feature')?.getX(hit.face.a) : undefined;
+  const below = id === undefined ? null : featureTable[id];
+  if (below?.article && below.kind !== 'part') return below.article;
+  const place = places.find((p) => x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1 && inRing(p.ring, x, z));
+  return place?.entry.article ?? below?.article ?? TOWN_ARTICLE;
+}
+const keyHint = document.getElementById('keyhint');
+const reader = createReader(document.getElementById('reader'), document.getElementById('reader-frame'), onKey);
+let lastPlace = 0;
+function updateReader(now) {
+  if (!reader.open || now - lastPlace < 250) return;
+  lastPlace = now;
+  reader.show(articleAt(player.position));
+}
+function toggleReader() {
+  if (reader.open) reader.close();
+  else reader.show(articleAt(player.position), true);
+  keyHint.textContent = reader.open ? 'Q: close article' : 'Q: read about this place';
+}
+document.getElementById('reader-close').addEventListener('click', toggleReader);
+
+// Keys are caught before the controls see them, so that Esc releases the
+// mouse first and closes the panel only once the mouse is free.
+function onKey(e) {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyU') toggleEvidence();
-  if (e.code === 'KeyI' && lookedAt?.article) {
-    controls.disengage();
-    window.open(articleUrl(lookedAt.article), '_blank', 'noopener');
-  }
-});
+  if (e.code === 'KeyQ') toggleReader();
+  if (e.code === 'Escape' && reader.open && !controls.active) toggleReader();
+}
+window.addEventListener('keydown', onKey, true);
 const stats = createStats(renderer); // shown with #stats in the URL
 
 window.addEventListener('resize', () => {
@@ -245,6 +286,7 @@ renderer.setAnimationLoop(() => {
   sky.position.copy(camera.position);
   updateHud(hud, player);
   updateLookAt(performance.now());
+  updateReader(performance.now());
   renderer.render(scene, camera);
   stats?.update();
 });

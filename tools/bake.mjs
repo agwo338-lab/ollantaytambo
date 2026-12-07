@@ -126,6 +126,14 @@ const vertexFeatures = parts.map((p) => {
   }
   return ids;
 });
+// Areas carry their outline (scene x, z pairs, cm), so the viewer can find
+// the most specific place the player stands in and open its article (Q).
+const PLACE_KINDS = new Set(['kancha', 'building', 'platform', 'street']);
+for (const f of featureByKey.values()) {
+  if (!f.ring || !PLACE_KINDS.has(f.kind)) continue;
+  const entry = featureTable[tableEntry(f.key, () => describeFeature(f, {}))];
+  entry.ring = f.ring.flatMap((p) => [Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100]);
+}
 if (featureTable.length > 65535) throw new Error('feature table exceeds 16-bit ids');
 
 /** Traces (or reuses) and writes one moment; returns its manifest entry. */

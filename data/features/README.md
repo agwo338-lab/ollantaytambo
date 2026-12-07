@@ -84,7 +84,10 @@ Every vertex the bake writes carries the index of the feature it came from
 records each feature's label, kind, evidence, source, reference and which
 attributes were measured. The viewer's readout and evidence overlay read
 this table, so a traced wall shows as documented while the typological
-house beside it shows as inferred.
+house beside it shows as inferred. Areas (kanchas, buildings, platforms
+and street outlines) also carry their outline in the table, so that the
+viewer's reading panel (Q) opens the article of the most specific feature the
+player stands in.
 
 ## Provenance and licences
 

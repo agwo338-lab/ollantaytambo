@@ -47,8 +47,8 @@ Append `#stats` to the URL for frame time, draw calls and triangle counts.
 | Shift (walking) | Sneak |
 | Mouse wheel | Flight speed (×0.25 to ×32) |
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
-| I | Open the encyclopedia article for what the crosshair rests on |
-| Esc | Release the mouse |
+| Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
+| Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |
 
 Flight works like Minecraft's creative mode: horizontal movement ignores the
 view's pitch, and touching the ground while flying lands you.
