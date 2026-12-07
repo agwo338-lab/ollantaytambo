@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   base: './',
-  build: { target: 'es2022' },
+  // three.js alone is ~690 kB minified; one chunk is fine here.
+  build: { target: 'es2022', chunkSizeWarningLimit: 1000 },
   server: { host: true },
 });
