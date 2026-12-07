@@ -19,10 +19,11 @@ const DEFAULT_TILE = 100; // m
 const DEFAULT_STEP = 0.01; // m, quantization step
 
 /**
- * Splits indexed triangles into tiles by centroid. Returns
- * [{ key, positions (Float32Array), colors (Uint16Array), index }].
+ * Splits indexed triangles into tiles by centroid. `attributes` maps names to
+ * per-vertex arrays with three components (any typed array). Returns
+ * [{ key, positions (Float32Array), attributes, index }].
  */
-export function tileMesh(positions, colors, index, tile) {
+export function tileMesh(positions, attributes, index, tile) {
   const groups = new Map();
   for (let t = 0; t < index.length; t += 3) {
     let cx = 0, cz = 0;
@@ -44,13 +45,14 @@ export function tileMesh(positions, colors, index, tile) {
         idx[j * 3 + k] = remap[v];
       }
     });
-    const pos = new Float32Array(used.length * 3);
-    const col = new Uint16Array(used.length * 3);
-    used.forEach((v, i) => {
-      for (let k = 0; k < 3; k++) { pos[i * 3 + k] = positions[v * 3 + k]; col[i * 3 + k] = colors[v * 3 + k]; }
-      remap[v] = -1;
-    });
-    tiles.push({ key, positions: pos, colors: col, index: idx });
+    const pick = (src) => {
+      const out = new src.constructor(used.length * 3);
+      used.forEach((v, i) => { for (let k = 0; k < 3; k++) out[i * 3 + k] = src[v * 3 + k]; });
+      return out;
+    };
+    const tileAttributes = Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, pick(a)]));
+    tiles.push({ key, positions: pick(positions), attributes: tileAttributes, index: idx });
+    for (const v of used) remap[v] = -1;
   }
   return tiles;
 }
@@ -80,7 +82,9 @@ export function quantize(positions, step) {
 }
 
 /**
- * @param parts [{ name, geometry, collide, colors (Uint16Array), tile?, step? }]
+ * @param parts [{ name, geometry, collide, attributes, tile?, step? }]
+ *   attributes: glTF attribute name -> Uint16Array (3 per vertex, stored
+ *   normalized), e.g. COLOR_0 (albedo) and _IRRADIANCE.
  *   step: quantization step [x, y, z] in metres; parts that meet at seams
  *   must use the same step.
  */
@@ -102,7 +106,7 @@ export async function writeScene(file, parts, extras) {
   for (const part of parts) {
     const g = part.geometry;
     const step = part.step ?? [DEFAULT_STEP, DEFAULT_STEP, DEFAULT_STEP];
-    const tiles = tileMesh(g.attributes.position.array, part.colors, g.index.array, part.tile ?? DEFAULT_TILE);
+    const tiles = tileMesh(g.attributes.position.array, part.attributes, g.index.array, part.tile ?? DEFAULT_TILE);
     for (const t of tiles) {
       const node = doc.createNode(`${part.name}:${t.key}`).setExtras({ collide: part.collide || false, part: part.name });
       const q = quantize(t.positions, step);
@@ -117,10 +121,11 @@ export async function writeScene(file, parts, extras) {
       const vertexCount = t.positions.length / 3;
       const prim = doc.createPrimitive()
         .setMaterial(material)
-        .setAttribute('POSITION', position)
-        .setAttribute('COLOR_0', doc.createAccessor().setType('VEC3').setBuffer(buffer)
-          .setArray(t.colors).setNormalized(true))
-        .setIndices(doc.createAccessor().setType('SCALAR').setBuffer(buffer)
+        .setAttribute('POSITION', position);
+      for (const [name, array] of Object.entries(t.attributes)) {
+        prim.setAttribute(name, doc.createAccessor().setType('VEC3').setBuffer(buffer).setArray(array).setNormalized(true));
+      }
+      prim.setIndices(doc.createAccessor().setType('SCALAR').setBuffer(buffer)
           .setArray(vertexCount <= 65535 ? Uint16Array.from(t.index) : t.index));
       node.setMesh(doc.createMesh(node.getName()).addPrimitive(prim));
       scene.addChild(node);

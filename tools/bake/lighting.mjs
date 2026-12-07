@@ -1,5 +1,6 @@
-// The lighting model used by the bake. All radiance values are linear RGB in
-// arbitrary units; `tonemap` maps them to display-linear [0, 1].
+// The lighting model. The bake uses it to compute irradiance; exposure and
+// the tone curve are applied at runtime (src/render/tonemap.js mirrors
+// `tonemap` below). All radiance values are linear RGB in arbitrary units.
 
 export const LIGHTING = {
   // Clear dry-season sky at ~2,800 m: a deep zenith and a pale horizon.
@@ -8,7 +9,10 @@ export const LIGHTING = {
   skyZenith: [0.16, 0.30, 0.62],
   skyHorizon: [0.52, 0.62, 0.76],
   skyIntensity: 1.0,
-  exposure: 0.42,
+  exposure: 0.42, // runtime only: changing it needs no ray tracing
+  // Bounce light: the hit surface's own sky light is approximated as this
+  // fraction of the mean sky radiance.
+  bounceSky: 0.6,
   // Rays per vertex for sky visibility and one-bounce indirect light.
   skySamples: 48,
   // Sun visibility is averaged over this many points across each vertex's
@@ -31,7 +35,7 @@ export function skyRadiance(d, sunDir, out = [0, 0, 0]) {
   return out;
 }
 
-/** ACES filmic fit (Narkowicz 2015) with exposure. */
+/** ACES filmic fit (Narkowicz 2015) with exposure; same as the runtime shader. */
 export function tonemap(c) {
   return c.map((x) => {
     x *= LIGHTING.exposure;

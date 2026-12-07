@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import { LIGHTING, skyRadiance, tonemap } from './lighting.mjs';
+import { LIGHTING, skyRadiance } from './lighting.mjs';
 
 export const hash = (i) => {
   let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
@@ -106,7 +106,7 @@ export function createKernel(scene, sun, samples) {
         const hd = sunlit([hit.point.x, hit.point.y, hit.point.z], [hn.x, hn.y, hn.z]);
         for (let c = 0; c < 3; c++) {
           const alb = (mergedAlbedo[a * 3 + c] + mergedAlbedo[b * 3 + c] + mergedAlbedo[cc * 3 + c]) / 3;
-          const ambient = (LIGHTING.skyHorizon[c] + LIGHTING.skyZenith[c]) * 0.5 * LIGHTING.skyIntensity * 0.6;
+          const ambient = (LIGHTING.skyHorizon[c] + LIGHTING.skyZenith[c]) * 0.5 * LIGHTING.skyIntensity * LIGHTING.bounceSky;
           ind[c] += alb * (sunRadiance[c] * hd + ambient);
         }
       }
@@ -115,15 +115,18 @@ export function createKernel(scene, sun, samples) {
     return E;
   }
 
-  /** Bakes vertices [start, end) of a part into 16-bit display colours. */
+  /**
+   * Bakes the irradiance arriving at vertices [start, end) of a part into
+   * `out` (linear RGB, unbounded). Albedo, exposure and tone mapping are
+   * applied at runtime, so they can change without tracing rays again.
+   */
   function bakeRange(part, start, end, out) {
-    const { positions: pos, normals: nor, albedo, footprint, seedBase } = part;
+    const { positions: pos, normals: nor, footprint, seedBase } = part;
     for (let i = start; i < end; i++) {
       const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
       const n = [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
       const E = radianceAt(p, n, i + seedBase, footprint);
-      const c = tonemap([0, 1, 2].map((k) => albedo[i * 3 + k] * E[k]));
-      for (let k = 0; k < 3; k++) out[i * 3 + k] = Math.round(c[k] * 65535);
+      out[i * 3] = E[0]; out[i * 3 + 1] = E[1]; out[i * 3 + 2] = E[2];
     }
   }
 

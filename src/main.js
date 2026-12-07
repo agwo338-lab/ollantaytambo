@@ -5,6 +5,7 @@ import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { SITE } from './shared/config.js';
 import { createPlayer, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
+import { createBakedMaterial } from './render/bakedMaterial.js';
 import { createSky } from './render/sky.js';
 import { formatMoment, updateHud } from './hud.js';
 import { createStats } from './render/stats.js';
@@ -38,9 +39,16 @@ gltf.scene.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
 gltf.scene.updateMatrixWorld(true);
 
 const info = gltf.scene.userData;
-const sky = createSky(info.sky, info.sun.direction);
+const sky = createSky(info.sky, info.sun.direction, info.lighting.exposure);
 scene.add(sky);
-scene.fog = new THREE.Fog(new THREE.Color().setRGB(...info.sky.horizon), 4000, 30000);
+// Fog fades to the horizon sky's radiance, before tone mapping.
+const material = createBakedMaterial(info.lighting, { color: info.sky.horizon, near: 4000, far: 30000 });
+gltf.scene.traverse((o) => {
+  if (!o.isMesh) return;
+  o.geometry.setAttribute('irradiance', o.geometry.getAttribute('_irradiance'));
+  o.geometry.deleteAttribute('_irradiance');
+  o.material = material;
+});
 
 // collide: 'ground' meshes carry the player; 'solid' ones also block
 // sideways movement (true, from older bakes, counts as ground).

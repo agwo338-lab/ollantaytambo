@@ -18,13 +18,13 @@ function strip(n) {
 
 test('tiling keeps every triangle and its vertex data', () => {
   const [pos, col, idx] = strip(4);
-  const tiles = tileMesh(pos, col, idx, 2);
+  const tiles = tileMesh(pos, { COLOR_0: col }, idx, 2);
   assert.equal(tiles.length, 2);
   assert.equal(tiles.reduce((s, t) => s + t.index.length, 0), idx.length);
   for (const t of tiles) {
     for (const v of t.index) {
       const x = t.positions[v * 3], z = t.positions[v * 3 + 2];
-      assert.equal(t.colors[v * 3], x * 2 + z, 'colour travels with its vertex');
+      assert.equal(t.attributes.COLOR_0[v * 3], x * 2 + z, 'attributes travel with their vertex');
     }
   }
 });

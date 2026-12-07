@@ -7,7 +7,7 @@ import { createKernel } from './radiance.mjs';
 const { scene, sun, samples, parts, batches, counter } = workerData;
 const kernel = createKernel(scene, sun, samples);
 const next = new Int32Array(counter);
-const outputs = parts.map((p) => new Uint16Array(p.colors));
+const outputs = parts.map((p) => new Float32Array(p.irradiance));
 
 for (;;) {
   const b = Atomics.add(next, 0, 1);
