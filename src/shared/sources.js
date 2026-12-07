@@ -41,6 +41,18 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Cobo, Bernabé (1964 [1653]). *Historia del Nuevo Mundo*, Bk. 14. Biblioteca de Autores Españoles 91–92. Madrid: Atlas. Read through the quotations in Bray (2003).',
   },
+  cobo1895: {
+    kind: 'work',
+    cite: 'Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).',
+  },
+  rowe1946: {
+    kind: 'work',
+    cite: 'Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.',
+  },
+  bingham1915: {
+    kind: 'work',
+    cite: 'Bingham, Hiram (1915). "Types of Machu Picchu pottery". *American Anthropologist* 17(2): 257–271.',
+  },
   bray2003: {
     kind: 'work',
     cite: 'Bray, Tamara L. (2003). "Imperial pottery, commensal politics, and the Inca state". In Bray, T. L. (ed.), *The Archaeology and Politics of Food and Feasting in Early States and Empires*. New York: Kluwer Academic/Plenum, pp. 93–142.',

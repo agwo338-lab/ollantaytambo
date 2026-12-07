@@ -89,16 +89,22 @@ history), **dropped**.
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| M1 | What Nuñez del Prado (1966–67) and Gibaja (1984) based the loom attribution of the stone rings on; any loom parts, spindle whorls or weaving tools from the kanchas; which loom type and height a ring at 1.8–2.0 m implies (Guaman Poma's weaving drawings not viewed) | daily-life 1, 3 | open | Overlaps T8. Protzen finds no archaeological evidence for looms |
-| M2 | Cobo Bk. 14 ch. 4 in full (house, doors, beds, mats) and Rowe (1946: 223–224, 292) in the original | daily-life 2 | open | Currently read via Bray (2003) and via Protzen ch. 2; archive.org copies are lending-only |
+| M1 | What Nuñez del Prado (1966–67) and Gibaja (1984) based the loom attribution of the stone rings on; any loom parts, spindle whorls or weaving tools from the kanchas; which loom type and height a ring at 1.8–2.0 m implies (Guaman Poma's weaving drawings not viewed) | daily-life 1, 3 | partial | household-objects: Cobo Bk. 14 ch. 11 gives the common loom as staked on the ground outside doors or in patios, and a wall-leaning frame for fine cloth; no source ties looms to the rings. Warp lengths and Guaman Poma's loom pages still open (M12) |
+| M2 | Cobo Bk. 14 ch. 4 in full (house, doors, beds, mats) and Rowe (1946: 223–224, 292) in the original | daily-life 2 | answered | household-objects: Spanish text (1890–95 ed.) and Rowe in Bulletin 143 read; Hamilton page equivalents still open (M14) | Currently read via Bray (2003) and via Protzen ch. 2; archive.org copies are lending-only |
 | M3 | Whether the three-day fire fast was observed outside Cuzco and falls on 11 June 1536 | daily-life 4 | open | Same as the second half of H4; Betanzos, Molina, Cobo |
 | M4 | Number and type of animals kept in a kancha; llama herds, corrals and colour proportions (Guaman Poma, Flores Ochoa, Cieza, Cobo Bk. 9) | daily-life 5 | open | Counts in the proposed parameters are choices |
-| M5 | Dimensions and stone types of batan and una from Cuzco-region excavations (Machu Picchu, Chokepukio, Pisaq); Yale Peabody Machu Picchu catalogue | daily-life 6 | open | Proposed batan size is a recollection range |
-| M6 | A household assemblage from Machu Picchu (Bingham; Burger & Salazar 2003, 2004): counts of aryballos, plates, spindle whorls, tweezers, needles, grinding stones | daily-life 7 | open | |
+| M5 | Dimensions and stone types of batan and una from Cuzco-region excavations (Machu Picchu, Chokepukio, Pisaq); Yale Peabody Machu Picchu catalogue | daily-life 6 | partial | household-objects: rocker 0.42 × 0.21 × 0.05–0.07 m (Cobo), 0.30–0.80 m long (Rowe); base slab size still unmeasured (Bingham 1930 fig. 193) |
+| M6 | A household assemblage from Machu Picchu (Bingham; Burger & Salazar 2003, 2004): counts of aryballos, plates, spindle whorls, tweezers, needles, grinding stones | daily-life 7 | partial | household-objects: Bingham 1915 pot sizes; one room with 34 ollas, 7 aryballoi, 15 plates (Bastante et al. 2020); Burger & Salazar not reached |
 | M7 | Colour of Ollantaytambo plaster and mortar (Munsell samples) and soot evidence on interior walls; reconcile with the model's three-hue choice | daily-life 8 | open | Overlaps T4 |
 | M8 | Reflectance of Inca camelid fibre dyed with cochineal, Relbunium, indigo; Munsell values from conservation reports (Phipps 2011; Cardon 2007) | daily-life 9 | open | Museum colour samples in the note are display-referred, not albedo |
 | M9 | Whether maize was stored shelled in jars or on the cob in bins, and in which buildings | daily-life 10 | open | Protzen ch. 5 finds no pottery in the qollqa |
 | M10 | Weapons and equipment of Inca soldiers in 1536 (Guaman Poma, Betanzos) | daily-life 12 | open | Bears on the 0–4 armed men proposed for the street |
+| M11 | Plan size and pot-hole diameters of an Inca clay stove (Bingham 1930 figs. 125–126; Rowe pl. 77 g; Quave, Kennedy & Covey 2019 on Maras kitchens) | household-objects 1 | open | Model uses a 0.5 × 0.4 m plan, a choice |
+| M12 | Loom warp lengths; Guaman Poma's weaving pages (pp. 215, 217, 564, 645, 647); Franquemont, Cahlander, A. P. Rowe | household-objects 3 | open | |
+| M13 | Whether frost-and-sun chuño making happens at 2,790 m in June | household-objects 5 | open | Needs frost frequency at Ollantaytambo |
+| M14 | Hamilton (1990) page equivalents for the Cobo passages read in the 1890–95 Spanish edition | household-objects 4 | open | |
+| M15 | Rowe's indoor pirwa and plastered floor pits: verify González Holguín (1608: 285); meaning of *qona* and *raki* in the Machu Picchu excavation lists | household-objects 6, 7 | open | |
+| M16 | Measured jars and hearths from household floors at Huánuco Pampa (Morris & Thompson 1985; Morris 1981); whether Cobo's commoner households apply to estate staff | household-objects 8, 9 | open | Ollantaytambo excavation data: T8 |
 
 ## Sun and sky
 

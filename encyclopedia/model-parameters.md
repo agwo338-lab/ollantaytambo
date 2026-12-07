@@ -76,6 +76,45 @@ surface reflectances in red, green and blue.
 | Trodden earth albedo | (0.135, 0.1, 0.07) | Measured[^sentinel2] | Bare soil of the valley floor. |
 | Plaza earth albedo | (0.16, 0.125, 0.09) | Modelling choice |  |
 
+## Daily life
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Hearth (clay stove) length, width, height | (0.5, 0.38, 0.21) m | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 4: in every house, behind the door, a closed clay stove no higher than a palmo (about 0.21 m), with a small mouth to feed the fire and two or three round holes on top for the pots; Rowe (1946, p. 223) agrees. No source gives the plan; sized for two pots of the widths Bingham (1915) measured (choice). |
+| Pot holes on the stove top | (2, 3) count | Documented[^cobo1895] | Cobo, Bk. 14 ch. 4; Rowe 1946, p. 223. |
+| Hearth clay albedo | (0.2, 0.12, 0.075) | Modelling choice | Local clay, fired by use; soot round the holes. |
+| Soot albedo | (0.035, 0.03, 0.026) | Modelling choice |  |
+| Aryballos (urpu), medium, height | (0.22, 0.33) m | Inferred[^pennMuseum] | Penn 31016: 32.5 cm high, 27.5 cm across; Met 310520: 21.9 cm; Met 309389: 29.2 cm. |
+| Aryballos (urpu), large, height | 0.7 m | Inferred[^metCollection] | Storage and brewing jars of 0.76–0.91 m are recorded in museum collections (Denver, Hearst; read in secondary summaries). Cobo gives jars of several arrobas for chicha (via Bray 2003, p. 98). |
+| Aryballos width to height | 0.85 | Inferred[^pennMuseum] | Penn 31016: 27.5 / 32.5 cm. |
+| Aryballos slip colours (orange-buff body, cream panel, maroon bands, black lines) | (0.4, 0.17, 0.08); (0.55, 0.45, 0.32); (0.16, 0.04, 0.03); (0.03, 0.025, 0.02) | Modelling choice[^metCollection] | From photographs of Met 310520 (uncalibrated): cream bands, orange-buff body, maroon stripes, black hatching, dark red neck. |
+| Cooking pot (olla) height | (0.14, 0.23) m | Inferred[^bingham1915] | Bingham 1915: beaker-shaped ollas from Machu Picchu 9–43 cm high and 10–29 cm wide, figured examples 23 × 16 cm ("very much fire-blackened") and 11 × 15.5 cm; Penn 62883 and 31972, 14 and 19 cm, with strap handles. Rowe (1946): cooking pots usually had covers. |
+| Cooking pot albedo | (0.22, 0.13, 0.08) | Modelling choice | Plain brown ware, blackened below by the fire. |
+| Wooden cup (kero) height | 0.15 m | Inferred[^metCollection] | Met 319487: 11.7 cm, 313267: 15.6 cm; rim about as wide as the height. Drunk from in pairs (Betanzos, via Bray 2003). |
+| Handled plate height and width | (0.035, 0.16) m | Inferred[^bingham1915] | Bingham 1915, type 11: 2.75–4 cm high, 13–16.5 cm wide, with a bird, llama or human head handle, "very common" at Machu Picchu. Penn 31113 and 31091 (15.7, 17.2 cm wide) are deeper coastal pieces. |
+| Grinding slab (callacha) length, width, thickness | (0.58, 0.4, 0.14) m | Modelling choice[^cobo1895] | Cobo, Bk. 14 ch. 4: flat, broad slabs (maray, the lower stone callacha) kept in the houses; Rowe (1946, p. 221) puts the grinding face about 0.2 m above the floor. No measured Inca slab found; sized to the rocker. |
+| Half-moon rocker length, height, thickness | (0.42, 0.21, 0.06) m | Documented[^cobo1895] | Cobo, Bk. 14 ch. 4: a half-moon stone two palmos long, one wide, three or four fingers thick, held by its corners and rocked; Rowe (1946, p. 221): 30–80 cm long, 20–40 cm high, about 4 cm thick, straight top, curved grinding edge. |
+| Grinding stone albedo | (0.11, 0.1, 0.09) | Modelling choice | Grey river stone, lighter where polished. |
+| Mats of maize cobs drying per courtyard | (0, 3) count | Modelling choice[^guamanPoma1615] | Guaman Poma's May page shows the maize harvest (aymoray); Cobo says maize was used once dried (via Bray 2003, p. 97). Drying on mats in the courtyard is ethnographic practice, a choice here. |
+| Reed mat size | (1, 1.8) m | Modelling choice |  |
+| Dried cob length, diameter | (0.17, 0.045) m | Modelling choice |  |
+| Maize colours (yellow, white, red, purple-black) and their shares | (0.5, 0.32, 0.05, 0.45); (0.52, 0.47, 0.34, 0.35); (0.3, 0.06, 0.04, 0.12); (0.06, 0.025, 0.045, 0.08) linear RGB, share | Modelling choice | Cuzco maize races include white, yellow and red-purple kinds; shares a choice. |
+| Bundles of maize stalks leaning on walls per courtyard | (1, 4) count | Modelling choice | Stalks (chala) kept for fuel and fodder. |
+| Dry stalk and reed albedo | (0.3, 0.24, 0.13) | Modelling choice |  |
+| Clay grain bin (pirua) height, base and top diameter | (1, 0.8, 0.6) m | Inferred[^garcilaso1609] | Garcilaso: the household bins, called pirua, were of trodden clay with much straw (Bk. V, ch. V); Cobo (Bk. 14 ch. 4): small bins outside the house; Rowe (1946, p. 220): a bin of cornstalks and mud. Size a choice. |
+| Grain bins per courtyard | (0, 2) count | Modelling choice |  |
+| Clay-and-straw albedo | (0.2, 0.16, 0.115) | Modelling choice |  |
+| Staked ground looms set up per courtyard | (0, 1) count | Modelling choice[^cobo1895] | Cobo, Bk. 14 ch. 11: the common loom was two beams held by four stakes driven into the ground, set up outside the doors or in the patios while weaving. Protzen finds no evidence that the stone rings served looms (ch. 2), and none are hung from them here. |
+| Loom beam length | 1.5 m | Documented[^cobo1895] | Cobo: beams as thick as an arm and three or four codos long (about 1.25–1.7 m). |
+| Loom stake height | 0.21 m | Documented[^cobo1895] | Cobo: stakes a palmo long; the web a palmo off the ground. |
+| Warp length between the beams | 1.9 m | Modelling choice[^cobo1895] | Long enough for Cobo's tunic web of two varas (1.67 m). |
+| Web width | 0.73 m | Documented[^cobo1895] | Cobo, Bk. 14 ch. 2: the tunic woven in one piece three and a half palmos wide; Met tunics 0.74–0.77 m. |
+| Cloth colours (undyed cream, fawn, brown; red and golden yellow bands) | (0.5, 0.44, 0.34); (0.32, 0.24, 0.16); (0.12, 0.08, 0.055); (0.33, 0.045, 0.05); (0.42, 0.28, 0.07) | Modelling choice[^metCollection] | Commoner cloth was mostly undyed camelid fibre with narrow dyed bands; red and yellow after Met 308120. |
+| Sleeping blanket (chusi) on a mat, folded by day: blanket size | (2, 1.5) m | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 4, and Rowe (1946, p. 224): the household slept on the floor under one thick wool chusi, half under and half over, on straw or a mat; no bed frames. Size a choice near the mantle Cobo gives (1.88 × 1.46 m). |
+| Doorways with a cane hurdle leaning beside them | 0.35 fraction | Inferred[^cobo1895] | Cobo: doors were closed with a hurdle of cane propped with stones; Rowe: with a hanging held down by a stone. By day the hurdle stands aside. |
+| Sacks and bundles per house | (0, 3) count | Modelling choice |  |
+| Houses with a jar beside the hearth | 0.6 fraction | Modelling choice |  |
+
 ## Ground cover
 
 | Parameter | Value | Basis | Notes |
@@ -105,3 +144,9 @@ surface reflectances in red, green and blue.
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.
 [^valer2024]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Escuela Profesional de Arqueología, Universidad Nacional de San Antonio Abad del Cusco.
 [^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023, via Earth Search (Element 84).
+[^cobo1895]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).
+[^pennMuseum]: Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.
+[^metCollection]: The Metropolitan Museum of Art, Open Access collection records for Inca objects, via the Met Collection API (collectionapi.metmuseum.org), accessed 2026-12-07.
+[^bingham1915]: Bingham, Hiram (1915). "Types of Machu Picchu pottery". *American Anthropologist* 17(2): 257–271.
+[^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
+[^garcilaso1609]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.
