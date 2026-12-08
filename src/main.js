@@ -8,6 +8,7 @@ import { PlayerControls } from './player/PlayerControls.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { TOWN } from './shared/params/index.js';
 import { createSky } from './render/sky.js';
+import { createBVHPool } from './render/bvhPool.js';
 import { formatMoment, updateHud } from './hud.js';
 import { attributions, SOURCES } from './shared/sources.js';
 import { STATUS } from './shared/params/schema.js';
@@ -34,6 +35,9 @@ renderer.toneMapping = THREE.NoToneMapping;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+// The scene is static: matrices are computed once on load, and the sky,
+// the only thing that moves, is updated by hand each frame.
+scene.matrixWorldAutoUpdate = false;
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 40000);
 camera.rotation.order = 'YXZ';
 
@@ -71,66 +75,72 @@ const materialFor = (o) => {
 };
 
 // collide: 'ground' meshes carry the player; 'solid' ones also block
-// sideways movement. Ground and buildings get bounds trees at once, for
-// collision and picking; other meshes get theirs once the browser is idle.
+// sideways movement. Every full-detail tile gets a bounds tree, built in
+// workers; ground and buildings join collision once theirs is ready, and the
+// required groups wait for them before exploring starts.
 const colliders = [];
 const solids = [];
 const pickables = [];
-const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+const buildBVH = createBVHPool(Math.max(1, Math.min(3, (navigator.hardwareConcurrency ?? 2) - 1)));
 // Small objects (the life layer) are drawn only near the camera: beyond this
 // they cover a pixel or two. Tiles are hidden by the distance to their bounds.
 // Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
 // carries the woods' colour there.
 const CULL_DISTANCE = { life: 90, vegetation: 4000 };
-const culled = [];
+// Each tile: its full mesh and simplified levels (written by the bake with
+// the distance from which each is drawn), the distance it is hidden beyond.
+const tiles = new Map();
 function addGroup(gltf, group) {
   const root = gltf.scene;
   root.name = group;
   // The scene is static: compute its matrices once.
   root.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
   root.updateMatrixWorld(true);
-  const later = [];
+  const ready = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
     for (const name of ['irradiance', 'feature']) {
+      // Simplified levels share the tile's attributes, already renamed.
+      if (!o.geometry.getAttribute(`_${name}`)) continue;
       o.geometry.setAttribute(name, o.geometry.getAttribute(`_${name}`));
       o.geometry.deleteAttribute(`_${name}`);
     }
     const material = materialFor(o);
     o.material.dispose();
     o.material = material;
-    if (CULL_DISTANCE[group]) {
+    const { part, tile: key, lod = 0, far = 0 } = o.userData;
+    const id = `${group}/${part}/${key}`;
+    let t = tiles.get(id);
+    if (!t) {
       o.geometry.computeBoundingSphere();
-      culled.push({ o, centre: o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld), radius: o.geometry.boundingSphere.radius, far: CULL_DISTANCE[group] });
+      const s = o.geometry.boundingSphere;
+      tiles.set(id, (t = { levels: [], centre: s.center.clone().applyMatrix4(o.matrixWorld), radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity }));
     }
-    if (o.userData.collide) {
-      o.geometry.computeBoundsTree();
-      colliders.push(o);
+    t.levels[lod] = { o, far };
+    // Simplified levels are only drawn; collision and picking use the tile.
+    if (lod > 0) return;
+    const collide = o.userData.collide;
+    ready.push(buildBVH(o.geometry).then(() => {
       pickables.push(o);
-      if (o.userData.collide === 'solid') solids.push(o);
-    } else {
-      later.push(o);
-    }
+      if (collide) colliders.push(o);
+      if (collide === 'solid') solids.push({ o, centre: t.centre, radius: t.radius });
+    }));
   });
-  idle(function more() {
-    const o = later.pop();
-    if (!o) return;
-    o.geometry.computeBoundsTree();
-    pickables.push(o);
-    idle(more);
-  });
+  for (const t of tiles.values()) t.levels = t.levels.filter(Boolean);
   scene.add(root);
+  return Promise.all(ready);
 }
 
 // Groups load in the manifest's order; exploring starts once the required
 // ones are in, and the rest stream in afterwards.
+MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1)));
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const required = info.groups.filter((g) => g.required);
 const requiredBytes = required.reduce((s, g) => s + g.bytes, 0);
 let loadedBytes = 0;
 const loadGroup = (g, report) => loader.loadAsync(sceneUrls[`../baked/${g.file}`], (e) => {
   if (report) status.textContent = `Loading ${Math.round(((loadedBytes + e.loaded) / requiredBytes) * 100)}%`;
-}).then((gltf) => { if (report) loadedBytes += g.bytes; addGroup(gltf, g.name); });
+}).then((gltf) => { if (report) loadedBytes += g.bytes; return addGroup(gltf, g.name); });
 try {
   for (const g of required) await loadGroup(g, true);
 } catch (err) {
@@ -156,9 +166,13 @@ const dir = new THREE.Vector3();
 const sideRay = new THREE.Raycaster();
 sideRay.firstHitOnly = true;
 const HEIGHTS = [PLAYER.stepHeight + 0.05, 1.0, PLAYER.height - 0.05];
+// Only buildings within reach of the player are tested; the list is renewed
+// with the culling, five times a second.
+let nearSolids = [];
+const REACH = 40; // m, beyond the fastest flight in a fifth of a second
 function collide(x, y, z, dx, dz) {
   const d = Math.hypot(dx, dz);
-  if (d === 0 || solids.length === 0) return [dx, dz];
+  if (d === 0 || nearSolids.length === 0) return [dx, dz];
   dir.set(dx / d, 0, dz / d);
   const r = PLAYER.radius;
   let allowed = d;
@@ -168,7 +182,7 @@ function collide(x, y, z, dx, dz) {
       side.set(x - dir.z * o, y + h, z + dir.x * o);
       sideRay.set(side, dir);
       sideRay.far = d + r;
-      const hit = sideRay.intersectObjects(solids, false)[0];
+      const hit = sideRay.intersectObjects(nearSolids, false)[0];
       if (hit) allowed = Math.min(allowed, Math.max(0, hit.distance - r));
     }
   }
@@ -305,11 +319,20 @@ function adaptResolution(dt) {
   const next = ms > 24 ? Math.max(0.6, resolution.scale - 0.1) : ms < 14 ? Math.min(1, resolution.scale + 0.05) : resolution.scale;
   if (next !== resolution.scale) { resolution.scale = next; renderer.setPixelRatio(DPR * next); }
 }
+// Five times a second: each tile shows the level for its distance (from the
+// camera to its bounds), or nothing beyond its cull distance.
 let lastCull = 0;
-function cullSmall(now) {
+function updateTiles(now) {
   if (now - lastCull < 200) return;
   lastCull = now;
-  for (const c of culled) c.o.visible = c.centre.distanceTo(camera.position) - c.radius < c.far;
+  for (const t of tiles.values()) {
+    const d = t.centre.distanceTo(camera.position) - t.radius;
+    let shown = d < t.cull ? 0 : -1;
+    if (shown === 0) for (let i = 1; i < t.levels.length; i++) if (d >= t.levels[i].far) shown = i;
+    for (let i = 0; i < t.levels.length; i++) t.levels[i].o.visible = i === shown;
+  }
+  const p = player.position;
+  nearSolids = solids.filter((s) => s.centre.distanceTo(p) - s.radius < REACH).map((s) => s.o);
 }
 
 let lastFrame = performance.now();
@@ -323,13 +346,14 @@ renderer.setAnimationLoop(() => {
   camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight, player.position.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
   sky.position.copy(camera.position);
+  sky.updateMatrixWorld();
   updateHud(hud, player);
   updateLookAt(performance.now());
   updateReader(performance.now());
-  cullSmall(performance.now());
+  updateTiles(performance.now());
   renderer.render(scene, camera);
   stats?.update();
 });
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls, renderer };
+window.__app = { player, camera, scene, controls, renderer, colliders, groundAt };

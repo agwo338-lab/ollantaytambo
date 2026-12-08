@@ -8,12 +8,15 @@
 //   fit falls back to floats.
 // - Buffers are reordered for locality and compressed with meshopt
 //   (EXT_meshopt_compression), losslessly on top of the quantization.
+// - Parts with `lod` get simplified index buffers per tile, written as extra
+//   nodes that share the tile's vertex buffers; the viewer draws them in
+//   place of the tile beyond their distance. Collision and picking keep the
+//   full tile.
 
 import { renameSync, writeFileSync } from 'node:fs';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMaterialsUnlit, KHRMeshQuantization } from '@gltf-transform/extensions';
-import { reorder } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 const DEFAULT_TILE = 100; // m
 const DEFAULT_STEP = 0.01; // m, quantization step
@@ -83,6 +86,67 @@ export function quantize(positions, step) {
   return { array, translation: origin.map((o, k) => o * step[k]), scale: [...step] };
 }
 
+
+/**
+ * Reorders a tile's vertices and triangles for the GPU's vertex cache and
+ * for compression (in place of gltf-transform's reorder, which would split
+ * the vertex buffers a tile shares with its simplified levels).
+ */
+function reorderTile(t) {
+  const index = Uint32Array.from(t.index);
+  const [remap, unique] = MeshoptEncoder.reorderMesh(index, true, true);
+  const permute = (src) => {
+    const n = src.length / remap.length;
+    const out = new src.constructor(unique * n);
+    for (let v = 0; v < remap.length; v++) {
+      const r = remap[v];
+      if (r === 0xffffffff) continue;
+      for (let k = 0; k < n; k++) out[r * n + k] = src[v * n + k];
+    }
+    return out;
+  };
+  return {
+    key: t.key,
+    index,
+    positions: permute(t.positions),
+    attributes: Object.fromEntries(Object.entries(t.attributes).map(([name, a]) => [name, a.array ? { ...a, array: permute(a.array) } : permute(a)])),
+  };
+}
+
+/**
+ * Simplified index buffers for a tile: one per level { far, error } (error in
+ * metres), skipped when a level saves less than a fifth of the triangles of
+ * the one before. Albedo and irradiance weigh in, so shadow edges and colour
+ * boundaries hold.
+ */
+function lodLevels(t, levels, lockBorder) {
+  const n = t.positions.length / 3;
+  const weights = { COLOR_0: 0.3, _IRRADIANCE: 0.15 };
+  const names = Object.keys(weights).filter((k) => t.attributes[k]);
+  const stride = names.reduce((s, k) => s + (t.attributes[k].array ?? t.attributes[k]).length / n, 0);
+  const attrs = new Float32Array(n * stride);
+  const w = [];
+  let o = 0;
+  for (const k of names) {
+    const a = t.attributes[k].array ?? t.attributes[k];
+    const c = a.length / n;
+    const scale = a instanceof Uint16Array ? 1 / 65535 : a instanceof Uint8Array ? 1 / 255 : 1;
+    for (let v = 0; v < n; v++) for (let j = 0; j < c; j++) attrs[v * stride + o + j] = a[v * c + j] * scale;
+    for (let j = 0; j < c; j++) w.push(weights[k]);
+    o += c;
+  }
+  const out = [];
+  let last = t.index.length;
+  for (const { far, error } of levels) {
+    const flags = ['ErrorAbsolute', 'Prune', ...(lockBorder ? ['LockBorder'] : [])];
+    const [index] = MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, stride, w, null, 0, error, flags);
+    if (index.length > last * 0.8 || index.length === 0) continue;
+    out.push({ far, index });
+    last = index.length;
+  }
+  return out;
+}
+
 /**
  * @param parts [{ name, label, article, geometry, collide, evidence, attributes, sunMap?, tile?, step? }]
  *   label, article: what the viewer names the part and the encyclopedia
@@ -95,10 +159,13 @@ export function quantize(positions, step) {
  *   texture, attached as the part's material texture.
  *   step: quantization step [x, y, z] in metres; parts that meet at seams
  *   must use the same step.
+ *   lod: [{ far, error }] simplified levels, drawn beyond `far` metres from
+ *   the tile's bounds; error is the simplifier's bound in metres.
  */
 export async function writeScene(file, parts, extras) {
   // file: path of the .glb to write.
   await MeshoptEncoder.ready;
+  await MeshoptSimplifier.ready;
   const doc = new Document();
   doc.createExtension(KHRMeshQuantization).setRequired(true);
   doc.createExtension(EXTMeshoptCompression).setRequired(true)
@@ -109,7 +176,7 @@ export async function writeScene(file, parts, extras) {
     .setExtension('KHR_materials_unlit', unlit.createUnlit())
     .setBaseColorFactor([1, 1, 1, 1]);
   const scene = doc.createScene('ollantaytambo-1536');
-  const stats = { tiles: 0, floatTiles: 0 };
+  const stats = { tiles: 0, floatTiles: 0, triangles: 0, lodTriangles: 0 };
 
   const TYPES = { 1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4' };
   for (const part of parts) {
@@ -123,11 +190,13 @@ export async function writeScene(file, parts, extras) {
     }
     const step = part.step ?? [DEFAULT_STEP, DEFAULT_STEP, DEFAULT_STEP];
     const tiles = tileMesh(g.attributes.position.array, part.attributes, g.index.array, part.tile ?? DEFAULT_TILE);
-    for (const t of tiles) {
-      const node = doc.createNode(`${part.name}:${t.key}`).setExtras({
-        collide: part.collide || false, part: part.name, label: part.label ?? part.name, article: part.article ?? null,
+    for (const raw of tiles) {
+      const t = reorderTile(raw);
+      const extras = {
+        collide: part.collide || false, part: part.name, tile: t.key, label: part.label ?? part.name, article: part.article ?? null,
         evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null,
-      });
+      };
+      const node = doc.createNode(`${part.name}:${t.key}`).setExtras(extras);
       const q = quantize(t.positions, step);
       const position = doc.createAccessor().setType('VEC3').setBuffer(buffer);
       if (q) {
@@ -146,15 +215,29 @@ export async function writeScene(file, parts, extras) {
         const type = TYPES[array.length / vertexCount];
         prim.setAttribute(name, doc.createAccessor().setType(type).setBuffer(buffer).setArray(array).setNormalized(normalized));
       }
-      prim.setIndices(doc.createAccessor().setType('SCALAR').setBuffer(buffer)
-          .setArray(vertexCount <= 65535 ? Uint16Array.from(t.index) : t.index));
+      const indices = (index) => doc.createAccessor().setType('SCALAR').setBuffer(buffer)
+        .setArray(vertexCount <= 65535 ? Uint16Array.from(index) : index);
+      prim.setIndices(indices(t.index));
       node.setMesh(doc.createMesh(node.getName()).addPrimitive(prim));
       scene.addChild(node);
       stats.tiles++;
+      stats.triangles += t.index.length / 3;
+      // Simplified levels share the tile's vertex buffers.
+      const levels = part.lod ? lodLevels(t, part.lod, part.collide === 'ground') : [];
+      levels.forEach(({ far, index }, i) => {
+        const lodNode = doc.createNode(`${part.name}:${t.key}:lod${i + 1}`)
+          .setExtras({ ...extras, collide: false, lod: i + 1, far });
+        if (q) lodNode.setTranslation(q.translation).setScale(q.scale);
+        const lodPrim = doc.createPrimitive().setMaterial(partMaterial);
+        for (const name of prim.listSemantics()) lodPrim.setAttribute(name, prim.getAttribute(name));
+        lodPrim.setIndices(indices(index));
+        lodNode.setMesh(doc.createMesh(lodNode.getName()).addPrimitive(lodPrim));
+        scene.addChild(lodNode);
+        stats.lodTriangles += index.length / 3;
+      });
     }
   }
   scene.setExtras(extras);
-  await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }));
   const bytes = await new NodeIO()
     .registerExtensions([KHRMaterialsUnlit, KHRMeshQuantization, EXTMeshoptCompression])
     .registerDependencies({ 'meshopt.encoder': MeshoptEncoder })

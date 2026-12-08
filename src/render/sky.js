@@ -40,9 +40,12 @@ export function createSky({ model, sunDisc }, sunDirection, { exposure, toe = 0.
       }`,
     side: THREE.BackSide,
     depthWrite: false,
+    depthFunc: THREE.LessEqualDepth,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), material);
   mesh.frustumCulled = false;
-  mesh.renderOrder = -1;
+  // Drawn last, at the far plane: the depth test then skips every pixel the
+  // land already covers, so the sky's shader runs only where it shows.
+  mesh.renderOrder = 1e6;
   return mesh;
 }

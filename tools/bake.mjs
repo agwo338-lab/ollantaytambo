@@ -103,6 +103,14 @@ const GROUPS = [
   { name: 'life', required: false },
 ];
 const GROUND_STEP = [0.02, 0.02, 0.02];
+// Simplified levels per tile (tools/bake/export.mjs): beyond `far` metres
+// from a tile's bounds the viewer draws a level whose error stays under about
+// half a pixel at that distance (1280×720, 70° field of view). Town tiles are
+// 50 m so that the full detail is drawn only close by.
+const LOD = {
+  town: [{ far: 60, error: 0.03 }, { far: 250, error: 0.12 }],
+  vegetation: [{ far: 150, error: 0.08 }, { far: 600, error: 0.3 }],
+};
 // Build order follows data/features/README.md: the terrain loads the edited
 // ground; the surveyed structures and the claims-aware typology stand on it.
 const anchors = [];
@@ -112,9 +120,9 @@ anchors.push(...town.anchors);
 const life = lifePart(anchors, town.ground);
 const parts = [
   ...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
-  ...town.parts.map((p) => ({ ...p, group: 'town' })),
-  ...surveyed.map((p) => ({ ...p, group: 'town' })),
-  { ...vegetationPart(), group: 'vegetation' },
+  ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+  ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+  { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
   ...(life ? [{ ...life, group: 'life' }] : []),
 ];
 for (const p of parts) {
@@ -376,7 +384,8 @@ async function bakeMoment(MOMENT) {
       sunMap: sunMaps[pi],
     })), { moment: MOMENT.id, group: group.name });
     const size = statSync(`baked/${file}`).size;
-    console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles` + (stats.floatTiles ? ` (${stats.floatTiles} unquantized)` : ''));
+    console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles, ${stats.triangles} triangles`
+      + (stats.lodTriangles ? ` (+${stats.lodTriangles} in simplified levels)` : '') + (stats.floatTiles ? ` (${stats.floatTiles} unquantized)` : ''));
     files.push({ name: group.name, file, required: group.required, bytes: size });
   }
   return {
