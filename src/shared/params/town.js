@@ -22,6 +22,19 @@ export const TOWN = {
       'Each building stands on a level platform at its floor, with an apron of the same level before its doors; the court keeps the gentle fall of the artificial terrace the town stands on (Protzen ch. 1) between them. Inca builders cut level seats for walls and stepped buildings with the slope (ch. 3, 4, 13); how the kancha courts of Ollantaytambo met their buildings is not recorded.'),
     blend: p('Distance over which a platform meets the court\'s natural fall', 2.0, 'm', 'choice'),
   },
+  // The levels of the esplanade (research/2026-12-08-esplanade-levels.md):
+  // the 30 m elevation model smears the Patakancha's bank into the western
+  // block column (12–13 % across the streets); Protzen calls the site
+  // "casi plano" and has terraces falling from Pata Calle to the river.
+  esplanade: {
+    pataBelowChaupi: p('Pata Calle below Chaupi Calle, at the north and the south end of the grid', [1.0, 1.5], 'm', 'inferred', 'valer2024',
+      'Valer reads Chaupi Calle as the crown, its water running to the Pata and Horno Calle channels ("lomo de pescado", p. 135); at her 3 % carriageway fall that is about 1.4 m over the 45 m column. The steeper Pata Calle channel (5 % against 3 %) would allow up to 3 m at the south end; the Chachacomayoq drain, said to run east, argues against. Between the two, rising southward.'),
+    wallHeight: p('Height of each retaining wall west of Pata Calle, at most', 2.7, 'm', 'choice', 'valer2024',
+      'Valer records "un muro de contención al extremo oeste de la calle" (p. 176) without a height; 2.7 m lies between the Laris Calle wall (2.46–2.60 m, p. 129) and the Maskabamba terrace walls (2.90 m). The drop to the river flat beside the town is taken in steps of at most this height.'),
+    tread: p('Spacing of the retaining walls (tread of the terraces below Pata Calle)', 5, 'm', 'choice', 'protzen2014',
+      'Terraces descend from Pata Calle to the river (ch. 2); their widths are not recorded.'),
+    wallTop: p('Top width of the retaining walls', 1.0, 'm', 'choice', 'protzen2014', 'Mortared fieldstone walls are 65–90 cm thick (ch. 12); a retaining wall is set a little wider.'),
+  },
   eave: p('Eave height, single-storey buildings', 3.0, 'm', 'choice'),
   eaveC: p('Eave height, two-storey house C', 4.6, 'm', 'choice'),
   spanA: p('Clear span, hall A', 4.0, 'm', 'choice'),
@@ -123,6 +136,12 @@ export const TOWN = {
     ages: p('Shares of roofs weathered, intermediate and recently thatched', [0.7, 0.2, 0.1], '', 'choice', null,
       'Ichu greys within a few years and roofs were rethatched by household from time to time, so a town shows a spread of ages; no count exists.'),
     ridgeRoll: p('Ridge cap of folded ichu: radius', 0.16, 'm', 'choice', 'lee1988', 'Lee\'s drawing labels a cap at the ridge (Protzen Fig. 13.16); its form is not recorded.'),
+    sag: p('Sag of the eave at mid-length: least and most', [0.03, 0.1], 'm', 'choice', null,
+      'Thatch beyond the wall head settles between the gables, more on older roofs; drawn per roof between the two values. Not measured.'),
+    soot: p('Darkening of the thatch at the ridge over a stove', 0.3, '', 'choice', 'cobo1895',
+      'Houses had no chimney "ni aun respiraderos para el humo" (Cobo, tomo IV p. 168), so smoke leaves through the upper thatch; fades in over the upper half of the slope. Strength not recorded.'),
+    cord: p('Cords from the gable pegs over the thatch edge: radius', 0.012, 'm', 'inferred', 'protzen2014',
+      'The outer gable pegs anchored the mat and thatch at the gable against wind (ch. 13, after Lee 1988a: 14–18); the cord itself is not recorded.'),
   },
   // Street carriageways and their water channels: Valer Barcena (2024),
   // sect. 4.3.2 and 4.4.2, measured on streets the Municipalidad and the

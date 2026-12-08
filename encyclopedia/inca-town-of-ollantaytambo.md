@@ -132,9 +132,20 @@ kancha follows the arrangement Protzen describes:[^protzen]
   courtyard.
 
 Compound walls are 1.0 m thick and 3 m high and follow the slope of the
-ground. The town's esplanade falls toward the south-south-west, so that in
-the model a court drops between 1 and 6 m from end to end, half of them by
-nearly 3 m. Each building stands on a level platform at its floor, and the
+ground. The town's esplanade falls toward the south-south-west by 2–6 % along
+the long streets. The elevation model also tilts the western column of
+blocks by 12–13 % toward Pata Calle, which no source supports: Protzen calls
+the site almost flat and has the traveller from the river enter the
+esplanade from Pata Calle without obstacle, above terraces that descend to
+the river,[^protzen] and Valer describes Chaupi Calle as a crown whose water
+runs to the channels of Pata Calle and Horno Calle.[^valer] In the model the
+western column falls from Chaupi Calle to Pata Calle by 1.0 m at the north
+end and 1.5 m at the south, and the drop from Pata Calle to the river flat,
+about 8 m in the elevation model, is taken by up to three fieldstone
+retaining walls of at most 2.7 m with terraces 5 m apart. Valer records a
+retaining wall at the west end of the streets on Pata Calle;[^valer] its
+height, and the number and spacing of the terraces below it, are modelling
+choices. Each building stands on a level platform at its floor, and the
 ground before its doorways is levelled to the same height for 1.5 m, so that
 thresholds meet the court; the platforms blend into the court's natural fall
 over 2 m. This follows the Inca practice of levelling for buildings and
@@ -144,6 +155,11 @@ met their buildings is not recorded, and the arrangement is a modelling
 choice. Roofs are thatched and pitched at 57.5°, a value within both of
 Protzen's ranges, on a frame of rafter pairs, a ridge pole and a cane mat
 after Lee's reconstruction (see [Inca architecture](inca-architecture.md)).
+The thatch beyond the walls sags slightly between the gables, and over
+houses with a stove it darkens toward the ridge, since houses had no smoke
+outlet and smoke left through the thatch.[^cobo] Cords run from the outer gable pegs round the edge of the
+thatch: Protzen, after Lee, takes the pegs to have anchored the mat and
+thatch against the wind.[^protzen]
 Walls are plastered in ochre or red; the street faces of a block share one
 clay, and a building inside differs from its kancha in about one case in four.
 The dressed base is shown bare on street faces, at a height chosen per block
@@ -246,4 +262,5 @@ roofs can be baked onto it.
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 1, 2, 7, 12 and 13 and epilogue.
 [^gm]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press. pp. 68–72, 184–190.
 [^valer]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Universidad Nacional de San Antonio Abad del Cusco. Sections 4.3.2 and 4.4.2, pp. 126–135, 174–185; Figs. 26–31.
+[^cobo]: Cobo, Bernabé (1890–1895) [1653]. *Historia del Nuevo Mundo*. Ed. Marcos Jiménez de la Espada. Seville: Sociedad de Bibliófilos Andaluces. Book 14, chapter 3; vol. IV, p. 168.
 [^osm]: OpenStreetMap contributors, ways 23812357, 23803959–23803969, data retrieved 2026.

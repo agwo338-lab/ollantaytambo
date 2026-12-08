@@ -16,7 +16,7 @@
 // was traced with it, and fades to it where its detail shrinks below a pixel.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -208,6 +208,27 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec3 c = mix(stone * pillow, albedo * 0.55, joint);
         return mix(c, albedo, smoothstep(0.04, 0.12, px));
       }
+      // Uncoursed fieldstone (pirka) laid in mud: Voronoi cells of about
+      // 0.3 m, stones flattened along the beds, with wide dark joints.
+      vec3 fieldstone(vec3 albedo, vec2 q) {
+        vec2 p = q / vec2(0.36, 0.24);
+        vec2 c = floor(p);
+        float d1 = 8.0, d2 = 8.0; vec2 id = c;
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          vec2 g = c + vec2(float(i), float(j));
+          vec2 o = g + 0.15 + 0.7 * hash2(g);
+          float d = length((p - o) * vec2(0.36, 0.24));
+          if (d < d1) { d2 = d1; d1 = d; id = g; } else if (d < d2) d2 = d;
+        }
+        float e = 0.5 * (d2 - d1); // metres to the joint, roughly
+        float px = length(fwidth(q));
+        float joint = 1.0 - smoothstep(0.012, 0.012 + px, e);
+        vec2 h = hash2(id + 17.0);
+        vec3 stone = albedo * (0.8 + 0.4 * h.x) * vec3(1.0 + 0.06 * (h.y - 0.5), 1.0, 1.0 - 0.08 * (h.y - 0.5));
+        stone *= mix(0.88, 1.0, smoothstep(0.0, 0.06, e)) * (1.0 + 0.1 * (vnoise(q * 11.0) - 0.5));
+        vec3 col = mix(stone, albedo * 0.5, joint);
+        return mix(col, albedo, smoothstep(0.05, 0.15, px));
+      }
       // The texture holds the signed distance to the nearest shadow edge
       // (128/255 on the edge, larger in sun; tools/bake/shadowfield.mjs).
       // Penumbrae here are centimetres wide, so the shadow is the edge
@@ -234,7 +255,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
           vec2 q = vec2(dot(P.xz, vec2(-h.y, h.x)), P.y); // along the face, and up
           #if SURFACE == 1
-          albedo = pattern == 2 ? ashlar(albedo, q) : plaster(albedo, q);
+          albedo = pattern == 2 ? ashlar(albedo, q) : pattern == 3 ? fieldstone(albedo, q) : plaster(albedo, q);
           #else
           if (n.y > 0.25) albedo = thatch(albedo, vec2(q.x, P.y / max(0.3, length(n.xz))));
           else if (n.y < -0.25) albedo = mat(albedo, vec2(q.x, P.y / max(0.3, length(n.xz))));

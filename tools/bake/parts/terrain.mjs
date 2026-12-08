@@ -12,6 +12,7 @@ import { TERRAIN, values } from '../../../src/shared/params/index.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../../../src/shared/sun.js';
 import { loadFeatures } from '../features.mjs';
 import { editGround } from '../ground.mjs';
+import { esplanade } from '../esplanade.mjs';
 import { removeCrowns } from '../crowns.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover } from '../landcover.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
@@ -50,8 +51,9 @@ export function loadTerrain() {
   const hf = new HeightField(heights, meta);
   // Edits keep 60 m clear of the near region's border, where it meets the
   // unedited coarse mesh.
-  const ground = editGround(hf, loadFeatures().surfaceEdits,
-    { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 });
+  // Then the esplanade's western levels and terraces (../esplanade.mjs).
+  const ground = esplanade(editGround(hf, loadFeatures().surfaceEdits,
+    { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 }));
 
   const positions = new Float32Array(n * n * 3);
   for (let row = 0; row < n; row++) {

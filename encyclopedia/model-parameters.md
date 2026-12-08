@@ -22,6 +22,10 @@ surface reflectances in red, green and blue.
 | Open corner between buildings | 1.5 m | Modelling choice |  |
 | Level apron before a building's doorways | 1.5 m | Modelling choice[^protzen2014] | Each building stands on a level platform at its floor, with an apron of the same level before its doors; the court keeps the gentle fall of the artificial terrace the town stands on (Protzen ch. 1) between them. Inca builders cut level seats for walls and stepped buildings with the slope (ch. 3, 4, 13); how the kancha courts of Ollantaytambo met their buildings is not recorded. |
 | Distance over which a platform meets the court's natural fall | 2 m | Modelling choice |  |
+| Pata Calle below Chaupi Calle, at the north and the south end of the grid | (1, 1.5) m | Inferred[^valer2024] | Valer reads Chaupi Calle as the crown, its water running to the Pata and Horno Calle channels ("lomo de pescado", p. 135); at her 3 % carriageway fall that is about 1.4 m over the 45 m column. The steeper Pata Calle channel (5 % against 3 %) would allow up to 3 m at the south end; the Chachacomayoq drain, said to run east, argues against. Between the two, rising southward. |
+| Height of each retaining wall west of Pata Calle, at most | 2.7 m | Modelling choice[^valer2024] | Valer records "un muro de contención al extremo oeste de la calle" (p. 176) without a height; 2.7 m lies between the Laris Calle wall (2.46–2.60 m, p. 129) and the Maskabamba terrace walls (2.90 m). The drop to the river flat beside the town is taken in steps of at most this height. |
+| Spacing of the retaining walls (tread of the terraces below Pata Calle) | 5 m | Modelling choice[^protzen2014] | Terraces descend from Pata Calle to the river (ch. 2); their widths are not recorded. |
+| Top width of the retaining walls | 1 m | Modelling choice[^protzen2014] | Mortared fieldstone walls are 65–90 cm thick (ch. 12); a retaining wall is set a little wider. |
 | Eave height, single-storey buildings | 3 m | Modelling choice |  |
 | Eave height, two-storey house C | 4.6 m | Modelling choice |  |
 | Clear span, hall A | 4 m | Modelling choice |  |
@@ -71,6 +75,9 @@ surface reflectances in red, green and blue.
 | Thatch thickness at the eave and at the ridge | (0.3, 0.2) m | Modelling choice[^cobo1895] | Open (T6). Cobo's "more than two codos" (0.85–1.1 m) is for old ordinary highland houses, not Inca stone buildings (Bk. 14 ch. 3). |
 | Shares of roofs weathered, intermediate and recently thatched | (0.7, 0.2, 0.1) | Modelling choice | Ichu greys within a few years and roofs were rethatched by household from time to time, so a town shows a spread of ages; no count exists. |
 | Ridge cap of folded ichu: radius | 0.16 m | Modelling choice[^lee1988] | Lee's drawing labels a cap at the ridge (Protzen Fig. 13.16); its form is not recorded. |
+| Sag of the eave at mid-length: least and most | (0.03, 0.1) m | Modelling choice | Thatch beyond the wall head settles between the gables, more on older roofs; drawn per roof between the two values. Not measured. |
+| Darkening of the thatch at the ridge over a stove | 0.3 | Modelling choice[^cobo1895] | Houses had no chimney "ni aun respiraderos para el humo" (Cobo, tomo IV p. 168), so smoke leaves through the upper thatch; fades in over the upper half of the slope. Strength not recorded. |
+| Cords from the gable pegs over the thatch edge: radius | 0.012 m | Inferred[^protzen2014] | The outer gable pegs anchored the mat and thatch at the gable against wind (ch. 13, after Lee 1988a: 14–18); the cord itself is not recorded. |
 | Carriageway cross-fall toward the channel | 0.03 m/m | Documented[^valer2024] | Measured on Chachacomayoq toward its central channel (p. 135); Valer reads Chaupi Calle as sloping toward its channels. |
 | Paving stone size | 0.2 m | Modelling choice[^valer2024] | Valer describes the carriageway stones as small, flat and laid face up (pp. 133–135) without a size; drawn as a pattern on the paving in the viewer. |
 | Water level in the supply channels | 0.5 of depth | Modelling choice | Valer, after Gibaja, gives the Pata, Horno and Laris Calle channels a supply function (consumption, irrigation, ritual) fed from the Patacancha; they run today. Half-full is a modelling choice for the dry-season morning. |
@@ -244,10 +251,10 @@ surface reflectances in red, green and blue.
 ## References
 
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.
+[^valer2024]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Escuela Profesional de Arqueología, Universidad Nacional de San Antonio Abad del Cusco.
 [^gasparini1980]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press.
 [^lee1988]: Lee, Vincent R. (1988). *The Lost Half of Inca Architecture*. Wilson, Wyoming: Sixpac Manco Publications. As relayed by Protzen (2014, ch. 13).
 [^cobo1895]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).
-[^valer2024]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Escuela Profesional de Arqueología, Universidad Nacional de San Antonio Abad del Cusco.
 [^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023, via Earth Search (Element 84).
 [^pennMuseum]: Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.
 [^metCollection]: The Metropolitan Museum of Art, Open Access collection records for Inca objects, via the Met Collection API (collectionapi.metmuseum.org), accessed 2026-12-07.

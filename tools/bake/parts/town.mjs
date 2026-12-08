@@ -21,7 +21,7 @@ import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
 import { levelGround } from '../town/platforms.mjs';
 import { buildStreets } from '../town/streets.mjs';
-import { gableFrame, gableRoof, hipFrame, hipRoof, place, sliceY, subdivide, wall, wall as shapeWall, wallHead } from '../town/shapes.mjs';
+import { gableFrame, gableRoof, hipFrame, hipRoof, place, pole, sliceY, subdivide, wall, wall as shapeWall, wallHead } from '../town/shapes.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
 
@@ -61,6 +61,48 @@ function thatchColour(p) {
   const k = r < w ? 0.12 * r / w : r < w + m ? 0.4 + 0.2 * rand(Math.round(p.z * 5.7)) : 0.8 + 0.2 * rand(Math.round(p.x * 3.3));
   return THATCH[0].map((v, i) => v + (THATCH[1][i] - v) * k);
 }
+// Smoke from the stove leaves through the upper thatch (Cobo: no smoke
+// holes), so the roofs of dwellings darken toward the ridge. Halls (over
+// 20 m) and buildings without doors keep no stove (as in ./life.mjs).
+// Returns a colour or a function of the height above the floor.
+function roofColour(spec, b, c) {
+  const doors = (spec.front?.length ?? 0) + (spec.back?.doors?.length ?? 0) + (spec.fit?.endDoors ?? []).flat().length;
+  if (spec.L > 20 || !doors) return c;
+  let top = -Infinity;
+  for (const g of b.roofs) { g.computeBoundingBox(); top = Math.max(top, g.boundingBox.max.y); }
+  const from = spec.eave + (top - spec.eave) * 0.5;
+  const k = DIM.roof.soot;
+  return (y) => { const t = Math.min(1, Math.max(0, (y - from) / (top - from))); return c.map((v) => v * (1 - k * t * t)); };
+}
+const CORD = { key: 'town:gable-cords', label: 'Cords tying the thatch to the gable pegs', kind: 'part', evidence: 'inferred', source: 'protzen2014',
+  ref: 'ch. 13, after Lee 1988a: 14–18' };
+// The retaining walls west of Pata Calle (../esplanade.mjs), in fieldstone:
+// the first is recorded (Valer), the terraces below it are a choice.
+const TERRACE = [
+  { key: 'town:pata-wall', label: 'Retaining wall on the west side of Pata Calle', kind: 'part', evidence: 'inferred', source: 'valer2024',
+    ref: 'p. 176: "un muro de contención al extremo oeste de la calle"; height a choice', pattern: 'fieldstone' },
+  { key: 'town:pata-terraces', label: 'Terrace walls below Pata Calle', kind: 'part', evidence: 'choice', source: 'protzen2014',
+    ref: 'ch. 2: terraces descend from Pata Calle to the river; number, height and spacing not recorded', pattern: 'fieldstone' },
+];
+function retainingWalls(ground, groundAlbedo, groundEntry) {
+  const walls = ground.walls?.() ?? [];
+  if (!walls.length) return [];
+  const pieces = walls.flatMap((w) => [{ g: w.geometry, id: w.index ? 2 : 1 }, ...(w.earth ? [{ g: w.earth, id: 3 }] : [])]);
+  const geometry = mergeGeometries(pieces.map((p) => p.g));
+  const count = geometry.attributes.position.count;
+  const ids = new Uint16Array(count), albedo = new Float32Array(count * 3);
+  const q = geometry.attributes.position.array;
+  let o = 0;
+  for (const p of pieces) {
+    const m = p.g.attributes.position.count;
+    ids.fill(p.id, o, o + m);
+    for (let i = o; i < o + m; i++) albedo.set(p.id === 3 ? groundAlbedo(q[i * 3], q[i * 3 + 2]) : T.albedo.channelStone, i * 3);
+    o += m;
+  }
+  return [{ name: 'town-terraces', label: 'Retaining walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', geometry, albedo,
+    features: { keys: [null, ...TERRACE, groundEntry], ids }, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02 }];
+}
+const GROUND_ENTRY = { key: 'part:town-ground', label: 'Streets and courtyards', kind: 'part', evidence: 'measured' };
 const EARTH = T.albedo.earth;
 const PLAZA_EARTH = T.albedo.plazaEarth;
 
@@ -204,7 +246,7 @@ export class Collector {
       const keyOf = (k) => { if (k !== null && !keys.includes(k)) keys.push(k); return keys.indexOf(k); };
       for (let i = 0; i < col.length; i += 3) {
         const z = zone ? zoneOf[zone[i / 3]] : null;
-        const c = z?.colour ?? color;
+        const c = z?.colour ?? (typeof color === 'function' ? color(local[i / 3]) : color);
         if (kind === 'roofs') col.set(n[i + 1] < -0.2 ? TIMBER[1] : c, i);
         else if (kind === 'walls') col.set(footColour(c, local[i / 3]), i);
         else col.set(c, i);
@@ -267,7 +309,7 @@ export function ventsAt(at, eave) {
  * gableWindow, gablePegs, rings: [positions along the front's outer face] }.
  */
 export function building({ L, depth, eave, roof, foundation, front = [], back = null, frontBoth = false, divider = null,
-  thickness = DIM.inner, pitch = PITCH, fit = {}, backFace = null }) {
+  thickness = DIM.inner, pitch = PITCH, fit = {}, backFace = null, seed = 0 }) {
   const t = thickness;
   const TAN = Math.tan(pitch);
   const walls = [];
@@ -343,7 +385,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const R = DIM.roof;
   const slab = { eave, pitch, overhang: R.overhang, thickness: R.thatch, roll: R.ridgeRoll };
   const frame = { eave, pitch, overhang: R.overhang, spacing: R.rafterSpacing, rafter: R.rafterDiameter, ridgePole: R.ridgePole };
-  const roofs = [], timber = [];
+  const roofs = [], timber = [], cords = [];
   const head = (o) => walls.push(wallHead({ eave, pitch, rafter: R.rafterDiameter, ...o }));
   const swapXZ = (g) => { const q = g.attributes.position.array; for (let i = 0; i < q.length; i += 3) [q[i], q[i + 2]] = [q[i + 2], q[i]]; return g; };
   const top = (w) => w - eave * (LEAN.outer - LEAN.inner); // wall thickness at the head
@@ -351,8 +393,22 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const backT = hasBack ? t : backFace;
   if (roof === 'gable') {
     const span = depth - 2 * lean;
-    const r = gableRoof({ length: L, span, ...slab });
+    const [s0, s1] = R.sag;
+    const r = gableRoof({ length: L, span, ...slab, sag: s0 + (s1 - s0) * rand(seed * 31 + 7) });
     roofs.push(r.thatch.translate(0, 0, lean), ...r.ridge.map((g) => g.translate(0, 0, lean)));
+    // Cords from each gable peg round the thatch edge and onto its top
+    // (src/shared/params/town.js, roof.cord): from the peg's tip out under the
+    // verge, up its face and a hand's breadth over the top.
+    const go = 0.3 + 0.02; // the slab's gable overhang, and the cord's clearance
+    for (const pg of gablePegs) {
+      const z = pg.at + z0, v = r.verge(z - lean);
+      for (const [x0, sx] of [[0, 1], [L, -1]]) {
+        const base = x0 + sx * pg.y * LEAN.outer; // the battered outer face at the peg
+        const pts = [[base - sx * 0.17, pg.y - 0.02], [x0 - sx * go, v.under - 0.03], [x0 - sx * go, v.top + 0.02], [x0 + sx * 0.25, v.top + 0.02]]
+          .map(([x, y]) => new THREE.Vector3(x, y, z));
+        for (let k = 0; k < 3; k++) cords.push(pole(pts[k], pts[k + 1], R.cord, 3));
+      }
+    }
     timber.push(...gableFrame({ ...frame, span, length: L, x0: t + 0.2, x1: L - t - 0.2 }).map((g) => g.translate(0, 0, lean)));
     head({ x0: t, x1: L - t, zo: depth - lean, dz: -1, width: top(t) });
     if (backT) head({ x0: t, x1: L - t, zo: lean, dz: 1, width: top(backT) });
@@ -365,7 +421,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: 0, x1: depth, zo: lean, dz: 1, width: top(t) })));
     walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: 0, x1: depth, zo: L - lean, dz: -1, width: top(t) })));
   }
-  return { walls, roofs, timber, niches };
+  return { walls, roofs, timber, cords, niches };
 }
 
 const evenly = (length, count, spec) =>
@@ -383,11 +439,13 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
   if (!feature && probes.some(([x, z]) => col.isClaimed(frame, pl.x + x, pl.z + z))) return;
   const site = col.ground(frame, pl, spec.L, spec.depth);
   const level = floor ?? (spec.gateAt ? col.hf.heightAt(spec.gateAt.x, spec.gateAt.z) + DIM.gate.sill : site.floor);
-  const b = building({ ...spec, foundation: site.foundation + (level - site.floor) });
+  const where = frame.map(pl.x, pl.z);
+  const b = building({ ...spec, foundation: site.foundation + (level - site.floor), seed: Math.round(where.x * 13.1) * 7919 + Math.round(where.z * 5.3) });
   const put = (g) => place(g, pl);
   col.add('walls', frame, b.walls.map(put), color, level, feature);
-  col.add('roofs', frame, b.roofs.map(put), thatchColour(frame.map(pl.x, pl.z)), level, feature);
+  col.add('roofs', frame, b.roofs.map(put), roofColour(spec, b, thatchColour(where)), level, feature);
   col.add('timber', frame, b.timber.map(put), TIMBER[0], level, feature);
+  if (b.cords.length) col.add('timber', frame, b.cords.map(put), THATCH[0], level, feature ?? CORD);
   // The building's frame for the life layer: x' along the length, z' from
   // the back (or the compound wall's outer face, `backFace` in) to the front
   // face at z' = depth. Doors count from x' = thickness.
@@ -755,7 +813,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
   };
   const streets = buildStreets({
     grid, ground: hf, groundAlbedo, nearestWall, halfStreet, onPlaza, alleys,
-    groundEntry: { key: 'part:town-ground', label: 'Streets and courtyards', kind: 'part', evidence: 'measured' },
+    groundEntry: GROUND_ENTRY,
   });
   console.log(streets.summary);
   col.anchors.push(...streets.lanes.map((l) => ({ type: 'street', ...l })), { type: 'plaza', quads: plazaQuads });
@@ -806,6 +864,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
         bias: 0.02, sunTexture: { texel: 0.25, k: 4 } },
       // Rafters and ridge poles: Lee's reconstruction (via Protzen ch. 13); sizes and spacing are choices.
       { name: 'town-timber', label: 'Roof frames', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01 },
+      ...retainingWalls(terrain.ground, groundAlbedo, GROUND_ENTRY),
     ],
   };
 }

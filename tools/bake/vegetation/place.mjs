@@ -40,7 +40,7 @@ export function densities({ cls, height: h, slope, waterDist, sunward }) {
   if (cls === COVER.WATER) return d;
   const riverside = 1 - smooth(8, 30, waterDist);
   const dry = slope > 12 ? Math.max(0, sunward) : 0;
-  // Riparian trees: a broken line along the banks.
+  // Riparian trees along the banks, grouped where they are placed.
   d.willow = riverside * band(h, 2700, 3300) * (cls === COVER.RIPARIAN ? 0.35 : 0.08);
   d.alder = riverside * band(h, 2800, 3200) * (cls === COVER.RIPARIAN ? 0.15 : 0.04);
   // Molle: field edges and the lower slopes, in loose groups.
@@ -137,7 +137,9 @@ export function placeVegetation(hf, lc, sun) {
       const small = inArea(VEG_AREA.small, x, z);
       SPECIES.forEach((sp_, si) => {
         if (!small && (sp_ === 'shrub' || sp_ === 'cactus')) return;
-        const mean = d[sp_] * (sp_ === 'willow' || sp_ === 'alder' ? 1 : clump);
+        // Along water: groups and gaps over about 40 m, never a line.
+        const bank = hash(Math.floor(c / 4), Math.floor(r / 4), 11) > 0.45 ? 1.8 : 0.2;
+        const mean = d[sp_] * (sp_ === 'willow' || sp_ === 'alder' ? bank : clump);
         const k = poissonCount(mean, hash(c, r, 101 + si));
         for (let j = 0; j < k; j++) {
           const px = x + (hash(c, r, 200 + si * 10 + j) - 0.5) * sp;

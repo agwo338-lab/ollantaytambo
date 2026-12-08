@@ -18,8 +18,8 @@ export function place(geometry, { x = 0, z = 0, theta = 0 }) {
  * Extrudes a 2D shape (x along `s`, y up) by `depth` along `n`, starting at
  * `origin`. Fixes triangle winding if (s, up, n) is left-handed.
  */
-function extrude(shape, depth, origin, s, n) {
-  let g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1, steps: 1 });
+function extrude(shape, depth, origin, s, n, steps = 1) {
+  let g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1, steps });
   if (g.index) g = g.toNonIndexed();
   const src = g.attributes.position.array;
   const out = new Float32Array(src.length);
@@ -298,22 +298,40 @@ const thatchAt = (thickness, ye, yr, y, cos) => {
  * A thatched gable roof: the thatch as one slab, thicker at the eave than at
  * the ridge, and a roll of folded ichu along the ridge. Frame: ridge along +x
  * from x=0 to x=length at z=span/2; the building's outer wall faces are at
- * z=0 and z=span. Returns { thatch, ridge }.
+ * z=0 and z=span. The part beyond the walls sags by up to `sag` m at
+ * mid-length (rows of cross-sections every metre or so keep the slab
+ * whole). Returns { thatch, ridge, verge(z) }, verge giving the underside
+ * and top of the slab at the gable ends for a z across the span.
  */
-export function gableRoof({ length, span, eave, pitch, overhang = 0.5, gableOverhang = 0.3, thickness = [0.3, 0.2], roll = 0.16 }) {
+export function gableRoof({ length, span, eave, pitch, overhang = 0.5, gableOverhang = 0.3, thickness = [0.3, 0.2], roll = 0.16, sag = 0 }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const half = span / 2 + overhang;
   const tip = eave - overhang * tan;
   const ridge = eave + (span / 2) * tan;
   const dyE = thatchAt(thickness, tip, ridge, tip, cos), dyR = thatchAt(thickness, tip, ridge, ridge, cos);
+  const topAt = (a) => tip + dyE + (ridge + dyR - tip - dyE) * (1 - a / half); // a = |z - span/2|
+  const w = span / 2;
   const shape = new THREE.Shape([
-    [-half, tip], [-half, tip + dyE], [0, ridge + dyR], [half, tip + dyE], [half, tip], [0, ridge],
+    [-half, tip], [-half, tip + dyE], [-w, topAt(w)], [0, ridge + dyR], [w, topAt(w)], [half, tip + dyE], [half, tip], [w, eave], [0, ridge], [-w, eave],
   ].map(([x, y]) => new THREE.Vector2(x, y)));
   // Shape x runs across the span (+z); extrude along +x (the ridge).
-  const thatch = extrude(shape, length + 2 * gableOverhang, V3(-gableOverhang, 0, span / 2), { x: 0, z: 1 }, { x: 1, z: 0 });
+  const total = length + 2 * gableOverhang;
+  const steps = sag > 0 ? Math.max(1, Math.round(total / 1.1)) : 1;
+  const thatch = extrude(shape, total, V3(-gableOverhang, 0, span / 2), { x: 0, z: 1 }, { x: 1, z: 0 }, steps);
+  if (sag > 0) {
+    const q = thatch.attributes.position.array;
+    for (let i = 0; i < q.length; i += 3) {
+      const out = Math.min(1, Math.max(0, (Math.abs(q[i + 2] - span / 2) - w) / overhang));
+      q[i + 1] -= sag * out * Math.sin((Math.PI * (q[i] + gableOverhang)) / total);
+    }
+  }
   const top = ridge + dyR - roll * 0.45;
   const ridgeRoll = roll > 0 ? [pole(V3(-gableOverhang - 0.05, top, span / 2), V3(length + gableOverhang + 0.05, top, span / 2), roll, 8)] : [];
-  return { thatch, ridge: ridgeRoll };
+  const verge = (z) => {
+    const a = Math.min(half, Math.abs(z - span / 2));
+    return { under: ridge - a * tan, top: topAt(a) };
+  };
+  return { thatch, ridge: ridgeRoll, verge };
 }
 
 /**

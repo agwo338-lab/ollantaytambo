@@ -24,13 +24,17 @@ const BARK = { default: [0.070, 0.056, 0.045], polylepis: [0.120, 0.060, 0.042] 
 // Crown blobs per species: [dx, y, dz, rx, ry] in metres for a plant of scale
 // 1; trunk [height, half-width]. Heights after the sources cited in
 // place.mjs, at the low end of each range.
+// Forms are choices after the growth habits (recollection, medium): willow
+// upright and open with drooping twigs, not the columnar planted form;
+// alder an irregular upright oval; molle broad and drooping; kiswar and
+// chachacomo low, many-stemmed and gnarled. Every tree leans a little.
 const FORMS = {
-  willow: { blobs: [[0, 5.2, 0, 1.7, 2.9], [0.3, 8.6, -0.2, 1.3, 2.4]], trunk: [6, 0.18] },
-  alder: { blobs: [[0, 8.0, 0, 2.8, 3.4], [1.6, 6.2, 0.8, 2.0, 2.0], [-1.4, 6.6, -0.9, 1.9, 2.1]], trunk: [6.5, 0.2] },
+  willow: { blobs: [[0, 5.0, 0, 2.3, 2.2], [1.2, 6.7, 0.5, 1.7, 1.9], [-1.1, 6.2, -0.7, 1.8, 1.8], [0.4, 4.0, -1.3, 1.5, 1.3]], trunk: [4.5, 0.18], droop: true, lean: 0.8 },
+  alder: { blobs: [[0, 7.4, 0, 2.6, 3.0], [1.8, 5.8, 0.9, 2.0, 1.9], [-1.6, 6.3, -1.0, 1.9, 2.0], [0.4, 9.2, -0.3, 1.6, 1.6]], trunk: [6.0, 0.2], lean: 0.5 },
   // Molle: a broad crown drooping to within a metre or two of the ground.
-  molle: { blobs: [[0, 3.7, 0, 3.4, 2.4], [2.2, 3.0, 0.9, 2.4, 2.0], [-2.0, 3.2, -1.1, 2.5, 1.9]], trunk: [3.0, 0.3], droop: true },
-  kiswar: { blobs: [[0, 2.8, 0, 1.9, 1.6]], trunk: [2.0, 0.12] },
-  polylepis: { blobs: [[0.3, 3.3, 0, 2.0, 1.3], [-0.9, 3.9, 0.6, 1.5, 1.1]], trunk: [3.4, 0.16] },
+  molle: { blobs: [[0, 3.7, 0, 3.4, 2.4], [2.2, 3.0, 0.9, 2.4, 2.0], [-2.0, 3.2, -1.1, 2.5, 1.9]], trunk: [3.0, 0.3], droop: true, lean: 1.2 },
+  kiswar: { blobs: [[0.4, 2.4, 0, 1.8, 1.2], [-0.9, 2.9, 0.6, 1.3, 1.0], [0.2, 1.7, -0.8, 1.1, 0.8]], trunk: [1.8, 0.14], lean: 1.0 },
+  polylepis: { blobs: [[0.3, 3.3, 0, 2.0, 1.3], [-0.9, 3.9, 0.6, 1.5, 1.1]], trunk: [3.4, 0.16], lean: 1.2 },
   shrub: { blobs: [[0, 0.55, 0, 1.1, 0.9]], trunk: null },
 };
 
@@ -147,8 +151,8 @@ function addPlant(b, p) {
   const theta = rand() * Math.PI * 2;
   const c = Math.cos(theta), sn = Math.sin(theta);
   const leaf = tint(FOLIAGE[p.species], rand);
-  // Molle crowns lean and droop; others stand straight.
-  const lean = p.species === 'molle' || p.species === 'polylepis' ? [(rand() - 0.5) * 1.2 * s, (rand() - 0.5) * 1.2 * s] : [0, 0];
+  const l = form.lean ?? 0;
+  const lean = [(rand() - 0.5) * l * s, (rand() - 0.5) * l * s];
   if (form.trunk) {
     const [th, tw] = form.trunk;
     b.prism(p.x, p.z, p.y - 0.5, p.y + th * s, tw * s * 1.3, tw * s * 0.7, 4, lean, BARK[p.species] ?? BARK.default, false);
