@@ -66,8 +66,10 @@ const materialFor = (o) => {
   const { sunMap, part, surface = null } = o.userData;
   const key = `${sunMap ? part : ''}|${surface ?? ''}`;
   if (!materials.has(key)) {
-    const map = sunMap ? { texture: o.material.map, bounds: sunMap } : null;
-    const material = createBakedMaterial(info.lighting, fog, map, featureColors, TOWN.street.stoneSize.value, surface);
+    // sunMap: the top-down texture's bounds, or 'uv' for a sun atlas whose
+    // vertices carry their texture coordinates.
+    const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null } : null;
+    const material = createBakedMaterial({ ...info.lighting, sunDirection: info.sun.direction }, fog, map, featureColors, TOWN.street.stoneSize.value, surface);
     material.uniforms.evidenceMix.value = evidenceMix;
     materials.set(key, material);
   }
@@ -99,11 +101,11 @@ function addGroup(gltf, group) {
   const ready = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
-    for (const name of ['irradiance', 'feature']) {
+    for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up']]) {
       // Simplified levels share the tile's attributes, already renamed.
-      if (!o.geometry.getAttribute(`_${name}`)) continue;
-      o.geometry.setAttribute(name, o.geometry.getAttribute(`_${name}`));
-      o.geometry.deleteAttribute(`_${name}`);
+      if (!o.geometry.getAttribute(`_${stored}`)) continue;
+      o.geometry.setAttribute(name, o.geometry.getAttribute(`_${stored}`));
+      o.geometry.deleteAttribute(`_${stored}`);
     }
     const material = materialFor(o);
     o.material.dispose();

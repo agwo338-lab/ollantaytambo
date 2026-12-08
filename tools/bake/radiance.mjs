@@ -169,8 +169,11 @@ export function createKernel(scene, sun, samples) {
       own = new MeshBVH(g);
       partBvhs.set(tex.part, own);
     }
-    const { x0, z0, texel, width, k, top, bias } = tex;
-    const W = width * k;
+    // The top-down block sits at the texture's origin; the texture may be
+    // wider (a sun atlas, bake/atlas.mjs).
+    const { k, top, bias } = tex;
+    const { x0, z0, texel, width } = tex.block;
+    const W = tex.width * k;
     const down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
     for (let i = start; i < end; i++) {
       const cx = i % width, cz = Math.floor(i / width);
@@ -189,5 +192,37 @@ export function createKernel(scene, sun, samples) {
     }
   }
 
-  return { bakeVertices, bakeTexels };
+  /**
+   * Bakes triangles [start, end) of a sun atlas: every sample whose centre
+   * lies in a triangle (in the atlas's sample grid) tests the sun from the
+   * matching point on the face. Samples no triangle covers stay EMPTY.
+   */
+  function bakeAtlas(tex, start, end, out) {
+    const { k, atlasBias: bias, tris } = tex;
+    const W = tex.width * k;
+    const o = [0, 0, 0];
+    for (let t = start; t < end; t++) {
+      const f = t * 18;
+      const ax = tris[f] * k, ay = tris[f + 1] * k, bx = tris[f + 2] * k, by = tris[f + 3] * k, cx = tris[f + 4] * k, cy = tris[f + 5] * k;
+      const det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (Math.abs(det) < 1e-12) continue;
+      const nx = tris[f + 15], ny = tris[f + 16], nz = tris[f + 17];
+      const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx) - 0.5)), x1 = Math.ceil(Math.max(ax, bx, cx) - 0.5);
+      const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy) - 0.5)), y1 = Math.ceil(Math.max(ay, by, cy) - 0.5);
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const px = x + 0.5, py = y + 0.5;
+          const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / det;
+          const l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / det;
+          const l3 = 1 - l1 - l2;
+          if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+          for (let c = 0; c < 3; c++) o[c] = l1 * tris[f + 6 + c] + l2 * tris[f + 9 + c] + l3 * tris[f + 12 + c];
+          o[0] += nx * bias; o[1] += ny * bias; o[2] += nz * bias;
+          out[y * W + x] = occluded(o, S) ? UNLIT : LIT;
+        }
+      }
+    }
+  }
+
+  return { bakeVertices, bakeTexels, bakeAtlas };
 }

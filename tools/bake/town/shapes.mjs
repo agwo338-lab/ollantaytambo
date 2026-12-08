@@ -286,6 +286,52 @@ export function pole(a, b, radius, sides = 6) {
 }
 
 /**
+ * The butts of the ichu hanging below a cut eave ("like heavy fringe outside
+ * the walls", Squier at Azángaro, via Protzen ch. 13): a sheet in the plane
+ * of the eave's cut face, from the slab's lower edge a→b down to a ragged
+ * edge. Tufts a few hand-breadths wide hang `drop` [least, most] m, with a
+ * scatter of single stalks between. `out`: horizontal unit vector away from
+ * the building; the sheet is `depth` thick, its back face inward. `sagAt(t)`
+ * lowers the top edge at t (0 at a, 1 at b), as the slab's eave sags.
+ */
+export function fringe(a, b, out, { drop = [0.03, 0.15], seed = 0, depth = 0.04, step = 0.08, sagAt = () => 0 } = {}) {
+  const len = a.distanceTo(b);
+  const n = Math.max(2, Math.round(len / step));
+  const h = (i) => { let x = Math.imul((i + seed * 7919) ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
+  // Tuft profile: smooth noise over about 0.35 m, plus per-stalk jitter.
+  const tuft = (u) => { const i = Math.floor(u), f = u - i, s = f * f * (3 - 2 * f); return h(i * 3 + 1) * (1 - s) + h(i * 3 + 4) * s; };
+  const tops = [], bots = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const top = a.clone().lerp(b, t); top.y -= sagAt(t);
+    const end = Math.min(1, Math.min(i, n - i) / 2); // corners: shorter
+    const k = Math.min(1, Math.max(0, 0.65 * tuft((t * len) / 0.35) + 0.45 * h(i * 3 + 2) - 0.05));
+    const d = drop[0] + (drop[1] - drop[0]) * k * end;
+    tops.push(top);
+    bots.push(top.clone().setY(top.y - d));
+  }
+  const back = out.clone().multiplyScalar(-depth);
+  const tris = [];
+  const quad = (p, q, r, s2, expect) => {
+    const nrm = new THREE.Vector3().subVectors(q, p).cross(new THREE.Vector3().subVectors(r, p));
+    if (nrm.dot(expect) >= 0) tris.push(p, q, r, p, r, s2); else tris.push(p, r, q, p, s2, r);
+  };
+  const down = V3(0, -1, 0);
+  for (let i = 0; i < n; i++) {
+    const [t0, t1, b0, b1] = [tops[i], tops[i + 1], bots[i], bots[i + 1]];
+    quad(t0, t1, b1, b0, out);
+    quad(t0.clone().add(back), b0.clone().add(back), b1.clone().add(back), t1.clone().add(back), out.clone().negate());
+    quad(b0, b1, b1.clone().add(back), b0.clone().add(back), down);
+  }
+  // Oriented above; fromTriangles would reorient a sheet this thin wrongly.
+  const arr = new Float32Array(tris.length * 3);
+  tris.forEach((q, i) => q.toArray(arr, i * 3));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  return geo;
+}
+
+/**
  * Thatch thickness at height y on a roof from eave level `ye` to ridge `yr`:
  * `thickness` [at the eave, at the ridge], measured square to the slope.
  */
@@ -303,7 +349,7 @@ const thatchAt = (thickness, ye, yr, y, cos) => {
  * whole). Returns { thatch, ridge, verge(z) }, verge giving the underside
  * and top of the slab at the gable ends for a z across the span.
  */
-export function gableRoof({ length, span, eave, pitch, overhang = 0.5, gableOverhang = 0.3, thickness = [0.3, 0.2], roll = 0.16, sag = 0 }) {
+export function gableRoof({ length, span, eave, pitch, overhang = 0.5, gableOverhang = 0.3, thickness = [0.3, 0.2], roll = 0.16, sag = 0, drop = null, seed = 0 }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const half = span / 2 + overhang;
   const tip = eave - overhang * tan;
@@ -331,7 +377,9 @@ export function gableRoof({ length, span, eave, pitch, overhang = 0.5, gableOver
     const a = Math.min(half, Math.abs(z - span / 2));
     return { under: ridge - a * tan, top: topAt(a) };
   };
-  return { thatch, ridge: ridgeRoll, verge };
+  const fringes = drop ? [-1, 1].map((side, k) => fringe(V3(-gableOverhang, tip, span / 2 + side * half), V3(length + gableOverhang, tip, span / 2 + side * half),
+    V3(0, 0, side), { drop, seed: seed * 2 + k, sagAt: (t) => sag * Math.sin(Math.PI * t) })) : [];
+  return { thatch, ridge: ridgeRoll, verge, fringes };
 }
 
 /**
@@ -364,7 +412,7 @@ export function gableFrame({ span, eave, pitch, overhang = 0.5, x0, x1, length, 
  * z 0..span; all four slopes share one pitch. Returns { thatch, ridge }, the
  * ridge being rolls of folded ichu along the ridge and the hips.
  */
-export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness = [0.3, 0.2], roll = 0.16 }) {
+export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness = [0.3, 0.2], roll = 0.16, drop = null, seed = 0 }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const cx = length / 2, cz = span / 2;
   const a = length / 2 + overhang, b = span / 2 + overhang;
@@ -411,7 +459,15 @@ export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness =
       ridge.push(pole(a, b.clone().lerp(a, Math.min(0.5, 0.35 / a.distanceTo(b))), roll * 0.8, 8));
     }
   }
-  return { thatch, ridge };
+  const fringes = [];
+  if (drop) {
+    for (let i = 0; i < 4; i++) {
+      const p = E[i], q = E[(i + 1) % 4];
+      const out = V3((p.x + q.x) / 2 - cx, 0, (p.z + q.z) / 2 - cz).normalize();
+      fringes.push(fringe(p, q, out, { drop, seed: seed * 4 + i }));
+    }
+  }
+  return { thatch, ridge, fringes };
 }
 
 /**

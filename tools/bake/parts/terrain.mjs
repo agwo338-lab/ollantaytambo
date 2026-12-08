@@ -222,6 +222,6 @@ export function terrainParts({ hole = null } = {}) {
   return [
     { name: 'terrain', label: 'Valley terrain', article: 'terrain-model', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
     { name: 'terrain-near', label: 'Valley floor and slopes', article: 'landscape-of-ollantaytambo-in-1536', evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4,
-      bias: 0.2, sunTexture: { texel: 2, k: 2 } },
+      bias: 0.2, sunTexture: { texel: 2, k: 2 }, surface: 'soil' },
   ];
 }

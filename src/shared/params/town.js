@@ -135,6 +135,8 @@ export const TOWN = {
       'Open (T6). Cobo\'s "more than two codos" (0.85–1.1 m) is for old ordinary highland houses, not Inca stone buildings (Bk. 14 ch. 3).'),
     ages: p('Shares of roofs weathered, intermediate and recently thatched', [0.7, 0.2, 0.1], '', 'choice', null,
       'Ichu greys within a few years and roofs were rethatched by household from time to time, so a town shows a spread of ages; no count exists.'),
+    fringe: p('Ichu hanging below the cut eave: least and most', [0.03, 0.16], 'm', 'choice', 'protzen2014',
+      'Squier saw the ichu of a standing roof at Azángaro hanging "like heavy fringe outside the walls" (via Protzen ch. 13 and G&M); its length is not recorded. Drawn in tufts of a few hand-breadths, ragged along the eave.'),
     ridgeRoll: p('Ridge cap of folded ichu: radius', 0.16, 'm', 'choice', 'lee1988', 'Lee\'s drawing labels a cap at the ridge (Protzen Fig. 13.16); its form is not recorded.'),
     sag: p('Sag of the eave at mid-length: least and most', [0.03, 0.1], 'm', 'choice', null,
       'Thatch beyond the wall head settles between the gables, more on older roofs; drawn per roof between the two values. Not measured.'),

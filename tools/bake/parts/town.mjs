@@ -100,7 +100,8 @@ function retainingWalls(ground, groundAlbedo, groundEntry) {
     o += m;
   }
   return [{ name: 'town-terraces', label: 'Retaining walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', geometry, albedo,
-    features: { keys: [null, ...TERRACE, groundEntry], ids }, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02 }];
+    features: { keys: [null, ...TERRACE, groundEntry], ids }, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02,
+    atlas: { texel: 0.1, k: 2 }, smooth: 1.2 }];
 }
 const GROUND_ENTRY = { key: 'part:town-ground', label: 'Streets and courtyards', kind: 'part', evidence: 'measured' };
 const EARTH = T.albedo.earth;
@@ -108,7 +109,7 @@ const PLAZA_EARTH = T.albedo.plazaEarth;
 
 // Roof vertices carry only sky and bounce light (their sun comes from a
 // shadow texture), so they can be coarser than walls.
-const MAX_EDGE = { walls: 1.2, roofs: 2.5, timber: 5 };
+const MAX_EDGE = { walls: 1.2, roofs: 2.5, timber: 5, fringe: 5 };
 const GROUND_STEP = 1; // m; must divide the terrain spacing
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -166,7 +167,7 @@ export class Collector {
     this.hf = ground;
     this.claimed = claimed;
     this.nearestWall = nearestWall;
-    this.items = { walls: [], roofs: [], timber: [] };
+    this.items = { walls: [], roofs: [], timber: [], fringe: [] };
     // Where the life layer (./life.mjs) furnishes: houses and courtyards.
     this.anchors = [];
   }
@@ -178,7 +179,8 @@ export class Collector {
    * entry describes the material for the feature table (a constant object).
    */
   add(kind, frame, geos, color, floor, feature = null, zones = null) {
-    for (const g of [].concat(geos)) this.items[kind].push({ frame, g, color, floor, feature, zones });
+    // The ichu fringe of the roofs is its own part (fewer sky rays).
+    for (const g of [].concat(geos)) this.items[kind === 'roofs' && g.userData.fringe ? 'fringe' : kind].push({ frame, g, color, floor, feature, zones });
   }
 
   /** Whether a block-local wall a→b runs along a traced wall (within `r` m). */
@@ -383,7 +385,9 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   // heads of the walls under a slope are built up to the rafters.
   const lean = eave * LEAN.outer;
   const R = DIM.roof;
-  const slab = { eave, pitch, overhang: R.overhang, thickness: R.thatch, roll: R.ridgeRoll };
+  const slab = { eave, pitch, overhang: R.overhang, thickness: R.thatch, roll: R.ridgeRoll, drop: R.fringe, seed };
+  // The ragged ichu below the eaves: collected as its own kind (Collector.add).
+  const fringed = (r) => r.fringes.map((g) => { g.userData.fringe = true; return g; });
   const frame = { eave, pitch, overhang: R.overhang, spacing: R.rafterSpacing, rafter: R.rafterDiameter, ridgePole: R.ridgePole };
   const roofs = [], timber = [], cords = [];
   const head = (o) => walls.push(wallHead({ eave, pitch, rafter: R.rafterDiameter, ...o }));
@@ -395,7 +399,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     const span = depth - 2 * lean;
     const [s0, s1] = R.sag;
     const r = gableRoof({ length: L, span, ...slab, sag: s0 + (s1 - s0) * rand(seed * 31 + 7) });
-    roofs.push(r.thatch.translate(0, 0, lean), ...r.ridge.map((g) => g.translate(0, 0, lean)));
+    roofs.push(r.thatch.translate(0, 0, lean), ...r.ridge.map((g) => g.translate(0, 0, lean)), ...fringed(r).map((g) => g.translate(0, 0, lean)));
     // Cords from each gable peg round the thatch edge and onto its top
     // (src/shared/params/town.js, roof.cord): from the peg's tip out under the
     // verge, up its face and a hand's breadth over the top.
@@ -414,7 +418,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     if (backT) head({ x0: t, x1: L - t, zo: lean, dz: 1, width: top(backT) });
   } else if (roof === 'hip') {
     const r = hipRoof({ length: L - 2 * lean, span: depth - 2 * lean, ...slab });
-    roofs.push(r.thatch.translate(lean, 0, lean), ...r.ridge.map((g) => g.translate(lean, 0, lean)));
+    roofs.push(r.thatch.translate(lean, 0, lean), ...r.ridge.map((g) => g.translate(lean, 0, lean)), ...fringed(r).map((g) => g.translate(lean, 0, lean)));
     timber.push(...hipFrame({ ...frame, length: L - 2 * lean, span: depth - 2 * lean }).map((g) => g.translate(lean, 0, lean)));
     // Under a hip the slope also falls toward each end, so the wedges stop
     // one wall's width short of the corners, where the end slopes come down.
@@ -786,6 +790,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
   const walls = col.build('walls');
   const roofs = col.build('roofs');
   const timber = col.build('timber');
+  const fringe = col.build('fringe');
 
   // --- Ground patch ---------------------------------------------------------
   const outline = [
@@ -860,13 +865,16 @@ export function townParts({ anchors: surveyed = [] } = {}) {
     spawn: { x: centre.x, z: centre.z, yaw: Math.atan2(-grid.U.x, -grid.U.z) }, // looking up the valley (yaw 0 faces -z)
     parts: [
       { name: 'town-ground', label: 'Streets and courtyards', article: 'inca-town-of-ollantaytambo', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4,
-        bias: 0.05, sunTexture: { texel: 0.25, k: 3 } },
+        bias: 0.05, sunTexture: { texel: 0.25, k: 3 }, surface: 'earth' },
       { name: 'town-streets', label: 'Streets and channels', article: 'inca-town-of-ollantaytambo', evidence: 'sourced',
         geometry: streets.geometry, albedo: streets.albedo, features: streets.features, collide: 'ground', footprint: 0.3, bias: 0.02,
         sunTexture: { texel: 0.25, k: 3 }, step: [0.005, 0.005, 0.005] },
-      { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02, sky: 0.5 },
+      { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02, sky: 0.5,
+        atlas: { texel: 0.1, k: 2 }, smooth: 1.2 },
       { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
-        bias: 0.02, sunTexture: { texel: 0.25, k: 3 } },
+        bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: 1.5 },
+      fringe && { name: 'town-fringe', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...fringe, surface: 'thatch', collide: false, footprint: 0.05,
+        bias: 0.01, sky: 1 / 3, atlas: { texel: 0.05, k: 2 } },
       // Rafters and ridge poles: Lee's reconstruction (via Protzen ch. 13); sizes and spacing are choices.
       { name: 'town-timber', label: 'Roof frames', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       ...retainingWalls(terrain.ground, groundAlbedo, GROUND_ENTRY),

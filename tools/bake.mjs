@@ -28,7 +28,9 @@ import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.
 import { inputHash } from './bake/cache.mjs';
 import { writeScene } from './bake/export.mjs';
 import { encodeGreyPng } from './bake/png.mjs';
-import { shadowField } from './bake/shadowfield.mjs';
+import { EMPTY, shadowField } from './bake/shadowfield.mjs';
+import { buildAtlas } from './bake/atlas.mjs';
+import { smoothIndirect } from './bake/smooth.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { terrainParts } from './bake/parts/terrain.mjs';
@@ -105,6 +107,13 @@ const t0 = Date.now();
 //   part's upward faces comes from a top-down shadow texture at this
 //   resolution instead of from the vertices, for sharp shadows. The texture
 //   stores a signed distance to the shadow edge (bake/shadowfield.mjs).
+// - atlas { texel (m), k?, bias? (m, default 0.05) }: direct sun on the part's other flat, sun-facing
+//   faces (walls, jambs, the cut edge of the thatch) comes from a texture
+//   too, one chart per plane (bake/atlas.mjs), for sharp eave and doorway
+//   shadows on walls; k follows sunTexture's where both are set.
+// - smooth: radius (m) over which sky and bounce light are averaged across
+//   each plane at export (bake/smooth.mjs), against noise on large flat
+//   faces.
 // - tile, step: export (see bake/export.mjs); parts that meet at a seam
 //   must share a step.
 // Add structures here as they are built.
@@ -204,10 +213,13 @@ async function bakeMoment(MOMENT) {
   const { exposure, toe, ...tracedLighting } = LIGHTING; // runtime-only settings
   const UP = 0.3; // faces with n.y above this take their sun from the texture
 
-  // Shadow-texture layout: the part's x/z bounds on its texel grid.
+  // Shadow-texture layout: the part's x/z bounds on its texel grid, and for
+  // parts with a sun atlas (bake/atlas.mjs) the charts of their sun-facing
+  // flat faces, packed below the top-down block in one texture.
   const textures = [];
+  const atlases = parts.map(() => null);
   parts.forEach((p, pi) => {
-    if (!p.sunTexture) return;
+    if (!p.sunTexture && !p.atlas) return;
     const pos = p.geometry.attributes.position.array;
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, top = -Infinity;
     for (let i = 0; i < pos.length; i += 3) {
@@ -215,28 +227,44 @@ async function bakeMoment(MOMENT) {
       minZ = Math.min(minZ, pos[i + 2]); maxZ = Math.max(maxZ, pos[i + 2]);
       top = Math.max(top, pos[i + 1]);
     }
-    const { texel, k = 1 } = p.sunTexture;
-    const x0 = Math.floor(minX / texel) * texel, z0 = Math.floor(minZ / texel) * texel;
-    const width = Math.ceil((maxX - x0) / texel), height = Math.ceil((maxZ - z0) / texel);
-    if (width > 4096 || height > 4096) throw new Error(`${p.name}: shadow texture ${width}×${height} exceeds 4096`);
-    textures.push({ pi, part: p.name, x0, z0, texel, k, width, height, top: top + 1, bias: p.bias ?? LIGHTING.bias });
+    const k = p.sunTexture?.k ?? p.atlas.k ?? 2;
+    let block = null;
+    if (p.sunTexture) {
+      const { texel } = p.sunTexture;
+      const x0 = Math.floor(minX / texel) * texel, z0 = Math.floor(minZ / texel) * texel;
+      const width = Math.ceil((maxX - x0) / texel), height = Math.ceil((maxZ - z0) / texel);
+      if (width > 4096 || height > 4096) throw new Error(`${p.name}: shadow texture ${width}×${height} exceeds 4096`);
+      block = { x0, z0, texel, width, height };
+    }
+    const tex = { pi, part: p.name, k, top: top + 1, bias: p.bias ?? LIGHTING.bias, block };
+    if (p.atlas) {
+      const a = buildAtlas(p.geometry, S, { texel: p.atlas.texel, skip: (n) => !!block && n[1] > UP, block });
+      atlases[pi] = a;
+      // A larger ray offset than the vertices': surveyed walls overlap a
+      // centimetre or two at their joints, and the atlas would draw the
+      // overlaps' slivers of shadow sharply.
+      Object.assign(tex, { width: a.width, height: a.height, tris: a.tris, atlasBias: p.atlas.bias ?? 0.05 });
+      console.log(`${p.name}: sun atlas ${a.width}×${a.height}, ${a.charts} charts, ${a.area.toFixed(0)} m²`);
+    } else Object.assign(tex, { width: block.width, height: block.height, tris: null });
+    textures.push(tex);
   });
-  const textured = parts.map((p) => {
-    if (!p.sunTexture) return null;
+  const textured = parts.map((p, pi) => {
+    if (!p.sunTexture && !p.atlas) return null;
     const n = p.geometry.attributes.normal.array;
     const flags = new Uint8Array(n.length / 3);
-    for (let i = 0; i < flags.length; i++) flags[i] = n[i * 3 + 1] > UP ? 1 : 0;
+    if (p.sunTexture) for (let i = 0; i < flags.length; i++) flags[i] = n[i * 3 + 1] > UP ? 1 : 0;
+    if (atlases[pi]) for (let i = 0; i < flags.length; i++) if (atlases[pi].flags[i]) flags[i] = 2;
     return flags;
   });
 
   // Sky rays per vertex for a part: its `sky` share of the bake's count.
   const skyCount = (p) => Math.max(6, Math.round(samples * (p.sky ?? 1)));
   const geometryKey = digest((h) => {
-    for (const f of ['radiance.mjs', 'shadowfield.mjs']) h.update(readFileSync(new URL(`./bake/${f}`, import.meta.url)));
+    for (const f of ['radiance.mjs', 'shadowfield.mjs', 'atlas.mjs']) h.update(readFileSync(new URL(`./bake/${f}`, import.meta.url)));
     h.update(readFileSync(new URL('../src/shared/sky.js', import.meta.url)));
     h.update(JSON.stringify({ tracedLighting, S, UP }));
     for (const p of parts) {
-      h.update(`${p.name}|${p.footprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|`);
+      h.update(`${p.name}|${p.footprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|${JSON.stringify(p.atlas ?? null)}|`);
       h.update(bytes(p.geometry.attributes.position.array));
       h.update(bytes(p.geometry.attributes.normal.array));
       h.update(bytes(p.geometry.index.array));
@@ -244,7 +272,7 @@ async function bakeMoment(MOMENT) {
   });
   const albedoKey = digest((h) => { for (const p of parts) h.update(bytes(p.albedo)); });
   const total = parts.reduce((s, p) => s + p.geometry.attributes.position.count, 0);
-  const totalTexels = textures.reduce((s, t) => s + t.width * t.height, 0);
+  const totalTexels = textures.reduce((s, t) => s + (t.block ? t.block.width * t.block.height : 0), 0);
 
   let light = null; // { vertices: Float32Array[] (5 per vertex), maps: Uint8Array[] }
   let tracedSamples = samples;
@@ -295,20 +323,26 @@ async function bakeMoment(MOMENT) {
       textured: textured[pi],
       out: new SharedArrayBuffer(p.geometry.attributes.position.count * 5 * 4),
     }));
-    const texJobs = textures.map((t) => ({
-      ...t,
-      positions: parts[t.pi].geometry.attributes.position.array,
-      index: parts[t.pi].geometry.index.array,
-      out: new SharedArrayBuffer(t.width * t.height * t.k * t.k),
-    }));
+    const texJobs = textures.map((t) => {
+      const out = new SharedArrayBuffer(t.width * t.height * t.k * t.k);
+      new Uint8Array(out).fill(EMPTY); // samples no face covers
+      return {
+        ...t,
+        positions: parts[t.pi].geometry.attributes.position.array,
+        index: parts[t.pi].geometry.index.array,
+        out,
+      };
+    });
     const batches = [];
     parts.forEach((p, pi) => {
       const count = p.geometry.attributes.position.count;
       for (let s = 0; s < count; s += 2048) batches.push(['v', pi, s, Math.min(count, s + 2048)]);
     });
     texJobs.forEach((t, ti) => {
-      const count = t.width * t.height;
+      const count = t.block ? t.block.width * t.block.height : 0;
       for (let s = 0; s < count; s += 16384) batches.push(['t', ti, s, Math.min(count, s + 16384)]);
+      const tris = t.tris ? t.tris.length / 18 : 0;
+      for (let s = 0; s < tris; s += 2048) batches.push(['a', ti, s, Math.min(tris, s + 2048)]);
     });
     // Each worker holds its own copy of the scene and its BVH: never start
     // more than three quarters of the machine's memory can hold.
@@ -327,8 +361,8 @@ async function bakeMoment(MOMENT) {
         workerData: { scene, sun: S, samples, parts: jobs, textures: texJobs, batches, counter },
       });
       w.on('message', (m) => {
-        done[m.kind] += m.done;
-        const key = m.kind === 'v' ? parts[m.i].name : `${parts[texJobs[m.i].pi].name} (sun texture)`;
+        if (m.kind !== 'a') done[m.kind] += m.done;
+        const key = m.kind === 'v' ? parts[m.i].name : `${parts[texJobs[m.i].pi].name} (sun ${m.kind === 'a' ? 'atlas' : 'texture'})`;
         cost.set(key, (cost.get(key) ?? 0) + m.ms / 1000);
         if (Date.now() - lastReport > 1000) {
           lastReport = Date.now();
@@ -358,10 +392,11 @@ async function bakeMoment(MOMENT) {
   const irradiance = parts.map((p, pi) => {
     const L = light.vertices[pi];
     const n = p.geometry.attributes.position.count;
+    const ind = p.smooth ? smoothIndirect(p.geometry, L, p.smooth) : null;
     const rgb = new Float32Array(n * 3), a = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const viaTexture = textured[pi]?.[i];
-      for (let c = 0; c < 3; c++) rgb[i * 3 + c] = L[i * 5 + c] + (viaTexture ? 0 : sunRadiance[c] * L[i * 5 + 3]);
+      for (let c = 0; c < 3; c++) rgb[i * 3 + c] = (ind ? ind[i * 3 + c] : L[i * 5 + c]) + (viaTexture ? 0 : sunRadiance[c] * L[i * 5 + 3]);
       a[i] = viaTexture ? L[i * 5 + 4] : 0;
     }
     return { rgb, a };
@@ -379,11 +414,23 @@ async function bakeMoment(MOMENT) {
     return out;
   };
   const packAlbedo = (alb) => Uint16Array.from(alb, u16);
+  // A part with an atlas stores each textured vertex's texture coordinates
+  // (_SUNUV); a top-down texture alone is addressed by x/z (bounds).
   const sunMaps = parts.map((p, pi) => {
     const ti = textures.findIndex((t) => t.pi === pi);
     if (ti < 0) return null;
     const t = textures[ti];
-    return { png: encodeGreyPng(light.maps[ti], t.width, t.height), bounds: [t.x0, t.z0, t.width * t.texel, t.height * t.texel] };
+    const png = encodeGreyPng(light.maps[ti], t.width, t.height);
+    if (!atlases[pi]) return { png, bounds: [t.block.x0, t.block.z0, t.width * t.block.texel, t.height * t.block.texel] };
+    const pos = p.geometry.attributes.position.array, uv = atlases[pi].uv, flags = textured[pi];
+    const out = new Uint16Array(flags.length * 2);
+    for (let i = 0; i < flags.length; i++) {
+      let u = 0, v = 0;
+      if (flags[i] === 2) { u = uv[i * 2]; v = uv[i * 2 + 1]; }
+      else if (flags[i] === 1) { u = (pos[i * 3] - t.block.x0) / t.block.texel; v = (pos[i * 3 + 2] - t.block.z0) / t.block.texel; }
+      out[i * 2] = u16(u / t.width); out[i * 2 + 1] = u16(v / t.height);
+    }
+    return { png, bounds: 'uv', uv: out };
   });
 
   // Sky and fog as radiance, tone-mapped at runtime like the ground: the sky
@@ -410,6 +457,9 @@ async function bakeMoment(MOMENT) {
       attributes: {
         COLOR_0: packAlbedo(p.albedo), _IRRADIANCE: packIrradiance(irradiance[pi]),
         _FEATURE: { array: vertexFeatures[pi], normalized: false },
+        ...(sunMaps[pi]?.uv ? { _SUNUV: sunMaps[pi].uv } : {}),
+        // The soil pattern's relief grows with steepness (bakedMaterial.js).
+        ...(p.surface === 'soil' ? { _UP: Uint16Array.from({ length: p.geometry.attributes.position.count }, (_, i) => u16(p.geometry.attributes.normal.array[i * 3 + 1])) } : {}),
       },
       sunMap: sunMaps[pi],
     })), { moment: MOMENT.id, group: group.name });

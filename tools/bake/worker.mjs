@@ -1,6 +1,7 @@
 // Bake worker: rebuilds the lighting kernel from shared data, then takes
 // batches from a shared counter until none are left. A batch is either a
-// range of a part's vertices or a range of a shadow texture's texels.
+// range of a part's vertices, a range of a shadow texture's texels or a
+// range of a sun atlas's triangles.
 
 import { parentPort, workerData } from 'node:worker_threads';
 import { createKernel } from './radiance.mjs';
@@ -17,6 +18,7 @@ for (;;) {
   const [kind, i, start, end] = batches[b];
   const t0 = performance.now();
   if (kind === 'v') kernel.bakeVertices(parts[i], start, end, vertexOut[i]);
-  else kernel.bakeTexels(textures[i], start, end, texelOut[i]);
+  else if (kind === 't') kernel.bakeTexels(textures[i], start, end, texelOut[i]);
+  else kernel.bakeAtlas(textures[i], start, end, texelOut[i]);
   parentPort.postMessage({ kind, i, done: end - start, ms: performance.now() - t0 });
 }
