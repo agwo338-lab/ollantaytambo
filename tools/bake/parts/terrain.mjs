@@ -14,14 +14,23 @@ import { loadFeatures } from '../features.mjs';
 import { editGround } from '../ground.mjs';
 import { esplanade } from '../esplanade.mjs';
 import { removeCrowns } from '../crowns.mjs';
+import { relief } from '../relief.mjs';
+import { loadGrid } from '../town/grid.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover } from '../landcover.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
 
 // The near region, in scene metres, with its mesh spacing. Its edges lie on
 // the 30 m grid lines.
-export const NEAR = { x0: -2010, x1: 2010, z0: -1500, z1: 1500, step: 10 };
+export const NEAR = { x0: -2010, x1: 2010, z0: -1500, z1: 1500, step: 7.5 };
 
 let cached = null;
+
+/** The street grid's x/z bounds, widened by `margin` m. */
+function townBounds(margin) {
+  const pts = loadGrid().blocks.flatMap((b) => b.corners);
+  return { x0: Math.min(...pts.map((p) => p.x)) - margin, x1: Math.max(...pts.map((p) => p.x)) + margin,
+    z0: Math.min(...pts.map((p) => p.z)) - margin, z1: Math.max(...pts.map((p) => p.z)) + margin };
+}
 
 /**
  * The terrain grid: positions, normals, per-vertex albedo, the HeightField,
@@ -52,8 +61,10 @@ export function loadTerrain() {
   // Edits keep 60 m clear of the near region's border, where it meets the
   // unedited coarse mesh.
   // Then the esplanade's western levels and terraces (../esplanade.mjs).
-  const ground = esplanade(editGround(hf, loadFeatures().surfaceEdits,
-    { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 }));
+  // Last, relief finer than the grid on the slopes, clear of the town
+  // (../relief.mjs).
+  const ground = relief(esplanade(editGround(hf, loadFeatures().surfaceEdits,
+    { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 })), hf, NEAR, [townBounds(30)]);
 
   const positions = new Float32Array(n * n * 3);
   for (let row = 0; row < n; row++) {

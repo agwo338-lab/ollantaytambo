@@ -212,6 +212,11 @@ surface reflectances in red, green and blue.
 
 | Parameter | Value | Basis | Notes |
 |---|---|---|---|
+| Greatest height of the sub-grid relief on steep ground | 8 m | Modelling choice | Ridged fractal noise of zero mean: spurs and gullies the 30 m grid smooths away. Scaled from the grid's own residual: crests of a few metres are lost between 30 m samples on slopes of 30°. Not measured. |
+| Wavelengths of the sub-grid relief: shortest and longest | (30, 240) m | Modelling choice | Longer waves the grid already carries; shorter ones the 7.5 m near mesh cannot. |
+| Slope over which the relief fades in | (0.12, 0.55) m/m | Modelling choice | Level ground (fields, fans, flats) keeps its measured surface; from about 7° the relief grows to full strength at about 29°. |
+| Distance over which the relief fades out at the near-terrain edge | 120 m | Modelling choice | So that the near mesh meets the coarse mesh without cracks. |
+| Distance over which the relief fades out round the town | 40 m | Modelling choice | Beyond the street grid and 30 m of open ground (the town ground patch, the esplanade's terraces). The town's fan is level enough to be left as measured anyway. |
 | Tree cover that marks a terrain node as wooded | 0.2 fraction | Modelling choice | Share of ESA WorldCover tree pixels in the 50 m square around a 30 m node. Wooded nodes form the patches that are corrected; open nodes are the ground they are fitted to. |
 | Tree cover lowered in full | 0.5 fraction | Modelling choice | Between this and the threshold above, a node is lowered in proportion, so that a patch fades into the open ground at its edge. |
 | Search radius for the valley bottom | 300 m | Modelling choice | The lowest node within this distance stands for the river or stream below. |
