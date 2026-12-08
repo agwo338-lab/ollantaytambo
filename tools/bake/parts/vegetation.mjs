@@ -561,11 +561,12 @@ function addPlant(b, p, det) {
   const place = (q) => [p.x + q[0] * c - q[2] * sn, p.y + q[1], p.z + q[0] * sn + q[2] * c];
   if (p.species === 'cactus') { addCactus(b, p, rand, det, place); return; }
   // Kiswar and chachacomo share a placement: half take each form.
-  const chacha = p.species === 'kiswar' && rand() < 0.5;
+  const chacha = p.species === 'kiswar' && !p.plain && rand() < 0.5;
   const grow = p.species === 'kiswar' ? (chacha ? growChachacomo : growKiswar) : GROW[p.species];
   const tree = grow(rand, p.scale, det);
-  const leaf = tint(V.foliage[p.species], rand);
-  const bark = tint(V.bark[p.species] ?? V.bark.default, rand, 0.08);
+  // Other layers grow a plant in their own colours (`foliage`, `bark`).
+  const leaf = tint(p.foliage ?? V.foliage[p.species], rand);
+  const bark = tint(p.bark ?? V.bark[p.species] ?? V.bark.default, rand, 0.08);
   for (const w of tree.wood) b.tube(w.pts.map(place), w.radii, w.sides, w.colors ?? w.pts.map(() => bark), w.cap);
   const centre = place(tree.centre);
   const mesh = det === 0 ? ANTI : ICO;

@@ -127,6 +127,36 @@ smaller than a Spanish goose and which is usually identified with the Muscovy
 duck.[^garcilaso-8] Horses, sheep, cattle, pigs and chickens arrived with the
 Spaniards.
 
+## Ornament and household rites
+
+Cobo states that the houses held none of the furnishings Spaniards counted as
+ornament: "no tienen tapicerías, retratos ni otros ornamentos de casa".[^cobo-4]
+Garcilaso says that even the royal houses had no hangings on their walls, which
+were clad instead in gold and silver.[^garcilaso-6-1] Only the houses of chiefs,
+according to Cobo, had walls painted in several colours and figures, which he
+calls crude.[^cobo-3] The seat of a lord was the *duho*, carved from one piece
+of wood in the form of a beast with short legs, its head low and its tail
+raised, the top hollowed;[^cobo-4] Pedro Pizarro describes Atahualpa's as of
+fine red wood, a little over a palmo high and kept covered with a thin
+mantle.[^pizarro-12]
+
+Betanzos attributes to Pachacuti an ordinance that every household hang at
+its door the emblem of its livelihood: the leg or jaw of a llama for a herder,
+the feathers and eggs of the birds for a keeper of fowl, and the insignia of
+their trade for hunters, fishers and farmers.[^betanzos-22] No such emblem is
+recorded at Ollantaytambo. Arriaga, writing of the central highlands in 1621,
+reports that every household kept small stones of notable colour or shape,
+some carved as llamas or as maize cobs, as its household gods (*conopa*,
+called *chanca* in Cuzco), inherited from father to son;[^arriaga-3] an Inca
+stone llama of this kind, 9.5 cm long, is in the Metropolitan Museum of
+Art.[^met-conopa] Cobo records the cantuta, a bushy shrub with crimson or
+yellow trumpet flowers, as the "flower of the Inca", much prized by the Inca
+kings,[^cobo-5-37] and Garcilaso derives the name of Cuzco's quarter
+Cantutpata from its very large bushes;[^garcilaso-7-8] neither says that it
+grew in house courts. Llama dung, dried in cakes and stacked, is the preferred
+fuel of household stoves in the modern Cusco region;[^sillar] its use in the
+Inca period has not been shown.
+
 ## The season
 
 The June solstice fell in the season after the maize harvest. Cobo places the
@@ -157,8 +187,17 @@ to the courts, dogs lie in the courts and streets, and a girl drives a few
 llamas through the streets; there are no corrals in the courts. Llama sizes
 follow the measured k'ara llamas, coat colours and counts are choices. The
 people in the courts are described in
-[People of Ollantaytambo in 1536](people-of-ollantaytambo-in-1536.md). The
-values are listed in [Model parameters](model-parameters.md).
+[People of Ollantaytambo in 1536](people-of-ollantaytambo-in-1536.md). About three
+house doors in ten have a trade emblem hung beside them, after Betanzos: a
+llama's jaw, a bunch of cobs, feathers with an egg or a coiled sling. Some
+empty niches hold a stone llama after the Metropolitan Museum's piece, a few
+grain bins carry a banded cloth and cobs on the lid, one house near the plaza
+has a duho with a mantle and a rush mat before its door, some courts have a
+stack of dung cakes, a cantuta bush or a blanket on a cord between two facing
+stone rings, and bundles of firewood lean on the street walls. All of these
+placements are choices; there are no hangings, curtains, benches or plants
+in pots, and no festival decoration, since none is recorded for the town on
+that day. The values are listed in [Model parameters](model-parameters.md).
 
 ## References
 
@@ -186,3 +225,10 @@ values are listed in [Model parameters](model-parameters.md).
 [^cano]: Cano Z., L.; Rosadio A., R.; Maturrano H., L.; Dávalos R., R.; Wheeler, J. C. (2012). "Caracterización fenotípica y análisis de ADN mitocondrial de llamas de Marcapomacocha, Perú". *Revista de Investigaciones Veterinarias del Perú* 23(3): 388–398.
 [^butkiewicz]: Butkiewicz, A. F.; Kaźmierczak, P.; Frąckowiak, H.; Zdun, M. (2023). "Preliminary biometric characteristics of Huacaya alpacas". *Animal Science and Genetics* 19(2): 59–71.
 [^rofes]: Rofes, Juan (2000). "El sacrificio de cuyes en El Yaral, comunidad prehispánica del extremo sur peruano". *Bulletin de l'Institut français d'études andines* 29(1).
+[^garcilaso-6-1]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. VI ch. 1.
+[^garcilaso-7-8]: Garcilaso (1609), Bk. VII ch. 8.
+[^pizarro-12]: Pizarro, Pedro (1986 [1571]). *Relación del descubrimiento y conquista de los reinos del Perú*, ed. G. Lohmann Villena. Lima: Pontificia Universidad Católica del Perú. Ch. 12.
+[^betanzos-22]: Betanzos, Juan de (1987 [1551]). *Suma y narración de los Incas*, ed. M. del C. Martín Rubio. Madrid: Atlas. Pt. 1 ch. 22.
+[^arriaga-3]: Arriaga, Pablo José de (1621). *Extirpación de la idolatría del Pirú*. Lima: Gerónymo de Contreras. Ch. 3.
+[^met-conopa]: Metropolitan Museum of Art, New York, object 314823, "Conopa (votive effigy)", Inca, stone, 6.4 × 4.4 × 9.5 cm.
+[^cobo-5-37]: Cobo (1890–95), Bk. 5 ch. 37, vol. 1.

@@ -12,10 +12,12 @@
 // the hook and hang down from it.
 
 import * as THREE from 'three';
-import { LIFE, values } from '../../../src/shared/params/index.js';
-import { box, cob, ellipsoid, kero, lathe, paint, rod } from './objects.mjs';
+import { LIFE, values, VEGETATION } from '../../../src/shared/params/index.js';
+import { box, cob, ellipsoid, kero, lathe, paint } from './objects.mjs';
+import { buildPlants } from '../parts/vegetation.mjs';
 
 const V = values(LIFE);
+const VEG = values(VEGETATION);
 const D = V.decor;
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const scale = (c, k) => c.map((v) => v * k);
@@ -233,45 +235,33 @@ export function clothLine(rng, span, y0, y1, sag) {
 }
 
 /**
- * A cantuta bush (Cobo Bk. 5 ch. 37): many stems from the ground, a broken,
- * rounded mass of small leaves, a scatter of crimson or yellow trumpets.
+ * A cantuta bush (Cobo Bk. 5 ch. 37): grown like the valley's kiswar
+ * (../parts/vegetation.mjs), several ascending stems and a lumpy crown of
+ * small leaves, at the cantuta's size and in its colours, with a scatter of
+ * drooping crimson or yellow trumpets on the outside of the crown.
  */
 export function cantuta(rng) {
-  const [H, W] = D.cantutaSize;
+  const [H] = D.cantutaSize;
   const [leaf, crimson, yellow] = D.cantutaColours;
+  const b = buildPlants([{ x: 0, y: 0, z: 0, species: 'kiswar', plain: true, scale: H / VEG.form.kiswar.height,
+    seed: Math.floor(rng() * 1e9), foliage: leaf, bark: [0.07, 0.06, 0.04] }], () => 2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.pos), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.nor), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.col), 3));
+  g.setIndex(b.idx);
+  const out = [g];
+  // Flowers at leaf vertices on the outside and upper part of the crown.
   const flower = rng() < 0.7 ? crimson : yellow;
-  const out = [];
-  const stem = [0.07, 0.06, 0.04];
-  for (let i = 0; i < 7; i++) {
-    const a = rng() * Math.PI * 2, lean = 0.15 + 0.25 * rng(), l = H * (0.5 + 0.3 * rng());
-    out.push(paint(new THREE.CylinderGeometry(0.01, 0.018, l, 4).translate(0, l / 2, 0).rotateZ(lean).rotateY(a), stem));
-  }
-  // Clumps of foliage, displaced so the outline breaks up.
-  const clumps = 11;
-  const tips = [];
-  for (let i = 0; i < clumps; i++) {
-    const a = rng() * Math.PI * 2, rr = (W / 2) * Math.sqrt(rng()) * 0.7;
-    const y = H * (0.35 + 0.5 * rng());
-    const r = 0.28 + 0.22 * rng();
-    const g = new THREE.IcosahedronGeometry(r, 1);
-    const p = g.attributes.position.array;
-    for (let k = 0; k < p.length; k += 3) {
-      const s = 1 + 0.35 * (Math.sin(p[k] * 23 + i) * Math.sin(p[k + 1] * 19 + 2 * i) * Math.sin(p[k + 2] * 17));
-      p[k] *= s; p[k + 1] *= s * 0.8; p[k + 2] *= s;
-    }
-    g.translate(Math.cos(a) * rr, y, Math.sin(a) * rr);
-    g.computeVertexNormals();
-    const tone = 0.8 + 0.4 * rng();
-    out.push(paint(g, (x, yy) => scale(leaf, tone * (0.7 + 0.5 * Math.min(1, yy / H)))));
-    tips.push([Math.cos(a) * rr, y, Math.sin(a) * rr, r]);
-  }
-  // Flowers on the outside of the clumps, hanging (the trumpets droop).
-  for (let i = 0; i < 26; i++) {
-    const [cx, cy, cz, r] = tips[Math.floor(rng() * tips.length)];
-    const d = new THREE.Vector3(rng() - 0.5, rng() * 0.6 - 0.1, rng() - 0.5).normalize().multiplyScalar(r * 1.02);
-    if (d.x * cx + d.z * cz < 0 && rng() < 0.6) continue; // mostly on the outside
+  const p = b.pos, c = b.col;
+  let reach = 0;
+  for (let i = 0; i < p.length; i += 3) reach = Math.max(reach, Math.hypot(p[i], p[i + 2]));
+  for (let k = 0, tries = 0; k < 30 && tries < 2000; tries++) {
+    const i = 3 * Math.floor(rng() * (p.length / 3));
+    if (c[i + 1] <= c[i] || p[i + 1] < H * 0.35 || Math.hypot(p[i], p[i + 2]) < reach * 0.6) continue;
     const f = paint(new THREE.ConeGeometry(0.018, 0.07, 5, 1, true).translate(0, -0.035, 0), mix(flower, CREAM, 0.1 * rng()));
-    out.push(f.rotateZ((rng() - 0.5) * 0.6).translate(cx + d.x, cy + d.y, cz + d.z));
+    out.push(f.rotateZ((rng() - 0.5) * 0.6).rotateY(rng() * 6.3).translate(p[i], p[i + 1], p[i + 2]));
+    k++;
   }
   return out;
 }

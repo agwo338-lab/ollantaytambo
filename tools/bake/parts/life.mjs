@@ -104,7 +104,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
       geos.push(g);
     }
     counts[kind]++;
-    if (process.env.LIFE_WHERE?.split(',').includes(kind)) console.log(`life: ${kind} at ${p.x.toFixed(1)} ${p.z.toFixed(1)}`);
+    if (process.env.LIFE_WHERE?.split(',').includes(kind)) console.log(`life: ${kind} at ${p.x.toFixed(1)} ${p.z.toFixed(1)} facing ${f.x.toFixed(2)} ${f.z.toFixed(2)}`);
     taken.add(p, Math.min(reach, 3));
   }
   // Ground already taken, for placing people and animals clear of objects and each other.
