@@ -1,7 +1,9 @@
 // Shading for the baked scene. Per vertex the bake stores albedo and
 // irradiance: RGB is sky and bounce light (plus the shadowed sun, where the
 // vertex carries it), A is n·S on faces whose sun visibility comes from the
-// part's top-down shadow texture. The shader adds that sun term, multiplies
+// part's shadow texture: a top-down texture, or a sun atlas whose charts
+// hold the flat sun-facing faces (walls, jambs, eave edges); vertices in a
+// chart carry their atlas coordinates (`sunUv`). The shader adds that sun term, multiplies
 // by albedo, applies distance fog in radiance space, then exposure and the
 // tone curve the sky uses. Keeping these apart from the stored data lets
 // albedo, exposure and fog change without tracing rays again.

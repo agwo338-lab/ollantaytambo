@@ -15,7 +15,11 @@ for commands and layout.
   Parts with a `sunTexture` take direct sun on upward faces (n.y > 0.3) from
   a top-down shadow texture instead: a signed distance field
   (`tools/bake/shadowfield.mjs`) whose edge contour the shader extracts, so
-  shadow edges stay straight up close. Traced light is cached
+  shadow edges stay straight up close. Parts with an `atlas` do the same for
+  flat, sun-facing faces of any orientation (walls, jambs): each plane is a
+  chart in a per-part sun atlas (`tools/bake/atlas.mjs`, vertices carry
+  `_SUNUV`), which also holds the top-down texture. `smooth` averages sky and
+  bounce over coplanar vertices (`tools/bake/smooth.mjs`). Traced light is cached
   (`baked/<moment>/light.bin`) keyed on geometry and lighting, so albedo/exposure
   changes re-export in seconds; `--relight` forces a trace. The lighting
   kernel (`tools/bake/radiance.mjs`) runs in worker threads; results must not
