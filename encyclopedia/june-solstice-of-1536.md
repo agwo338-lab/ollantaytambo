@@ -41,7 +41,8 @@ the June solstice.[^garcilaso] In June 1536 Cusco was under siege by the forces
 of Manco Inca, who had surrounded the city on 6 May and directed the siege
 from Calca.[^siege] In the agricultural year recorded by Guaman Poma, the maize
 harvest falls in May, and June is a month of rest after the harvest, given to
-digging tubers and storing food.[^guamanpoma]
+digging tubers and storing food.[^guamanpoma] Who was in the town on the day is
+described in [People of Ollantaytambo in 1536](people-of-ollantaytambo-in-1536.md).
 
 ## In the model
 

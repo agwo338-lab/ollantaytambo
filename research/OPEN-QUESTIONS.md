@@ -78,12 +78,15 @@ history), **dropped**.
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| H1 | Where Manco was in May–September 1536 (Calca or Ollantaytambo) | site-layout 3, in-1536 1, town-plan 8 | open | Titu Cusi, Hemming, Pedro Pizarro unread |
+| H1 | Where Manco was in May–September 1536 (Calca or Ollantaytambo) | site-layout 3, in-1536 1, town-plan 8 | partial | people-1536 §1.1: Titu Cusi (1570) and the Relación del sitio place him at Calca through the first siege; he moved to Tambo after the Calca raid, undated; Pedro Pizarro (Spanish text) has the court at Tambo only after about September. Probability of his presence on 11 June about 0.25 (inferred). Open: the date of the move (Hemming, Betanzos, Herrera, Murúa); where Sacsasiray was |
 | H2 | Exact date of Hernando Pizarro's attack | in-1536 4 | open | |
-| H3 | Population and garrison in June 1536 | in-1536 7, daily-life 11 | partial | Protzen's ~1,000 only. daily-life 11 adds whether the town was provisioned for war (Titu Cusi, Pedro Pizarro, Hemming unread; see H5) |
-| H4 | Any Inti Raymi-type ceremony in June 1536 | in-1536 8, daily-life 4 | partial | daily-life §3.5 (Garcilaso Bk. VI ch. XX): Cuzco's three-day no-fire fast precedes the festival, so 11 June could fall in the fast, which bears on hearth smoke at 09:00. Whether provincial estates observed it, and the Julian/Gregorian question for the Inca calendar (Molina, Cobo, Betanzos), are open (see M3) |
-| H5 | Hemming's text; Relación del sitio del Cuzco; Herrera, Cobo, Betanzos, Murúa | in-1536 2–3, daily-life 11 | open | daily-life adds Titu Cusi (1570) and Pedro Pizarro (1571) read directly; Cobo and Betanzos reached only through Bray |
+| H3 | Population and garrison in June 1536 | in-1536 7, daily-life 11 | modelled | people-1536 §1.2: no figure exists; no standing garrison, the adult men levied to Cuzco; shares by group and visible densities are choices in the registry (people). Open: Glave and Remy 1983, the 1540s encomienda records and visitas for the population and its mitmaq groups; whether fortress labour was already assembled in June |
+| H4 | Any Inti Raymi-type ceremony in June 1536 | in-1536 8, daily-life 4 | modelled | people-1536 §2.4: Cobo Bk. 13 ch. 28 describes the Inti Raymi as a rite of the royal-blood Incas on Cuzco's hills; Rowe (1946: 400) says it was held differently and at other times elsewhere. No source places a festival or a fire ban at Ollantaytambo; the model keeps ordinary household work (see M3) |
+| H5 | Hemming's text; Relación del sitio del Cuzco; Herrera, Cobo, Betanzos, Murúa | in-1536 2–3, daily-life 11 | partial | people-1536 read Titu Cusi (Urteaga 1916), the Relación del sitio (1879) and Pedro Pizarro (Lohmann 1986) in Spanish, and Cobo directly. Hemming (lending-only), Herrera, Betanzos, Murúa still unread |
 | H6 | Which river was diverted for the 1537 flooding | site-layout 6 | open | |
+| H7 | When exactly Manco moved from Calca to Tambo, and whether any labour levy was already at Ollantaytambo in June | people-1536 1, 3 | open | Hemming, Betanzos, Herrera, Murúa |
+| H8 | Where Sacsasiray was (Manco's feast during the Calca raid) | people-1536 2 | open | Urteaga places it near Soray, north-west of Ollantaytambo |
+| H9 | Whether Manco's army held captured horses by June 1536 | animals 6 | modelled | None in the scene; Pizarro mentions only the pasture raids and a horse killed at the Tambo gate in 1537 |
 
 ## Daily life and material culture
 
@@ -91,20 +94,31 @@ history), **dropped**.
 |---|---|---|---|---|
 | M1 | What Nuñez del Prado (1966–67) and Gibaja (1984) based the loom attribution of the stone rings on; any loom parts, spindle whorls or weaving tools from the kanchas; which loom type and height a ring at 1.8–2.0 m implies (Guaman Poma's weaving drawings not viewed) | daily-life 1, 3 | partial | household-objects: Cobo Bk. 14 ch. 11 gives the common loom as staked on the ground outside doors or in patios, and a wall-leaning frame for fine cloth; no source ties looms to the rings. Warp lengths and Guaman Poma's loom pages still open (M12) |
 | M2 | Cobo Bk. 14 ch. 4 in full (house, doors, beds, mats) and Rowe (1946: 223–224, 292) in the original | daily-life 2 | answered | household-objects: Spanish text (1890–95 ed.) and Rowe in Bulletin 143 read; Hamilton page equivalents still open (M14) | Currently read via Bray (2003) and via Protzen ch. 2; archive.org copies are lending-only |
-| M3 | Whether the three-day fire fast was observed outside Cuzco and falls on 11 June 1536 | daily-life 4 | open | Same as the second half of H4; Betanzos, Molina, Cobo |
-| M4 | Number and type of animals kept in a kancha; llama herds, corrals and colour proportions (Guaman Poma, Flores Ochoa, Cieza, Cobo Bk. 9) | daily-life 5 | open | Counts in the proposed parameters are choices |
+| M3 | Whether the three-day fire fast was observed outside Cuzco and falls on 11 June 1536 | daily-life 4 | partial | people-1536 §2.4: nothing in Cobo, Rowe, Guaman Poma or the Relación extends the fast beyond Cuzco; the model keeps hearth smoke. Betanzos, Molina and Polo de Ondegardo still unread |
+| M4 | Number and type of animals kept in a kancha; llama herds, corrals and colour proportions (Guaman Poma, Flores Ochoa, Cieza, Cobo Bk. 9) | daily-life 5 | partial | animals §1–4: Cobo, Rowe and Garcilaso read; commoners limited to ten llamas; cuy in the kitchens; dogs and Muscovy ducks; measured llama and alpaca sizes from modern herds. No source puts a herd inside a kancha; counts and colour shares remain choices. Open: A1–A6 below |
 | M5 | Dimensions and stone types of batan and una from Cuzco-region excavations (Machu Picchu, Chokepukio, Pisaq); Yale Peabody Machu Picchu catalogue | daily-life 6 | partial | household-objects: rocker 0.42 × 0.21 × 0.05–0.07 m (Cobo), 0.30–0.80 m long (Rowe); base slab size still unmeasured (Bingham 1930 fig. 193) |
 | M6 | A household assemblage from Machu Picchu (Bingham; Burger & Salazar 2003, 2004): counts of aryballos, plates, spindle whorls, tweezers, needles, grinding stones | daily-life 7 | partial | household-objects: Bingham 1915 pot sizes; one room with 34 ollas, 7 aryballoi, 15 plates (Bastante et al. 2020); Burger & Salazar not reached |
 | M7 | Colour of Ollantaytambo plaster and mortar (Munsell samples) and soot evidence on interior walls; reconcile with the model's three-hue choice | daily-life 8 | open | Overlaps T4 |
 | M8 | Reflectance of Inca camelid fibre dyed with cochineal, Relbunium, indigo; Munsell values from conservation reports (Phipps 2011; Cardon 2007) | daily-life 9 | open | Museum colour samples in the note are display-referred, not albedo |
 | M9 | Whether maize was stored shelled in jars or on the cob in bins, and in which buildings | daily-life 10 | open | Protzen ch. 5 finds no pottery in the qollqa |
-| M10 | Weapons and equipment of Inca soldiers in 1536 (Guaman Poma, Betanzos) | daily-life 12 | open | Bears on the 0–4 armed men proposed for the street |
+| M10 | Weapons and equipment of Inca soldiers in 1536 (Guaman Poma, Betanzos) | daily-life 12 | answered | people-1536 §3.4: Cobo Bk. 14 ch. 9, Rowe (1946: 274–276), Guaman Poma p. 196: quilted cotton armour, cane or cotton helmets, round back shield, sling, star-headed mace, macana |
 | M11 | Plan size and pot-hole diameters of an Inca clay stove (Bingham 1930 figs. 125–126; Rowe pl. 77 g; Quave, Kennedy & Covey 2019 on Maras kitchens) | household-objects 1 | open | Model uses a 0.5 × 0.4 m plan, a choice |
 | M12 | Loom warp lengths; Guaman Poma's weaving pages (pp. 215, 217, 564, 645, 647); Franquemont, Cahlander, A. P. Rowe | household-objects 3 | open | |
 | M13 | Whether frost-and-sun chuño making happens at 2,790 m in June | household-objects 5 | open | Needs frost frequency at Ollantaytambo |
 | M14 | Hamilton (1990) page equivalents for the Cobo passages read in the 1890–95 Spanish edition | household-objects 4 | open | |
 | M15 | Rowe's indoor pirwa and plastered floor pits: verify González Holguín (1608: 285); meaning of *qona* and *raki* in the Machu Picchu excavation lists | household-objects 6, 7 | open | |
 | M16 | Measured jars and hearths from household floors at Huánuco Pampa (Morris & Thompson 1985; Morris 1981); whether Cobo's commoner households apply to estate staff | household-objects 8, 9 | open | Ollantaytambo excavation data: T8 |
+| M17 | Skin, hair and cloth reflectance for Andean people and undyed camelid fibre | people-1536 6 | open | Model uses choice albedos; overlaps M8 |
+| M18 | Ear-spool size (Rowe ~5 cm vs Cobo palm-size) and Cobo's men's pigtail | people-1536 7 | open | Cuzco museum spools; Guaman Poma at high resolution |
+| M19 | Mitmaq groups settled at Ollantaytambo and their headdress | people-1536 8 | open | A 16th-century visita would name them |
+| M20 | Work at 09:00: time-of-day patterns of household and field work | people-1536 9 | modelled | Activity shares are choices; leads Flores Ochoa, Murra |
+| M21 | Guaman Poma's drawings at full resolution (decoration, tocapu; llama, dog and cuy figures, pp. 225, 320, 891, 1160) | people-1536 10, animals 7 | open | 550 px images suffice for posture |
+| M22 | Inca-period sizes of llama, alpaca, cuy and dog from archaeology (Wheeler et al. 1995; Sandweiss & Wing 1997; Machu Picchu fauna) | animals 1, 5 | open | Modern herds are the proxies in the registry |
+| M23 | Herd colour division (Acosta Bk. 4 ch. 41; Garcilaso Bk. VI) and any llama colour census | animals 2, 10 | open | Colour shares are a choice |
+| M24 | Whether ear tassels, ribbons, bells and pack pads are Inca-period | animals 3 | open | Bells probably colonial; the model uses tassels only |
+| M25 | Corrals in excavated kanchas at Ollantaytambo | animals 4 | open | Protzen reports none; the model keeps llamas out of the courts |
+| M26 | Ethnography of cuy keeping (Gilmore 1950; Morales 1995) | animals 8 | open | |
+| M27 | Cobo's 6–8 arrobas llama load: error or another arroba | animals 9 | open | Garcilaso's 3–4 arrobas used |
 
 ## Sun and sky
 

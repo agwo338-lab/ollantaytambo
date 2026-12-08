@@ -558,6 +558,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
     groundEntry: { key: 'part:town-ground', label: 'Streets and courtyards', kind: 'part', evidence: 'measured' },
   });
   console.log(streets.summary);
+  col.anchors.push(...streets.lanes.map((l) => ({ type: 'street', ...l })), { type: 'plaza', quads: plazaQuads });
 
   const pos = new Float32Array(nx * nz * 3);
   const alb = new Float32Array(nx * nz * 3);

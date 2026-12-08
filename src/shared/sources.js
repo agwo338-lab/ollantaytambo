@@ -72,6 +72,38 @@ export const SOURCES = {
     licence: 'CC0 1.0 (Met Open Access)',
     attribution: 'Object data: The Metropolitan Museum of Art, Open Access (CC0).',
   },
+  verano2003: {
+    kind: 'work',
+    cite: 'Verano, John W. (2003). "Human skeletal remains from Machu Picchu: a reexamination of the Yale Peabody Museum\'s collections". In Burger, R. L.; Salazar, L. C. (eds.), *The 1912 Yale Peruvian Scientific Expedition Collections from Machu Picchu: Human and Animal Remains*. Yale University Publications in Anthropology 85, pp. 65–117. Read in the Spanish reprint (Ministerio de Cultura, 2020).',
+  },
+  tituCusi1570: {
+    kind: 'work',
+    cite: 'Titu Cusi Yupanqui (1916 [1570]). *Relación de la conquista del Perú y hechos del Inca Manco II* [the *Instrucción* to Lope García de Castro], ed. H. H. Urteaga. Colección de libros y documentos referentes a la historia del Perú 2. Lima: Sanmartí.',
+  },
+  relacionSitio1879: {
+    kind: 'work',
+    cite: 'Anonymous (1879 [1535–39]). "Relación del sitio del Cuzco y principio de las guerras civiles del Perú". In *Varias relaciones del Perú y Chile*, Colección de libros españoles raros ó curiosos 13. Madrid: Ginesta, pp. 1–195.',
+  },
+  pizarro1571: {
+    kind: 'work',
+    cite: 'Pizarro, Pedro (1986 [1571]). *Relación del descubrimiento y conquista de los reinos del Perú*, ed. G. Lohmann Villena. Lima: Pontificia Universidad Católica del Perú, Fondo Editorial.',
+  },
+  cano2012: {
+    kind: 'work',
+    cite: 'Cano Z., L.; Rosadio A., R.; Maturrano H., L.; Dávalos R., R.; Wheeler, J. C. (2012). "Caracterización fenotípica y análisis de ADN mitocondrial de llamas de Marcapomacocha, Perú". *Revista de Investigaciones Veterinarias del Perú* 23(3): 388–398.',
+  },
+  condor2022: {
+    kind: 'work',
+    cite: 'Condor, J. R.; Paucar, Y.; Paucar, R. (2022). "Caracterización morfológica, parámetros productivos y características textiles en llamas (*Lama glama*) K\'ara en Huancavelica". *Revista de Investigaciones Agropecuaria Science and Biotechnology* 2(3): 21–31. doi:10.25127/riagrop.20223.846.',
+  },
+  butkiewicz2023: {
+    kind: 'work',
+    cite: 'Butkiewicz, A. F.; Kaźmierczak, P.; Frąckowiak, H.; Zdun, M. (2023). "Preliminary biometric characteristics of Huacaya alpacas". *Animal Science and Genetics* 19(2): 59–71. doi:10.5604/01.3001.0053.7570.',
+  },
+  rofes2000: {
+    kind: 'work',
+    cite: 'Rofes, Juan (2000). "El sacrificio de cuyes en El Yaral, comunidad prehispánica del extremo sur peruano". *Bulletin de l\'Institut français d\'études andines* 29(1).',
+  },
   pennMuseum: {
     kind: 'dataset',
     cite: 'Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.',

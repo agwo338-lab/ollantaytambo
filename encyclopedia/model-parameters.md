@@ -123,6 +123,58 @@ surface reflectances in red, green and blue.
 | Sacks and bundles per house | (0, 3) count | Modelling choice |  |
 | Houses with a jar beside the hearth | 0.6 fraction | Modelling choice |  |
 
+## People
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Adult man, stature (mean, spread) | (1.57, 0.05) m | Measured[^verano2003] | Machu Picchu burials, n = 8, range 1.48–1.68 m (Genovés formula). Modern Cuzco Quechua men 1.588 m (Stinson 1990, in Verano table 4). Spread a choice. |
+| Adult woman, stature (mean, spread) | (1.483, 0.045) m | Measured[^verano2003] | Machu Picchu burials, n = 10, range 1.38–1.56 m. Modern Cuzco Quechua women 1.463 m. |
+| Children shown, stature range | (0.8, 1.35) m | Modelling choice | Ages about 2 to 12; Guaman Poma's age classes, no size source. |
+| Share of adults with a bound (annular) head shape | 0.2 | Inferred[^verano2003] | 23.3% annular and 21.7% occipital flattening among 60 Machu Picchu crania, read by Verano as the mixed origins of estate retainers (mitmaq, yanakuna). Ollantaytambo's share is unknown. |
+| Man's tunic (uncu), width and drop | (0.73, 0.83) m | Documented[^cobo1895] | Cobo Bk. 14 ch. 2: woven 3½ palmos wide and two varas long, folded, sleeveless, reaching to three or four fingers above the knee. Met tunics are 0.73–0.87 m wide. |
+| Man's cloak (yacolla), length and width | (1.88, 1.46) m | Documented[^cobo1895] | Cobo Bk. 14 ch. 2: 2¼ by 1¾ varas, knotted on the left shoulder; Rowe (1946, p. 234) about 1.9 × 1.5 m. Worn at 09:00 in June, when mornings are cold. |
+| Share of working women without the shawl (lliclla) | 0.85 | Inferred[^cobo1895] | Cobo Bk. 14 ch. 2: women take the lliclla off to work and at home; worn in the street and when travelling. |
+| Headband (llautu) width | (0.05, 0.08) m | Inferred[^cobo1895] | Cobo: braid wound to the width of a hand; Rowe: 5–6 cm. Mitmaq groups kept their own headdress (Rowe 1946, p. 269). |
+| Woman's belt (chumpi) width | 0.12 m | Modelling choice[^cobo1895] | Cobo: a broad, thick, patterned sash wound many times round the waist; width a choice. |
+| Star-headed mace (champi), shaft length | 1 m | Documented[^rowe1946] | Rowe 1946, p. 275: about 1 m; Cobo Bk. 14 ch. 9: from cane length to lance length; copper head with six points. |
+| Small round back shield, diameter | 0.4 m | Modelling choice[^cobo1895] | Cobo Bk. 14 ch. 9: small round rodelas of palm slats and cotton worn on the back; size a choice. |
+| Armed men in the town | (2, 4) count | Modelling choice[^pizarro1571] | No standing garrison: the adult men were levied to Cuzco (Titu Cusi; Pizarro p. 141). A few sentries and runners. Quilted cotton, sling, mace and round shield after Cobo Bk. 14 ch. 9 and Guaman Poma p. 196. |
+| People in a kancha court at 09:00 | (4, 9) count | Modelling choice | About 26 residents per kancha (Protzen's ~1,000 over about 38 kanchas), fewer with the men away; most adults working in the court in the morning. |
+| People per 100 m of street | (4, 8) count | Modelling choice | Streets between blank walls are thoroughfares: people carrying, spinning as they walk, herding. |
+| People in the plaza at 09:00 | (15, 30) count | Modelling choice | Not a market: a few groups talking or seated, a halted llama train and its drivers, one or two officials. |
+| Shares of the people present: children, women, men, elderly, officials, armed | (0.35, 0.3, 0.15, 0.12, 0.05, 0.03) | Modelling choice[^tituCusi1570] | The adult men mostly with the army at Cuzco or Calca (Titu Cusi; Relación del sitio; Pizarro p. 141). Guaman Poma's census age classes (pp. 195–236). No count exists for the town. |
+| Probability that Manco Inca was in the town on 11 June | 0.25 | Inferred[^tituCusi1570] | Titu Cusi and the Relación del sitio place him at Calca through the first siege; Pizarro has the court at Tambo only from about September. The model shows the town without him, and nothing of the fortress works, levy or prisoners of the following months. |
+| Skin albedo | (0.26, 0.115, 0.055) | Modelling choice | Sun-weathered; no measured reflectance used. |
+| Hair albedo | (0.013, 0.009, 0.008) | Modelling choice |  |
+| Cloth: undyed camelid wool, cream, fawn, brown, dark brown | (0.61, 0.515, 0.352); (0.392, 0.216, 0.093); (0.156, 0.076, 0.034); (0.038, 0.023, 0.016) | Modelling choice[^rowe1946] | Rowe (1946, p. 242): ordinary cloth mostly undyed, in the natural colours of the wool, sometimes warp-striped. |
+| Cloth: dyed red, madder orange, yellow, blue, green-grey | (0.305, 0.013, 0.021); (0.402, 0.061, 0.021); (0.61, 0.305, 0.017); (0.026, 0.053, 0.156); (0.053, 0.08, 0.045) | Modelling choice | Belts, bands and the cloth of officials; colours from museum textiles, uncalibrated. |
+| Share of garments in dyed colours (commoners) | 0.25 | Modelling choice |  |
+
+## Animals
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Llama height at the withers | (1, 1.2) m | Measured[^condor2022] | K'ara llamas of Huancavelica 1.00 m; the large Marcapomacocha type 1.23 m (Cano et al. 2012). Cobo: "vara y media" (1.25 m). |
+| Llama trunk length | (0.98, 1.19) m | Measured[^cano2012] | Point of shoulder to point of buttock; Huancavelica 0.98 m (Condor et al. 2022), Marcapomacocha 1.185 m. |
+| Llama neck length | 0.7 m | Measured[^cano2012] | 0.706 ± 0.048 m (Marcapomacocha); 0.703 m (Huancavelica). |
+| Llama face, ear and tail length | (0.26, 0.196, 0.3) m | Measured[^cano2012] | Face 26.2 cm, ears 19.6 cm, tail 29.7 cm. Cobo: tail a palmo long, carried up. |
+| Llama elbow height | 0.65 m | Inferred[^butkiewicz2023] | From the alpaca ratio of foreleg to withers height (0.58–0.63); no llama limb measurement found. |
+| Llama coats: white, fawn, dark brown, black, piebald | (0.3, 0.2, 0.15, 0.1, 0.25) | Modelling choice[^cobo1895] | Cobo Bk. 9 ch. 57: brown, black, white and patched; Garcilaso: all colours. No census exists. |
+| Llama coat albedo: white, fawn, dark brown, black | (0.515, 0.468, 0.392); (0.305, 0.15, 0.065); (0.076, 0.037, 0.021); (0.019, 0.014, 0.013) | Modelling choice | Dust-dulled; no fibre reflectance measured. |
+| Llama load: a pair of sacks, one each side | 30 kg | Documented[^garcilaso1609] | Garcilaso Bk. VIII ch. XVI: no saddle, sacks sewn in pairs and kept clear of the spine, 3–4 arrobas; Rowe (1946, p. 239) up to 45 kg in woollen saddle bags. |
+| Share of llamas with wool ear tassels | 0.6 | Inferred[^rowe1946] | Rowe 1946, p. 239: the lead llama wears ear tassels; modern ownership marks (Tschopik, Mishkin). Bells, probably colonial, are left out. |
+| Llamas in a train, and drivers | (8, 14, 2) count | Modelling choice[^cobo1895] | Cobo and Rowe give 8 drivers to 100 animals, Garcilaso one to 25. A small train halted in the plaza. |
+| Alpaca height at the withers | 0.9 m | Measured[^butkiewicz2023] | Huacaya alpacas, 0.87–0.92 m. Cobo: smaller than the llama, woolly over the face and neck, never loaded. |
+| Llamas and alpacas in the herding pairs on the streets | (2, 4) count | Modelling choice[^guamanPoma1615] | Guaman Poma p. 227: a girl of twelve driving two llamas, spinning as she walks. Commoners were limited to ten head (Cobo Bk. 12 ch. 35); no source puts a herd inside a kancha. |
+| Guinea pig (cuy) length | (0.2, 0.25) m | Inferred[^cobo1895] | Cobo Bk. 9 ch. 46: "a little larger than a rat"; modern native animals 20–25 cm. |
+| Guinea pigs on a house floor | (5, 15) count | Inferred[^rofes2000] | Modern counts of 5–15 per house (Gilmore 1948; Gade 1967, via Rofes 2000). Cobo: kept inside the houses and rooms; Rowe (1946, p. 219): swarms in the kitchens. |
+| Guinea pig coats: brown, cream, white, grey, orange | (0.188, 0.089, 0.04); (0.61, 0.485, 0.305); (0.68, 0.631, 0.546); (0.171, 0.156, 0.141); (0.402, 0.127, 0.032) | Modelling choice[^cobo1895] | Cobo: white, black, brown, ash, red and patched; the El Yaral guinea pigs brown, beige, orange, grey, cream and white (Rofes 2000). |
+| Dog height at the withers | (0.38, 0.48) m | Inferred[^rowe1946] | Rowe 1946, p. 219 (after Guaman Poma): medium size, pointed face, short legs, thick body, tail curled over the back, short hair. Size from the medium Peruvian hairless dog. |
+| Dogs per kancha court; in the streets | (0, 2, 4) count | Modelling choice[^cobo1895] | Cobo Bk. 10 ch. 9: every household kept dogs. |
+| Dog coats: tan, black, white | (0.305, 0.162, 0.072); (0.021, 0.016, 0.014); (0.578, 0.527, 0.456) | Modelling choice |  |
+| Domestic duck (ñuñuma) length | (0.65, 0.8) m | Inferred[^garcilaso1609] | Garcilaso Bk. VIII ch. XIX: the only domestic fowl, smaller than a Spanish goose; read as the Muscovy duck, males 0.76–0.84 m, females 0.71–0.76 m. |
+| Ducks per kancha court | (0, 4) count | Modelling choice[^garcilaso1609] | The research note proposes 0–6; fewer in a dry court. |
+
 ## Terrain
 
 | Parameter | Value | Basis | Notes |
@@ -176,3 +228,10 @@ surface reflectances in red, green and blue.
 [^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
 [^garcilaso1609]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.
 [^rowe1946]: Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.
+[^verano2003]: Verano, John W. (2003). "Human skeletal remains from Machu Picchu: a reexamination of the Yale Peabody Museum's collections". In Burger, R. L.; Salazar, L. C. (eds.), *The 1912 Yale Peruvian Scientific Expedition Collections from Machu Picchu: Human and Animal Remains*. Yale University Publications in Anthropology 85, pp. 65–117. Read in the Spanish reprint (Ministerio de Cultura, 2020).
+[^pizarro1571]: Pizarro, Pedro (1986 [1571]). *Relación del descubrimiento y conquista de los reinos del Perú*, ed. G. Lohmann Villena. Lima: Pontificia Universidad Católica del Perú, Fondo Editorial.
+[^tituCusi1570]: Titu Cusi Yupanqui (1916 [1570]). *Relación de la conquista del Perú y hechos del Inca Manco II* [the *Instrucción* to Lope García de Castro], ed. H. H. Urteaga. Colección de libros y documentos referentes a la historia del Perú 2. Lima: Sanmartí.
+[^condor2022]: Condor, J. R.; Paucar, Y.; Paucar, R. (2022). "Caracterización morfológica, parámetros productivos y características textiles en llamas (*Lama glama*) K'ara en Huancavelica". *Revista de Investigaciones Agropecuaria Science and Biotechnology* 2(3): 21–31. doi:10.25127/riagrop.20223.846.
+[^cano2012]: Cano Z., L.; Rosadio A., R.; Maturrano H., L.; Dávalos R., R.; Wheeler, J. C. (2012). "Caracterización fenotípica y análisis de ADN mitocondrial de llamas de Marcapomacocha, Perú". *Revista de Investigaciones Veterinarias del Perú* 23(3): 388–398.
+[^butkiewicz2023]: Butkiewicz, A. F.; Kaźmierczak, P.; Frąckowiak, H.; Zdun, M. (2023). "Preliminary biometric characteristics of Huacaya alpacas". *Animal Science and Genetics* 19(2): 59–71. doi:10.5604/01.3001.0053.7570.
+[^rofes2000]: Rofes, Juan (2000). "El sacrificio de cuyes en El Yaral, comunidad prehispánica del extremo sur peruano". *Bulletin de l'Institut français d'études andines* 29(1).

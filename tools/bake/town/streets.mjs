@@ -406,8 +406,10 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
     return false;
   };
 
+  // The walkable lanes for the life layer: each chord with its side offsets and channel side.
+  const lanes = chains.flatMap((c) => c.chords.filter((k) => !k.ext).map((k) => ({ a: k.a, b: k.b, oL: k.oL, oR: k.oR, side: k.side, name: c.name })));
   return {
-    geometry, albedo, features: { keys, ids }, cutsGround,
+    geometry, albedo, features: { keys, ids }, cutsGround, lanes,
     summary: `streets: ${chains.length} chains, ${channelMetres.toFixed(0)} m of open channel, sides on traced walls: ${
       chains.flatMap((c) => c.chords.filter((k) => !k.ext).flatMap((k) => [k.oL, k.oR])).filter((o) => o !== halfStreet).map((o) => o.toFixed(2)).join(' ')}`,
   };

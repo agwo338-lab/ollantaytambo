@@ -100,6 +100,33 @@ Núñez del Prado and Gibaja proposed that the stone rings set into the kancha
 walls of Ollantaytambo, 1.8–2 m above the ground, served to tie looms;
 Protzen found no archaeological evidence for this or any other use.[^protzen]
 
+## Animals
+
+The llama was the Incas' beast of burden and, with the alpaca, their source of
+wool and meat. Cobo lists llamas brown, black, white and patched; the alpaca
+he describes as smaller, woolly over the face and neck, shorn alive and never
+loaded.[^cobo-9-57] A commoner might keep up to ten head without licence, and
+the herds of the Inca and of the religion grazed on separate, marked
+pastures.[^cobo-12][^rowe-herd] No source places a herd inside a kancha.
+Measured modern llamas of the k'ara type stand about 1.0 m at the withers,
+with a neck about 0.7 m long, and the larger Marcapomacocha llamas 1.23 m;
+alpacas stand about 0.9 m.[^condor][^cano][^butkiewicz] Garcilaso writes that
+a llama carried three or four arrobas in two sacks sewn together, one on each
+side and clear of the spine, without a saddle; Rowe gives up to 45 kg in
+woollen saddle bags and notes ear tassels on the lead animal of a
+train.[^garcilaso-8][^rowe-herd]
+
+Guinea pigs (*cuy*), Cobo writes, were a little larger than a rat and were
+kept inside the houses, in white, black, brown, grey, red and patched coats;
+Rowe describes them swarming in the kitchens on scraps.[^cobo-9-46][^rowe-219]
+Modern households keep five to fifteen.[^rofes] Every household kept dogs,
+which Rowe, after Guaman Poma, describes as of medium size with a pointed
+face, short legs, a thick body and the tail curled over the back.[^rowe-219]
+The only domestic fowl was a duck (*ñuñuma*), which Garcilaso describes as
+smaller than a Spanish goose and which is usually identified with the Muscovy
+duck.[^garcilaso-8] Horses, sheep, cattle, pigs and chickens arrived with the
+Spaniards.
+
 ## The season
 
 The June solstice fell in the season after the maize harvest. Cobo places the
@@ -125,7 +152,13 @@ a small clay bin with a cloth-wrapped bundle of maize in a far corner, after
 Cobo's account of the *Mamasara*. Sizes follow Cobo, Rowe, Bingham and museum pieces where they give
 them; the stove's plan, the grinding slab, the mats, the niche contents, the counts per house
 and the placement in the court are choices. No looms are hung from the stone
-rings. The values are listed in [Model parameters](model-parameters.md).
+rings. Guinea pigs run on the floors of the houses with a stove, ducks keep
+to the courts, dogs lie in the courts and streets, and a girl drives a few
+llamas through the streets; there are no corrals in the courts. Llama sizes
+follow the measured k'ara llamas, coat colours and counts are choices. The
+people in the courts are described in
+[People of Ollantaytambo in 1536](people-of-ollantaytambo-in-1536.md). The
+values are listed in [Model parameters](model-parameters.md).
 
 ## References
 
@@ -143,3 +176,13 @@ rings. The values are listed in [Model parameters](model-parameters.md).
 [^sillar]: Sillar, Bill (2000). "Dung by preference: the choice of fuel as an example of how Andean pottery production is embedded within wider technical, social, and economic practices". *Archaeometry* 42(1): 43–60.
 [^garcilaso]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. V ch. 5.
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Ch. 2.
+[^cobo-9-57]: Cobo (1890–95), Bk. 9 ch. 57, vol. 2.
+[^cobo-9-46]: Cobo (1890–95), Bk. 9 ch. 46, vol. 2.
+[^cobo-12]: Cobo (1890–95), Bk. 12 chs. 29, 35, vol. 3.
+[^rowe-herd]: Rowe (1946), pp. 239, 267.
+[^rowe-219]: Rowe (1946), p. 219.
+[^garcilaso-8]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. VIII chs. XVI, XIX.
+[^condor]: Condor, J. R.; Paucar, Y.; Paucar, R. (2022). "Caracterización morfológica, parámetros productivos y características textiles en llamas (*Lama glama*) K'ara en Huancavelica". *Revista de Investigaciones Agropecuaria Science and Biotechnology* 2(3): 21–31.
+[^cano]: Cano Z., L.; Rosadio A., R.; Maturrano H., L.; Dávalos R., R.; Wheeler, J. C. (2012). "Caracterización fenotípica y análisis de ADN mitocondrial de llamas de Marcapomacocha, Perú". *Revista de Investigaciones Veterinarias del Perú* 23(3): 388–398.
+[^butkiewicz]: Butkiewicz, A. F.; Kaźmierczak, P.; Frąckowiak, H.; Zdun, M. (2023). "Preliminary biometric characteristics of Huacaya alpacas". *Animal Science and Genetics* 19(2): 59–71.
+[^rofes]: Rofes, Juan (2000). "El sacrificio de cuyes en El Yaral, comunidad prehispánica del extremo sur peruano". *Bulletin de l'Institut français d'études andines* 29(1).

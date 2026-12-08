@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { LIFE, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures } from '../features.mjs';
 import * as O from '../life/objects.mjs';
+import { populate } from '../life/people.mjs';
 import { loadTerrain } from './terrain.mjs';
 
 const V = values(LIFE);
@@ -34,6 +35,14 @@ const ENTRIES = {
   niche: { label: 'Goods in a wall niche', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 14 ch. 4: goods kept in jars, no chests or cupboards; niche contents unrecorded' },
   potato: { label: 'Potatoes of the June harvest', evidence: 'inferred', source: 'cobo1895', ref: 'Potatoes harvested in May and June; heaps in the court a choice' },
   mamasara: { label: 'Small bin (pirua) of the Mamasara', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 13 ch. 27: the best maize, wrapped in fine cloth, kept in a small bin' },
+  people: { label: 'Townspeople at their work', evidence: 'choice', source: 'cobo1895', ref: 'Dress after Cobo Bk. 14 ch. 2; postures after Guaman Poma pp. 217, 225, 227, 1157; stature Verano 2003; who and how many a choice' },
+  soldier: { label: 'Armed man: quilted cotton, cane helmet, mace and shield', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 9; Rowe 1946, pp. 274–276; Guaman Poma p. 196' },
+  official: { label: 'Official of the estate', evidence: 'choice', source: 'guamanPoma1615', ref: 'Ear spools of rank (Rowe 1946, p. 235); June household inspection, p. 249' },
+  llama: { label: 'Llamas', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 9 ch. 57; sizes of modern k\'ara llamas (Condor et al. 2022; Cano et al. 2012); loads after Garcilaso Bk. VIII ch. XVI' },
+  alpaca: { label: 'Alpacas', evidence: 'inferred', source: 'butkiewicz2023', ref: 'Huacaya alpacas 0.87–0.92 m at the withers; Cobo Bk. 9 ch. 57' },
+  cuy: { label: 'Guinea pigs (cuy) on the house floor', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 9 ch. 46: kept inside the houses; Rowe 1946, p. 219' },
+  dog: { label: 'Dog', evidence: 'inferred', source: 'rowe1946', ref: 'p. 219: medium, pointed face, short legs, tail curled over the back' },
+  duck: { label: 'Domestic duck (ñuñuma)', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. VIII ch. XIX; read as the Muscovy duck' },
 };
 const KEYS = Object.keys(ENTRIES);
 
@@ -57,6 +66,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
   const houses = anchors.filter((a) => a.type === 'house').map((h) => ({ ...h, ...houseFrame(h) }));
   const courts = anchors.filter((a) => a.type === 'kancha');
   const geos = [];
+  const spots = { loom: [], batan: [], potato: [], kitchen: [] };
   const counts = Object.fromEntries(KEYS.map((k) => [k, 0]));
 
   /**
@@ -70,18 +80,32 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     if (tilt) m.multiply(new THREE.Matrix4().makeRotationX(tilt));
     const base = y ?? Math.min(...[[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => ground.heightAt(p.x + a, p.z + b))) - 0.01;
     const id = KEYS.indexOf(kind) + 1;
+    let reach = 0;
     for (const g of parts) {
       g.applyMatrix4(m);
       const pos = g.attributes.position.array;
       for (let i = 0; i < pos.length; i += 3) {
         pos[i] += p.x; pos[i + 2] += p.z;
         pos[i + 1] += drape ? ground.heightAt(pos[i], pos[i + 2]) + 0.012 : base;
+        reach = Math.max(reach, Math.hypot(pos[i] - p.x, pos[i + 2] - p.z));
       }
       g.setAttribute('feature', new THREE.BufferAttribute(new Uint16Array(pos.length / 3).fill(id), 1));
       geos.push(g);
     }
     counts[kind]++;
+    taken.add(p, Math.min(reach, 3));
   }
+  // Ground already taken, for placing people and animals clear of objects and each other.
+  const taken = {
+    cells: new Map(),
+    add(p, r) { const k = `${Math.floor(p.x / 4)},${Math.floor(p.z / 4)}`; if (!this.cells.has(k)) this.cells.set(k, []); this.cells.get(k).push({ x: p.x, z: p.z, r }); },
+    clear(p, r) {
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        for (const o of this.cells.get(`${Math.floor(p.x / 4) + i},${Math.floor(p.z / 4) + j}`) ?? []) if (Math.hypot(o.x - p.x, o.z - p.z) < o.r + r) return false;
+      }
+      return true;
+    },
+  };
 
   // --- Free ground in the courtyards ---------------------------------------
   const inHouse = (p, margin) => houses.some((h) => {
@@ -125,7 +149,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     // A loom staked in the court, its weaver away (Cobo Bk. 14 ch. 11).
     if (r() < V.loom.perKancha[1] * 0.6) {
       const hit = tryPlace(60, (p, a) => freeRect(court, p, a, V.loom.beam + 0.3, V.loom.warp + 1.4));
-      if (hit) put('loom', O.loom(r), hit[0], hit[1], { drape: true });
+      if (hit) { put('loom', O.loom(r), hit[0], hit[1], { drape: true }); spots.loom.push({ p: hit[0], a: hit[1], court }); }
     }
     // Grain bins at the court's corners.
     const bins = V.bin.perKancha[0] + Math.floor(r() * (V.bin.perKancha[1] - V.bin.perKancha[0] + 1));
@@ -152,6 +176,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
         const p = { x: Math.min(...xs) + r() * (Math.max(...xs) - Math.min(...xs)), z: Math.min(...zs) + r() * (Math.max(...zs) - Math.min(...zs)) };
         if (!freeRect(court, p, { x: 1, z: 0 }, 1.8, 1.8)) continue;
         put('potato', O.potatoHeap(r), p, { x: 0, z: 1 }, { y: ground.heightAt(p.x, p.z) - 0.04 });
+        spots.potato.push({ p, court });
         break;
       }
     }
@@ -179,7 +204,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
         const d = face.doors[Math.floor(r() * face.doors.length)];
         const x = h.t + d.at + (r() < 0.5 ? -1 : 1) * (d.width / 2 + 0.9);
         const p = world(x, face.z + face.s * 1.0);
-        if (x > 0.5 && x < h.L - 0.5 && F.nearestWall(p.x, p.z) > 0.8) put('batan', O.batan(r), p, dir(0, face.s));
+        if (x > 0.5 && x < h.L - 0.5 && F.nearestWall(p.x, p.z) > 0.8) { put('batan', O.batan(r), p, dir(0, face.s)); spots.batan.push({ p, f: dir(0, face.s) }); }
       }
       if (r() < 0.35) {
         const busy = [...face.doors.map((d) => [h.t + d.at, d.width / 2 + 0.5]), ...h.rings.map((a) => [h.t + a, 0.5])];
@@ -229,6 +254,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
           const p = world(hx, hz), f = dir(0, inward);
           const st = O.hearth(r);
           put('hearth', st.parts, p, f);
+          spots.kitchen.push({ hearth: p, f, room: [x0, x1, Math.min(room.z0, room.z1), Math.max(room.z0, room.z1)], world, level: h.level });
           const y = Math.min(...[[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => ground.heightAt(p.x + a, p.z + b))) - 0.01;
           // A pot set in a hole; Rowe: cooking pots usually had covers.
           const hole = st.holes[Math.floor(r() * st.holes.length)];
@@ -260,6 +286,8 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
       if (r() < 0.3) put('pottery', O.urpu(V.urpu.large * (0.8 + 0.25 * r()), r), world(r() < 0.5 ? x0 + 0.45 : x1 - 0.45, far - inward * 0.5), dir(0, -inward), { tilt: 0.06 });
     }
   }
+
+  populate({ put, taken, houses, courts, anchors, ground, free, freeRect, inHouse, spots, rng });
 
   if (!geos.length) return null;
   for (const g of geos) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'feature'].includes(k)) g.deleteAttribute(k);
