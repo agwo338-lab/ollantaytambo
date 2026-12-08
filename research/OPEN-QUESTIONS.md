@@ -123,14 +123,14 @@ history), **dropped**.
 | M10 | Weapons and equipment of Inca soldiers in 1536 (Guaman Poma, Betanzos) | daily-life 12 | answered | people-1536 §3.4: Cobo Bk. 14 ch. 9, Rowe (1946: 274–276), Guaman Poma p. 196: quilted cotton armour, cane or cotton helmets, round back shield, sling, star-headed mace, macana |
 | M11 | Plan size and pot-hole diameters of an Inca clay stove (Bingham 1930 figs. 125–126; Rowe pl. 77 g; Quave, Kennedy & Covey 2019 on Maras kitchens) | household-objects 1 | open | Model uses a 0.5 × 0.4 m plan, a choice |
 | M12 | Loom warp lengths; Guaman Poma's weaving pages (pp. 215, 217, 564, 645, 647); Franquemont, Cahlander, A. P. Rowe | household-objects 3 | open | |
-| M13 | Whether frost-and-sun chuño making happens at 2,790 m in June | household-objects 5 | open | Needs frost frequency at Ollantaytambo |
+| M13 | Whether frost-and-sun chuño making happens at 2,790 m in June | household-objects 5, daily-round 4, activity-traces 4 | open | Needs frost frequency at Ollantaytambo (a weather-station record of nights below 0 °C); fresh potatoes only in the model |
 | M14 | Hamilton (1990) page equivalents for the Cobo passages read in the 1890–95 Spanish edition | household-objects 4 | open | |
 | M15 | Rowe's indoor pirwa and plastered floor pits: verify González Holguín (1608: 285); meaning of *qona* and *raki* in the Machu Picchu excavation lists | household-objects 6, 7 | open | |
 | M16 | Measured jars and hearths from household floors at Huánuco Pampa (Morris & Thompson 1985; Morris 1981); whether Cobo's commoner households apply to estate staff | household-objects 8, 9 | open | Ollantaytambo excavation data: T8 |
 | M17 | Skin, hair and cloth reflectance for Andean people and undyed camelid fibre | people-1536 6 | open | Model uses choice albedos; overlaps M8 |
 | M18 | Ear-spool size (Rowe ~5 cm vs Cobo palm-size) and Cobo's men's pigtail; whether the Tambo, Incas by privilege, wore spools (Garcilaso Bk. I ch. 23) | people-1536 7, review 3 | partial | ear-spools §1: Garcilaso Bk. I chs. 22-23 names Tampu (with Urcos and Yucay) among those granted pierced ears, the hole under half the Inca's, plugs of totora reed; Rowe lists "Tampo" among Incas by privilege; Cobo's palm size is the Inca's own. Open: whether Poma's "Tanbo" is Ollantaytambo or Pacaritambo; the Emecé text |
 | M19 | Mitmaq groups settled at Ollantaytambo and their headdress | people-1536 8 | open | A 16th-century visita would name them |
-| M20 | Work at 09:00: time-of-day patterns of household and field work | people-1536 9 | modelled | Activity shares are choices; leads Flores Ochoa, Murra |
+| M20 | Work at 09:00: time-of-day patterns of household and field work | people-1536 9, daily-round 1 | modelled | daily-round: Cobo, Garcilaso and Poma give only the two meals (8–9 a.m. and evening) and early rising; Murúa, Polo, Betanzos and Cieza unread. Scene-card shares in `households.js` are choices built on that |
 | M21 | Guaman Poma's drawings at full resolution (decoration, tocapu; llama, dog and cuy figures, pp. 225, 320, 891, 1160) | people-1536 10, animals 7 | open | 550 px images suffice for posture |
 | M22 | Inca-period sizes of llama, alpaca, cuy and dog from archaeology (Wheeler et al. 1995; Sandweiss & Wing 1997; Machu Picchu fauna) | animals 1, 5 | open | Modern herds are the proxies in the registry |
 | M23 | Herd colour division (Acosta Bk. 4 ch. 41; Garcilaso Bk. VI) and any llama colour census | animals 2, 10 | open | Colour shares are a choice |
@@ -143,7 +143,7 @@ history), **dropped**.
 | M30 | Whether Garcilaso's "Tampu" and Guaman Poma's "Tanbo ynga" (pp. 84, 337, 347, 740) mean Ollantaytambo, Pacaritambo or a lineage; Sarmiento's ayllu list; a check of Bk. I chs. 22-23 in the Emecé text | ear-spools 2, 3 | open | |
 | M31 | A clean reading of Cobo Bk. 14 ch. 2 on ear discs (OCR damaged); measured Inca-attributed spools (Museo Inka, Larco, Machu Picchu collections) | ear-spools 1, 4 | open | Met 313272-3: 4.8 cm, "Inca (?)" |
 | M32 | Physical size of khipus: main cord and pendant length distributions (Ascher and Ascher 1981; Khipu Database Project) | ear-spools 6 | open | Garcilaso: pendants of three quarters of a vara (about 63 cm) |
-| M33 | Who fetched water in Inca towns, and how (Cobo Bk. 14 chs. 3-4, 6; Molina, Polo on girls' tasks); a drawing of an aryballos carried on the back | ear-spools 7 | open | Carrying by a strap through the handles and over the lug rests on museum interpretation |
+| M33 | Who fetched water in Inca towns, and how (Cobo Bk. 14 chs. 3-4, 6; Molina, Polo on girls' tasks); a drawing of an aryballos carried on the back | ear-spools 7, daily-round 6 | partial | Who: girls and women (Poma's girls' tasks, daily-round); no water kept in the house (Cobo Bk. 14 ch. 4, activity-traces). Carrying by a strap through the handles and over the lug rests on museum interpretation |
 | M34 | Rows, columns and counters of Guaman Poma's yupana (p. 360 at higher resolution) | ear-spools 9 | open | |
 | M35 | What hung from the Ollantaytambo pegs and rings; Guaman Poma's peg drawing (cited by Protzen as 1980 [1615]: 123) not located | decor 1 | open | Model: cloth on a cord between facing rings in a few courts (choice) |
 | M36 | Which compound housed an official in 1536, and where a duho stood (Gibaja 1984, Hunter 2020 not read) | decor 2 | open | Model: one duho by the door of the house nearest the plaza (choice) |
@@ -154,6 +154,21 @@ history), **dropped**.
 | M41 | Huancas at the town's canals or edges; ritual objects on the hanan/hurin boundary | decor 7, 8 | open | Not modelled until canal heads are traced |
 | M42 | Inca-period dung fuel in the Cusco region (hearth, pottery or coprolite studies; Rowe) | decor 9 | open | Sillar 2000 is modern ethnography |
 | M43 | OCR gaps: Arriaga's blue powder; Cobo's estado in the cantuta height; the chapter of Pizarro's duho passage in other editions | decor 11 | open | |
+| M44 | Floor assemblages from Ollantaytambo kanchas: Gibaja 1984, INC Cusco reports, Hyslop 1990; room-by-room lists in Hernández Garavito 2021, D'Altroy & Hastorf 2001 (Hatunmarca), Burger & Salazar (Machu Picchu by room) | household-activity-areas 1, 3, 5, 6 | open | The model places work before the doors and middens at wall feet after Cane 2011 (Mantaro, comparison) |
+| M45 | Where Ollantaytambo households put refuse; whether courts were swept and floors plastered or packed; any Spanish remark on daily sweeping (Cobo, Poma, Murúa) | household-activity-areas 2, 9, 10; activity-traces 3 | open | Model: small ash-and-sweepings patches at wall feet, a broom at some doors (choice) |
+| M46 | Any source for sitting or working in the sun in the morning (Arriaga, Poma's drawings of seated figures) | household-activity-areas 8, daily-round 7 | open | The scenes score sites for sun by a ray test (choice) |
+| M47 | Maize processing in the Cuzco valley: how cobs were shelled (by hand, beaten in sacks, trodden), sorting by colour, rates | daily-round 2 | open | |
+| M48 | Chicha brewing: where in the house (room, court, special rooms), steps and vessel sizes (Hayashida 2008, Jennings & Chatfield); the Cuzco arroba; whether Garcilaso's ban on *sora* applied at Ollantaytambo | daily-round 3; activity-traces 2, 9 | open | Brewing in about one household in twenty, in a large jar by a fire (inferred) |
+| M49 | Whether a household in June 1536 had an adult man at home at all | daily-round 5 | choice | 15% in `households.js`; tied to H3 (the levy to the siege) |
+| M50 | Children's games and toys: Cobo's chapter on games (Bk. 14), Poma's drawings of children (pp. 205–236, not viewed) | daily-round 8, activity-traces 8 | open | Toys in the toddler pit kept to stones and a rag doll (choice) |
+| M51 | Who took the June count of stores (Poma p. 249) at Ollantaytambo during the siege, and whether it was held | daily-round 9 | open | One court in about sixteen (choice) |
+| M52 | Form of the perforated toasting pot (*cazuelas de barro agujereadas*, Cobo Bk. 14 ch. 5): excavated sherds, Bray 2003's culinary typology | activity-traces 1 | open | Modelled after the modern callana (comparison) |
+| M53 | Brooms, ash disposal, washing up: the Andean ethnographies (Allen, Weismantel, Mayer, Sillar) not read at source | activity-traces 3, household-activity-areas 7 | open | |
+| M54 | Inca-period spindle and whorl measurements (Machu Picchu, Yale Peabody; Rowe 1946 pp. 240–242; Cahlander; Arnold & Espejo) | activity-traces 5 | open | Museum values search-reported only |
+| M55 | Whether cobs hung in husk-braided bunches (*watana*) were an Inca practice | activity-traces 6 | open | Not modelled |
+| M56 | Dye pots and dye plants in household use | activity-traces 7 | open | |
+| M57 | Cobo Bk. 14 chs. 8–9 (sling, ropes, farm tools) in a cleaner scan | activity-traces 10 | open | |
+| M58 | What hung on the interior stone pegs, and the pegs' height in the Ollantaytambo houses (Protzen ch. 2 gives them for house C without heights) | life layer (interiors) | open | Pegs at the niches' mid-height; a coca bag, cord or gourd on about half (choices) |
 
 ## Sun and sky
 

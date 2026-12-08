@@ -157,6 +157,35 @@ grew in house courts. Llama dung, dried in cakes and stacked, is the preferred
 fuel of household stoves in the modern Cusco region;[^sillar] its use in the
 Inca period has not been shown.
 
+## The morning
+
+The day's main meal was eaten early, at eight or nine in the morning, and a
+lighter one at nightfall. Households ate seated on the bare ground; the woman
+served from her pots and sat back to back with her husband. Dishes were maize
+boiled until it burst (*mote*), stews of chili, chuño and potatoes (*locro*),
+and maize toasted in perforated clay pots (*cancha*).[^cobo-5][^garcilaso-6]
+No liquid but chicha was kept in the house, "ni aun agua", so water was
+carried in as it was needed.[^cobo-4]
+
+Women spun seated, the spindle turning in a small dish, or while walking,
+and set up the ground loom outside the door or in the court.[^cobo-11]
+Garcilaso describes women visiting one another with their spinning in
+hand.[^garcilaso-4] An infant lay in a cradle (*quirau*) of rods shaped like a
+boat on four feet, the front pair a palmo high and the back a little shorter,
+on a folded blanket, under two crossed hoops at the head and a smaller one at
+the feet over which a mantle was spread; the mother carried it on her back
+and set it down on its feet where she worked.[^cobo-6] A child old enough to
+crawl was not carried but put in a pit in the ground, chest-deep and lined
+with old rags, with toys set before it.[^garcilaso-4]
+
+Guaman Poma's calendar makes June the month in which the harvest was carried
+in and stored, roofs were renewed and houses cleaned, and in which officials
+took account of each household's food, herbs, firewood, straw, guinea pigs
+and ducks on a knotted cord.[^guamanpoma] Excavated households in the Mantaro
+valley kept their middens along the patio walls and in corners, with ash
+tipped beside the doorways, and left the centre of the patio trodden and
+nearly free of debris.[^cane]
+
 ## The season
 
 The June solstice fell in the season after the maize harvest. Cobo places the
@@ -170,23 +199,45 @@ take the sun by day and the frost by night.[^cobo-maize]
 The reconstruction furnishes its kanchas from these sources, as an
 interpretation with each object marked by its evidence status. Each house
 has a clay stove beside its first door with a cooking pot set in one of its
-holes, fuel, plates, cups and, in most, a medium aryballos; a sleeping mat
-with the folded blanket along the far wall; and sacks and sometimes a large
-jar in the corners. Cane hurdles lean beside some doorways and bundles of
-maize stalks against some fronts. In the courts stand grinding stones beside
-the doors, clay grain bins in the corners, staked looms left as if their
-weavers had stepped away, and reed mats of maize cobs drying in the
-sun, and heaps of potatoes from the June harvest. About two niches in five
-hold something: folded cloth, a small jar, gourd bowls or cups. Each dwelling keeps
-a small clay bin with a cloth-wrapped bundle of maize in a far corner, after
-Cobo's account of the *Mamasara*. Sizes follow Cobo, Rowe, Bingham and museum pieces where they give
-them; the stove's plan, the grinding slab, the mats, the niche contents, the counts per house
-and the placement in the court are choices. No looms are hung from the stone
-rings. Guinea pigs run on the floors of the houses with a stove, ducks keep
-to the courts, dogs lie in the courts and streets, and a girl drives a few
-llamas through the streets; there are no corrals in the courts. Llama sizes
-follow the measured k'ara llamas, coat colours and counts are choices. The
-people in the courts are described in
+holes, fuel, plates and cups; a sleeping mat with the folded blanket along
+the far wall; sacks in the corners; and a row of three to seven stored
+vessels along a side wall, most of them cooking pots, upright, covered or
+turned over, with an aryballos or a wide-mouthed jar among them and, in
+about half the rooms, a jar of clothes with a cloth tied over its mouth.
+About three rooms in ten have a corner walled off with a low wall of
+fieldstone and mud and heaped with maize, after Cobo's partitioned corner.
+Stone pegs stand between neighbouring niches on the inner walls, after
+Protzen's house C, and about half carry a coca bag, a coil of cord or a
+bottle gourd. About two niches in five hold something: folded cloth, a
+small jar, gourd bowls or cups. Each dwelling keeps a small clay bin with a
+cloth-wrapped bundle of maize in a far corner, after Cobo's account of the
+*Mamasara*. Guinea pigs run on the floors of the houses with a stove.
+
+The courts are filled from the households rather than scattered with
+objects. Each house with a narrow door into a court is a household whose
+members at home are drawn first (the women and children nearly always, an
+old person in about half, an adult man in few, since the men were levied to
+the siege of Cusco), and then the state of its morning at nine o'clock: a
+meal just ending before the door, spinning or weaving, grinding, shelling
+and sorting maize, brewing chicha by a fire, minding an infant in its cradle
+or a toddler in its pit, repairing cord and thatch, or resting, with a few
+houses shut while their people are at the fields or the water. Each task is
+laid out as a group before its door, with its tools, vessels and leftovers
+where the work would put them, and sited in the morning sun or in shade by
+a ray test against the walls and roofs. The traces of the morning follow:
+a broom and sweepings at some doors, small ash patches at the wall feet,
+fodder before the houses with guinea pigs, and in one court the June count
+of a household's stores. Girls carry water jars on their backs in the
+streets. Sizes follow Cobo, Rowe, Bingham and museum pieces where they give
+them; the shares of each household state, the counts per house and the
+layout of each task are choices.
+
+Cane hurdles lean beside some doorways and bundles of maize stalks against
+some fronts; clay grain bins stand in the court corners. Ducks keep to the
+courts, dogs lie in the courts and streets, and a girl drives a few llamas
+through the streets; there are no corrals in the courts. Llama sizes follow
+the measured k'ara llamas, coat colours and counts are choices. The people
+are described in
 [People of Ollantaytambo in 1536](people-of-ollantaytambo-in-1536.md). About three
 house doors in ten have a trade emblem hung beside them, after Betanzos: a
 llama's jaw, a bunch of cobs, feathers with an egg or a coiled sling. Some
@@ -207,6 +258,8 @@ that day. The values are listed in [Model parameters](model-parameters.md).
 [^cobo-2]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada. Seville: Sociedad de Bibliófilos Andaluces. Bk. 14 ch. 2, vol. 4, p. 160.
 [^cobo-3]: Cobo (1890–95), Bk. 14 ch. 3, vol. 4, pp. 167–168.
 [^cobo-4]: Cobo (1890–95), Bk. 14 ch. 4, vol. 4, pp. 168–171.
+[^cobo-5]: Cobo (1890–95), Bk. 14 ch. 5, vol. 4, pp. 173–175.
+[^cobo-6]: Cobo (1890–95), Bk. 14 ch. 6, vol. 4, pp. 175–177.
 [^cobo-11]: Cobo (1890–95), Bk. 14 ch. 11, vol. 4, pp. 203–205.
 [^cobo-27]: Cobo (1890–95), Bk. 13 ch. 27, vol. 4, pp. 108–110.
 [^cobo-maize]: Cobo (1890–95), vol. 2, chapters on maize and the potato, pp. 342–362.
@@ -232,3 +285,7 @@ that day. The values are listed in [Model parameters](model-parameters.md).
 [^arriaga-3]: Arriaga, Pablo José de (1621). *Extirpación de la idolatría del Pirú*. Lima: Gerónymo de Contreras. Ch. 3.
 [^met-conopa]: Metropolitan Museum of Art, New York, object 314823, "Conopa (votive effigy)", Inca, stone, 6.4 × 4.4 × 9.5 cm.
 [^cobo-5-37]: Cobo (1890–95), Bk. 5 ch. 37, vol. 1.
+[^garcilaso-4]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. IV chs. 12–13.
+[^garcilaso-6]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. VI ch. 1.
+[^guamanpoma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 245–249, 1156. https://poma.kb.dk/
+[^cane]: Cane, Rebecca M. (2011). *Changing Xauxa Foodways: A Paleoethnobotanical Study of Domestic Structures in the Mantaro Valley, Peru, Before and After the Inka Conquest*. PhD dissertation, University of California, Berkeley. https://escholarship.org/uc/item/44t6h1qd

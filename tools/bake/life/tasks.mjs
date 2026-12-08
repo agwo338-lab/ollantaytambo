@@ -45,9 +45,14 @@ export const MAIZE_MIX = V.maize.colours.reduce((a, c) => a.map((v, i) => v + c[
 
 /** A low mound (a heap of grain, husks, sweepings): a flattened dome, mottled. */
 export function mound(r, h, color, seg = 7, rng = Math.random) {
-  const g = new THREE.SphereGeometry(1, seg, 3, 0, TAU, 0, Math.PI / 2).scale(r, h, r * (0.8 + 0.3 * rng()));
+  const g = new THREE.SphereGeometry(1, seg, Math.max(3, Math.round(seg / 2)), 0, TAU, 0, Math.PI / 2).scale(r, h, r * (0.8 + 0.3 * rng()));
   const p = g.attributes.position.array;
-  for (let i = 0; i < p.length; i += 3) { const k = 1 + (hash(p[i] * 9, p[i + 2] * 9) - 0.5) * 0.25; p[i] *= k; p[i + 2] *= k; }
+  // Lumpy: the rim wanders in and out and the surface rises and dips, so
+  // that no heap shows the sphere's regular facets.
+  for (let i = 0; i < p.length; i += 3) {
+    const k = 1 + (hash(p[i] * 9, p[i + 2] * 9) - 0.5) * 0.25; p[i] *= k; p[i + 2] *= k;
+    if (p[i + 1] > 1e-4) p[i + 1] *= 1 + (hash(p[i] * 23 + 5, p[i + 2] * 23) - 0.5) * 0.35;
+  }
   g.computeVertexNormals();
   return paint(g, typeof color === 'function' ? color : (x, y, z) => scale(color, 0.85 + 0.3 * hash(x * 31, z * 31)));
 }
@@ -94,7 +99,7 @@ export function spreadCloth(w, d, fn, rng) {
   for (let i = 0; i < p.length; i += 3) {
     const x = p[i], z = p[i + 2];
     const e = Math.max(Math.abs(x) / (w / 2), Math.abs(z) / (d / 2));
-    p[i + 1] = 0.006 * (1 + Math.sin(x * 9 + ph) * Math.sin(z * 7 - ph)) + (e > 0.99 ? 0.012 * hash(x * 13, z * 17) : 0);
+    p[i + 1] = 0.012 * (1 + Math.sin(x * 6 + ph) * Math.sin(z * 5 - ph)) + 0.006 * hash(x * 11, z * 11) + (e > 0.99 ? 0.015 * hash(x * 13, z * 17) : 0);
     // Corners drawn in a little: cloth does not lie square.
     if (e > 0.99) { p[i] *= 0.97 + 0.03 * hash(z * 5, x); p[i + 2] *= 0.97 + 0.03 * hash(x * 5, z); }
   }
@@ -234,7 +239,7 @@ export function coreHeap(rng, n = 14) {
 }
 
 /** A heap of stripped husks, straw-gold. */
-export const huskHeap = (rng) => [mound(0.32 + 0.12 * rng(), 0.14 + 0.06 * rng(), (x, y, z) => scale(mix(STRAW, CREAM, 0.3), 0.75 + 0.5 * hash(x * 40, z * 40)), 8, rng)];
+export const huskHeap = (rng) => [mound(0.32 + 0.12 * rng(), 0.14 + 0.06 * rng(), (x, y, z) => scale(mix(STRAW, CREAM, 0.15), 0.6 + 0.5 * hash(x * 40, z * 40)), 12, rng)];
 
 /** Potatoes sorted into three piles: to eat, for seed (small), bitter ones (Cobo Bk. 4). */
 export function potatoPiles(rng) {
@@ -563,18 +568,33 @@ export function storedVessel(rng, clothes = false) {
  */
 export function maizeCorner(rng) {
   const [L, D, Hw] = S.partitionSize;
-  const mud = [0.25, 0.19, 0.13];
-  const stone = (x, y, z) => scale(mix(mud, [0.3, 0.27, 0.24], hash(Math.floor(x * 7), Math.floor(y * 9)) > 0.55 ? 0.6 : 0), 0.85 + 0.2 * hash(x * 13, y * 17));
+  const T = 0.2;
+  const mud = [0.17, 0.125, 0.085], stoneC = [0.24, 0.21, 0.18];
+  const stone = (x, y, z) => scale(hash(Math.floor(x * 7 + z * 7), Math.floor(y * 9)) > 0.6 ? mix(mud, stoneC, 0.7) : mud, 0.8 + 0.3 * hash(x * 13 + z * 7, y * 17));
   const out = [];
-  // The front wall across the room and its return to the side wall (at x = -L/2).
-  out.push(box(L, Hw, 0.22, stone).translate(0, 0, D - 0.11));
-  // The cobs behind it, heaped against the walls, a few spilt on top.
-  out.push(mound(L * 0.48, Hw * 1.05, (x, y, z) => scale(MAIZE_MIX, 0.75 + 0.3 * hash(x * 9, z * 9)), 9, rng)
-    .scale(1, 1, (D - 0.2) / (L * 0.5)).translate(0, 0, (D - 0.22) / 2));
-  for (let i = 0; i < 10; i++) {
-    const x = (rng() - 0.5) * L * 0.8, z = 0.1 + rng() * (D - 0.35);
-    const top = Hw * 1.05 * Math.sqrt(Math.max(0, 1 - (x / (L * 0.48)) ** 2 - ((z - (D - 0.22) / 2) / ((D - 0.2) / 2)) ** 2));
-    out.push(cob(V.maize.cob[0], V.maize.cob[1], maizeColour(rng)).rotateY(rng() * TAU).rotateZ((rng() - 0.5) * 0.5).translate(x, Math.max(0.03, top - 0.01), z));
+  // The front wall across the room and its two returns to the far wall, each
+  // with a ragged top of fieldstones set in mud.
+  const course = (w, d, x, z) => {
+    out.push(box(w, Hw - 0.06, d, stone).translate(x, 0, z));
+    const n = Math.max(2, Math.round(Math.max(w, d) / 0.17));
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n - 0.5;
+      const sx = w > d ? w / n : d * 0.9, sz = w > d ? d * 0.9 : d / n;
+      out.push(box(sx * (0.8 + 0.25 * rng()), 0.05 + 0.04 * rng(), sz * (0.8 + 0.2 * rng()), stone)
+        .rotateY((rng() - 0.5) * 0.3).translate(x + (w > d ? t * w : 0), Hw - 0.07, z + (w > d ? 0 : t * d)));
+    }
+  };
+  course(L, T, 0, D - T / 2);
+  for (const s of [-1, 1]) course(T, D - T, s * (L / 2 - T / 2), (D - T) / 2);
+  // The cobs heaped inside, above the wall's top, a few spilt on the heap.
+  const ix = L / 2 - T, iz = (D - T) / 2;
+  out.push(mound(ix * 0.95, Hw * 1.05, (x, y, z) => scale(MAIZE_MIX, 0.7 + 0.35 * hash(x * 9, z * 9)), 10, rng)
+    .scale(1, 1, (iz * 0.8) / (ix * 0.95)).translate(0, 0, iz));
+  for (let i = 0; i < 12; i++) {
+    const x = (rng() - 0.5) * ix * 1.4, z = iz + (rng() - 0.5) * iz * 1.2;
+    const q = (x / (ix * 0.95)) ** 2 + ((z - iz) / (iz * 0.85)) ** 2;
+    if (q > 0.9) continue;
+    out.push(cob(V.maize.cob[0], V.maize.cob[1], maizeColour(rng)).rotateY(rng() * TAU).rotateZ((rng() - 0.5) * 0.5).translate(x, Hw * 1.05 * Math.sqrt(1 - q) - 0.02, z));
   }
   return out;
 }

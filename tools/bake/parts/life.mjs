@@ -303,13 +303,20 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
       let clothes = r() < HS.stores.clothes;
       const zEnd = room.door + inward * 0.6;
       let z = far - inward * (sideX === x0 && corner ? cD + 0.35 : 1.0);
-      for (let k = 0, placed = 0; k < 14 && placed < vessels && (zEnd - z) * inward < 0; k++, z -= inward * 0.42) {
-        const p = world(sideX + sx * (0.28 + 0.06 * r()), z);
-        if (!taken.clear(p, 0.16)) continue;
+      // Not a rank: gaps vary, some stand a step out from the wall, and a
+      // small pot sometimes sits before a bigger one.
+      for (let k = 0, placed = 0; k < 16 && placed < vessels && (zEnd - z) * inward < 0; k++, z -= inward * (0.28 + 0.3 * r())) {
+        const p = world(sideX + sx * (0.26 + (r() < 0.25 ? 0.25 : 0.08) * r()), z);
+        if (!taken.clear(p, 0.14)) continue;
         const v = T.storedVessel(r, clothes);
         clothes = false;
         put('stores', v.parts, p, dir(sx * (r() - 0.5), inward), { tilt: v.tilt });
         placed++;
+        if (r() < 0.2) {
+          const q = world(sideX + sx * 0.75, z + inward * 0.1 * (r() - 0.5));
+          const h = V.olla.height[0] * (0.9 + 0.3 * r());
+          if (taken.clear(q, 0.1)) put('stores', O.olla(h, r, r() < 0.5, 7), q, dir(r() - 0.5, inward), { tilt: 0.04 });
+        }
       }
     }
   }
