@@ -257,7 +257,8 @@ export class Collector {
       // Walls are cut at the top of the worn foot band.
       let sub = subdivide(kind === 'walls' ? sliceY(g, [FOOT.height, ...(zones?.slices ?? [])]) : g, MAX_EDGE[kind]);
       // Poles are round: their vertices are shared and their normals smooth;
-      // so are the thatch's curved surfaces (./town/thatch.mjs).
+      // so are the thatch's curved surfaces (./town/thatch.mjs) and the clay
+      // caps of the wall heads (coping).
       if (kind === 'timber' || g.userData.smooth) sub = mergeVertices(sub, 1e-4);
       sub.computeVertexNormals();
       // Thatch: the pattern frame and age (`slope`) and an albedo factor (`tint`).
@@ -282,8 +283,7 @@ export class Collector {
         }
         sub.setAttribute('zone', new THREE.BufferAttribute(z, 1));
       }
-      if (g.userData.smooth) { sub.deleteAttribute('normal'); sub = mergeVertices(sub, 1e-4); sub.computeVertexNormals(); }
-      else sub = mergeVertices(sub, 1e-4);
+      sub = mergeVertices(sub, 1e-4);
       const zone = sub.attributes.zone?.array;
       const p = sub.attributes.position.array;
       const n = sub.attributes.normal.array;

@@ -401,6 +401,15 @@ async function bakeMoment(MOMENT) {
       const viaTexture = textured[pi]?.[i];
       for (let c = 0; c < 3; c++) rgb[i * 3 + c] = (ind ? ind[i * 3 + c] : L[i * 5 + c]) + (viaTexture ? 0 : sunRadiance[c] * L[i * 5 + 3]);
       a[i] = viaTexture ? L[i * 5 + 4] : 0;
+      // Thatch: the lumps are smaller than the spacing of the vertices that
+      // carry them, and a low sun along a slope flips their n·S between lit
+      // and unlit from vertex to vertex, which reads as a patchwork of
+      // triangles. Their n·S is drawn towards that of the unbent slope (the
+      // normal's mean over the lumps), keeping some of the relief.
+      if (viaTexture && p.slope) {
+        const fx = p.slope[i * 4], fz = p.slope[i * 4 + 1], fy = Math.sqrt(Math.max(0, 1 - fx * fx - fz * fz));
+        a[i] = 0.4 * a[i] + 0.6 * Math.max(0, fx * S[0] + fy * S[1] + fz * S[2]);
+      }
     }
     return { rgb, a };
   });
