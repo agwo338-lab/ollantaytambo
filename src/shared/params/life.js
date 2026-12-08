@@ -49,6 +49,7 @@ export const LIFE = {
       'Cuzco maize races include white, yellow and red-purple kinds; shares a choice.'),
     stalks: p('Bundles of maize stalks leaning on walls per courtyard', [1, 4], 'count', 'choice', null, 'Stalks (chala) kept for fuel and fodder.'),
     straw: p('Dry stalk and reed albedo', [0.3, 0.24, 0.13], 'linear RGB', 'choice'),
+    stalk: p('Dry maize stalk albedo', [0.2, 0.17, 0.09], 'linear RGB', 'choice', null, 'Dull tan-green of stalks dried in the field.'),
   },
   bin: {
     size: p('Clay grain bin (pirua) height, base and top diameter', [1.0, 0.8, 0.6], 'm', 'inferred', 'garcilaso1609',
@@ -88,6 +89,7 @@ export const LIFE = {
       'Cobo, Bk. 14 ch. 4, and Rowe (1946, p. 224): the household slept on the floor under one thick wool chusi, half under and half over, on straw or a mat; no bed frames. Size a choice near the mantle Cobo gives (1.88 × 1.46 m).'),
     hurdle: p('Doorways with a cane hurdle leaning beside them', 0.35, 'fraction', 'inferred', 'cobo1895',
       'Cobo, Bk. 14 ch. 3: doorways were closed with cane or wicker hurdles (cañizos o zarzos) propped with stones; Rowe (1946) gives a hanging held by a stone. By day the hurdle stands aside (choice).'),
+    hurdleCane: p('Cane albedo of the door hurdles', [0.16, 0.13, 0.07], 'linear RGB', 'choice', null, 'Weathered cane, darker than fresh reed.'),
     sacks: p('Sacks and bundles per house', [0, 3], 'count', 'choice'),
     jar: p('Houses with a jar beside the hearth', 0.6, 'fraction', 'choice'),
   },

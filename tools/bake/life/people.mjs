@@ -35,7 +35,7 @@ function body(r, kind) {
   const g = () => (r() + r() + r() - 1.5) * 1.15; // about unit variance
   if (kind === 'child') return { sex: r() < 0.5 ? 'woman' : 'man', child: true, stature: between(r, P.stature.child) };
   if (kind === 'woman') return { sex: 'woman', stature: sw + g() * sws };
-  if (kind === 'old') { const w = r() < 0.55; return { sex: w ? 'woman' : 'man', stature: (w ? sw : sm) - 0.03 + g() * 0.03 }; }
+  if (kind === 'old') { const w = r() < 0.55; return { sex: w ? 'woman' : 'man', old: true, stature: (w ? sw : sm) - 0.03 + g() * 0.03 }; }
   return { sex: 'man', stature: sm + g() * ss };
 }
 
@@ -48,6 +48,7 @@ export function populate({ put, taken, houses, courts, anchors, ground, free, sp
     const role = o.role ?? null;
     const feature = role === 'soldier' ? 'soldier' : role === 'official' ? 'official' : 'people';
     const b = body(r, kind);
+    if (pose === 'sit' && b.sex === 'man' && !b.child) pose = 'squat';
     // Women take the shawl off to work; men keep the cloak on a cold morning.
     const working = ['weave', 'grind', 'squat', 'kneel'].includes(pose);
     const shawl = b.sex === 'woman' && !b.child && (working ? r() > P.shawlOff : r() < 0.7);

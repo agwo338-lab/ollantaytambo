@@ -155,6 +155,7 @@ function lodLevels(t, levels, lockBorder) {
  *   component count follows from the length), e.g. COLOR_0 (albedo, VEC3)
  *   and _IRRADIANCE (VEC4), or -> { array, normalized: false } for integers
  *   such as _FEATURE (index into the scene's feature table).
+ *   surface: a surface pattern the viewer's shader draws ('plaster', 'thatch').
  *   sunMap: { png, bounds: [x0, z0, width, height] } — a top-down shadow
  *   texture, attached as the part's material texture.
  *   step: quantization step [x, y, z] in metres; parts that meet at seams
@@ -194,7 +195,7 @@ export async function writeScene(file, parts, extras) {
       const t = reorderTile(raw);
       const extras = {
         collide: part.collide || false, part: part.name, tile: t.key, label: part.label ?? part.name, article: part.article ?? null,
-        evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null,
+        evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null, surface: part.surface ?? null,
       };
       const node = doc.createNode(`${part.name}:${t.key}`).setExtras(extras);
       const q = quantize(t.positions, step);

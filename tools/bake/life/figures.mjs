@@ -101,10 +101,13 @@ export const POSES = {
   carry: pose({ lean: 16, hip: [[18, 3], [-12, 3]], knee: [12, 26], shoulder: [[30, 14], [30, 14]], elbow: [105, 105], head: -10 }),
   spin: pose({ shoulder: [[28, 14], [22, 8]], elbow: [100, 50], head: 6 }),
   spinWalk: pose({ lean: 4, hip: [[18, 2], [-12, 2]], knee: [8, 24], shoulder: [[28, 14], [22, 8]], elbow: [100, 50], head: 6 }),
-  kneel: pose({ lean: 6, hip: [[60, 8], [60, 8]], knee: [150, 150], point: true, shoulder: [[30, 10], [30, 10]], elbow: [50, 50], head: 8 }),
+  // Kneeling only to work (sorting, tending a fire): leaning in, hands down.
+  kneel: pose({ lean: 32, hip: [[64, 8], [64, 8]], knee: [150, 150], point: true, shoulder: [[58, 10], [50, 10]], elbow: [12, 20], head: 16 }),
   weave: pose({ lean: 18, hip: [[55, 10], [55, 10]], knee: [145, 145], point: true, shoulder: [[48, 10], [48, 10]], elbow: [35, 35], head: 18 }),
   grind: pose({ lean: 42, hip: [[38, 10], [38, 10]], knee: [128, 128], point: true, shoulder: [[72, 6], [72, 6]], elbow: [8, 8], head: 10 }),
-  sit: pose({ lean: 10, hip: [[72, 14], [72, 14]], knee: [135, 135], shoulder: [[38, 12], [38, 12]], elbow: [55, 55], head: 4 }),
+  // Women sit low on their heels, knees together, hands in the lap; men at
+  // rest squat (Guaman Poma's seated figures; the people note).
+  sit: pose({ lean: 8, hip: [[86, 4], [86, 4]], knee: [168, 168], point: true, shoulder: [[14, 10], [10, 10]], elbow: [62, 70], head: 10 }),
   squat: pose({ lean: 30, hip: [[100, 22], [100, 22]], knee: [150, 150], shoulder: [[52, 12], [40, 12]], elbow: [20, 30], head: 14 }),
   guard: pose({ shoulder: [[4, 7], [16, 10]], elbow: [12, 78] }),
 };
@@ -155,10 +158,12 @@ function proportions(stature, female, child) {
 }
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
-/** A commoner's cloth colour: mostly undyed wool, some dyed. */
-function cloth(rng, dyedShare = P.cloth.dyedShare) {
-  const c = rng() < dyedShare ? pick(rng, P.cloth.dyed) : pick(rng, P.cloth.undyed);
-  return scale(c, 0.85 + 0.25 * rng());
+/** A commoner's garment: undyed wool in its natural colours (Rowe 1946). */
+const cloth = (rng, list = P.cloth.undyed) => scale(pick(rng, list), 0.85 + 0.25 * rng());
+/** A whole garment in a dyed ground, its chroma muted towards grey. */
+function mute(c, k = P.cloth.groundChroma) {
+  const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return c.map((v) => l + (v - l) * k);
 }
 
 /**
@@ -177,20 +182,21 @@ export function person(o) {
   const lows = [...J.legs.flatMap((l) => [l.toe.y - 0.02, l.heel.y - 0.025, l.knee.y - b.limb, l.ankle.y - b.limb * 0.8]), J.pelvis.y - 0.07];
   const drop = Math.min(...lows);
   const s = (v) => v3(v.x * S, (v.y - drop) * S, v.z * S);
-  const skin = scale(P.skin, 0.85 + 0.25 * rng()), hair = scale(P.hair, 0.9 + 0.3 * rng());
+  const skin = scale(P.skin, 0.85 + 0.25 * rng()), hair = scale(o.old && rng() < 0.8 ? P.hairGrey : P.hair, 0.9 + 0.3 * rng());
   const sole = [0.12, 0.08, 0.05];
   const out = [];
   const lr = b.limb * S;
 
   // Clothes.
   const official = o.role === 'official', soldier = o.role === 'soldier';
-  const base = female ? scale(pick(rng, [...P.cloth.undyed.slice(1), P.cloth.dyed[3], P.cloth.dyed[4]]), 0.85 + 0.25 * rng()) : cloth(rng);
+  // Dye goes to bands, belts, head cloths and stripes; the ground stays undyed.
+  const base = cloth(rng, female ? P.cloth.undyed.slice(1) : P.cloth.undyed);
   const accent = scale(pick(rng, P.cloth.dyed), 0.9 + 0.2 * rng());
   const T = J.T, pel = s(J.pelvis), nk = s(J.neck);
   const at = (t) => pel.clone().lerp(nk, t);
   const neckY = nk.y;
   // Officials in fine dyed cloth; soldiers in quilted cotton (Cobo Bk. 14 ch. 9).
-  const tunicColour = official ? scale(pick(rng, [P.cloth.dyed[0], P.cloth.dyed[2], P.cloth.dyed[3]]), 0.95) : soldier ? [0.6, 0.55, 0.45] : base;
+  const tunicColour = official ? mute(pick(rng, [P.cloth.dyed[0], P.cloth.dyed[2], P.cloth.dyed[3]])) : soldier ? [0.6, 0.55, 0.45] : base;
   const dressColour = base;
 
   // Torso.
@@ -273,7 +279,9 @@ export function person(o) {
     const len = (female ? 0.62 : 0.55) * S;
     const shY = s(J.arms[0].sh).y + 0.02 * S;
     const c0 = s(J.neck).addScaledVector(T, -0.06 * S);
-    const shawlColour = female ? (x) => (Math.floor(x / (0.05 * S) + 50) % 4 === 0 ? accent : base.map((v) => v * 0.9 + 0.03)) : () => scale(base, 0.8);
+    // A few shawls are dyed in the ground, muted; the rest undyed with dyed stripes.
+    const ground = female && rng() < P.cloth.dyedShare ? mute(pick(rng, P.cloth.dyed)) : base.map((v) => v * 0.9 + 0.03);
+    const shawlColour = female ? (x) => (Math.floor(x / (0.05 * S) + 50) % 4 === 0 ? accent : ground) : () => scale(base, 0.8);
     const rows = [];
     for (let i = 0; i < 4; i++) {
       const t = i / 3, row = [];

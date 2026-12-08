@@ -164,6 +164,18 @@ was plastered is undetermined; Protzen considers it likely, since the
 plastered fieldstone above meets it without a ledge.[^p12] A black band is
 painted across walls and niches at the Choqana fort, as in the Qorikancha, and
 the buildings of Soq'amarka on the quarry road were painted red.[^p13][^p6]
+No painted decoration is recorded in the town itself; since most sites have
+lost their finishes, Protzen treats the absence as weak evidence.[^p13]
+
+The dressed base of the kancha walls is fitted stone worked on its outer face
+to half the wall's thickness, between 0.80 and 2.20 m high and varying from
+block to block rather than along a wall.[^p12] Of the stone base under adobe
+and tapia walls Protzen writes that rain washed out its joints and the plaster
+that must have covered it, and that renewing the plaster was easier than
+rebuilding the wall, which implies periodic maintenance of the finish.[^p12]
+The jambs and lintels of the double-jamb gates were dressed stone; two intact
+gates survive, at K2E and at K13W, the latter rebuilt with seven original
+stones.[^p2]
 
 ## Openings
 
@@ -257,10 +269,16 @@ however, have plain slopes, and Protzen concludes that no single
 reconstruction fits all cases.[^p13]
 
 The thatch was *ichu* (*Stipa ichu*).[^p7] Cobo describes a hurdle of canes or
-twigs tied over the rafters and covered with ichu more than two *codos* thick
-on old houses.[^p13] Garcilaso gives the thatch of royal buildings as almost a
-fathom thick, projecting more than a *vara* beyond the walls and clipped
-evenly at the eaves.[^gm310]
+rods and brush tied over the rafters, and ordinary highland houses of former
+times covered with ichu more than two *codos* thick; the passage concerns
+common rectangular houses and expressly sets aside the cut-stone buildings of
+the Incas.[^cobo-houses] Garcilaso gives the thatch of royal buildings as
+almost a fathom thick, projecting more than a *vara* beyond the walls and
+clipped evenly at the eaves.[^gm310] Squier saw the ichu of a domed building
+at Azángaro hang "like heavy fringe outside the walls".[^gm310] Houses had no
+chimney or other outlet for smoke, so the underside of a roof over a hearth
+was blackened.[^cobo-houses] No source gives the diameter or spacing of Inca
+rafters, nor a measured overhang.[^p13]
 
 ## Floors and interiors
 
@@ -308,8 +326,17 @@ The reconstruction builds the kancha with outer wall faces leaning inwards by
 with sills at 1.35 m, in the numbers Protzen records for each building. The
 side buildings carry the three vents front and back, a window under each gable
 apex and stone pegs along the gables 65 cm apart; stone rings stand at 1.9 m.
-Roofs are thatched at 57.5°, within both of Protzen's ranges, and walls are
-plastered ochre or red, chosen per kancha. Door and gate heights are modelling
+Roofs are thatched at 57.5°, within both of Protzen's ranges. Each roof has
+a frame after Lee's reconstruction: pairs of round rafters 10 cm thick, 65 cm
+apart (the spacing of the Pinkuylluna gable pegs), crossing over a ridge pole,
+with a cane mat in bands 0.3 m apart beneath the thatch; the thatch is 0.30 m
+thick at the eave and 0.20 m at the ridge, finished with a rounded ridge roll,
+and projects 0.5 m beyond the walls. Most roofs are weathered grey-brown, with
+some new and patched ones. Walls are plastered in the two clays, the same
+clay along a block's street faces, with darker worn plaster at the foot. The
+dressed base is left bare on street faces, a modelling choice against
+Protzen's reading that it was plastered; the gates' dressed jambs are bare
+and the walls carry a plastered coping. Door and gate heights are modelling
 choices. Details and sources are given in
 [Inca town of Ollantaytambo](inca-town-of-ollantaytambo.md) and
 [Model parameters](model-parameters.md).
@@ -320,6 +347,8 @@ choices. Details and sources are given in
   Politics, and the Inca State". In Bray, T. L. (ed.), *The Archaeology and
   Politics of Food and Feasting in Early States and Empires*. New York:
   Kluwer Academic/Plenum, pp. 93–142.
+- Cobo, Bernabé (1895 [1653]). *Historia del Nuevo Mundo*, vol. IV. Seville:
+  Sociedad de Bibliófilos Andaluces.
 - Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*.
   Translated by Patricia J. Lyon. Bloomington: Indiana University Press.
 - Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en
@@ -342,6 +371,7 @@ choices. Details and sources are given in
 [^p11]: Protzen (2014), ch. 11, "Engastado, asentado y manipulación de los bloques".
 [^p12]: Protzen (2014), ch. 12, "Mampostería con mortero de barro".
 [^p13]: Protzen (2014), ch. 13, "Detalles de diseño y construcción", quoting Cobo, *Historia del Nuevo Mundo* (1964 [1653]).
+[^cobo-houses]: Cobo, *Historia del Nuevo Mundo*, Bk. 14 ch. 3 (Seville ed., 1895, vol. IV, pp. 164–168).
 [^p15]: Protzen (2014), ch. 15, "Cronología", citing Gibaja (1984).
 [^gm-slope]: Gasparini and Margolies (1980), chapters on the house and the kallanka, figs. 165–166 and 203–205.
 [^gm129]: Gasparini and Margolies (1980), p. 129.

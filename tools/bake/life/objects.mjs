@@ -181,10 +181,27 @@ export function pirua(rng) {
 
 /** A bundle of maize stalks (chala), tied at two thirds of its height, for leaning on a wall. */
 export function stalks(rng) {
+  // A sheaf of dry maize stalks stood on end and tied below the tassels:
+  // the stalks fan from a wide foot, pinch at the tie and splay above.
   const h = 1.8 + 0.4 * rng();
-  const straw = V.maize.straw;
-  return [lathe([[0, 0], [0.16, 0.02], [0.11, 0.45 * h], [0.07, 0.66 * h], [0.11, 0.72 * h], [0.22, 0.92 * h], [0.12, h], [0, h]], 8,
-    (x, y) => scale(straw, (0.75 + 0.3 * rng()) * (y < 0.3 * h ? 0.75 : 1)))];
+  const stalk = V.maize.stalk;
+  const out = [];
+  const n = 9 + Math.floor(rng() * 4), tie = 0.62 * h;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rng() * 0.5;
+    const foot = new THREE.Vector3(Math.cos(a) * (0.12 + 0.06 * rng()), 0, Math.sin(a) * (0.12 + 0.06 * rng()));
+    const mid = new THREE.Vector3(Math.cos(a + 0.4) * 0.05, tie, Math.sin(a + 0.4) * 0.05);
+    const top = new THREE.Vector3(Math.cos(a + 0.9) * (0.18 + 0.12 * rng()), h * (0.92 + 0.08 * rng()), Math.sin(a + 0.9) * (0.18 + 0.12 * rng()));
+    const c = scale(stalk, 0.8 + 0.35 * rng());
+    for (const [p, q, r] of [[foot, mid, 0.014], [mid, top, 0.009]]) {
+      const d = new THREE.Vector3().subVectors(q, p);
+      const g = new THREE.CylinderGeometry(r * 0.8, r, d.length(), 4).translate(0, d.length() / 2, 0);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())).translate(p.x, p.y, p.z);
+      out.push(paint(g, c));
+    }
+  }
+  out.push(paint(new THREE.TorusGeometry(0.065, 0.012, 3, 8).rotateX(Math.PI / 2).translate(0, tie, 0), scale(stalk, 0.6)));
+  return out;
 }
 
 /** Staked ground loom (Cobo, Bk. 14 ch. 11): four stakes, two beams, a warp-faced web half woven, sword and spindle beside it. */
@@ -242,10 +259,16 @@ export function sack(rng) {
 
 /** Cane hurdle that closes the doorway at night (Cobo), leaning by it by day. */
 export function hurdle(rng) {
-  // Upright canes, darker where the cords twine across them.
-  const cane = [0.22, 0.18, 0.1];
-  const g = new THREE.BoxGeometry(0.95, 1.9, 0.035, 12, 6, 1).translate(0, 0.95, 0);
-  return [paint(g, (x, y) => scale(cane, (0.75 + 0.35 * rng()) * (Math.abs(((y * 3) % 1) - 0.5) < 0.1 ? 0.55 : 1)))];
+  // Upright canes side by side, twined with cord across at three heights.
+  const cane = V.house.hurdleCane;
+  const out = [];
+  const n = 15, w = 0.95, h = 1.9;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / n), hh = h - 0.06 * rng();
+    out.push(paint(new THREE.CylinderGeometry(0.014, 0.017, hh, 4).translate(x, hh / 2, 0), scale(cane, 0.8 + 0.35 * rng())));
+  }
+  for (const y of [0.3, 0.95, 1.6]) out.push(rod(0.012, w + 0.04, scale(cane, 0.55), 4).translate(0, y, 0.016), rod(0.012, w + 0.04, scale(cane, 0.55), 4).translate(0, y, -0.016));
+  return out;
 }
 
 /** Folded cloth, a stack of two or three garments, banded at the folds. */

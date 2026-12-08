@@ -93,7 +93,7 @@ function overlaps(a, b) {
  * @param groundEntry feature-table entry for the lips (they continue the ground)
  * @returns { geometry, albedo, features, cutsGround(a, b, c), summary }
  */
-export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStreet, groundEntry }) {
+export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStreet, groundEntry, onPlaza = () => false }) {
   const key = (p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`;
 
   // Distance from the street centre to a side: the traced wall face where a
@@ -244,6 +244,13 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
     const ch = chain.channel;
     const spec = ch?.spec;
     const paveId = paveEntry(chain);
+    // A street ends at the plaza's edge: where both sides of a chord are
+    // plaza, the strip is plaza earth, flush, and only the channel crosses.
+    const plazaChord = (k) => [0.25, 0.5, 0.75].every((f) => {
+      const p = lerp(k.a, k.b, f);
+      return onPlaza(add(p, mul(k.n, -(k.oL + 1)))) && onPlaza(add(p, mul(k.n, k.oR + 1)));
+    });
+    chain.chords.forEach((k) => { k.plaza = plazaChord(k); });
     // Rows: every chord sampled at ROW, plus the points where a channel run
     // opens or closes; runs are maximal stretches with the same side.
     const sTot = []; let acc = 0;
@@ -314,6 +321,7 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
       const open = run && sMid > run.open0 && sMid < run.open1;
       const w = len(sub(r0.R, r0.L));
       const [lipL, lipR] = lipsOf(k.side, w);
+      const surface = k.plaza ? lip : pave, surfaceId = k.plaza ? 0 : paveId;
       const tDir = new THREE.Vector3(k.t.x, 0, k.t.z);
 
       // Knots across the row: { u (row) => distance from L, y (row, p) => height, cf: cross-fall applies }.
@@ -332,7 +340,7 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
         const n = Math.max(1, Math.ceil((u1fn(r0) - u0fn(r0)) / ACROSS));
         for (let j = 0; j < n; j++) {
           const u = (row, t) => u0fn(row) + (u1fn(row) - u0fn(row)) * t;
-          quad(grade(r0, u(r0, j / n)), grade(r0, u(r0, (j + 1) / n)), grade(r1, u(r1, (j + 1) / n)), grade(r1, u(r1, j / n)), pave, paveId, UP);
+          quad(grade(r0, u(r0, j / n)), grade(r0, u(r0, (j + 1) / n)), grade(r1, u(r1, (j + 1) / n)), grade(r1, u(r1, j / n)), surface, surfaceId, UP);
         }
       };
       const wid = (row) => len(sub(row.R, row.L));

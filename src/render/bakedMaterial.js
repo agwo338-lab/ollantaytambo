@@ -9,10 +9,14 @@
 // Each vertex also carries the index of its entry in the scene's feature
 // table (the part, or the surveyed feature it was built from); the evidence
 // overlay looks up that entry's colour in `featureColors`, whose alpha names
-// a surface pattern (1: street paving) that modulates the albedo.
+// a surface pattern (1: street paving) that modulates the albedo. Parts can
+// also name a surface for all their faces (`surface`: plaster on walls,
+// thatch on roofs), drawn from the world position and the face's own normal.
+// Every pattern keeps the stored albedo as its mean, since the bounce light
+// was traced with it, and fades to it where its detail shrinks below a pixel.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1 };
+export const PATTERNS = { paving: 1, ashlar: 2 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -47,13 +51,14 @@ export function featureColorTexture(table, colorOf, patternOf = () => 0) {
  *   (linear RGB, entry i at texel (i % width, i / width)), shown when the
  *   `evidenceMix` uniform is above 0 (src/render/evidence.js).
  */
-export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0] }, fog, sunMap, featureColors, pavingSize = 0.2) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null) {
   if (sunMap) {
     sunMap.texture.colorSpace = THREE.NoColorSpace; // visibility, not colour
     sunMap.texture.needsUpdate = true;
   }
   const b = sunMap?.bounds ?? [0, 0, 1, 1];
   return new THREE.ShaderMaterial({
+    defines: { SURFACE: { plaster: 1, thatch: 2 }[surface] ?? 0 },
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
@@ -78,6 +83,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec4 vIrradiance;
       varying vec2 vSunUv;
       varying vec2 vWorldXZ;
+      varying vec3 vWorld, vRel;
       varying float vDepth;
       void main() {
         vAlbedo = color;
@@ -86,6 +92,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec4 world = modelMatrix * vec4(position, 1.0);
         vSunUv = (world.xz - sunBounds.xy) * sunBounds.zw;
         vWorldXZ = world.xz;
+        vWorld = world.xyz;
+        vRel = world.xyz - cameraPosition; // small, so its screen derivatives are precise
         vec4 mv = viewMatrix * world;
         vDepth = -mv.z;
         gl_Position = projectionMatrix * mv;
@@ -99,6 +107,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec4 vIrradiance;
       varying vec2 vSunUv;
       varying vec2 vWorldXZ;
+      varying vec3 vWorld, vRel;
       varying float vDepth;
       ${TONEMAP_GLSL}
       vec2 hash2(vec2 p) {
@@ -126,6 +135,79 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec3 c = mix(stone * 1.06, albedo * 0.7, joint);
         return mix(c, albedo, smoothstep(0.15, 0.4, px));
       }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        float a = hash2(i).x, b = hash2(i + vec2(1.0, 0.0)).x, c = hash2(i + vec2(0.0, 1.0)).x, d = hash2(i + vec2(1.0, 1.0)).x;
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y); // 0..1, mean 0.5
+      }
+      // Fades a pattern (mean 1) to 1 as its cells (px: their size in
+      // pixels' worth of pattern units) shrink below a few pixels.
+      float fade(float v, float px) { return mix(v, 1.0, smoothstep(0.25, 0.6, px)); }
+      // Clay plaster laid by hand: broad unevenness of the coat and a fine
+      // grain of sand and ichu temper. (s, y): along the wall and up, metres.
+      vec3 plaster(vec3 albedo, vec2 q) {
+        float px = length(fwidth(q));
+        float broad = vnoise(q * 1.3) + 0.5 * vnoise(q * 3.1 + 7.0) - 0.75;
+        float grain = vnoise(q * 37.0) - 0.5;
+        float v = 1.0 + 0.12 * broad * (1.0 - smoothstep(0.3, 1.0, px * 1.3)) + fade(1.0 + 0.1 * grain, px * 37.0) - 1.0;
+        return albedo * v;
+      }
+      // Ichu thatch: stalks running down the slope, courses laid from the
+      // eave up with the butts of each course shading the one below, and
+      // broad patches of older and newer straw. (u, v): across the slope and
+      // up it, metres.
+      vec3 thatch(vec3 albedo, vec2 q) {
+        float pxS = length(fwidth(q * vec2(70.0, 2.5)));
+        float stalk = vnoise(q * vec2(70.0, 2.5)) + 0.5 * vnoise(q * vec2(150.0, 4.0) + 3.0) - 0.75;
+        // Tufts: bunches of stalks a few centimetres wide.
+        float pxT = length(fwidth(q * vec2(16.0, 1.3)));
+        float tuft = vnoise(q * vec2(16.0, 1.3) + 5.0) - 0.5;
+        // Courses about 0.24 m, their butt lines ragged.
+        float course = fract(q.y / 0.24 + 0.45 * vnoise(q * vec2(2.3, 0.0)) + 0.18 * vnoise(q * vec2(11.0, 0.0) + 9.0));
+        float shade = mix(0.85, 1.0, smoothstep(0.0, 0.3, course)) * mix(1.0, 1.04, smoothstep(0.5, 1.0, course));
+        float pxC = length(fwidth(q / 0.24));
+        float fresh = vnoise(q * 0.35 + 11.0) + 0.5 * vnoise(q * 0.9) - 0.75;
+        vec3 c = albedo * fade(1.0 + 0.5 * stalk, pxS) * fade(1.0 + 0.3 * tuft, pxT) * fade(shade / 0.95, pxC * 2.5);
+        // Newer straw is lighter and yellower.
+        return c * (1.0 + fresh * vec3(0.22, 0.2, 0.08));
+      }
+      // The cut ends of the stalks along the eave.
+      vec3 stalkEnds(vec3 albedo, vec2 q) {
+        float px = length(fwidth(q * 90.0));
+        return albedo * fade(1.0 + 0.7 * (vnoise(q * 90.0) - 0.5), px);
+      }
+      // The underside of the roof: a mat of canes woven across the rafters
+      // in bands a lath apart, blackened by smoke.
+      vec3 mat(vec3 albedo, vec2 q) {
+        float px = length(fwidth(q * 12.0));
+        float cane = abs(fract(q.y * 12.0) - 0.5) * 2.0;
+        float band = smoothstep(0.0, 0.08, abs(fract(q.y / 0.3) - 0.5) * 2.0 - 0.84);
+        return albedo * fade(0.8 + 0.4 * cane, px) * mix(1.0, 0.7, band * (1.0 - smoothstep(0.2, 0.6, px)));
+      }
+      // Cut-and-fitted welded tuff (the dressed base and the gateways): rough
+      // courses whose beds wander a little, blocks of differing length,
+      // joints fine and slightly recessed, faces a little pillowed, each
+      // stone its own shade between reddish and bluish grey. (s, y) metres.
+      vec3 ashlar(vec3 albedo, vec2 q) {
+        float course = 0.38;
+        float bed = q.y + 0.05 * (vnoise(vec2(q.x * 1.3, floor(q.y / course))) - 0.5);
+        float row = floor(bed / course), fy = fract(bed / course);
+        vec2 hr = hash2(vec2(row, 3.0));
+        float len = 0.45 + 0.35 * hr.x;
+        float x = q.x / len + hr.y;
+        float cell = floor(x), fx = fract(x);
+        vec2 h = hash2(vec2(cell, row));
+        float ex = min(fx, 1.0 - fx) * len, ey = min(fy, 1.0 - fy) * course; // metres to the joints
+        float e = min(ex, ey);
+        float px = length(fwidth(q));
+        float joint = 1.0 - smoothstep(0.006, 0.006 + px, e);
+        float pillow = mix(0.9, 1.0, smoothstep(0.0, 0.05, e));
+        vec3 stone = albedo * (0.86 + 0.28 * h.x) * vec3(1.0 + 0.05 * (h.y - 0.5), 1.0, 1.0 - 0.06 * (h.y - 0.5));
+        stone *= 1.0 + 0.08 * (vnoise(q * 9.0) - 0.5);
+        vec3 c = mix(stone * pillow, albedo * 0.55, joint);
+        return mix(c, albedo, smoothstep(0.04, 0.12, px));
+      }
       // The texture holds the signed distance to the nearest shadow edge
       // (128/255 on the edge, larger in sun; tools/bake/shadowfield.mjs).
       // Penumbrae here are centimetres wide, so the shadow is the edge
@@ -139,7 +221,27 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         int w = textureSize(featureColors, 0).x;
         vec4 entry = texelFetch(featureColors, ivec2(vFeature % w, vFeature / w), 0);
         vec3 albedo = vAlbedo;
-        if (int(entry.a * 255.0 + 0.5) == 1) albedo = paving(albedo, vWorldXZ);
+        int pattern = int(entry.a * 255.0 + 0.5);
+        if (pattern == 1) albedo = paving(albedo, vWorldXZ);
+        #if SURFACE > 0
+        if (pattern != 1) {
+          // The face's normal from the screen derivatives (faces are flat),
+          // taken on camera-relative positions: at 2,850 m the absolute ones
+          // carry too few bits and the normal would jitter per pixel.
+          vec3 n = normalize(cross(dFdx(vRel), dFdy(vRel)));
+          vec2 h = length(n.xz) > 1e-3 ? normalize(n.xz) : vec2(1.0, 0.0);
+          // Pattern coordinates about a nearby origin, for the same reason.
+          vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
+          vec2 q = vec2(dot(P.xz, vec2(-h.y, h.x)), P.y); // along the face, and up
+          #if SURFACE == 1
+          albedo = pattern == 2 ? ashlar(albedo, q) : plaster(albedo, q);
+          #else
+          if (n.y > 0.25) albedo = thatch(albedo, vec2(q.x, P.y / max(0.3, length(n.xz))));
+          else if (n.y < -0.25) albedo = mat(albedo, vec2(q.x, P.y / max(0.3, length(n.xz))));
+          else albedo = stalkEnds(albedo, q);
+          #endif
+        }
+        #endif
         vec3 E = vIrradiance.rgb * irradianceScale;
         if (vIrradiance.a > 0.0) E += sunRadiance * vIrradiance.a * sunVisibility(vSunUv);
         vec3 radiance = mix(albedo * E, fogColor, smoothstep(fogNear, fogFar, vDepth));

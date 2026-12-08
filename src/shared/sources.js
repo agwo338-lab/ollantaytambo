@@ -11,6 +11,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press.',
   },
+  lee1988: {
+    kind: 'work',
+    cite: 'Lee, Vincent R. (1988). *The Lost Half of Inca Architecture*. Wilson, Wyoming: Sixpac Manco Publications. As relayed by Protzen (2014, ch. 13).',
+  },
   copernicusDem: {
     kind: 'dataset',
     cite: 'Copernicus GLO-30 Digital Elevation Model, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM.',

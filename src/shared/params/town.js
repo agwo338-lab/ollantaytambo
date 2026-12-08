@@ -77,6 +77,42 @@ export const TOWN = {
     eave: p('Great hall eave height', 4.5, 'm', 'choice'),
     setback: p('Great hall setback from the street', 2.0, 'm', 'choice'),
   },
+  // Wall finish (research/2026-12-08-walls-masonry-and-plaster.md): clay
+  // plaster to full height on both faces, dressed base included (Protzen
+  // ch. 12); no paint is recorded in the town.
+  wall: {
+    plaster: p('Plaster: coats and thickness per coat', [2, 0.03], 'count, m', 'sourced', 'protzen2014',
+      'Two coats of 2–4 cm on all clay-mortared masonry, inside and out, to the full height (ch. 12); a third at store P4.'),
+    baseExposed: p('Dressed tuff base left bare on the street faces', 1, 'flag', 'choice', 'protzen2014',
+      'Open (C3). Protzen thinks the base was very likely plastered, since the fieldstone above was and no ledge marks where plaster would end (ch. 12). The other reading, taken here: cut-and-fitted work is confined to the outer faces, which is effort spent on being seen. Gateways are bare dressed stone either way.'),
+    baseHeight: p('Height of the dressed base of the compound walls', [0.8, 2.2], 'm', 'sourced', 'protzen2014', 'Varies from block to block, constant within a block (ch. 12); each block takes a value in the range.'),
+    coping: p('Clay cap on the heads of free-standing walls', 0.12, 'm', 'choice', null, 'A bare clay wall head does not survive a rainy season; the form of the cap is not recorded.'),
+    footHeight: p('Height of the weathered foot of the walls', 0.45, 'm', 'choice', 'protzen2014',
+      'Rain washes mortar and plaster from the base (ch. 12); no measurement. The plaster is darkened rather than lost: a maintained royal estate in the dry season.'),
+    paintedBands: p('Painted bands on the town plaster', 0, 'flag', 'inferred', 'protzen2014',
+      'None recorded in the town; a black band at Choqana and the Qorikancha, red paint at Soq\'amarka and Raqchi (ch. 6, 13).'),
+  },
+  // Roof frame and thatch (research/2026-12-08-roof-structure-and-thatch.md).
+  // No Inca roof survives; the frame follows Lee's reconstruction of the
+  // Inkawasi gables as Protzen relays it (ch. 13): rafters on a ledge in the
+  // long-wall heads, a ridge pole in the gable notches, a woven cane mat
+  // tied over them and ichu sewn to the mat; no nails, no tie beams.
+  roof: {
+    rafterDiameter: p('Rafter diameter (round alder poles)', 0.1, 'm', 'choice', 'protzen2014',
+      'No measured Inca rafter. Scale from the corner stakes (8–12 cm) and floor beams (18–25 cm), ch. 13; alder is the only timber identified at Ollantaytambo (a lintel, ch. 7).'),
+    rafterSpacing: p('Rafter spacing along the ridge', 0.65, 'm', 'inferred', 'protzen2014',
+      'From the 65 cm spacing of the outer gable pegs at P31–P33 (ch. 13); the 90 cm tie-loop spacing is the alternative. Low confidence.'),
+    ridgePole: p('Ridge pole diameter', 0.15, 'm', 'choice', 'lee1988', 'A ridge beam lies in the gable-tip notches at Inkawasi (Protzen ch. 13); no size given.'),
+    lath: p('Spacing of the canes or rods woven under the thatch', 0.3, 'm', 'choice', 'cobo1895',
+      'Cobo Bk. 14 ch. 3: a hurdle (zarzo) of canes or rods and brush tied over the beams with thin cords. Spacing not documented.'),
+    overhang: p('Eave overhang beyond the wall face', 0.5, 'm', 'choice', 'protzen2014',
+      'Not documented; Squier saw ichu hanging "like heavy fringe outside the walls" at Azangaro (via G&M and Protzen).'),
+    thatch: p('Thatch thickness at the eave and at the ridge', [0.3, 0.2], 'm', 'choice', 'cobo1895',
+      'Open (T6). Cobo\'s "more than two codos" (0.85–1.1 m) is for old ordinary highland houses, not Inca stone buildings (Bk. 14 ch. 3).'),
+    ages: p('Shares of roofs weathered, intermediate and recently thatched', [0.7, 0.2, 0.1], '', 'choice', null,
+      'Ichu greys within a few years and roofs were rethatched by household from time to time, so a town shows a spread of ages; no count exists.'),
+    ridgeRoll: p('Ridge cap of folded ichu: radius', 0.16, 'm', 'choice', 'lee1988', 'Lee\'s drawing labels a cap at the ridge (Protzen Fig. 13.16); its form is not recorded.'),
+  },
   // Street carriageways and their water channels: Valer Barcena (2024),
   // sect. 4.3.2 and 4.4.2, measured on streets the Municipalidad and the
   // Ministerio de Cultura have since restored in cement and sand (pp. 177–185),
@@ -121,9 +157,14 @@ export const TOWN = {
     paving: p('Street paving albedo', [0.155, 0.12, 0.105], 'linear RGB', 'choice', 'valer2024',
       'Small flat stones laid face up in clay mortar between the kancha walls (Valer pp. 133–135); the stone is the pink-violet rhyolite and granitic porphyry of the channels (p. 176). Reflectance set between the measured bare soil and a light pink stone.'),
     channelStone: p('Channel masonry albedo', [0.15, 0.115, 0.105], 'linear RGB', 'choice', 'valer2024', 'Rhyolite and granitic porphyry, pink-violet, in clay mortar (p. 176), darker with damp.'),
-    plaster: p('Plaster albedo (ochre, red, pale ochre)', [[0.22, 0.14, 0.06], [0.21, 0.09, 0.06], [0.24, 0.17, 0.09]], 'linear RGB', 'choice',
-      null, 'Hues after pigments reported on Inca walls; reflectance scaled to the measured ground.'),
-    thatch: p('Thatch albedo', [0.19, 0.15, 0.08], 'linear RGB', 'choice'),
+    plaster: p('Plaster albedo (yellow ochre, pinkish red, dark yellow)', [[0.21, 0.15, 0.085], [0.20, 0.115, 0.075], [0.17, 0.11, 0.05]], 'linear RGB', 'choice', 'protzen2014',
+      'The two clays of the town, "rojo rosado" and "ocre amarillento" (ch. 7), and the dark yellow of rougher work (Callejón, ch. 4). No Munsell values; earth plasters are low in chroma, so both sit close to the measured soil. One clay per block on the street faces; a quarter of the buildings inside take the other.'),
+    tuff: p('Dressed welded tuff albedo', [0.19, 0.15, 0.125], 'linear RGB', 'choice', 'protzen2014', 'Reddish to bluish welded tuff (ch. 7); no reflectance measured.'),
+    plasterWorn: p('Plaster albedo at the weathered foot of the walls', [0.14, 0.10, 0.07], 'linear RGB', 'choice', null, 'Darkened by splash and dust, towards the trodden earth.'),
+    thatch: p('Thatch albedo: weathered and new or patched ichu', [[0.15, 0.125, 0.09], [0.3, 0.22, 0.1]], 'linear RGB', 'choice', null,
+      'Unmeasured. Grey-brown weathered straw to golden new straw; each roof takes a mix, most of them weathered.'),
+    timber: p('Albedo of roof timber and the underside of the mat, soot-darkened', [[0.07, 0.05, 0.04], [0.05, 0.035, 0.025]], 'linear RGB', 'choice', 'cobo1895',
+      'Houses had no smoke outlet (Cobo Bk. 14 ch. 3), so the poles and mat over the hearth are blackened.'),
     earth: p('Trodden earth albedo', [0.135, 0.10, 0.07], 'linear RGB', 'measured', 'sentinel2', 'Bare soil of the valley floor.'),
     plazaEarth: p('Plaza earth albedo', [0.16, 0.125, 0.09], 'linear RGB', 'choice'),
   },

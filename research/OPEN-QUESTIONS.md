@@ -15,14 +15,23 @@ history), **dropped**.
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
 | T1 | Block and kancha dimensions, street layout as built (Protzen Figs. 2.10, 2.13; Bingham maps 554–555) | site-layout 2, landmark-coordinates 3, town-plan 1, data-sources-survey | partial | Model uses OSM centrelines. Block 7 traced from Fig. 2.13 (affine fit, RMSE 0.17 m) and the outer walls of blocks 2, 3, 5, 6 from Fig. 2.10 (RMSE 1.36 m) in data/features/protzen-town.geojson; traced walls sit 0.1–1.2 m off the OSM-derived street edges. The archive.org scan of Fig. 2.10 repeats a ~30 m strip west of a stitching seam, so the western blocks are untraced. Open: a clean scan of Fig. 2.10; the remaining blocks |
-| T2 | Inca plaza: location and extent (up to four blocks, open to the east?) | landmark-coordinates 2 | modelled | Blocks 11–12 open in the model (choice) |
+| T2 | Inca plaza: location and extent (up to four blocks, open to the east?); its surface, and whether Chaupi Calle's line crossed it as a channel | landmark-coordinates 2, review 6 | modelled | Blocks 11–12 open in the model (choice), one ground of trodden earth; the dividing street ends at the plaza's edges and only its channel crosses (review 11). Open: the COPESCO 1993–94 plaza excavations |
 | T3 | Original kancha door heights: 2.70 m (Gasparini & Margolies) vs "not much taller than modern" (Protzen) | town-plan 9, construction-details | modelled | Model uses 2.1 m (choice). G&M's 2.70 m is an average not shown to come from Ollantaytambo; a scaled drawing (Protzen Fig. 2.19 or the Fig. 2.13 section) would settle it |
-| T4 | Plaster colour per building; Late Inca vs Classic | town-plan 7, daily-life 8 | modelled | Random per kancha from three hues (choice). daily-life §7 and params list Protzen's dark yellow ochre and pinkish red (red pigment at Soq'amarka); clay sources and per-building colour still unknown (see M7) |
+| T4 | Plaster colour per building; Late Inca vs Classic; the rule for the two clays (by coat, building type or block) | town-plan 7, daily-life 8, walls 4, review 7 | modelled | walls §3: two clays, pinkish red and yellow ochre (Protzen ch. 7), no white, no paint recorded in the town. Model: one clay per block on its street faces, a building inside differing in one case in four; albedos desaturated (choice). Open: Munsell values and distribution (M7) |
 | T5 | Street water channels: width, position (centre or along doors) | town-plan 3, data-sources-survey, construction-details | partial | Valer Barcena 2024 pp. 126–135, 174–185: along the kancha wall base in Pata, Horno and Chaupi Calle, against the terrace wall in Lari Calle, centred only in the first transverse street (0.15 × 0.06 m); 0.54 × 0.40 m (Pata, Lari), 0.25 × 0.12 m (Chaupi); fall 2–5 cm/m. All restored in cement (see C5). Protzen's Fig. 2.6 is the Hundred Niches wall, not a street channel. Horno Calle: two sections in the thesis (0.17 × 0.27 m, sect. 4.3.2.3; 0.54 × 0.40 m, sect. 4.4.2.3); the conclusions retain the smaller. Modelled (tools/bake/town/streets.mjs). Open: original sections under the cement; Chaupi Calle's alternation order (sides read here as W, E, W from the south); the Laris Calle terrace wall itself |
-| T6 | Thatch thickness on houses vs Cobo's "two cubits" | town-plan 11, data-sources-survey, construction-details | open | Model uses 0.35 m; Cobo's figure (over about 0.85 m) describes old royal houses. Leads: Nair 2018 (Chinchero, paywalled), the Andean Past roofing article, UVA Incamisana theses |
+| T6 | Thatch thickness on houses vs Cobo's "two cubits" | town-plan 11, data-sources-survey, construction-details, roofs 3 | modelled | roofs §2.2: Cobo Bk. 14 ch. 3 (read at source) concerns old ordinary highland houses and excludes the Incas' stone buildings, so it is no figure for the town; the 0.9 m `town.roof.thatchCobo` is relabelled. Model 0.30 m at the eave, 0.20 m at the ridge (choice). Leads: Nair 2018 (Chinchero), Gose 1991, Lee 1988a |
 | T7 | Magnetic declination for Protzen's 110.5° bearing (c. 1989) | town-plan 2 | open | Grid orientation comes from OSM instead |
 | T8 | Gibaja (1984) and Hyslop (1990) not read | town-plan 12, data-sources-survey, daily-life 1 | open | Neither found online. Gibaja and Nuñez del Prado (1966–67) are also the basis of the loom attribution for the stone rings (see M1) |
 | T9 | Roof pitch | data-sources-survey, construction-details | answered | construction-details: Protzen ch. 2 gives 55–58° for gables in the kancha, ch. 13 gives 60 ± 3° for standing gables in general; the Manyaraki hall implies about 61°. Registry 57.5° (in both ranges), checked against the OCR |
+| T10 | Rafter and purlin sizes and spacing, timber species; tripods, rafter pairs or both in the kancha buildings | roofs 1, 2 | modelled | No measured Inca rafter. Model: rafter pairs 0.10 m at 0.65 m (the Pinkuylluna gable-peg spacing, inferred), ridge pole 0.15 m, cane mat in 0.3 m bands (choices, after Lee via Protzen ch. 13). Leads: Lee 1988a, Nair et al. 2018 |
+| T11 | How ichu was laid and fixed (bundle size, courses, net, ridge cap); eave overhang; thatch over the gables | roofs 4, 5 | modelled | Courses 0.24 m (shader), rounded ridge roll, 0.5 m overhang (choices). Leads: Gose 1991, Nair 2018, Cusco thatching ethnography |
+| T12 | Interior posts or hip frame in the open halls and Manyaraki Hall A (Lee 1998: posts at Inkallacta, unverified) | roofs 6 | open | Model: hipped frames of common, jack and hip rafters without posts (choice) |
+| T13 | G&M pp. 300–315 (roof chapter with figures); Guaman Poma's house drawings beyond p. 1160; open-licence photographs of reconstructed understructures (Machu Picchu, Inkallajta) | roofs 7, 9, 10 | open | |
+| T14 | Measured reflectance of dry ichu, new and weathered | roofs 8 | open | Model: weathered [0.15, 0.125, 0.09], new [0.30, 0.22, 0.10] (choices); 70/20/10 % weathered, mid, new roofs |
+| T15 | Painted decoration on the town's plaster; plaster renewal and loss; whether the gate jambs and lintels were plastered; adobe sizes in kancha gables | walls 5, 6, 8, 9 | open | Model: no paint (`town.wall.paintedBands` 0, inferred), worn foot 0.45 m, bare gate stone |
+| T16 | Mapping of model block rows to Protzen's blocks 17–21; whether the N–S alley in 18 and 20 is Inca; whether 14 and 16 were unwalled groups like 15; northern gates | entrances 1, 5, 6, 7 | open | entrances recommends W/E compounds with an N–S alley and channel for the deep blocks (not yet built) |
+| T17 | Gate sizes and jamb recess of K2E and K13W; position of the gate along hall A's back wall | entrances 2, 3 | open | Figs. 2.16, E.3, 15.5; Fig. 2.13; Bingham map 554 |
+| T18 | Where the estate's lord lodged (Q'ellu Raqay or a town compound) | review 9 | open | Nothing in the model marks it |
 
 ## Temple Hill, terraces and defences
 
@@ -35,14 +44,15 @@ history), **dropped**.
 | D5 | Was work on Temple Hill in progress in June 1536? | in-1536 6, site-layout 5 | open | |
 | D6 | Was the Temple of the Sun meant to be roofed; plaster on ashlar? | town-plan 6 | open | |
 | D7 | Documented solstice alignments of Temple Hill or Pinkuylluna | anchor-date 2 | open | |
+| D8 | Number and widths of the Pumatallis terraces; which Pinkuylluna storehouses were roofed in 1536 | review 5 | open | Overlaps D2 |
 
 ## Construction details
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| C1 | Kancha floor level relative to street and court; courtyard surface | construction-details | open | Leads: Protzen's epilogue on the COPESCO 1993–94 plaza excavations; the 1988–89 survey of block 7 (Fig. 2.13 section) |
-| C2 | Height of kancha perimeter walls to the eaves, and of the dressed base per block (0.80–2.20 m, varying "de manzana a manzana") | construction-details | open | Needs Figs. 2.10, 2.13 or imagery. Model uses 3.0 m walls (choice), no base course |
-| C3 | Was the dressed base plastered? | construction-details | open | Protzen thinks probably; overlaps D6 |
+| C1 | Kancha floor level relative to street and court; courtyard surface; levels of the esplanade (retaining wall west of Pata Calle?) | construction-details, entrances 4, review 2 | open | Leads: Protzen's epilogue on the COPESCO 1993–94 plaza excavations; the 1988–89 survey of block 7 (Fig. 2.13 section); municipal spot heights |
+| C2 | Height of kancha perimeter walls to the eaves, and of the dressed base per block (0.80–2.20 m, varying "de manzana a manzana") | construction-details, walls 1 | modelled | Base height drawn per block within 0.80–2.20 m (choice); walls 3.0 m (choice). Open: Figs. 2.10, 2.13 and 12.6, Agurto 1987; joint width, coursing and stone sizes of the base (walls 2) |
+| C3 | Was the dressed base plastered? | construction-details, walls 3, review 1 | modelled | walls §1: probably yes (Protzen; no ledge where the plastered fieldstone meets it). review 6 prefers it bare (fitted work on outer faces only). Model shows it bare on street faces (`town.wall.baseExposed`, choice, both views in the note). Open: plaster traces in base joints; Protzen's English wording |
 | C4 | Foundations, batter and terrace fill elsewhere: Wright & Valencia Zegarra (2000), Kendall (1985), Hyslop (1990) | construction-details | open | None reachable in the run. Protzen gives batter 2–6°, mostly 4° (ch. 12); the model's walls are still vertical |
 | C5 | Which of Valer's street-channel figures are original and which restored (Horno Calle: 0.17 × 0.27 m on p. 130, 0.54 × 0.40 m on p. 181) | construction-details | open | The UNSAAC plates (láminas 3, 3A, 4) or a field check |
 
@@ -70,7 +80,7 @@ history), **dropped**.
 | V8 | Separating eucalyptus from native stands in modern imagery | appearance 8 | modelled | Plantations replaced by scrub woodland |
 | V9 | Modern features in the DEM: railway, station, road, bridges, flood walls, buildings | landscape 1, data-sources-survey, modern-earthworks | partial | modern-earthworks: railway, station yard, roads and car parks are below the 30 m grid's resolution (cuttings smoothed over, no embankment on open ground), so no surface edits; river banks cannot be told from Inca walls. Remaining artefacts: tree crowns (grove west of the station 10–16 m; see V13) and buildings. Zenodo 18920925 covers Cusco (UTM 19S), not Ollantaytambo. Lead for finer ground: SAN 1956 aerial frames 8485-1022 to -1024 (licence unknown) |
 | V10 | Debris flows on the Patakancha fan since 1536 | landscape 3 | open | |
-| V11 | Veronica's glacier c. 1536; visibility from town | landscape 5 | open | |
+| V11 | Veronica's glacier c. 1536; visibility from town and the plaza | landscape 5, review 8 | open | |
 | V12 | June haze and burning; climate normals (SENAMHI) | landscape 7 | open | |
 | V13 | Tree crowns in the DEM on the valley floor: remove by a surface offset over wooded floodplain, or subtract an estimated crown height? | modern-earthworks | modelled | Neither: tools/bake/crowns.mjs lowers wooded valley-floor patches (WorldCover trees) to a plane fitted to the open ground around them, where that ground is level, before any mesh is built (thresholds in src/shared/params/terrain.js, choice). 55 nodes in 7 patches; the grove west of the station comes down by up to 17 m to 2,794–2,800 m, other near-town nodes by under 3 m. The bumps at x 90–240, z 570–600 and x −540…−510, z 630–690 are the scarp shoulder and the terrace step (monotonic in the grid), not crowns, and are left. Open: crowns on slopes and slope feet; crown skirts beyond the WorldCover pixels (up to ~4 m at one far patch); one 2.6 m lowering at a slope foot (x −1050, z −480); FABDEM (GLO-30 with forests and buildings removed) as an alternative source, licence to check |
 
@@ -98,7 +108,7 @@ history), **dropped**.
 | M4 | Number and type of animals kept in a kancha; llama herds, corrals and colour proportions (Guaman Poma, Flores Ochoa, Cieza, Cobo Bk. 9) | daily-life 5 | partial | animals §1–4: Cobo, Rowe and Garcilaso read; commoners limited to ten llamas; cuy in the kitchens; dogs and Muscovy ducks; measured llama and alpaca sizes from modern herds. No source puts a herd inside a kancha; counts and colour shares remain choices. Open: A1–A6 below |
 | M5 | Dimensions and stone types of batan and una from Cuzco-region excavations (Machu Picchu, Chokepukio, Pisaq); Yale Peabody Machu Picchu catalogue | daily-life 6 | partial | household-objects: rocker 0.42 × 0.21 × 0.05–0.07 m (Cobo), 0.30–0.80 m long (Rowe); base slab size still unmeasured (Bingham 1930 fig. 193) |
 | M6 | A household assemblage from Machu Picchu (Bingham; Burger & Salazar 2003, 2004): counts of aryballos, plates, spindle whorls, tweezers, needles, grinding stones | daily-life 7 | partial | household-objects: Bingham 1915 pot sizes; one room with 34 ollas, 7 aryballoi, 15 plates (Bastante et al. 2020); Burger & Salazar not reached |
-| M7 | Colour of Ollantaytambo plaster and mortar (Munsell samples) and soot evidence on interior walls; reconcile with the model's three-hue choice | daily-life 8 | open | Overlaps T4 |
+| M7 | Colour of Ollantaytambo plaster and mortar (Munsell samples) and soot evidence on interior walls | daily-life 8, walls 4 | open | Overlaps T4. Model: three plaster albedos, desaturated (choice) |
 | M8 | Reflectance of Inca camelid fibre dyed with cochineal, Relbunium, indigo; Munsell values from conservation reports (Phipps 2011; Cardon 2007) | daily-life 9 | open | Museum colour samples in the note are display-referred, not albedo |
 | M9 | Whether maize was stored shelled in jars or on the cob in bins, and in which buildings | daily-life 10 | open | Protzen ch. 5 finds no pottery in the qollqa |
 | M10 | Weapons and equipment of Inca soldiers in 1536 (Guaman Poma, Betanzos) | daily-life 12 | answered | people-1536 §3.4: Cobo Bk. 14 ch. 9, Rowe (1946: 274–276), Guaman Poma p. 196: quilted cotton armour, cane or cotton helmets, round back shield, sling, star-headed mace, macana |
@@ -109,7 +119,7 @@ history), **dropped**.
 | M15 | Rowe's indoor pirwa and plastered floor pits: verify González Holguín (1608: 285); meaning of *qona* and *raki* in the Machu Picchu excavation lists | household-objects 6, 7 | open | |
 | M16 | Measured jars and hearths from household floors at Huánuco Pampa (Morris & Thompson 1985; Morris 1981); whether Cobo's commoner households apply to estate staff | household-objects 8, 9 | open | Ollantaytambo excavation data: T8 |
 | M17 | Skin, hair and cloth reflectance for Andean people and undyed camelid fibre | people-1536 6 | open | Model uses choice albedos; overlaps M8 |
-| M18 | Ear-spool size (Rowe ~5 cm vs Cobo palm-size) and Cobo's men's pigtail | people-1536 7 | open | Cuzco museum spools; Guaman Poma at high resolution |
+| M18 | Ear-spool size (Rowe ~5 cm vs Cobo palm-size) and Cobo's men's pigtail; whether the Tambo, Incas by privilege, wore spools (Garcilaso Bk. I ch. 23) | people-1536 7, review 3 | open | Cuzco museum spools; Guaman Poma at high resolution. The review proposes spools for half the men or more, pending the wording |
 | M19 | Mitmaq groups settled at Ollantaytambo and their headdress | people-1536 8 | open | A 16th-century visita would name them |
 | M20 | Work at 09:00: time-of-day patterns of household and field work | people-1536 9 | modelled | Activity shares are choices; leads Flores Ochoa, Murra |
 | M21 | Guaman Poma's drawings at full resolution (decoration, tocapu; llama, dog and cuy figures, pp. 225, 320, 891, 1160) | people-1536 10, animals 7 | open | 550 px images suffice for posture |
@@ -119,6 +129,8 @@ history), **dropped**.
 | M25 | Corrals in excavated kanchas at Ollantaytambo | animals 4 | open | Protzen reports none; the model keeps llamas out of the courts |
 | M26 | Ethnography of cuy keeping (Gilmore 1950; Morales 1995) | animals 8 | open | |
 | M27 | Cobo's 6–8 arrobas llama load: error or another arroba | animals 9 | open | Garcilaso's 3–4 arrobas used |
+| M28 | Hour of the morning meal (Cobo Bk. 14 ch. 5) | review 4 | open | |
+| M29 | Whether static smoke wisps and automatic indoor exposure fit ART-DIRECTION or need it amended | review 10 | open | Interiors are near black at 09:00 |
 
 ## Sun and sky
 

@@ -19,7 +19,7 @@
 import { TOWN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures } from '../features.mjs';
 import { wall } from '../town/shapes.mjs';
-import { addBuilding, Collector, nicheRow, SCENE_FRAME } from './town.mjs';
+import { addBuilding, baseHeight, Collector, coping, nicheRow, SCENE_FRAME, streetFaces } from './town.mjs';
 import { loadTerrain } from './terrain.mjs';
 
 const T = values(TOWN);
@@ -36,7 +36,7 @@ const hash = (s) => {
   for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return (h >>> 0) / 4294967296;
 };
-const plaster = (key) => T.albedo.plaster[Math.floor(hash(key) * T.albedo.plaster.length)];
+const plaster = (key) => T.albedo.plaster[hash(key) < 0.5 ? 0 : 1]; // the two clays of the town
 const dot = (p, v) => p.x * v.x + p.z * v.z;
 const add = (p, v, k = 1) => ({ x: p.x + v.x * k, z: p.z + v.z * k });
 
@@ -215,7 +215,8 @@ export function surveyedParts({ anchors = null } = {}) {
         const batter = seg.symmetric ? { outer: LEAN / 2, inner: -LEAN / 2 } : { outer: LEAN, inner: 0 };
         const taper = [u0 < 0 && !seg.symmetric ? LEAN : 0, u1 > seg.l && !seg.symmetric ? LEAN : 0];
         col.add('walls', SCENE_FRAME, wall({ a, b, inward: n, thickness, floor: 0, height, foundation, doors: local, niches, batter, taper }),
-          color, 'terrain', f.key);
+          color, 'terrain', f.key, streetFaces({ a, b, inward: n, doors: local, base: seg.symmetric ? 0 : baseHeight(Math.floor(hash(f.key) * 1000)) }));
+        col.add('walls', SCENE_FRAME, coping({ a, b, inward: n, thickness, height, batter }), color.map((v) => v * 0.85), 'terrain', f.key);
       }
     }
   }
@@ -266,10 +267,12 @@ export function surveyedParts({ anchors = null } = {}) {
 
   const builtWalls = col.build('walls');
   const builtRoofs = col.build('roofs');
+  const builtTimber = col.build('timber');
   const article = 'inca-town-of-ollantaytambo';
   return [
-    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, collide: 'solid', footprint: 0.6, bias: 0.02 },
-    builtRoofs && { name: 'surveyed-roofs', label: 'Roofs of surveyed buildings', article, evidence: 'inferred', ...builtRoofs, collide: 'solid', footprint: 1.25,
+    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02 },
+    builtRoofs && { name: 'surveyed-roofs', label: 'Roofs of surveyed buildings', article, evidence: 'inferred', ...builtRoofs, surface: 'thatch', collide: 'solid', footprint: 1.25,
       bias: 0.02, sunTexture: { texel: 0.25, k: 4 } },
+    builtTimber && { name: 'surveyed-timber', label: 'Roof frames of surveyed buildings', article, evidence: 'choice', ...builtTimber, collide: false, footprint: 0.05, bias: 0.01 },
   ].filter(Boolean);
 }

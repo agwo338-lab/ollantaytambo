@@ -53,6 +53,20 @@ surface reflectances in red, green and blue.
 | Great hall doorways | 7 | Documented[^protzen2014] |  |
 | Great hall eave height | 4.5 m | Modelling choice |  |
 | Great hall setback from the street | 2 m | Modelling choice |  |
+| Plaster: coats and thickness per coat | (2, 0.03) count, m | Documented[^protzen2014] | Two coats of 2–4 cm on all clay-mortared masonry, inside and out, to the full height (ch. 12); a third at store P4. |
+| Dressed tuff base left bare on the street faces | 1 flag | Modelling choice[^protzen2014] | Open (C3). Protzen thinks the base was very likely plastered, since the fieldstone above was and no ledge marks where plaster would end (ch. 12). The other reading, taken here: cut-and-fitted work is confined to the outer faces, which is effort spent on being seen. Gateways are bare dressed stone either way. |
+| Height of the dressed base of the compound walls | (0.8, 2.2) m | Documented[^protzen2014] | Varies from block to block, constant within a block (ch. 12); each block takes a value in the range. |
+| Clay cap on the heads of free-standing walls | 0.12 m | Modelling choice | A bare clay wall head does not survive a rainy season; the form of the cap is not recorded. |
+| Height of the weathered foot of the walls | 0.45 m | Modelling choice[^protzen2014] | Rain washes mortar and plaster from the base (ch. 12); no measurement. The plaster is darkened rather than lost: a maintained royal estate in the dry season. |
+| Painted bands on the town plaster | 0 flag | Inferred[^protzen2014] | None recorded in the town; a black band at Choqana and the Qorikancha, red paint at Soq'amarka and Raqchi (ch. 6, 13). |
+| Rafter diameter (round alder poles) | 0.1 m | Modelling choice[^protzen2014] | No measured Inca rafter. Scale from the corner stakes (8–12 cm) and floor beams (18–25 cm), ch. 13; alder is the only timber identified at Ollantaytambo (a lintel, ch. 7). |
+| Rafter spacing along the ridge | 0.65 m | Inferred[^protzen2014] | From the 65 cm spacing of the outer gable pegs at P31–P33 (ch. 13); the 90 cm tie-loop spacing is the alternative. Low confidence. |
+| Ridge pole diameter | 0.15 m | Modelling choice[^lee1988] | A ridge beam lies in the gable-tip notches at Inkawasi (Protzen ch. 13); no size given. |
+| Spacing of the canes or rods woven under the thatch | 0.3 m | Modelling choice[^cobo1895] | Cobo Bk. 14 ch. 3: a hurdle (zarzo) of canes or rods and brush tied over the beams with thin cords. Spacing not documented. |
+| Eave overhang beyond the wall face | 0.5 m | Modelling choice[^protzen2014] | Not documented; Squier saw ichu hanging "like heavy fringe outside the walls" at Azangaro (via G&M and Protzen). |
+| Thatch thickness at the eave and at the ridge | (0.3, 0.2) m | Modelling choice[^cobo1895] | Open (T6). Cobo's "more than two codos" (0.85–1.1 m) is for old ordinary highland houses, not Inca stone buildings (Bk. 14 ch. 3). |
+| Shares of roofs weathered, intermediate and recently thatched | (0.7, 0.2, 0.1) | Modelling choice | Ichu greys within a few years and roofs were rethatched by household from time to time, so a town shows a spread of ages; no count exists. |
+| Ridge cap of folded ichu: radius | 0.16 m | Modelling choice[^lee1988] | Lee's drawing labels a cap at the ridge (Protzen Fig. 13.16); its form is not recorded. |
 | Carriageway cross-fall toward the channel | 0.03 m/m | Documented[^valer2024] | Measured on Chachacomayoq toward its central channel (p. 135); Valer reads Chaupi Calle as sloping toward its channels. |
 | Paving stone size | 0.2 m | Modelling choice[^valer2024] | Valer describes the carriageway stones as small, flat and laid face up (pp. 133–135) without a size; drawn as a pattern on the paving in the viewer. |
 | Water level in the supply channels | 0.5 of depth | Modelling choice | Valer, after Gibaja, gives the Pata, Horno and Laris Calle channels a supply function (consumption, irrigation, ritual) fed from the Patacancha; they run today. Half-full is a modelling choice for the dry-season morning. |
@@ -73,8 +87,11 @@ surface reflectances in red, green and blue.
 | Chachacomayoq central drain fall | 0.02 m/m | Documented[^valer2024] | Sect. 4.4.2.4.4 (p. 184). |
 | Street paving albedo | (0.155, 0.12, 0.105) | Modelling choice[^valer2024] | Small flat stones laid face up in clay mortar between the kancha walls (Valer pp. 133–135); the stone is the pink-violet rhyolite and granitic porphyry of the channels (p. 176). Reflectance set between the measured bare soil and a light pink stone. |
 | Channel masonry albedo | (0.15, 0.115, 0.105) | Modelling choice[^valer2024] | Rhyolite and granitic porphyry, pink-violet, in clay mortar (p. 176), darker with damp. |
-| Plaster albedo (ochre, red, pale ochre) | (0.22, 0.14, 0.06); (0.21, 0.09, 0.06); (0.24, 0.17, 0.09) | Modelling choice | Hues after pigments reported on Inca walls; reflectance scaled to the measured ground. |
-| Thatch albedo | (0.19, 0.15, 0.08) | Modelling choice |  |
+| Plaster albedo (yellow ochre, pinkish red, dark yellow) | (0.21, 0.15, 0.085); (0.2, 0.115, 0.075); (0.17, 0.11, 0.05) | Modelling choice[^protzen2014] | The two clays of the town, "rojo rosado" and "ocre amarillento" (ch. 7), and the dark yellow of rougher work (Callejón, ch. 4). No Munsell values; earth plasters are low in chroma, so both sit close to the measured soil. One clay per block on the street faces; a quarter of the buildings inside take the other. |
+| Dressed welded tuff albedo | (0.19, 0.15, 0.125) | Modelling choice[^protzen2014] | Reddish to bluish welded tuff (ch. 7); no reflectance measured. |
+| Plaster albedo at the weathered foot of the walls | (0.14, 0.1, 0.07) | Modelling choice | Darkened by splash and dust, towards the trodden earth. |
+| Thatch albedo: weathered and new or patched ichu | (0.15, 0.125, 0.09); (0.3, 0.22, 0.1) | Modelling choice | Unmeasured. Grey-brown weathered straw to golden new straw; each roof takes a mix, most of them weathered. |
+| Albedo of roof timber and the underside of the mat, soot-darkened | (0.07, 0.05, 0.04); (0.05, 0.035, 0.025) | Modelling choice[^cobo1895] | Houses had no smoke outlet (Cobo Bk. 14 ch. 3), so the poles and mat over the hearth are blackened. |
 | Trodden earth albedo | (0.135, 0.1, 0.07) | Measured[^sentinel2] | Bare soil of the valley floor. |
 | Plaza earth albedo | (0.16, 0.125, 0.09) | Modelling choice |  |
 
@@ -103,6 +120,7 @@ surface reflectances in red, green and blue.
 | Maize colours (yellow, white, red, purple-black) and their shares | (0.5, 0.32, 0.05, 0.45); (0.52, 0.47, 0.34, 0.35); (0.3, 0.06, 0.04, 0.12); (0.06, 0.025, 0.045, 0.08) linear RGB, share | Modelling choice | Cuzco maize races include white, yellow and red-purple kinds; shares a choice. |
 | Bundles of maize stalks leaning on walls per courtyard | (1, 4) count | Modelling choice | Stalks (chala) kept for fuel and fodder. |
 | Dry stalk and reed albedo | (0.3, 0.24, 0.13) | Modelling choice |  |
+| Dry maize stalk albedo | (0.2, 0.17, 0.09) | Modelling choice | Dull tan-green of stalks dried in the field. |
 | Clay grain bin (pirua) height, base and top diameter | (1, 0.8, 0.6) m | Inferred[^garcilaso1609] | Garcilaso: the household bins, called pirua, were of trodden clay with much straw (Bk. V, ch. V); Cobo (Bk. 14 ch. 4): small bins outside the house; Rowe (1946, p. 220): a bin of cornstalks and mud. Size a choice. |
 | Grain bins per courtyard | (0, 2) count | Modelling choice |  |
 | Clay-and-straw albedo | (0.2, 0.16, 0.115) | Modelling choice |  |
@@ -120,6 +138,7 @@ surface reflectances in red, green and blue.
 | Small bin (pirua) of the Mamasara: width, depth, height | (0.45, 0.35, 0.35) m | Inferred[^cobo1895] | Cobo, Bk. 13 ch. 27: in the month of the maize harvest each household put the best maize of its field, wrapped in its finest cloths, in a small bin called pirua and venerated it as the mother of maize. Size a choice. |
 | Sleeping blanket (chusi) on a mat, folded by day: blanket size | (2, 1.5) m | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 4, and Rowe (1946, p. 224): the household slept on the floor under one thick wool chusi, half under and half over, on straw or a mat; no bed frames. Size a choice near the mantle Cobo gives (1.88 × 1.46 m). |
 | Doorways with a cane hurdle leaning beside them | 0.35 fraction | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 3: doorways were closed with cane or wicker hurdles (cañizos o zarzos) propped with stones; Rowe (1946) gives a hanging held by a stone. By day the hurdle stands aside (choice). |
+| Cane albedo of the door hurdles | (0.16, 0.13, 0.07) | Modelling choice | Weathered cane, darker than fresh reed. |
 | Sacks and bundles per house | (0, 3) count | Modelling choice |  |
 | Houses with a jar beside the hearth | 0.6 fraction | Modelling choice |  |
 
@@ -146,9 +165,11 @@ surface reflectances in red, green and blue.
 | Probability that Manco Inca was in the town on 11 June | 0.25 | Inferred[^tituCusi1570] | Titu Cusi and the Relación del sitio place him at Calca through the first siege; Pizarro has the court at Tambo only from about September. The model shows the town without him, and nothing of the fortress works, levy or prisoners of the following months. |
 | Skin albedo | (0.26, 0.115, 0.055) | Modelling choice | Sun-weathered; no measured reflectance used. |
 | Hair albedo | (0.013, 0.009, 0.008) | Modelling choice |  |
+| Hair albedo, grey (four old people in five) | (0.25, 0.24, 0.22) | Modelling choice | Grey, not cream: white hair under the baked light read as blond. |
 | Cloth: undyed camelid wool, cream, fawn, brown, dark brown | (0.61, 0.515, 0.352); (0.392, 0.216, 0.093); (0.156, 0.076, 0.034); (0.038, 0.023, 0.016) | Modelling choice[^rowe1946] | Rowe (1946, p. 242): ordinary cloth mostly undyed, in the natural colours of the wool, sometimes warp-striped. |
-| Cloth: dyed red, madder orange, yellow, blue, green-grey | (0.305, 0.013, 0.021); (0.402, 0.061, 0.021); (0.61, 0.305, 0.017); (0.026, 0.053, 0.156); (0.053, 0.08, 0.045) | Modelling choice | Belts, bands and the cloth of officials; colours from museum textiles, uncalibrated. |
-| Share of garments in dyed colours (commoners) | 0.25 | Modelling choice |  |
+| Cloth: dyed red, madder orange, yellow, blue, green-grey | (0.25, 0.02, 0.025); (0.32, 0.06, 0.025); (0.45, 0.25, 0.03); (0.035, 0.05, 0.1); (0.053, 0.08, 0.045) | Modelling choice | Belts, bands, head cloths, shawl stripes and the cloth of officials; colours from museum textiles, uncalibrated; indigo darkened from screen blue. |
+| Share of women's shawls dyed in the ground | 0.15 | Modelling choice[^rowe1946] | Commoner tunics and dresses are always undyed; dye goes to bands, belts, head cloths and stripes. Earlier 0.25 of whole garments, which read as blocks of colour. |
+| Chroma kept by a whole dyed garment | 0.6 | Modelling choice | Officials' tunics and dyed shawls, muted towards grey: mordanted wool after wear, not fresh museum colour. |
 
 ## Animals
 
@@ -219,9 +240,10 @@ surface reflectances in red, green and blue.
 ## References
 
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.
+[^lee1988]: Lee, Vincent R. (1988). *The Lost Half of Inca Architecture*. Wilson, Wyoming: Sixpac Manco Publications. As relayed by Protzen (2014, ch. 13).
+[^cobo1895]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).
 [^valer2024]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Escuela Profesional de Arqueología, Universidad Nacional de San Antonio Abad del Cusco.
 [^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023, via Earth Search (Element 84).
-[^cobo1895]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).
 [^pennMuseum]: Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.
 [^metCollection]: The Metropolitan Museum of Art, Open Access collection records for Inca objects, via the Met Collection API (collectionapi.metmuseum.org), accessed 2026-12-07.
 [^bingham1915]: Bingham, Hiram (1915). "Types of Machu Picchu pottery". *American Anthropologist* 17(2): 257–271.

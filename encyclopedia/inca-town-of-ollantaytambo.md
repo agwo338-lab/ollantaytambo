@@ -142,8 +142,12 @@ stepping them with the slope (see
 [Inca architecture](inca-architecture.md)); how the courts of Ollantaytambo
 met their buildings is not recorded, and the arrangement is a modelling
 choice. Roofs are thatched and pitched at 57.5°, a value within both of
-Protzen's ranges. Walls are plastered in ochre or red; the colour is chosen
-per kancha. Outer faces lean inwards by 4° and inner faces stand vertical, so
+Protzen's ranges, on a frame of rafter pairs, a ridge pole and a cane mat
+after Lee's reconstruction (see [Inca architecture](inca-architecture.md)).
+Walls are plastered in ochre or red; the street faces of a block share one
+clay, and a building inside differs from its kancha in about one case in four.
+The dressed base is shown bare on street faces, at a height chosen per block
+within Protzen's 0.80–2.20 m, and the gates' dressed jambs are bare. Outer faces lean inwards by 4° and inner faces stand vertical, so
 walls thin towards the top; roofs sit on the narrowed wall heads.
 
 Wall furnishings follow the patterns Protzen records for each building of the
@@ -182,7 +186,9 @@ begins or ends inside the model it passes under a stone slab.[^valer] Where a
 traced wall runs along a street, the street edge follows the wall.
 
 The blocks between streets 3 and 5 east of street 4 (blocks 11 and 12) are left
-open as the plaza. The two blocks north of it (15 and 16) carry great halls
+open as the plaza, one ground of trodden earth: the long street that divides
+them ends at the plaza's edges, and only its channel crosses, flush with the
+ground. The two blocks north of it (15 and 16) carry great halls
 facing south onto the plaza, each 37 m long inside with a span of 7.55 m and
 seven doorways, the dimensions Protzen gives for the hall of block 15.[^protzen]
 The northern row of blocks, which is about twice as deep as the others, is

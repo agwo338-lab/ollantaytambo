@@ -142,7 +142,10 @@ women spinning as they walk, people carrying bundles and sacks, and girls
 driving llamas; in the plaza groups talking and seated, two officials, a few
 armed men and a small llama train with its drivers. Statures follow Verano,
 a fifth of adults have the bound head shape, and dress follows Cobo's
-measurements. Working women have put their shawls aside; most men wear the
+measurements. Tunics and dresses are of undyed wool; dyed colour is
+confined to belts, headbands, head cloths and the stripes of shawls, with a
+few shawls and the officials' tunics dyed in the ground at muted colour.
+Most old people have grey hair. Working women have put their shawls aside; most men wear the
 cloak in the morning cold. The shares of men, women and children, the counts
 and the activities are modelling choices, recorded with the other values in
 [Model parameters](model-parameters.md). The figures' postures are worked
