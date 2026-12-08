@@ -239,7 +239,23 @@ export function coreHeap(rng, n = 14) {
 }
 
 /** A heap of stripped husks, straw-gold. */
-export const huskHeap = (rng) => [mound(0.32 + 0.12 * rng(), 0.14 + 0.06 * rng(), (x, y, z) => scale(mix(STRAW, CREAM, 0.15), 0.6 + 0.5 * hash(x * 40, z * 40)), 12, rng)];
+/**
+ * Stripped husks: a low heap, darker in its gaps, with loose husks lying on
+ * it and round its foot (flattened spindles), so that it does not shade as
+ * one smooth dome.
+ */
+export function huskHeap(rng) {
+  const R = 0.32 + 0.12 * rng(), Hh = 0.12 + 0.05 * rng();
+  const husk = mix(STRAW, CREAM, 0.15);
+  const out = [mound(R, Hh, (x, y, z) => scale(husk, 0.45 + 0.55 * hash(x * 40, z * 40)), 12, rng)];
+  for (let i = 0; i < 26; i++) {
+    const a = rng() * TAU, d = R * Math.sqrt(rng()) * 1.15;
+    const y = d < R ? Hh * Math.sqrt(Math.max(0, 1 - (d / R) ** 2)) : 0.005;
+    out.push(ellipsoid(0.03 + 0.015 * rng(), 0.005, 0.08 + 0.04 * rng(), scale(husk, 0.7 + 0.45 * rng()), 4)
+      .rotateX((rng() - 0.5) * 0.8).rotateY(rng() * TAU).translate(Math.cos(a) * d, y, Math.sin(a) * d));
+  }
+  return out;
+}
 
 /** Potatoes sorted into three piles: to eat, for seed (small), bitter ones (Cobo Bk. 4). */
 export function potatoPiles(rng) {
@@ -588,13 +604,13 @@ export function maizeCorner(rng) {
   for (const s of [-1, 1]) course(T, D - T, s * (L / 2 - T / 2), (D - T) / 2);
   // The cobs heaped inside, above the wall's top, a few spilt on the heap.
   const ix = L / 2 - T, iz = (D - T) / 2;
-  out.push(mound(ix * 0.95, Hw * 1.05, (x, y, z) => scale(MAIZE_MIX, 0.7 + 0.35 * hash(x * 9, z * 9)), 10, rng)
+  out.push(mound(ix * 0.95, Hw * 1.3, (x, y, z) => scale(MAIZE_MIX, 0.7 + 0.35 * hash(x * 9, z * 9)), 10, rng)
     .scale(1, 1, (iz * 0.8) / (ix * 0.95)).translate(0, 0, iz));
   for (let i = 0; i < 12; i++) {
     const x = (rng() - 0.5) * ix * 1.4, z = iz + (rng() - 0.5) * iz * 1.2;
     const q = (x / (ix * 0.95)) ** 2 + ((z - iz) / (iz * 0.85)) ** 2;
     if (q > 0.9) continue;
-    out.push(cob(V.maize.cob[0], V.maize.cob[1], maizeColour(rng)).rotateY(rng() * TAU).rotateZ((rng() - 0.5) * 0.5).translate(x, Hw * 1.05 * Math.sqrt(1 - q) - 0.02, z));
+    out.push(cob(V.maize.cob[0], V.maize.cob[1], maizeColour(rng)).rotateY(rng() * TAU).rotateZ((rng() - 0.5) * 0.5).translate(x, Hw * 1.3 * Math.sqrt(1 - q) - 0.02, z));
   }
   return out;
 }

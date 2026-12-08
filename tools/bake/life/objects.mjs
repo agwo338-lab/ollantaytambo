@@ -311,18 +311,26 @@ export function nicheGoods(rng, width) {
 export function potatoHeap(rng) {
   const colours = V.potato.colours;
   const pick = () => { let u = rng(); for (const c of colours) { if ((u -= c[3]) <= 0) return c.slice(0, 3); } return colours[0].slice(0, 3); };
-  const R = 0.45 + 0.3 * rng(), H = 0.22 + 0.1 * rng();
-  const core = new THREE.SphereGeometry(1, 14, 6, 0, TAU, 0, Math.PI / 2).scale(R, H, R * (0.8 + 0.3 * rng()));
-  // Soil-dusted skins: the heap reads as earth-brown with the tubers' colours showing through.
+  const R = 0.35 + 0.2 * rng(), H = 0.18 + 0.08 * rng();
+  // A lumpy earth-dark core (one colour: per-vertex picks smear into rainbow
+  // gradients), the tubers over all of it so that it reads as a pile.
+  const core = new THREE.SphereGeometry(1, 14, 6, 0, TAU, 0, Math.PI / 2).scale(R * 0.92, H * 0.9, R * 0.92 * (0.8 + 0.3 * rng()));
+  const q = core.attributes.position.array;
+  for (let i = 0; i < q.length; i += 3) {
+    const k = Math.sin(q[i] * 31 + 1.7) * Math.sin(q[i + 2] * 27 - 0.4);
+    q[i] *= 1 + 0.08 * k; q[i + 2] *= 1 + 0.08 * k;
+    if (q[i + 1] > 1e-4) q[i + 1] *= 1 + 0.18 * Math.sin(q[i] * 41) * Math.sin(q[i + 2] * 37);
+  }
+  core.computeVertexNormals();
   const soil = [0.15, 0.11, 0.075];
-  // The core one soil-dusted colour (per-vertex picks smear into rainbow gradients); the tubers carry the hues.
   const mean = colours.reduce((a, c) => a.map((v, i) => v + c[i] * c[3]), [0, 0, 0]);
-  const out = [paint(core, () => scale(mix(soil, mean, 0.4), 0.85 + 0.25 * rng()))];
+  const out = [paint(core, (x, y, z) => scale(mix(soil, mean, 0.3), 0.6 + 0.5 * (0.5 + 0.5 * Math.sin(x * 53) * Math.sin(z * 47))))];
   const [l0, l1] = V.potato.tuber;
-  for (let i = 0; i < 28; i++) {
-    const a = rng() * TAU, d = R * (0.75 + 0.45 * rng()), l = l0 + rng() * (l1 - l0);
-    out.push(cob(l, l * 0.75, scale(mix(soil, pick(), 0.7), 0.85 + 0.3 * rng())).rotateY(rng() * TAU)
-      .translate(Math.cos(a) * d, Math.max(l * 0.35, H * (1 - (d / R) ** 2)), Math.sin(a) * d));
+  for (let i = 0; i < 46; i++) {
+    const a = rng() * TAU, d = R * Math.sqrt(rng()) * 1.08, l = l0 + rng() * (l1 - l0);
+    const top = H * 0.9 * Math.sqrt(Math.max(0, 1 - (d / (R * 0.92)) ** 2));
+    out.push(cob(l, l * 0.75, scale(mix(soil, pick(), 0.7), 0.85 + 0.3 * rng())).rotateY(rng() * TAU).rotateX((rng() - 0.5) * 0.6)
+      .translate(Math.cos(a) * d, Math.max(l * 0.3, top + l * 0.1), Math.sin(a) * d));
   }
   return out;
 }
