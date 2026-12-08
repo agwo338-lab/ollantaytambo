@@ -145,7 +145,18 @@ a fifth of adults have the bound head shape, and dress follows Cobo's
 measurements. Tunics and dresses are of undyed wool; dyed colour is
 confined to belts, headbands, head cloths and the stripes of shawls, with a
 few shawls and the officials' tunics dyed in the ground at muted colour.
-Most old people have grey hair. Working women have put their shawls aside; most men wear the
+Some commoners' tunics carry a dyed band at the hem. The armed men and half
+the officials wear the checkerboard tunic with a red yoke that Guaman Poma
+draws for the soldier and for the noble at the ploughing; the other officials
+wear the design Rowe describes for fine tunics, an inverted triangle at the
+neck and a band of small squares (*tocapu*) at the waist.[^poma][^rowe-dress]
+Women wear the hair parted, loose down the back or in two braids, under the
+band or a folded head cloth; their dresses are pinned at the shoulders and
+their shawls at the chest with copper *tupu*. Men's hair is cut at the
+forehead and level below the ears under the *llautu*. Everyone wears sandals
+of rawhide shorter than the foot, tied with wool cord over the instep and
+round the ankle.[^cobo-2] Stature, build, skin tone and the set of each pose
+vary from person to person. Most old people have grey hair, and they stoop. Working women have put their shawls aside; most men wear the
 cloak in the morning cold. The shares of men, women and children, the counts
 and the activities are modelling choices, recorded with the other values in
 [Model parameters](model-parameters.md). The figures' postures are worked
