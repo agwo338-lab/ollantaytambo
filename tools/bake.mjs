@@ -108,12 +108,15 @@ const t0 = Date.now();
 //   resolution instead of from the vertices, for sharp shadows. The texture
 //   stores a signed distance to the shadow edge (bake/shadowfield.mjs).
 // - atlas { texel (m), k?, bias? (m, default 0.05) }: direct sun on the part's other flat, sun-facing
-//   faces (walls, jambs, the cut edge of the thatch) comes from a texture
+//   faces (walls, jambs, the gable ends of the thatch) comes from a texture
 //   too, one chart per plane (bake/atlas.mjs), for sharp eave and doorway
 //   shadows on walls; k follows sunTexture's where both are set.
 // - smooth: radius (m) over which sky and bounce light are averaged across
 //   each plane at export (bake/smooth.mjs), against noise on large flat
-//   faces.
+//   faces; or { radius, cos, offset } with looser tolerances for gently
+//   curved surfaces (the thatch).
+// - slope: thatched parts' Float32 (fall.x, fall.z, wear, course) per vertex
+//   (bake/town/thatch.mjs), exported as _SLOPE for the thatch shading.
 // - tile, step: export (see bake/export.mjs); parts that meet at a seam
 //   must share a step.
 // Add structures here as they are built.
@@ -392,7 +395,7 @@ async function bakeMoment(MOMENT) {
   const irradiance = parts.map((p, pi) => {
     const L = light.vertices[pi];
     const n = p.geometry.attributes.position.count;
-    const ind = p.smooth ? smoothIndirect(p.geometry, L, p.smooth) : null;
+    const ind = p.smooth ? (typeof p.smooth === 'number' ? smoothIndirect(p.geometry, L, p.smooth) : smoothIndirect(p.geometry, L, p.smooth.radius, p.smooth)) : null;
     const rgb = new Float32Array(n * 3), a = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const viaTexture = textured[pi]?.[i];
@@ -460,6 +463,9 @@ async function bakeMoment(MOMENT) {
         ...(sunMaps[pi]?.uv ? { _SUNUV: sunMaps[pi].uv } : {}),
         // The soil pattern's relief grows with steepness (bakedMaterial.js).
         ...(p.surface === 'soil' ? { _UP: Uint16Array.from({ length: p.geometry.attributes.position.count }, (_, i) => u16(p.geometry.attributes.normal.array[i * 3 + 1])) } : {}),
+        // Thatch: the slope's unbent fall line (pattern frame), the roof's wear
+        // and its course coordinate (tools/bake/town/thatch.mjs, bakedMaterial.js).
+        ...(p.slope ? { _SLOPE: Uint16Array.from(p.slope, (v, i) => u16(i % 4 < 2 ? v * 0.5 + 0.5 : i % 4 === 3 ? v / 64 : v)) } : {}),
       },
       sunMap: sunMaps[pi],
     })), { moment: MOMENT.id, group: group.name });

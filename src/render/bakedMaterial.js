@@ -91,6 +91,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       attribute float up;        // the vertex normal's y: how steep the ground is
       varying float vUp;
       #endif
+      #if SURFACE == 2
+      attribute vec4 slope;      // thatch: unbent fall line (xz, 0..1), wear, course / 64
+      varying vec4 vSlope;
+      #endif
       uniform vec4 sunBounds;    // x0, z0, 1/width, 1/height
       flat varying int vFeature;
       varying vec3 vAlbedo;
@@ -104,6 +108,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vIrradiance = irradiance;
         #if SURFACE == 4
         vUp = up;
+        #endif
+        #if SURFACE == 2
+        vSlope = slope;
         #endif
         vFeature = int(feature + 0.5);
         vec4 world = modelMatrix * vec4(position, 1.0);
@@ -124,6 +131,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       uniform vec3 fogColor, sunRadiance, sunDir;
       #if SURFACE == 4
       varying float vUp;
+      #endif
+      #if SURFACE == 2
+      varying vec4 vSlope;
       #endif
       uniform sampler2D sunMap, featureColors;
       flat varying int vFeature;
@@ -177,35 +187,46 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float v = 1.0 + 0.12 * broad * (1.0 - smoothstep(0.3, 1.0, px * 1.3)) + fade(1.0 + 0.1 * grain, px * 37.0) - 1.0;
         return albedo * v;
       }
-      // Ichu thatch, seen as weathered roofs are: stalks running down the
-      // slope with dark gaps between bunches; streaks a hand to a forearm
-      // wide where rain runs off; courses only as broken, faint steps; and
-      // greyer patches where the straw has weathered longest. (u, v): across
-      // the slope and up it, metres. Mean close to 1 at every scale.
-      vec3 thatch(vec3 albedo, vec2 q) {
-        // Stalks and the gaps between bunches (skewed: gaps are dark).
-        vec2 qs = q * vec2(55.0, 2.0);
+      // Ichu thatch (research/2026-12-08-thatch-appearance.md): stalks
+      // running down the slope with dark gaps between bunches, combed on new
+      // roofs and wandering on old ones; run-off streaks a hand to a forearm
+      // wide and a metre or two long; greyer patches where the straw has
+      // weathered longest; and on old roofs the cords across the courses,
+      // thin and dark, wavering a few centimetres where they dip between
+      // the mounds (the courses themselves are in the geometry). (u, v):
+      // across the slope and up it, metres; wear 0 new to 1 old; course:
+      // cord rows at whole numbers. Mean close to 1 at every scale.
+      vec3 thatch(vec3 albedo, vec2 q, float wear, float course) {
+        // Stalks wander by about ±8° on new roofs, ±30° on old.
+        vec2 qw = q + vec2(mix(0.03, 0.1, wear) * (vnoise(q * vec2(1.4, 0.8) + 31.0) - 0.5) * 2.0, 0.0);
+        vec2 qs = qw * vec2(55.0, 2.0);
         float pxS = length(fwidth(qs));
-        float st = vnoise(qs) * 0.65 + vnoise(q * vec2(130.0, 3.5) + 3.0) * 0.35;
+        float st = vnoise(qs) * 0.65 + vnoise(qw * vec2(130.0, 3.5) + 3.0) * 0.35;
         float stalk = mix(0.62, 1.12, smoothstep(0.18, 0.62, st));
         // Bunches a few centimetres wide.
-        vec2 qt = q * vec2(14.0, 1.1) + 5.0;
+        vec2 qt = qw * vec2(14.0, 1.1) + 5.0;
         float pxT = length(fwidth(qt));
-        float tuft = 1.0 + 0.22 * (vnoise(qt) - 0.5);
-        // Run-off streaks, long down the slope.
-        vec2 qr = q * vec2(3.2, 0.22) + 17.0;
+        float tuft = 1.0 + mix(0.16, 0.26, wear) * (vnoise(qt) - 0.5);
+        // Run-off streaks: 0.2-0.5 m wide, 1-2 m long down the slope.
+        vec2 qr = q * vec2(3.0, 0.7) + 17.0;
         float pxR = length(fwidth(qr));
-        float run = 1.0 + 0.16 * (vnoise(qr) + 0.5 * vnoise(qr * 2.3 + 4.0) - 0.75);
-        // Courses about 0.3 m, ragged, shown only here and there.
-        float course = fract(q.y / 0.3 + 0.5 * vnoise(q * vec2(2.1, 0.0)) + 0.2 * vnoise(q * vec2(9.0, 0.0) + 9.0));
-        float show = smoothstep(0.45, 0.8, vnoise(q * vec2(0.9, 1.6) + 21.0));
-        float step = 1.0 - 0.12 * show * (1.0 - smoothstep(0.0, 0.25, course));
-        float pxC = length(fwidth(q / 0.3));
+        float run = 1.0 + mix(0.1, 0.26, wear) * (vnoise(qr) + 0.5 * vnoise(qr * 2.3 + 4.0) - 0.75);
         // Weathered patches: greyer and a little darker.
-        float age = smoothstep(0.55, 0.8, vnoise(q * 0.45 + 11.0) + 0.35 * vnoise(q * 1.7 + 2.0) - 0.15);
-        vec3 c = albedo * fade(stalk, pxS) * fade(tuft, pxT) * fade(run, pxR) * fade(step / 0.985, pxC * 2.0);
+        float age = wear * smoothstep(0.55, 0.8, vnoise(q * 0.45 + 11.0) + 0.35 * vnoise(q * 1.7 + 2.0) - 0.15);
+        vec3 c = albedo * fade(stalk, pxS) * fade(tuft, pxT) * fade(run, pxR);
         float l = dot(c, vec3(0.3, 0.5, 0.2));
-        return mix(c, vec3(l) * vec3(0.95, 0.97, 1.0) * 0.88, 0.45 * age) * (1.0 + 0.04 * age);
+        c = mix(c, vec3(l) * vec3(0.95, 0.97, 1.0) * 0.88, 0.45 * age) * (1.0 + 0.04 * age);
+        // Cords along the hollows, 6-10 mm wide on a 0.4-0.6 m course.
+        if (course > 0.6) {
+          float k = course + 0.08 * (vnoise(vec2(q.x * 1.7, floor(course + 0.5) * 3.1)) - 0.5) * 2.0;
+          float d = abs(k - floor(k + 0.5));
+          float pxK = fwidth(k);
+          float hw = 0.009;
+          float cord = (1.0 - smoothstep(hw - pxK, hw + pxK, d)) * smoothstep(0.55, 0.85, wear);
+          cord *= 0.4 + 0.6 * smoothstep(0.2, 0.6, vnoise(vec2(q.x * 0.9, course * 2.0) + 41.0)); // pressed under straw here and there
+          c = mix(c, albedo * vec3(0.42, 0.4, 0.38), cord * (1.0 - smoothstep(0.02, 0.06, pxK)));
+        }
+        return c;
       }
       // The cut butts of the stalks at the eave and the fringe below it:
       // bunches hanging straight down, the hollow ends and the gaps between
@@ -349,9 +370,16 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           #if SURFACE == 1
           albedo = pattern == 2 ? ashlar(albedo, q) : pattern == 3 ? fieldstone(albedo, q) : plaster(albedo, q);
           #else
-          if (n.y > 0.25) albedo = thatch(albedo, vec2(q.x, P.y / max(0.3, length(n.xz))));
-          else if (n.y < -0.25) albedo = mat(albedo, vec2(q.x, P.y / max(0.3, length(n.xz))));
-          else albedo = stalkEnds(albedo, q);
+          // Thatch takes its pattern frame from the slope's unbent fall line,
+          // so that mounds and bends in the surface do not break it per facet.
+          vec2 fall = vSlope.xy * 2.0 - 1.0;
+          float fl = length(fall);
+          vec2 g = fl > 1e-3 ? fall / fl : h;
+          float sl = fl > 1e-3 ? fl : length(n.xz);
+          vec2 qt = vec2(dot(P.xz, vec2(-g.y, g.x)), P.y);
+          if (n.y > 0.25) albedo = thatch(albedo, vec2(qt.x, P.y / max(0.3, sl)), vSlope.z, vSlope.w * 64.0);
+          else if (n.y < -0.25) albedo = mat(albedo, vec2(qt.x, P.y / max(0.3, sl)));
+          else albedo = stalkEnds(albedo, qt);
           #endif
         }
         #endif

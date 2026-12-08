@@ -61,6 +61,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Bray, Tamara L. (2003). "Imperial pottery, commensal politics, and the Inca state". In Bray, T. L. (ed.), *The Archaeology and Politics of Food and Feasting in Early States and Empires*. New York: Kluwer Academic/Plenum, pp. 93–142.',
   },
+  squier1877: {
+    kind: 'work',
+    cite: 'Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers. Pp. 392–395, the Sondor-huasi at Azángaro, with Garcilaso and Cieza on Inca roofs.',
+  },
+  commonsThatch2014: {
+    kind: 'work',
+    cite: 'RG72 (2014). Photographs on Wikimedia Commons, CC BY-SA 4.0: "Domo kun fragmittegmento en Maĉupikĉuo.jpg" (6 Aug 2014, a reconstructed thatched roof at Machu Picchu) and "Nacia Arkeologia Parko Ollantaytambo 23.jpg" (7 Aug 2014, an aged thatched roof in the Ollantaytambo park). Used as visual reference only.',
+  },
   garcilaso1609: {
     kind: 'work',
     cite: 'Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.',

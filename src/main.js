@@ -101,7 +101,7 @@ function addGroup(gltf, group) {
   const ready = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
-    for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up']]) {
+    for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up'], ['slope', 'slope']]) {
       // Simplified levels share the tile's attributes, already renamed.
       if (!o.geometry.getAttribute(`_${stored}`)) continue;
       o.geometry.setAttribute(name, o.geometry.getAttribute(`_${stored}`));

@@ -11,6 +11,15 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export function place(geometry, { x = 0, z = 0, theta = 0 }) {
   geometry.rotateY(theta);
   geometry.translate(x, 0, z);
+  // The thatch's pattern frame (./thatch.mjs) turns with the building.
+  const f = geometry.attributes.slope?.array;
+  if (f && theta) {
+    const c = Math.cos(theta), s = Math.sin(theta);
+    for (let i = 0; i < f.length; i += 4) {
+      const fx = f[i], fz = f[i + 1];
+      f[i] = c * fx + s * fz; f[i + 1] = -s * fx + c * fz;
+    }
+  }
   return geometry;
 }
 
@@ -286,109 +295,12 @@ export function pole(a, b, radius, sides = 6) {
 }
 
 /**
- * The butts of the ichu hanging below a cut eave ("like heavy fringe outside
- * the walls", Squier at Azángaro, via Protzen ch. 13): a sheet in the plane
- * of the eave's cut face, from the slab's lower edge a→b down to a ragged
- * edge. Tufts a few hand-breadths wide hang `drop` [least, most] m, with a
- * scatter of single stalks between. `out`: horizontal unit vector away from
- * the building; the sheet is `depth` thick, its back face inward. `sagAt(t)`
- * lowers the top edge at t (0 at a, 1 at b), as the slab's eave sags.
- */
-export function fringe(a, b, out, { drop = [0.03, 0.15], seed = 0, depth = 0.04, step = 0.08, sagAt = () => 0 } = {}) {
-  const len = a.distanceTo(b);
-  const n = Math.max(2, Math.round(len / step));
-  const h = (i) => { let x = Math.imul((i + seed * 7919) ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
-  // Tuft profile: smooth noise over about 0.35 m, plus per-stalk jitter.
-  const tuft = (u) => { const i = Math.floor(u), f = u - i, s = f * f * (3 - 2 * f); return h(i * 3 + 1) * (1 - s) + h(i * 3 + 4) * s; };
-  const tops = [], bots = [];
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const top = a.clone().lerp(b, t); top.y -= sagAt(t);
-    const end = Math.min(1, Math.min(i, n - i) / 2); // corners: shorter
-    const k = Math.min(1, Math.max(0, 0.65 * tuft((t * len) / 0.35) + 0.45 * h(i * 3 + 2) - 0.05));
-    const d = drop[0] + (drop[1] - drop[0]) * k * end;
-    tops.push(top);
-    bots.push(top.clone().setY(top.y - d));
-  }
-  const back = out.clone().multiplyScalar(-depth);
-  const tris = [];
-  const quad = (p, q, r, s2, expect) => {
-    const nrm = new THREE.Vector3().subVectors(q, p).cross(new THREE.Vector3().subVectors(r, p));
-    if (nrm.dot(expect) >= 0) tris.push(p, q, r, p, r, s2); else tris.push(p, r, q, p, s2, r);
-  };
-  const down = V3(0, -1, 0);
-  for (let i = 0; i < n; i++) {
-    const [t0, t1, b0, b1] = [tops[i], tops[i + 1], bots[i], bots[i + 1]];
-    quad(t0, t1, b1, b0, out);
-    quad(t0.clone().add(back), b0.clone().add(back), b1.clone().add(back), t1.clone().add(back), out.clone().negate());
-    quad(b0, b1, b1.clone().add(back), b0.clone().add(back), down);
-  }
-  // Oriented above; fromTriangles would reorient a sheet this thin wrongly.
-  const arr = new Float32Array(tris.length * 3);
-  tris.forEach((q, i) => q.toArray(arr, i * 3));
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  return geo;
-}
-
-/**
- * Thatch thickness at height y on a roof from eave level `ye` to ridge `yr`:
- * `thickness` [at the eave, at the ridge], measured square to the slope.
- */
-const thatchAt = (thickness, ye, yr, y, cos) => {
-  const t = yr > ye ? Math.min(1, Math.max(0, (y - ye) / (yr - ye))) : 0;
-  return (thickness[0] + (thickness[1] - thickness[0]) * t) / cos;
-};
-
-/**
- * A thatched gable roof: the thatch as one slab, thicker at the eave than at
- * the ridge, and a roll of folded ichu along the ridge. Frame: ridge along +x
- * from x=0 to x=length at z=span/2; the building's outer wall faces are at
- * z=0 and z=span. The part beyond the walls sags by up to `sag` m at
- * mid-length (rows of cross-sections every metre or so keep the slab
- * whole). Returns { thatch, ridge, verge(z) }, verge giving the underside
- * and top of the slab at the gable ends for a z across the span.
- */
-export function gableRoof({ length, span, eave, pitch, overhang = 0.5, gableOverhang = 0.3, thickness = [0.3, 0.2], roll = 0.16, sag = 0, drop = null, seed = 0 }) {
-  const tan = Math.tan(pitch), cos = Math.cos(pitch);
-  const half = span / 2 + overhang;
-  const tip = eave - overhang * tan;
-  const ridge = eave + (span / 2) * tan;
-  const dyE = thatchAt(thickness, tip, ridge, tip, cos), dyR = thatchAt(thickness, tip, ridge, ridge, cos);
-  const topAt = (a) => tip + dyE + (ridge + dyR - tip - dyE) * (1 - a / half); // a = |z - span/2|
-  const w = span / 2;
-  const shape = new THREE.Shape([
-    [-half, tip], [-half, tip + dyE], [-w, topAt(w)], [0, ridge + dyR], [w, topAt(w)], [half, tip + dyE], [half, tip], [w, eave], [0, ridge], [-w, eave],
-  ].map(([x, y]) => new THREE.Vector2(x, y)));
-  // Shape x runs across the span (+z); extrude along +x (the ridge).
-  const total = length + 2 * gableOverhang;
-  const steps = sag > 0 ? Math.max(1, Math.round(total / 1.1)) : 1;
-  const thatch = extrude(shape, total, V3(-gableOverhang, 0, span / 2), { x: 0, z: 1 }, { x: 1, z: 0 }, steps);
-  if (sag > 0) {
-    const q = thatch.attributes.position.array;
-    for (let i = 0; i < q.length; i += 3) {
-      const out = Math.min(1, Math.max(0, (Math.abs(q[i + 2] - span / 2) - w) / overhang));
-      q[i + 1] -= sag * out * Math.sin((Math.PI * (q[i] + gableOverhang)) / total);
-    }
-  }
-  const top = ridge + dyR - roll * 0.45;
-  const ridgeRoll = roll > 0 ? [pole(V3(-gableOverhang - 0.05, top, span / 2), V3(length + gableOverhang + 0.05, top, span / 2), roll, 8)] : [];
-  const verge = (z) => {
-    const a = Math.min(half, Math.abs(z - span / 2));
-    return { under: ridge - a * tan, top: topAt(a) };
-  };
-  const fringes = drop ? [-1, 1].map((side, k) => fringe(V3(-gableOverhang, tip, span / 2 + side * half), V3(length + gableOverhang, tip, span / 2 + side * half),
-    V3(0, 0, side), { drop, seed: seed * 2 + k, sagAt: (t) => sag * Math.sin(Math.PI * t) })) : [];
-  return { thatch, ridge: ridgeRoll, verge, fringes };
-}
-
-/**
  * The frame under a gable roof (Lee's reconstruction as relayed by Protzen,
  * ch. 13): rafter pairs from the eave to the ridge, crossing over a ridge
  * pole that rests in the gables. Rafters lie against the underside of the
  * thatch (the mat between is part of the slab) and on the wall heads. `x0`..`x1`: the clear length between the gables.
  */
-export function gableFrame({ span, eave, pitch, overhang = 0.5, x0, x1, length, spacing = 0.65, rafter = 0.1, ridgePole = 0.15 }) {
+export function gableFrame({ span, eave, pitch, overhang = 0.5, x0, x1, length, spacing = 0.65, rafter = 0.1, ridgePole = 0.15, foot = 0.08 }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const r = rafter / 2, rr = ridgePole / 2;
   const under = (z) => eave + Math.min(z, span - z) * tan; // underside of the thatch
@@ -398,7 +310,7 @@ export function gableFrame({ span, eave, pitch, overhang = 0.5, x0, x1, length, 
   const cross = 0.12; // rafter ends cross past the apex
   for (let i = 0; i <= n; i++) {
     const x = x0 + ((x1 - x0) * i) / n;
-    const zt = -overhang + 0.08;
+    const zt = -overhang + foot; // rafter feet where the mat begins behind the cut eave
     out.push(pole(V3(x, axis(zt), zt), V3(x, axis(span / 2) + cross * tan, span / 2 + cross), r));
     out.push(pole(V3(x, axis(span - zt), span - zt), V3(x, axis(span / 2) + cross * tan, span / 2 - cross), r));
   }
@@ -408,74 +320,11 @@ export function gableFrame({ span, eave, pitch, overhang = 0.5, x0, x1, length, 
 }
 
 /**
- * A thatched hipped roof. Frame: building outer walls span x 0..length and
- * z 0..span; all four slopes share one pitch. Returns { thatch, ridge }, the
- * ridge being rolls of folded ichu along the ridge and the hips.
- */
-export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness = [0.3, 0.2], roll = 0.16, drop = null, seed = 0 }) {
-  const tan = Math.tan(pitch), cos = Math.cos(pitch);
-  const cx = length / 2, cz = span / 2;
-  const a = length / 2 + overhang, b = span / 2 + overhang;
-  const ye = eave - overhang * tan;
-  const yr = eave + (span / 2) * tan;
-  const r = Math.max(0, a - b);
-  const E = [V3(cx - a, ye, cz - b), V3(cx + a, ye, cz - b), V3(cx + a, ye, cz + b), V3(cx - a, ye, cz + b)];
-  const R = [V3(cx - r, yr, cz), V3(cx + r, yr, cz)];
-  const up = (p) => p.clone().setY(p.y + thatchAt(thickness, ye, yr, p.y, cos));
-  const tris = [];
-  const face = (pts, expect) => {
-    // Fan-triangulate, oriented so the normal points along `expect`.
-    const n = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0]));
-    const ordered = n.dot(expect) >= 0 ? pts : [...pts].reverse();
-    for (let i = 1; i < ordered.length - 1; i++) tris.push(ordered[0], ordered[i], ordered[i + 1]);
-  };
-  const slopes = [
-    [[E[0], E[1], R[1], R[0]], V3(0, 1, -1)],
-    [[E[2], E[3], R[0], R[1]], V3(0, 1, 1)],
-    [[E[1], E[2], R[1]], V3(1, 1, 0)],
-    [[E[3], E[0], R[0]], V3(-1, 1, 0)],
-  ];
-  for (const [pts, n] of slopes) {
-    const top = pts.filter((p, i, arr) => arr.findIndex((q) => q.equals(p)) === i); // drop duplicate ridge points
-    face(top.map(up), n);
-    face(top, n.clone().negate());
-  }
-  for (let i = 0; i < 4; i++) {
-    const p = E[i], q = E[(i + 1) % 4];
-    const out = V3((p.x + q.x) / 2 - cx, 0, (p.z + q.z) / 2 - cz);
-    face([p, q, up(q), up(p)], out);
-  }
-  const arr = new Float32Array(tris.length * 3);
-  tris.forEach((p, i) => p.toArray(arr, i * 3));
-  const thatch = new THREE.BufferGeometry();
-  thatch.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  const ridge = [];
-  if (roll > 0) {
-    const sink = (p) => up(p).setY(up(p).y - roll * 0.45);
-    if (r > 0.1) ridge.push(pole(sink(R[0]), sink(R[1]), roll, 8));
-    // Hip rolls stop short of the eave corner, where the slab is thinnest.
-    for (const [k, i] of [[0, 0], [1, 1], [1, 2], [0, 3]]) {
-      const a = sink(R[k]), b = sink(E[i]);
-      ridge.push(pole(a, b.clone().lerp(a, Math.min(0.5, 0.35 / a.distanceTo(b))), roll * 0.8, 8));
-    }
-  }
-  const fringes = [];
-  if (drop) {
-    for (let i = 0; i < 4; i++) {
-      const p = E[i], q = E[(i + 1) % 4];
-      const out = V3((p.x + q.x) / 2 - cx, 0, (p.z + q.z) / 2 - cz).normalize();
-      fringes.push(fringe(p, q, out, { drop, seed: seed * 4 + i }));
-    }
-  }
-  return { thatch, ridge, fringes };
-}
-
-/**
  * The frame under a hipped roof: hip rafters from the corners to the ends
  * of a short ridge pole, common rafters square to each eave, cut where they
  * meet a hip.
  */
-export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 0.65, rafter = 0.1, ridgePole = 0.15 }) {
+export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 0.65, rafter = 0.1, ridgePole = 0.15, foot = 0.08 }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const cx = length / 2, cz = span / 2;
   const a = length / 2 + overhang, b = span / 2 + overhang;
@@ -485,7 +334,7 @@ export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 
   const under = (d) => eave + (d - overhang) * tan;
   const off = rr / cos;
   const out = [];
-  const d0 = 0.08; // rafter feet just inside the thatch edge
+  const d0 = foot; // rafter feet where the mat begins behind the cut eave
   // Long slopes: rafters along z, at x positions.
   const nx = Math.max(1, Math.round((2 * a - 2 * d0) / spacing));
   for (let i = 1; i < nx; i++) {
@@ -572,26 +421,43 @@ export function sliceY(geometry, levels) {
 
 /**
  * Splits triangles at their longest edge until no edge exceeds maxEdge, so
- * that per-vertex baked lighting has enough samples. Non-indexed in and out.
+ * that per-vertex baked lighting has enough samples. Non-indexed in and out;
+ * other attributes are interpolated along.
  */
 export function subdivide(geometry, maxEdge) {
+  const names = Object.keys(geometry.attributes).filter((k) => k !== 'position');
   const src = geometry.attributes.position.array;
-  const out = [];
+  const extra = names.map((k) => geometry.attributes[k]);
+  const width = 3 + extra.reduce((w, a) => w + a.itemSize, 0);
+  const vert = (v) => {
+    const out = Array.from(src.slice(v * 3, v * 3 + 3));
+    for (const a of extra) for (let c = 0; c < a.itemSize; c++) out.push(a.array[v * a.itemSize + c]);
+    return out;
+  };
   const max2 = maxEdge * maxEdge;
   const stack = [];
-  for (let i = 0; i < src.length; i += 9) stack.push(Array.from(src.slice(i, i + 9)));
+  const out = [];
+  for (let v = 0; v < src.length / 3; v += 3) stack.push([vert(v), vert(v + 1), vert(v + 2)]);
+  const d = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
   while (stack.length) {
     const t = stack.pop();
-    const d = (i, j) => (t[i] - t[j]) ** 2 + (t[i + 1] - t[j + 1]) ** 2 + (t[i + 2] - t[j + 2]) ** 2;
-    const e = [d(0, 3), d(3, 6), d(6, 0)];
+    const e = [d(t[0], t[1]), d(t[1], t[2]), d(t[2], t[0])];
     const k = e.indexOf(Math.max(...e));
-    if (e[k] <= max2) { out.push(...t); continue; }
-    const i0 = [0, 3, 6][k], i1 = [3, 6, 0][k], i2 = [6, 0, 3][k];
-    const m = [0, 1, 2].map((c) => (t[i0 + c] + t[i1 + c]) / 2);
-    const P = (i) => t.slice(i, i + 3);
-    stack.push([...P(i0), ...m, ...P(i2)], [...m, ...P(i1), ...P(i2)]);
+    if (e[k] <= max2) { out.push(t); continue; }
+    const [a, b, c] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]];
+    const m = a.map((x, i) => (x + b[i]) / 2);
+    stack.push([a, m, c], [m, b, c]);
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(out), 3));
+  const pos = new Float32Array(out.length * 9);
+  out.forEach((t, i) => t.forEach((v, j) => pos.set(v.slice(0, 3), (i * 3 + j) * 3)));
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  let o = 3;
+  for (const [n, a] of extra.map((a, i) => [names[i], a])) {
+    const arr = new a.array.constructor(out.length * 3 * a.itemSize);
+    out.forEach((t, i) => t.forEach((v, j) => { for (let c = 0; c < a.itemSize; c++) arr[(i * 3 + j) * a.itemSize + c] = v[o + c]; }));
+    geo.setAttribute(n, new THREE.BufferAttribute(arr, a.itemSize));
+    o += a.itemSize;
+  }
   return geo;
 }

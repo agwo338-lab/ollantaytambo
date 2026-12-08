@@ -21,7 +21,8 @@ import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
 import { levelGround } from '../town/platforms.mjs';
 import { buildStreets } from '../town/streets.mjs';
-import { gableFrame, gableRoof, hipFrame, hipRoof, place, pole, sliceY, subdivide, wall, wall as shapeWall, wallHead } from '../town/shapes.mjs';
+import { gableFrame, hipFrame, place, pole, sliceY, subdivide, wall, wall as shapeWall, wallHead } from '../town/shapes.mjs';
+import { gableRoof, hipRoof } from '../town/thatch.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
 
@@ -42,7 +43,7 @@ const STONE = {
   gate: { entry: { key: 'town:gate-stone', label: 'Double-jambed gateway in dressed stone', kind: 'part', evidence: 'inferred', source: 'protzen2014', pattern: 'ashlar' },
     colour: T.albedo.tuff },
 };
-const THATCH = T.albedo.thatch; // [weathered, new]
+const THATCH = T.albedo.thatch; // [old, one to three years, new]
 const TIMBER = T.albedo.timber; // [poles, underside of the mat]
 // The foot of the walls: plaster darkened by splash and dust, darkest at the
 // ground, and darker still on foundations the ground leaves exposed.
@@ -53,13 +54,54 @@ function footColour(color, h) {
   const dark = FOOT.colour.map((c) => c * (h < 0 ? 0.8 : 0.9));
   return dark.map((c, i) => c + (color[i] - c) * k * k);
 }
-// Each roof's thatch, from weathered to new: shares of weathered,
+// Each roof's age, as newness from 0 (old) to 1 (new): shares of weathered,
 // intermediate and recent roofs from the registry (modelling choice).
-function thatchColour(p) {
+function roofAge(p) {
   const r = rand(Math.round(p.x * 7.3) * 7919 + Math.round(p.z * 3.1));
   const [w, m] = DIM.roof.ages;
-  const k = r < w ? 0.12 * r / w : r < w + m ? 0.4 + 0.2 * rand(Math.round(p.z * 5.7)) : 0.8 + 0.2 * rand(Math.round(p.x * 3.3));
-  return THATCH[0].map((v, i) => v + (THATCH[1][i] - v) * k);
+  return r < w ? 0.12 * r / w : r < w + m ? 0.4 + 0.2 * rand(Math.round(p.z * 5.7)) : 0.8 + 0.2 * rand(Math.round(p.x * 3.3));
+}
+// The thatch's albedo by newness, through the three registry colours.
+function thatchColour(k) {
+  const [a, b, t] = k < 0.5 ? [THATCH[0], THATCH[1], k / 0.5] : [THATCH[1], THATCH[2], (k - 0.5) / 0.5];
+  return a.map((v, i) => v + (b[i] - v) * t);
+}
+// The form of a roof's thatch (./town/thatch.mjs), drawn from the registry
+// by its age; `colour` is its albedo, for the tint of patches of new straw.
+export function roofLook(seed, k, colour = thatchColour(k)) {
+  const R = DIM.roof;
+  const r = (i) => rand(seed * 131 + i * 7919 + 17);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const wear = 1 - k;
+  const weathered = k < 0.2;
+  // Most roofs are trimmed; some weathered ones are left ragged (roof.neglect).
+  const neglected = weathered && r(1) < R.neglect;
+  const [fLo, fHi] = R.fringe;
+  return {
+    wear,
+    lip: lerp(R.thatchLip[0], R.thatchLip[1], r(2)),
+    layers: r(3) < 0.5 ? R.eaveLayers[0] : R.eaveLayers[1],
+    tread: 0.05, treadAngle: 40 * Math.PI / 180, // choice: each layer set back 5 cm, its top at 40°
+    wobble: R.eaveWave[0] * (0.6 + 0.4 * wear),
+    waveLength: R.eaveWave[1] * (0.7 + 0.6 * r(4)),
+    fringe: neglected ? [0.04, lerp(0.08, fHi, r(5))] : [0.015, lerp(fLo, 0.08, r(5) * (0.4 + 0.6 * wear))],
+    bulge: lerp(R.slopeBulge[0], R.slopeBulge[1], r(6)),
+    course: lerp(R.cordRowSpacing[0], R.cordRowSpacing[1], r(7)),
+    mound: lerp(R.moundAmplitude[0], R.moundAmplitude[1], wear) * (0.85 + 0.3 * r(8)),
+    lump: 0.7, // m: noise lattice of the bundles' lumps along a course, about 0.5-0.8 m from crest to crest
+    lowFreq: 0.01 + 0.025 * wear,
+    slumps: weathered && r(9) < R.slumpShare ? (r(10) < 0.3 ? 2 : 1) : 0,
+    slumpDepth: R.slump,
+    sag: lerp(R.sag[0], R.sag[1], 0.3 * r(11) + 0.7 * wear),
+    ridgeWave: lerp(R.ridgeWave[0], R.ridgeWave[1], wear),
+    cap: { width: lerp(R.ridgeCap[0][0], R.ridgeCap[0][1], r(12)), height: lerp(R.ridgeCap[1][0], R.ridgeCap[1][1], r(13) ** 2) },
+    straws: { height: R.ridgeStraws, perMetre: lerp(R.ridgeStrawDensity[0], R.ridgeStrawDensity[1], wear) * (neglected ? 1.3 : 1) },
+    capCords: r(14) < R.ridgeCords ? lerp(R.ridgeCordSpacing[0], R.ridgeCordSpacing[1], r(15)) : 0,
+    cordRadius: R.fieldCord * 1.5,
+    verge: R.verge,
+    stain: lerp(0.93, R.stain, wear),
+    patch: weathered && r(16) < R.patches ? THATCH[2].map((v, i) => (v / colour[i]) * 0.95) : null,
+  };
 }
 // Smoke from the stove leaves through the upper thatch (Cobo: no smoke
 // holes), so the roofs of dwellings darken toward the ridge. Halls (over
@@ -74,6 +116,8 @@ function roofColour(spec, b, c) {
   const k = DIM.roof.soot;
   return (y) => { const t = Math.min(1, Math.max(0, (y - from) / (top - from))); return c.map((v) => v * (1 - k * t * t)); };
 }
+const CAP_CORD = { key: 'town:cap-cords', label: 'Cords over the ridge cap', kind: 'part', evidence: 'choice', source: 'commonsThatch2014',
+  ref: 'a minority of modern caps are tied; nothing Inca is recorded' };
 const CORD = { key: 'town:gable-cords', label: 'Cords tying the thatch to the gable pegs', kind: 'part', evidence: 'inferred', source: 'protzen2014',
   ref: 'ch. 13, after Lee 1988a: 14–18' };
 // The retaining walls west of Pata Calle (../esplanade.mjs), in fieldstone:
@@ -212,9 +256,18 @@ export class Collector {
       // faces are exactly planar; the bilinear map then bends them slightly.
       // Walls are cut at the top of the worn foot band.
       let sub = subdivide(kind === 'walls' ? sliceY(g, [FOOT.height, ...(zones?.slices ?? [])]) : g, MAX_EDGE[kind]);
-      // Poles are round: their vertices are shared and their normals smooth.
-      if (kind === 'timber') sub = mergeVertices(sub, 1e-4);
+      // Poles are round: their vertices are shared and their normals smooth;
+      // so are the thatch's curved surfaces (./town/thatch.mjs).
+      if (kind === 'timber' || g.userData.smooth) sub = mergeVertices(sub, 1e-4);
       sub.computeVertexNormals();
+      // Thatch: the pattern frame and age (`slope`) and an albedo factor (`tint`).
+      const thatched = kind === 'roofs' || kind === 'fringe';
+      if (thatched && !sub.attributes.slope) {
+        const nn = sub.attributes.normal.array, f = new Float32Array((nn.length / 3) * 4);
+        for (let i = 0; i < nn.length / 3; i++) f.set([nn[i * 3], nn[i * 3 + 2], 0.5, 0], i * 4);
+        sub.setAttribute('slope', new THREE.BufferAttribute(f, 4));
+      }
+      if (thatched && !sub.attributes.tint) sub.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(sub.attributes.position.count * 3).fill(1), 3));
       // Faces of another material keep their own vertices.
       const zoneOf = [null];
       if (zones) {
@@ -235,7 +288,16 @@ export class Collector {
       const p = sub.attributes.position.array;
       const n = sub.attributes.normal.array;
       const local = Float32Array.from({ length: p.length / 3 }, (_, i) => p[i * 3 + 1]); // height above the floor
+      const fa = sub.attributes.slope?.array;
       for (let i = 0; i < p.length; i += 3) {
+        if (fa) { // the pattern frame bends with the block, keeping its length
+          const j = (i / 3) * 4, len = Math.hypot(fa[j], fa[j + 1]);
+          if (len > 1e-6) {
+            const [fx, fz] = frame.mapNormal(p[i], p[i + 2], fa[j], fa[j + 1]);
+            const m = len / (Math.hypot(fx, fz) || 1);
+            fa[j] = fx * m; fa[j + 1] = fz * m;
+          }
+        }
         const [nx, nz] = frame.mapNormal(p[i], p[i + 2], n[i], n[i + 2]);
         const l = Math.hypot(nx, n[i + 1], nz);
         n[i] = nx / l; n[i + 1] /= l; n[i + 2] = nz / l;
@@ -244,13 +306,15 @@ export class Collector {
         p[i] = m.x; p[i + 1] += base; p[i + 2] = m.z;
       }
       const col = new Float32Array(p.length);
+      const tint = sub.attributes.tint?.array;
       // The underside of the thatch is the soot-blackened cane mat.
       const ids = new Uint16Array(p.length / 3);
       const keyOf = (k) => { if (k !== null && !keys.includes(k)) keys.push(k); return keys.indexOf(k); };
       for (let i = 0; i < col.length; i += 3) {
         const z = zone ? zoneOf[zone[i / 3]] : null;
         const c = z?.colour ?? (typeof color === 'function' ? color(local[i / 3]) : color);
-        if (kind === 'roofs') col.set(n[i + 1] < -0.2 ? TIMBER[1] : c, i);
+        if (kind === 'roofs' && n[i + 1] < -0.2) col.set(TIMBER[1], i);
+        else if (tint) col.set([c[0] * tint[i], c[1] * tint[i + 1], c[2] * tint[i + 2]], i);
         else if (kind === 'walls') col.set(footColour(c, local[i / 3]), i);
         else col.set(c, i);
         ids[i / 3] = keyOf(z ? z.entry : feature);
@@ -258,16 +322,19 @@ export class Collector {
       sub.setAttribute('color', new THREE.BufferAttribute(col, 3));
       sub.setAttribute('feature', new THREE.BufferAttribute(ids, 1));
       if (zone) sub.deleteAttribute('zone');
+      if (sub.attributes.tint) sub.deleteAttribute('tint');
       return sub;
     });
     if (!geos.length) return null;
     const geometry = mergeGeometries(geos);
     const albedo = new Float32Array(geometry.attributes.color.array);
     const ids = new Uint16Array(geometry.attributes.feature.array);
+    const slope = geometry.attributes.slope ? new Float32Array(geometry.attributes.slope.array) : null;
     geometry.deleteAttribute('color');
     geometry.deleteAttribute('feature');
+    if (slope) geometry.deleteAttribute('slope');
     // Per-vertex feature: an index into `keys`, where 0 is the part itself.
-    return { geometry, albedo, features: keys.length > 1 ? { keys, ids } : null };
+    return { geometry, albedo, features: keys.length > 1 ? { keys, ids } : null, ...(slope ? { slope } : {}) };
   }
 }
 
@@ -312,7 +379,7 @@ export function ventsAt(at, eave) {
  * gableWindow, gablePegs, rings: [positions along the front's outer face] }.
  */
 export function building({ L, depth, eave, roof, foundation, front = [], back = null, frontBoth = false, divider = null,
-  thickness = DIM.inner, pitch = PITCH, fit = {}, backFace = null, seed = 0 }) {
+  thickness = DIM.inner, pitch = PITCH, fit = {}, backFace = null, seed = 0, look = roofLook(seed, 0) }) {
   const t = thickness;
   const TAN = Math.tan(pitch);
   const walls = [];
@@ -386,11 +453,11 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   // heads of the walls under a slope are built up to the rafters.
   const lean = eave * LEAN.outer;
   const R = DIM.roof;
-  const slab = { eave, pitch, overhang: R.overhang, thickness: R.thatch, roll: R.ridgeRoll, drop: R.fringe, seed };
-  // The ragged ichu below the eaves: collected as its own kind (Collector.add).
-  const fringed = (r) => r.fringes.map((g) => { g.userData.fringe = true; return g; });
+  // The thatch (./town/thatch.mjs): pieces flagged userData.fringe (the cut
+  // eave, ridge caps, straws) are collected as their own kind (Collector.add).
+  const slab = { eave, pitch, overhang: R.overhang, thickness: R.thatch, look, seed };
   const frame = { eave, pitch, overhang: R.overhang, spacing: R.rafterSpacing, rafter: R.rafterDiameter, ridgePole: R.ridgePole };
-  const roofs = [], timber = [], cords = [];
+  const roofs = [], timber = [], cords = [], capCords = [];
   const head = (o) => walls.push(wallHead({ eave, pitch, rafter: R.rafterDiameter, ...o }));
   const swapXZ = (g) => { const q = g.attributes.position.array; for (let i = 0; i < q.length; i += 3) [q[i], q[i + 2]] = [q[i + 2], q[i]]; return g; };
   const top = (w) => w - eave * (LEAN.outer - LEAN.inner); // wall thickness at the head
@@ -398,29 +465,32 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const backT = hasBack ? t : backFace;
   if (roof === 'gable') {
     const span = depth - 2 * lean;
-    const [s0, s1] = R.sag;
-    const r = gableRoof({ length: L, span, ...slab, sag: s0 + (s1 - s0) * rand(seed * 31 + 7) });
-    roofs.push(r.thatch.translate(0, 0, lean), ...r.ridge.map((g) => g.translate(0, 0, lean)), ...fringed(r).map((g) => g.translate(0, 0, lean)));
+    const r = gableRoof({ length: L, span, ...slab });
+    roofs.push(...[...r.thatch, ...r.detail].map((g) => g.translate(0, 0, lean)));
+    capCords.push(...r.cords.map((g) => g.translate(0, 0, lean)));
     // Cords from each gable peg round the thatch edge and onto its top
     // (src/shared/params/town.js, roof.cord): from the peg's tip out under the
-    // verge, up its face and a hand's breadth over the top.
-    const go = 0.3 + 0.02; // the slab's gable overhang, and the cord's clearance
+    // verge, up its face, over the rounded edge and a hand's breadth onto the top.
+    const [go, rv] = look.verge;
     for (const pg of gablePegs) {
-      const z = pg.at + z0, v = r.verge(z - lean);
-      for (const [x0, sx] of [[0, 1], [L, -1]]) {
+      const z = pg.at + z0;
+      for (const [x0, sx, atEnd] of [[0, 1, false], [L, -1, true]]) {
+        const v = r.verge(z - lean, atEnd);
         const base = x0 + sx * pg.y * LEAN.outer; // the battered outer face at the peg
-        const pts = [[base - sx * 0.17, pg.y - 0.02], [x0 - sx * go, v.under - 0.03], [x0 - sx * go, v.top + 0.02], [x0 + sx * 0.25, v.top + 0.02]]
+        const pts = [[base - sx * 0.17, pg.y - 0.02], [x0 - sx * (go + 0.02), v.under - 0.03], [x0 - sx * (go + 0.02), v.edge + 0.01],
+          [x0 - sx * (go - rv), v.rim + 0.02], [x0 + sx * 0.25, v.top + 0.02]]
           .map(([x, y]) => new THREE.Vector3(x, y, z));
-        for (let k = 0; k < 3; k++) cords.push(pole(pts[k], pts[k + 1], R.cord, 3));
+        for (let k = 0; k + 1 < pts.length; k++) cords.push(pole(pts[k], pts[k + 1], R.cord, 3));
       }
     }
-    timber.push(...gableFrame({ ...frame, span, length: L, x0: t + 0.2, x1: L - t - 0.2 }).map((g) => g.translate(0, 0, lean)));
+    timber.push(...gableFrame({ ...frame, foot: r.soffit + 0.04, span, length: L, x0: t + 0.2, x1: L - t - 0.2 }).map((g) => g.translate(0, 0, lean)));
     head({ x0: t, x1: L - t, zo: depth - lean, dz: -1, width: top(t) });
     if (backT) head({ x0: t, x1: L - t, zo: lean, dz: 1, width: top(backT) });
   } else if (roof === 'hip') {
     const r = hipRoof({ length: L - 2 * lean, span: depth - 2 * lean, ...slab });
-    roofs.push(r.thatch.translate(lean, 0, lean), ...r.ridge.map((g) => g.translate(lean, 0, lean)), ...fringed(r).map((g) => g.translate(lean, 0, lean)));
-    timber.push(...hipFrame({ ...frame, length: L - 2 * lean, span: depth - 2 * lean }).map((g) => g.translate(lean, 0, lean)));
+    roofs.push(...[...r.thatch, ...r.detail].map((g) => g.translate(lean, 0, lean)));
+    capCords.push(...r.cords.map((g) => g.translate(lean, 0, lean)));
+    timber.push(...hipFrame({ ...frame, foot: r.soffit + 0.04, length: L - 2 * lean, span: depth - 2 * lean }).map((g) => g.translate(lean, 0, lean)));
     // Under a hip the slope also falls toward each end, so the wedges stop
     // one wall's width short of the corners, where the end slopes come down.
     // (The heads' outer edges are drawn in by `lean` at the top.)
@@ -431,7 +501,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: z0h, x1: z1h, zo: lean, dz: 1, width: wF })));
     walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: z0h, x1: z1h, zo: L - lean, dz: -1, width: wF })));
   }
-  return { walls, roofs, timber, cords, niches };
+  return { walls, roofs, timber, cords, capCords, niches };
 }
 
 const evenly = (length, count, spec) =>
@@ -450,12 +520,15 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
   const site = col.ground(frame, pl, spec.L, spec.depth);
   const level = floor ?? (spec.gateAt ? col.hf.heightAt(spec.gateAt.x, spec.gateAt.z) + DIM.gate.sill : site.floor);
   const where = frame.map(pl.x, pl.z);
-  const b = building({ ...spec, foundation: site.foundation + (level - site.floor), seed: Math.round(where.x * 13.1) * 7919 + Math.round(where.z * 5.3) });
+  const seed = Math.round(where.x * 13.1) * 7919 + Math.round(where.z * 5.3);
+  const age = roofAge(where), thatch = thatchColour(age);
+  const b = building({ ...spec, foundation: site.foundation + (level - site.floor), seed, look: roofLook(seed, age, thatch) });
   const put = (g) => place(g, pl);
   col.add('walls', frame, b.walls.map(put), color, level, feature);
-  col.add('roofs', frame, b.roofs.map(put), roofColour(spec, b, thatchColour(where)), level, feature);
+  col.add('roofs', frame, b.roofs.map(put), roofColour(spec, b, thatch), level, feature);
   col.add('timber', frame, b.timber.map(put), TIMBER[0], level, feature);
   if (b.cords.length) col.add('timber', frame, b.cords.map(put), THATCH[0], level, feature ?? CORD);
+  if (b.capCords.length) col.add('timber', frame, b.capCords.map(put), THATCH[0].map((v) => v * 0.7), level, feature ?? CAP_CORD);
   // The building's frame for the life layer: x' along the length, z' from
   // the back (or the compound wall's outer face, `backFace` in) to the front
   // face at z' = depth. Doors count from x' = thickness.
@@ -905,9 +978,10 @@ export function townParts({ anchors: surveyed = [] } = {}) {
       { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02, sky: 0.5,
         atlas: { texel: 0.1, k: 2 }, smooth: 1.2 },
       { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
-        bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: 1.5 },
-      fringe && { name: 'town-fringe', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...fringe, surface: 'thatch', collide: false, footprint: 0.05,
-        bias: 0.01, sky: 1 / 3, atlas: { texel: 0.05, k: 2 } },
+        bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
+      // The cut eaves, ridge and hip caps and loose straws: small, busy pieces with fewer sky rays.
+      fringe && { name: 'town-fringe', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...fringe, surface: 'thatch', collide: false, footprint: 0.05,
+        bias: 0.01, sky: 1 / 3 },
       // Rafters and ridge poles: Lee's reconstruction (via Protzen ch. 13); sizes and spacing are choices.
       { name: 'town-timber', label: 'Roof frames', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       ...retainingWalls(terrain.ground, groundAlbedo, GROUND_ENTRY),
