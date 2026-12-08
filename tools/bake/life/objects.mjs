@@ -315,7 +315,9 @@ export function potatoHeap(rng) {
   const core = new THREE.SphereGeometry(1, 14, 6, 0, TAU, 0, Math.PI / 2).scale(R, H, R * (0.8 + 0.3 * rng()));
   // Soil-dusted skins: the heap reads as earth-brown with the tubers' colours showing through.
   const soil = [0.15, 0.11, 0.075];
-  const out = [paint(core, () => scale(mix(soil, pick(), 0.4), 0.85 + 0.25 * rng()))];
+  // The core one soil-dusted colour (per-vertex picks smear into rainbow gradients); the tubers carry the hues.
+  const mean = colours.reduce((a, c) => a.map((v, i) => v + c[i] * c[3]), [0, 0, 0]);
+  const out = [paint(core, () => scale(mix(soil, mean, 0.4), 0.85 + 0.25 * rng()))];
   const [l0, l1] = V.potato.tuber;
   for (let i = 0; i < 28; i++) {
     const a = rng() * TAU, d = R * (0.75 + 0.45 * rng()), l = l0 + rng() * (l1 - l0);

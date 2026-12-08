@@ -1,6 +1,7 @@
 export { STATUS, entries, p, values } from './schema.js';
 export { ANIMALS } from './animals.js';
 export { LANDCOVER } from './landcover.js';
+export { HOUSEHOLDS } from './households.js';
 export { LIFE } from './life.js';
 export { PEOPLE } from './people.js';
 export { SKY } from './sky.js';
@@ -9,6 +10,7 @@ export { TOWN } from './town.js';
 export { VEGETATION } from './vegetation.js';
 import { ANIMALS } from './animals.js';
 import { LANDCOVER } from './landcover.js';
+import { HOUSEHOLDS } from './households.js';
 import { LIFE } from './life.js';
 import { PEOPLE } from './people.js';
 import { SKY } from './sky.js';
@@ -17,4 +19,4 @@ import { TOWN } from './town.js';
 import { VEGETATION } from './vegetation.js';
 
 /** All parameter groups, in the order the parameter list presents them. */
-export const GROUPS = [TOWN, LIFE, PEOPLE, ANIMALS, TERRAIN, LANDCOVER, VEGETATION, SKY];
+export const GROUPS = [TOWN, LIFE, HOUSEHOLDS, PEOPLE, ANIMALS, TERRAIN, LANDCOVER, VEGETATION, SKY];

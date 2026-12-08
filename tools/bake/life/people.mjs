@@ -39,91 +39,44 @@ function body(r, kind) {
   return { sex: 'man', stature: sm + g() * ss };
 }
 
+/**
+ * A person placer: `human(r, kind, pose, p, f, o)` draws a body for `kind`
+ * ('woman', 'man', 'child', 'old'), dresses it for the pose and places it.
+ * `o.feature` names the task for the readout (./scenes.mjs); `o.y` sets the
+ * ground height, `o.dy` lowers the figure (a toddler standing in its pit).
+ */
+export function makeHuman(put, taken) {
+  return (r, kind, pose, p, f, o = {}) => {
+    const role = o.role ?? null;
+    const feature = o.feature ?? (role === 'soldier' ? 'soldier' : role === 'official' ? 'official' : 'people');
+    const b = body(r, kind);
+    if (pose === 'sit' && b.sex === 'man' && !b.child) pose = 'squat';
+    if (pose === 'eat' && b.sex === 'man' && !b.child) pose = 'squat'; // men squat, knees to the chin (Cobo Bk. 14 ch. 5)
+    // Women take the shawl off to work; men keep the cloak on a cold morning.
+    const working = ['weave', 'grind', 'squat', 'kneel', 'work', 'stoop', 'serve'].includes(pose);
+    const shawl = b.sex === 'woman' && !b.child && (working ? r() > P.shawlOff : r() < 0.7);
+    const cloak = b.sex === 'man' && !b.child && r() < 0.6;
+    const opts = o.y != null ? { y: o.y + (o.dy ?? 0) } : o.dy ? { dy: o.dy } : {};
+    put(feature, person({ ...b, pose, rng: r, shawl, cloak, ...o }), p, f, opts);
+    taken.add(p, 0.35);
+  };
+}
+
 export function populate({ put, taken, houses, courts, anchors, ground, free, spots, rng }) {
   const raw = loadTerrain().ground; // the streets lie on the natural fall
   const lanes = anchors.filter((a) => a.type === 'street');
   const plazas = anchors.filter((a) => a.type === 'plaza');
 
-  const human = (r, kind, pose, p, f, o = {}) => {
-    const role = o.role ?? null;
-    const feature = role === 'soldier' ? 'soldier' : role === 'official' ? 'official' : 'people';
-    const b = body(r, kind);
-    if (pose === 'sit' && b.sex === 'man' && !b.child) pose = 'squat';
-    // Women take the shawl off to work; men keep the cloak on a cold morning.
-    const working = ['weave', 'grind', 'squat', 'kneel'].includes(pose);
-    const shawl = b.sex === 'woman' && !b.child && (working ? r() > P.shawlOff : r() < 0.7);
-    const cloak = b.sex === 'man' && !b.child && r() < 0.6;
-    put(feature, person({ ...b, pose, rng: r, shawl, cloak, ...o }), p, f, o.y != null ? { y: o.y } : {});
-    taken.add(p, 0.35);
-  };
+  const human = makeHuman(put, taken);
   const spot = (p, rad = 0.4) => taken.clear(p, rad);
 
-  // --- Courts ------------------------------------------------------------------
-  const courtOf = (p) => courts.find((c) => inRing(c.ring, p.x, p.z));
-  const busy = new Map(); // court -> people placed
-  const inc = (c) => busy.set(c, (busy.get(c) ?? 0) + 1);
-  {
-    const r = rng(9001);
-    for (const { p, a, court } of spots.loom) {
-      if (r() > 0.75) continue;
-      // The weaver kneels at the woven end, facing the warp (Guaman Poma p. 217).
-      const end = off(p, a, LOOM.warp / 2 + 0.3);
-      human(r, 'woman', 'weave', end, { x: -a.x, z: -a.z });
-      inc(court);
-    }
-    for (const { p, f } of spots.batan) {
-      if (r() > 0.5) continue;
-      // Kneeling at the end of the slab, rocking the upper stone away from her.
-      const side = { x: f.z, z: -f.x };
-      const q = off(p, side, -0.62);
-      human(r, 'woman', 'grind', q, side);
-      const c = courtOf(q); if (c) inc(c);
-    }
-    for (const { p, court } of spots.potato) {
-      if (r() > 0.6) continue;
-      const a = r() * TAU, d = { x: Math.cos(a), z: Math.sin(a) };
-      const q = off(p, d, 1.05);
-      if (!free(court, q, 0.2)) continue;
-      human(r, r() < 0.8 ? 'woman' : 'old', r() < 0.6 ? 'squat' : 'kneel', q, { x: -d.x, z: -d.z });
-      inc(court);
-      if (r() < 0.3) { // a child beside her
-        const q2 = off(p, turn(d, 0.7), 1.1);
-        if (free(court, q2, 0.2) && spot(q2, 0.3)) { human(r, 'child', 'squat', q2, unit(sub(p, q2))); inc(court); }
-      }
-    }
-  }
+  // --- Courts: the animals (the households' people are ./scenes.mjs) ----------
   for (const court of courts) {
     const r = rng(court.seed * 17 + 101);
     const xs = court.ring.map((p) => p.x), zs = court.ring.map((p) => p.z);
     const sample = () => ({ x: Math.min(...xs) + r() * (Math.max(...xs) - Math.min(...xs)), z: Math.min(...zs) + r() * (Math.max(...zs) - Math.min(...zs)) });
     const find = (rad = 0.45, margin = 0.35) => { for (let i = 0; i < 40; i++) { const p = sample(); if (free(court, p, margin) && spot(p, rad)) return p; } return null; };
     const dirAny = () => { const a = r() * TAU; return { x: Math.cos(a), z: Math.sin(a) }; };
-    const want = count(r, P.density.court) - (busy.get(court) ?? 0);
-    const roles = [
-      [0.2, () => { const p = find(); if (p) human(r, 'woman', 'spin', p, dirAny(), { spinning: true }); }],
-      [0.15, () => { const p = find(); if (p) human(r, 'woman', 'sit', p, dirAny(), { load: r() < 0.5 ? 'baby' : null }); }],
-      [0.25, () => { // children playing, in twos and threes
-        const p = find(); if (!p) return;
-        const n = 1 + Math.floor(r() * 3);
-        for (let i = 0; i < n; i++) {
-          const q = i ? off(p, dirAny(), 0.6 + r() * 0.6) : p;
-          if (i && !(free(court, q, 0.2) && spot(q, 0.3))) continue;
-          human(r, 'child', ['squat', 'stand', 'stride', 'sit'][Math.floor(r() * 4)], q, unit(sub(p, q).x || sub(p, q).z ? sub(p, q) : dirAny()));
-        }
-      }],
-      [0.15, () => { const p = find(); if (p) human(r, r() < 0.5 ? 'woman' : 'man', 'carry', p, dirAny(), { load: r() < 0.6 ? 'bundle' : 'sack' }); }],
-      [0.13, () => { // two talking
-        const p = find(0.8); if (!p) return;
-        const f = dirAny(), q = off(p, f, 0.85);
-        human(r, r() < 0.6 ? 'woman' : 'old', r() < 0.5 ? 'talk' : 'stand', p, f);
-        if (free(court, q, 0.2)) human(r, r() < 0.7 ? 'woman' : 'man', 'stand', q, { x: -f.x, z: -f.z });
-      }],
-      [0.12, () => { const p = find(); if (p) human(r, 'old', 'sit', p, dirAny(), { spinning: false }); }],
-    ];
-    for (let k = 0; k < want; k++) {
-      let u = r() * roles.reduce((s, [w]) => s + w, 0);
-      for (const [w, fn] of roles) { if ((u -= w) <= 0) { fn(); break; } }
-    }
     // Ducks and dogs.
     for (let k = 0; k < count(r, A.duck.perCourt); k++) { const p = find(0.3, 0.3); if (p) { put('duck', duck(r), p, dirAny()); taken.add(p, 0.3); } }
     for (let k = 0; k < count(r, [A.dog.perCourt[0], A.dog.perCourt[1]]); k++) { if (r() < 0.65) continue; const p = find(0.5, 0.4); if (p) { put('dog', dog(r, { lying: r() < 0.6 }), p, dirAny()); taken.add(p, 0.5); } }
@@ -167,7 +120,11 @@ export function populate({ put, taken, houses, courts, anchors, ground, free, sp
         const y = onStreet(p);
         const w = r();
         if (w < 0.33) human(r, 'woman', 'spinWalk', p, f, { spinning: true, y });
-        else if (w < 0.62) human(r, r() < 0.65 ? 'woman' : 'man', 'carry', p, f, { load: r() < 0.7 ? 'bundle' : 'sack', y });
+        else if (w < 0.62) {
+          // Loads: bundles and sacks of the harvest, and water from the channels, which no house stores (Cobo Bk. 14 ch. 4).
+          const load = r() < 0.3 ? 'jar' : r() < 0.7 ? 'bundle' : 'sack';
+          human(r, load === 'jar' ? (r() < 0.6 ? 'woman' : 'child') : r() < 0.65 ? 'woman' : 'man', 'carry', p, f, { load, y, ...(load === 'jar' ? { feature: 'water' } : {}) });
+        }
         else if (w < 0.76) human(r, r() < 0.5 ? 'man' : 'old', 'walk', p, f, { y });
         else if (w < 0.84) human(r, 'child', r() < 0.5 ? 'walk' : 'stride', p, f, { y });
         else if (w < 0.89) human(r, 'man', 'stride', p, f, { y }); // a runner

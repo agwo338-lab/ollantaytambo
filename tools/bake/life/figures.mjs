@@ -14,7 +14,7 @@
 
 import * as THREE from 'three';
 import { ANIMALS, PEOPLE, values } from '../../../src/shared/params/index.js';
-import { ellipsoid, paint } from './objects.mjs';
+import { ellipsoid, paint, urpu } from './objects.mjs';
 import { surface, cloth as clothSheets, rowsWith, hull2, rayHull, folds, gauss, smooth } from './cloth.mjs';
 
 const P = values(PEOPLE);
@@ -111,6 +111,16 @@ export const POSES = {
   sit: pose({ lean: 8, hip: [[86, 4], [86, 4]], knee: [168, 168], point: true, shoulder: [[14, 10], [10, 10]], elbow: [62, 70], head: 10 }),
   squat: pose({ lean: 30, hip: [[100, 22], [100, 22]], knee: [150, 150], shoulder: [[52, 12], [40, 12]], elbow: [20, 30], head: 14 }),
   guard: pose({ shoulder: [[4, 7], [16, 10]], elbow: [12, 78] }),
+  // At the meal, sitting low: a dish in the left hand at the lap, the right
+  // hand raised to the mouth (Cobo Bk. 14 ch. 5: knees drawn up, on the ground).
+  eat: pose({ lean: 12, hip: [[86, 4], [86, 4]], knee: [168, 168], point: true, shoulder: [[30, 12], [40, 18]], elbow: [70, 128], head: 14 }),
+  // Kneeling up to hand a dish across, the right arm out.
+  serve: pose({ lean: 14, hip: [[40, 8], [40, 8]], knee: [130, 130], point: true, shoulder: [[24, 10], [62, 10]], elbow: [40, 18], head: 10 }),
+  // Sitting low with both hands working in front, at the ground or a cloth:
+  // shelling, sorting, rocking a cradle.
+  work: pose({ lean: 34, hip: [[88, 10], [88, 10]], knee: [165, 165], point: true, shoulder: [[54, 10], [60, 12]], elbow: [24, 30], head: 22 }),
+  // Standing bent at the hips to the ground: spreading grain, sweeping.
+  stoop: pose({ lean: 58, hip: [[20, 6], [8, 6]], knee: [18, 8], shoulder: [[70, 8], [60, 8]], elbow: [10, 20], head: -18 }),
 };
 
 /** Joint positions of a pose for proportions `b` (units of stature), before grounding. */
@@ -297,7 +307,9 @@ function hang({ top, axis, rx, rzf, rzb, hemY, discs, seg, vs, ease, flare, fold
 
 /**
  * A person. `o`: { sex: 'man'|'woman', child, old, stature, pose, rng, role,
- * load: 'bundle'|'baby'|'sack'|null, shawl, cloak, spinning }.
+ * load: 'bundle'|'baby'|'sack'|null, shawl, cloak, spinning, hold }.
+ * `hold(left, right)`: geometries for what the hands carry, given the hand
+ * positions in the figure's frame (a dish, a cob, a cup).
  * Returns geometries in the figure's frame.
  */
 export function person(o) {
@@ -650,6 +662,17 @@ export function person(o) {
     const prof = [0.55, 0.95, 1, 0.92, 0.5];
     const pts = prof.map((_, i) => c.clone().addScaledVector(T, (i / (prof.length - 1) - 0.5) * 2 * h * S));
     out.push(along(pts, prof.map((r) => r * w * S), 8, (i) => (o.load !== 'sack' && (i === 1 || i === 3) ? accent : bc), { side: J.back, aspect: [d / w, 1], cap: true, capBottom: true }));
+  }
+  if (o.load === 'jar') {
+    // A water jar on the back, its axis along the spine, held by a cloth through the handles.
+    const c = nk.clone().addScaledVector(T, -0.26 * S).addScaledVector(J.back, 0.2 * S);
+    const hj = 0.3 * S;
+    const q = new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), T.clone().normalize());
+    for (const g of urpu(hj, rng, 9)) { g.translate(0, -hj * 0.47, 0).applyQuaternion(q).translate(c.x, c.y, c.z); out.push(g); }
+  }
+  if (o.load === 'bundle' || o.load === 'baby' || o.load === 'sack' || o.load === 'jar') {
+    const c = nk.clone().addScaledVector(T, -0.2 * S).addScaledVector(J.back, 0.16 * S);
+    const bc = o.load === 'sack' ? [0.3, 0.24, 0.16] : accent;
     // The carrying cloth tied across the chest: two ends from the shoulders to the knot.
     const knot = nk.clone().addScaledVector(T, -0.12 * S).addScaledVector(F, 0.11 * k * kc);
     for (const sh of [shL, shR]) out.push(along([sh.clone().addScaledVector(J.back, 0.03 * S).add(v3(0, 0.035 * S, 0)), sh.clone().lerp(knot, 0.5).addScaledVector(F, 0.04 * k), knot], [0.012 * S, 0.012 * S, 0.014 * S], 4, o.load === 'sack' ? bc : accent));
@@ -671,6 +694,7 @@ export function person(o) {
     out.push(blob(sp.clone().add(v3(0, 0.1, 0)), [0.016, 0.04, 0.016], null, wool, 4)); // the cop of spun thread
     out.push(limb(sp.clone().add(v3(0, 0.24, 0)), r.clone().add(v3(0.01, 0.02, 0.01)), 0.0015, 0.0015, wool, 3)); // the thread
   }
+  if (o.hold) out.push(...o.hold(s(J.arms[0].hand), s(J.arms[1].hand)));
   // Soldier: mace in the right hand, round shield on the back (Cobo Bk. 14 ch. 9; Guaman Poma p. 196).
   if (soldier) {
     const h = s(J.arms[1].hand);

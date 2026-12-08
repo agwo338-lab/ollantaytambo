@@ -147,7 +147,8 @@ const anchors = [];
 const surveyed = surveyedParts({ anchors });
 const town = townParts({ anchors });
 anchors.push(...town.anchors);
-const life = lifePart(anchors, town.ground);
+// The life layer seats people in the 09:00 sun: it tests the town's walls and roofs for shade.
+const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry));
 const parts = [
   ...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
   ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),

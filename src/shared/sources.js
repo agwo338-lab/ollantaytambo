@@ -128,6 +128,18 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Betanzos, Juan de (1987 [1551]). *Suma y narración de los Incas*, ed. M. del C. Martín Rubio. Madrid: Atlas.',
   },
+  cane2011: {
+    kind: 'work',
+    cite: 'Cane, Rebecca M. (2011). *Changing Xauxa Foodways: A Paleoethnobotanical Study of Domestic Structures in the Mantaro Valley, Peru, Before and After the Inka Conquest*. PhD dissertation, University of California, Berkeley. https://escholarship.org/uc/item/44t6h1qd',
+  },
+  cieza1553: {
+    kind: 'work',
+    cite: 'Cieza de León, Pedro (1553). *Crónica del Perú, Primera parte*. Madrid: Calpe, 1922 (archive.org lacrnicadelper00ciez).',
+  },
+  vargasFaulbaum2019: {
+    kind: 'work',
+    cite: 'Vargas Faulbaum, Felipe (2019). "Chicha de jora: cauim de milho germinado nos Andes". *Equatorial* (UFRN, Natal) 6(11). https://periodicos.ufrn.br/equatorial/article/view/16400 (modern Cusco ethnography, comparison only).',
+  },
   sillar2000: {
     kind: 'work',
     cite: 'Sillar, Bill (2000). "Dung by preference: the choice of fuel as an example of how Andean pottery production is embedded within wider technical, social, and economic practices". *Archaeometry* 42(1): 43–60.',

@@ -10,14 +10,18 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LIFE, TOWN, values } from '../../../src/shared/params/index.js';
+import { HOUSEHOLDS, LIFE, TOWN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures } from '../features.mjs';
 import * as O from '../life/objects.mjs';
 import * as Dc from '../life/decor.mjs';
-import { populate } from '../life/people.mjs';
+import * as T from '../life/tasks.mjs';
+import { makeHuman, populate } from '../life/people.mjs';
+import { householdScenes } from '../life/scenes.mjs';
+import { sunlight } from '../life/sunlight.mjs';
 import { loadTerrain } from './terrain.mjs';
 
 const V = values(LIFE);
+const HS = values(HOUSEHOLDS);
 const DIM = values(TOWN);
 const LEAN = Math.tan(DIM.batter.outer * Math.PI / 180);
 const ARTICLE = 'daily-life-in-the-kanchas';
@@ -28,7 +32,6 @@ const ENTRIES = {
   pottery: { label: 'Pottery: aryballos, cooking pots, plates', evidence: 'inferred', source: 'bingham1915', ref: 'Machu Picchu types 1, 2, 11; Met 310520, Penn 31016' },
   kero: { label: 'Wooden cups (kero)', evidence: 'inferred', source: 'metCollection', ref: 'Met 319487, 313267' },
   batan: { label: 'Grinding stones (maray)', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: half-moon rocker on a flat slab; slab size a choice' },
-  maize: { label: 'Maize drying on reed mats', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 13 ch. 27: maize brought to the houses in May' },
   pirua: { label: 'Clay grain bin (pirua)', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. V ch. V; Rowe 1946, p. 220' },
   stalks: { label: 'Bundled maize stalks', evidence: 'choice', source: null },
   loom: { label: 'Staked ground loom', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 11: set up outside the doors or in the patios' },
@@ -47,6 +50,9 @@ const ENTRIES = {
   dog: { label: 'Dog', evidence: 'inferred', source: 'rowe1946', ref: 'p. 219: medium, pointed face, short legs, tail curled over the back' },
   insignia: { label: 'Emblem of the household\'s trade at the door', evidence: 'inferred', source: 'betanzos1551', ref: 'Pt. 1 ch. 22: Pachacuti\'s rule that each house hang the insignia of its trade at its door (llama jaw, feathers and eggs, the farmer\'s or hunter\'s gear); which houses a choice' },
   maizecult: { label: 'Cloth and cobs on a grain bin', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 13 ch. 27: the best maize wrapped in rich cloth in a bin; Arriaga 1621 ch. 3 (comparison): cobs set on the bins' },
+  stores: { label: 'Stored pots and jars along the wall', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: "gran cantidad de cántaros grandes y pequeños"; clothes and maize kept in jars, no chests or cupboards. Cooking pots outnumber aryballoi five to one in an excavated Machu Picchu room (Bastante et al. 2020, p. 176); wide jar after Bingham 1915 type 8A' },
+  apartadijo: { label: 'Maize stored behind a low wall in a corner (apartadijo)', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: stores kept "en algun apartadijo que para esto hacen"; its form a choice' },
+  peggoods: { label: 'Things hung on the stone pegs between the niches', evidence: 'choice', source: 'protzen2014', ref: 'Ch. 2: pegs between the niches of house C; what hung on them is unrecorded (a coca bag, cord, a gourd)' },
   conopa: { label: 'Household stone (conopa) in a niche', evidence: 'inferred', source: 'arriaga1621', ref: 'Ch. 3 (1621, comparison): every household kept its conopas, called chancas in Cuzco; form after Met 314823' },
   duho: { label: 'Duho, the stool of a lord, on a rush mat', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: one-piece wooden bench, two palmos long, one high, beast-shaped; Pizarro ch. 12: red wood, covered with a fine mantle; whose court a choice' },
   dung: { label: 'Dung cakes stacked for fuel', evidence: 'choice', source: 'sillar2000', ref: 'Modern Cusco and Puno ethnography: llama dung the preferred stove fuel' },
@@ -55,6 +61,29 @@ const ENTRIES = {
   cantuta: { label: 'Cantuta bush', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 5 ch. 37: the "flor del Inca", a bush two estados high; planting in courts not attested' },
   tuft: { label: 'Grass at the wall foot', evidence: 'choice', source: null, ref: 'Patches along wall feet and in corners, where feet and brooms do not reach' },
   duck: { label: 'Domestic duck (ñuñuma)', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. VIII ch. XIX; read as the Muscovy duck' },
+  // Households at their tasks (../life/scenes.mjs; research/2026-12-08-daily-round.md, -activity-traces.md).
+  meal: { label: 'The morning meal ending by the door', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 5: the meal at eight or nine, on the bare ground, knees drawn up; the woman serves from her pots, back to back with her husband; maize boiled (mote), stews (locro), toasted maize (cancha) in clay dishes; Garcilaso Bk. VI ch. 1. At the door: inferred' },
+  textile: { label: 'Spinning and weaving at the door', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 11: looms set up outside the doors or in the patios; spinning seated with the spindle resting in a small dish; Poma p. 1156: June the month of weaving; Garcilaso Bk. IV ch. 13: women spin in company' },
+  grinding: { label: 'Grinding maize and sifting the flour', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: the half-moon stone rocked on a broad slab; Bk. 4: flour sifted by hand on a cloth; girls help (Poma p. 232)' },
+  harvest: { label: 'Shelling and sorting the harvest', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 247–249: harvest carried in and stored in May and June, each house\'s stores counted in June; Cobo Bk. 4: maize colours and cob sizes, kernels pulled by hand, cores burned as fuel; sorting by colour on a cloth inferred' },
+  brewing: { label: 'Brewing chicha', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: four to six arrobas brewed about weekly; Bk. 4: ordinary chicha of chewed maize, old women and boys chewing; sprouted-maize sora banned by the Incas (Garcilaso Bk. VIII); a fire in the court after Cane 2011' },
+  chicha: { label: 'Fermenting jars of chicha', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: the largest jars of four to six arrobas, chicha the only liquid kept in the house; half sunk and stone-ringed after modern Cusco brewers (Vargas Faulbaum 2019, comparison)' },
+  fire: { label: 'Fire in the court', evidence: 'choice', source: 'cane2011', ref: 'A patio hearth with ash and llama dung in two of 28 excavated Mantaro compounds; fuel used sparingly (Cobo Bk. 14 ch. 4)' },
+  childcare: { label: 'Minding the small children', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 209, 232: girls of five to nine rock the cradles and carry the small ones on their backs; Cobo Bk. 14 ch. 6: never carried in the arms' },
+  cradle: { label: 'Cradle (quirau)', evidence: 'sourced', source: 'cobo1895', ref: 'Bk. 14 ch. 6: a boat-shaped bed of rods on four feet, the head pair a palmo high, two crossed hoops over the head and one over the feet, a mantle over them; set on its feet beside the mother at work' },
+  pit: { label: 'A toddler in the play pit', evidence: 'sourced', source: 'garcilaso1609', ref: 'Bk. IV ch. 12: the crawling child put in a hole chest-deep, lined with old rags, toys set before it, instead of being carried' },
+  repair: { label: 'Cord work and re-thatching', evidence: 'inferred', source: 'guamanPoma1615', ref: 'P. 1156: June the month to raise and roof houses; ropes of ichu (Cobo Bk. 4); old men twist cord (p. 199)' },
+  rest: { label: 'Resting at the house wall', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 5: sitting on the ground, knees drawn up, through whole days' },
+  visit: { label: 'A neighbour come with her spinning', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. IV ch. 13: women went visiting with their yarn, spinning and twisting as they talked' },
+  elders: { label: 'An old person at the door', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 199–201, 220–222: the old keep the door, mind the children, twist cord, keep the guinea pigs and ducks' },
+  play: { label: 'Children at play', evidence: 'choice', source: 'guamanPoma1615', ref: 'P. 209: boys of five to nine play and serve at home; games not recorded' },
+  water: { label: 'Water carried in from the channels', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: no water kept in the house, so fetched as needed; girls fetch water (Poma p. 232); jar and strap after the aryballos' },
+  inspection: { label: 'The June count of a household\'s stores', evidence: 'inferred', source: 'guamanPoma1615', ref: 'P. 249: in June officials take account of each house\'s food, herbs, firewood, straw, guinea pigs and ducks; the count kept on a khipu. Which house a choice' },
+  sweep: { label: 'The door front swept this morning', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 228, 232: girls clean the house; p. 1156: in June the houses, streets and plazas are cleaned. Broom of ichu (material a choice)' },
+  fodder: { label: 'Fodder for the guinea pigs', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 4: maize leaves "maravilloso pasto"; guinea pigs kept indoors (Bk. 9 ch. 46) and counted in June (Poma p. 249)' },
+  taclla: { label: 'Foot plough (taclla) by the door', evidence: 'sourced', source: 'cobo1895', ref: 'Cobo (1890–95 ed., vol. IV p. 190): a staff thick as the wrist, a little over two cubits, hooked handle, footrest, hardwood point; potatoes dug in June (Poma p. 1156)' },
+  midden: { label: 'Ash and sweepings at the wall foot', evidence: 'inferred', source: 'cane2011', ref: 'Excavated Mantaro compounds: refuse along patio walls and in corners, never in the middle; kept small (June cleaning, Poma p. 1156)' },
+  empty: { label: 'Doorway shut: nobody at home', evidence: 'sourced', source: 'cobo1895', ref: 'Bk. 14 ch. 3: no fixed doors; the doorway closed with a cane hurdle and stones propped against it to show nobody is home' },
 };
 const KEYS = Object.keys(ENTRIES);
 
@@ -73,7 +102,7 @@ function houseFrame(h) {
 }
 
 /** `ground`: the levelled town ground (./town.mjs), so objects stand on the platforms. */
-export function lifePart(anchors, ground = loadTerrain().ground) {
+export function lifePart(anchors, ground = loadTerrain().ground, occluders = null) {
   const F = loadFeatures();
   const houses = anchors.filter((a) => a.type === 'house').map((h) => ({ ...h, ...houseFrame(h) }));
   const courts = anchors.filter((a) => a.type === 'kancha');
@@ -86,11 +115,11 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
    * (the object's +z), standing on the ground at its centre or, with
    * `drape`, with every vertex lifted by the ground under it.
    */
-  function put(kind, parts, p, f, { drape = false, y = null, tilt = null } = {}) {
+  function put(kind, parts, p, f, { drape = false, y = null, tilt = null, dy = 0 } = {}) {
     const ex = { x: f.z, z: -f.x };
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(ex.x, 0, ex.z), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.x, 0, f.z));
     if (tilt) m.multiply(new THREE.Matrix4().makeRotationX(tilt));
-    const base = y ?? Math.min(...[[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => ground.heightAt(p.x + a, p.z + b))) - 0.01;
+    const base = (y ?? Math.min(...[[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => ground.heightAt(p.x + a, p.z + b))) - 0.01) + dy;
     const id = KEYS.indexOf(kind) + 1;
     let reach = 0;
     for (const g of parts) {
@@ -145,25 +174,6 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     const r = rng(court.seed * 7 + 3);
     const ring = court.ring;
     const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
-    const box = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-    const axis = unit(sub(ring[1], ring[0]));
-    const across = { x: -axis.z, z: axis.x };
-    const sample = () => ({ x: box[0] + r() * (box[1] - box[0]), z: box[2] + r() * (box[3] - box[2]) });
-    const along = () => (r() < 0.5 ? axis : across);
-    const tryPlace = (n, test) => { for (let i = 0; i < n; i++) { const p = sample(), a = along(); if (test(p, a)) return [p, a]; } return null; };
-
-    // Maize on mats, the harvest of May (Cobo Bk. 13 ch. 27).
-    const [m0, m1] = V.maize.perKancha;
-    const mats = m0 + Math.floor(r() * (m1 - m0 + 1));
-    for (let k = 0; k < mats; k++) {
-      const hit = tryPlace(40, (p, a) => freeRect(court, p, a, V.maize.mat[0] + 0.3, V.maize.mat[1] + 0.3));
-      if (hit) put('maize', O.maizeMat(r), hit[0], hit[1], { drape: true });
-    }
-    // A loom staked in the court, its weaver away (Cobo Bk. 14 ch. 11).
-    if (r() < V.loom.perKancha[1] * 0.6) {
-      const hit = tryPlace(60, (p, a) => freeRect(court, p, a, V.loom.beam + 0.3, V.loom.warp + 1.4));
-      if (hit) { put('loom', O.loom(r), hit[0], hit[1], { drape: true }); spots.loom.push({ p: hit[0], a: hit[1], court }); }
-    }
     // Grain bins at the court's corners.
     const bins = V.bin.perKancha[0] + Math.floor(r() * (V.bin.perKancha[1] - V.bin.perKancha[0] + 1));
     const centre = { x: xs.reduce((s, v) => s + v, 0) / xs.length, z: zs.reduce((s, v) => s + v, 0) / zs.length };
@@ -179,22 +189,6 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
   }
 
   // --- Houses ------------------------------------------------------------------
-  // (Courts get potatoes in a second pass so that the earlier placements keep their random draws.)
-  for (const court of courts) {
-    const r = rng(court.seed * 13 + 5);
-    const xs = court.ring.map((p) => p.x), zs = court.ring.map((p) => p.z);
-    const n = V.potato.perKancha[0] + Math.floor(r() * (V.potato.perKancha[1] - V.potato.perKancha[0] + 1));
-    for (let k = 0; k < n; k++) {
-      for (let i = 0; i < 30; i++) {
-        const p = { x: Math.min(...xs) + r() * (Math.max(...xs) - Math.min(...xs)), z: Math.min(...zs) + r() * (Math.max(...zs) - Math.min(...zs)) };
-        if (!freeRect(court, p, { x: 1, z: 0 }, 1.8, 1.8)) continue;
-        put('potato', O.potatoHeap(r), p, { x: 0, z: 1 }, { y: ground.heightAt(p.x, p.z) - 0.04 });
-        spots.potato.push({ p, court });
-        break;
-      }
-    }
-  }
-
   for (const [hi, h] of houses.entries()) {
     const r = rng(hi * 31 + 17 + Math.round(h.o.x * 10) + Math.round(h.o.z * 100));
     const world = (x, z) => ({ x: h.o.x + h.ex.x * x + h.ez.x * z, z: h.o.z + h.ex.z * x + h.ez.z * z });
@@ -202,7 +196,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     const x0 = h.t + 0.1, x1 = h.L - h.t - 0.1;
     if (x1 - x0 < 1.5) continue;
 
-    // Outside: hurdles by the doors, stalks against the front, the grinding pair by a door.
+    // Outside: hurdles by the doors, stalks against the front.
     const faces = [{ doors: h.front, z: h.depth, s: 1 }, ...(h.frontBoth ? [{ doors: h.backDoors, z: 0, s: -1 }] : [])];
     for (const face of faces) {
       for (const d of face.doors) {
@@ -212,12 +206,6 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
           const side = r() < 0.5 ? -1 : 1, x = dx + side * (d.width / 2 + 0.6);
           if (x > 0.6 && x < h.L - 0.6) put('hurdle', O.hurdle(r), world(x, face.z + face.s * 0.3), dir(0, -face.s), { tilt: 0.14 });
         }
-      }
-      if (h.use === 'house' && face.doors.length && r() < 0.45) {
-        const d = face.doors[Math.floor(r() * face.doors.length)];
-        const x = h.t + d.at + (r() < 0.5 ? -1 : 1) * (d.width / 2 + 0.9);
-        const p = world(x, face.z + face.s * 1.0);
-        if (x > 0.5 && x < h.L - 0.5 && F.nearestWall(p.x, p.z) > 0.8) { put('batan', O.batan(r), p, dir(0, face.s)); spots.batan.push({ p, f: dir(0, face.s) }); }
       }
       if (r() < 0.35) {
         const busy = [...face.doors.map((d) => [h.t + d.at, d.width / 2 + 0.5]), ...h.rings.map((a) => [h.t + a, 0.5])];
@@ -237,6 +225,8 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
       const p = world(n.x, n.z);
       put('niche', O.nicheGoods(rn, n.width), p, dir(n.open.x, n.open.z), { y: h.level + n.sill + 0.005 });
     }
+    // Things hung on the pegs between the niches (none in the great halls).
+    if (h.L <= 20) for (const pg of h.pegs ?? []) if (rn() < HS.stores.pegGoods) put('peggoods', T.pegGoods(rn), world(pg.x, pg.z), dir(pg.out.x, pg.out.z), { y: h.level + pg.y });
     if (h.use === 'hall') {
       // Entrance halls: chicha jars and sacks along the back (choice); none in the great halls.
       if (h.L > 20) continue;
@@ -254,6 +244,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
       : [{ z0: h.back, z1: h.depth - h.t, door: h.depth - h.t, s: -1, doors: h.front }];
     for (const room of rooms) {
       if (room.z1 - room.z0 < 1.6) continue;
+      let hearthX = null;
       const far = room.s < 0 ? room.z0 : room.z1; // the wall opposite the doors
       const inward = room.s; // from the door wall into the room, in z'
       const doors = [...room.doors].sort((a, b) => a.at - b.at);
@@ -264,6 +255,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
         const sides = [-1, 1].map((s) => dx + s * (d.width / 2 + 0.2 + L / 2)).filter((x) => x - L / 2 > x0 && x + L / 2 < x1);
         if (sides.length) {
           const hx = sides[Math.floor(r() * sides.length)];
+          hearthX = hx;
           const hz = room.door + inward * (W / 2 + 0.06);
           const p = world(hx, hz), f = dir(0, inward);
           const st = O.hearth(r);
@@ -286,20 +278,50 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
           if (r() < 0.6) for (const s of [-1, 1]) put('kero', O.kero(V.kero, r), world(hx + side * 0.45 + s * 0.09, fz), f);
         }
       }
-      // The Mamasara bin in a far corner, opposite the sacks' first corner.
-      if (room === rooms.at(-1)) put('mamasara', O.mamasara(r), world(x1 - 0.45, far - inward * 0.35), dir(0, inward));
-      // Bedding along the far wall, clear of the stove's end.
-      const bx = x0 + 1.1 + r() * Math.max(0, x1 - x0 - 2.2);
-      put('bedding', O.bedding(r), world(bx, far - inward * 0.55), dir(0, -inward));
-      // Sacks and a store jar in the far corners.
+      // The far corners: maize behind a low wall, or sacks, at the first; the
+      // Mamasara bin, or sacks, at the other.
+      const [cL, cD] = HS.stores.partitionSize;
+      const corner = x1 - x0 > 4 && r() < HS.stores.partition;
+      if (corner) put('apartadijo', T.maizeCorner(r), world(x0 - 0.08 + cL / 2, far), dir(0, -inward));
+      const mamasara = room === rooms.at(-1);
+      if (mamasara) put('mamasara', O.mamasara(r), world(x1 - 0.45, far - inward * 0.35), dir(0, -inward));
       const sacks = V.house.sacks[0] + Math.floor(r() * (V.house.sacks[1] - V.house.sacks[0] + 1));
-      for (let k = 0; k < sacks; k++) {
-        const x = k % 2 ? x1 - 0.3 - 0.35 * Math.floor(k / 2) : x0 + 0.3 + 0.35 * Math.floor(k / 2);
-        put('sack', O.sack(r), world(x, far - inward * 0.3), dir(0, -inward));
+      for (let k = 0, a = 0, b = 0; k < sacks; k++) {
+        const left = corner ? false : mamasara ? true : k % 2 === 0;
+        const x = left ? x0 + 0.3 + 0.35 * a++ : x1 - 0.3 - 0.35 * b++;
+        put('sack', O.sack(r), world(x, far - inward * (mamasara && !left ? 0.85 : 0.3)), dir(0, -inward));
       }
-      if (r() < 0.3) put('pottery', O.urpu(V.urpu.large * (0.8 + 0.25 * r()), r), world(r() < 0.5 ? x0 + 0.45 : x1 - 0.45, far - inward * 0.5), dir(0, -inward), { tilt: 0.06 });
+      // Bedding along the far wall, clear of the corners.
+      const b0 = x0 + 1.1 + (corner ? cL + 0.1 : 0), b1 = x1 - 1.1 - (mamasara ? 0.4 : 0);
+      if (b1 >= b0) put('bedding', O.bedding(r), world(b0 + r() * (b1 - b0), far - inward * 0.55), dir(0, -inward));
+      // The household's vessels in a row along the side wall away from the
+      // stove, from the far corner towards the door wall: Cobo's "gran
+      // cantidad de cántaros", a jar of clothes among them.
+      const vessels = HS.stores.vessels[0] + Math.floor(r() * (HS.stores.vessels[1] - HS.stores.vessels[0] + 1));
+      const sideX = hearthX == null ? (r() < 0.5 ? x0 : x1) : (hearthX - x0 > x1 - hearthX ? x0 : x1);
+      const sx = sideX === x0 ? 1 : -1;
+      let clothes = r() < HS.stores.clothes;
+      const zEnd = room.door + inward * 0.6;
+      let z = far - inward * (sideX === x0 && corner ? cD + 0.35 : 1.0);
+      for (let k = 0, placed = 0; k < 14 && placed < vessels && (zEnd - z) * inward < 0; k++, z -= inward * 0.42) {
+        const p = world(sideX + sx * (0.28 + 0.06 * r()), z);
+        if (!taken.clear(p, 0.16)) continue;
+        const v = T.storedVessel(r, clothes);
+        clothes = false;
+        put('stores', v.parts, p, dir(sx * (r() - 0.5), inward), { tilt: v.tilt });
+        placed++;
+      }
     }
   }
+
+  // The households and their tasks at 09:00 (../life/scenes.mjs), before the
+  // decor and the animals, which take what room is left.
+  const human = makeHuman(put, taken);
+  const sun = occluders?.length ? sunlight(occluders) : null;
+  const homes = householdScenes({ put, human, taken, houses, courts, ground, free, inHouse, edgeDistance, sun, spots, rng });
+  const cards = {};
+  for (const h of homes) cards[h.card] = (cards[h.card] ?? 0) + 1;
+  console.log(`life: ${homes.length} households; ${Object.entries(cards).map(([k, n]) => `${n} ${k}`).join(', ')}`);
 
   decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance, inHouse, counts });
 

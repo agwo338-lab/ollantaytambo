@@ -67,6 +67,8 @@ export const TOWN = {
     diameter: p('Stone peg diameter', 0.15, 'm', 'sourced', 'protzen2014',
       'Cylindrical pegs of 15 cm between the niches of house C (ch. 2); 12 cm on the gables of the storehouses (ch. 13).'),
     projection: p('Stone peg projection', 0.2, 'm', 'sourced', 'protzen2014', 'Gable pegs project almost 20 cm (ch. 13).'),
+    between: p('Height of the pegs between interior niches, above the niche sill', 0.45, 'm', 'inferred', 'protzen2014',
+      'Protzen records 15 cm pegs between the niches inside house C (ch. 2) without their height; set at the niches\' mid-height, where pegs stand between niches in the Machu Picchu houses (unsourced recollection). Placed between every pair of niches not split by a door, in all buildings (choice).'),
     gableSpacing: p('Spacing of pegs along the gables', 0.65, 'm', 'sourced', 'protzen2014',
       'Storehouse gables (ch. 13); kancha gables also carried pegs along the eaves (ch. 2, building D of K7E).'),
   },

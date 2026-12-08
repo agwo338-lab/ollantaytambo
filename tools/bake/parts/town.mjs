@@ -393,7 +393,14 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const walls = [];
   // Niches as built, for the life layer: { at, sill, width, height } along a→b, opening on the face `thickness` in.
   const niches = [];
-  const wall = (o) => { if (o.niches?.length) niches.push({ a: o.a, b: o.b, inward: o.inward, thickness: o.thickness, niches: o.niches }); return shapeWall(o); };
+  // Stone pegs between neighbouring niches on the inner face (Protzen, house C), unless a door parts them.
+  const wall = (o) => {
+    const ns = [...(o.niches ?? [])].sort((p, q) => p.at - q.at);
+    const pegs = ns.slice(1).map((n, i) => ({ at: (ns[i].at + n.at) / 2, y: n.sill + DIM.peg.between, face: 'inner', length: DIM.peg.projection, radius: DIM.peg.diameter / 2 }))
+      .filter((pg) => !(o.doors ?? []).some((d) => Math.abs(d.at - pg.at) < d.width / 2 + 0.2) && pg.at > 0.3);
+    if (ns.length) niches.push({ a: o.a, b: o.b, inward: o.inward, thickness: o.thickness, niches: ns, pegs });
+    return shapeWall({ ...o, pegs: [...(o.pegs ?? []), ...pegs] });
+  };
   const gable = roof === 'gable' ? (depth / 2) * TAN : 0;
   const hasBack = !!(back || frontBoth);
   const z0 = hasBack ? 0 : 0.05; // keep clear of the compound wall's face
@@ -551,6 +558,11 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
       const l = Math.hypot(e.x - a.x, e.z - a.z), sx = (e.x - a.x) / l, sz = (e.z - a.z) / l;
       return niches.map((n) => ({ x: a.x + sx * n.at + inward.x * (thickness - 0.13), z: a.z + sz * n.at + inward.z * (thickness - 0.13),
         open: { x: -inward.x, z: -inward.z }, sill: n.sill, width: n.width, height: n.height }));
+    }),
+    // Pegs between the niches: the point on the wall face at the peg's height, and the way it points.
+    pegs: b.niches.flatMap(({ a, b: e, inward, thickness, pegs }) => {
+      const l = Math.hypot(e.x - a.x, e.z - a.z), sx = (e.x - a.x) / l, sz = (e.z - a.z) / l;
+      return pegs.map((pg) => ({ x: a.x + sx * pg.at + inward.x * thickness, z: a.z + sz * pg.at + inward.z * thickness, y: pg.y, out: { x: inward.x, z: inward.z } }));
     }),
     map: (x, z) => { const [a, c] = rotY(x, z, pl.theta); return frame.map(a + pl.x, c + pl.z); },
   });
