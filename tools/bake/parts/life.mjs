@@ -53,6 +53,7 @@ const ENTRIES = {
   firewood: { label: 'Bundle of firewood set down', evidence: 'choice', source: null },
   clothline: { label: 'Cloth on a cord between the court\'s stone rings', evidence: 'choice', source: 'protzen2014', ref: 'Ch. 2: rings at 1.8–2 m on the court fronts; residents today hang washing ring to ring' },
   cantuta: { label: 'Cantuta bush', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 5 ch. 37: the "flor del Inca", a bush two estados high; planting in courts not attested' },
+  tuft: { label: 'Grass at the wall foot', evidence: 'choice', source: null, ref: 'Patches along wall feet and in corners, where feet and brooms do not reach' },
   duck: { label: 'Domestic duck (ñuñuma)', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. VIII ch. XIX; read as the Muscovy duck' },
 };
 const KEYS = Object.keys(ENTRIES);
@@ -300,7 +301,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     }
   }
 
-  decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance, counts });
+  decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance, inHouse, counts });
 
   populate({ put, taken, houses, courts, anchors, ground, free, freeRect, inHouse, spots, rng });
 
@@ -328,7 +329,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
  * loom. Each kind draws from its own seeded stream, so adding one leaves the
  * others where they were.
  */
-function decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance }) {
+function decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance, inHouse }) {
   const D = V.decor;
   const F = loadFeatures();
   const frame = (h) => ({
@@ -451,6 +452,43 @@ function decorate({ put, taken, houses, courts, anchors, ground, free, spots, ed
         if (!taken.clear(p, 0.5)) continue;
         const toWall = right ? { x: t.z, z: -t.x } : { x: -t.z, z: t.x };
         put('firewood', Dc.firewood(r), p, toWall, { y: raw.heightAt(p.x, p.z) - 0.02, tilt: 0.22 });
+      }
+    }
+  }
+
+  // Grass at the wall feet of the courts and their houses, in patches, and
+  // always in the corners: walk each wall foot a hand's breadth out, turning
+  // patches on and off, and keep tufts only inside a court and where nothing
+  // else is (not before doorways, under objects).
+  {
+    const r = rng(4242);
+    const feet = [];
+    for (const court of courts) {
+      const ring = court.ring;
+      for (let i = 0; i < ring.length; i++) feet.push({ a: ring[i], b: ring[(i + 1) % ring.length] });
+    }
+    for (const h of houses) {
+      const c = [[0, 0], [h.L, 0], [h.L, h.depth], [0, h.depth]].map(([u, v]) => ({ x: h.o.x + h.ex.x * u + h.ez.x * v, z: h.o.z + h.ex.z * u + h.ez.z * v }));
+      for (let i = 0; i < 4; i++) feet.push({ a: c[i], b: c[(i + 1) % 4] });
+    }
+    const on = D.tufts / (1 - D.tufts); // patch : gap length
+    for (const { a, b } of feet) {
+      const L = Math.hypot(b.x - a.x, b.z - a.z);
+      if (L < 0.5) continue;
+      const t = unit(sub(b, a));
+      for (const side of [1, -1]) {
+        const n = { x: -t.z * side, z: t.x * side };
+        let patch = r() < D.tufts, left = (patch ? 1.2 : 1.2 / on) * (0.3 + 1.4 * r());
+        for (let s = 0.1; s < L - 0.1; s += 0.3 + 0.25 * r()) {
+          if ((left -= 0.3) < 0) { patch = !patch; left = (patch ? 1.2 : 1.2 / on) * (0.3 + 1.4 * r()); }
+          const corner = s < 0.6 || s > L - 0.6;
+          if (!patch && !corner) continue;
+          const o = 0.06 + 0.12 * r();
+          const p = { x: a.x + t.x * s + n.x * o, z: a.z + t.z * s + n.z * o };
+          const court = courts.find((k) => inRing(k.ring, p.x, p.z));
+          if (!court || inHouse(p, 0.02) || !taken.clear(p, 0.15)) continue;
+          put('tuft', Dc.tuft(r), p, { x: Math.cos(r() * 6.3), z: Math.sin(r() * 6.3) }, { y: ground.heightAt(p.x, p.z) - 0.01 });
+        }
       }
     }
   }

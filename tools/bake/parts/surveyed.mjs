@@ -280,7 +280,7 @@ export function surveyedParts({ anchors = null } = {}) {
   const builtFringe = col.build('fringe');
   const article = 'inca-town-of-ollantaytambo';
   return [
-    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: 1.2 },
+    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
     builtRoofs && { name: 'surveyed-roofs', label: 'Roofs of surveyed buildings', article, evidence: 'inferred', ...builtRoofs, surface: 'thatch', collide: 'solid', footprint: 1.25,
       bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
     builtFringe && { name: 'surveyed-fringe', label: 'Roofs of surveyed buildings', article, evidence: 'inferred', ...builtFringe, surface: 'thatch', collide: false, footprint: 0.05,

@@ -148,8 +148,17 @@ export function buildAtlas(geometry, S, { texel, skip = () => false, block = nul
       uv[v * 2] = s; uv[v * 2 + 1] = b;
       s0 = Math.min(s0, s); s1 = Math.max(s1, s); b0 = Math.min(b0, b); b1 = Math.max(b1, b);
     }
-    // Small faces (pegs, the edges of lintels and vents) keep vertex light.
-    if ((s1 - s0) * (b1 - b0) < MIN_AREA) continue;
+    // Small faces (pegs, the edges of lintels and vents) keep vertex light;
+    // so do charts of slivers (millimetres wide, left where pieces meet,
+    // their normals noisy enough to fall out of their plane's chart), which
+    // would cover no sample and draw a dashed line of whatever the field
+    // holds around them.
+    let cover = 0;
+    for (const t of tris) {
+      const [p, q, r] = [0, 1, 2].map((j) => idx[t * 3 + j]);
+      cover += Math.abs((uv[q * 2] - uv[p * 2]) * (uv[r * 2 + 1] - uv[p * 2 + 1]) - (uv[r * 2] - uv[p * 2]) * (uv[q * 2 + 1] - uv[p * 2 + 1])) / 2;
+    }
+    if ((s1 - s0) * (b1 - b0) < MIN_AREA || cover < MIN_AREA / 2) continue;
     const w = Math.ceil(s1 - s0) + 2 * PAD, h = Math.ceil(b1 - b0) + 2 * PAD;
     if (w > MAX) throw new Error(`sun atlas: chart ${w} texels wide exceeds ${MAX}`);
     charts.push({ tris, verts, s0, b0, w, h });

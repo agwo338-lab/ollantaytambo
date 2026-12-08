@@ -7,16 +7,20 @@
 // undersides of eaves, where the light changes with the plane, keep their
 // steps. Direct sun is not touched. Gently curved surfaces (the mounded
 // thatch) pass looser tolerances: normals within `cos`, offsets within
-// `offset` m.
+// `offset` m. On walls the light changes mostly with height (the bounce off
+// the ground, the eaves' shade) and little along them, so `vertical` < 1
+// narrows the kernel in y: wide along the wall, against the diamonds the
+// noise draws on long triangles, and short up it, keeping the gradients.
 
 /**
  * @param geometry indexed, with normals
  * @param light Float32Array, 5 per vertex (indirect RGB first), read only
  * @param radius metres
- * @param tolerance { cos, offset }: how far a neighbour's normal and plane may differ
+ * @param tolerance { cos, offset, vertical }: how far a neighbour's normal and
+ *   plane may differ; the kernel's height as a share of its width
  * @returns Float32Array, 3 per vertex: the smoothed indirect light
  */
-export function smoothIndirect(geometry, light, radius, { cos = 0.995, offset = 0.03 } = {}) {
+export function smoothIndirect(geometry, light, radius, { cos = 0.995, offset = 0.03, vertical = 1 } = {}) {
   const pos = geometry.attributes.position.array;
   const nor = geometry.attributes.normal.array;
   const n = pos.length / 3;
@@ -42,7 +46,7 @@ export function smoothIndirect(geometry, light, radius, { cos = 0.995, offset = 
       if (!list) continue;
       for (const j of list) {
         const qx = pos[j * 3], qy = pos[j * 3 + 1], qz = pos[j * 3 + 2];
-        const dist2 = (qx - px) ** 2 + (qy - py) ** 2 + (qz - pz) ** 2;
+        const dist2 = (qx - px) ** 2 + ((qy - py) / vertical) ** 2 + (qz - pz) ** 2;
         if (dist2 > radius * radius) continue;
         if (nor[j * 3] * nx + nor[j * 3 + 1] * ny + nor[j * 3 + 2] * nz < cos) continue;
         if (Math.abs(qx * nx + qy * ny + qz * nz - d) > offset) continue;

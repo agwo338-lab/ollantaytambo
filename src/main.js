@@ -63,12 +63,12 @@ const featureColors = featureColorTexture(featureTable, (e) => EVIDENCE_COLORS[e
 const materials = new Map();
 let evidenceMix = 0; // the evidence overlay's strength, 0 when off
 const materialFor = (o) => {
-  const { sunMap, part, surface = null } = o.userData;
+  const { sunMap, sunTexel = null, part, surface = null } = o.userData;
   const key = `${sunMap ? part : ''}|${surface ?? ''}`;
   if (!materials.has(key)) {
     // sunMap: the top-down texture's bounds, or 'uv' for a sun atlas whose
     // vertices carry their texture coordinates.
-    const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null } : null;
+    const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
     const material = createBakedMaterial({ ...info.lighting, sunDirection: info.sun.direction }, fog, map, featureColors, TOWN.street.stoneSize.value, surface);
     material.uniforms.evidenceMix.value = evidenceMix;
     materials.set(key, material);

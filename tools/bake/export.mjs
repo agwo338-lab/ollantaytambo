@@ -195,7 +195,7 @@ export async function writeScene(file, parts, extras) {
       const t = reorderTile(raw);
       const extras = {
         collide: part.collide || false, part: part.name, tile: t.key, label: part.label ?? part.name, article: part.article ?? null,
-        evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null, surface: part.surface ?? null,
+        evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null, sunTexel: part.sunMap?.texel ?? null, surface: part.surface ?? null,
       };
       const node = doc.createNode(`${part.name}:${t.key}`).setExtras(extras);
       const q = quantize(t.positions, step);

@@ -123,5 +123,10 @@ export const LIFE = {
     cantutaSize: p('Cantuta bush: height, width', [2.3, 1.8], 'm', 'inferred', 'cobo1895', '"crece comúnmente dos estados"; estado undefined in Cobo, about 1.7 m.'),
     cantutaColours: p('Cantuta leaf, crimson and yellow flower albedos', [[0.035, 0.055, 0.025], [0.35, 0.02, 0.07], [0.55, 0.4, 0.02]], 'linear RGB', 'choice', 'cobo1895',
       'Cobo: leaves like myrtle; flowers purple-crimson (the best) or yellow. Reflectances a choice; sparse in the dry season.'),
+    tufts: p('Share of the wall feet in the courts with tufts of grass', 0.16, 'fraction', 'choice', null,
+      'Grass survives where feet and brooms do not reach, along wall feet and in corners, in patches; corners always. Not recorded for 1536; a choice so that swept courts do not meet their walls with a ruled line.'),
+    tuftSize: p('Height of a grass tuft at a wall foot', [0.08, 0.26], 'm', 'choice', null, 'Short, trodden and grazed by cuy and ducks.'),
+    tuftColours: p('Grass tuft albedo: dry blades and the green left at the base', [[0.27, 0.22, 0.12], [0.06, 0.08, 0.03]], 'linear RGB', 'choice', null,
+      'June is the dry season: blades straw-pale, a little green at the crown. Reflectances near the dry grass of the valley floor.'),
   },
 };

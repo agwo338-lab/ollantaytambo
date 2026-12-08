@@ -265,3 +265,49 @@ export function cantuta(rng) {
   }
   return out;
 }
+
+/**
+ * A tuft of grass at the foot of a wall, where feet and brooms do not reach:
+ * a few dozen blades from a small crown, arching outward, dry and straw-pale
+ * in June with a little green left at the base. Blades are thin two-sided
+ * strips of two segments.
+ */
+export function tuft(rng) {
+  const [h0, h1] = D.tuftSize;
+  const [dry, green] = D.tuftColours;
+  const H = h0 + (h1 - h0) * rng();
+  const n = 5 + Math.floor(rng() * 8);
+  const pos = [], nor = [], col = [], idx = [];
+  const crown = 0.02 + 0.03 * rng();
+  for (let b = 0; b < n; b++) {
+    const a = rng() * Math.PI * 2, r0 = crown * Math.sqrt(rng());
+    const lean = 0.25 + 0.9 * rng() ** 1.5; // radians from vertical at the tip
+    const len = H * (0.55 + 0.45 * rng()), w = 0.004 + 0.003 * rng();
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const tone = mix(dry, green, Math.max(0, 0.5 - rng()) * 1.2).map((c) => c * (0.8 + 0.35 * rng()));
+    const base = pos.length / 3;
+    const segs = 2;
+    for (let s = 0; s <= segs; s++) {
+      const t = s / segs, th = lean * t * t;
+      const rr = r0 + len * Math.sin(th) * 0.6, y = len * (Math.cos(th) * t + 0.02);
+      const half = w * (1 - 0.85 * t);
+      // the blade's width runs across its lean, its face outward
+      for (const side of [-1, 1]) {
+        pos.push(ca * rr - sa * half * side, y, sa * rr + ca * half * side);
+        nor.push(ca * Math.cos(th) * 0.7, 0.7, sa * Math.cos(th) * 0.7);
+        col.push(...mix(tone, green, (1 - t) * 0.25).map((c) => c * (0.85 + 0.15 * t)));
+      }
+    }
+    for (let s = 0; s < segs; s++) {
+      const i = base + s * 2;
+      idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); // one face
+      idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); // and the other
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  return [g];
+}

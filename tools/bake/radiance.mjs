@@ -8,6 +8,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { createSky, LIGHTING } from './lighting.mjs';
 import { skyRadianceFrom } from '../../src/shared/sky.js';
 import { EMPTY, LIT, UNLIT } from './shadowfield.mjs';
+const INSIDE = 0.3; // m: a back face nearer than this along the sun ray means the sample is buried (bakeAtlas)
 
 export const hash = (i) => {
   let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
@@ -37,6 +38,22 @@ export function createKernel(scene, sun, samples) {
     ray.origin.set(origin[0], origin[1], origin[2]);
     ray.direction.set(dir[0], dir[1], dir[2]);
     return bvh.raycastFirst(ray, THREE.DoubleSide, near, far);
+  }
+
+  // The first surface a ray from a surface point meets. A back face close by
+  // means the point is buried in another solid: where pieces of wall cross
+  // at a slight angle, the buried piece shows through along the crossing
+  // (depth ties) and in the wedges where it comes out in front, and would
+  // show as shadowed and sky-less there. Its ray goes on from where it
+  // leaves the solid, so the buried point takes the light of the surface
+  // above it.
+  function firstHit(origin, dir) {
+    let hit = occluded(origin, dir);
+    for (let k = 0; k < 3 && hit && hit.distance < INSIDE && hit.face.normal.x * dir[0] + hit.face.normal.y * dir[1] + hit.face.normal.z * dir[2] > 0; k++) {
+      const q = hit.point;
+      hit = occluded([q.x + dir[0] * 1e-3, q.y + dir[1] * 1e-3, q.z + dir[2] * 1e-3], dir);
+    }
+    return hit;
   }
 
   // Moves a point on a vertex's tangent plane onto the actual surface, so that
@@ -70,7 +87,7 @@ export function createKernel(scene, sun, samples) {
     const ndl = n[0] * S[0] + n[1] * S[1] + n[2] * S[2];
     if (ndl <= 0) return 0;
     const o = [p[0] + n[0] * bias, p[1] + n[1] * bias, p[2] + n[2] * bias];
-    return occluded(o, S) ? 0 : ndl;
+    return firstHit(o, S) ? 0 : ndl;
   };
   // Hit points lie exactly on a face and use its own normal, so a small
   // offset suffices there.
@@ -83,7 +100,7 @@ export function createKernel(scene, sun, samples) {
    * vertex's footprint with shadowing (skipped when `withSun` is false),
    * `ndl` the unshadowed n·S, `indirect` the sky and one-bounce irradiance.
    */
-  function lightAt(p, n, seed, footprint, bias, withSun, m = samples) {
+  function lightAt(p, n, seed, footprint, bias, withSun, m = samples, skyFootprint = 0) {
     const pattern = patternOf(m);
     // Tangent frame, rotated by a per-vertex angle.
     const t = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
@@ -109,10 +126,24 @@ export function createKernel(scene, sun, samples) {
     const o = [p[0] + n[0] * bias, p[1] + n[1] * bias, p[2] + n[2] * bias];
 
     const ind = [0, 0, 0];
+    // With `skyFootprint`, each sky ray starts from its own point on a disc
+    // of that radius on the tangent plane, if that point is in the open
+    // space the vertex faces (reachable from it unobstructed): the vertex
+    // then carries the sky its triangles see on average, rather than that of
+    // a crease (a wall head under its cap, a wall under an eave), which the
+    // triangles would spread over metres.
+    let k = 0;
     for (const [u0, v0, w] of pattern) {
       const u = u0 * cr - v0 * sr, v = u0 * sr + v0 * cr;
       const d = [0, 1, 2].map((c) => tx[c] * u + ty[c] * v + n[c] * w);
-      const hit = occluded(o, d);
+      let from = o;
+      if (skyFootprint > 0) {
+        const r = skyFootprint * Math.sqrt(hash(seed * 131 + k * 7 + 1)), a = hash(seed * 137 + k * 11 + 3) * Math.PI * 2;
+        const step = [0, 1, 2].map((c) => tx[c] * r * Math.cos(a) + ty[c] * r * Math.sin(a));
+        if (!occluded(o, step.map((x) => x / r), 0, r)) from = o.map((x, c) => x + step[c]);
+      }
+      k++;
+      const hit = firstHit(from, d);
       if (!hit) {
         // Cosine-weighted directions: irradiance is π times the mean radiance.
         skyRadianceFrom(skyModel.model, d, sky);
@@ -141,11 +172,11 @@ export function createKernel(scene, sun, samples) {
    * comes from a shadow texture (`part.textured[i]`) skip the direct term.
    */
   function bakeVertices(part, start, end, out) {
-    const { positions: pos, normals: nor, footprint, seedBase, bias, textured, samples: m = samples } = part;
+    const { positions: pos, normals: nor, footprint, skyFootprint = 0, seedBase, bias, textured, samples: m = samples } = part;
     for (let i = start; i < end; i++) {
       const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
       const n = [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
-      const L = lightAt(p, n, i + seedBase, footprint, bias, !(textured && textured[i]), m);
+      const L = lightAt(p, n, i + seedBase, footprint, bias, !(textured && textured[i]), m, skyFootprint);
       out.set([...L.indirect, L.direct, L.ndl], i * 5);
     }
   }
@@ -186,7 +217,7 @@ export function createKernel(scene, sun, samples) {
           const n = hit.face.normal;
           const p = [hit.point.x, hit.point.y, hit.point.z];
           const o = [p[0] + n.x * bias, p[1] + n.y * bias, p[2] + n.z * bias];
-          out[j] = occluded(o, S) ? UNLIT : LIT;
+          out[j] = firstHit(o, S) ? UNLIT : LIT;
         }
       }
     }
@@ -218,7 +249,7 @@ export function createKernel(scene, sun, samples) {
           if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
           for (let c = 0; c < 3; c++) o[c] = l1 * tris[f + 6 + c] + l2 * tris[f + 9 + c] + l3 * tris[f + 12 + c];
           o[0] += nx * bias; o[1] += ny * bias; o[2] += nz * bias;
-          out[y * W + x] = occluded(o, S) ? UNLIT : LIT;
+          out[y * W + x] = firstHit(o, S) ? UNLIT : LIT;
         }
       }
     }

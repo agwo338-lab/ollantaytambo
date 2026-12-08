@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { closeTJunctions } from '../tjunctions.mjs';
 import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
 import { levelGround } from '../town/platforms.mjs';
@@ -145,7 +146,7 @@ function retainingWalls(ground, groundAlbedo, groundEntry) {
   }
   return [{ name: 'town-terraces', label: 'Retaining walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', geometry, albedo,
     features: { keys: [null, ...TERRACE, groundEntry], ids }, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02,
-    atlas: { texel: 0.1, k: 2 }, smooth: 1.2 }];
+    atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 }];
 }
 const GROUND_ENTRY = { key: 'part:town-ground', label: 'Streets and courtyards', kind: 'part', evidence: 'measured' };
 const EARTH = T.albedo.earth;
@@ -327,6 +328,9 @@ export class Collector {
     });
     if (!geos.length) return null;
     const geometry = mergeGeometries(geos);
+    // Pieces meet edge to vertex; split those edges so the seams survive
+    // quantization (./tjunctions.mjs).
+    closeTJunctions(geometry);
     const albedo = new Float32Array(geometry.attributes.color.array);
     const ids = new Uint16Array(geometry.attributes.feature.array);
     const slope = geometry.attributes.slope ? new Float32Array(geometry.attributes.slope.array) : null;
@@ -976,7 +980,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
         geometry: streets.geometry, albedo: streets.albedo, features: streets.features, collide: 'ground', footprint: 0.3, bias: 0.02,
         sunTexture: { texel: 0.25, k: 3 }, step: [0.005, 0.005, 0.005] },
       { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02, sky: 0.5,
-        atlas: { texel: 0.1, k: 2 }, smooth: 1.2 },
+        atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
         bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
       // The cut eaves, ridge and hip caps and loose straws: small, busy pieces with fewer sky rays.

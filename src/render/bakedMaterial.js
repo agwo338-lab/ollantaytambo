@@ -51,7 +51,7 @@ export function featureColorTexture(table, colorOf, patternOf = () => 0) {
 /**
  * @param lighting scene extras: { exposure, toe, irradianceScale, sunRadiance }
  * @param fog { color (radiance), near, far }
- * @param sunMap optional { texture, bounds: [x0, z0, width, height] }
+ * @param sunMap optional { texture, bounds: [x0, z0, width, height] | null (atlas), texel?: atlas texel size, m }
  * @param featureColors texture of the feature table's overlay colours
  *   (linear RGB, entry i at texel (i % width, i / width)), shown when the
  *   `evidenceMix` uniform is above 0 (src/render/evidence.js).
@@ -76,6 +76,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       sunDir: { value: new THREE.Vector3(...sunDirection) },
       sunMap: { value: sunMap?.texture ?? NO_SUN_MAP },
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
+      sunTexel: { value: sunMap?.texel ?? 0.1 }, // atlas texel size, m
       fogColor: { value: new THREE.Color().setRGB(...fog.color) },
       fogNear: { value: fog.near },
       fogFar: { value: fog.far },
@@ -136,6 +137,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec4 vSlope;
       #endif
       uniform sampler2D sunMap, featureColors;
+      uniform float sunTexel;
       flat varying int vFeature;
       varying vec3 vAlbedo;
       varying vec4 vIrradiance;
@@ -178,13 +180,37 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // Fades a pattern (mean 1) to 1 as its cells (px: their size in
       // pixels' worth of pattern units) shrink below a few pixels.
       float fade(float v, float px) { return mix(v, 1.0, smoothstep(0.25, 0.6, px)); }
+      // Relief finer than the mesh tilts the sun's n·S: g is the height
+      // field's gradient (metres per metre) along the pattern's axes T and B
+      // (along the face and up it; east and south on level faces).
+      float faceTilt(vec2 g, vec3 T, vec3 B) { return -g.x * dot(T, sunDir) - g.y * dot(B, sunDir); }
+      vec2 noiseGrad(vec2 p) {
+        return vec2(vnoise(p + vec2(0.05, 0.0)) - vnoise(p - vec2(0.05, 0.0)), vnoise(p + vec2(0.0, 0.05)) - vnoise(p - vec2(0.0, 0.05))) * 10.0;
+      }
       // Clay plaster laid by hand: broad unevenness of the coat and a fine
-      // grain of sand and ichu temper. (s, y): along the wall and up, metres.
-      vec3 plaster(vec3 albedo, vec2 q) {
+      // grain of sand and ichu temper; rain has washed streaks down it, paler
+      // where it ran and darker at their edges, and the coat undulates by a
+      // few millimetres (trowel strokes, the stones under it), which shows
+      // in raking sun. (s, y): along the wall and up, metres.
+      vec3 plaster(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
         float px = length(fwidth(q));
         float broad = vnoise(q * 1.3) + 0.5 * vnoise(q * 3.1 + 7.0) - 0.75;
         float grain = vnoise(q * 37.0) - 0.5;
         float v = 1.0 + 0.12 * broad * (1.0 - smoothstep(0.3, 1.0, px * 1.3)) + fade(1.0 + 0.1 * grain, px * 37.0) - 1.0;
+        // Streaks: narrow in s, long in y, only where the wash ran.
+        float run = smoothstep(0.45, 0.8, vnoise(vec2(q.x * 0.9, q.y * 0.12) + 23.0));
+        float streak = vnoise(vec2(q.x * 9.0, q.y * 0.35) + 5.0) - 0.5;
+        v *= fade(1.0 + 0.16 * streak * run, px * 9.0);
+        // Patches where the coat was renewed: a little fresher and redder,
+        // with a soft edge of a few centimetres.
+        float renew = smoothstep(0.66, 0.7, vnoise(q * vec2(0.7, 0.9) + 51.0) + 0.06 * vnoise(q * 6.0));
+        v *= 1.0 + 0.07 * renew * (1.0 - smoothstep(0.3, 1.0, px * 0.7));
+        albedo *= mix(vec3(1.0), vec3(1.03, 0.99, 0.96), renew);
+        // Undulation: about a centimetre over half a metre (hand-laid over
+        // fieldstone), 3 mm at 0.15 m (the trowel).
+        vec2 g = 0.012 * 1.4 * noiseGrad(q * 1.4 + 3.0) * (1.0 - smoothstep(0.2, 0.5, px * 1.4))
+               + 0.003 * 6.0 * noiseGrad(q * 6.0 + 9.0) * (1.0 - smoothstep(0.2, 0.5, px * 6.0));
+        tilt = faceTilt(g, T, B);
         return albedo * v;
       }
       // Ichu thatch (research/2026-12-08-thatch-appearance.md): stalks
@@ -252,7 +278,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // courses whose beds wander a little, blocks of differing length,
       // joints fine and slightly recessed, faces a little pillowed, each
       // stone its own shade between reddish and bluish grey. (s, y) metres.
-      vec3 ashlar(vec3 albedo, vec2 q) {
+      vec3 ashlar(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
         float course = 0.38;
         float bed = q.y + 0.05 * (vnoise(vec2(q.x * 1.3, floor(q.y / course))) - 0.5);
         float row = floor(bed / course), fy = fract(bed / course);
@@ -269,11 +295,17 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec3 stone = albedo * (0.86 + 0.28 * h.x) * vec3(1.0 + 0.05 * (h.y - 0.5), 1.0, 1.0 - 0.06 * (h.y - 0.5));
         stone *= 1.0 + 0.08 * (vnoise(q * 9.0) - 0.5);
         vec3 c = mix(stone * pillow, albedo * 0.55, joint);
+        // Each face is dressed on its own plane, a few degrees off the wall's,
+        // and rounds over towards its joints by about a centimetre.
+        vec2 gs = (hash2(vec2(cell, row) + 5.0) - 0.5) * 0.12;
+        float r = 0.012 / 0.05 * (1.0 - smoothstep(0.0, 0.05, e)); // slope of the rounding
+        vec2 toward = ex < ey ? vec2(fx < 0.5 ? 1.0 : -1.0, 0.0) : vec2(0.0, fy < 0.5 ? 1.0 : -1.0);
+        tilt = faceTilt((gs + r * toward) * (1.0 - smoothstep(0.04, 0.12, px)), T, B);
         return mix(c, albedo, smoothstep(0.04, 0.12, px));
       }
       // Uncoursed fieldstone (pirka) laid in mud: Voronoi cells of about
       // 0.3 m, stones flattened along the beds, with wide dark joints.
-      vec3 fieldstone(vec3 albedo, vec2 q) {
+      vec3 fieldstone(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
         vec2 p = q / vec2(0.36, 0.24);
         vec2 c = floor(p);
         float d1 = 8.0, d2 = 8.0; vec2 id = c;
@@ -290,25 +322,68 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec3 stone = albedo * (0.8 + 0.4 * h.x) * vec3(1.0 + 0.06 * (h.y - 0.5), 1.0, 1.0 - 0.08 * (h.y - 0.5));
         stone *= mix(0.88, 1.0, smoothstep(0.0, 0.06, e)) * (1.0 + 0.1 * (vnoise(q * 11.0) - 0.5));
         vec3 col = mix(stone, albedo * 0.5, joint);
+        // Rounded stones bedded at their own angles.
+        tilt = faceTilt((h - 0.5) * 0.3 * (1.0 - smoothstep(0.05, 0.15, px)), T, B);
         return mix(col, albedo, smoothstep(0.05, 0.15, px));
       }
+      // A scatter of stones on trodden earth: one cell in every (count) of
+      // size metres holds a stone of radius rmin..rmax (share of the cell),
+      // half buried and irregular, domed (it tilts the sun's n·S across its
+      // face) and casting a small shadow away from the sun. Returns the stone's cover (0..1) and adds
+      // to tilt; shade takes its cast shadow (1 none).
+      float stones(vec2 xz, float size, float every, float rmin, float rmax, float seed, float px, out vec3 tone, inout float tilt, inout float shade) {
+        vec2 p = xz / size, i = floor(p), f = fract(p);
+        vec2 h = hash2(i + seed), h2 = hash2(i + seed + 7.0);
+        float r = rmin + (rmax - rmin) * h2.x;
+        vec2 c = 0.3 + 0.4 * h2.yx;
+        float pc = px / size;
+        tone = vec3(0.65 + 0.75 * h.y) * mix(vec3(1.0, 0.98, 1.03), vec3(1.04, 0.98, 0.92), hash2(i + seed + 3.0).x);
+        if (h.x > 1.0 / every || pc > 0.3) return 0.0;
+        // Flattened ellipses at their own angle.
+        float a = h2.y * 6.283;
+        mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a));
+        vec2 q = R * (f - c) / vec2(r, r * (0.6 + 0.4 * h.y));
+        float d = length(q) * (1.0 + 0.25 * (vnoise(q * 1.7 + h * 31.0) - 0.5)); // irregular outline
+        float cover = (1.0 - smoothstep(1.0 - pc / r, 1.0 + pc / r, d)) * (1.0 - smoothstep(0.1, 0.3, pc));
+        // Dome: slope grows to the rim (height about 0.4 r).
+        vec2 gq = -q / max(0.3, sqrt(max(0.0, 1.0 - d * d))) * 0.22; // standing about a quarter of its radius
+        vec2 g = transpose(R) * gq;
+        tilt += cover * -(g.x * sunDir.x + g.y * sunDir.z);
+        // Cast shadow: the stone's outline moved away from the sun by its
+        // height over the sun's elevation.
+        vec2 off = -sunDir.xz / max(0.2, sunDir.y) * 0.22 * r;
+        vec2 qs = R * (f - c - off) / vec2(r, r * (0.6 + 0.4 * h.y));
+        float sh = (1.0 - smoothstep(0.85, 1.05, length(qs))) * (1.0 - cover) * (1.0 - smoothstep(0.05, 0.2, pc));
+        shade *= 1.0 - 0.7 * sh;
+        return cover;
+      }
       // Trodden earth of courtyards and the plaza: broad patches more and
-      // less trodden, a grit of sand, and scattered pebbles. xz metres.
-      vec3 earth(vec3 albedo, vec2 xz) {
+      // less trodden, greyer and redder, a grit of sand, the floor uneven by
+      // a centimetre or two, and scattered pebbles and stones. xz metres.
+      vec3 earth(vec3 albedo, vec2 xz, out float tilt) {
         float px = length(fwidth(xz)); // metres per pixel
-        float broad = 1.0 + 0.14 * (vnoise(xz * 0.35) + 0.5 * vnoise(xz * 1.1 + 3.0) - 0.75);
+        float broad = 1.0 + 0.2 * (vnoise(xz * 0.3) + 0.5 * vnoise(xz * 1.1 + 3.0) + 0.25 * vnoise(xz * 0.07 + 8.0) - 0.875);
+        vec3 hue = mix(vec3(1.0), vec3(1.05, 0.98, 0.9), smoothstep(0.35, 0.75, vnoise(xz * 0.18 + 21.0)));
+        hue = mix(hue, vec3(0.96, 0.98, 1.02), smoothstep(0.5, 0.85, vnoise(xz * 0.25 + 33.0)));
         float grit = fade(1.0 + 0.18 * (vnoise(xz * 45.0) - 0.5), px * 45.0);
         float fine = fade(1.0 + 0.1 * (vnoise(xz * 9.0 + 5.0) - 0.5), px * 9.0);
-        // One cell in four of 0.13 m holds a stone of 2-6 cm, lighter or darker.
-        vec2 p = xz / 0.13, i = floor(p), f = fract(p);
-        vec2 h = hash2(i), h2 = hash2(i + 7.0);
-        float r = 0.1 + 0.22 * h2.x;
-        float d = length(f - (0.25 + 0.5 * h2.yx));
-        float pc = px / 0.13;
-        float stone = h.x < 0.25 ? 1.0 - smoothstep(r - pc, r + pc, d) : 0.0;
-        stone *= 1.0 - smoothstep(0.1, 0.3, pc);
-        vec3 c = albedo * broad * grit * fine;
-        return mix(c, albedo * (0.7 + 0.7 * h.y) * vec3(1.0, 0.98, 1.03), stone);
+        // The floor is not level to the centimetre: hollows trodden a couple
+        // of centimetres deep, and lumps of a few millimetres.
+        vec2 g = 0.02 * 0.8 * noiseGrad(xz * 0.8 + 13.0) * (1.0 - smoothstep(0.2, 0.5, px * 0.8))
+               + 0.004 * 5.0 * noiseGrad(xz * 5.0 + 2.0) * (1.0 - smoothstep(0.2, 0.5, px * 5.0));
+        tilt = -(g.x * sunDir.x + g.y * sunDir.z);
+        vec3 c = albedo * broad * hue * grit * fine;
+        float shade = 1.0;
+        vec3 tone;
+        // Pebbles of 1-3 cm, one cell in six of 0.13 m; stones of 3-8 cm,
+        // one cell in eighteen of 0.45 m.
+        float s1 = stones(xz, 0.13, 6.0, 0.08, 0.26, 0.0, px, tone, tilt, shade);
+        c = mix(c, albedo * tone, s1);
+        float s2 = stones(xz, 0.45, 18.0, 0.07, 0.18, 50.0, px, tone, tilt, shade);
+        c = mix(c, albedo * tone * 0.95, s2);
+        // Cast shadows of the stones take the sun (n·S + tilt clamps at 0).
+        tilt = mix(-2.0, tilt, shade);
+        return c;
       }
       // Ground of the valley and its slopes. The 30 m elevation model smooths
       // away gullies, ribs and outcrops; relief below it is drawn as a
@@ -341,9 +416,23 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // (128/255 on the edge, larger in sun; tools/bake/shadowfield.mjs).
       // Penumbrae here are centimetres wide, so the shadow is the edge
       // contour of the filtered field, anti-aliased over about a pixel.
+      //
+      // In an atlas, neighbouring pixels can fall in different charts, where
+      // texture coordinates jump: screen derivatives of the field would then
+      // be huge (a dashed dark line along every seam between charts, and a
+      // coarse mip blending the charts). The filter width and mip level are
+      // taken from world-space derivatives instead, which stay continuous;
+      // the field rises 32/255 per texel (range 4), and the mip stays within
+      // the charts' padding.
       float sunVisibility(vec2 uv) {
+        #ifdef SUN_UV
+        float m = max(length(dFdx(vRel)), length(dFdy(vRel))) / sunTexel; // texels per pixel
+        float c = textureLod(sunMap, uv, clamp(log2(m), 0.0, 1.5)).r - 128.0 / 255.0;
+        float w = max(0.125 * m, 1e-4);
+        #else
         float c = texture2D(sunMap, uv).r - 128.0 / 255.0;
         float w = max(fwidth(c), 1e-4);
+        #endif
         return smoothstep(-w, w, c);
       }
       void main() {
@@ -354,7 +443,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         if (pattern == 1) albedo = paving(albedo, vWorldXZ);
         float tilt = 0.0; // added to n·S by relief finer than the mesh
         #if SURFACE == 3
-        if (pattern != 1) albedo = earth(albedo, vWorldXZ);
+        if (pattern != 1) albedo = earth(albedo, vWorldXZ, tilt);
         #elif SURFACE == 4
         albedo = soil(albedo, vWorldXZ, vUp, tilt);
         #elif SURFACE > 0
@@ -368,7 +457,14 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
           vec2 q = vec2(dot(P.xz, vec2(-h.y, h.x)), P.y); // along the face, and up
           #if SURFACE == 1
-          albedo = pattern == 2 ? ashlar(albedo, q) : pattern == 3 ? fieldstone(albedo, q) : plaster(albedo, q);
+          // Level faces (wall heads, sills) take plan coordinates: their
+          // horizontal direction is noise, and the pattern would break
+          // into blocks.
+          bool level = abs(n.y) > 0.7;
+          vec3 T = level ? vec3(1.0, 0.0, 0.0) : vec3(-h.y, 0.0, h.x);
+          vec3 B = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+          if (level) q = P.xz;
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
           #else
           // Thatch takes its pattern frame from the slope's unbent fall line,
           // so that mounds and bends in the surface do not break it per facet.

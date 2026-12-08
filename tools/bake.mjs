@@ -103,6 +103,10 @@ const t0 = Date.now();
 // - sky: share of the bake's sky rays its vertices take (default 1). Small,
 //   dense or busy parts (people, objects, trees, timbers) take fewer: their
 //   noise does not show, and they are much of the trace's cost.
+// - skyFootprint (m): sky rays start from points on a disc of this radius
+//   around each vertex (where open to it) rather than the vertex itself, so
+//   coarse walls do not spread a crease's darkness over their triangles.
+//   Costs one short extra ray per sky sample.
 // - sunTexture { texel (m), k (k×k samples per texel) }: direct sun on the
 //   part's upward faces comes from a top-down shadow texture at this
 //   resolution instead of from the vertices, for sharp shadows. The texture
@@ -267,7 +271,7 @@ async function bakeMoment(MOMENT) {
     h.update(readFileSync(new URL('../src/shared/sky.js', import.meta.url)));
     h.update(JSON.stringify({ tracedLighting, S, UP }));
     for (const p of parts) {
-      h.update(`${p.name}|${p.footprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|${JSON.stringify(p.atlas ?? null)}|`);
+      h.update(`${p.name}|${p.footprint ?? 0}|${p.skyFootprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|${JSON.stringify(p.atlas ?? null)}|`);
       h.update(bytes(p.geometry.attributes.position.array));
       h.update(bytes(p.geometry.attributes.normal.array));
       h.update(bytes(p.geometry.index.array));
@@ -320,6 +324,7 @@ async function bakeMoment(MOMENT) {
       positions: p.geometry.attributes.position.array,
       normals: p.geometry.attributes.normal.array,
       footprint: p.footprint ?? 0,
+      skyFootprint: p.skyFootprint ?? 0,
       bias: p.bias ?? LIGHTING.bias,
       seedBase: pi * 1e7,
       samples: skyCount(p),
@@ -442,7 +447,7 @@ async function bakeMoment(MOMENT) {
       else if (flags[i] === 1) { u = (pos[i * 3] - t.block.x0) / t.block.texel; v = (pos[i * 3 + 2] - t.block.z0) / t.block.texel; }
       out[i * 2] = u16(u / t.width); out[i * 2 + 1] = u16(v / t.height);
     }
-    return { png, bounds: 'uv', uv: out };
+    return { png, bounds: 'uv', uv: out, texel: p.atlas.texel };
   });
 
   // Sky and fog as radiance, tone-mapped at runtime like the ground: the sky

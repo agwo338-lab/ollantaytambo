@@ -191,6 +191,9 @@ surface reflectances in red, green and blue.
 | Courts with a cantuta bush | 0.18 fraction | Modelling choice[^cobo1895] | Cobo, Bk. 5 ch. 37: the cantuta, "flor del Inca", much prized by the Inca kings, a bushy shrub commonly two estados high with crimson or yellow trumpet flowers; Garcilaso (Bk. VII ch. 8): very large bushes gave Cuzco's Cantutpata its name. Planting in courts is not attested. |
 | Cantuta bush: height, width | (2.3, 1.8) m | Inferred[^cobo1895] | "crece comúnmente dos estados"; estado undefined in Cobo, about 1.7 m. |
 | Cantuta leaf, crimson and yellow flower albedos | (0.035, 0.055, 0.025); (0.35, 0.02, 0.07); (0.55, 0.4, 0.02) | Modelling choice[^cobo1895] | Cobo: leaves like myrtle; flowers purple-crimson (the best) or yellow. Reflectances a choice; sparse in the dry season. |
+| Share of the wall feet in the courts with tufts of grass | 0.16 fraction | Modelling choice | Grass survives where feet and brooms do not reach, along wall feet and in corners, in patches; corners always. Not recorded for 1536; a choice so that swept courts do not meet their walls with a ruled line. |
+| Height of a grass tuft at a wall foot | (0.08, 0.26) m | Modelling choice | Short, trodden and grazed by cuy and ducks. |
+| Grass tuft albedo: dry blades and the green left at the base | (0.27, 0.22, 0.12); (0.06, 0.08, 0.03) | Modelling choice | June is the dry season: blades straw-pale, a little green at the crown. Reflectances near the dry grass of the valley floor. |
 
 ## People
 
