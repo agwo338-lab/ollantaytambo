@@ -1,0 +1,250 @@
+// The life layer: articles of daily life in the houses and courtyards of the
+// kanchas, so that the town reads as lived in on a June morning. Placed on
+// the anchors the town and surveyed builders record (houses with their doors
+// and rooms, courtyards with their outlines), with a seeded random choice per
+// house and court. What each object is and how large comes from
+// src/shared/params/life.js; where it stands follows the sources where they
+// say (the stove behind the door: Cobo) and is a choice where they do not.
+// Each object type is one entry in the feature table, so the readout names
+// it and the evidence overlay shows its status.
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { LIFE, values } from '../../../src/shared/params/index.js';
+import { inRing, loadFeatures } from '../features.mjs';
+import * as O from '../life/objects.mjs';
+import { loadTerrain } from './terrain.mjs';
+
+const V = values(LIFE);
+const ARTICLE = 'daily-life-in-the-kanchas';
+
+// Feature table entries, one per object type.
+const ENTRIES = {
+  hearth: { label: 'Clay stove and fuel', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: a closed clay stove a palmo high, behind the door' },
+  pottery: { label: 'Pottery: aryballos, cooking pots, plates', evidence: 'inferred', source: 'bingham1915', ref: 'Machu Picchu types 1, 2, 11; Met 310520, Penn 31016' },
+  kero: { label: 'Wooden cups (kero)', evidence: 'inferred', source: 'metCollection', ref: 'Met 319487, 313267' },
+  batan: { label: 'Grinding stones (maray)', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: half-moon rocker on a flat slab; slab size a choice' },
+  maize: { label: 'Maize drying on reed mats', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 13 ch. 27: maize brought to the houses in May' },
+  pirua: { label: 'Clay grain bin (pirua)', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. V ch. V; Rowe 1946, p. 220' },
+  stalks: { label: 'Bundled maize stalks', evidence: 'choice', source: null },
+  loom: { label: 'Staked ground loom', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 11: set up outside the doors or in the patios' },
+  bedding: { label: 'Sleeping mat and blanket (chusi)', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4; Rowe 1946, p. 224' },
+  sack: { label: 'Sacks of stores', evidence: 'choice', source: null },
+  hurdle: { label: 'Cane door hurdle', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 3: doorways closed with cane or wicker hurdles propped with stones' },
+};
+const KEYS = Object.keys(ENTRIES);
+
+function rng(seed) {
+  let s = (Math.floor(seed) * 2654435761) >>> 0 || 1;
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+}
+const sub = (a, b) => ({ x: a.x - b.x, z: a.z - b.z });
+const dot = (a, b) => a.x * b.x + a.z * b.z;
+const unit = (v) => { const l = Math.hypot(v.x, v.z); return { x: v.x / l, z: v.z / l }; };
+
+/** A house anchor's frame as origin and unit axes (the block maps are near-rigid over a building). */
+function houseFrame(h) {
+  const o = h.map(0, 0);
+  return { o, ex: unit(sub(h.map(1, 0), o)), ez: unit(sub(h.map(0, 1), o)) };
+}
+
+export function lifePart(anchors) {
+  const { ground } = loadTerrain();
+  const F = loadFeatures();
+  const houses = anchors.filter((a) => a.type === 'house').map((h) => ({ ...h, ...houseFrame(h) }));
+  const courts = anchors.filter((a) => a.type === 'kancha');
+  const geos = [];
+  const counts = Object.fromEntries(KEYS.map((k) => [k, 0]));
+
+  /**
+   * Places an object's parts: at world (x, z) facing world direction `f`
+   * (the object's +z), standing on the ground at its centre or, with
+   * `drape`, with every vertex lifted by the ground under it.
+   */
+  function put(kind, parts, p, f, { drape = false, y = null, tilt = null } = {}) {
+    const ex = { x: f.z, z: -f.x };
+    const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(ex.x, 0, ex.z), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.x, 0, f.z));
+    if (tilt) m.multiply(new THREE.Matrix4().makeRotationX(tilt));
+    const base = y ?? Math.min(...[[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => ground.heightAt(p.x + a, p.z + b))) - 0.01;
+    const id = KEYS.indexOf(kind) + 1;
+    for (const g of parts) {
+      g.applyMatrix4(m);
+      const pos = g.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        pos[i] += p.x; pos[i + 2] += p.z;
+        pos[i + 1] += drape ? ground.heightAt(pos[i], pos[i + 2]) + 0.012 : base;
+      }
+      g.setAttribute('feature', new THREE.BufferAttribute(new Uint16Array(pos.length / 3).fill(id), 1));
+      geos.push(g);
+    }
+    counts[kind]++;
+  }
+
+  // --- Free ground in the courtyards ---------------------------------------
+  const inHouse = (p, margin) => houses.some((h) => {
+    const d = sub(p, h.o), u = dot(d, h.ex), v = dot(d, h.ez);
+    if (u > -margin && u < h.L + margin && v > -margin && v < h.depth + margin) return true;
+    // Keep the ground before doorways clear.
+    const doorways = [...h.front.map((d0) => [d0, h.depth, 1]), ...(h.frontBoth ? h.backDoors.map((d0) => [d0, 0, -1]) : [])];
+    return doorways.some(([d0, face, s]) => Math.abs(u - (h.t + d0.at)) < d0.width / 2 + 0.6 && (v - face) * s > 0 && (v - face) * s < 1.8);
+  });
+  const edgeDistance = (ring, p) => Math.min(...ring.map((a, i) => {
+    const b = ring[(i + 1) % ring.length], e = sub(b, a), l2 = dot(e, e);
+    const t = Math.max(0, Math.min(1, dot(sub(p, a), e) / l2));
+    return Math.hypot(p.x - a.x - e.x * t, p.z - a.z - e.z * t);
+  }));
+  const free = (court, p, margin = 0.3) => inRing(court.ring, p.x, p.z) && edgeDistance(court.ring, p) > margin
+    && !inHouse(p, margin) && F.nearestWall(p.x, p.z) > 0.5 + margin
+    && !(court.claimedOut && F.claimed('town', p.x, p.z));
+  /** Whether a w × l rectangle at p, along unit a, is all free. */
+  const freeRect = (court, p, a, w, l) => [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]].every(([i, j]) =>
+    free(court, { x: p.x + (a.z * i * w) / 2 + (a.x * j * l) / 2, z: p.z - (a.x * i * w) / 2 + (a.z * j * l) / 2 }));
+
+  // --- Courtyards ------------------------------------------------------------
+  for (const court of courts) {
+    const r = rng(court.seed * 7 + 3);
+    const ring = court.ring;
+    const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
+    const box = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    const axis = unit(sub(ring[1], ring[0]));
+    const across = { x: -axis.z, z: axis.x };
+    const sample = () => ({ x: box[0] + r() * (box[1] - box[0]), z: box[2] + r() * (box[3] - box[2]) });
+    const along = () => (r() < 0.5 ? axis : across);
+    const tryPlace = (n, test) => { for (let i = 0; i < n; i++) { const p = sample(), a = along(); if (test(p, a)) return [p, a]; } return null; };
+
+    // Maize on mats, the harvest of May (Cobo Bk. 13 ch. 27).
+    const [m0, m1] = V.maize.perKancha;
+    const mats = m0 + Math.floor(r() * (m1 - m0 + 1));
+    for (let k = 0; k < mats; k++) {
+      const hit = tryPlace(40, (p, a) => freeRect(court, p, a, V.maize.mat[0] + 0.3, V.maize.mat[1] + 0.3));
+      if (hit) put('maize', O.maizeMat(r), hit[0], hit[1], { drape: true });
+    }
+    // A loom staked in the court, its weaver away (Cobo Bk. 14 ch. 11).
+    if (r() < V.loom.perKancha[1] * 0.6) {
+      const hit = tryPlace(60, (p, a) => freeRect(court, p, a, V.loom.beam + 0.3, V.loom.warp + 1.4));
+      if (hit) put('loom', O.loom(r), hit[0], hit[1], { drape: true });
+    }
+    // Grain bins at the court's corners.
+    const bins = V.bin.perKancha[0] + Math.floor(r() * (V.bin.perKancha[1] - V.bin.perKancha[0] + 1));
+    const centre = { x: xs.reduce((s, v) => s + v, 0) / xs.length, z: zs.reduce((s, v) => s + v, 0) / zs.length };
+    let placed = 0;
+    for (const c of [...ring].sort(() => r() - 0.5)) {
+      if (placed >= bins) break;
+      const toC = unit(sub(centre, c));
+      for (const d of [0.9, 1.4, 2.0]) {
+        const p = { x: c.x + toC.x * d, z: c.z + toC.z * d };
+        if (free(court, p, 0.5)) { put('pirua', O.pirua(r), p, toC); placed++; break; }
+      }
+    }
+  }
+
+  // --- Houses ------------------------------------------------------------------
+  for (const [hi, h] of houses.entries()) {
+    const r = rng(hi * 31 + 17 + Math.round(h.o.x * 10) + Math.round(h.o.z * 100));
+    const world = (x, z) => ({ x: h.o.x + h.ex.x * x + h.ez.x * z, z: h.o.z + h.ex.z * x + h.ez.z * z });
+    const dir = (dx, dz) => unit({ x: h.ex.x * dx + h.ez.x * dz, z: h.ex.z * dx + h.ez.z * dz });
+    const x0 = h.t + 0.1, x1 = h.L - h.t - 0.1;
+    if (x1 - x0 < 1.5) continue;
+
+    // Outside: hurdles by the doors, stalks against the front, the grinding pair by a door.
+    const faces = [{ doors: h.front, z: h.depth, s: 1 }, ...(h.frontBoth ? [{ doors: h.backDoors, z: 0, s: -1 }] : [])];
+    for (const face of faces) {
+      for (const d of face.doors) {
+        if (d.width > 1.5) continue; // open hall fronts
+        const dx = h.t + d.at;
+        if (r() < V.house.hurdle) {
+          const side = r() < 0.5 ? -1 : 1, x = dx + side * (d.width / 2 + 0.6);
+          if (x > 0.6 && x < h.L - 0.6) put('hurdle', O.hurdle(r), world(x, face.z + face.s * 0.3), dir(0, -face.s), { tilt: 0.14 });
+        }
+      }
+      if (h.use === 'house' && face.doors.length && r() < 0.45) {
+        const d = face.doors[Math.floor(r() * face.doors.length)];
+        const x = h.t + d.at + (r() < 0.5 ? -1 : 1) * (d.width / 2 + 0.9);
+        const p = world(x, face.z + face.s * 1.0);
+        if (x > 0.5 && x < h.L - 0.5 && F.nearestWall(p.x, p.z) > 0.8) put('batan', O.batan(r), p, dir(0, face.s));
+      }
+      if (r() < 0.35) {
+        const busy = [...face.doors.map((d) => [h.t + d.at, d.width / 2 + 0.5]), ...h.rings.map((a) => [h.t + a, 0.5])];
+        for (let i = 0; i < 6; i++) {
+          const x = x0 + 0.4 + r() * (x1 - x0 - 0.8);
+          if (busy.some(([c, w]) => Math.abs(x - c) < w)) continue;
+          put('stalks', O.stalks(r), world(x, face.z + face.s * 0.42), dir(0, -face.s), { tilt: 0.2 });
+          break;
+        }
+      }
+    }
+    if (h.use === 'hall') {
+      // Entrance halls: chicha jars and sacks along the back (choice); none in the great halls.
+      if (h.L > 20) continue;
+      const zb = h.back + 0.5;
+      for (let k = 0; k < 2; k++) if (r() < 0.6) put('pottery', O.urpu(V.urpu.large * (0.85 + 0.2 * r()), r), world(x0 + 0.6 + r() * (x1 - x0 - 1.2), zb), dir(0, 1), { tilt: 0.08 });
+      for (let k = 0; k < 3; k++) if (r() < 0.6) put('sack', O.sack(r), world(x0 + 0.4 + r() * (x1 - x0 - 0.8), zb - 0.1), dir(0, 1));
+      continue;
+    }
+
+    // Inside, per room: the stove beside the first door, the household's
+    // pots by it, the bedding along the far wall, stores in the corners.
+    const rooms = h.divider
+      ? [{ z0: h.back, z1: h.depth / 2 - h.divider / 2, door: h.back, s: 1, doors: h.backDoors },
+        { z0: h.depth / 2 + h.divider / 2, z1: h.depth - h.t, door: h.depth - h.t, s: -1, doors: h.front }]
+      : [{ z0: h.back, z1: h.depth - h.t, door: h.depth - h.t, s: -1, doors: h.front }];
+    for (const room of rooms) {
+      if (room.z1 - room.z0 < 1.6) continue;
+      const far = room.s < 0 ? room.z0 : room.z1; // the wall opposite the doors
+      const inward = room.s; // from the door wall into the room, in z'
+      const doors = [...room.doors].sort((a, b) => a.at - b.at);
+      if (doors.length) {
+        const [L, W] = V.hearth.size;
+        const d = doors[0];
+        const dx = h.t + d.at;
+        const sides = [-1, 1].map((s) => dx + s * (d.width / 2 + 0.2 + L / 2)).filter((x) => x - L / 2 > x0 && x + L / 2 < x1);
+        if (sides.length) {
+          const hx = sides[Math.floor(r() * sides.length)];
+          const hz = room.door + inward * (W / 2 + 0.06);
+          const p = world(hx, hz), f = dir(0, inward);
+          const st = O.hearth(r);
+          put('hearth', st.parts, p, f);
+          const y = Math.min(...[[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => ground.heightAt(p.x + a, p.z + b))) - 0.01;
+          // A pot set in a hole; Rowe: cooking pots usually had covers.
+          const hole = st.holes[Math.floor(r() * st.holes.length)];
+          const ph = Math.min(0.23, V.olla.height[0] + r() * (V.olla.height[1] - V.olla.height[0]));
+          const ex = { x: f.z, z: -f.x };
+          put('pottery', O.olla(ph, r, r() < 0.5), { x: p.x + ex.x * hole.x + f.x * hole.z, z: p.z + ex.z * hole.x + f.z * hole.z }, f, { y: y + st.H - 0.05 });
+          // Fuel on the far side from the door, vessels before the stove.
+          const side = Math.sign(hx - dx);
+          put('hearth', O.fuel(r), world(hx + side * (L / 2 + 0.25), hz), f);
+          if (r() < V.house.jar) put('pottery', O.urpu(V.urpu.medium[0] + r() * (V.urpu.medium[1] - V.urpu.medium[0]), r), world(hx + side * (L / 2 + 0.6), room.door + inward * 0.3), dir(0, inward), { tilt: 0.1 });
+          const fz = hz + inward * (W / 2 + 0.35);
+          put('pottery', O.olla(V.olla.height[0], r, false), world(hx - side * 0.15, fz), f);
+          const plates = 1 + Math.floor(r() * 3);
+          put('pottery', Array.from({ length: plates }, (_, i) => O.plate(r).map((g) => g.translate(0, i * 0.02, 0))).flat(), world(hx + side * 0.2, fz + inward * 0.1), dir(r() - 0.5, inward));
+          if (r() < 0.6) for (const s of [-1, 1]) put('kero', O.kero(V.kero, r), world(hx + side * 0.45 + s * 0.09, fz), f);
+        }
+      }
+      // Bedding along the far wall, clear of the stove's end.
+      const bx = x0 + 1.1 + r() * Math.max(0, x1 - x0 - 2.2);
+      put('bedding', O.bedding(r), world(bx, far - inward * 0.55), dir(0, -inward));
+      // Sacks and a store jar in the far corners.
+      const sacks = V.house.sacks[0] + Math.floor(r() * (V.house.sacks[1] - V.house.sacks[0] + 1));
+      for (let k = 0; k < sacks; k++) {
+        const x = k % 2 ? x1 - 0.3 - 0.35 * Math.floor(k / 2) : x0 + 0.3 + 0.35 * Math.floor(k / 2);
+        put('sack', O.sack(r), world(x, far - inward * 0.3), dir(0, -inward));
+      }
+      if (r() < 0.3) put('pottery', O.urpu(V.urpu.large * (0.8 + 0.25 * r()), r), world(r() < 0.5 ? x0 + 0.45 : x1 - 0.45, far - inward * 0.5), dir(0, -inward), { tilt: 0.06 });
+    }
+  }
+
+  if (!geos.length) return null;
+  for (const g of geos) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'feature'].includes(k)) g.deleteAttribute(k);
+  const geometry = mergeGeometries(geos);
+  const albedo = new Float32Array(geometry.attributes.color.array);
+  const ids = new Uint16Array(geometry.attributes.feature.array);
+  geometry.deleteAttribute('color');
+  geometry.deleteAttribute('feature');
+  const keys = [null, ...KEYS.map((k) => ({ key: `life:${k}`, kind: 'life', ...ENTRIES[k] }))];
+  console.log(`life: ${houses.length} houses, ${courts.length} courts; ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ')}`);
+  return {
+    name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice',
+    geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 100, step: [0.002, 0.002, 0.002],
+  };
+}

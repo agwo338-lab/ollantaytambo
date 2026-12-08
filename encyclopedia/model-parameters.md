@@ -111,7 +111,7 @@ surface reflectances in red, green and blue.
 | Web width | 0.73 m | Documented[^cobo1895] | Cobo, Bk. 14 ch. 2: the tunic woven in one piece three and a half palmos wide; Met tunics 0.74–0.77 m. |
 | Cloth colours (undyed cream, fawn, brown; red and golden yellow bands) | (0.5, 0.44, 0.34); (0.32, 0.24, 0.16); (0.12, 0.08, 0.055); (0.33, 0.045, 0.05); (0.42, 0.28, 0.07) | Modelling choice[^metCollection] | Commoner cloth was mostly undyed camelid fibre with narrow dyed bands; red and yellow after Met 308120. |
 | Sleeping blanket (chusi) on a mat, folded by day: blanket size | (2, 1.5) m | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 4, and Rowe (1946, p. 224): the household slept on the floor under one thick wool chusi, half under and half over, on straw or a mat; no bed frames. Size a choice near the mantle Cobo gives (1.88 × 1.46 m). |
-| Doorways with a cane hurdle leaning beside them | 0.35 fraction | Inferred[^cobo1895] | Cobo: doors were closed with a hurdle of cane propped with stones; Rowe: with a hanging held down by a stone. By day the hurdle stands aside. |
+| Doorways with a cane hurdle leaning beside them | 0.35 fraction | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 3: doorways were closed with cane or wicker hurdles (cañizos o zarzos) propped with stones; Rowe (1946) gives a hanging held by a stone. By day the hurdle stands aside (choice). |
 | Sacks and bundles per house | (0, 3) count | Modelling choice |  |
 | Houses with a jar beside the hearth | 0.6 fraction | Modelling choice |  |
 

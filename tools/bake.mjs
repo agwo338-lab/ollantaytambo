@@ -35,6 +35,7 @@ import { terrainParts } from './bake/parts/terrain.mjs';
 import { loadFeatures } from './bake/features.mjs';
 import { surveyedParts } from './bake/parts/surveyed.mjs';
 import { townParts } from './bake/parts/town.mjs';
+import { lifePart } from './bake/parts/life.mjs';
 import { vegetationPart } from './bake/parts/vegetation.mjs';
 
 const MANIFEST = 'baked/manifest.json';
@@ -99,16 +100,21 @@ const GROUPS = [
   { name: 'terrain', required: true },
   { name: 'town', required: true },
   { name: 'vegetation', required: false },
+  { name: 'life', required: false },
 ];
 const GROUND_STEP = [0.02, 0.02, 0.02];
 // Build order follows data/features/README.md: the terrain loads the edited
 // ground; the surveyed structures and the claims-aware typology stand on it.
 const town = townParts();
+const anchors = [...town.anchors];
+const surveyed = surveyedParts({ anchors });
+const life = lifePart(anchors);
 const parts = [
   ...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
   ...town.parts.map((p) => ({ ...p, group: 'town' })),
-  ...surveyedParts().map((p) => ({ ...p, group: 'town' })),
+  ...surveyed.map((p) => ({ ...p, group: 'town' })),
   { ...vegetationPart(), group: 'vegetation' },
+  ...(life ? [{ ...life, group: 'life' }] : []),
 ];
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;

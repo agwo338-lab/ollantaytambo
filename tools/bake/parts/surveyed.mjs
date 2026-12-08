@@ -73,7 +73,11 @@ function frameRect(ring, e) {
 const flip = (r) => frameRect([r.origin, add(r.origin, r.e, r.L), add(add(r.origin, r.e, r.L), r.d, r.depth), add(r.origin, r.d, r.depth)],
   { x: -r.e.x, z: -r.e.z });
 
-export function surveyedParts() {
+/**
+ * `anchors`, if given, receives the houses and courtyards built here, for the
+ * life layer (./life.mjs).
+ */
+export function surveyedParts({ anchors = null } = {}) {
   const { ground } = loadTerrain();
   const F = loadFeatures();
   const col = new Collector(ground);
@@ -246,7 +250,11 @@ export function surveyedParts() {
     };
     // Building frame: x' along e, z' along d; rotY(1, 0) = e requires theta = atan2(-e.z, e.x).
     const pl = { theta: Math.atan2(-r.e.z, r.e.x), x: r.origin.x, z: r.origin.z };
-    addBuilding(col, SCENE_FRAME, pl, spec, plaster(f.key), f.key, f.attr('floor', null));
+    addBuilding(col, SCENE_FRAME, pl, { ...spec, use: type === 'A' ? 'hall' : 'house' }, plaster(f.key), f.key, f.attr('floor', null));
+  }
+  if (anchors) {
+    anchors.push(...col.anchors);
+    for (const K of kanchas) anchors.push({ type: 'kancha', seed: Math.floor(hash(K.key) * 1e6), ring: K.ring, feature: K.key });
   }
 
   const report = [F.summary()];

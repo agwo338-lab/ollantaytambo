@@ -106,6 +106,8 @@ export class Collector {
     this.claimed = claimed;
     this.nearestWall = nearestWall;
     this.items = { walls: [], roofs: [] };
+    // Where the life layer (./life.mjs) furnishes: houses and courtyards.
+    this.anchors = [];
   }
 
   add(kind, frame, geos, color, floor, feature = null) {
@@ -302,6 +304,17 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
   const put = (g) => place(g, pl);
   col.add('walls', frame, b.walls.map(put), color, level, feature);
   col.add('roofs', frame, b.roofs.map(put), THATCH, level, feature);
+  // The building's frame for the life layer: x' along the length, z' from
+  // the back (or the compound wall's outer face, `backFace` in) to the front
+  // face at z' = depth. Doors count from x' = thickness.
+  const t = spec.thickness ?? DIM.inner;
+  col.anchors.push({
+    type: 'house', use: spec.use ?? 'house', feature, level, L: spec.L, depth: spec.depth, t,
+    back: spec.backFace ?? (spec.back || spec.frontBoth ? t : 0.05),
+    front: spec.front ?? [], backDoors: spec.frontBoth ? spec.back?.doors ?? spec.front ?? [] : spec.back?.doors ?? [],
+    frontBoth: !!spec.frontBoth, divider: spec.divider?.thickness ?? 0, rings: spec.fit?.rings ?? [],
+    map: (x, z) => { const [a, c] = rotY(x, z, pl.theta); return frame.map(a + pl.x, c + pl.z); },
+  });
 }
 
 /** Compound wall along block-local points a→b, following the ground. */
@@ -385,7 +398,7 @@ function kanchaBlock(col, frame, seed) {
     const narrow = [{ at: (depthA - t) / 2, width: 0.8, topWidth: 0.65, height: 2.0 }]; // size: modelling choice
     const fitA = (southFirst) => ({ frontNiches: true, rings: [run / 2],
       endNiches: southFirst ? [2, 3] : [3, 2], endDoors: southFirst ? [narrow, []] : [[], narrow] });
-    const specA = { L: lenNS, depth: depthA, eave: DIM.eave, roof: 'hip', front: w > 0.8 ? openings : [] };
+    const specA = { L: lenNS, depth: depthA, eave: DIM.eave, roof: 'hip', front: w > 0.8 ? openings : [], use: 'hall', backFace: T };
     addBuilding(col, frame, { theta: Math.PI / 2, x: 0, z: zS }, { ...specA, fit: fitA(true) }, colors[0]);
     addBuilding(col, frame, { theta: -Math.PI / 2, x: W, z: zN }, { ...specA, fit: fitA(false) }, colors[1]);
     // C: two storeys over the party wall, three doors to each courtyard with
@@ -405,12 +418,23 @@ function kanchaBlock(col, frame, seed) {
     // centre of the front, three niches and a window in each gable, pegs
     // along the gables (Protzen ch. 2, Figs. 2.19-2.21).
     const doors = evenly(lenEW - 2 * t, 2, DIM.door);
-    const specB = { L: lenEW, depth: depthB, eave: DIM.eave, roof: 'gable', front: doors,
+    const specB = { L: lenEW, depth: depthB, eave: DIM.eave, roof: 'gable', front: doors, backFace: T,
       fit: { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [(lenEW - 2 * t) / 2] } };
     for (const [k, x0] of [[0, depthA + g], [1, half + halfC + g]]) {
       addBuilding(col, frame, { theta: 0, x: x0, z: -D }, specB, colors[k]);
       addBuilding(col, frame, { theta: Math.PI, x: x0 + lenEW, z: 0 }, specB, colors[k]);
     }
+  }
+}
+
+/** The two courtyards of a kancha block, for the life layer, unless claimed. */
+function kanchaCourts(col, frame, seed) {
+  const { W, D } = frame;
+  const T = DIM.perimeter.thickness, P = DIM.party, half = W / 2;
+  for (const [k, x0, x1] of [[0, T, half - P / 2], [1, half + P / 2, W - T]]) {
+    if (col.isClaimed(frame, (x0 + x1) / 2, -D / 2)) continue;
+    col.anchors.push({ type: 'kancha', seed: seed * 2 + k, claimedOut: true,
+      ring: [[x0, -T], [x1, -T], [x1, -D + T], [x0, -D + T]].map(([x, z]) => frame.map(x, z)) });
   }
 }
 
@@ -423,7 +447,7 @@ function hallBlock(col, frame, seed) {
   const front = evenly(L - 2 * DIM.inner, h.doors, { width: 1.6, topWidth: 1.35, height: 3.0 });
   const color = PLASTER[Math.floor(rand(seed) * PLASTER.length)];
   // Front (z' = depth) faces south, set back from the street.
-  const spec = { L, depth, eave: h.eave, roof: 'gable', front, back: { doors: [] }, fit: { gablePegs: true } };
+  const spec = { L, depth, eave: h.eave, roof: 'gable', front, back: { doors: [] }, fit: { gablePegs: true }, use: 'hall' };
   addBuilding(col, frame, { theta: 0, x: (W - L) / 2, z: -h.setback - depth }, spec, color);
   // A second, plain building along the north edge (modelling choice: the
   // sources describe the halls but not the rest of these blocks).
@@ -480,7 +504,7 @@ export function townParts() {
     // Very deep blocks (the northern row) hold two kanchas north to south
     // (modelling choice).
     const parts = frame.D > 60 ? splitQuad(q, 2) : [q];
-    parts.forEach((pq, k) => kanchaBlock(col, blockFrame(pq), i * 7 + k));
+    parts.forEach((pq, k) => { kanchaBlock(col, blockFrame(pq), i * 7 + k); kanchaCourts(col, blockFrame(pq), i * 7 + k); });
   });
 
   const walls = col.build('walls');
@@ -552,6 +576,7 @@ export function townParts() {
   const centre = plaza.map(plaza.W / 2, -plaza.D / 2);
   return {
     hole,
+    anchors: col.anchors,
     spawn: { x: centre.x, z: centre.z, yaw: Math.atan2(-grid.U.x, -grid.U.z) }, // looking up the valley (yaw 0 faces -z)
     parts: [
       { name: 'town-ground', label: 'Streets and courtyards', article: 'inca-town-of-ollantaytambo', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4,

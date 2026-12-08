@@ -12,9 +12,10 @@ Reference articles on Ollantaytambo, its history and this reconstruction.
 - [Landscape of Ollantaytambo in 1536](landscape-of-ollantaytambo-in-1536.md)
 - [June solstice of 1536](june-solstice-of-1536.md)
 
-### Inca building
+### Inca towns and building
 - [Inca town planning](inca-town-planning.md)
 - [Inca architecture](inca-architecture.md)
+- [Daily life in the kanchas](daily-life-in-the-kanchas.md)
 
 ### The model
 - [Terrain model](terrain-model.md)

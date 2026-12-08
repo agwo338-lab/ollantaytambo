@@ -197,6 +197,11 @@ for the rest. Each part of the scene records whether it is traced or
 typological, and from which source and figure, and the viewer's readout and
 evidence overlay show this.
 
+The houses and courtyards are furnished with articles of daily life: clay
+stoves, pottery, grinding stones, bedding, stores, looms and maize drying on
+mats, placed after the colonial descriptions of Andean houses and described
+in [Daily life in the kanchas](daily-life-in-the-kanchas.md).
+
 The town stands on a 1 m ground mesh that follows the terrain model. This
 replaces the 30 m terrain grid under the town so that the shadows of walls and
 roofs can be baked onto it.

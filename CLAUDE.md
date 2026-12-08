@@ -46,7 +46,7 @@ for commands and layout.
   Parts that meet at a seam must share a quantization `step`.
 - The bake lights every moment in `MOMENTS` (`src/shared/config.js`) and
   writes `baked/<moment>/<group>.glb` per part group (terrain, town,
-  vegetation; set by `GROUPS` in `tools/bake.mjs`) plus
+  vegetation, life; set by `GROUPS` in `tools/bake.mjs`) plus
   `baked/manifest.json` with each moment's lighting, sky and files in load
   order. The browser imports the manifest and the GLBs as hashed assets
   (`import.meta.glob`); `/assets/*` is served immutable. A new time of day is
