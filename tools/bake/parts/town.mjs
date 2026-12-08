@@ -154,6 +154,7 @@ const PLAZA_EARTH = T.albedo.plazaEarth;
 
 // Roof vertices carry only sky and bounce light (their sun comes from a
 // shadow texture), so they can be coarser than walls.
+const WALL_ROWS = [1.3, 2.6]; // m above the floor; see build()
 const MAX_EDGE = { walls: 1.2, roofs: 2.5, timber: 5, fringe: 5 };
 const GROUND_STEP = 1; // m; must divide the terrain spacing
 
@@ -255,8 +256,11 @@ export class Collector {
     const geos = this.items[kind].map(({ frame, g, color, floor, feature, zones }) => {
       // Flat normals and vertex sharing are settled in the block frame, where
       // faces are exactly planar; the bilinear map then bends them slightly.
-      // Walls are cut at the top of the worn foot band.
-      let sub = subdivide(kind === 'walls' ? sliceY(g, [FOOT.height, ...(zones?.slices ?? [])]) : g, MAX_EDGE[kind]);
+      // Walls are cut at the top of the worn foot band, and at fixed heights
+      // above it so that every wall carries full rows of vertices: with only
+      // the subdivision's diagonal splits, the floor bounce, which falls off
+      // with height, showed as diamonds on shaded faces.
+      let sub = subdivide(kind === 'walls' ? sliceY(g, [FOOT.height, ...WALL_ROWS, ...(zones?.slices ?? [])]) : g, MAX_EDGE[kind]);
       // Poles are round: their vertices are shared and their normals smooth;
       // so are the thatch's curved surfaces (./town/thatch.mjs) and the clay
       // caps of the wall heads (coping).
