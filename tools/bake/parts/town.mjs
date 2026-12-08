@@ -416,10 +416,15 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     const r = hipRoof({ length: L - 2 * lean, span: depth - 2 * lean, ...slab });
     roofs.push(r.thatch.translate(lean, 0, lean), ...r.ridge.map((g) => g.translate(lean, 0, lean)));
     timber.push(...hipFrame({ ...frame, length: L - 2 * lean, span: depth - 2 * lean }).map((g) => g.translate(lean, 0, lean)));
-    head({ x0: 0, x1: L, zo: depth - lean, dz: -1, width: top(t) });
-    if (backT) head({ x0: 0, x1: L, zo: lean, dz: 1, width: top(backT) });
-    walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: 0, x1: depth, zo: lean, dz: 1, width: top(t) })));
-    walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: 0, x1: depth, zo: L - lean, dz: -1, width: top(t) })));
+    // Under a hip the slope also falls toward each end, so the wedges stop
+    // one wall's width short of the corners, where the end slopes come down.
+    // (The heads' outer edges are drawn in by `lean` at the top.)
+    const wF = top(t), wB = backT ? top(backT) : 0;
+    const e0 = lean + wF, z0h = lean + Math.max(wB, wF), z1h = depth - lean - wF;
+    head({ x0: e0, x1: L - e0, zo: depth - lean, dz: -1, width: wF });
+    if (backT) head({ x0: e0, x1: L - e0, zo: lean, dz: 1, width: wB });
+    walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: z0h, x1: z1h, zo: lean, dz: 1, width: wF })));
+    walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: z0h, x1: z1h, zo: L - lean, dz: -1, width: wF })));
   }
   return { walls, roofs, timber, cords, niches };
 }

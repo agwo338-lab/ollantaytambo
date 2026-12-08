@@ -405,7 +405,11 @@ export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness =
   if (roll > 0) {
     const sink = (p) => up(p).setY(up(p).y - roll * 0.45);
     if (r > 0.1) ridge.push(pole(sink(R[0]), sink(R[1]), roll, 8));
-    for (const [k, i] of [[0, 0], [1, 1], [1, 2], [0, 3]]) ridge.push(pole(sink(R[k]), sink(E[i]), roll * 0.8, 8));
+    // Hip rolls stop short of the eave corner, where the slab is thinnest.
+    for (const [k, i] of [[0, 0], [1, 1], [1, 2], [0, 3]]) {
+      const a = sink(R[k]), b = sink(E[i]);
+      ridge.push(pole(a, b.clone().lerp(a, Math.min(0.5, 0.35 / a.distanceTo(b))), roll * 0.8, 8));
+    }
   }
   return { thatch, ridge };
 }

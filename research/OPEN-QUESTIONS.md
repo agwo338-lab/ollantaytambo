@@ -124,7 +124,7 @@ history), **dropped**.
 | M15 | Rowe's indoor pirwa and plastered floor pits: verify González Holguín (1608: 285); meaning of *qona* and *raki* in the Machu Picchu excavation lists | household-objects 6, 7 | open | |
 | M16 | Measured jars and hearths from household floors at Huánuco Pampa (Morris & Thompson 1985; Morris 1981); whether Cobo's commoner households apply to estate staff | household-objects 8, 9 | open | Ollantaytambo excavation data: T8 |
 | M17 | Skin, hair and cloth reflectance for Andean people and undyed camelid fibre | people-1536 6 | open | Model uses choice albedos; overlaps M8 |
-| M18 | Ear-spool size (Rowe ~5 cm vs Cobo palm-size) and Cobo's men's pigtail; whether the Tambo, Incas by privilege, wore spools (Garcilaso Bk. I ch. 23) | people-1536 7, review 3 | open | Cuzco museum spools; Guaman Poma at high resolution. The review proposes spools for half the men or more, pending the wording |
+| M18 | Ear-spool size (Rowe ~5 cm vs Cobo palm-size) and Cobo's men's pigtail; whether the Tambo, Incas by privilege, wore spools (Garcilaso Bk. I ch. 23) | people-1536 7, review 3 | partial | ear-spools §1: Garcilaso Bk. I chs. 22-23 names Tampu (with Urcos and Yucay) among those granted pierced ears, the hole under half the Inca's, plugs of totora reed; Rowe lists "Tampo" among Incas by privilege; Cobo's palm size is the Inca's own. Open: whether Poma's "Tanbo" is Ollantaytambo or Pacaritambo; the Emecé text |
 | M19 | Mitmaq groups settled at Ollantaytambo and their headdress | people-1536 8 | open | A 16th-century visita would name them |
 | M20 | Work at 09:00: time-of-day patterns of household and field work | people-1536 9 | modelled | Activity shares are choices; leads Flores Ochoa, Murra |
 | M21 | Guaman Poma's drawings at full resolution (decoration, tocapu; llama, dog and cuy figures, pp. 225, 320, 891, 1160) | people-1536 10, animals 7 | open | 550 px images suffice for posture |
@@ -134,8 +134,13 @@ history), **dropped**.
 | M25 | Corrals in excavated kanchas at Ollantaytambo | animals 4 | open | Protzen reports none; the model keeps llamas out of the courts |
 | M26 | Ethnography of cuy keeping (Gilmore 1950; Morales 1995) | animals 8 | open | |
 | M27 | Cobo's 6–8 arrobas llama load: error or another arroba | animals 9 | open | Garcilaso's 3–4 arrobas used |
-| M28 | Hour of the morning meal (Cobo Bk. 14 ch. 5) | review 4 | open | |
+| M28 | Hour of the morning meal (Cobo Bk. 14 ch. 5) | review 4 | answered | ear-spools §2: Cobo Bk. 14 ch. 5, "á las ocho ó nueve de la mañana"; Garcilaso Bk. VI ch. 1 "de las ocho a las nueve". At 09:00 the first meal is under way |
 | M29 | Whether static smoke wisps and automatic indoor exposure fit ART-DIRECTION or need it amended | review 10 | open | Interiors are near black at 09:00 |
+| M30 | Whether Garcilaso's "Tampu" and Guaman Poma's "Tanbo ynga" (pp. 84, 337, 347, 740) mean Ollantaytambo, Pacaritambo or a lineage; Sarmiento's ayllu list; a check of Bk. I chs. 22-23 in the Emecé text | ear-spools 2, 3 | open | |
+| M31 | A clean reading of Cobo Bk. 14 ch. 2 on ear discs (OCR damaged); measured Inca-attributed spools (Museo Inka, Larco, Machu Picchu collections) | ear-spools 1, 4 | open | Met 313272-3: 4.8 cm, "Inca (?)" |
+| M32 | Physical size of khipus: main cord and pendant length distributions (Ascher and Ascher 1981; Khipu Database Project) | ear-spools 6 | open | Garcilaso: pendants of three quarters of a vara (about 63 cm) |
+| M33 | Who fetched water in Inca towns, and how (Cobo Bk. 14 chs. 3-4, 6; Molina, Polo on girls' tasks); a drawing of an aryballos carried on the back | ear-spools 7 | open | Carrying by a strap through the handles and over the lug rests on museum interpretation |
+| M34 | Rows, columns and counters of Guaman Poma's yupana (p. 360 at higher resolution) | ear-spools 9 | open | |
 
 ## Sun and sky
 
