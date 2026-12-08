@@ -124,6 +124,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Sillar, Bill (2000). "Dung by preference: the choice of fuel as an example of how Andean pottery production is embedded within wider technical, social, and economic practices". *Archaeometry* 42(1): 43–60.',
   },
+  floraWiki: {
+    kind: 'work',
+    cite: 'Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).',
+  },
   osm: {
     kind: 'dataset',
     cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.',

@@ -92,13 +92,13 @@ coarse random field. All species are native:
 
 | Plant | Where placed | Form in the model |
 |---|---|---|
-| Willow, *Salix humboldtiana* | Within about 30 m of water, below 3,300 m | Narrow crown, about 11 m |
-| Alder, *Alnus acuminata* | Beside water, 2,800–3,200 m | Ovoid crown, about 12 m, yellowing |
-| Molle, *Schinus molle* | Fields, terraces and lower slopes below 3,150 m | Broad drooping crown, about 6 m, grey-green |
-| Kiswar and chachacomo, *Buddleja*, *Escallonia* | Scrub woodland and moist gullies, 3,000–4,000 m | Small dark tree, about 4 m |
-| *Polylepis* | Scrub woodland, shrubland and gullies, 3,500–4,400 m | Twisted small tree with red bark, about 5 m |
-| Shrubs | Shrubland and woodland; scattered on grass, more on dry slopes | Low rounded bush |
-| Columnar cacti | Slopes steeper than about 15° facing north, 2,750–3,300 m | Stem of 1.5–3.5 m, sometimes with arms |
+| Willow, *Salix humboldtiana* | Within about 30 m of water, below 3,300 m | Leaning trunk dividing into a few steep limbs; narrow crown with hanging twigs; about 10 m |
+| Alder, *Alnus acuminata* | Beside water, 2,800–3,200 m | Straight stem through an open, narrow crown; limbs in tiers with tufts of partly yellowed leaves; about 11 m |
+| Molle, *Schinus molle* | Fields, terraces and lower slopes below 3,150 m | Short trunk dividing low into spreading limbs; broad crown with pendulous branchlets; about 6.5 m tall and 9 m wide, grey-green |
+| Kiswar and chachacomo, *Buddleja*, *Escallonia* | Scrub woodland and moist gullies, 3,000–4,000 m | Kiswar many-stemmed with a dense rounded crown, about 4 m; chachacomo a short twisted trunk with flat-topped tufts in tiers, about 5 m |
+| *Polylepis* | Scrub woodland, shrubland and gullies, 3,500–4,400 m | Several twisted, leaning stems with red, peeling bark; leaves in tufts at the branch tips; about 5 m |
+| Shrubs | Shrubland and woodland; scattered on grass, more on dry slopes | Two to four low, uneven mounds |
+| Columnar cacti | Slopes steeper than about 15° facing north, 2,750–3,300 m | Ribbed stem of 1.5–3.5 m, often with arms that leave it low and curve upwards |
 
 Willow grows along watercourses up to 3,300 m and reaches 25 m;[^salix]
 *Alnus acuminata* grows at 1,500–3,200 m;[^alnus] the molle is evergreen and
@@ -109,10 +109,19 @@ the valley's woody cover in the sixteenth century is known. Spanish broom
 (*Spartium junceum*), a Mediterranean shrub now invasive in the Andes, is not
 included.[^spartium]
 
-Crowns are clusters of 12- or 42-vertex ellipsoids and trunks four-sided
-prisms, lit by the same bake as the terrain. Because the 10 m terrain mesh
-cannot hold a crown's shadow, the ground's albedo is darkened by up to half
-under each crown and the shadow it casts.
+Each tree is grown from seeded rules for its species: a trunk or several
+stems, main limbs that run out to the edge of the crown, and foliage as
+irregular clumps set along the limbs, with hanging clumps for the drooping
+twigs of willow and molle. The crown therefore has a broken outline, with sky
+between the clumps and the limbs showing where it is open. The growth habits
+behind the rules (how a crown divides, the angle of its limbs, where the
+foliage hangs) are modelling choices; sizes and habits are listed among the
+[model parameters](model-parameters.md). Detail falls with distance from the town: within 350 m each
+clump is drawn as a spray of smaller ones, to 900 m as two or three, and
+beyond as a few large clumps that keep the tree's proportions. Plants are lit
+by the same bake as the terrain. Because the 10 m terrain mesh cannot hold a
+crown's shadow, the ground's albedo is darkened by up to half under each crown
+and the shadow it casts.
 
 ## Limitations
 

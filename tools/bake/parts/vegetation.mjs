@@ -1,127 +1,191 @@
-// Vegetation part: low-poly trees, shrubs and columnar cacti at the places
-// chosen by ../vegetation/place.mjs, merged into one mesh whose lighting is
-// baked like everything else. Crowns are clusters of jittered icosahedra
-// (12 vertices each); trunks are four-sided prisms.
+// Vegetation part: trees, shrubs and columnar cacti at the places chosen by
+// ../vegetation/place.mjs, merged into one mesh whose lighting is baked like
+// everything else.
+//
+// Each tree is grown from seeded rules per species: a trunk or several stems,
+// main limbs that run out to the edge of the crown, and foliage as many
+// irregular clumps (noise-displaced, randomly turned polyhedra) set on the
+// limbs, so that the crown has a broken outline with sky between its clumps
+// and limbs showing where it is open. Willow and molle add hanging clumps for
+// their drooping twigs. Sizes, stem counts and habits are in
+// src/shared/params/vegetation.js with their basis; the rules below that
+// place limbs and clumps are modelling choices after those habits.
+//
+// Detail falls with distance from the town (VEGETATION.detail): full form
+// near the town; fewer clumps and no secondary limbs further out; beyond
+// `far` a few large clumps on the trunk, which keep the tree's proportions,
+// since only the silhouette shows there. The bake lights every vertex, so
+// vertices are spent where they are seen.
 
 import * as THREE from 'three';
-import { VEG_AREA } from '../vegetation/place.mjs';
+import { values, VEGETATION } from '../../../src/shared/params/index.js';
 import { loadTerrain } from './terrain.mjs';
 
-// Linear albedos of foliage and bark. Crowns take leaf-level values a little
-// above the Sentinel-2 tree-class median (0.041, 0.044, 0.028), which mixes
-// crowns with their shadows; shading inside the crown comes from the bake.
-const FOLIAGE = {
-  willow: [0.052, 0.070, 0.034], // Salix humboldtiana: light green, narrow
-  alder: [0.074, 0.070, 0.040], // Alnus acuminata: thinning, yellowing in June
-  molle: [0.058, 0.068, 0.042], // Schinus molle: grey-green, evergreen
-  kiswar: [0.042, 0.052, 0.031], // Buddleja / Escallonia: dark evergreen
-  polylepis: [0.040, 0.048, 0.032], // dark, small leaves
-  shrub: [0.046, 0.054, 0.032], // olive scrub
-  cactus: [0.058, 0.076, 0.058], // glaucous green
-};
-const BARK = { default: [0.070, 0.056, 0.045], polylepis: [0.120, 0.060, 0.042] };
+const V = values(VEGETATION);
+const F = V.form;
+const deg = Math.PI / 180;
 
-// Crown blobs per species: [dx, y, dz, rx, ry] in metres for a plant of scale
-// 1; trunk [height, half-width]. Heights after the sources cited in
-// place.mjs, at the low end of each range.
-// Forms are choices after the growth habits (recollection, medium): willow
-// upright and open with drooping twigs, not the columnar planted form;
-// alder an irregular upright oval; molle broad and drooping; kiswar and
-// chachacomo low, many-stemmed and gnarled. Every tree leans a little.
-const FORMS = {
-  willow: { blobs: [[0, 5.0, 0, 2.3, 2.2], [1.2, 6.7, 0.5, 1.7, 1.9], [-1.1, 6.2, -0.7, 1.8, 1.8], [0.4, 4.0, -1.3, 1.5, 1.3]], trunk: [4.5, 0.18], droop: true, lean: 0.8 },
-  alder: { blobs: [[0, 7.4, 0, 2.6, 3.0], [1.8, 5.8, 0.9, 2.0, 1.9], [-1.6, 6.3, -1.0, 1.9, 2.0], [0.4, 9.2, -0.3, 1.6, 1.6]], trunk: [6.0, 0.2], lean: 0.5 },
-  // Molle: a broad crown drooping to within a metre or two of the ground.
-  molle: { blobs: [[0, 3.7, 0, 3.4, 2.4], [2.2, 3.0, 0.9, 2.4, 2.0], [-2.0, 3.2, -1.1, 2.5, 1.9]], trunk: [3.0, 0.3], droop: true, lean: 1.2 },
-  kiswar: { blobs: [[0.4, 2.4, 0, 1.8, 1.2], [-0.9, 2.9, 0.6, 1.3, 1.0], [0.2, 1.7, -0.8, 1.1, 0.8]], trunk: [1.8, 0.14], lean: 1.0 },
-  polylepis: { blobs: [[0.3, 3.3, 0, 2.0, 1.3], [-0.9, 3.9, 0.6, 1.5, 1.1]], trunk: [3.4, 0.16], lean: 1.2 },
-  shrub: { blobs: [[0, 0.55, 0, 1.1, 0.9]], trunk: null },
-};
+// --- Clump meshes ------------------------------------------------------------
 
-// Unit icosahedron.
-const PHI = (1 + Math.sqrt(5)) / 2;
-const ICO_V = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
-  [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]].map((v) => { const l = Math.hypot(...v); return v.map((c) => c / l); });
-const ICO_F = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
-  3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
-
-/** Splits each face of a unit polyhedron in four, projecting onto the sphere. */
-function subdivideSphere(verts, faces) {
-  const v = verts.map((p) => [...p]);
-  const mid = new Map();
-  const midpoint = (a, b) => {
-    const key = a < b ? `${a},${b}` : `${b},${a}`;
-    if (!mid.has(key)) {
-      const m = [0, 1, 2].map((k) => v[a][k] + v[b][k]);
-      const l = Math.hypot(...m);
-      v.push(m.map((c) => c / l));
-      mid.set(key, v.length - 1);
-    }
-    return mid.get(key);
-  };
-  const f = [];
+/** Turns every face of a convex mesh around the origin to face outwards. */
+function orient(verts, faces) {
   for (let i = 0; i < faces.length; i += 3) {
-    const [a, b, c] = [faces[i], faces[i + 1], faces[i + 2]];
-    const ab = midpoint(a, b), bc = midpoint(b, c), ca = midpoint(c, a);
-    f.push(a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca);
+    const [a, b, c] = [verts[faces[i]], verts[faces[i + 1]], verts[faces[i + 2]]];
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (n[0] * (a[0] + b[0] + c[0]) + n[1] * (a[1] + b[1] + c[1]) + n[2] * (a[2] + b[2] + c[2]) < 0) {
+      [faces[i + 1], faces[i + 2]] = [faces[i + 2], faces[i + 1]];
+    }
   }
-  return { verts: v, faces: f };
+  return { verts, faces };
 }
-// Two levels of detail: 12 vertices for small crowns, 42 for the main
-// crown of large trees.
-const SPHERES = [{ verts: ICO_V, faces: ICO_F }, subdivideSphere(ICO_V, ICO_F)];
+
+// Square antiprism (8 vertices): far clumps.
+const ANTI = (() => {
+  const r = Math.sqrt(0.75);
+  const verts = [];
+  for (let k = 0; k < 4; k++) verts.push([r * Math.cos(k * Math.PI / 2), 0.5, r * Math.sin(k * Math.PI / 2)]);
+  for (let k = 0; k < 4; k++) verts.push([r * Math.cos((k + 0.5) * Math.PI / 2), -0.5, r * Math.sin((k + 0.5) * Math.PI / 2)]);
+  const faces = [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7];
+  for (let k = 0; k < 4; k++) {
+    const k1 = (k + 1) % 4;
+    faces.push(k, k1, 4 + k, 4 + k, 4 + k1, k1);
+  }
+  return orient(verts, faces);
+})();
+
+// Icosahedron (12 vertices): near and middle-distance clumps.
+const ICO = (() => {
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const verts = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
+    [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]].map((v) => { const l = Math.hypot(...v); return v.map((c) => c / l); });
+  const faces = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+    3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
+  return orient(verts, faces);
+})();
+
+// --- Small vector helpers ----------------------------------------------------
+
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/** Unit direction at azimuth `az` and angle `polar` from the vertical. */
+const dir = (az, polar) => [Math.sin(polar) * Math.cos(az), Math.cos(polar), Math.sin(polar) * Math.sin(az)];
 
 const rng = (seed) => {
   let s = seed >>> 0 || 1;
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 };
+const range = (rand, [a, b]) => a + (b - a) * rand();
+const count = (rand, [a, b]) => a + Math.floor(rand() * (b - a + 1));
+
+/** A random rotation matrix (rows), from three angles. */
+function rotation(rand) {
+  const [a, b, c] = [rand() * Math.PI * 2, rand() * Math.PI * 2, rand() * Math.PI * 2];
+  const [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
+  return [
+    [ca * cb, ca * sb * sc - sa * cc, ca * sb * cc + sa * sc],
+    [sa * cb, sa * sb * sc + ca * cc, sa * sb * cc - ca * sc],
+    [-sb, cb * sc, cb * cc],
+  ];
+}
+
+/**
+ * Exit distance of a ray from `o` along unit `d` out of the crown envelope,
+ * an ellipsoid of horizontal semi-axis `a` and vertical `b` centred at
+ * height `yc` on the stem axis; null if the ray misses it.
+ */
+function toEnvelope(o, d, env) {
+  const oo = [o[0] / env.a, (o[1] - env.yc) / env.b, o[2] / env.a];
+  const dd = [d[0] / env.a, d[1] / env.b, d[2] / env.a];
+  const A = dot(dd, dd), B = 2 * dot(oo, dd), C = dot(oo, oo) - 1;
+  const disc = B * B - 4 * A * C;
+  if (disc < 0) return null;
+  const t = (-B + Math.sqrt(disc)) / (2 * A);
+  return t > 0 ? t : null;
+}
+
+// --- Builder -----------------------------------------------------------------
 
 class Builder {
   constructor() { this.pos = []; this.nor = []; this.col = []; this.idx = []; }
 
   get count() { return this.pos.length / 3; }
 
-  /** A jittered ellipsoid blob; `detail` 0 or 1 picks the sphere mesh. */
-  blob(cx, cy, cz, rx, ry, rz, color, rand, detail = 0, droop = false) {
-    const base = this.count;
-    const sphere = SPHERES[detail];
-    for (const v of sphere.verts) {
-      const j = 0.85 + 0.3 * rand();
-      const p = [v[0] * rx * j, v[1] * ry * j, v[2] * rz * j];
-      // Lower half drawn in a little, so crowns sit like canopies, not balls.
-      if (p[1] < 0 && !droop) p[1] *= 0.75;
-      const n = [p[0] / (rx * rx), p[1] / (ry * ry) + 0.25 / ry, p[2] / (rz * rz)];
-      const l = Math.hypot(...n);
-      this.pos.push(cx + p[0], cy + p[1], cz + p[2]);
-      this.nor.push(n[0] / l, n[1] / l, n[2] / l);
-      const shade = 0.9 + 0.2 * rand();
-      this.col.push(color[0] * shade, color[1] * shade, color[2] * shade);
-    }
-    for (const f of sphere.faces) this.idx.push(base + f);
+  vertex(p, n, c) {
+    this.pos.push(p[0], p[1], p[2]);
+    this.nor.push(n[0], n[1], n[2]);
+    this.col.push(c[0], c[1], c[2]);
   }
 
-  /** An n-sided prism from (x, y0, z) to (x + lean, y1, z), radius r0 tapering to r1. */
-  prism(x, z, y0, y1, r0, r1, sides, lean, color, cap) {
+  /**
+   * A tapered tube through points `pts` (radius `radii[k]` at each), with
+   * `sides` sides and per-ring colours; `cap` closes the last ring with a
+   * rounded tip. The ring frame is carried along the tube so it does not twist.
+   */
+  tube(pts, radii, sides, colors, cap = false) {
     const base = this.count;
-    for (const [y, r, dx, dz] of [[y0, r0, 0, 0], [y1, r1, lean[0], lean[1]]]) {
-      for (let k = 0; k < sides; k++) {
-        const a = (k / sides) * Math.PI * 2;
-        this.pos.push(x + dx + Math.cos(a) * r, y, z + dz + Math.sin(a) * r);
-        this.nor.push(Math.cos(a), 0, Math.sin(a));
-        this.col.push(...color);
+    let u = null;
+    pts.forEach((p, k) => {
+      const t = norm(sub(pts[Math.min(k + 1, pts.length - 1)], pts[Math.max(k - 1, 0)]));
+      if (!u) u = norm(cross(t, Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+      else u = norm(sub(u, mul(t, dot(u, t))));
+      const v = cross(u, t);
+      for (let j = 0; j < sides; j++) {
+        const a = (j / sides) * Math.PI * 2;
+        const n = add(mul(u, Math.cos(a)), mul(v, Math.sin(a)));
+        this.vertex(add(p, mul(n, radii[k])), n, colors[k]);
+      }
+    });
+    for (let k = 0; k < pts.length - 1; k++) {
+      for (let j = 0; j < sides; j++) {
+        const a = base + k * sides + j, b = base + k * sides + ((j + 1) % sides), c = a + sides, d = b + sides;
+        this.idx.push(a, c, b, b, c, d);
       }
     }
-    for (let k = 0; k < sides; k++) {
-      const a = base + k, b = base + ((k + 1) % sides), c = a + sides, d = b + sides;
-      this.idx.push(a, c, b, b, c, d);
-    }
     if (cap) {
+      const last = pts.length - 1;
+      const t = norm(sub(pts[last], pts[last - 1]));
       const top = this.count;
-      this.pos.push(x + lean[0], y1 + r1 * 0.8, z + lean[1]);
-      this.nor.push(0, 1, 0);
-      this.col.push(...color);
-      for (let k = 0; k < sides; k++) this.idx.push(base + sides + k, top, base + sides + ((k + 1) % sides));
+      this.vertex(add(pts[last], mul(t, radii[last] * 0.8)), t, colors[last]);
+      const ring = base + last * sides;
+      for (let j = 0; j < sides; j++) this.idx.push(ring + j, top, ring + ((j + 1) % sides));
     }
+  }
+
+  /**
+   * A foliage clump: a mesh of the unit sphere, turned at random, its
+   * vertices pushed in and out by up to `amp`, scaled to semi-axes `r` and
+   * set at `c`. `hang` > 0 draws the lower half out into a narrowing curtain
+   * of that length (drooping twigs). Normals blend the clump's own surface
+   * with the direction from the crown's centre, so that a crown shades as
+   * one body with lumps rather than as separate balls, and lean upwards, as
+   * leaves face the sky on average.
+   */
+  clump(mesh, c, r, color, rand, centre, amp = 0.28, hang = 0) {
+    const base = this.count;
+    const R = rotation(rand);
+    for (const v0 of mesh.verts) {
+      let v = hang ? v0 : [dot(R[0], v0), dot(R[1], v0), dot(R[2], v0)];
+      const f = 1 + amp * (rand() * 2 - 1);
+      let p = [v[0] * r[0] * f, v[1] * r[1] * f, v[2] * r[2] * f];
+      if (hang && v[1] < 0) {
+        // Teardrop: the lower half stretched down and narrowed to a tip.
+        const t = -v[1];
+        p = [p[0] * (1 - 0.45 * t), -t * hang * f, p[2] * (1 - 0.45 * t)];
+      }
+      const ns = norm([v[0] / r[0], v[1] / r[1], v[2] / r[2]]);
+      const pos = add(c, p);
+      const nc = norm(sub(pos, centre));
+      const n = norm([0.55 * ns[0] + 0.45 * nc[0], 0.55 * ns[1] + 0.45 * nc[1] + 0.2, 0.55 * ns[2] + 0.45 * nc[2]]);
+      const shade = 0.94 + 0.12 * rand();
+      this.vertex(pos, n, mul(color, shade));
+    }
+    for (const f of mesh.faces) this.idx.push(base + f);
   }
 }
 
@@ -131,54 +195,449 @@ function tint(color, rand, amount = 0.12) {
   return [color[0] * l * (1 + h), color[1] * l, color[2] * l * (1 - h)];
 }
 
-function addPlant(b, p) {
-  const rand = rng(p.seed);
-  const s = p.scale;
-  if (p.species === 'cactus') {
-    // Columnar cactus: one stem of 1.5-3.5 m, sometimes one or two arms.
-    const color = tint(FOLIAGE.cactus, rand);
-    const h = (1.5 + 2 * rand()) * s, r = 0.16 + 0.06 * rand();
-    b.prism(p.x, p.z, p.y - 0.3, p.y + h, r, r * 0.9, 5, [0, 0], color, true);
-    const arms = Math.floor(rand() * 3);
-    for (let k = 0; k < arms; k++) {
-      const a = rand() * Math.PI * 2, at = p.y + h * (0.35 + 0.3 * rand());
-      const ax = p.x + Math.cos(a) * r * 2.2, az = p.z + Math.sin(a) * r * 2.2;
-      b.prism(ax, az, at, at + h * (0.3 + 0.3 * rand()), r * 0.8, r * 0.75, 5, [0, 0], color, true);
+// --- Growth ------------------------------------------------------------------
+//
+// A grower returns, in the plant's own frame (origin on the ground at the
+// stem, y up, metres for scale 1 times the plant's scale `s`):
+//   wood: [{ pts, radii, sides, colors?, cap? }]   stems and limbs
+//   leaves: [{ c, r: [rx, ry, rz], hang? }]        foliage clumps
+//   centre: the crown's centre, for the clump normals.
+// `det` is 2 near the town, 1 in the middle distance, 0 far away.
+
+/** A limb from `o` along `d` to a fraction `reach` of the envelope, bent sideways by `bend`. */
+function limb(rand, o, d, env, reach, bend = 0.1, fallback = 2) {
+  const L = (toEnvelope(o, d, env) ?? fallback) * reach;
+  const tip = add(o, mul(d, L));
+  const side = norm(cross(d, [rand() - 0.5, 0, rand() - 0.5]));
+  const mid = add(lerp(o, tip, 0.5), mul(side, (rand() - 0.5) * 2 * bend * L));
+  return { pts: [o, mid, tip], L, d };
+}
+
+/** Points along a limb's polyline at fraction f (0 at its origin). */
+function along(l, f) {
+  return f < 0.5 ? lerp(l.pts[0], l.pts[1], f * 2) : lerp(l.pts[1], l.pts[2], (f - 0.5) * 2);
+}
+
+/** A trunk from below ground to `top`, kinked a little at mid-height. */
+function trunk(rand, top, r0, r1, kink) {
+  const mid = [top[0] * 0.45 + (rand() - 0.5) * kink, top[1] * 0.5, top[2] * 0.45 + (rand() - 0.5) * kink];
+  return { pts: [[0, -0.5, 0], mid, top], radii: [r0, (r0 + r1) / 2, r1] };
+}
+
+/**
+ * Willow (Salix humboldtiana): a short leaning trunk dividing into a few
+ * steep limbs; a narrow crown of upright clumps along them, with curtains of
+ * hanging twigs from the outer limbs.
+ */
+function growWillow(rand, s, det) {
+  const f = F.willow;
+  const H = f.height * s, W = f.width * s, Fk = f.fork * s * (0.85 + 0.3 * rand());
+  const env = { a: W / 2, b: (H - Fk) / 2, yc: Fk + (H - Fk) / 2 };
+  const leanA = rand() * Math.PI * 2, lean = (0.3 + 0.6 * rand()) * s;
+  const fork = [Math.cos(leanA) * lean, Fk, Math.sin(leanA) * lean];
+  const wood = [{ ...trunk(rand, fork, 0.24 * s, 0.17 * s, 0.3 * s), sides: det ? 5 : 3, cap: true }];
+  const base = add(fork, [0, -0.35 * s, 0]); // limbs leave from inside the trunk
+  const leaves = [];
+  const n = count(rand, f.limbs);
+  const phase = rand() * Math.PI * 2;
+  const R = 0.95 * s;
+  for (let k = 0; k < n; k++) {
+    const az = phase + (k * 2 * Math.PI) / n + (rand() - 0.5) * 0.7;
+    const l = limb(rand, base, dir(az, range(rand, [10, 28]) * deg), env, 0.88, 0.08);
+    if (det === 0) {
+      leaves.push({ c: along(l, 0.68), r: [R * 1.45, R * 2.3, R * 1.45] });
+      continue;
     }
-    return;
+    wood.push({ pts: l.pts, radii: [0.12 * s, 0.08 * s, 0.03 * s], sides: det === 2 ? 4 : 3 });
+    const out = norm([l.d[0], 0, l.d[2]]);
+    const stops = det === 2 ? [0.42, 0.68, 0.95] : [0.55, 0.92];
+    for (const t of stops) {
+      const off = mul(norm([rand() - 0.5, 0, rand() - 0.5]), R * 0.35);
+      leaves.push({ c: add(along(l, t), off), r: [R * (0.8 + 0.3 * rand()), R * (1.25 + 0.35 * rand()), R * (0.8 + 0.3 * rand())] });
+    }
+    // Hanging twigs from the outer half of the limb.
+    const hangs = det === 2 ? 2 : 1;
+    for (let h = 0; h < hangs; h++) {
+      const t = 0.6 + 0.35 * rand();
+      const top = add(add(along(l, t), mul(out, R * (0.6 + 0.3 * rand()))), [0, -R * 0.2, 0]);
+      leaves.push({ c: top, r: [R * 0.45, R * 0.5, R * 0.45], hang: f.droop * s * (0.7 + 0.5 * rand()) });
+    }
+    // A secondary limb, near the town only.
+    if (det === 2) {
+      const o = along(l, 0.45 + 0.15 * rand());
+      const d2 = norm(add(l.d, mul(out, 0.5)));
+      const l2 = limb(rand, o, d2, env, 0.85, 0.1);
+      wood.push({ pts: l2.pts, radii: [0.05 * s, 0.035 * s, 0.015 * s], sides: 3 });
+      leaves.push({ c: along(l2, 0.9), r: [R * 0.8, R * 1.15, R * 0.8] });
+    }
   }
-  const form = FORMS[p.species];
+  return { wood, leaves, centre: [fork[0], env.yc, fork[2]] };
+}
+
+/**
+ * Alder (Alnus acuminata): a straight stem running up through a narrow,
+ * open crown, its limbs leaving in tiers and ascending; in June only small
+ * tufts of leaves at the limb ends, so that the limbs show.
+ */
+function growAlder(rand, s, det) {
+  const f = F.alder;
+  const H = f.height * s, W = f.width * s, Fk = f.fork * s * (0.85 + 0.3 * rand());
+  const env = { a: W / 2, b: (H - Fk) * 0.5, yc: Fk + (H - Fk) * 0.5 };
+  const top = [(rand() - 0.5) * 0.6 * s, H * 0.96, (rand() - 0.5) * 0.6 * s];
+  const lead = { pts: [[0, -0.5, 0], [top[0] * 0.3 + (rand() - 0.5) * 0.2 * s, H * 0.4, top[2] * 0.3], [top[0] * 0.7, H * 0.72, top[2] * 0.7], top],
+    radii: [0.24 * s, 0.17 * s, 0.1 * s, 0.03 * s] };
+  const stem = (y) => { const t = y / H; return t < 0.72 ? lerp(lead.pts[1], lead.pts[2], (t - 0.4) / 0.32) : lerp(lead.pts[2], top, (t - 0.72) / 0.24); };
+  const R = 0.95 * s;
+  const leaves = [];
+  if (det === 0) {
+    const wood = [{ pts: [lead.pts[0], lead.pts[1], lead.pts[2]], radii: lead.radii.slice(0, 3), sides: 3 }];
+    for (const [t, k] of [[0.3, 0.95], [0.58, 0.85], [0.85, 0.6]]) {
+      const y = Fk + (H - Fk) * t;
+      const off = mul(norm([rand() - 0.5, 0, rand() - 0.5]), W * 0.12);
+      leaves.push({ c: add(stem(y), off), r: [W * 0.42 * k, (H - Fk) * 0.22, W * 0.42 * k] });
+    }
+    return { wood, leaves, centre: [0, env.yc, 0] };
+  }
+  const wood = [{ ...lead, sides: det === 2 ? 5 : 4 }];
+  const [tiers, per] = det === 2 ? f.limbs : [f.limbs[0] - 2, f.limbs[1]];
+  let az = rand() * Math.PI * 2;
+  for (let i = 0; i < tiers; i++) {
+    const y = Fk + 0.5 * s + (H * 0.82 - Fk - 0.5 * s) * (i / Math.max(1, tiers - 1)) + (rand() - 0.5) * 0.5 * s;
+    const polar = (58 - 20 * (i / Math.max(1, tiers - 1))) * deg;
+    for (let k = 0; k < per; k++) {
+      az += 2.4 + (rand() - 0.5) * 0.5; // golden angle, so tiers do not stack
+      const o = stem(y);
+      const l = limb(rand, o, dir(az, polar + (rand() - 0.5) * 12 * deg), env, 0.92, 0.12);
+      wood.push({ pts: l.pts, radii: [0.07 * s, 0.045 * s, 0.015 * s], sides: 3 });
+      leaves.push({ c: along(l, 0.92), r: [R * (0.9 + 0.3 * rand()), R * (0.75 + 0.2 * rand()), R * (0.9 + 0.3 * rand())] });
+      // Tufts along the outer half; a gap left here and there.
+      if (rand() < 0.8) leaves.push({ c: add(along(l, 0.62), [0, R * 0.35, 0]), r: [R * 0.85, R * 0.75, R * 0.85] });
+      if (det === 2 && rand() < 0.45) leaves.push({ c: add(along(l, 0.36), [0, R * 0.4, 0]), r: [R * 0.7, R * 0.65, R * 0.7] });
+    }
+  }
+  leaves.push({ c: add(top, [0, -R * 0.6, 0]), r: [R * 0.9, R * 1.3, R * 0.9] });
+  return { wood, leaves, centre: [0, env.yc, 0], yellow: 0.3 };
+}
+
+/**
+ * Molle (Schinus molle): a short thick trunk dividing low into spreading
+ * limbs under a broad, rounded crown; pendulous branchlets hang round its
+ * edge towards the ground.
+ */
+function growMolle(rand, s, det) {
+  const f = F.molle;
+  const H = f.height * s, W = f.width * s, Fk = f.fork * s * (0.8 + 0.4 * rand());
+  const env = { a: W / 2, b: (H - Fk) / 2, yc: Fk + (H - Fk) / 2 };
+  const leanA = rand() * Math.PI * 2, lean = (0.2 + 0.6 * rand()) * s;
+  const fork = [Math.cos(leanA) * lean, Fk, Math.sin(leanA) * lean];
+  const wood = [{ ...trunk(rand, fork, 0.36 * s, 0.3 * s, 0.25 * s), sides: det ? 5 : 3, cap: true }];
+  const base = add(fork, [0, -0.4 * s, 0]);
+  const leaves = [];
+  const n = count(rand, f.limbs);
+  const phase = rand() * Math.PI * 2;
+  const R = 1.15 * s;
+  for (let k = 0; k < n; k++) {
+    const az = phase + (k * 2 * Math.PI) / n + (rand() - 0.5) * 0.6;
+    const l = limb(rand, base, dir(az, range(rand, [40, 62]) * deg), env, 0.8, 0.1);
+    const out = norm([l.d[0], 0, l.d[2]]);
+    if (det === 0) {
+      leaves.push({ c: add(along(l, 0.85), [0, -R * 0.4, 0]), r: [R * 1.7, R * 1.7, R * 1.7] });
+      continue;
+    }
+    // Limbs arch: the middle point lifted.
+    l.pts[1] = add(l.pts[1], [0, l.L * 0.1, 0]);
+    wood.push({ pts: l.pts, radii: [0.17 * s, 0.11 * s, 0.05 * s], sides: det === 2 ? 4 : 3 });
+    const stops = det === 2 ? [0.6, 1.0] : [0.9];
+    for (const t of stops) {
+      const off = mul(norm([rand() - 0.5, 0.3, rand() - 0.5]), R * 0.4);
+      const k1 = det === 2 ? 1 : 1.25;
+      leaves.push({ c: add(along(l, t), off), r: [R * k1 * (0.9 + 0.3 * rand()), R * k1 * (0.7 + 0.15 * rand()), R * k1 * (0.9 + 0.3 * rand())] });
+    }
+    const hangs = det === 2 ? 3 : 1;
+    for (let h = 0; h < hangs; h++) {
+      const side = (h - (hangs - 1) / 2) * 0.55 + (rand() - 0.5) * 0.3;
+      const o2 = norm(add(out, mul([-out[2], 0, out[0]], side)));
+      const top = add(add(along(l, 0.85 + 0.15 * rand()), mul(o2, R * (0.5 + 0.4 * rand()))), [0, -R * 0.15, 0]);
+      leaves.push({ c: top, r: [R * 0.5, R * 0.4, R * 0.5], hang: f.droop * s * (0.6 + 0.5 * rand()) });
+    }
+    if (det === 2) {
+      const o = along(l, 0.4 + 0.2 * rand());
+      const d2 = norm(add(add(l.d, mul([-out[2], 0, out[0]], rand() < 0.5 ? 0.7 : -0.7)), [0, 0.2, 0]));
+      const l2 = limb(rand, o, d2, env, 0.78, 0.1);
+      wood.push({ pts: l2.pts, radii: [0.07 * s, 0.05 * s, 0.02 * s], sides: 3 });
+      leaves.push({ c: along(l2, 1), r: [R * 0.85, R * 0.6, R * 0.85] });
+      const top = add(along(l2, 1), mul(norm([l2.d[0], 0, l2.d[2]]), R * 0.5));
+      leaves.push({ c: top, r: [R * 0.45, R * 0.4, R * 0.45], hang: f.droop * s * (0.6 + 0.4 * rand()) });
+    }
+  }
+  // The crown's top, on a leader that rises from the fork.
+  const top = [fork[0] + (rand() - 0.5) * R, H - R * 1.1, fork[2] + (rand() - 0.5) * R];
+  if (det) wood.push({ pts: [base, lerp(base, top, 0.5), top], radii: [0.14 * s, 0.09 * s, 0.04 * s], sides: 3 });
+  leaves.push({ c: top, r: [R * 1.25, R * 0.8, R * 1.25] });
+  return { wood, leaves, centre: [fork[0], env.yc, fork[2]] };
+}
+
+/**
+ * Kiswar (Buddleja): several stems from the base, ascending, with a dense,
+ * rounded but lumpy crown.
+ */
+function growKiswar(rand, s, det) {
+  const f = F.kiswar;
+  const H = f.height * s, W = f.width * s;
+  const env = { a: W / 2, b: H * 0.4, yc: H * 0.6 };
+  const wood = [], leaves = [];
+  const n = count(rand, f.stems);
+  const phase = rand() * Math.PI * 2;
+  const R = 0.75 * s;
+  for (let k = 0; k < n; k++) {
+    const az = phase + (k * 2 * Math.PI) / n + (rand() - 0.5) * 0.8;
+    const o = [Math.cos(az) * 0.12 * s, -0.3, Math.sin(az) * 0.12 * s];
+    const l = limb(rand, o, dir(az, range(rand, [8, 32]) * deg), env, 0.8, 0.12);
+    if (det === 0) {
+      if (k < 3) leaves.push({ c: along(l, 0.85), r: [R * 1.35, R * 1.2, R * 1.35] });
+      continue;
+    }
+    wood.push({ pts: l.pts, radii: [0.08 * s, 0.05 * s, 0.025 * s], sides: 3 });
+    leaves.push({ c: along(l, 0.95), r: [R * (0.9 + 0.3 * rand()), R * (0.8 + 0.2 * rand()), R * (0.9 + 0.3 * rand())] });
+    for (const t of det === 2 ? [0.68, 0.45] : k % 2 === 0 ? [0.62] : []) {
+      const off = mul(norm([rand() - 0.5, 0, rand() - 0.5]), R * 0.7);
+      leaves.push({ c: add(along(l, t), off), r: [R * 0.8, R * 0.72, R * 0.8] });
+    }
+  }
+  if (det === 0) leaves.push({ c: [0, H * 0.45, 0], r: [W * 0.3, H * 0.25, W * 0.3] });
+  return { wood, leaves, centre: [0, env.yc, 0] };
+}
+
+/**
+ * Chachacomo (Escallonia): a short twisted trunk branching low into
+ * spreading limbs, with flat-topped tufts at their ends: a tiered crown.
+ */
+function growChachacomo(rand, s, det) {
+  const f = F.chachacomo;
+  const H = f.height * s, W = f.width * s, Fk = f.fork * s * (0.8 + 0.4 * rand());
+  const env = { a: W / 2, b: (H - Fk) / 2, yc: Fk + (H - Fk) / 2 };
+  const fork = [(rand() - 0.5) * 0.5 * s, Fk, (rand() - 0.5) * 0.5 * s];
+  const wood = [{ ...trunk(rand, fork, 0.15 * s, 0.11 * s, 0.3 * s), sides: det ? 4 : 3, cap: true }];
+  const base = add(fork, [0, -0.25 * s, 0]);
+  const leaves = [];
+  const n = count(rand, f.limbs);
+  const phase = rand() * Math.PI * 2;
+  const R = 0.95 * s;
+  for (let k = 0; k < n; k++) {
+    const az = phase + (k * 2 * Math.PI) / n + (rand() - 0.5) * 0.8;
+    const l = limb(rand, base, dir(az, range(rand, [28, 50]) * deg), env, 0.85, 0.2);
+    if (det === 0) {
+      leaves.push({ c: along(l, 0.9), r: [R * 1.3, R * 0.75, R * 1.3] });
+      continue;
+    }
+    wood.push({ pts: l.pts, radii: [0.08 * s, 0.05 * s, 0.025 * s], sides: 3 });
+    leaves.push({ c: add(along(l, 1), [0, R * 0.15, 0]), r: [R * (1 + 0.3 * rand()), R * (0.62 + 0.12 * rand()), R * (1 + 0.3 * rand())] });
+    leaves.push({ c: add(along(l, 0.6), [0, R * 0.3, 0]), r: [R * 0.85, R * 0.6, R * 0.85] });
+    if (det === 2) {
+      // A lower tier: a side branch with its own flat-topped tuft.
+      const out = norm([l.d[0], 0, l.d[2]]);
+      const o = along(l, 0.45);
+      const d2 = norm(add(add(out, mul([-out[2], 0, out[0]], rand() < 0.5 ? 0.8 : -0.8)), [0, 0.5, 0]));
+      const l2 = limb(rand, o, d2, env, 0.8, 0.15);
+      wood.push({ pts: l2.pts, radii: [0.04 * s, 0.03 * s, 0.015 * s], sides: 3 });
+      leaves.push({ c: along(l2, 1), r: [R * 0.9, R * 0.58, R * 0.9] });
+    }
+  }
+  if (det) leaves.push({ c: [fork[0], H - R * 0.5, fork[2]], r: [R * 1.1, R * 0.65, R * 1.1] });
+  return { wood, leaves, centre: [fork[0], env.yc, fork[2]] };
+}
+
+/**
+ * Polylepis: twisted, leaning stems from the base with dark red, peeling
+ * bark; the leaves cluster at the twig tips, so the crown is a scatter of
+ * tufts with the stems showing between them.
+ */
+function growPolylepis(rand, s, det) {
+  const f = F.polylepis;
+  const H = f.height * s, W = f.width * s;
+  const env = { a: W / 2, b: H * 0.42, yc: H * 0.58 };
+  const wood = [], leaves = [];
+  const n = det === 0 ? 1 : count(rand, f.stems);
+  const phase = rand() * Math.PI * 2;
+  const R = 0.7 * s;
+  const bark = () => (rand() < 0.35 ? V.bark.peel : V.bark.polylepis);
+  for (let k = 0; k < n; k++) {
+    const az = phase + (k * 2 * Math.PI) / n + (rand() - 0.5) * 0.8;
+    const o = [Math.cos(az) * 0.15 * s, -0.4, Math.sin(az) * 0.15 * s];
+    const d = dir(az, (det === 0 ? 10 : range(rand, [15, 40])) * deg);
+    const L = (toEnvelope(o, d, env) ?? 3) * 0.82;
+    // Tortuous: four points, each pushed sideways.
+    const pts = [o];
+    for (const t of [0.35, 0.68, 1]) {
+      const q = add(o, mul(d, L * t));
+      pts.push(t < 1 ? add(q, [(rand() - 0.5) * 0.6 * s, 0, (rand() - 0.5) * 0.6 * s]) : q);
+    }
+    const r0 = 0.12 * s;
+    if (det === 0) {
+      wood.push({ pts: pts.slice(0, 3), radii: [r0, r0 * 0.7, r0 * 0.5], sides: 3, colors: [bark(), bark(), bark()] });
+      leaves.push({ c: pts[3], r: [W * 0.38, H * 0.2, W * 0.38] });
+      leaves.push({ c: add(pts[2], [W * 0.2, 0, -W * 0.1]), r: [W * 0.25, H * 0.15, W * 0.25] });
+      leaves.push({ c: add(pts[2], [-W * 0.2, -H * 0.05, W * 0.12]), r: [W * 0.24, H * 0.14, W * 0.24] });
+      continue;
+    }
+    wood.push({ pts, radii: [r0, r0 * 0.75, r0 * 0.5, r0 * 0.25], sides: det === 2 ? 4 : 3, colors: pts.map(bark) });
+    leaves.push({ c: pts[3], r: [R * (1 + 0.3 * rand()), R * (0.7 + 0.15 * rand()), R * (1 + 0.3 * rand())] });
+    leaves.push({ c: add(pts[2], mul(norm([rand() - 0.5, 0.4, rand() - 0.5]), R * 0.8)), r: [R * 0.85, R * 0.65, R * 0.85] });
+    const branches = det === 2 ? 3 : 1;
+    for (let b = 0; b < branches; b++) {
+      const from = lerp(pts[1], pts[2], 0.3 + 0.6 * rand());
+      const side = az + (b % 2 ? 1.4 : -1.4) + (rand() - 0.5) * 0.8;
+      const d2 = norm(add(d, [Math.cos(side) * 0.9, 0.25, Math.sin(side) * 0.9]));
+      const l2 = limb(rand, from, d2, env, 0.88, 0.25);
+      wood.push({ pts: l2.pts, radii: [r0 * 0.4, r0 * 0.3, r0 * 0.12], sides: 3, colors: l2.pts.map(bark) });
+      leaves.push({ c: along(l2, 1), r: [R * (0.8 + 0.3 * rand()), R * (0.62 + 0.15 * rand()), R * (0.8 + 0.3 * rand())] });
+    }
+  }
+  return { wood, leaves, centre: [0, env.yc, 0] };
+}
+
+/** Scrub: two to four low, uneven mounds. */
+function growShrub(rand, s, det) {
+  const f = F.shrub;
+  const H = f.height * s, W = f.width * s;
+  const leaves = [];
+  const n = det === 2 ? 3 + Math.floor(rand() * 2) : det === 1 ? 2 + (rand() < 0.5 ? 1 : 0) : 1;
+  const phase = rand() * Math.PI * 2;
+  for (let k = 0; k < n; k++) {
+    const a = phase + (k * 2 * Math.PI) / n + (rand() - 0.5);
+    const d = (k === 0 ? 0.1 : 0.25 + 0.15 * rand()) * W;
+    const rx = W * (k === 0 ? 0.3 : 0.22 + 0.06 * rand()) * (n === 1 ? 1.4 : n === 2 ? 1.15 : 1);
+    const ry = H * (k === 0 ? 0.55 : 0.35 + 0.15 * rand());
+    leaves.push({ c: [Math.cos(a) * d, ry * 0.55, Math.sin(a) * d], r: [rx, ry, rx * (0.8 + 0.3 * rand())] });
+  }
+  return { wood: [], leaves, centre: [0, 0, 0] };
+}
+
+const GROW = { willow: growWillow, alder: growAlder, molle: growMolle, polylepis: growPolylepis, shrub: growShrub };
+
+/** Columnar cactus: a ribbed stem with up to three arms that leave it low and curve up. */
+function addCactus(b, p, rand, det, place) {
+  const color = tint(V.foliage.cactus, rand);
+  const [h0, h1] = F.cactus.height;
+  const h = (h0 + (h1 - h0) * rand()) * p.scale, r = 0.16 + 0.06 * rand();
+  const sides = det === 2 ? 8 : det === 1 ? 6 : 4;
+  const ring = (k) => (sides === 8 ? (k % 2 ? 0.88 : 1) : 1);
+  const tube = (pts, radii) => {
+    // Ribs: on eight sides, alternate vertices drawn in.
+    const before = b.count;
+    b.tube(pts.map(place), radii, sides, pts.map(() => color), true);
+    if (sides === 8) {
+      for (let i = before; i < b.count - 1; i++) {
+        const k = (i - before) % sides;
+        if (ring(k) === 1) continue;
+        // Pull the vertex towards its ring's centre.
+        const ri = Math.floor((i - before) / sides);
+        const c = place(pts[ri]);
+        for (let a = 0; a < 3; a++) b.pos[i * 3 + a] = c[a] + (b.pos[i * 3 + a] - c[a]) * ring(k);
+      }
+    }
+  };
+  const lean = [(rand() - 0.5) * 0.15 * h, (rand() - 0.5) * 0.15 * h];
+  tube([[0, -0.3, 0], [lean[0] * 0.4, h * 0.5, lean[1] * 0.4], [lean[0], h, lean[1]]], [r, r * 0.97, r * 0.9]);
+  const u = rand();
+  const arms = Math.min(det ? 3 : 1, u < 0.35 ? 0 : u < 0.7 ? 1 : u < 0.9 ? 2 : 3);
+  const phase = rand() * Math.PI * 2;
+  for (let k = 0; k < arms; k++) {
+    const a = phase + (k * 2 * Math.PI) / arms + (rand() - 0.5) * 0.8;
+    const out = [Math.cos(a), 0, Math.sin(a)];
+    const y0 = h * (0.15 + 0.3 * rand());
+    const reach = 0.35 + 0.25 * rand();
+    const top = Math.min(h * (0.55 + 0.35 * rand()), y0 + 2.2);
+    const start = [lean[0] * y0 / h, y0, lean[1] * y0 / h];
+    const pts = [start, add(start, add(mul(out, reach * 0.7), [0, 0.15, 0])), add(start, add(mul(out, reach), [0, 0.45, 0])), add(start, add(mul(out, reach * 1.05), [0, Math.max(0.6, top - y0), 0]))];
+    tube(pts, [r * 0.8, r * 0.8, r * 0.78, r * 0.72]);
+  }
+}
+
+function addPlant(b, p, det) {
+  const rand = rng(p.seed);
   const theta = rand() * Math.PI * 2;
   const c = Math.cos(theta), sn = Math.sin(theta);
-  const leaf = tint(FOLIAGE[p.species], rand);
-  const l = form.lean ?? 0;
-  const lean = [(rand() - 0.5) * l * s, (rand() - 0.5) * l * s];
-  if (form.trunk) {
-    const [th, tw] = form.trunk;
-    b.prism(p.x, p.z, p.y - 0.5, p.y + th * s, tw * s * 1.3, tw * s * 0.7, 4, lean, BARK[p.species] ?? BARK.default, false);
+  const place = (q) => [p.x + q[0] * c - q[2] * sn, p.y + q[1], p.z + q[0] * sn + q[2] * c];
+  if (p.species === 'cactus') { addCactus(b, p, rand, det, place); return; }
+  // Kiswar and chachacomo share a placement: half take each form.
+  const chacha = p.species === 'kiswar' && rand() < 0.5;
+  const grow = p.species === 'kiswar' ? (chacha ? growChachacomo : growKiswar) : GROW[p.species];
+  const tree = grow(rand, p.scale, det);
+  const leaf = tint(V.foliage[p.species], rand);
+  const bark = tint(V.bark[p.species] ?? V.bark.default, rand, 0.08);
+  for (const w of tree.wood) b.tube(w.pts.map(place), w.radii, w.sides, w.colors ?? w.pts.map(() => bark), w.cap);
+  const centre = place(tree.centre);
+  const mesh = det === 0 ? ANTI : ICO;
+  for (const l of tree.leaves) {
+    // Alder: some tufts yellowed, as its leaves turn in the dry season (choice).
+    let color = leaf;
+    if (tree.yellow && rand() < tree.yellow) color = [leaf[0] * 1.15, leaf[1] * 1.06, leaf[2] * 0.85];
+    // Far away, and for hanging twigs and scrub in the middle distance, each
+    // anchor is one clump. Semi-axes stay horizontal and vertical.
+    if (det === 0 || (det === 1 && (l.hang || p.species === 'shrub'))) {
+      b.clump(mesh, place(l.c), l.r, color, rand, centre, l.hang ? 0.18 : 0.3, l.hang ?? 0);
+      continue;
+    }
+    // Near the town each anchor is drawn as a spray of smaller clumps:
+    // strands for hanging twigs, else sub-clumps towards its outside and top,
+    // which break its outline into leafy lumps with gaps between them.
+    if (l.hang) {
+      const n = 3;
+      for (let k = 0; k < n; k++) {
+        const off = [(rand() - 0.5) * 2 * l.r[0], (rand() - 0.5) * l.r[1], (rand() - 0.5) * 2 * l.r[2]];
+        const w = l.r[0] * (0.55 + 0.2 * rand());
+        b.clump(ICO, place(add(l.c, off)), [w, l.r[1] * 0.8, w], mul(color, 0.95 + 0.1 * rand()), rand, centre, 0.1, l.hang * (0.7 + 0.45 * rand()));
+      }
+      continue;
+    }
+    const rm = Math.cbrt(l.r[0] * l.r[1] * l.r[2]);
+    if (det === 1) {
+      // Middle distance: two or three overlapping clumps per anchor, enough
+      // to break the outline at a few pixels a metre.
+      const n = rm > 0.9 * p.scale ? 3 : 2;
+      for (let k = 0; k < n; k++) {
+        const u = norm([rand() - 0.5, rand() - 0.3, rand() - 0.5]);
+        const q = add(l.c, [u[0] * l.r[0] * 0.45, u[1] * l.r[1] * 0.45, u[2] * l.r[2] * 0.45]);
+        b.clump(ICO, place(q), mul(l.r, n === 3 ? 0.62 : 0.72), mul(color, 0.95 + 0.1 * rand()), rand, centre, 0.25);
+      }
+      continue;
+    }
+    const n = rm > 0.9 * p.scale ? 7 : rm > 0.6 * p.scale ? 5 : 4;
+    const outward = norm(sub(l.c, tree.centre));
+    for (let k = 0; k < n; k++) {
+      const u = norm(add([rand() - 0.5, rand() - 0.5 + 0.25, rand() - 0.5], mul(outward, 0.35)));
+      const t = 0.35 + 0.4 * rand();
+      const q = add(l.c, [u[0] * l.r[0] * t, u[1] * l.r[1] * t, u[2] * l.r[2] * t]);
+      const k1 = 0.42 + 0.14 * rand();
+      b.clump(ICO, place(q), mul(l.r, k1), mul(color, 0.94 + 0.12 * rand()), rand, centre, 0.22);
+    }
   }
-  // The finer sphere only for large trees near the town.
-  const A = VEG_AREA.small;
-  const big = (p.species === 'willow' || p.species === 'alder' || p.species === 'molle')
-    && p.x >= A.x0 && p.x < A.x1 && p.z >= A.z0 && p.z < A.z1;
-  form.blobs.forEach(([dx, y, dz, rx, ry], k) => {
-    const ox = (dx * c - dz * sn) * s, oz = (dx * sn + dz * c) * s;
-    const j = 0.9 + 0.2 * rand();
-    b.blob(p.x + ox + lean[0], p.y + y * s, p.z + oz + lean[1], rx * s * j, ry * s * j, rx * s * (0.8 + 0.3 * rand()), leaf, rand,
-      big && k === 0 ? 1 : 0, form.droop);
-  });
+}
+
+/** Detail level of a plant: 2 near the town, 1 in the middle distance, 0 far. */
+export function detailAt(x, z) {
+  const d = Math.hypot(x, z);
+  return d < V.detail.near ? 2 : d < V.detail.far ? 1 : 0;
+}
+
+/** The plants' geometry, as a Builder (pos, nor, col, idx arrays); `detail` gives each plant's level. */
+export function buildPlants(plants, detail = (p) => detailAt(p.x, p.z)) {
+  const b = new Builder();
+  for (const p of plants) addPlant(b, p, detail(p));
+  return b;
 }
 
 export function vegetationPart() {
   const t = loadTerrain();
-  const b = new Builder();
-  for (const p of t.vegetation.plants) addPlant(b, p);
+  const b = buildPlants(t.vegetation.plants);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.pos), 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.nor), 3));
   geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(b.idx), 1));
   return {
     name: 'vegetation', label: 'Trees and shrubs', article: 'ground-cover-model', evidence: 'inferred', geometry, albedo: new Float32Array(b.col), collide: false, sky: 1 / 3,
-    footprint: 0.6, bias: 0.05, tile: 500, step: [0.02, 0.02, 0.02],
+    // Footprint under the size of a near clump, so that clumps keep their own sun and shade.
+    footprint: 0.4, bias: 0.05, tile: 500, step: [0.02, 0.02, 0.02],
   };
 }

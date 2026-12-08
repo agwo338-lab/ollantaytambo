@@ -6,6 +6,7 @@ export { PEOPLE } from './people.js';
 export { SKY } from './sky.js';
 export { TERRAIN } from './terrain.js';
 export { TOWN } from './town.js';
+export { VEGETATION } from './vegetation.js';
 import { ANIMALS } from './animals.js';
 import { LANDCOVER } from './landcover.js';
 import { LIFE } from './life.js';
@@ -13,6 +14,7 @@ import { PEOPLE } from './people.js';
 import { SKY } from './sky.js';
 import { TERRAIN } from './terrain.js';
 import { TOWN } from './town.js';
+import { VEGETATION } from './vegetation.js';
 
 /** All parameter groups, in the order the parameter list presents them. */
-export const GROUPS = [TOWN, LIFE, PEOPLE, ANIMALS, TERRAIN, LANDCOVER, SKY];
+export const GROUPS = [TOWN, LIFE, PEOPLE, ANIMALS, TERRAIN, LANDCOVER, VEGETATION, SKY];

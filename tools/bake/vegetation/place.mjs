@@ -10,6 +10,7 @@
 // dry, sun-facing ground low down. No eucalyptus, no retama. Densities are
 // modelling choices: no source gives them for this valley.
 
+import { values, VEGETATION } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
 import { COVER } from '../landcover.mjs';
 import { loadGrid } from '../town/grid.mjs';
@@ -153,8 +154,20 @@ export function placeVegetation(hf, lc, sun) {
 
   // Canopy cover for the ground's albedo: each crown's disc, moved half its
   // height along the shadow direction so that it also stands for the shadow.
-  const crown = { willow: 2.2, alder: 3.2, molle: 3.6, kiswar: 2.2, polylepis: 2.4, shrub: 0.9, cactus: 0 };
-  const tall = { willow: 11, alder: 12, molle: 7, kiswar: 5, polylepis: 5, shrub: 1.2, cactus: 3 };
+  // Crown radius and height per species from the forms the trees are grown
+  // in (VEGETATION.form); kiswar stands for kiswar and chachacomo alike. The
+  // crowns are open, so a disc of 85% of the crown's radius stands for it.
+  const F = values(VEGETATION).form;
+  const mean = (a, b) => (a + b) / 2;
+  const crown = Object.fromEntries(Object.entries({
+    willow: F.willow.width, alder: F.alder.width, molle: F.molle.width, kiswar: mean(F.kiswar.width, F.chachacomo.width),
+    polylepis: F.polylepis.width, shrub: F.shrub.width,
+  }).map(([k, w]) => [k, 0.85 * w / 2]));
+  crown.cactus = 0;
+  const tall = {
+    willow: F.willow.height, alder: F.alder.height, molle: F.molle.height, kiswar: mean(F.kiswar.height, F.chachacomo.height),
+    polylepis: F.polylepis.height, shrub: F.shrub.height, cactus: mean(...F.cactus.height),
+  };
   const sh = Math.hypot(sun[0], sun[2]) / Math.max(0.2, sun[1]);
   const shadowDir = [-sun[0] / Math.hypot(sun[0], sun[2]), -sun[2] / Math.hypot(sun[0], sun[2])];
   const CELL = 20;
