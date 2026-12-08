@@ -112,6 +112,18 @@ export const SOURCES = {
     kind: 'dataset',
     cite: 'Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.',
   },
+  arriaga1621: {
+    kind: 'work',
+    cite: 'Arriaga, Pablo José de (1621). *Extirpación de la idolatría del Pirú*. Lima: Gerónymo de Contreras.',
+  },
+  betanzos1551: {
+    kind: 'work',
+    cite: 'Betanzos, Juan de (1987 [1551]). *Suma y narración de los Incas*, ed. M. del C. Martín Rubio. Madrid: Atlas.',
+  },
+  sillar2000: {
+    kind: 'work',
+    cite: 'Sillar, Bill (2000). "Dung by preference: the choice of fuel as an example of how Andean pottery production is embedded within wider technical, social, and economic practices". *Archaeometry* 42(1): 43–60.',
+  },
   osm: {
     kind: 'dataset',
     cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.',

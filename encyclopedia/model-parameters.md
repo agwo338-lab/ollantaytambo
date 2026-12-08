@@ -153,6 +153,26 @@ surface reflectances in red, green and blue.
 | Cane albedo of the door hurdles | (0.16, 0.13, 0.07) | Modelling choice | Weathered cane, darker than fresh reed. |
 | Sacks and bundles per house | (0, 3) count | Modelling choice |  |
 | Houses with a jar beside the hearth | 0.6 fraction | Modelling choice |  |
+| Houses with the emblem of their trade hung at the door | 0.3 fraction | Modelling choice[^betanzos1551] | Betanzos, Pt. 1 ch. 22: Pachacuti ordered that a herder hang at his door a leg or jaw of a llama, a keeper of birds their feathers and eggs, a hunter, fisher or farmer the insignia of his trade. Practice at an estate town not attested; the share is a choice. Court-facing house doors only, none at the kancha gates. |
+| Height of the hook of a door emblem above the floor | (1.8, 2) m | Modelling choice[^betanzos1551] | "a la puerta de su morada": hung on a cord beside the door; height a choice. |
+| Llama jawbone emblem: length, depth | (0.25, 0.08) m | Modelling choice[^betanzos1551] | "alguna pata o quijada de oveja" (llama). Size of an adult llama mandible, a choice. |
+| Feather bunch emblem: length | 0.25 m | Modelling choice[^betanzos1551] | Feathers and eggs of the birds kept (ducks); cream, one red. |
+| Bone albedo | (0.5, 0.46, 0.36) | Modelling choice | Weathered bone. |
+| Grain bins with a cloth and a bundle of cobs on the lid | 0.3 fraction | Modelling choice[^cobo1895] | Cobo, Bk. 13 ch. 27: the best maize wrapped in the richest cloths in a bin and venerated; Arriaga (ch. 3, 1621, comparison) for cobs set on maize heaps and in the bins. The lid cloth is a choice. |
+| Duho (lord's stool): length, height, width | (0.42, 0.21, 0.2) m | Documented[^cobo1895] | Cobo, Bk. 14 ch. 4: no seats in the houses except the duho of caciques and lords, by the Inca's favour: a bench carved from one piece of wood, two palmos long and one high, like an animal with short legs, low head and raised tail, the top hollowed. Pizarro (ch. 12): of red wood, covered with a fine mantle. Width a choice. One in the town, in the court of the house nearest the plaza (choice). |
+| Duho wood albedo | (0.24, 0.07, 0.035) | Modelling choice[^pizarro1571] | "madera colorada muy linda" (Pizarro, ch. 12); reflectance a choice. |
+| Rush mat before the duho: length, width | (1.2, 1) m | Modelling choice[^pizarro1571] | Pizarro (ch. 12): food was set before Atahualpa on fine green rushes. |
+| Empty niches holding the household's stone (conopa) | 0.13 fraction | Modelling choice[^arriaga1621] | Arriaga (1621, ch. 3; comparison, 85 years later): every household kept conopas, called chancas in Cuzco, small stones of notable colour or shape, some carved as llamas; where kept is not stated. A niche given to the stone alone is a choice (about a fifth of filled niches). |
+| Stone camelid conopa: length, height, width | (0.095, 0.064, 0.044) m | Measured[^metCollection] | Met 314823, "Conopa (votive effigy)", Inca, stone. |
+| Conopa stone albedo | (0.28, 0.25, 0.21) | Modelling choice | Grey-pink polished stone. |
+| Courts with a stack of dung cakes for fuel | 0.4 fraction | Modelling choice[^sillar2000] | Sillar (2000, modern Cusco and Puno ethnography): llama dung, dried in cakes and stacked, is the preferred fuel of stoves; Cobo (Bk. 14 ch. 4): the stove burns very little wood. Use in 1536 is an inference from the llamas kept in the town. |
+| Dung stack: length, width, height | (1, 0.6, 0.5) m | Modelling choice[^sillar2000] | Cakes 0.1–0.2 m across and 3–5 cm thick (Sillar 2000); household stack size a choice. |
+| Dry dung albedo | (0.11, 0.08, 0.045) | Modelling choice |  |
+| Firewood bundles leaning on street walls, per 100 m of street | 1.2 count | Modelling choice | Loads set down by a gate (Guaman Poma pp. 198, 1157 show porters with bundles); wood is scarce at 2,800 m, so few. |
+| Courts with a cord and cloth hung between facing stone rings | 0.25 fraction | Modelling choice[^protzen2014] | Protzen (ch. 2): stone rings at 1.8–2 m on the court fronts; residents today run clothes lines ring to ring, Núñez del Prado and Gibaja suggest looms. A cloth line in 1536 is a choice; none in a court with a loom. |
+| Courts with a cantuta bush | 0.18 fraction | Modelling choice[^cobo1895] | Cobo, Bk. 5 ch. 37: the cantuta, "flor del Inca", much prized by the Inca kings, a bushy shrub commonly two estados high with crimson or yellow trumpet flowers; Garcilaso (Bk. VII ch. 8): very large bushes gave Cuzco's Cantutpata its name. Planting in courts is not attested. |
+| Cantuta bush: height, width | (2.3, 1.8) m | Inferred[^cobo1895] | "crece comúnmente dos estados"; estado undefined in Cobo, about 1.7 m. |
+| Cantuta leaf, crimson and yellow flower albedos | (0.035, 0.055, 0.025); (0.35, 0.02, 0.07); (0.55, 0.4, 0.02) | Modelling choice[^cobo1895] | Cobo: leaves like myrtle; flowers purple-crimson (the best) or yellow. Reflectances a choice; sparse in the dry season. |
 
 ## People
 
@@ -268,8 +288,11 @@ surface reflectances in red, green and blue.
 [^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
 [^garcilaso1609]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.
 [^rowe1946]: Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.
-[^verano2003]: Verano, John W. (2003). "Human skeletal remains from Machu Picchu: a reexamination of the Yale Peabody Museum's collections". In Burger, R. L.; Salazar, L. C. (eds.), *The 1912 Yale Peruvian Scientific Expedition Collections from Machu Picchu: Human and Animal Remains*. Yale University Publications in Anthropology 85, pp. 65–117. Read in the Spanish reprint (Ministerio de Cultura, 2020).
+[^betanzos1551]: Betanzos, Juan de (1987 [1551]). *Suma y narración de los Incas*, ed. M. del C. Martín Rubio. Madrid: Atlas.
 [^pizarro1571]: Pizarro, Pedro (1986 [1571]). *Relación del descubrimiento y conquista de los reinos del Perú*, ed. G. Lohmann Villena. Lima: Pontificia Universidad Católica del Perú, Fondo Editorial.
+[^arriaga1621]: Arriaga, Pablo José de (1621). *Extirpación de la idolatría del Pirú*. Lima: Gerónymo de Contreras.
+[^sillar2000]: Sillar, Bill (2000). "Dung by preference: the choice of fuel as an example of how Andean pottery production is embedded within wider technical, social, and economic practices". *Archaeometry* 42(1): 43–60.
+[^verano2003]: Verano, John W. (2003). "Human skeletal remains from Machu Picchu: a reexamination of the Yale Peabody Museum's collections". In Burger, R. L.; Salazar, L. C. (eds.), *The 1912 Yale Peruvian Scientific Expedition Collections from Machu Picchu: Human and Animal Remains*. Yale University Publications in Anthropology 85, pp. 65–117. Read in the Spanish reprint (Ministerio de Cultura, 2020).
 [^tituCusi1570]: Titu Cusi Yupanqui (1916 [1570]). *Relación de la conquista del Perú y hechos del Inca Manco II* [the *Instrucción* to Lope García de Castro], ed. H. H. Urteaga. Colección de libros y documentos referentes a la historia del Perú 2. Lima: Sanmartí.
 [^condor2022]: Condor, J. R.; Paucar, Y.; Paucar, R. (2022). "Caracterización morfológica, parámetros productivos y características textiles en llamas (*Lama glama*) K'ara en Huancavelica". *Revista de Investigaciones Agropecuaria Science and Biotechnology* 2(3): 21–31. doi:10.25127/riagrop.20223.846.
 [^cano2012]: Cano Z., L.; Rosadio A., R.; Maturrano H., L.; Dávalos R., R.; Wheeler, J. C. (2012). "Caracterización fenotípica y análisis de ADN mitocondrial de llamas de Marcapomacocha, Perú". *Revista de Investigaciones Veterinarias del Perú* 23(3): 388–398.

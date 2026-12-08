@@ -10,13 +10,16 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LIFE, values } from '../../../src/shared/params/index.js';
+import { LIFE, TOWN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures } from '../features.mjs';
 import * as O from '../life/objects.mjs';
+import * as Dc from '../life/decor.mjs';
 import { populate } from '../life/people.mjs';
 import { loadTerrain } from './terrain.mjs';
 
 const V = values(LIFE);
+const DIM = values(TOWN);
+const LEAN = Math.tan(DIM.batter.outer * Math.PI / 180);
 const ARTICLE = 'daily-life-in-the-kanchas';
 
 // Feature table entries, one per object type.
@@ -42,6 +45,14 @@ const ENTRIES = {
   alpaca: { label: 'Alpacas', evidence: 'inferred', source: 'butkiewicz2023', ref: 'Huacaya alpacas 0.87–0.92 m at the withers; Cobo Bk. 9 ch. 57' },
   cuy: { label: 'Guinea pigs (cuy) on the house floor', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 9 ch. 46: kept inside the houses; Rowe 1946, p. 219' },
   dog: { label: 'Dog', evidence: 'inferred', source: 'rowe1946', ref: 'p. 219: medium, pointed face, short legs, tail curled over the back' },
+  insignia: { label: 'Emblem of the household\'s trade at the door', evidence: 'inferred', source: 'betanzos1551', ref: 'Pt. 1 ch. 22: Pachacuti\'s rule that each house hang the insignia of its trade at its door (llama jaw, feathers and eggs, the farmer\'s or hunter\'s gear); which houses a choice' },
+  maizecult: { label: 'Cloth and cobs on a grain bin', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 13 ch. 27: the best maize wrapped in rich cloth in a bin; Arriaga 1621 ch. 3 (comparison): cobs set on the bins' },
+  conopa: { label: 'Household stone (conopa) in a niche', evidence: 'inferred', source: 'arriaga1621', ref: 'Ch. 3 (1621, comparison): every household kept its conopas, called chancas in Cuzco; form after Met 314823' },
+  duho: { label: 'Duho, the stool of a lord, on a rush mat', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: one-piece wooden bench, two palmos long, one high, beast-shaped; Pizarro ch. 12: red wood, covered with a fine mantle; whose court a choice' },
+  dung: { label: 'Dung cakes stacked for fuel', evidence: 'choice', source: 'sillar2000', ref: 'Modern Cusco and Puno ethnography: llama dung the preferred stove fuel' },
+  firewood: { label: 'Bundle of firewood set down', evidence: 'choice', source: null },
+  clothline: { label: 'Cloth on a cord between the court\'s stone rings', evidence: 'choice', source: 'protzen2014', ref: 'Ch. 2: rings at 1.8–2 m on the court fronts; residents today hang washing ring to ring' },
+  cantuta: { label: 'Cantuta bush', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 5 ch. 37: the "flor del Inca", a bush two estados high; planting in courts not attested' },
   duck: { label: 'Domestic duck (ñuñuma)', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. VIII ch. XIX; read as the Muscovy duck' },
 };
 const KEYS = Object.keys(ENTRIES);
@@ -66,7 +77,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
   const houses = anchors.filter((a) => a.type === 'house').map((h) => ({ ...h, ...houseFrame(h) }));
   const courts = anchors.filter((a) => a.type === 'kancha');
   const geos = [];
-  const spots = { loom: [], batan: [], potato: [], kitchen: [] };
+  const spots = { loom: [], batan: [], potato: [], kitchen: [], pirua: [] };
   const counts = Object.fromEntries(KEYS.map((k) => [k, 0]));
 
   /**
@@ -93,6 +104,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
       geos.push(g);
     }
     counts[kind]++;
+    if (process.env.LIFE_WHERE?.split(',').includes(kind)) console.log(`life: ${kind} at ${p.x.toFixed(1)} ${p.z.toFixed(1)}`);
     taken.add(p, Math.min(reach, 3));
   }
   // Ground already taken, for placing people and animals clear of objects and each other.
@@ -160,7 +172,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
       const toC = unit(sub(centre, c));
       for (const d of [0.9, 1.4, 2.0]) {
         const p = { x: c.x + toC.x * d, z: c.z + toC.z * d };
-        if (free(court, p, 0.5)) { put('pirua', O.pirua(r), p, toC); placed++; break; }
+        if (free(court, p, 0.5)) { put('pirua', O.pirua(r), p, toC); spots.pirua.push({ p, f: toC }); placed++; break; }
       }
     }
   }
@@ -218,8 +230,9 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     }
     // Goods in the wall niches (house floors are level: niches sit at level + sill).
     const rn = rng(hi * 53 + 11);
+    h.empty = [];
     for (const n of h.niches ?? []) {
-      if (rn() >= V.niche.fill) continue;
+      if (rn() >= V.niche.fill) { h.empty.push(n); continue; }
       const p = world(n.x, n.z);
       put('niche', O.nicheGoods(rn, n.width), p, dir(n.open.x, n.open.z), { y: h.level + n.sill + 0.005 });
     }
@@ -287,6 +300,8 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     }
   }
 
+  decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance, counts });
+
   populate({ put, taken, houses, courts, anchors, ground, free, freeRect, inHouse, spots, rng });
 
   if (!geos.length) return null;
@@ -302,4 +317,141 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
     name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice', sky: 1 / 3,
     geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 25, step: [0.002, 0.002, 0.002], // small tiles: the viewer culls them by distance
   };
+}
+
+/**
+ * The decorative and ritual things (../life/decor.mjs), after the placing
+ * the 2026-12-08 decor research proposes: emblems on court-facing house
+ * doors only, never on street faces or at the kancha gates; the household
+ * stone alone in a niche; one duho in the town; fuel in a court's corner;
+ * cloth only between rings that face each other across a court without a
+ * loom. Each kind draws from its own seeded stream, so adding one leaves the
+ * others where they were.
+ */
+function decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance }) {
+  const D = V.decor;
+  const F = loadFeatures();
+  const frame = (h) => ({
+    world: (x, z) => ({ x: h.o.x + h.ex.x * x + h.ez.x * z, z: h.o.z + h.ex.z * x + h.ez.z * z }),
+    dir: (dx, dz) => unit({ x: h.ex.x * dx + h.ez.x * dz, z: h.ex.z * dx + h.ez.z * dz }),
+  });
+
+  // Emblems of the trade at the house door, and household stones in the niches.
+  for (const [hi, h] of houses.entries()) {
+    const r = rng(hi * 71 + 29 + Math.round(h.o.x * 10));
+    const { world, dir } = frame(h);
+    const doors = h.front.filter((d) => d.width <= 1.5);
+    if (h.use === 'house' && doors.length && r() < D.insignia) {
+      const d = doors[0];
+      const side = r() < 0.5 ? -1 : 1;
+      const x = h.t + d.at + side * (d.width / 2 + 0.28);
+      const y = D.insigniaHeight[0] + r() * (D.insigniaHeight[1] - D.insigniaHeight[0]);
+      // The front leans in: the hook sits on the face at its height.
+      const u = r();
+      const kind = u < 0.35 ? 'jaw' : u < 0.7 ? 'cobs' : u < 0.85 ? 'feathers' : 'sling';
+      if (x > 0.4 && x < h.L - 0.4) put('insignia', Dc.insignia(r, kind), world(x, h.depth - y * LEAN + 0.01), dir(0, 1), { y: h.level + y });
+    }
+    for (const n of h.empty ?? []) {
+      if (r() < D.conopa) put('conopa', Dc.conopa(r), world(n.x, n.z), dir(n.open.x, n.open.z), { y: h.level + n.sill + 0.005 });
+    }
+  }
+
+  // The maize cult on the court bins.
+  {
+    const r = rng(9091);
+    for (const b of spots.pirua) if (r() < D.binCloth) put('maizecult', Dc.binCloth(r), b.p, b.f);
+  }
+
+  // One duho, in the court of the house nearest the plaza, by its door.
+  const quads = anchors.filter((a) => a.type === 'plaza').flatMap((a) => a.quads);
+  if (quads.length) {
+    const pts = quads.flat();
+    const c = { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
+    const r = rng(1536 * 3);
+    const order = houses.filter((h) => h.use === 'house' && h.front.some((d) => d.width <= 1.5))
+      .sort((a, b) => Math.hypot(a.o.x - c.x, a.o.z - c.z) - Math.hypot(b.o.x - c.x, b.o.z - c.z));
+    search: for (const h of order) {
+      const { world, dir } = frame(h);
+      const d = h.front.find((e) => e.width <= 1.5);
+      for (const side of [1, -1]) {
+        const x = h.t + d.at + side * (d.width / 2 + 0.8);
+        const p = world(x, h.depth + 0.45);
+        if (x < 0.6 || x > h.L - 0.6 || F.nearestWall(p.x, p.z) < 0.4 || !taken.clear(p, 0.9)) continue;
+        const mat = world(x, h.depth + 1.4);
+        const court = courts.find((k) => inRing(k.ring, mat.x, mat.z));
+        if (!court || !free(court, mat, 0.2)) continue;
+        put('duho', Dc.duho(r), p, dir(0, 1), { y: ground.heightAt(p.x, p.z) - 0.005 });
+        break search;
+      }
+    }
+  }
+
+  // Per court: dung cakes in a corner, a cantuta against a wall, cloth between facing rings.
+  const rings = houses.flatMap((h) => {
+    const { world, dir } = frame(h);
+    const y = DIM.ring;
+    return (h.rings ?? []).map((at) => ({ p: world(h.t + at, h.depth - y * LEAN), n: dir(0, 1), y: h.level + y }));
+  });
+  for (const court of courts) {
+    const r = rng(court.seed * 19 + 7);
+    const xs = court.ring.map((p) => p.x), zs = court.ring.map((p) => p.z);
+    const centre = { x: xs.reduce((s, v) => s + v, 0) / xs.length, z: zs.reduce((s, v) => s + v, 0) / zs.length };
+    const axis = unit(sub(court.ring[1], court.ring[0]));
+    if (r() < D.dung) {
+      done: for (const c of [...court.ring].sort(() => r() - 0.5)) {
+        const toC = unit(sub(centre, c));
+        for (const dd of [1.0, 1.4, 1.9]) {
+          const p = { x: c.x + toC.x * dd, z: c.z + toC.z * dd };
+          if (free(court, p, 0.7) && taken.clear(p, 0.6)) { put('dung', Dc.dungStack(r), p, axis); break done; }
+        }
+      }
+    }
+    if (r() < D.cantuta) {
+      for (let i = 0; i < 60; i++) {
+        const p = { x: Math.min(...xs) + r() * (Math.max(...xs) - Math.min(...xs)), z: Math.min(...zs) + r() * (Math.max(...zs) - Math.min(...zs)) };
+        const e = inRing(court.ring, p.x, p.z) ? edgeDistance(court.ring, p) : 0;
+        if (e < 1.0 || e > 1.5 || !free(court, p, 0.9) || !taken.clear(p, 1.1)) continue;
+        put('cantuta', Dc.cantuta(r), p, axis);
+        break;
+      }
+    }
+    if (r() < D.clothLine && !spots.loom.some((l) => l.court === court)) {
+      const mine = rings.filter((g) => inRing(court.ring, g.p.x + g.n.x * 0.6, g.p.z + g.n.z * 0.6));
+      let best = null;
+      for (const a of mine) for (const b of mine) {
+        if (a === b || a.n.x * b.n.x + a.n.z * b.n.z > -0.95) continue;
+        const L = Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z);
+        const t = unit(sub(b.p, a.p));
+        if (L < 5 || L > 16 || t.x * a.n.x + t.z * a.n.z < 0.95) continue;
+        if (!best || L < best.L) best = { a, b, L, t };
+      }
+      if (best) {
+        const { a, b, L, t } = best;
+        // put() places the object's +z along f; the line runs from ring a to ring b.
+        put('clothline', Dc.clothLine(r, L, a.y, b.y, 0.25 + 0.15 * r()), a.p, t, { y: 0 });
+        // The cloth hangs to head height: people keep clear of it.
+        for (let k = 1; k < 8; k++) taken.add({ x: a.p.x + t.x * (L * k) / 8, z: a.p.z + t.z * (L * k) / 8 }, 0.6);
+      }
+    }
+  }
+
+  // Firewood set down against the street walls, on the side away from the channel.
+  {
+    const raw = loadTerrain().ground;
+    const r = rng(777);
+    for (const lane of anchors.filter((a) => a.type === 'street')) {
+      const t = unit(sub(lane.b, lane.a));
+      const L = Math.hypot(lane.b.x - lane.a.x, lane.b.z - lane.a.z);
+      let n = Math.floor((L / 100) * D.firewood + r());
+      while (n-- > 0) {
+        const right = lane.side === 'L' ? true : lane.side === 'R' ? false : r() < 0.5;
+        const u = right ? lane.oR - 0.3 : -(lane.oL - 0.3);
+        const s = 2 + r() * (L - 4);
+        const p = { x: lane.a.x + t.x * s + t.z * u, z: lane.a.z + t.z * s - t.x * u };
+        if (!taken.clear(p, 0.5)) continue;
+        const toWall = right ? { x: t.z, z: -t.x } : { x: -t.z, z: t.x };
+        put('firewood', Dc.firewood(r), p, toWall, { y: raw.heightAt(p.x, p.z) - 0.02, tilt: 0.22 });
+      }
+    }
+  }
 }

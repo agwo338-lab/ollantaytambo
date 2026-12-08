@@ -145,6 +145,15 @@ history), **dropped**.
 | M32 | Physical size of khipus: main cord and pendant length distributions (Ascher and Ascher 1981; Khipu Database Project) | ear-spools 6 | open | Garcilaso: pendants of three quarters of a vara (about 63 cm) |
 | M33 | Who fetched water in Inca towns, and how (Cobo Bk. 14 chs. 3-4, 6; Molina, Polo on girls' tasks); a drawing of an aryballos carried on the back | ear-spools 7 | open | Carrying by a strap through the handles and over the lug rests on museum interpretation |
 | M34 | Rows, columns and counters of Guaman Poma's yupana (p. 360 at higher resolution) | ear-spools 9 | open | |
+| M35 | What hung from the Ollantaytambo pegs and rings; Guaman Poma's peg drawing (cited by Protzen as 1980 [1615]: 123) not located | decor 1 | open | Model: cloth on a cord between facing rings in a few courts (choice) |
+| M36 | Which compound housed an official in 1536, and where a duho stood (Gibaja 1984, Hunter 2020 not read) | decor 2 | open | Model: one duho by the door of the house nearest the plaza (choice) |
+| M37 | Whether Betanzos's door-insignia rule (Pt. 1 ch. 22) held in provincial estates, and how long after Pachacuti; parallels in Polo, Cobo Bk. 12, Murúa | decor 3 | open | Model: emblems on 30 % of court-facing house doors |
+| M38 | A Cusco-region source for household conopas before 1536 (Sillar 2009; Brooklyn "Camelid Conopa"; Molina) | decor 4 | open | Arriaga 1621 (Huarochirí) used as comparison |
+| M39 | Mats or cloth at Inca house doors: a wider search (one pass through six chroniclers found none) | decor 5 | open | None modelled |
+| M40 | Cantuta in towns: who grew it and where (Cieza, Polo, Murúa); whether it flowers in June | decor 6 | open | Model: a bush in about a fifth of courts (choice) |
+| M41 | Huancas at the town's canals or edges; ritual objects on the hanan/hurin boundary | decor 7, 8 | open | Not modelled until canal heads are traced |
+| M42 | Inca-period dung fuel in the Cusco region (hearth, pottery or coprolite studies; Rowe) | decor 9 | open | Sillar 2000 is modern ethnography |
+| M43 | OCR gaps: Arriaga's blue powder; Cobo's estado in the cantuta height; the chapter of Pizarro's duho passage in other editions | decor 11 | open | |
 
 ## Sun and sky
 
