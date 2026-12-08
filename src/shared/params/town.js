@@ -63,6 +63,10 @@ export const TOWN = {
     width: p('Gate width at the threshold', 1.6, 'm', 'choice'),
     topWidth: p('Gate width under the lintel', 1.35, 'm', 'choice'),
     height: p('Gate height', 2.6, 'm', 'choice'),
+    sill: p('Gate sill above the street outside it; hall A behind the gate takes this floor', 0.1, 'm', 'choice', 'protzen2014',
+      'No sill or court level is recorded for the kanchas (C1). Stone thresholds are known in the town (Chaupi Calle, Fig. 2.11) and at Q\'ellu Raqay (Fig. 4.13). The hall\'s floor follows the street at its gate; the court beyond keeps its own fall, blended to the hall.'),
+    directBelow: p('Narrowest court opening of hall A; below it there is no hall and the gate opens straight into the court', 1.0, 'm', 'inferred', 'gasparini1980',
+      'In the south of Ollantaytambo the gate leads into hall A (Protzen ch. 2). Where a block is too shallow for A to open onto the court, the gate opens directly into it, as at Palkay and in the Cuzco kanchas with a single entrance (G&M pp. 184–187). Threshold of the opening width a choice.'),
   },
   door: {
     width: p('Doorway width at the threshold', 1.0, 'm', 'choice'),
@@ -76,6 +80,13 @@ export const TOWN = {
     doors: p('Great hall doorways', 7, '', 'sourced', 'protzen2014'),
     eave: p('Great hall eave height', 4.5, 'm', 'choice'),
     setback: p('Great hall setback from the street', 2.0, 'm', 'choice'),
+  },
+  // The deep northern row (research/2026-12-08-kancha-entrances-and-northern-blocks.md).
+  north: {
+    alley: p('Width of the north–south alley dividing a northern block', 1.8, 'm', 'inferred', 'protzen2014',
+      'Protzen (Epilogue) found an alley with a channel running north–south through blocks 18 and 20, its ends aligned; width not given, taken as the street module. It replaces the earlier north–south split into two kanchas, for which there is no source.'),
+    built: p('Depth of the built, northern part of a northern compound', 34, 'm', 'choice', 'protzen2014',
+      'The remains of blocks 17–19 lie in their northern parts (ch. 2); depth taken as that of the first row of kanchas (33–35 m). South of it an open walled yard.'),
   },
   // Wall finish (research/2026-12-08-walls-masonry-and-plaster.md): clay
   // plaster to full height on both faces, dressed base included (Protzen

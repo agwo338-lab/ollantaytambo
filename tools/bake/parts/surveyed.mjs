@@ -47,7 +47,7 @@ function doorSpec(o, at) {
   const width = o.attr('width', base.width);
   // Wide openings (the open fronts of halls A) rise to 2.5 m, as in the typology.
   const height = o.attr('height', width > 2 ? 2.5 : base.height);
-  return { at, width, topWidth: o.attr('topWidth', width > 2 ? width * 0.95 : base.topWidth ?? width * 0.85), height, doubleJamb: type === 'double-jamb' };
+  return { at, width, topWidth: o.attr('topWidth', width > 2 ? width * 0.95 : Math.min(base.topWidth ?? Infinity, width * 0.85)), height, doubleJamb: type === 'double-jamb' };
 }
 
 /**
@@ -251,6 +251,15 @@ export function surveyedParts({ anchors = null } = {}) {
       divider,
       fit,
     };
+    // A hall entered by a gate in the compound wall behind it takes the
+    // street's level at the gate (addBuilding, TOWN.gate.sill).
+    if (type === 'A' && backWall) {
+      const gate = F.byKind('opening').filter((o) => o.attr('type', 'door') === 'double-jamb').map((o) => o.points[0]).find((p) => {
+        const q = { x: p.x - r.origin.x, z: p.z - r.origin.z }, u = dot(q, r.e), v = dot(q, r.d);
+        return u > 0 && u < r.L && Math.abs(v) < backWall.thickness + 0.5;
+      });
+      if (gate) spec.gateAt = add(gate, r.d, -(backWall.thickness + 0.6));
+    }
     // Building frame: x' along e, z' along d; rotY(1, 0) = e requires theta = atan2(-e.z, e.x).
     const pl = { theta: Math.atan2(-r.e.z, r.e.x), x: r.origin.x, z: r.origin.z };
     addBuilding(col, SCENE_FRAME, pl, { ...spec, use: type === 'A' ? 'hall' : 'house' }, plaster(f.key), f.key, f.attr('floor', null));

@@ -1540,11 +1540,11 @@
       "note": "Kancha are entered through a double-jambed gateway; in the plan the opening steps from an outer recess to a narrower passage."
      },
      "width": {
-      "value": 0.65,
+      "value": 0.75,
       "status": "sourced",
       "source": "protzen2014",
       "ref": "Fig. 2.13, scaled",
-      "note": "Inner passage between the drawn jambs; the outer recess is about 1.4 m wide and about 0.2 m deep in the plan. Drawn lines may narrow the gap by about 0.1 m."
+      "note": "Inner passage: 0.65 m between the drawn jambs, plus about 0.1 m for the drawn lines, which narrow the gap; the outer recess is about 1.4 m wide and about 0.2 m deep in the plan."
      }
     },
     "note": "At the stone slab bridge over the street channel."
@@ -1576,11 +1576,11 @@
       "note": "Kancha are entered through a double-jambed gateway; in the plan the opening steps from an outer recess to a narrower passage."
      },
      "width": {
-      "value": 0.6,
+      "value": 0.7,
       "status": "sourced",
       "source": "protzen2014",
       "ref": "Fig. 2.13, scaled",
-      "note": "Inner passage between the drawn jambs; the outer recess is about 1.4 m wide and about 0.45 m deep in the plan. Drawn lines may narrow the gap by about 0.1 m."
+      "note": "Inner passage: 0.6 m between the drawn jambs, plus about 0.1 m for the drawn lines, which narrow the gap; the outer recess is about 1.4 m wide and about 0.45 m deep in the plan."
      }
     }
    }
@@ -1787,6 +1787,238 @@
      }
     },
     "note": "Centreline of the drawn wall. The plan draws these walls partly solid (measured) and partly in outline (recorded by eye); the reproduction (about 0.5 m per pixel) does not separate the two reliably along each side, nor resolve gates. Interior walls and the party wall are not traced. The block is not claimed from the typological generator."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2635179,
+     -13.2580108
+    ]
+   },
+   "properties": {
+    "id": "b2-k2w-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K2W from the west long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.263101,
+     -13.2581513
+    ]
+   },
+   "properties": {
+    "id": "b2-k2e-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K2E from the east long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2630702,
+     -13.2581619
+    ]
+   },
+   "properties": {
+    "id": "b3-k3w-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K3W from the west long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.262652,
+     -13.2583029
+    ]
+   },
+   "properties": {
+    "id": "b3-k3e-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K3E from the east long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2634032,
+     -13.2577416
+    ]
+   },
+   "properties": {
+    "id": "b5-k5w-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K5W from the west long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2630021,
+     -13.2578806
+    ]
+   },
+   "properties": {
+    "id": "b5-k5e-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K5E from the east long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2629717,
+     -13.2578912
+    ]
+   },
+   "properties": {
+    "id": "b6-k6w-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K6W from the west long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2625646,
+     -13.2580326
+    ]
+   },
+   "properties": {
+    "id": "b6-k6e-gate",
+    "kind": "opening",
+    "label": "Gate of kancha K6E from the east long street",
+    "source": "protzen2014",
+    "ref": "ch. 2, \"Las kancha\"; ch. 13, \"Entradas\"",
+    "evidence": "inferred",
+    "article": "inca-town-of-ollantaytambo",
+    "attributes": {
+     "type": {
+      "value": "double-jamb",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "PDF p. 105",
+      "note": "Each kancha had its single entrance, a double-jambed gateway, on the side of its long street, leading into hall A."
+     }
+    },
+    "note": "Not resolved in the reproduction of Fig. 2.10. Placed on the traced wall at the centre of the block side, where the typological hall A stands: doors in a long wall were centred (ch. 13), and the gate opens through A's back wall (ch. 2)."
    }
   }
  ]

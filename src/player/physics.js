@@ -17,7 +17,7 @@ export const PLAYER = {
   gravity: 24,
   jumpHeight: 1.25,
   stepHeight: 0.6,
-  radius: 0.3,
+  radius: 0.25, // m: about half a shoulder breadth, so the 0.7 m gates of block 7 pass
   height: 1.8,
   doubleTapMs: 300,
   // Response rates (1/s) for velocity smoothing.
@@ -104,13 +104,20 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
 
   const wasOnGround = state.onGround;
   let dx = v.x * dt, dz = v.z * dt;
-  if (collide) {
-    const cx = collide(p.x, p.y, p.z, dx, 0)[0];
-    if (cx !== dx) v.x = 0;
-    p.x += cx;
-    const cz = collide(p.x, p.y, p.z, 0, dz)[1];
-    if (cz !== dz) v.z = 0;
-    p.z += cz;
+  if (collide && (dx || dz)) {
+    // The whole move first, so that a narrow doorway at any bearing lets the
+    // player through; if it is blocked, slide along each axis in turn.
+    const [mx, mz] = collide(p.x, p.y, p.z, dx, dz);
+    if (mx === dx && mz === dz) {
+      p.x += dx; p.z += dz;
+    } else {
+      const cx = collide(p.x, p.y, p.z, dx, 0)[0];
+      if (cx !== dx) v.x = 0;
+      p.x += cx;
+      const cz = collide(p.x, p.y, p.z, 0, dz)[1];
+      if (cz !== dz) v.z = 0;
+      p.z += cz;
+    }
     dx = dz = 0;
   }
   p.x = Math.min(bounds.maxX, Math.max(bounds.minX, p.x + dx));

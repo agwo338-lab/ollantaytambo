@@ -191,8 +191,28 @@ them ends at the plaza's edges, and only its channel crosses, flush with the
 ground. The two blocks north of it (15 and 16) carry great halls
 facing south onto the plaza, each 37 m long inside with a span of 7.55 m and
 seven doorways, the dimensions Protzen gives for the hall of block 15.[^protzen]
-The northern row of blocks, which is about twice as deep as the others, is
-divided into two kanchas from north to south.
+The northern row of blocks, which is about twice as deep as the others, follows
+what Protzen found there rather than the southern pattern. Each block is
+divided by a north–south alley 1.8 m wide with a drain down its middle, as the
+1993–94 work in blocks 18 and 20 revealed, into a western and an eastern
+compound.[^protzen] Since the remains of blocks 17–19 lie in their northern
+parts, each compound has its buildings in the northern 34 m: a house on the
+north wall, one along the alley and one closing the court to the south, with
+doors to the court and to an open walled yard beyond. The compounds have no
+hall A; the gate opens from the long street straight into the court, the
+arrangement of single-entrance kanchas at Palkay and in Cuzco.[^gm] The
+footprints are modelling choices.
+
+Every kancha has its single gate on its long street. In block 7 the gates are
+traced from Protzen's plan. In blocks 2, 3, 5 and 6 the reproduction of the
+town plan does not resolve them, and they are placed at the centre of the
+block side, behind hall A, as the symmetry of Inca long walls and Protzen's
+account of the entrance through hall A imply. Where a block is too shallow for
+hall A to open onto its court (the two blocks of the third row west of the
+plaza), the gate leads straight into the court. The floor of a hall behind a
+gate takes the street's level at the gate plus a sill of 0.1 m, so that the
+threshold is a step up from the street; how the kanchas met their streets is
+not recorded.
 
 Several dimensions are modelling choices rather than measurements; the
 [model parameters](model-parameters.md) list gives the basis of each value.
@@ -224,6 +244,6 @@ roofs can be baked onto it.
 ## References
 
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 1, 2, 7, 12 and 13 and epilogue.
-[^gm]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press. pp. 68–72, 187–190.
+[^gm]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press. pp. 68–72, 184–190.
 [^valer]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Universidad Nacional de San Antonio Abad del Cusco. Sections 4.3.2 and 4.4.2, pp. 126–135, 174–185; Figs. 26–31.
 [^osm]: OpenStreetMap contributors, ways 23812357, 23803959–23803969, data retrieved 2026.

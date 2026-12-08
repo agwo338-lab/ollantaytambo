@@ -93,7 +93,7 @@ function overlaps(a, b) {
  * @param groundEntry feature-table entry for the lips (they continue the ground)
  * @returns { geometry, albedo, features, cutsGround(a, b, c), summary }
  */
-export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStreet, groundEntry, onPlaza = () => false }) {
+export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStreet, groundEntry, onPlaza = () => false, alleys = [] }) {
   const key = (p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`;
 
   // Distance from the street centre to a side: the traced wall face where a
@@ -203,6 +203,18 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
     }
   }
 
+  // --- Alleys of the deep northern blocks: unpaved, a small drain down the
+  // middle (Protzen, Epilogue: blocks 18 and 20; section a choice) ----------
+  for (const al of alleys) {
+    const t = norm(sub(al.b, al.a));
+    const k = chord(sub(al.a, mul(t, 0.1)), add(al.b, mul(t, 0.1)), { side: 'C', bare: true });
+    k.oL = k.oR = T.north.alley / 2;
+    [k.Ls, k.Rs, k.Le, k.Re] = [add(k.a, mul(k.n, -k.oL)), add(k.a, mul(k.n, k.oR)), add(k.b, mul(k.n, -k.oL)), add(k.b, mul(k.n, k.oR))];
+    const ch = { key: `alley-${al.block}`, spec: ST.channel.cross, wet: false, label: 'Drain of the alley through the block', source: 'protzen2014',
+      ref: 'Epilogue, "Sector Qozqo": a channel along an alley running north–south through blocks 18 and 20; section taken from the Chachacomayoq drain (choice)' };
+    chains.push({ name: 'Alley', slug: ch.key, channel: ch, chords: [k], eps: EPS_CROSS - 0.005 });
+  }
+
   // --- Feature entries ----------------------------------------------------------
   const keys = [groundEntry];
   const entry = (e) => { const i = keys.findIndex((k) => k.key === e.key); return i >= 0 ? i : keys.push(e) - 1; };
@@ -210,7 +222,8 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
     key: `street:${chain.name}`, label: `${chain.name}: paved carriageway`, kind: 'street', pattern: 'paving', evidence: 'inferred', source: 'valer2024',
     ref: 'pp. 133–135, small flat stones in clay mortar, described for Chachacomayoq and Chaupi Calle (restored in cement)',
   });
-  const channelEntry = (ch) => entry({ key: `channel:${ch.key}`, label: ch.label, kind: 'canal', evidence: 'sourced', source: 'valer2024', ref: `${ch.ref}; section restored in cement` });
+  const channelEntry = (ch) => entry(ch.source ? { key: `channel:${ch.key}`, label: ch.label, kind: 'canal', evidence: 'inferred', source: ch.source, ref: ch.ref }
+    : { key: `channel:${ch.key}`, label: ch.label, kind: 'canal', evidence: 'sourced', source: 'valer2024', ref: `${ch.ref}; section restored in cement` });
   const waterEntry = (ch) => entry({
     key: `water:${ch.key}`, label: `Water in the ${ch.label.replace('Water channel', 'channel')}`, kind: 'canal', evidence: 'choice', source: 'valer2024',
     ref: 'a supply channel after Gibaja (Conclusions); the level is a modelling choice',
@@ -243,14 +256,14 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
   for (const chain of chains) {
     const ch = chain.channel;
     const spec = ch?.spec;
-    const paveId = paveEntry(chain);
+    const paveId = chain.chords.every((k) => k.bare) ? 0 : paveEntry(chain);
     // A street ends at the plaza's edge: where both sides of a chord are
     // plaza, the strip is plaza earth, flush, and only the channel crosses.
     const plazaChord = (k) => [0.25, 0.5, 0.75].every((f) => {
       const p = lerp(k.a, k.b, f);
       return onPlaza(add(p, mul(k.n, -(k.oL + 1)))) && onPlaza(add(p, mul(k.n, k.oR + 1)));
     });
-    chain.chords.forEach((k) => { k.plaza = plazaChord(k); });
+    chain.chords.forEach((k) => { k.bare = k.bare || plazaChord(k); });
     // Rows: every chord sampled at ROW, plus the points where a channel run
     // opens or closes; runs are maximal stretches with the same side.
     const sTot = []; let acc = 0;
@@ -321,7 +334,7 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
       const open = run && sMid > run.open0 && sMid < run.open1;
       const w = len(sub(r0.R, r0.L));
       const [lipL, lipR] = lipsOf(k.side, w);
-      const surface = k.plaza ? lip : pave, surfaceId = k.plaza ? 0 : paveId;
+      const surface = k.bare ? lip : pave, surfaceId = k.bare ? 0 : paveId;
       const tDir = new THREE.Vector3(k.t.x, 0, k.t.z);
 
       // Knots across the row: { u (row) => distance from L, y (row, p) => height, cf: cross-fall applies }.

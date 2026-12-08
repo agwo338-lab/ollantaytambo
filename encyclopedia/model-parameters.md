@@ -45,6 +45,8 @@ surface reflectances in red, green and blue.
 | Gate width at the threshold | 1.6 m | Modelling choice |  |
 | Gate width under the lintel | 1.35 m | Modelling choice |  |
 | Gate height | 2.6 m | Modelling choice |  |
+| Gate sill above the street outside it; hall A behind the gate takes this floor | 0.1 m | Modelling choice[^protzen2014] | No sill or court level is recorded for the kanchas (C1). Stone thresholds are known in the town (Chaupi Calle, Fig. 2.11) and at Q'ellu Raqay (Fig. 4.13). The hall's floor follows the street at its gate; the court beyond keeps its own fall, blended to the hall. |
+| Narrowest court opening of hall A; below it there is no hall and the gate opens straight into the court | 1 m | Inferred[^gasparini1980] | In the south of Ollantaytambo the gate leads into hall A (Protzen ch. 2). Where a block is too shallow for A to open onto the court, the gate opens directly into it, as at Palkay and in the Cuzco kanchas with a single entrance (G&M pp. 184–187). Threshold of the opening width a choice. |
 | Doorway width at the threshold | 1 m | Modelling choice |  |
 | Doorway width under the lintel | 0.8 m | Modelling choice |  |
 | Doorway height | 2.1 m | Modelling choice | Gasparini and Margolies give 2.70 m; Protzen describes doors as not much taller than modern ones. |
@@ -53,6 +55,8 @@ surface reflectances in red, green and blue.
 | Great hall doorways | 7 | Documented[^protzen2014] |  |
 | Great hall eave height | 4.5 m | Modelling choice |  |
 | Great hall setback from the street | 2 m | Modelling choice |  |
+| Width of the north–south alley dividing a northern block | 1.8 m | Inferred[^protzen2014] | Protzen (Epilogue) found an alley with a channel running north–south through blocks 18 and 20, its ends aligned; width not given, taken as the street module. It replaces the earlier north–south split into two kanchas, for which there is no source. |
+| Depth of the built, northern part of a northern compound | 34 m | Modelling choice[^protzen2014] | The remains of blocks 17–19 lie in their northern parts (ch. 2); depth taken as that of the first row of kanchas (33–35 m). South of it an open walled yard. |
 | Plaster: coats and thickness per coat | (2, 0.03) count, m | Documented[^protzen2014] | Two coats of 2–4 cm on all clay-mortared masonry, inside and out, to the full height (ch. 12); a third at store P4. |
 | Dressed tuff base left bare on the street faces | 1 flag | Modelling choice[^protzen2014] | Open (C3). Protzen thinks the base was very likely plastered, since the fieldstone above was and no ledge marks where plaster would end (ch. 12). The other reading, taken here: cut-and-fitted work is confined to the outer faces, which is effort spent on being seen. Gateways are bare dressed stone either way. |
 | Height of the dressed base of the compound walls | (0.8, 2.2) m | Documented[^protzen2014] | Varies from block to block, constant within a block (ch. 12); each block takes a value in the range. |
@@ -240,6 +244,7 @@ surface reflectances in red, green and blue.
 ## References
 
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.
+[^gasparini1980]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press.
 [^lee1988]: Lee, Vincent R. (1988). *The Lost Half of Inca Architecture*. Wilson, Wyoming: Sixpac Manco Publications. As relayed by Protzen (2014, ch. 13).
 [^cobo1895]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).
 [^valer2024]: Valer Barcena, Erika (2024). *Importancia del recurso hídrico e identificación de canales prehispánicos de Ollantaytambo*. Thesis, Escuela Profesional de Arqueología, Universidad Nacional de San Antonio Abad del Cusco.

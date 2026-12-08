@@ -103,14 +103,6 @@ function blockFrame(q) {
   return { q, W, D, map, mapNormal };
 }
 
-/** Splits a quad into `n` quads from south to north. */
-function splitQuad(q, n) {
-  return Array.from({ length: n }, (_, i) => {
-    const t0 = i / n, t1 = (i + 1) / n;
-    return [lerpP(q[0], q[3], t0), lerpP(q[1], q[2], t0), lerpP(q[1], q[2], t1), lerpP(q[0], q[3], t1)];
-  });
-}
-
 const rotY = (x, z, theta) => {
   const c = Math.cos(theta), s = Math.sin(theta);
   return [x * c + z * s, -x * s + z * c];
@@ -382,13 +374,15 @@ const evenly = (length, count, spec) =>
 /**
  * Adds a building placed at `pl` in `frame`. Typological buildings (no
  * `feature`) are left out where a feature layer claims their centre or a
- * corner. `floor` overrides the level taken from the ground.
+ * corner. `floor` overrides the level taken from the ground; failing that, a
+ * hall entered by a gate (`spec.gateAt`, the street point outside it in
+ * scene x/z) stands at the street's level plus the sill.
  */
 export function addBuilding(col, frame, pl, spec, color, feature = null, floor = null) {
   const probes = [[0.5, 0.5], [0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => rotY(u * spec.L, v * spec.depth, pl.theta));
   if (!feature && probes.some(([x, z]) => col.isClaimed(frame, pl.x + x, pl.z + z))) return;
   const site = col.ground(frame, pl, spec.L, spec.depth);
-  const level = floor ?? site.floor;
+  const level = floor ?? (spec.gateAt ? col.hf.heightAt(spec.gateAt.x, spec.gateAt.z) + DIM.gate.sill : site.floor);
   const b = building({ ...spec, foundation: site.foundation + (level - site.floor) });
   const put = (g) => place(g, pl);
   col.add('walls', frame, b.walls.map(put), color, level, feature);
@@ -490,6 +484,11 @@ function kanchaBlock(col, frame, seed) {
   const zMid = -D / 2;
   const zS = zMid + lenNS / 2; // south end of A and C
   const zN = zMid - lenNS / 2;
+  // Hall A's court front: two wide openings either side of a central pier.
+  // Where the block is too shallow for them, there is no hall and the gate
+  // opens straight into the court (research 2026-12-08 entrances, 4.3).
+  const t0 = DIM.inner, runA = lenNS - 2 * t0, pier = 1.0, endA = 1.2, wA = (runA - pier - 2 * endA) / 2;
+  const hallA = lenNS > 3 && wA >= DIM.gate.directBelow;
 
   // The compound walls are the back walls of A, B and D, so they carry those
   // buildings' niches and vents (Protzen ch. 2): six niches and three vents
@@ -521,7 +520,7 @@ function kanchaBlock(col, frame, seed) {
   // West and east walls run north→south so the gate sits at A's centre
   // (block-local z = zMid); positions along them are -T - z.
   const gateAt = D / 2 - T, gw = DIM.gate.width / 2 + 0.55;
-  const aNiches = lenNS > 3 ? [
+  const aNiches = hallA ? [
     ...nicheRow(3, -T - zS + t + 0.4, gateAt - gw), ...nicheRow(3, gateAt + gw, -T - zN - t - 0.4),
   ] : [];
   addCompoundWall(col, frame, { x: 0, z: -T }, { x: 0, z: -D + T }, { x: 1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[0], { niches: aNiches }, base);
@@ -532,12 +531,12 @@ function kanchaBlock(col, frame, seed) {
     { batter: { outer: o / 2, inner: -o / 2 } }, -1);
   if (lenNS > 3) { party(-T, zS); party(zN, -D + T); } else party(-T, -D + T);
 
-  if (lenNS > 3) {
+  if (hallA) {
     // A: open entrance halls with two wide openings, a central pier with a
     // stone ring, a niche at each end of the front, two niches and a narrow
     // door to the corner court in the south wall, three in the north wall
     // (Protzen ch. 2, Fig. 2.24).
-    const run = lenNS - 2 * t, pier = 1.0, end = 1.2, w = (run - pier - 2 * end) / 2;
+    const run = runA, end = endA, w = wA;
     const openings = [
       { at: end + w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
       { at: run - end - w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
@@ -545,9 +544,12 @@ function kanchaBlock(col, frame, seed) {
     const narrow = [{ at: (depthA - t) / 2, width: 0.8, topWidth: 0.65, height: 2.0 }]; // size: modelling choice
     const fitA = (southFirst) => ({ frontNiches: true, rings: [run / 2],
       endNiches: southFirst ? [2, 3] : [3, 2], endDoors: southFirst ? [narrow, []] : [[], narrow] });
-    const specA = { L: lenNS, depth: depthA, eave: DIM.eave, roof: 'hip', front: w > 0.8 ? openings : [], use: 'hall', backFace: T };
-    addBuilding(col, frame, { theta: Math.PI / 2, x: 0, z: zS }, { ...specA, fit: fitA(true) }, inner(0));
-    addBuilding(col, frame, { theta: -Math.PI / 2, x: W, z: zN }, { ...specA, fit: fitA(false) }, inner(1));
+    const specA = { L: lenNS, depth: depthA, eave: DIM.eave, roof: 'hip', front: openings, use: 'hall', backFace: T };
+    addBuilding(col, frame, { theta: Math.PI / 2, x: 0, z: zS }, { ...specA, fit: fitA(true), gateAt: frame.map(-0.6, zMid) }, inner(0));
+    addBuilding(col, frame, { theta: -Math.PI / 2, x: W, z: zN }, { ...specA, fit: fitA(false), gateAt: frame.map(W + 0.6, zMid) }, inner(1));
+  }
+  if (lenNS > 3) {
+    const run = runA;
     // C: two storeys over the party wall, three doors to each courtyard with
     // niches beside them and two stone rings between, eight niches along the
     // party wall in each room, two in each gable and a window under the apex.
@@ -573,6 +575,65 @@ function kanchaBlock(col, frame, seed) {
     }
   }
 }
+
+/**
+ * A deep northern block (rows over 60 m): two compounds, west and east, either
+ * side of a north–south alley with a channel (Protzen, Epilogue, blocks 18 and
+ * 20). In each, three buildings in the northern part around a court entered by
+ * a gate from the long street straight into the court (no hall A; G&M
+ * pp. 184–187 for the type), and to the south an open walled yard reached
+ * past the ends of the southern house. Footprints are modelling choices.
+ */
+function northBlock(col, frame, seed) {
+  const { W, D } = frame;
+  const T = DIM.perimeter.thickness, g = DIM.court, t = DIM.inner;
+  const block = Math.floor(seed / 7);
+  const clay = rand(block * 31 + 3) < 0.5 ? 0 : 1;
+  const inner = (k) => PLASTER[rand(seed * 2 + k) < 0.25 ? 1 - clay : clay];
+  const base = baseHeight(block);
+  const half = W / 2, a2 = DIM.north.alley / 2;
+  const built = Math.min(DIM.north.built, D - 12);
+  const zY = -D + built; // the yard's north edge, behind house D
+  const depthB = T + DIM.spanB + t, depthD = DIM.spanB + 2 * t, depthE = T + DIM.spanA + t;
+  const zCourtN = -D + depthB, zCourtS = zY - depthD, zc = (zCourtN + zCourtS) / 2;
+  const gate = [{ ...DIM.gate, at: -T - zc }];
+  for (const k of [0, 1]) {
+    const x0 = k ? half + a2 : 0, x1 = k ? W : half - a2; // outer faces
+    const street = k ? x1 : x0, alley = k ? x0 : x1, out = k ? 1 : -1; // street side, alley side
+    const color = PLASTER[clay];
+    // South and north walls across the compound, street and alley walls between them.
+    addCompoundWall(col, frame, { x: x0, z: 0 }, { x: x1, z: 0 }, { x: 0, z: -1 }, T, [], color, {}, base);
+    addCompoundWall(col, frame, { x: x1, z: -D }, { x: x0, z: -D }, { x: 0, z: 1 }, T, [], color, {}, base);
+    addCompoundWall(col, frame, { x: street, z: -T }, { x: street, z: -D + T }, { x: -out, z: 0 }, T, gate, color, {}, base);
+    addCompoundWall(col, frame, { x: alley, z: -T }, { x: alley, z: -D + T }, { x: out, z: 0 }, T, [], color, {}, base);
+    const xi0 = x0 + T, xi1 = x1 - T;
+    const L = Math.min(DIM.maxLength, xi1 - xi0 - 2 * g), xm = (xi0 + xi1) / 2;
+    const doors = evenly(L - 2 * t, 2, DIM.door);
+    const fitB = { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [(L - 2 * t) / 2] };
+    // B: on the north wall, facing the court.
+    addBuilding(col, frame, { theta: 0, x: xm - L / 2, z: -D }, { L, depth: depthB, eave: DIM.eave, roof: 'gable', front: doors, backFace: T, fit: fitB }, inner(3 * k));
+    // D: free-standing between court and yard, doors to both (several
+    // entrances, as Protzen notes for the kancha of block 20).
+    addBuilding(col, frame, { theta: Math.PI, x: xm + L / 2, z: zY }, { L, depth: depthD, eave: DIM.eave, roof: 'gable', front: doors,
+      back: { doors: [{ ...DIM.door, at: (L - 2 * t) / 2 }] }, fit: { endNiches: 3, frontNiches: true, gableWindow: true, gablePegs: true } }, inner(3 * k + 1));
+    // E: along the alley wall, facing the court.
+    const LE = Math.min(DIM.maxLength, zCourtS - zCourtN - 2 * g);
+    if (LE > 4) {
+      const specE = { L: LE, depth: depthE, eave: DIM.eave, roof: 'gable', front: evenly(LE - 2 * t, 2, DIM.door), backFace: T,
+        fit: { endNiches: 2, frontNiches: true, gableWindow: true, gablePegs: true } };
+      const zN = zc - LE / 2, zS = zc + LE / 2;
+      addBuilding(col, frame, k ? { theta: Math.PI / 2, x: alley, z: zS } : { theta: -Math.PI / 2, x: alley, z: zN }, specE, inner(3 * k + 2));
+    }
+    // Court and yard, for the life layer.
+    const ring = (xa, xb, za, zb) => [[xa, za], [xb, za], [xb, zb], [xa, zb]].map(([x, z]) => frame.map(x, z));
+    const xs = k ? [xi0 + depthE - T, xi1] : [xi0, xi1 - depthE + T];
+    if (!col.isClaimed(frame, xm, zc)) col.anchors.push({ type: 'kancha', seed: seed * 2 + k, claimedOut: true, ring: ring(xs[0], xs[1], zCourtN, zCourtS) });
+    if (!col.isClaimed(frame, xm, (zY - T) / 2)) col.anchors.push({ type: 'kancha', seed: seed * 2 + 7 + k, claimedOut: true, ring: ring(xi0, xi1, zY, -T) });
+  }
+}
+
+/** The deep blocks of the northern row. */
+const isDeep = (frame) => frame.D > 60;
 
 /** The two courtyards of a kancha block, for the life layer, unless claimed. */
 function kanchaCourts(col, frame, seed) {
@@ -638,6 +699,8 @@ export function townParts({ anchors: surveyed = [] } = {}) {
 
   let plaza = null;
   const plazaQuads = [];
+  const alleys = []; // north–south alleys of the deep blocks
+  const W2 = (f) => f.W / 2;
   grid.blocks.forEach((b, i) => {
     const q = insetQuad(b.corners, [halfStreet, halfStreet, halfStreet, halfStreet]);
     const key = `${b.row},${b.col}`;
@@ -648,10 +711,8 @@ export function townParts({ anchors: surveyed = [] } = {}) {
     }
     if (key === '4,1' || key === '4,2') return hallBlock(col, blockFrame(q), i);
     const frame = blockFrame(q);
-    // Very deep blocks (the northern row) hold two kanchas north to south
-    // (modelling choice).
-    const parts = frame.D > 60 ? splitQuad(q, 2) : [q];
-    parts.forEach((pq, k) => { kanchaBlock(col, blockFrame(pq), i * 7 + k); kanchaCourts(col, blockFrame(pq), i * 7 + k); });
+    if (isDeep(frame)) { northBlock(col, frame, i * 7); alleys.push({ a: frame.map(W2(frame), 0), b: frame.map(W2(frame), -frame.D), block: i }); return; }
+    kanchaBlock(col, frame, i * 7); kanchaCourts(col, frame, i * 7);
   });
 
   // Level platforms under every building, typological and surveyed, and
@@ -693,7 +754,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
     return [0, 1, 2].map((k) => base[k] + (local[k] * jitter - base[k]) * town);
   };
   const streets = buildStreets({
-    grid, ground: hf, groundAlbedo, nearestWall, halfStreet, onPlaza,
+    grid, ground: hf, groundAlbedo, nearestWall, halfStreet, onPlaza, alleys,
     groundEntry: { key: 'part:town-ground', label: 'Streets and courtyards', kind: 'part', evidence: 'measured' },
   });
   console.log(streets.summary);
