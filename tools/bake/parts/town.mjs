@@ -229,7 +229,8 @@ export class Collector {
         }
         sub.setAttribute('zone', new THREE.BufferAttribute(z, 1));
       }
-      sub = mergeVertices(sub, 1e-4);
+      if (g.userData.smooth) { sub.deleteAttribute('normal'); sub = mergeVertices(sub, 1e-4); sub.computeVertexNormals(); }
+      else sub = mergeVertices(sub, 1e-4);
       const zone = sub.attributes.zone?.array;
       const p = sub.attributes.position.array;
       const n = sub.attributes.normal.array;
@@ -515,18 +516,50 @@ function addCompoundWall(col, frame, a, b, inward, thickness, doors, color, extr
 /**
  * A cap of clay over the head of a free-standing wall, a little proud of
  * both faces, so the rain runs off (modelling choice; no evidence at the
- * site). Under roofs it is hidden in the thatch.
+ * site). Under roofs it is hidden in the thatch. It is laid by hand: a
+ * rounded crown whose height and overhang wander along the wall, so the
+ * wall head does not read as a ruled edge against the sky. Its normals are
+ * smooth (the crown is round, and its small faces keep vertex light).
  */
 export function coping({ a, b, inward, thickness, height, batter }) {
-  const h = DIM.wall.coping, o = 0.05;
-  const c0 = height * (batter?.outer ?? 0) - o, c1 = thickness + height * (batter?.inner ?? 0) + o;
-  const at = (p, c, y) => new THREE.Vector3(p.x + inward.x * c, y, p.z + inward.z * c);
-  const box = [a, b].flatMap((p) => [at(p, c0, height - 0.03), at(p, c1, height - 0.03), at(p, c1 - o, height + h), at(p, c0 + o, height + h)]);
-  const [p0, p1, p2, p3, q0, q1, q2, q3] = box;
-  const quads = [[p0, p1, p2, p3], [q3, q2, q1, q0], [p0, p3, q3, q0], [p1, q1, q2, p2], [p3, p2, q2, q3], [p0, q0, q1, p1]];
-  const pts = quads.flatMap(([w, x, y, z]) => [w, x, y, w, y, z]);
+  const h = DIM.wall.coping, L = dist(a, b);
+  const c0 = height * (batter?.outer ?? 0), c1 = thickness + height * (batter?.inner ?? 0);
+  const seed = Math.round(a.x * 7.3 + a.z * 13.1 + b.x * 3.7 + b.z * 5.9);
+  const ph = [0, 1, 2, 3, 4, 5].map((k) => rand(seed * 11 + k) * 2 * Math.PI);
+  // Smooth wander along the wall, in [-1, 1].
+  const wave = (s, k) => 0.6 * Math.sin(s / 1.7 + ph[k]) + 0.4 * Math.sin(s / 0.63 + ph[k + 1]);
+  const m = Math.max(1, Math.ceil(L / 0.45));
+  const y0 = height - 0.03;
+  // Cross-section, outer edge to inner edge: (fraction across, fraction of crown height).
+  const prof = [[0, 0], [0.04, 0.45], [0.16, 0.82], [0.5, 1], [0.84, 0.82], [0.96, 0.45], [1, 0]];
+  const rings = [];
+  for (let i = 0; i <= m; i++) {
+    const t = i / m, s = t * L;
+    const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+    const crown = h * (1 + 0.28 * wave(s, 0));
+    const lip = 0.05 + 0.02 * wave(s, 2);
+    const shift = 0.015 * wave(s, 4);
+    const lo = c0 - lip + shift, hi = c1 + lip + shift;
+    rings.push(prof.map(([f, k]) => new THREE.Vector3(p.x + inward.x * (lo + f * (hi - lo)), y0 + k * crown, p.z + inward.z * (lo + f * (hi - lo)))));
+  }
+  const pts = [];
+  const quad = (w, x, y, z) => pts.push(w, x, y, w, y, z);
+  const n = prof.length;
+  for (let i = 0; i < m; i++) {
+    const r = rings[i], q = rings[i + 1];
+    for (let j = 0; j < n - 1; j++) quad(r[j], r[j + 1], q[j + 1], q[j]);
+    quad(r[n - 1], r[0], q[0], q[n - 1]); // underside
+  }
+  // End caps, fanned from the middle of the base.
+  for (const [r, flip] of [[rings[0], false], [rings[m], true]]) {
+    const c = r[0].clone().add(r[n - 1]).multiplyScalar(0.5);
+    for (let j = 0; j < n - 1; j++) flip ? pts.push(c, r[j], r[j + 1]) : pts.push(c, r[j + 1], r[j]);
+  }
+  // Faces wind outward whichever side of a→b the wall's inside lies.
+  if ((b.z - a.z) * inward.x - (b.x - a.x) * inward.z > 0) for (let i = 0; i < pts.length; i += 3) [pts[i + 1], pts[i + 2]] = [pts[i + 2], pts[i + 1]];
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.flatMap((v) => [v.x, v.y, v.z])), 3));
+  g.userData.smooth = true;
   return g;
 }
 
