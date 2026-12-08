@@ -219,7 +219,11 @@ At Ollantaytambo terraces line the Urubamba, climb the valley sides and
 cover the Patakancha fan on which the town stands, some sunk into the fan
 for a warmer microclimate.[^protzen-estate] Protzen concludes that such
 elaborate terracing was above all a feature of royal estates rather than a
-general policy of the state.[^protzen-concl] The terraces and rivers of
+general policy of the state.[^protzen-concl] The gridded town of
+Ollantaytambo itself stands on an artificial esplanade between the Patakancha
+and the promontory of Pinkuylluna that keeps a gentle fall,[^protzen-estate]
+and the water channels of its long streets run with that fall, at 2 to 5 cm
+per metre.[^valer] The terraces and rivers of
 Ollantaytambo are described in
 [Landscape of Ollantaytambo in 1536](landscape-of-ollantaytambo-in-1536.md).
 
@@ -285,7 +289,9 @@ OpenStreetMap centrelines of the present streets, which keep the Inca lines.
 Most blocks hold pairs of typological kancha; block 7 is traced from
 Protzen's survey plan. Streets are paved and carry the supply channels and
 drains that Valer recorded. Two blocks are left open as the plaza, with
-great halls facing it from the north. No *usnu* is modelled, since none is
+great halls facing it from the north. Each building stands on a level
+platform at its floor, with a level apron before its doorways, and the courts
+keep the fall of the esplanade between them. No *usnu* is modelled, since none is
 known for the town, and the storehouses and terraces are not yet modelled.
 Details are given in [Inca town of Ollantaytambo](inca-town-of-ollantaytambo.md).
 

@@ -68,6 +68,21 @@ export const LIFE = {
       [[0.5, 0.44, 0.34], [0.32, 0.24, 0.16], [0.12, 0.08, 0.055], [0.33, 0.045, 0.05], [0.42, 0.28, 0.07]], 'linear RGB', 'choice', 'metCollection',
       'Commoner cloth was mostly undyed camelid fibre with narrow dyed bands; red and yellow after Met 308120.'),
   },
+  niche: {
+    fill: p('Niches holding something', 0.4, 'fraction', 'choice', 'cobo1895',
+      'Cobo: no chests or cupboards; clothing and goods were kept in jars. What stood in the niches is not recorded; folded cloth, small jars, gourds and cups are a choice.'),
+    gourd: p('Gourd bowl (mate) diameter', 0.16, 'm', 'choice', 'rowe1946', 'Rowe (1946) lists gourd containers among household vessels; size a choice.'),
+  },
+  potato: {
+    perKancha: p('Potato heaps per courtyard', [0, 2], 'count', 'choice', 'cobo1895',
+      'Cobo: potatoes are harvested in May and June and spread on the ground; whether chuño was made at 2,790 m is open (M13), so fresh heaps only.'),
+    tuber: p('Potato tuber length', [0.05, 0.08], 'm', 'sourced', 'cobo1895', 'Cobo: commonly the size of a hen\'s egg.'),
+    colours: p('Potato skin colours (white, yellow, purple, red) and shares',
+      [[0.3, 0.24, 0.15, 0.35], [0.36, 0.28, 0.12, 0.3], [0.1, 0.045, 0.07, 0.2], [0.26, 0.08, 0.07, 0.15]], 'linear RGB, share', 'choice', 'cobo1895',
+      'Cobo names white, yellow, purple and red potatoes; reflectances and shares a choice, dulled by soil.'),
+  },
+  mamasara: p('Small bin (pirua) of the Mamasara: width, depth, height', [0.45, 0.35, 0.35], 'm', 'inferred', 'cobo1895',
+    'Cobo, Bk. 13 ch. 27: in the month of the maize harvest each household put the best maize of its field, wrapped in its finest cloths, in a small bin called pirua and venerated it as the mother of maize. Size a choice.'),
   house: {
     bedding: p('Sleeping blanket (chusi) on a mat, folded by day: blanket size', [2.0, 1.5], 'm', 'inferred', 'cobo1895',
       'Cobo, Bk. 14 ch. 4, and Rowe (1946, p. 224): the household slept on the floor under one thick wool chusi, half under and half over, on straw or a mat; no bed frames. Size a choice near the mantle Cobo gives (1.88 × 1.46 m).'),

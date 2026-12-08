@@ -20,6 +20,8 @@ surface reflectances in red, green and blue.
 | Building front and end wall thickness | 0.8 m | Documented[^protzen2014] | Mortared fieldstone walls are 65–90 cm thick, most about 80 cm; walls carrying an upper floor 1 m or more (Protzen ch. 12). |
 | Foundation trench depth | 0.4 m | Documented[^protzen2014] | Trenches of 30–50 cm on unstable ground, the footing 8–15 cm wider than the wall on each face; on bedrock, a level seat cut in the rock (Protzen ch. 13). |
 | Open corner between buildings | 1.5 m | Modelling choice |  |
+| Level apron before a building's doorways | 1.5 m | Modelling choice[^protzen2014] | Each building stands on a level platform at its floor, with an apron of the same level before its doors; the court keeps the gentle fall of the artificial terrace the town stands on (Protzen ch. 1) between them. Inca builders cut level seats for walls and stepped buildings with the slope (ch. 3, 4, 13); how the kancha courts of Ollantaytambo met their buildings is not recorded. |
+| Distance over which a platform meets the court's natural fall | 2 m | Modelling choice |  |
 | Eave height, single-storey buildings | 3 m | Modelling choice |  |
 | Eave height, two-storey house C | 4.6 m | Modelling choice |  |
 | Clear span, hall A | 4 m | Modelling choice |  |
@@ -110,6 +112,12 @@ surface reflectances in red, green and blue.
 | Warp length between the beams | 1.9 m | Modelling choice[^cobo1895] | Long enough for Cobo's tunic web of two varas (1.67 m). |
 | Web width | 0.73 m | Documented[^cobo1895] | Cobo, Bk. 14 ch. 2: the tunic woven in one piece three and a half palmos wide; Met tunics 0.74–0.77 m. |
 | Cloth colours (undyed cream, fawn, brown; red and golden yellow bands) | (0.5, 0.44, 0.34); (0.32, 0.24, 0.16); (0.12, 0.08, 0.055); (0.33, 0.045, 0.05); (0.42, 0.28, 0.07) | Modelling choice[^metCollection] | Commoner cloth was mostly undyed camelid fibre with narrow dyed bands; red and yellow after Met 308120. |
+| Niches holding something | 0.4 fraction | Modelling choice[^cobo1895] | Cobo: no chests or cupboards; clothing and goods were kept in jars. What stood in the niches is not recorded; folded cloth, small jars, gourds and cups are a choice. |
+| Gourd bowl (mate) diameter | 0.16 m | Modelling choice[^rowe1946] | Rowe (1946) lists gourd containers among household vessels; size a choice. |
+| Potato heaps per courtyard | (0, 2) count | Modelling choice[^cobo1895] | Cobo: potatoes are harvested in May and June and spread on the ground; whether chuño was made at 2,790 m is open (M13), so fresh heaps only. |
+| Potato tuber length | (0.05, 0.08) m | Documented[^cobo1895] | Cobo: commonly the size of a hen's egg. |
+| Potato skin colours (white, yellow, purple, red) and shares | (0.3, 0.24, 0.15, 0.35); (0.36, 0.28, 0.12, 0.3); (0.1, 0.045, 0.07, 0.2); (0.26, 0.08, 0.07, 0.15) linear RGB, share | Modelling choice[^cobo1895] | Cobo names white, yellow, purple and red potatoes; reflectances and shares a choice, dulled by soil. |
+| Small bin (pirua) of the Mamasara: width, depth, height | (0.45, 0.35, 0.35) m | Inferred[^cobo1895] | Cobo, Bk. 13 ch. 27: in the month of the maize harvest each household put the best maize of its field, wrapped in its finest cloths, in a small bin called pirua and venerated it as the mother of maize. Size a choice. |
 | Sleeping blanket (chusi) on a mat, folded by day: blanket size | (2, 1.5) m | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 4, and Rowe (1946, p. 224): the household slept on the floor under one thick wool chusi, half under and half over, on straw or a mat; no bed frames. Size a choice near the mantle Cobo gives (1.88 × 1.46 m). |
 | Doorways with a cane hurdle leaning beside them | 0.35 fraction | Inferred[^cobo1895] | Cobo, Bk. 14 ch. 3: doorways were closed with cane or wicker hurdles (cañizos o zarzos) propped with stones; Rowe (1946) gives a hanging held by a stone. By day the hurdle stands aside (choice). |
 | Sacks and bundles per house | (0, 3) count | Modelling choice |  |
@@ -167,3 +175,4 @@ surface reflectances in red, green and blue.
 [^bingham1915]: Bingham, Hiram (1915). "Types of Machu Picchu pottery". *American Anthropologist* 17(2): 257–271.
 [^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
 [^garcilaso1609]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.
+[^rowe1946]: Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.

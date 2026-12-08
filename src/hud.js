@@ -14,5 +14,7 @@ export function updateHud(el, player) {
   const { x, y, z } = player.position;
   const { lat, lon } = sceneToLonLat(x, z);
   const mode = player.flying ? `Flying ×${player.flyScale.toFixed(2)}` : player.sprinting ? 'Sprinting' : 'Walking';
-  el.textContent = `${mode} · ${y.toFixed(0)} m · ${Math.abs(lat).toFixed(5)}° S ${Math.abs(lon).toFixed(5)}° W`;
+  const text = `${mode} · ${y.toFixed(0)} m · ${Math.abs(lat).toFixed(5)}° S ${Math.abs(lon).toFixed(5)}° W`;
+  // Only touch the DOM when the text changes: a write per frame costs layout.
+  if (el.textContent !== text) el.textContent = text;
 }

@@ -17,6 +17,11 @@ export const TOWN = {
   foundation: p('Foundation trench depth', 0.4, 'm', 'sourced', 'protzen2014',
     'Trenches of 30–50 cm on unstable ground, the footing 8–15 cm wider than the wall on each face; on bedrock, a level seat cut in the rock (Protzen ch. 13).'),
   court: p('Open corner between buildings', 1.5, 'm', 'choice'),
+  platform: {
+    apron: p('Level apron before a building\'s doorways', 1.5, 'm', 'choice', 'protzen2014',
+      'Each building stands on a level platform at its floor, with an apron of the same level before its doors; the court keeps the gentle fall of the artificial terrace the town stands on (Protzen ch. 1) between them. Inca builders cut level seats for walls and stepped buildings with the slope (ch. 3, 4, 13); how the kancha courts of Ollantaytambo met their buildings is not recorded.'),
+    blend: p('Distance over which a platform meets the court\'s natural fall', 2.0, 'm', 'choice'),
+  },
   eave: p('Eave height, single-storey buildings', 3.0, 'm', 'choice'),
   eaveC: p('Eave height, two-storey house C', 4.6, 'm', 'choice'),
   spanA: p('Clear span, hall A', 4.0, 'm', 'choice'),

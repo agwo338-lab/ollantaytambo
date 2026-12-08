@@ -132,7 +132,16 @@ kancha follows the arrangement Protzen describes:[^protzen]
   courtyard.
 
 Compound walls are 1.0 m thick and 3 m high and follow the slope of the
-ground. Roofs are thatched and pitched at 57.5°, a value within both of
+ground. The town's esplanade falls toward the south-south-west, so that in
+the model a court drops between 1 and 6 m from end to end, half of them by
+nearly 3 m. Each building stands on a level platform at its floor, and the
+ground before its doorways is levelled to the same height for 1.5 m, so that
+thresholds meet the court; the platforms blend into the court's natural fall
+over 2 m. This follows the Inca practice of levelling for buildings and
+stepping them with the slope (see
+[Inca architecture](inca-architecture.md)); how the courts of Ollantaytambo
+met their buildings is not recorded, and the arrangement is a modelling
+choice. Roofs are thatched and pitched at 57.5°, a value within both of
 Protzen's ranges. Walls are plastered in ochre or red; the colour is chosen
 per kancha. Outer faces lean inwards by 4° and inner faces stand vertical, so
 walls thin towards the top; roofs sit on the narrowed wall heads.

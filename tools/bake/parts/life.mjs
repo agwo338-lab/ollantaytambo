@@ -31,6 +31,9 @@ const ENTRIES = {
   bedding: { label: 'Sleeping mat and blanket (chusi)', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4; Rowe 1946, p. 224' },
   sack: { label: 'Sacks of stores', evidence: 'choice', source: null },
   hurdle: { label: 'Cane door hurdle', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 3: doorways closed with cane or wicker hurdles propped with stones' },
+  niche: { label: 'Goods in a wall niche', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 14 ch. 4: goods kept in jars, no chests or cupboards; niche contents unrecorded' },
+  potato: { label: 'Potatoes of the June harvest', evidence: 'inferred', source: 'cobo1895', ref: 'Potatoes harvested in May and June; heaps in the court a choice' },
+  mamasara: { label: 'Small bin (pirua) of the Mamasara', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 13 ch. 27: the best maize, wrapped in fine cloth, kept in a small bin' },
 };
 const KEYS = Object.keys(ENTRIES);
 
@@ -48,8 +51,8 @@ function houseFrame(h) {
   return { o, ex: unit(sub(h.map(1, 0), o)), ez: unit(sub(h.map(0, 1), o)) };
 }
 
-export function lifePart(anchors) {
-  const { ground } = loadTerrain();
+/** `ground`: the levelled town ground (./town.mjs), so objects stand on the platforms. */
+export function lifePart(anchors, ground = loadTerrain().ground) {
   const F = loadFeatures();
   const houses = anchors.filter((a) => a.type === 'house').map((h) => ({ ...h, ...houseFrame(h) }));
   const courts = anchors.filter((a) => a.type === 'kancha');
@@ -139,6 +142,21 @@ export function lifePart(anchors) {
   }
 
   // --- Houses ------------------------------------------------------------------
+  // (Courts get potatoes in a second pass so that the earlier placements keep their random draws.)
+  for (const court of courts) {
+    const r = rng(court.seed * 13 + 5);
+    const xs = court.ring.map((p) => p.x), zs = court.ring.map((p) => p.z);
+    const n = V.potato.perKancha[0] + Math.floor(r() * (V.potato.perKancha[1] - V.potato.perKancha[0] + 1));
+    for (let k = 0; k < n; k++) {
+      for (let i = 0; i < 30; i++) {
+        const p = { x: Math.min(...xs) + r() * (Math.max(...xs) - Math.min(...xs)), z: Math.min(...zs) + r() * (Math.max(...zs) - Math.min(...zs)) };
+        if (!freeRect(court, p, { x: 1, z: 0 }, 1.8, 1.8)) continue;
+        put('potato', O.potatoHeap(r), p, { x: 0, z: 1 }, { y: ground.heightAt(p.x, p.z) - 0.04 });
+        break;
+      }
+    }
+  }
+
   for (const [hi, h] of houses.entries()) {
     const r = rng(hi * 31 + 17 + Math.round(h.o.x * 10) + Math.round(h.o.z * 100));
     const world = (x, z) => ({ x: h.o.x + h.ex.x * x + h.ez.x * z, z: h.o.z + h.ex.z * x + h.ez.z * z });
@@ -172,6 +190,13 @@ export function lifePart(anchors) {
           break;
         }
       }
+    }
+    // Goods in the wall niches (house floors are level: niches sit at level + sill).
+    const rn = rng(hi * 53 + 11);
+    for (const n of h.niches ?? []) {
+      if (rn() >= V.niche.fill) continue;
+      const p = world(n.x, n.z);
+      put('niche', O.nicheGoods(rn, n.width), p, dir(n.open.x, n.open.z), { y: h.level + n.sill + 0.005 });
     }
     if (h.use === 'hall') {
       // Entrance halls: chicha jars and sacks along the back (choice); none in the great halls.
@@ -221,6 +246,8 @@ export function lifePart(anchors) {
           if (r() < 0.6) for (const s of [-1, 1]) put('kero', O.kero(V.kero, r), world(hx + side * 0.45 + s * 0.09, fz), f);
         }
       }
+      // The Mamasara bin in a far corner, opposite the sacks' first corner.
+      if (room === rooms.at(-1)) put('mamasara', O.mamasara(r), world(x1 - 0.45, far - inward * 0.35), dir(0, inward));
       // Bedding along the far wall, clear of the stove's end.
       const bx = x0 + 1.1 + r() * Math.max(0, x1 - x0 - 2.2);
       put('bedding', O.bedding(r), world(bx, far - inward * 0.55), dir(0, -inward));
@@ -245,6 +272,6 @@ export function lifePart(anchors) {
   console.log(`life: ${houses.length} houses, ${courts.length} courts; ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ')}`);
   return {
     name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice',
-    geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 100, step: [0.002, 0.002, 0.002],
+    geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 25, step: [0.002, 0.002, 0.002], // small tiles: the viewer culls them by distance
   };
 }

@@ -19,8 +19,9 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
+import { levelGround } from '../town/platforms.mjs';
 import { buildStreets } from '../town/streets.mjs';
-import { gableRoof, hipRoof, place, subdivide, wall } from '../town/shapes.mjs';
+import { gableRoof, hipRoof, place, subdivide, wall, wall as shapeWall } from '../town/shapes.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
 
@@ -217,6 +218,9 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const t = thickness;
   const TAN = Math.tan(pitch);
   const walls = [];
+  // Niches as built, for the life layer: { at, sill, width, height } along a→b, opening on the face `thickness` in.
+  const niches = [];
+  const wall = (o) => { if (o.niches?.length) niches.push({ a: o.a, b: o.b, inward: o.inward, thickness: o.thickness, niches: o.niches }); return shapeWall(o); };
   const gable = roof === 'gable' ? (depth / 2) * TAN : 0;
   const hasBack = !!(back || frontBoth);
   const z0 = hasBack ? 0 : 0.05; // keep clear of the compound wall's face
@@ -284,7 +288,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const roofs = roof === 'none' ? [] : [roof === 'gable'
     ? gableRoof({ length: L, span: depth - 2 * lean, eave, pitch }).translate(0, 0, lean)
     : hipRoof({ length: L - 2 * lean, span: depth - 2 * lean, eave, pitch }).translate(lean, 0, lean)];
-  return { walls, roofs };
+  return { walls, roofs, niches };
 }
 
 const evenly = (length, count, spec) =>
@@ -313,6 +317,12 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
     back: spec.backFace ?? (spec.back || spec.frontBoth ? t : 0.05),
     front: spec.front ?? [], backDoors: spec.frontBoth ? spec.back?.doors ?? spec.front ?? [] : spec.back?.doors ?? [],
     frontBoth: !!spec.frontBoth, divider: spec.divider?.thickness ?? 0, rings: spec.fit?.rings ?? [],
+    // Niches in the building frame: a point inside the recess on its floor, the direction it opens to, its size.
+    niches: b.niches.flatMap(({ a, b: e, inward, thickness, niches }) => {
+      const l = Math.hypot(e.x - a.x, e.z - a.z), sx = (e.x - a.x) / l, sz = (e.z - a.z) / l;
+      return niches.map((n) => ({ x: a.x + sx * n.at + inward.x * (thickness - 0.13), z: a.z + sz * n.at + inward.z * (thickness - 0.13),
+        open: { x: -inward.x, z: -inward.z }, sill: n.sill, width: n.width, height: n.height }));
+    }),
     map: (x, z) => { const [a, c] = rotY(x, z, pl.theta); return frame.map(a + pl.x, c + pl.z); },
   });
 }
@@ -481,7 +491,7 @@ function quadDistance(q, p) {
  * (surveyed structures are built by ./surveyed.mjs). Returns its parts, the
  * terrain cells its ground patch replaces, and a spawn point on the plaza.
  */
-export function townParts() {
+export function townParts({ anchors: surveyed = [] } = {}) {
   const terrain = loadTerrain();
   const { ground: hf, meta } = terrain; // the edited ground
   const grid = loadGrid();
@@ -507,6 +517,11 @@ export function townParts() {
     parts.forEach((pq, k) => { kanchaBlock(col, blockFrame(pq), i * 7 + k); kanchaCourts(col, blockFrame(pq), i * 7 + k); });
   });
 
+  // Level platforms under every building, typological and surveyed, and
+  // before its doors; compound walls, the ground patch and the life layer
+  // stand on the levelled ground, the streets on the natural fall.
+  const level = levelGround(hf, [...col.anchors, ...surveyed].filter((a) => a.type === 'house'));
+  col.hf = level;
   const walls = col.build('walls');
   const roofs = col.build('roofs');
 
@@ -550,7 +565,7 @@ export function townParts() {
     for (let c = 0; c < nx; c++) {
       const i = r * nx + c;
       const x = gx0 + c * GROUND_STEP, z = gz0 + r * GROUND_STEP;
-      pos[i * 3] = x; pos[i * 3 + 1] = hf.heightAt(x, z); pos[i * 3 + 2] = z;
+      pos[i * 3] = x; pos[i * 3 + 1] = level.heightAt(x, z); pos[i * 3 + 2] = z;
       alb.set(groundAlbedo(x, z, 0.94 + 0.12 * rand(i)), i * 3);
     }
   }
@@ -577,6 +592,7 @@ export function townParts() {
   return {
     hole,
     anchors: col.anchors,
+    ground: level,
     spawn: { x: centre.x, z: centre.z, yaw: Math.atan2(-grid.U.x, -grid.U.z) }, // looking up the valley (yaw 0 faces -z)
     parts: [
       { name: 'town-ground', label: 'Streets and courtyards', article: 'inca-town-of-ollantaytambo', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4,

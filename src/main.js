@@ -23,8 +23,11 @@ const sceneUrls = import.meta.glob('../baked/*/*.glb', { query: '?url', import: 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// Multisampling only on low-density screens: on high-density ones the pixels
+// are already small, and MSAA at twice the resolution costs the most fill.
+const DPR = Math.min(window.devicePixelRatio, 2);
+const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5, powerPreference: 'high-performance' });
+renderer.setPixelRatio(DPR);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // Lighting and tone mapping are baked into the vertex colours.
 renderer.toneMapping = THREE.NoToneMapping;
@@ -74,8 +77,15 @@ const colliders = [];
 const solids = [];
 const pickables = [];
 const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
-function addGroup(gltf) {
+// Small objects (the life layer) are drawn only near the camera: beyond this
+// they cover a pixel or two. Tiles are hidden by the distance to their bounds.
+// Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
+// carries the woods' colour there.
+const CULL_DISTANCE = { life: 90, vegetation: 4000 };
+const culled = [];
+function addGroup(gltf, group) {
   const root = gltf.scene;
+  root.name = group;
   // The scene is static: compute its matrices once.
   root.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
   root.updateMatrixWorld(true);
@@ -89,6 +99,10 @@ function addGroup(gltf) {
     const material = materialFor(o);
     o.material.dispose();
     o.material = material;
+    if (CULL_DISTANCE[group]) {
+      o.geometry.computeBoundingSphere();
+      culled.push({ o, centre: o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld), radius: o.geometry.boundingSphere.radius, far: CULL_DISTANCE[group] });
+    }
     if (o.userData.collide) {
       o.geometry.computeBoundsTree();
       colliders.push(o);
@@ -116,7 +130,7 @@ const requiredBytes = required.reduce((s, g) => s + g.bytes, 0);
 let loadedBytes = 0;
 const loadGroup = (g, report) => loader.loadAsync(sceneUrls[`../baked/${g.file}`], (e) => {
   if (report) status.textContent = `Loading ${Math.round(((loadedBytes + e.loaded) / requiredBytes) * 100)}%`;
-}).then((gltf) => { if (report) loadedBytes += g.bytes; addGroup(gltf); });
+}).then((gltf) => { if (report) loadedBytes += g.bytes; addGroup(gltf, g.name); });
 try {
   for (const g of required) await loadGroup(g, true);
 } catch (err) {
@@ -278,9 +292,33 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-const clock = new THREE.Clock();
+// Dynamic resolution: when frames run long, the drawing buffer shrinks in
+// steps (down to 60% of the screen's density) and grows back when there is
+// headroom, measured over half a second at a time.
+const resolution = { scale: 1, frames: 0, time: 0 };
+function adaptResolution(dt) {
+  resolution.frames++;
+  resolution.time += dt;
+  if (resolution.time < 0.5) return;
+  const ms = (resolution.time / resolution.frames) * 1000;
+  resolution.frames = 0; resolution.time = 0;
+  const next = ms > 24 ? Math.max(0.6, resolution.scale - 0.1) : ms < 14 ? Math.min(1, resolution.scale + 0.05) : resolution.scale;
+  if (next !== resolution.scale) { resolution.scale = next; renderer.setPixelRatio(DPR * next); }
+}
+let lastCull = 0;
+function cullSmall(now) {
+  if (now - lastCull < 200) return;
+  lastCull = now;
+  for (const c of culled) c.o.visible = c.centre.distanceTo(camera.position) - c.radius < c.far;
+}
+
+let lastFrame = performance.now();
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const frameStart = performance.now();
+  const raw = (frameStart - lastFrame) / 1000;
+  lastFrame = frameStart;
+  const dt = Math.min(raw, 0.05);
+  adaptResolution(raw);
   stepPlayer(player, controls.input, dt, groundAt, bounds, collide);
   camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight, player.position.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
@@ -288,9 +326,10 @@ renderer.setAnimationLoop(() => {
   updateHud(hud, player);
   updateLookAt(performance.now());
   updateReader(performance.now());
+  cullSmall(performance.now());
   renderer.render(scene, camera);
   stats?.update();
 });
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls };
+window.__app = { player, camera, scene, controls, renderer };

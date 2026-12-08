@@ -188,7 +188,9 @@ export function surveyedParts({ anchors = null } = {}) {
   });
   for (const { f, thickness, segments: segs } of walls) {
     const height = f.attr('height', T.perimeter.height);
-    const foundation = f.attr('foundationDepth', T.foundation);
+    // Deeper than the trench, so that no gap shows where a building's level
+    // platform (../town/platforms.mjs) lowers the ground beside the wall.
+    const foundation = f.attr('foundationDepth', T.foundation) + 1.0;
     const color = plaster(f.key);
     for (const seg of segs) {
       const n = seg.inward;

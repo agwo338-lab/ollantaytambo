@@ -47,7 +47,7 @@ export function cob(l, d, color) {
 export const rod = (r, length, color, seg = 5) => paint(new THREE.CylinderGeometry(r, r, length, seg).rotateZ(Math.PI / 2), color);
 
 /** Aryballos (urpu), after Met 310520 and Penn 31016: pointed base, ovoid body, flaring neck, two strap handles low on the body. */
-export function urpu(h, rng) {
+export function urpu(h, rng, seg = 12) {
   const [buff, cream, maroon, black] = V.urpu.colours;
   const w = V.urpu.widthRatio / 2;
   const prof = [[0, 0], [0.07, 0.025], [0.22, 0.12], [0.34, 0.26], [0.4, 0.38], [w, 0.47], [0.4, 0.58], [0.31, 0.68], [0.17, 0.76],
@@ -65,7 +65,7 @@ export function urpu(h, rng) {
     return buff;
   };
   const tone = 0.9 + 0.2 * rng();
-  const out = [lathe(prof, 12, (x, y, z) => scale(color(x, y, z), tone))];
+  const out = [lathe(prof, seg, (x, y, z) => scale(color(x, y, z), tone))];
   // Strap handles at the widest point, and the animal-head nubbin on the shoulder.
   for (const s of [-1, 1]) out.push(ellipsoid(0.035 * h, 0.06 * h, 0.05 * h, scale(buff, tone * 0.9), 5).translate(s * (w + 0.02) * h, 0.42 * h, 0));
   out.push(ellipsoid(0.03 * h, 0.03 * h, 0.04 * h, scale(maroon, tone), 4).translate(0, 0.7 * h, 0.3 * h));
@@ -73,23 +73,23 @@ export function urpu(h, rng) {
 }
 
 /** Beaker-shaped cooking pot (Bingham 1915, type 2) with a low foot, blackened below. */
-export function olla(h, rng, cover = false) {
+export function olla(h, rng, cover = false, seg = 8) {
   const base = V.olla.colour, soot = V.hearth.soot;
   const prof = [[0, 0], [0.2, 0], [0.22, 0.05], [0.27, 0.1], [0.36, 0.3], [0.38, 0.55], [0.35, 0.8], [0.31, 0.9], [0.34, 1.0], [0.3, 1.0], [0, 0.92]]
     .map(([r, y]) => [r * h, y * h]);
   const tone = 0.85 + 0.3 * rng();
-  const out = [lathe(prof, 8, (x, y) => scale(mix(soot, base, Math.min(1, Math.max(0, (y / h - 0.15) / 0.6))), tone))];
+  const out = [lathe(prof, seg, (x, y) => scale(mix(soot, base, Math.min(1, Math.max(0, (y / h - 0.15) / 0.6))), tone))];
   for (const s of [-1, 1]) out.push(ellipsoid(0.04 * h, 0.03 * h, 0.06 * h, scale(base, tone), 4).translate(s * 0.37 * h, 0.75 * h, 0));
   if (cover) out.push(lathe([[0, 0.98 * h], [0.33 * h, 0.98 * h], [0.3 * h, 1.04 * h], [0.06 * h, 1.08 * h], [0.04 * h, 1.14 * h], [0, 1.14 * h]], 8, scale(base, tone * 1.05)));
   return out;
 }
 
 /** Wooden kero, after Met 319487: flaring sides, banded. */
-export function kero(h, rng) {
+export function kero(h, rng, seg = 8) {
   const wood = [0.12, 0.065, 0.035], band = [0.05, 0.03, 0.02];
   const prof = [[0, 0], [0.36, 0], [0.37, 0.03], [0.48, 1.0], [0.44, 1.0], [0.33, 0.1], [0, 0.1]].map(([r, y]) => [r * h, y * h]);
   const tone = 0.85 + 0.3 * rng();
-  return [lathe(prof, 8, (x, y) => scale(Math.abs(y / h - 0.55) < 0.06 || Math.abs(y / h - 0.8) < 0.04 ? band : wood, tone))];
+  return [lathe(prof, seg, (x, y) => scale(Math.abs(y / h - 0.55) < 0.06 || Math.abs(y / h - 0.8) < 0.04 ? band : wood, tone))];
 }
 
 /** Handled plate (Bingham 1915, type 11), red slip. */
@@ -246,4 +246,70 @@ export function hurdle(rng) {
   const cane = [0.22, 0.18, 0.1];
   const g = new THREE.BoxGeometry(0.95, 1.9, 0.035, 12, 6, 1).translate(0, 0.95, 0);
   return [paint(g, (x, y) => scale(cane, (0.75 + 0.35 * rng()) * (Math.abs(((y * 3) % 1) - 0.5) < 0.1 ? 0.55 : 1)))];
+}
+
+/** Folded cloth, a stack of two or three garments, banded at the folds. */
+export function foldedCloth(rng, w = 0.32, d = 0.24) {
+  const [cream, fawn, brown, red, yellow] = V.loom.colours;
+  const out = [];
+  const n = 2 + Math.floor(rng() * 2);
+  for (let i = 0; i < n; i++) {
+    const c = [cream, fawn, brown, red, mix(red, yellow, 0.5)][Math.floor(rng() * 5)];
+    out.push(box(w - i * 0.02, 0.045, d - i * 0.015, (x, y, z) => (Math.abs(z) > d * 0.38 ? mix(c, red, 0.3) : c)).rotateY((rng() - 0.5) * 0.15).translate(0, i * 0.045, 0));
+  }
+  return out;
+}
+
+/** Gourd bowls (mate), a stack of one to three. */
+export function gourds(rng) {
+  const r = V.niche.gourd / 2;
+  const skin = [0.3, 0.2, 0.09];
+  const out = [];
+  const n = 1 + Math.floor(rng() * 3);
+  for (let i = 0; i < n; i++) {
+    out.push(lathe([[0, 0], [r * 0.5, 0.005], [r * 0.9, r * 0.35], [r, r * 0.7], [r * 0.94, r * 0.7], [r * 0.85, r * 0.4], [0, r * 0.12]], 6,
+      scale(skin, 0.85 + 0.3 * rng())).translate(0, i * r * 0.25, 0));
+  }
+  return out;
+}
+
+/** Things in a wall niche, chosen at random: cloth, a small jar, gourds, cups. */
+export function nicheGoods(rng, width) {
+  const u = rng();
+  if (u < 0.35) return foldedCloth(rng, Math.min(0.32, width - 0.08), 0.22);
+  // Fewer segments than the same vessels on the floor: niches are seen from further and in shade.
+  if (u < 0.55) return urpu(0.14 + 0.06 * rng(), rng, 7).slice(0, 1);
+  if (u < 0.75) return gourds(rng);
+  if (u < 0.9) return [-0.07, 0.07].flatMap((x) => kero(V.kero * 0.9, rng, 6).map((g) => g.translate(x, 0, 0)));
+  return olla(0.12, rng, true, 6);
+}
+
+/** A heap of fresh potatoes: a mounded core mottled in the tubers' colours, loose tubers around it. */
+export function potatoHeap(rng) {
+  const colours = V.potato.colours;
+  const pick = () => { let u = rng(); for (const c of colours) { if ((u -= c[3]) <= 0) return c.slice(0, 3); } return colours[0].slice(0, 3); };
+  const R = 0.45 + 0.3 * rng(), H = 0.22 + 0.1 * rng();
+  const core = new THREE.SphereGeometry(1, 14, 6, 0, TAU, 0, Math.PI / 2).scale(R, H, R * (0.8 + 0.3 * rng()));
+  // Soil-dusted skins: the heap reads as earth-brown with the tubers' colours showing through.
+  const soil = [0.15, 0.11, 0.075];
+  const out = [paint(core, () => scale(mix(soil, pick(), 0.4), 0.85 + 0.25 * rng()))];
+  const [l0, l1] = V.potato.tuber;
+  for (let i = 0; i < 28; i++) {
+    const a = rng() * TAU, d = R * (0.75 + 0.45 * rng()), l = l0 + rng() * (l1 - l0);
+    out.push(cob(l, l * 0.75, scale(mix(soil, pick(), 0.7), 0.85 + 0.3 * rng())).rotateY(rng() * TAU)
+      .translate(Math.cos(a) * d, Math.max(l * 0.35, H * (1 - (d / R) ** 2)), Math.sin(a) * d));
+  }
+  return out;
+}
+
+/** Cobo's small pirua holding the Mamasara: a lidded clay box with a fine cloth bundle on it. */
+export function mamasara(rng) {
+  const [w, d, h] = V.mamasara;
+  const clay = V.bin.albedo;
+  const [, , , red, yellow] = V.loom.colours;
+  return [
+    box(w, h, d, (x, y) => scale(clay, y < 0.06 ? 0.8 : 1)),
+    box(w + 0.03, 0.03, d + 0.03, scale(clay, 1.1)).translate(0, h, 0),
+    ellipsoid(w * 0.32, 0.09, d * 0.32, (x, y, z) => (Math.abs(x) < w * 0.06 ? yellow : red), 7).translate(0, h + 0.1, 0),
+  ];
 }

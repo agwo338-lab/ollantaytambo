@@ -105,10 +105,11 @@ const GROUPS = [
 const GROUND_STEP = [0.02, 0.02, 0.02];
 // Build order follows data/features/README.md: the terrain loads the edited
 // ground; the surveyed structures and the claims-aware typology stand on it.
-const town = townParts();
-const anchors = [...town.anchors];
+const anchors = [];
 const surveyed = surveyedParts({ anchors });
-const life = lifePart(anchors);
+const town = townParts({ anchors });
+anchors.push(...town.anchors);
+const life = lifePart(anchors, town.ground);
 const parts = [
   ...terrainParts({ hole: town.hole }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
   ...town.parts.map((p) => ({ ...p, group: 'town' })),

@@ -33,7 +33,9 @@ for commands and layout.
   feature carries kind, source, ref and evidence, and attributes override
   registry defaults. The bake composes them in a fixed order: ground
   (`surface` edits, `tools/bake/ground.mjs`; parts near the town sample
-  `loadTerrain().ground`, never the raw HeightField), claims (kanchas,
+  `loadTerrain().ground`, never the raw HeightField; inside the blocks the
+  town ground, compound walls and life layer use `townParts().ground`, which
+  adds level building platforms, `tools/bake/town/platforms.mjs`), claims (kanchas,
   buildings, platforms and `claim` areas keep the typology and vegetation
   out), structures (`tools/bake/parts/surveyed.mjs`), then procedural fill.
   Kinds not built yet are reported by the bake. Every vertex stores

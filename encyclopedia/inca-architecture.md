@@ -141,6 +141,17 @@ Ollantaytambo and considers the benefit to depend on how the roof loads reach
 the wall.[^gm308][^p12] When such walls fail, the middle of a long wall falls
 inwards while the corners stand.[^p13]
 
+Buildings stood on level floors, and sloping sites were met by levelling and
+stepping rather than by sloping floors. In the middle sector of the Temple
+Hill at Ollantaytambo, several buildings have their doorway in a short end
+wall where the slope of the ground required it, against the usual placing on
+the long side.[^p3] The cells of Q'ellu Raqay have floors about 40 cm above
+the ground they stand on, rising in steps with the slope of the
+site.[^p4] Gasparini and Margolies describe two-storey houses at Machu Picchu,
+Wiñay Wayna and on Pinkuylluna at Ollantaytambo that are entered at each
+storey from the slope, and at Chinchero great halls set on a terrace above
+the plaza and reached by a short stepped street.[^gm-slope]
+
 ## Plaster and colour
 
 All mortared buildings at Ollantaytambo were plastered inside and out to the
@@ -332,6 +343,7 @@ choices. Details and sources are given in
 [^p12]: Protzen (2014), ch. 12, "Mampostería con mortero de barro".
 [^p13]: Protzen (2014), ch. 13, "Detalles de diseño y construcción", quoting Cobo, *Historia del Nuevo Mundo* (1964 [1653]).
 [^p15]: Protzen (2014), ch. 15, "Cronología", citing Gibaja (1984).
+[^gm-slope]: Gasparini and Margolies (1980), chapters on the house and the kallanka, figs. 165–166 and 203–205.
 [^gm129]: Gasparini and Margolies (1980), p. 129.
 [^gm131]: Gasparini and Margolies (1980), p. 131.
 [^gm134]: Gasparini and Margolies (1980), p. 134.

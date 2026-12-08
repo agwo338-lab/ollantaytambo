@@ -119,8 +119,11 @@ jar in the corners. Cane hurdles lean beside some doorways and bundles of
 maize stalks against some fronts. In the courts stand grinding stones beside
 the doors, clay grain bins in the corners, staked looms left as if their
 weavers had stepped away, and reed mats of maize cobs drying in the
-sun. Sizes follow Cobo, Rowe, Bingham and museum pieces where they give
-them; the stove's plan, the grinding slab, the mats, the counts per house
+sun, and heaps of potatoes from the June harvest. About two niches in five
+hold something: folded cloth, a small jar, gourd bowls or cups. Each dwelling keeps
+a small clay bin with a cloth-wrapped bundle of maize in a far corner, after
+Cobo's account of the *Mamasara*. Sizes follow Cobo, Rowe, Bingham and museum pieces where they give
+them; the stove's plan, the grinding slab, the mats, the niche contents, the counts per house
 and the placement in the court are choices. No looms are hung from the stone
 rings. The values are listed in [Model parameters](model-parameters.md).
 
