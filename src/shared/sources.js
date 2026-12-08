@@ -112,6 +112,10 @@ export const SOURCES = {
     kind: 'dataset',
     cite: 'Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.',
   },
+  floraWiki: {
+    kind: 'work',
+    cite: 'Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).',
+  },
   osm: {
     kind: 'dataset',
     cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.',

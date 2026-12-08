@@ -242,6 +242,51 @@ surface reflectances in red, green and blue.
 | High-altitude bog | (0.05, 0.062, 0.038) | Inferred[^sentinel2] |  |
 | River water | (0.046, 0.056, 0.06) | Inferred[^sentinel2] | Measured body reflectance (0.028, 0.034, 0.022) plus a diffuse equivalent of reflected sky. |
 
+## Trees and shrubs
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Willow foliage albedo | (0.052, 0.07, 0.034) | Modelling choice | Salix humboldtiana: light green, narrow leaves. Leaf-level values a little above the Sentinel-2 tree-class median (0.041, 0.044, 0.028), which mixes crowns with their shadows; shading inside the crown comes from the bake. |
+| Alder foliage albedo | (0.074, 0.07, 0.04) | Modelling choice | Alnus acuminata thinning and yellowing in the dry season. |
+| Molle foliage albedo | (0.058, 0.068, 0.042) | Modelling choice | Schinus molle: evergreen, grey-green. |
+| Kiswar and chachacomo foliage albedo | (0.042, 0.052, 0.031) | Modelling choice | Buddleja and Escallonia: dark evergreen. |
+| Polylepis foliage albedo | (0.04, 0.048, 0.032) | Modelling choice | Dark, small leaves. |
+| Scrub foliage albedo | (0.046, 0.054, 0.032) | Modelling choice | Olive; near the Sentinel-2 shrub-class median (0.045, 0.044, 0.032). |
+| Columnar cactus albedo | (0.058, 0.076, 0.058) | Modelling choice | Glaucous green. |
+| Bark albedo (willow, molle, kiswar, chachacomo) | (0.07, 0.056, 0.045) | Modelling choice | Grey-brown, fissured. |
+| Alder bark albedo | (0.105, 0.098, 0.088) | Modelling choice | Alder bark is smooth and grey (recollection); lighter than the fissured barks. |
+| Polylepis bark albedo | (0.12, 0.06, 0.042) | Modelling choice | Dark red bark (floraWiki: Polylepis). |
+| Polylepis peeling bark albedo | (0.19, 0.12, 0.085) | Modelling choice | The thin papery layers that peel from Polylepis stems are paler, tan to cinnamon (recollection); mixed along the stems. |
+| Willow height | 10 m | Inferred[^floraWiki] | Salix humboldtiana grows to 25 m along watercourses (floraWiki); wild riverside trees in the dry inter-Andean valleys are much lower (choice: 7.5–12.5 m after scaling). |
+| Willow crown width | 5 m | Inferred[^floraWiki] | A narrow crown (floraWiki); the planted fastigiate form is not used. |
+| Willow trunk height before it divides | 2.6 m | Modelling choice | A short, often leaning trunk dividing into a few steep limbs (recollection of the wild form). |
+| Willow main limbs | (3, 4) count | Modelling choice | Steep, at 10–28° from the vertical. |
+| Willow hanging twig curtains, length | 1.8 m | Modelling choice | Slender pendulous twigs hang from the outer limbs (recollection); modelled as narrow hanging clumps. |
+| Alder height | 11 m | Inferred[^floraWiki] | Alnus acuminata grows to 25 m (floraWiki); lower near its upper limit at 3,200 m (choice). |
+| Alder crown width | 5.5 m | Modelling choice | A narrow, conical to oval crown on a single straight stem (recollection). |
+| Alder clear stem below the first limbs | 3.2 m | Modelling choice | The stem runs up through the crown as a leader; limbs leave it in tiers and ascend, the lowest at about 58° from the vertical and the highest at 38° (recollection). |
+| Alder limb tiers and limbs per tier | (5, 3) count | Modelling choice | Foliage in small tufts on the outer half of each limb, so that the limbs show: alders lose part of their leaves in the dry season (floraWiki: deciduous by climate). |
+| Molle height | 6.5 m | Inferred[^floraWiki] | Schinus molle grows to 15 m tall and as wide (floraWiki); field-edge trees at 2,800 m are lower (choice). |
+| Molle crown width | 9 m | Inferred[^floraWiki] | Broad, wider than tall (floraWiki: up to 15 m wide). |
+| Molle trunk height before it divides | 1.6 m | Modelling choice | A short thick, often leaning trunk dividing low into spreading limbs at 40–62° from the vertical (recollection). |
+| Molle main limbs | (4, 5) count | Modelling choice |  |
+| Molle pendulous branchlets, length | 1.9 m | Modelling choice | Drooping, feathery crown (floraWiki): branchlets hang to within 1.5–2 m of the ground round the edge of the crown. |
+| Kiswar (Buddleja) height | 4 m | Inferred[^floraWiki] | Buddleja coriacea is usually under 4 m, up to 12 m (floraWiki). |
+| Kiswar crown width | 3.6 m | Modelling choice | Several stems from the base, ascending, with a dense rounded but lumpy crown (recollection). |
+| Kiswar stems from the base | (3, 5) count | Modelling choice |  |
+| Chachacomo (Escallonia) height | 5 m | Inferred[^floraWiki] | Escallonia resinosa grows 2–10 m (floraWiki). Kiswar and chachacomo share one placement; half the plants take this form (choice). |
+| Chachacomo crown width | 5 m | Modelling choice | A short, twisted trunk branching low into ascending, spreading limbs, with the foliage in flat-topped tufts along and at the ends of them: a dense, tiered crown (recollection). |
+| Chachacomo trunk height before it divides | 1.2 m | Modelling choice |  |
+| Chachacomo main limbs | (3, 4) count | Modelling choice |  |
+| Polylepis height | 5 m | Inferred[^floraWiki] | Polylepis are typically gnarled shrubs or small trees (floraWiki). |
+| Polylepis crown width | 4.5 m | Modelling choice |  |
+| Polylepis stems from the base | (2, 4) count | Modelling choice | Twisted, leaning stems with dark red peeling bark; the small leaves cluster at the twig tips (floraWiki), so the crown is tufted and open, with the stems showing between the tufts. |
+| Scrub height | 1.3 m | Modelling choice | Low thorn and olive scrub on the slopes (research notes, recollection). |
+| Scrub width | 2.2 m | Modelling choice | Two to four low, uneven mounds rather than one dome. |
+| Columnar cactus height | (1.5, 3.5) m | Modelling choice | Columnar cacti of the dry valley sides (genus not identified in the sources read); a ribbed stem with up to three arms that leave it low and curve upwards (recollection). |
+| Distance from the town centre within which trees take their full form | 350 m | Modelling choice | Most views are from the town. At 350 m a pixel spans about 0.7 m (1280×720, 70° field of view), so the small clumps that break a near crown's outline no longer show; beyond, each clump is drawn whole and secondary limbs are left out. |
+| Distance beyond which trees are drawn as silhouettes only | 900 m | Modelling choice | A 10 m tree is under 6 pixels tall there; a few large clumps on the trunk keep its proportions. |
+
 ## Sky
 
 | Parameter | Value | Basis | Notes |
@@ -270,3 +315,4 @@ surface reflectances in red, green and blue.
 [^cano2012]: Cano Z., L.; Rosadio A., R.; Maturrano H., L.; Dávalos R., R.; Wheeler, J. C. (2012). "Caracterización fenotípica y análisis de ADN mitocondrial de llamas de Marcapomacocha, Perú". *Revista de Investigaciones Veterinarias del Perú* 23(3): 388–398.
 [^butkiewicz2023]: Butkiewicz, A. F.; Kaźmierczak, P.; Frąckowiak, H.; Zdun, M. (2023). "Preliminary biometric characteristics of Huacaya alpacas". *Animal Science and Genetics* 19(2): 59–71. doi:10.5604/01.3001.0053.7570.
 [^rofes2000]: Rofes, Juan (2000). "El sacrificio de cuyes en El Yaral, comunidad prehispánica del extremo sur peruano". *Bulletin de l'Institut français d'études andines* 29(1).
+[^floraWiki]: Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).
