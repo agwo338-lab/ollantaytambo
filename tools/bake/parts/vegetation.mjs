@@ -178,7 +178,7 @@ export function vegetationPart() {
   geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.nor), 3));
   geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(b.idx), 1));
   return {
-    name: 'vegetation', label: 'Trees and shrubs', article: 'ground-cover-model', evidence: 'inferred', geometry, albedo: new Float32Array(b.col), collide: false,
+    name: 'vegetation', label: 'Trees and shrubs', article: 'ground-cover-model', evidence: 'inferred', geometry, albedo: new Float32Array(b.col), collide: false, sky: 1 / 3,
     footprint: 0.6, bias: 0.05, tile: 500, step: [0.02, 0.02, 0.02],
   };
 }

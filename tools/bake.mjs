@@ -18,7 +18,7 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, totalmem } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -47,16 +47,27 @@ const threads = Number(argv.find((a) => a.startsWith('--threads='))?.split('=')[
 
 /**
  * Cores the process may use: the CPU quota of its cgroup where one is set
- * (build containers such as Vercel's may report the host's cores), else all.
- * Each worker holds a copy of the scene's BVH, so oversubscribing costs memory.
+ * (v2 cpu.max, else v1 cfs quota: build containers such as Vercel's report
+ * the host's cores), else all. BAKE_THREADS overrides.
  */
 function cpuLimit() {
+  if (process.env.BAKE_THREADS) return Math.max(1, Number(process.env.BAKE_THREADS));
   const cores = availableParallelism();
-  try {
-    const [quota, period] = readFileSync('/sys/fs/cgroup/cpu.max', 'utf8').trim().split(/\s+/);
-    if (quota !== 'max') return Math.max(1, Math.min(cores, Math.floor(Number(quota) / Number(period))));
-  } catch { /* no cgroup v2 quota */ }
-  return cores;
+  const read = (p) => { try { return readFileSync(p, 'utf8').trim(); } catch { return null; } };
+  let quota = null;
+  const v2 = read('/sys/fs/cgroup/cpu.max');
+  if (v2) {
+    const [q, period] = v2.split(/\s+/);
+    if (q !== 'max') quota = Number(q) / Number(period);
+  } else {
+    for (const dir of ['/sys/fs/cgroup/cpu', '/sys/fs/cgroup/cpu,cpuacct']) {
+      const q = Number(read(`${dir}/cpu.cfs_quota_us`)), period = Number(read(`${dir}/cpu.cfs_period_us`));
+      if (q > 0 && period > 0) { quota = q / period; break; }
+    }
+  }
+  const n = quota ? Math.max(1, Math.min(cores, Math.floor(quota))) : cores;
+  console.log(`CPU: ${cores} cores reported, cgroup quota ${quota ?? 'none'}, ${n} usable; memory ${(totalmem() / 2 ** 30).toFixed(1)} GB`);
+  return n;
 }
 
 const hash = inputHash();
@@ -87,6 +98,9 @@ const t0 = Date.now();
 // - bias: ray origin offset along the normal; small for flat-shaded
 //   buildings, larger for coarse smooth-shaded terrain (default
 //   LIGHTING.bias).
+// - sky: share of the bake's sky rays its vertices take (default 1). Small,
+//   dense or busy parts (people, objects, trees, timbers) take fewer: their
+//   noise does not show, and they are much of the trace's cost.
 // - sunTexture { texel (m), k (k×k samples per texel) }: direct sun on the
 //   part's upward faces comes from a top-down shadow texture at this
 //   resolution instead of from the vertices, for sharp shadows. The texture
@@ -215,12 +229,14 @@ async function bakeMoment(MOMENT) {
     return flags;
   });
 
+  // Sky rays per vertex for a part: its `sky` share of the bake's count.
+  const skyCount = (p) => Math.max(6, Math.round(samples * (p.sky ?? 1)));
   const geometryKey = digest((h) => {
     for (const f of ['radiance.mjs', 'shadowfield.mjs']) h.update(readFileSync(new URL(`./bake/${f}`, import.meta.url)));
     h.update(readFileSync(new URL('../src/shared/sky.js', import.meta.url)));
     h.update(JSON.stringify({ tracedLighting, S, UP }));
     for (const p of parts) {
-      h.update(`${p.name}|${p.footprint ?? 0}|${p.bias ?? ''}|${JSON.stringify(p.sunTexture ?? null)}|`);
+      h.update(`${p.name}|${p.footprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|`);
       h.update(bytes(p.geometry.attributes.position.array));
       h.update(bytes(p.geometry.attributes.normal.array));
       h.update(bytes(p.geometry.index.array));
@@ -275,6 +291,7 @@ async function bakeMoment(MOMENT) {
       footprint: p.footprint ?? 0,
       bias: p.bias ?? LIGHTING.bias,
       seedBase: pi * 1e7,
+      samples: skyCount(p),
       textured: textured[pi],
       out: new SharedArrayBuffer(p.geometry.attributes.position.count * 5 * 4),
     }));
@@ -293,15 +310,26 @@ async function bakeMoment(MOMENT) {
       const count = t.width * t.height;
       for (let s = 0; s < count; s += 16384) batches.push(['t', ti, s, Math.min(count, s + 16384)]);
     });
+    // Each worker holds its own copy of the scene and its BVH: never start
+    // more than three quarters of the machine's memory can hold.
+    const sceneBytes = scene.positions.byteLength + scene.index.byteLength + scene.albedo.byteLength
+      + scene.bvh.roots.reduce((a, r) => a + r.byteLength, 0) + (scene.bvh.index?.byteLength ?? 0);
+    const perWorker = 2 * sceneBytes + 64 * 2 ** 20;
+    const fit = Math.max(1, Math.floor((0.75 * totalmem() - process.memoryUsage().rss) / perWorker));
+    const workers = Math.min(threads, fit);
+    if (workers < threads) console.log(`Memory allows ${workers} of ${threads} workers (${(perWorker / 2 ** 20).toFixed(0)} MB each).`);
     const counter = new SharedArrayBuffer(4);
     const done = { v: 0, t: 0 };
+    const cost = new Map(); // thread-seconds per part and shadow texture
     let lastReport = 0;
-    await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
+    await Promise.all(Array.from({ length: workers }, () => new Promise((resolve, reject) => {
       const w = new Worker(new URL('./bake/worker.mjs', import.meta.url), {
         workerData: { scene, sun: S, samples, parts: jobs, textures: texJobs, batches, counter },
       });
       w.on('message', (m) => {
         done[m.kind] += m.done;
+        const key = m.kind === 'v' ? parts[m.i].name : `${parts[texJobs[m.i].pi].name} (sun texture)`;
+        cost.set(key, (cost.get(key) ?? 0) + m.ms / 1000);
         if (Date.now() - lastReport > 1000) {
           lastReport = Date.now();
           process.stdout.write(`\rTracing ${((done.v / total) * 100).toFixed(0)}% of ${total} vertices, ${((done.t / Math.max(1, totalTexels)) * 100).toFixed(0)}% of ${totalTexels} texels`);
@@ -311,7 +339,9 @@ async function bakeMoment(MOMENT) {
       w.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`bake worker exited with ${code}`))));
     })));
     process.stdout.write('\n');
-    console.log(`Traced in ${((Date.now() - t0) / 1000).toFixed(1)} s with ${samples} sky samples on ${threads} threads`);
+    console.log(`Traced in ${((Date.now() - t0) / 1000).toFixed(1)} s with ${samples} sky samples on ${workers} threads`);
+    const sum = [...cost.values()].reduce((a, b) => a + b, 0);
+    console.log(`Trace cost (thread-seconds): ${[...cost].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v.toFixed(0)} (${((100 * v) / sum).toFixed(0)}%)`).join(', ')}`);
     const maps = texJobs.map((t) => shadowField(new Uint8Array(t.out), t.width, t.height, t.k));
     light = { vertices: jobs.map((j) => new Float32Array(j.out)), maps };
     writeFileSync(CACHE, Buffer.concat([...light.vertices.map(bytes), ...light.maps.map(bytes)]));

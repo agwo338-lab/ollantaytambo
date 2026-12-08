@@ -3,6 +3,7 @@
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
+  "ignoreCommand": "node tools/vercel-ignore.mjs",
   "outputDirectory": "dist",
   "headers": [
     {

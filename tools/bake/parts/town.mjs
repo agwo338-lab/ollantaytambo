@@ -860,15 +860,15 @@ export function townParts({ anchors: surveyed = [] } = {}) {
     spawn: { x: centre.x, z: centre.z, yaw: Math.atan2(-grid.U.x, -grid.U.z) }, // looking up the valley (yaw 0 faces -z)
     parts: [
       { name: 'town-ground', label: 'Streets and courtyards', article: 'inca-town-of-ollantaytambo', evidence: 'measured', geometry: ground, albedo: alb, collide: 'ground', footprint: GROUND_STEP * 0.4,
-        bias: 0.05, sunTexture: { texel: 0.25, k: 4 } },
+        bias: 0.05, sunTexture: { texel: 0.25, k: 3 } },
       { name: 'town-streets', label: 'Streets and channels', article: 'inca-town-of-ollantaytambo', evidence: 'sourced',
         geometry: streets.geometry, albedo: streets.albedo, features: streets.features, collide: 'ground', footprint: 0.3, bias: 0.02,
-        sunTexture: { texel: 0.25, k: 4 }, step: [0.005, 0.005, 0.005] },
-      { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02 },
+        sunTexture: { texel: 0.25, k: 3 }, step: [0.005, 0.005, 0.005] },
+      { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02, sky: 0.5 },
       { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
-        bias: 0.02, sunTexture: { texel: 0.25, k: 4 } },
+        bias: 0.02, sunTexture: { texel: 0.25, k: 3 } },
       // Rafters and ridge poles: Lee's reconstruction (via Protzen ch. 13); sizes and spacing are choices.
-      { name: 'town-timber', label: 'Roof frames', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01 },
+      { name: 'town-timber', label: 'Roof frames', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       ...retainingWalls(terrain.ground, groundAlbedo, GROUND_ENTRY),
     ],
   };

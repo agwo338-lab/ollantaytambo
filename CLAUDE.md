@@ -55,7 +55,11 @@ for commands and layout.
   one more `MOMENTS` entry, a new region one more group. `predev`/`prebuild` rebake only when the
   input hash in `tools/bake/cache.mjs` changes; add new bake inputs to its
   `ROOTS`. Vercel builds run the bake without network access, so everything
-  it reads must be committed.
+  it reads must be committed. Vercel builds only production (main) and
+  commits whose message contains `[preview]` (`tools/vercel-ignore.mjs`):
+  a full bake takes tens of minutes on its 2-core machine, against a 45 min
+  limit. The bake prints its trace cost per part; keep an eye on it when
+  adding geometry, and give small or busy parts a lower `sky` share.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
   Code reads values from there rather than hard-coding them; after changing

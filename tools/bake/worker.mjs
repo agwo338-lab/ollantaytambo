@@ -15,7 +15,8 @@ for (;;) {
   const b = Atomics.add(next, 0, 1);
   if (b >= batches.length) break;
   const [kind, i, start, end] = batches[b];
+  const t0 = performance.now();
   if (kind === 'v') kernel.bakeVertices(parts[i], start, end, vertexOut[i]);
   else kernel.bakeTexels(textures[i], start, end, texelOut[i]);
-  parentPort.postMessage({ kind, done: end - start });
+  parentPort.postMessage({ kind, i, done: end - start, ms: performance.now() - t0 });
 }

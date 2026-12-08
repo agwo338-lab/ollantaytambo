@@ -279,9 +279,9 @@ export function surveyedParts({ anchors = null } = {}) {
   const builtTimber = col.build('timber');
   const article = 'inca-town-of-ollantaytambo';
   return [
-    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02 },
+    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02, sky: 0.5 },
     builtRoofs && { name: 'surveyed-roofs', label: 'Roofs of surveyed buildings', article, evidence: 'inferred', ...builtRoofs, surface: 'thatch', collide: 'solid', footprint: 1.25,
-      bias: 0.02, sunTexture: { texel: 0.25, k: 4 } },
-    builtTimber && { name: 'surveyed-timber', label: 'Roof frames of surveyed buildings', article, evidence: 'choice', ...builtTimber, collide: false, footprint: 0.05, bias: 0.01 },
+      bias: 0.02, sunTexture: { texel: 0.25, k: 3 } },
+    builtTimber && { name: 'surveyed-timber', label: 'Roof frames of surveyed buildings', article, evidence: 'choice', ...builtTimber, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
   ].filter(Boolean);
 }

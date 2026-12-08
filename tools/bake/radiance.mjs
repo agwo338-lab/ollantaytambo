@@ -52,11 +52,18 @@ export function createKernel(scene, sun, samples) {
   // Fixed cosine-weighted hemisphere pattern (Fibonacci spiral on the disc),
   // rotated per vertex by a hash so the pattern does not band.
   const golden = Math.PI * (3 - Math.sqrt(5));
-  const pattern = Array.from({ length: samples }, (_, i) => {
-    const r = Math.sqrt((i + 0.5) / samples);
-    const a = i * golden;
-    return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)];
-  });
+  // One pattern per sample count: parts may take fewer than `samples`.
+  const patterns = new Map();
+  const patternOf = (m) => {
+    if (!patterns.has(m)) {
+      patterns.set(m, Array.from({ length: m }, (_, i) => {
+        const r = Math.sqrt((i + 0.5) / m);
+        const a = i * golden;
+        return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)];
+      }));
+    }
+    return patterns.get(m);
+  };
 
   // Sun visibility (n·S when lit, else 0) from p, offset by `bias` along n.
   const sunlit = (p, n, bias) => {
@@ -76,7 +83,8 @@ export function createKernel(scene, sun, samples) {
    * vertex's footprint with shadowing (skipped when `withSun` is false),
    * `ndl` the unshadowed n·S, `indirect` the sky and one-bounce irradiance.
    */
-  function lightAt(p, n, seed, footprint, bias, withSun) {
+  function lightAt(p, n, seed, footprint, bias, withSun, m = samples) {
+    const pattern = patternOf(m);
     // Tangent frame, rotated by a per-vertex angle.
     const t = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     let tx = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]];
@@ -124,7 +132,7 @@ export function createKernel(scene, sun, samples) {
       }
     }
     const ndl = Math.max(0, n[0] * S[0] + n[1] * S[1] + n[2] * S[2]);
-    return { direct, ndl, indirect: ind.map((x) => x / samples) };
+    return { direct, ndl, indirect: ind.map((x) => x / m) };
   }
 
   /**
@@ -133,11 +141,11 @@ export function createKernel(scene, sun, samples) {
    * comes from a shadow texture (`part.textured[i]`) skip the direct term.
    */
   function bakeVertices(part, start, end, out) {
-    const { positions: pos, normals: nor, footprint, seedBase, bias, textured } = part;
+    const { positions: pos, normals: nor, footprint, seedBase, bias, textured, samples: m = samples } = part;
     for (let i = start; i < end; i++) {
       const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
       const n = [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
-      const L = lightAt(p, n, i + seedBase, footprint, bias, !(textured && textured[i]));
+      const L = lightAt(p, n, i + seedBase, footprint, bias, !(textured && textured[i]), m);
       out.set([...L.indirect, L.direct, L.ndl], i * 5);
     }
   }

@@ -299,7 +299,7 @@ export function lifePart(anchors, ground = loadTerrain().ground) {
   const keys = [null, ...KEYS.map((k) => ({ key: `life:${k}`, kind: 'life', ...ENTRIES[k] }))];
   console.log(`life: ${houses.length} houses, ${courts.length} courts; ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ')}`);
   return {
-    name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice',
+    name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice', sky: 1 / 3,
     geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 25, step: [0.002, 0.002, 0.002], // small tiles: the viewer culls them by distance
   };
 }
