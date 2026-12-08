@@ -5,15 +5,18 @@
 // takes a Gaussian-weighted mean of the vertices within `radius` that lie in
 // its own plane (same normal, same offset): corners, wall feet and the
 // undersides of eaves, where the light changes with the plane, keep their
-// steps. Direct sun is not touched.
+// steps. Direct sun is not touched. Gently curved surfaces (the mounded
+// thatch) pass looser tolerances: normals within `cos`, offsets within
+// `offset` m.
 
 /**
  * @param geometry indexed, with normals
  * @param light Float32Array, 5 per vertex (indirect RGB first), read only
  * @param radius metres
+ * @param tolerance { cos, offset }: how far a neighbour's normal and plane may differ
  * @returns Float32Array, 3 per vertex: the smoothed indirect light
  */
-export function smoothIndirect(geometry, light, radius) {
+export function smoothIndirect(geometry, light, radius, { cos = 0.995, offset = 0.03 } = {}) {
   const pos = geometry.attributes.position.array;
   const nor = geometry.attributes.normal.array;
   const n = pos.length / 3;
@@ -41,8 +44,8 @@ export function smoothIndirect(geometry, light, radius) {
         const qx = pos[j * 3], qy = pos[j * 3 + 1], qz = pos[j * 3 + 2];
         const dist2 = (qx - px) ** 2 + (qy - py) ** 2 + (qz - pz) ** 2;
         if (dist2 > radius * radius) continue;
-        if (nor[j * 3] * nx + nor[j * 3 + 1] * ny + nor[j * 3 + 2] * nz < 0.995) continue;
-        if (Math.abs(qx * nx + qy * ny + qz * nz - d) > 0.03) continue;
+        if (nor[j * 3] * nx + nor[j * 3 + 1] * ny + nor[j * 3 + 2] * nz < cos) continue;
+        if (Math.abs(qx * nx + qy * ny + qz * nz - d) > offset) continue;
         const wj = Math.exp(-dist2 / s2);
         w += wj; r += wj * light[j * 5]; g += wj * light[j * 5 + 1]; b += wj * light[j * 5 + 2];
       }
