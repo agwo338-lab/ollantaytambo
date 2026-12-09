@@ -109,7 +109,7 @@ export const LIFE = {
     binCloth: p('Grain bins with a cloth and a bundle of cobs on the lid', 0.3, 'fraction', 'choice', 'cobo1895',
       'Cobo, Bk. 13 ch. 27: the best maize wrapped in the richest cloths in a bin and venerated; Arriaga (ch. 3, 1621, comparison) for cobs set on maize heaps and in the bins. The lid cloth is a choice.'),
     duho: p('Duho (lord\'s stool): length, height, width', [0.42, 0.21, 0.2], 'm', 'sourced', 'cobo1895',
-      'Cobo, Bk. 14 ch. 4: no seats in the houses except the duho of caciques and lords, by the Inca\'s favour: a bench carved from one piece of wood, two palmos long and one high, like an animal with short legs, low head and raised tail, the top hollowed. Pizarro (ch. 12): of red wood, covered with a fine mantle. Width a choice. One in the town, in the court of the house nearest the plaza (choice).'),
+      'Cobo, Bk. 14 ch. 4: no seats in the houses except the duho of caciques and lords, by the Inca\'s favour: a bench carved from one piece of wood, two palmos long and one high, like an animal with short legs, low head and raised tail, the top hollowed. Pizarro (ch. 12): of red wood, covered with a fine mantle. Width a choice. One before the principal house of each lord\'s kancha.'),
     duhoWood: p('Duho wood albedo', [0.24, 0.07, 0.035], 'linear RGB', 'choice', 'pizarro1571', '"madera colorada muy linda" (Pizarro, ch. 12); reflectance a choice.'),
     rushMat: p('Rush mat before the duho: length, width', [1.2, 1.0], 'm', 'choice', 'pizarro1571', 'Pizarro (ch. 12): food was set before Atahualpa on fine green rushes.'),
     conopa: p('Empty niches holding the household\'s stone (conopa)', 0.13, 'fraction', 'choice', 'arriaga1621',
