@@ -26,7 +26,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { MOMENTS, SITE } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { inputHash } from './bake/cache.mjs';
-import { writeScene } from './bake/export.mjs';
+import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
 import { encodeGreyPng } from './bake/png.mjs';
 import { EMPTY, shadowField } from './bake/shadowfield.mjs';
 import { buildAtlas } from './bake/atlas.mjs';
@@ -140,6 +140,8 @@ const GROUND_STEP = [0.02, 0.02, 0.02];
 const LOD = {
   town: [{ far: 60, error: 0.03 }, { far: 250, error: 0.12 }],
   vegetation: [{ far: 150, error: 0.08 }, { far: 600, error: 0.3 }],
+  // 25 m tiles of small things, all hidden beyond 90 m (src/main.js).
+  life: [{ far: 20, error: 0.015 }, { far: 45, error: 0.035 }],
 };
 // Build order follows data/features/README.md: the terrain loads the edited
 // ground; the surveyed structures and the claims-aware typology stand on it.
@@ -154,7 +156,7 @@ const parts = [
   ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
-  ...(life ? [{ ...life, group: 'life' }] : []),
+  ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
 ];
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;
@@ -402,11 +404,14 @@ async function bakeMoment(MOMENT) {
   }
 
   // --- Export ----------------------------------------------------------------
-  // Stored per vertex: albedo (COLOR_0, linear) and _IRRADIANCE (VEC4): RGB is
-  // sky + bounce, plus the shadowed sun where the vertex carries it, divided by
-  // irradianceScale; A is n·S for faces whose sun visibility comes from the
-  // part's shadow texture. The runtime shader multiplies them out, adds fog
-  // and tone-maps with `exposure` and `toe`.
+  // Stored per vertex, 8 bits a component: COLOR_0 holds the albedo,
+  // sRGB-encoded, and in A the n·S of faces whose sun visibility comes from
+  // the part's shadow texture; _IRRADIANCE is sky + bounce, plus the shadowed
+  // sun where the vertex carries it, divided by irradianceScale, as RGB
+  // mantissas with a shared exponent in A (RGBE: value = m / 256 · 2^(e −
+  // 128)), which keeps 1% steps from the darkest room to full sun. The
+  // runtime shader decodes them per vertex, multiplies them out, adds fog and
+  // tone-maps with `exposure` and `toe`.
   const sunRadiance = LIGHTING.sunColor.map((c) => c * LIGHTING.sunIntensity);
   const irradiance = parts.map((p, pi) => {
     const L = light.vertices[pi];
@@ -433,15 +438,15 @@ async function bakeMoment(MOMENT) {
   for (const { rgb } of irradiance) for (let i = 0; i < rgb.length; i++) if (rgb[i] > peak) peak = rgb[i];
   const irradianceScale = Math.ceil(peak * 4) / 4 || 1;
   const u16 = (x) => Math.round(Math.min(1, Math.max(0, x)) * 65535);
-  const packIrradiance = ({ rgb, a }) => {
-    const out = new Uint16Array(a.length * 4);
+  const packIrradiance = ({ rgb }) => packRGBE(rgb, irradianceScale);
+  const packAlbedo = (alb, { a }) => {
+    const out = new Uint8Array(a.length * 4);
     for (let i = 0; i < a.length; i++) {
-      for (let c = 0; c < 3; c++) out[i * 4 + c] = u16(rgb[i * 3 + c] / irradianceScale);
-      out[i * 4 + 3] = u16(a[i]);
+      for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(linearToSrgb(alb[i * 3 + c]) * 255);
+      out[i * 4 + 3] = Math.round(Math.min(1, Math.max(0, a[i])) * 255);
     }
     return out;
   };
-  const packAlbedo = (alb) => Uint16Array.from(alb, u16);
   // A part with an atlas stores each textured vertex's texture coordinates
   // (_SUNUV); a top-down texture alone is addressed by x/z (bounds).
   const sunMaps = parts.map((p, pi) => {
@@ -483,7 +488,7 @@ async function bakeMoment(MOMENT) {
     const stats = await writeScene(`baked/${file}`, members.map(({ p, pi }) => ({
       ...p,
       attributes: {
-        COLOR_0: packAlbedo(p.albedo), _IRRADIANCE: packIrradiance(irradiance[pi]),
+        COLOR_0: packAlbedo(p.albedo, irradiance[pi]), _IRRADIANCE: packIrradiance(irradiance[pi]),
         _FEATURE: { array: vertexFeatures[pi], normalized: false },
         ...(sunMaps[pi]?.uv ? { _SUNUV: sunMaps[pi].uv } : {}),
         // The soil pattern's relief grows with steepness (bakedMaterial.js).

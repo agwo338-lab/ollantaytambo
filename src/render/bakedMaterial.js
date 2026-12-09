@@ -1,7 +1,8 @@
-// Shading for the baked scene. Per vertex the bake stores albedo and
-// irradiance: RGB is sky and bounce light (plus the shadowed sun, where the
-// vertex carries it), A is n·S on faces whose sun visibility comes from the
-// part's shadow texture: a top-down texture, or a sun atlas whose charts
+// Shading for the baked scene. Per vertex the bake stores albedo (sRGB, 8
+// bits) and irradiance (8-bit RGB with a shared exponent), decoded here per
+// vertex: RGB is sky and bounce light (plus the shadowed sun, where the
+// vertex carries it); the albedo's A is n·S on faces whose sun visibility
+// comes from the part's shadow texture: a top-down texture, or a sun atlas whose charts
 // hold the flat sun-facing faces (walls, jambs, eave edges); vertices in a
 // chart carry their atlas coordinates (`sunUv`). The shader adds that sun term, multiplies
 // by albedo, applies distance fog in radiance space, then exposure and the
@@ -82,8 +83,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       fogFar: { value: fog.far },
     },
     vertexShader: /* glsl */ `
-      attribute vec3 color;      // albedo, linear
-      attribute vec4 irradiance; // rgb / irradianceScale; a = n·S for shadow-mapped faces
+      attribute vec4 color;      // rgb: albedo, sRGB; a = n·S for shadow-mapped faces
+      attribute vec4 irradiance; // rgb / irradianceScale as mantissas, a: shared exponent + 128
       attribute float feature;   // index into the feature table
       #ifdef SUN_UV
       attribute vec2 sunUv;      // texture coordinates in the part's sun atlas
@@ -105,8 +106,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec3 vWorld, vRel;
       varying float vDepth;
       void main() {
-        vAlbedo = color;
-        vIrradiance = irradiance;
+        // Decoded per vertex, so the varyings interpolate linear values.
+        vec3 c = color.rgb;
+        vAlbedo = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+        float e = floor(irradiance.a * 255.0 + 0.5);
+        vIrradiance = vec4(e > 0.0 ? irradiance.rgb * (255.0 / 256.0) * exp2(e - 128.0) : vec3(0.0), color.a);
         #if SURFACE == 4
         vUp = up;
         #endif

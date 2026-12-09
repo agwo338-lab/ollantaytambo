@@ -1,10 +1,12 @@
-// Compass and minimap, top right. The map is the scene itself, drawn once
-// from straight above with the baked lighting (after each group loads) into
-// an image; each frame the image is turned so that the way the player faces
-// is up, and the compass letters ride the rim.
+// Compass and minimap, top right. The map is the scene itself, drawn from
+// straight above with the baked lighting into a texture (after the required
+// groups load, and again when the rest are in). It stays on the GPU: each
+// frame a disc in the corner of the screen samples it, turned so that the
+// way the player faces is up. The compass letters, the rim and the player's
+// arrow are drawn over it on a small 2D canvas.
 import * as THREE from 'three';
 
-const SPAN = 1536; // m of ground in the map image, centred on the town
+const SPAN = 1536; // m of ground in the map texture, centred on the town
 const PIXELS = 2048; // its size in pixels (0.75 m a pixel)
 const VIEW = 180; // m across the shown disc while walking
 const FLYING_VIEW = 420; // and while flying
@@ -18,67 +20,107 @@ export function createMinimap(el) {
   heading.className = 'heading';
   el.append(heading);
   const ctx = canvas.getContext('2d');
-  let image = null;
   let view = VIEW;
   let lastText = '';
+  let drawn = '';
+
+  // Mipmapped, so the wider flying view does not shimmer.
+  const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, {
+    depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
+  });
+  target.texture.colorSpace = THREE.SRGBColorSpace;
+  const top = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 10, 6000);
+  top.position.set(0, 5000, 0);
+  top.up.set(0, 0, -1); // north up, east right
+  top.lookAt(0, 0, 0);
+  top.updateMatrixWorld();
+
+  // The disc: a quad whose fragments look up the map around the player.
+  const uniforms = {
+    map: { value: target.texture },
+    ready: { value: 0 },
+    centre: { value: new THREE.Vector2(0.5, 0.5) }, // the player, in map coordinates
+    turn: { value: new THREE.Vector2(1, 0) }, // cos, sin of the bearing
+    radius: { value: VIEW / 2 / SPAN }, // the disc's radius, in map coordinates
+    edge: { value: 0.01 }, // antialiasing width, in disc radii
+  };
+  const disc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    vertexShader: /* glsl */ `
+      varying vec2 vP;
+      void main() { vP = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D map;
+      uniform float ready, radius, edge;
+      uniform vec2 centre, turn;
+      varying vec2 vP;
+      void main() {
+        float r = length(vP);
+        if (r > 1.0) discard;
+        // Screen up is the bearing: east = x cos b + y sin b, north = -x sin b + y cos b.
+        vec2 en = vec2(vP.x * turn.x + vP.y * turn.y, -vP.x * turn.y + vP.y * turn.x);
+        vec2 uv = centre + en * radius;
+        vec3 ground = vec3(0.106, 0.09, 0.07); // #1b1712, beyond the map
+        bool inside = all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)));
+        vec4 c = vec4(ground, 1.0);
+        if (ready > 0.5 && inside) c = texture2D(map, uv);
+        gl_FragColor = vec4(c.rgb, 1.0 - smoothstep(1.0 - edge, 1.0, r));
+        #include <colorspace_fragment>
+      }`,
+  }));
+  disc.frustumCulled = false;
+  const discScene = new THREE.Scene();
+  discScene.add(disc);
+  const discCamera = new THREE.Camera();
+  const size = new THREE.Vector2();
 
   return {
     /**
-     * Draws the scene from above into the map image. `show(true)` makes every
-     * tile draw its full mesh, `show(false)` restores the viewer's culling.
+     * Draws the scene from above into the map texture. `show(true)` makes
+     * every tile draw its full mesh, `show(false)` restores the culling.
      */
     snapshot(renderer, scene, show) {
-      const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { depthBuffer: true });
-      target.texture.colorSpace = THREE.SRGBColorSpace; // the same pixels as on screen
-      const h = SPAN / 2;
-      const top = new THREE.OrthographicCamera(-h, h, h, -h, 10, 6000);
-      top.position.set(0, 5000, 0);
-      top.up.set(0, 0, -1); // north up
-      top.lookAt(0, 0, 0);
-      top.updateMatrixWorld();
       show(true);
       renderer.setRenderTarget(target);
       renderer.render(scene, top);
       renderer.setRenderTarget(null);
       show(false);
-      const pixels = new Uint8Array(PIXELS * PIXELS * 4);
-      renderer.readRenderTargetPixels(target, 0, 0, PIXELS, PIXELS, pixels);
-      target.dispose();
-      // Rows come bottom first.
-      const data = new ImageData(PIXELS, PIXELS);
-      const row = PIXELS * 4;
-      for (let r = 0; r < PIXELS; r++) data.data.set(pixels.subarray(r * row, (r + 1) * row), (PIXELS - 1 - r) * row);
-      image ??= document.createElement('canvas');
-      image.width = image.height = PIXELS;
-      image.getContext('2d').putImageData(data, 0, 0);
+      uniforms.ready.value = 1;
     },
 
-    update(x, z, yaw, flying) {
-      const dpr = Math.min(window.devicePixelRatio, 2);
-      const size = el.clientWidth;
-      if (canvas.width !== Math.round(size * dpr)) canvas.width = canvas.height = Math.round(size * dpr);
-      const R = canvas.width / 2;
-      // Compass bearing of the view: yaw turns to the left, from north.
+    /** Draws the disc over the frame just rendered, then the compass on top. */
+    draw(renderer, x, z, yaw, flying) {
+      const px = el.clientWidth;
+      if (!px) return;
       const bearing = ((-yaw * 180) / Math.PI % 360 + 360) % 360;
       view += ((flying ? FLYING_VIEW : VIEW) - view) * 0.08;
+      const b = (bearing * Math.PI) / 180;
+      uniforms.centre.value.set(0.5 + x / SPAN, 0.5 - z / SPAN);
+      uniforms.turn.value.set(Math.cos(b), Math.sin(b));
+      uniforms.radius.value = view / 2 / SPAN;
+      uniforms.edge.value = 2 / px;
 
+      const rect = el.getBoundingClientRect();
+      renderer.getSize(size);
+      const autoClear = renderer.autoClear;
+      renderer.autoClear = false;
+      renderer.setViewport(rect.left, size.y - rect.top - px, px, px);
+      renderer.render(discScene, discCamera);
+      renderer.setViewport(0, 0, size.x, size.y);
+      renderer.autoClear = autoClear;
+
+      // The compass only changes with the bearing.
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      const key = `${bearing.toFixed(1)}|${px}|${dpr}`;
+      if (key === drawn) return;
+      drawn = key;
+      if (canvas.width !== Math.round(px * dpr)) canvas.width = canvas.height = Math.round(px * dpr);
+      const R = canvas.width / 2;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(R, R, R - 1, 0, Math.PI * 2);
-      ctx.fillStyle = '#1b1712';
-      ctx.fill();
-      ctx.clip();
-      if (image) {
-        const k = (2 * R) / view; // canvas pixels per metre
-        const m = SPAN / PIXELS; // metres per image pixel
-        ctx.translate(R, R);
-        ctx.rotate((-bearing * Math.PI) / 180);
-        ctx.scale(k * m, k * m);
-        ctx.drawImage(image, -(x + SPAN / 2) / m, -(z + SPAN / 2) / m);
-      }
-      ctx.restore();
 
       // The player: an arrowhead pointing the way they face, always up.
       ctx.setTransform(dpr, 0, 0, dpr, R, R);
@@ -100,15 +142,15 @@ export function createMinimap(el) {
       ctx.font = `600 ${12 * dpr}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (const [letter, b] of LETTERS) {
-        const a = ((b - bearing) * Math.PI) / 180;
+      for (const [letter, at] of LETTERS) {
+        const a = ((at - bearing) * Math.PI) / 180;
         const r = R - 10 * dpr;
-        const px = R + Math.sin(a) * r, py = R - Math.cos(a) * r;
+        const lx = R + Math.sin(a) * r, ly = R - Math.cos(a) * r;
         ctx.lineWidth = 3 * dpr;
         ctx.strokeStyle = '#000b';
-        ctx.strokeText(letter, px, py);
+        ctx.strokeText(letter, lx, ly);
         ctx.fillStyle = letter === 'N' ? '#e8c88a' : '#fff';
-        ctx.fillText(letter, px, py);
+        ctx.fillText(letter, lx, ly);
       }
 
       const text = `${Math.round(bearing) % 360}° ${POINTS[Math.round(bearing / 45) % 8]}`;

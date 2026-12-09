@@ -19,6 +19,40 @@ import { EXTMeshoptCompression, KHRMaterialsUnlit, KHRMeshQuantization } from '@
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 const DEFAULT_TILE = 100; // m
+
+/** Linear reflectance to the sRGB transfer curve (stored 8-bit). */
+export const linearToSrgb = (x) => {
+  const v = Math.min(1, Math.max(0, x));
+  return v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
+};
+
+/**
+ * Packs RGB triples (divided by `scale`, so at most 1) as 8-bit mantissas
+ * with a shared exponent: value = m / 256 · 2^(e − 128). The dominant
+ * channel keeps 8 bits whatever its size.
+ */
+export function packRGBE(rgb, scale = 1) {
+  const n = rgb.length / 3, out = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const r = rgb[i * 3] / scale, g = rgb[i * 3 + 1] / scale, b = rgb[i * 3 + 2] / scale;
+    const max = Math.max(r, g, b);
+    if (!(max > 1e-30)) continue;
+    let e = Math.ceil(Math.log2(max));
+    if (Math.round((max / 2 ** e) * 256) > 255) e++;
+    const k = 256 / 2 ** e;
+    out[i * 4] = Math.round(Math.max(0, r) * k);
+    out[i * 4 + 1] = Math.round(Math.max(0, g) * k);
+    out[i * 4 + 2] = Math.round(Math.max(0, b) * k);
+    out[i * 4 + 3] = e + 128;
+  }
+  return out;
+}
+
+/** Inverse of packRGBE for one vertex: [r, g, b] (times `scale`). */
+export const unpackRGBE = (a, i, scale = 1) => {
+  const f = a[i * 4 + 3] ? (2 ** (a[i * 4 + 3] - 128) / 256) * scale : 0;
+  return [a[i * 4] * f, a[i * 4 + 1] * f, a[i * 4 + 2] * f];
+};
 const DEFAULT_STEP = 0.01; // m, quantization step
 
 /**
@@ -131,7 +165,12 @@ function lodLevels(t, levels, lockBorder) {
     const a = t.attributes[k].array ?? t.attributes[k];
     const c = a.length / n;
     const scale = a instanceof Uint16Array ? 1 / 65535 : a instanceof Uint8Array ? 1 / 255 : 1;
-    for (let v = 0; v < n; v++) for (let j = 0; j < c; j++) attrs[v * stride + o + j] = a[v * c + j] * scale;
+    // Shared-exponent light is compared decoded (A then carries nothing).
+    const rgbe = k === '_IRRADIANCE' && a instanceof Uint8Array;
+    for (let v = 0; v < n; v++) {
+      if (rgbe) { const d = unpackRGBE(a, v); for (let j = 0; j < 3; j++) attrs[v * stride + o + j] = d[j]; continue; }
+      for (let j = 0; j < c; j++) attrs[v * stride + o + j] = a[v * c + j] * scale;
+    }
     for (let j = 0; j < c; j++) w.push(weights[k]);
     o += c;
   }
@@ -151,8 +190,8 @@ function lodLevels(t, levels, lockBorder) {
  * @param parts [{ name, label, article, geometry, collide, evidence, attributes, sunMap?, tile?, step? }]
  *   label, article: what the viewer names the part and the encyclopedia
  *   article (slug) it links to.
- *   attributes: glTF attribute name -> Uint16Array (stored normalized; the
- *   component count follows from the length), e.g. COLOR_0 (albedo, VEC3)
+ *   attributes: glTF attribute name -> Uint16Array or Uint8Array (stored normalized; the
+ *   component count follows from the length), e.g. COLOR_0 (albedo, VEC4)
  *   and _IRRADIANCE (VEC4), or -> { array, normalized: false } for integers
  *   such as _FEATURE (index into the scene's feature table).
  *   surface: a surface pattern the viewer's shader draws ('plaster', 'thatch').

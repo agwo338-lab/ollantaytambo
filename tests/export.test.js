@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { quantize, tileMesh } from '../tools/bake/export.mjs';
+import { packRGBE, quantize, tileMesh, unpackRGBE } from '../tools/bake/export.mjs';
 
 // A 4×1 strip of quads along x, 1 m apart, with colours = vertex id.
 function strip(n) {
@@ -41,4 +41,13 @@ test('quantization puts a shared vertex on the same grid point in every tile', (
 
 test('quantization refuses ranges wider than 16 bits', () => {
   assert.equal(quantize(new Float32Array([0, 0, 0, 2000, 0, 0]), [0.02, 0.02, 0.02]), null);
+});
+
+test('shared-exponent light keeps 1% of the brightest channel from dark rooms to full sun', () => {
+  const rgb = [1, 0.8, 0.5, 0.0004, 0.0003, 0.0002, 0.37, 0.002, 0, 0, 0, 0, 0.9999, 0.9999, 0.9999];
+  const packed = packRGBE(rgb);
+  for (let i = 0; i < rgb.length / 3; i++) {
+    const d = unpackRGBE(packed, i), max = Math.max(...rgb.slice(i * 3, i * 3 + 3));
+    for (let c = 0; c < 3; c++) assert.ok(Math.abs(d[c] - rgb[i * 3 + c]) <= max * 0.01, `vertex ${i} channel ${c}`);
+  }
 });

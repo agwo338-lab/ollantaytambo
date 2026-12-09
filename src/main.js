@@ -93,6 +93,7 @@ const CULL_DISTANCE = { life: 90, vegetation: 4000 };
 // Each tile: its full mesh and simplified levels (written by the bake with
 // the distance from which each is drawn), the distance it is hidden beyond.
 const tiles = new Map();
+function releaseArray() { this.array = null; }
 function addGroup(gltf, group) {
   const root = gltf.scene;
   root.name = group;
@@ -107,6 +108,13 @@ function addGroup(gltf, group) {
       if (!o.geometry.getAttribute(`_${stored}`)) continue;
       o.geometry.setAttribute(name, o.geometry.getAttribute(`_${stored}`));
       o.geometry.deleteAttribute(`_${stored}`);
+    }
+    // Only the GPU needs the shading attributes: their arrays are let go
+    // once uploaded (position, index and feature stay, for collision and
+    // picking).
+    for (const name of ['color', 'irradiance', 'sunUv', 'up', 'slope']) {
+      const a = o.geometry.getAttribute(name);
+      if (a && !a.isInterleavedBufferAttribute) a.onUpload(releaseArray);
     }
     const material = materialFor(o);
     o.material.dispose();
@@ -385,6 +393,8 @@ function onKey(e) {
 }
 window.addEventListener('keydown', onKey, true);
 const stats = createStats(renderer); // shown with #stats in the URL
+// The frame is drawn in two passes (the scene, then the minimap): count both.
+renderer.info.autoReset = false;
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -427,6 +437,7 @@ let lastFrame = performance.now();
 let wasFlying = false;
 renderer.setAnimationLoop(() => {
   const frameStart = performance.now();
+  renderer.info.reset();
   const raw = (frameStart - lastFrame) / 1000;
   lastFrame = frameStart;
   const dt = Math.min(raw, 0.05);
@@ -453,8 +464,8 @@ renderer.setAnimationLoop(() => {
     });
   }
   updateTiles(performance.now());
-  minimap.update(player.position.x, player.position.z, player.yaw, player.flying);
   renderer.render(scene, camera);
+  minimap.draw(renderer, player.position.x, player.position.z, player.yaw, player.flying);
   stats?.update();
 });
 

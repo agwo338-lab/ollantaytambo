@@ -4,7 +4,7 @@
 export function createStats(renderer, enabled = location.hash.includes('stats')) {
   if (!enabled) return null;
   const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;right:10px;top:10px;font:12px/1.4 ui-monospace,monospace;'
+  el.style.cssText = 'position:fixed;right:10px;bottom:10px;font:12px/1.4 ui-monospace,monospace;'
     + 'color:#fff;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:4px;pointer-events:none;white-space:pre';
   document.body.appendChild(el);
   let frames = 0, last = performance.now();
