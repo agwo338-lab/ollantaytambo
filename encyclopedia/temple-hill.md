@@ -127,8 +127,9 @@ quarries.[^protzen]
 The model shows the Temple of the Sun as idle works on 11 June 1536: the wall
 unfinished, its beds empty, the loose blocks and spent hammerstones where
 they lie today, and no work gang. Since nothing dates the stoppage, this state
-is a choice; so is the bare stone, without roof or plaster.[^protzen] The rest
-of Temple Hill is not yet modelled.
+is a choice; so is the bare stone, without roof or plaster.[^protzen] Of the
+rest of Temple Hill, the model builds the Pumatallis terraces; the other
+sectors are not yet modelled.
 
 The wall stands where Protzen's plan of the hill (Fig. 3.8) places it when
 fitted to the traced terraces, within about 5 m, along the 53° axis of
@@ -153,8 +154,27 @@ casts a long shadow across it; with an axis of 50° the angle would be about
 hour therefore depends on the orientation, which is known only to within a few
 degrees.
 
+The Pumatallis terraces follow the walls traced in OpenStreetMap: thirteen
+north of the central stair, one of them placed from Protzen's Fig. 3.2 where
+the trace leaves a gap twice the usual spacing, and fourteen south of it,
+with the central and southern stairs and the walls beside them.[^osm][^protzen]
+No heights of the terraces have been published. The treads are level, with
+equal risers of about 5 m from the foot of the flight to a top terrace 3 m
+below the crest of the elevation model, and the walls batter at 4°, the lean
+Protzen measured on the site's terrace walls.[^protzen][^copdem] Protzen names
+no masonry for the flight; coursed, coarsely hewn stone without plaster is a
+choice. Five small fountains with spouts and basins stand in the lowest walls
+north of the central stair, their form modelled on the Baño de la Ñusta, and
+eleven blocks of green andesite lie in rows of three and four on the top
+terrace, after the "dozens" of finely worked blocks that Llanos found
+there.[^protzen] Whether the terraces were cropped is not established; the
+model shows them after the maize harvest, most treads in stubble with stooks,
+a few bare or turned.
+
 ## References
 
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 3, 6, 8–12, 14 and 15; Figs. 3.8, 3.11, 3.17, 11.5, 14.2 and 14.5.
 [^protzen85]: Protzen, Jean-Pierre (1985). "Inca Quarrying and Stonecutting". *Journal of the Society of Architectural Historians* 44 (2): 161–182.
 [^hanzalova]: Hanzalová, K.; Klokočník, J.; Kostelecký, J. (2014). "New knowledge in determining the astronomical orientation of Incas object in Ollantaytambo, Peru". *ISPRS Archives* XL-5: 273–278. https://isprs-archives.copernicus.org/articles/XL-5/273/2014/
+[^osm]: OpenStreetMap contributors. Ways 679960714–679960755 and 110079378 (the Pumatallis terraces and stairs), retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
+[^copdem]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model

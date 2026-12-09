@@ -23,6 +23,8 @@ import { addBuilding, baseHeight, Collector, coping, nicheRow, SCENE_FRAME, stre
 import { loadTerrain } from './terrain.mjs';
 import { TEMPLE_LAYER } from './temple.mjs';
 import { WATER_LAYER } from './water.mjs';
+import { PUMATALLIS_LAYER } from './pumatallis.mjs';
+import { STOREHOUSE_LAYER } from './storehouses.mjs';
 
 const T = values(TOWN);
 const DEG = Math.PI / 180;
@@ -31,9 +33,10 @@ const LEAN = Math.tan(T.batter.outer * DEG);
 // surfaces edit the ground, openings are cut into walls and buildings.
 const ELSEWHERE = new Set(['claim', 'kancha', 'surface', 'opening']);
 const BUILT = new Set(['wall', 'building']);
-// Layers another part builds whole: the Temple of the Sun (./temple.mjs),
-// the water works (./water.mjs).
-const OWN_PART = new Set([TEMPLE_LAYER, WATER_LAYER]);
+// Layers another part builds whole: the Temple of the Sun (./temple.mjs), the
+// water works (./water.mjs), the Pumatallis (./pumatallis.mjs) and the
+// storehouses on Pinkuylluna (./storehouses.mjs).
+const OWN_PART = new Set([TEMPLE_LAYER, WATER_LAYER, PUMATALLIS_LAYER, STOREHOUSE_LAYER]);
 const SNAP = 1.5; // m: an opening further than this from any wall is not placed
 
 const hash = (s) => {

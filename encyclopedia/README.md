@@ -9,6 +9,7 @@ Reference articles on Ollantaytambo, its history and this reconstruction.
 - [Inca town of Ollantaytambo](inca-town-of-ollantaytambo.md)
 - [Temple Hill](temple-hill.md)
 - [Water works of Temple Hill](water-works-of-temple-hill.md)
+- [Storehouses of Pinkuylluna](storehouses-of-pinkuylluna.md)
 - [Defences of Ollantaytambo](defences-of-ollantaytambo.md)
 - [Landscape of Ollantaytambo in 1536](landscape-of-ollantaytambo-in-1536.md)
 - [June solstice of 1536](june-solstice-of-1536.md)

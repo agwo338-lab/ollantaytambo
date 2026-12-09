@@ -1,0 +1,384 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Storehouses (qollqa) on Pinkuylluna",
+  "source": "osm",
+  "ref": "OpenStreetMap ways 679964214–679964216, retrieved 2026-12-07 (data/osm/town.json); Protzen (2014), ch. 5, Figs. 5.2–5.17 and appendix",
+  "method": "P31–P33 are the traced outlines of OpenStreetMap; the P1 group is placed from Protzen's schematic Fig. 5.2 (no scale or north arrow), east of the town's edge. Floor levels are not traced: the bake steps them up the slope from the elevation model (tools/bake/parts/storehouses.mjs).",
+  "georeference": {
+   "transform": "none",
+   "note": "OpenStreetMap positions about ±3 m; the P1 group ±40–60 m."
+  },
+  "notes": "Derived in part from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors)."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2610752,
+       -13.2564289
+      ],
+      [
+       -72.2612147,
+       -13.2562214
+      ],
+      [
+       -72.2611821,
+       -13.2562006
+      ],
+      [
+       -72.2610426,
+       -13.2564082
+      ],
+      [
+       -72.2610752,
+       -13.2564289
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "P31",
+    "kind": "building",
+    "article": "storehouses-of-pinkuylluna",
+    "label": "Storehouse P31 (group P3)",
+    "source": "osm",
+    "evidence": "sourced",
+    "ref": "OpenStreetMap way 679964216 (barrier=wall), the lowest of the three; Protzen Figs. 5.14–5.15 (P31–P33, which is which not stated)",
+    "attributes": {
+     "construction": "fieldstone",
+     "finish": "plaster",
+     "roof": "gable",
+     "pitch": {
+      "value": 55,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 5.15"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2610122,
+       -13.2564211
+      ],
+      [
+       -72.2611463,
+       -13.2562188
+      ],
+      [
+       -72.2611119,
+       -13.2561972
+      ],
+      [
+       -72.2609778,
+       -13.2563995
+      ],
+      [
+       -72.2610122,
+       -13.2564211
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "P32",
+    "kind": "building",
+    "article": "storehouses-of-pinkuylluna",
+    "label": "Storehouse P32 (group P3)",
+    "source": "osm",
+    "evidence": "sourced",
+    "ref": "OpenStreetMap way 679964215 (barrier=wall), the middle of the three; Protzen Figs. 5.14–5.15 (P31–P33, which is which not stated)",
+    "attributes": {
+     "construction": "fieldstone",
+     "finish": "plaster",
+     "roof": "gable",
+     "pitch": {
+      "value": 55,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 5.15"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2609063,
+       -13.2563885
+      ],
+      [
+       -72.2609457,
+       -13.2564138
+      ],
+      [
+       -72.2610905,
+       -13.2561997
+      ],
+      [
+       -72.2610511,
+       -13.2561744
+      ],
+      [
+       -72.2609063,
+       -13.2563885
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "P33",
+    "kind": "building",
+    "article": "storehouses-of-pinkuylluna",
+    "label": "Storehouse P33 (group P3)",
+    "source": "osm",
+    "evidence": "sourced",
+    "ref": "OpenStreetMap way 679964214 (barrier=wall), the uppermost of the three; Protzen Figs. 5.14–5.15 (P31–P33, which is which not stated)",
+    "attributes": {
+     "construction": "fieldstone",
+     "finish": "plaster",
+     "roof": "gable",
+     "pitch": {
+      "value": 55,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 5.15"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2614,
+       -13.2573775
+      ],
+      [
+       -72.2613762,
+       -13.2573226
+      ],
+      [
+       -72.2613524,
+       -13.2573325
+      ],
+      [
+       -72.2613762,
+       -13.2573874
+      ],
+      [
+       -72.2614,
+       -13.2573775
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "P110",
+    "kind": "building",
+    "article": "storehouses-of-pinkuylluna",
+    "label": "Storehouse P110 (group P1)",
+    "source": "protzen2014",
+    "evidence": "inferred",
+    "ref": "Figs. 5.3–5.6: three chambers of about 1.6 × 1.8 m; Fig. 5.2 puts group P1 lowest on the slope, nearest the town; placed on the contour east of the town's edge",
+    "attributes": {
+     "construction": "fieldstone",
+     "finish": "plaster",
+     "roof": "gable"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2613723,
+       -13.2574107
+      ],
+      [
+       -72.2613485,
+       -13.2573557
+      ],
+      [
+       -72.2613247,
+       -13.2573656
+      ],
+      [
+       -72.2613485,
+       -13.2574206
+      ],
+      [
+       -72.2613723,
+       -13.2574107
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "P111",
+    "kind": "building",
+    "article": "storehouses-of-pinkuylluna",
+    "label": "Storehouse P111, left unfinished (group P1)",
+    "source": "protzen2014",
+    "evidence": "inferred",
+    "ref": "Figs. 5.3–5.6: three chambers of about 1.6 × 1.8 m; Fig. 5.2 puts group P1 lowest on the slope, nearest the town; placed on the contour east of the town's edge; one type 1 building is unfinished (ch. 5)",
+    "attributes": {
+     "construction": "fieldstone",
+     "finish": "bare",
+     "roof": "none"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2613294,
+       -13.2574089
+      ],
+      [
+       -72.2613056,
+       -13.2573539
+      ],
+      [
+       -72.2612818,
+       -13.2573638
+      ],
+      [
+       -72.2613056,
+       -13.2574188
+      ],
+      [
+       -72.2613294,
+       -13.2574089
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "P112",
+    "kind": "building",
+    "article": "storehouses-of-pinkuylluna",
+    "label": "Storehouse P112 (group P1)",
+    "source": "protzen2014",
+    "evidence": "inferred",
+    "ref": "Figs. 5.3–5.6: three chambers of about 1.6 × 1.8 m; Fig. 5.2 puts group P1 lowest on the slope, nearest the town; placed on the contour east of the town's edge",
+    "attributes": {
+     "construction": "fieldstone",
+     "finish": "plaster",
+     "roof": "gable"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2610648,
+       -13.2560828
+      ],
+      [
+       -72.2608551,
+       -13.2563993
+      ],
+      [
+       -72.2610561,
+       -13.2565272
+      ],
+      [
+       -72.2612658,
+       -13.2562107
+      ],
+      [
+       -72.2610648,
+       -13.2560828
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "claim-P3",
+    "kind": "claim",
+    "label": "Platforms of storehouse group P3",
+    "source": "protzen2014",
+    "evidence": "inferred",
+    "ref": "Ch. 5: each storehouse stands on a platform cut into the slope",
+    "attributes": {
+     "what": [
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2614443,
+       -13.2574102
+      ],
+      [
+       -72.2613909,
+       -13.257287
+      ],
+      [
+       -72.2612448,
+       -13.2573478
+      ],
+      [
+       -72.2612981,
+       -13.257471
+      ],
+      [
+       -72.2614443,
+       -13.2574102
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "claim-P1",
+    "kind": "claim",
+    "label": "Platforms of storehouse group P1",
+    "source": "protzen2014",
+    "evidence": "inferred",
+    "ref": "Ch. 5: each storehouse stands on a platform cut into the slope",
+    "attributes": {
+     "what": [
+      "vegetation"
+     ]
+    }
+   }
+  }
+ ]
+}
