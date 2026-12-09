@@ -7,9 +7,13 @@
 #   or when run by hand (Actions → Build and deploy → Run workflow).
 # - Pull requests: tests and build only.
 #
+# Production gets the full bake; previews and pull requests a quick one (12
+# sky rays instead of 48: about three times faster, a little noisier).
+#
 # The bake's output (baked/, with its light cache) is kept in the Actions
-# cache under the hash of the bake's inputs: an exact hit skips the bake; else
-# the newest earlier entry is restored and the bake traces only what changed
+# cache under its mode and the hash of the bake's inputs: an exact hit skips
+# the bake; else the newest earlier entry is restored (a quick bake can also
+# start from a full one) and the bake traces only what changed
 # (tools/bake/dirty.mjs). Needs the repository secrets VERCEL_TOKEN,
 # VERCEL_ORG_ID and VERCEL_PROJECT_ID; without them the deploy is skipped.
 name: Build and deploy
@@ -34,6 +38,8 @@ jobs:
       DEPLOY: ${{ github.event_name != 'pull_request' }}
       PROD: ${{ github.ref == 'refs/heads/main' && '--prod' || '' }}
       TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+      BAKE_QUICK: ${{ github.ref == 'refs/heads/main' && '0' || '1' }}
+      BAKE_MODE: ${{ github.ref == 'refs/heads/main' && 'full' || 'quick' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,8 +56,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: baked
-          key: bake-${{ steps.inputs.outputs.hash }}
-          restore-keys: bake-
+          key: bake-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
+          restore-keys: |
+            bake-${{ env.BAKE_MODE }}-
+            bake-full-
       - name: Bake and build
         run: npm run build
       - name: Save the bake
@@ -59,7 +67,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: baked
-          key: bake-${{ steps.inputs.outputs.hash }}
+          key: bake-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
       - name: Report scene size
         run: ls -l dist/assets/*.glb && du -ch dist/assets/*.glb | tail -1
       - name: Deploy to Vercel

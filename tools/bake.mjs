@@ -5,7 +5,7 @@
 // moments, their files in load order and their lighting and sky.
 //
 //   node tools/bake.mjs                       full bake
-//   node tools/bake.mjs --quick               fewer sky samples, for iteration
+//   node tools/bake.mjs --quick               fewer sky samples, for iteration (or BAKE_QUICK=1)
 //   node tools/bake.mjs --if-stale            skip if inputs are unchanged since the last bake
 //   node tools/bake.mjs --if-stale --strict   ...and treat a --quick bake as stale
 //   node tools/bake.mjs --relight             trace rays even if cached irradiance fits
@@ -47,7 +47,8 @@ import { vegetationPart } from './bake/parts/vegetation.mjs';
 const MANIFEST = 'baked/manifest.json';
 const argv = process.argv.slice(2);
 const args = new Set(argv);
-const quick = args.has('--quick');
+// BAKE_QUICK=1 does the same as --quick (CI's preview builds, through `npm run build`).
+const quick = args.has('--quick') || process.env.BAKE_QUICK === '1';
 const samples = quick ? 12 : LIGHTING.skySamples;
 const threads = Number(argv.find((a) => a.startsWith('--threads='))?.split('=')[1]) || cpuLimit();
 
@@ -80,7 +81,7 @@ const hash = inputHash();
 if (args.has('--if-stale') && existsSync(MANIFEST)) {
   const last = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const complete = last.moments?.every((m) => m.groups.every((g) => existsSync(`baked/${g.file}`)));
-  if (complete && last.hash === hash && !(args.has('--strict') && last.quick)) {
+  if (complete && last.hash === hash && !(args.has('--strict') && last.quick && !quick)) {
     console.log(`Bake is up to date (${hash}${last.quick ? ', quick' : ''}).`);
     process.exit(0);
   }
