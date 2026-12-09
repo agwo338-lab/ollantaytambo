@@ -15,6 +15,7 @@ import { STATUS } from './shared/params/schema.js';
 import { createStats } from './render/stats.js';
 import { createReader } from './reader.js';
 import { createMinimap } from './minimap.js';
+import { createLandmarks } from './landmarks.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 // The bake's manifest, and its scene files imported as URLs so the build
 // content-hashes them and they can be cached forever.
@@ -389,6 +390,7 @@ function onKey(e) {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyU') toggleEvidence();
   if (e.code === 'KeyQ') toggleReader();
+  if (e.code === 'KeyL') landmarks.toggle();
   if (e.code === 'Escape' && reader.open && !controls.active) toggleReader();
 }
 window.addEventListener('keydown', onKey, true);
@@ -432,6 +434,7 @@ function updateTiles(now) {
 }
 
 const minimap = createMinimap(document.getElementById('minimap'));
+const landmarks = createLandmarks(document.getElementById('landmarks'), groundAt, colliders);
 
 let lastFrame = performance.now();
 let wasFlying = false;
@@ -465,6 +468,7 @@ renderer.setAnimationLoop(() => {
   }
   updateTiles(performance.now());
   renderer.render(scene, camera);
+  landmarks.update(camera, window.innerWidth, window.innerHeight);
   minimap.draw(renderer, player.position.x, player.position.z, player.yaw, player.flying);
   stats?.update();
 });

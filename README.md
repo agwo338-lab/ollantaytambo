@@ -48,6 +48,7 @@ Append `#stats` to the URL for frame time, draw calls and triangle counts.
 | Mouse wheel | Flight speed (25% to 3200%, shown under the crosshair); back to 100% when you come to rest |
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
+| L | Show or hide the floating names over the sites (town, plazas, Temple of the Sun, fountains, storehouses) |
 | Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |
 
 Flight works like Minecraft's creative mode: horizontal movement ignores the
