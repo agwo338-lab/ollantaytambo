@@ -102,6 +102,17 @@ export const KINDS = {
     doc: 'A road, path or staircase outside the town grid.',
     attributes: { width: num('m', ''), surface: str(['earth', 'paved', 'steps', 'unknown'], '') },
   },
+  block: {
+    geometry: ['Point'],
+    doc: 'A loose worked or unworked stone lying on the ground, at its centre.',
+    attributes: {
+      length: num('m', 'Long side.'),
+      width: num('m', 'Short side.'),
+      height: num('m', 'Height as it lies.'),
+      bearing: num('°', 'Bearing of the long side, clockwise from north.'),
+      worked: str(['natural', 'partly', 'dressed'], 'How far it was worked (Protzen, ch. 3).'),
+    },
+  },
   surface: {
     geometry: ['Polygon'],
     doc: 'An edit to the ground: sets it to `level`, or moves it by `offset`, inside the polygon, blending over `blend` metres outside. Used to remove modern features and to shape terraces.',

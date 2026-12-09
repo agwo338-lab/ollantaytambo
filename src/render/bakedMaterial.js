@@ -14,7 +14,7 @@
 // overlay looks up that entry's colour in `featureColors`, whose alpha names
 // a surface pattern (1: street paving) that modulates the albedo. Parts can
 // also name a surface for all their faces (`surface`: plaster on walls,
-// thatch on roofs, trodden earth, the valley's soil), drawn from the world
+// thatch on roofs, trodden earth, the valley's soil, dressed stone), drawn from the world
 // position and the face's own normal. The soil also tilts the sun's n·S by
 // relief finer than the terrain mesh (it needs the sun's direction and each
 // vertex's steepness, the `up` attribute).
@@ -22,7 +22,7 @@
 // was traced with it, and fades to it where its detail shrinks below a pixel.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -65,7 +65,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
   const b = sunMap?.bounds ?? [0, 0, 1, 1];
   return new THREE.ShaderMaterial({
     // SUN_UV: the part's shadow texture is an atlas addressed per vertex.
-    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4 }[surface] ?? 0, ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}) },
+    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5 }[surface] ?? 0, ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}) },
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
@@ -307,6 +307,26 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = faceTilt((gs + r * toward) * (1.0 - smoothstep(0.04, 0.12, px)), T, B);
         return mix(c, albedo, smoothstep(0.04, 0.12, px));
       }
+      // Dressed pink rhyolite (the Temple of the Sun): a coarse-grained stone
+      // with pale feldspar and dark grains of a few millimetres, weathered in
+      // broad patches; the faces were pecked with hammerstones and ground,
+      // and the pits of the pecking, a few millimetres deep, show in raking
+      // sun. (s, y) metres.
+      vec3 pecked(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
+        float px = length(fwidth(q));
+        float broad = vnoise(q * 1.7 + 13.0) + 0.5 * vnoise(q * 4.3 + 2.0) - 0.75;
+        float v = 1.0 + 0.16 * broad * (1.0 - smoothstep(0.3, 1.0, px * 2.0));
+        float g = vnoise(q * 160.0);
+        float fleck = smoothstep(0.7, 0.8, g) - smoothstep(0.3, 0.2, g);
+        v *= fade(1.0 + 0.3 * fleck, px * 160.0);
+        float pit = vnoise(q * 45.0 + 7.0);
+        v *= fade(1.0 + 0.1 * (pit - 0.5), px * 45.0);
+        // Pits of about a millimetre over 2 cm, the face's undulation 4 mm over 0.4 m.
+        vec2 gr = 0.0008 * 45.0 * noiseGrad(q * 45.0 + 7.0) * (1.0 - smoothstep(0.2, 0.5, px * 45.0))
+                + 0.004 * 2.5 * noiseGrad(q * 2.5 + 1.0) * (1.0 - smoothstep(0.2, 0.5, px * 2.5));
+        tilt = faceTilt(gr, T, B);
+        return albedo * v;
+      }
       // Uncoursed fieldstone (pirka) laid in mud: Voronoi cells of about
       // 0.3 m, stones flattened along the beds, with wide dark joints.
       vec3 fieldstone(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
@@ -460,7 +480,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // Pattern coordinates about a nearby origin, for the same reason.
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
           vec2 q = vec2(dot(P.xz, vec2(-h.y, h.x)), P.y); // along the face, and up
-          #if SURFACE == 1
+          #if SURFACE == 1 || SURFACE == 5
           // Level faces (wall heads, sills) take plan coordinates: their
           // horizontal direction is noise, and the pattern would break
           // into blocks.
@@ -468,7 +488,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 T = level ? vec3(1.0, 0.0, 0.0) : vec3(-h.y, 0.0, h.x);
           vec3 B = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
           if (level) q = P.xz;
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
+          #if SURFACE == 5
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
+          #else
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
+          #endif
           #else
           // Thatch takes its pattern frame from the slope's unbent fall line,
           // so that mounds and bends in the surface do not break it per facet.

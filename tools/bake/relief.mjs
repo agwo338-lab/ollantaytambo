@@ -34,8 +34,10 @@ function ridged(x, z) {
  * @param hf the measured height field, for steepness
  * @param region { x0, x1, z0, z1 }: where relief may go (the near terrain)
  * @param keep [{ x0, x1, z0, z1 }]: areas left as measured (the town)
+ * @param flat optional (x, z) => 0..1: how far the ground is held level
+ *   there (surface edits; ../ground.mjs), which keeps the relief off it
  */
-export function relief(base, hf, region, keep = []) {
+export function relief(base, hf, region, keep = [], flat = () => 0) {
   const amp = (x, z) => {
     const d = 30;
     const gx = (hf.heightAt(x + d, z) - hf.heightAt(x - d, z)) / (2 * d);
@@ -43,7 +45,7 @@ export function relief(base, hf, region, keep = []) {
     let a = R.amplitude * smooth(R.steep[0], R.steep[1], Math.hypot(gx, gz));
     a *= smooth(0, R.margin, Math.min(x - region.x0, region.x1 - x, z - region.z0, region.z1 - z));
     for (const k of keep) a *= smooth(0, R.townMargin, Math.max(k.x0 - x, x - k.x1, k.z0 - z, z - k.z1));
-    return a;
+    return a > 0 ? a * (1 - flat(x, z)) : a;
   };
   const extra = (x, z) => { const a = amp(x, z); return a > 0 ? a * ridged(x, z) : 0; };
   const heightAt = (x, z) => base.heightAt(x, z) + extra(x, z);

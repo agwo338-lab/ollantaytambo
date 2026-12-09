@@ -16,7 +16,9 @@ const inBox = (b, x, z) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1;
  *   applied in order. Inside the polygon the ground is set to `level` (or
  *   moved by `offset`); outside it the edit fades out over `blend` metres.
  * @param region { x0, x1, z0, z1 } that edits (with their blend) must lie in.
- * @returns { heightAt(x, z), normalAt(x, z), touches(x, z) }
+ * @returns { heightAt(x, z), normalAt(x, z), touches(x, z), levelWeight(x, z) }:
+ *   levelWeight is how far (0..1) edits that set a `level` hold the ground
+ *   there, so that finer relief can keep off levelled ground.
  */
 export function editGround(hf, edits, region) {
   for (const e of edits) {
@@ -26,14 +28,19 @@ export function editGround(hf, edits, region) {
   }
   const touches = (x, z) => edits.some((e) => inBox(e.box, x, z));
   if (!edits.length) {
-    return { heightAt: (x, z) => hf.heightAt(x, z), normalAt: (x, z) => hf.normalAt(x, z), touches };
+    return { heightAt: (x, z) => hf.heightAt(x, z), normalAt: (x, z) => hf.normalAt(x, z), touches, levelWeight: () => 0 };
   }
+  const weight = (e, x, z) => (!inBox(e.box, x, z) ? 0 : inRing(e.feature.ring, x, z) ? 1
+    : e.blend > 0 ? 1 - smooth(ringDistance(e.feature.ring, x, z) / e.blend) : 0);
+  const levelWeight = (x, z) => {
+    let w = 0;
+    for (const e of edits) if (e.level !== undefined && w < 1) w = Math.max(w, weight(e, x, z));
+    return w;
+  };
   const heightAt = (x, z) => {
     let h = hf.heightAt(x, z);
     for (const e of edits) {
-      if (!inBox(e.box, x, z)) continue;
-      const w = inRing(e.feature.ring, x, z) ? 1
-        : e.blend > 0 ? 1 - smooth(ringDistance(e.feature.ring, x, z) / e.blend) : 0;
+      const w = weight(e, x, z);
       if (w <= 0) continue;
       const target = e.level ?? h + e.offset;
       h += (target - h) * w;
@@ -49,5 +56,5 @@ export function editGround(hf, edits, region) {
     const l = Math.hypot(dx, 1, dz);
     return [-dx / l, 1 / l, -dz / l];
   };
-  return { heightAt, normalAt, touches };
+  return { heightAt, normalAt, touches, levelWeight };
 }
