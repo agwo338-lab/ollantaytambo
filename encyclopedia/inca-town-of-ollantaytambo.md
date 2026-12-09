@@ -122,14 +122,31 @@ Horno, half a block north of the modern Plaza de Armas, and street 4 crosses
 only the western column of blocks.[^protzen] Streets are 1.8 m wide.
 
 Each block holds two kanchas, west and east, separated by a party wall. Each
-kancha follows the arrangement Protzen describes:[^protzen]
+kancha follows the standard kancha of block 7 as Protzen drew it in plan and
+section (Fig. 2.13):[^protzen]
 
-- an open hall (A) on the long street, with a hipped roof and a double-jambed
-  gate in its back wall;
 - gabled houses (B and D) along the north and south compound walls, each with
   two doors to the courtyard;
+- an open hall (A) on the long street, with a hipped roof, two wide openings
+  to the courtyard and a double-jambed gate in its back wall near its south
+  end, beside a narrow side door to the south corner court;
 - a two-storey house (C) straddling the party wall, with three doors to each
   courtyard.
+
+Hall A and house C run from the line of the front wall of B to that of D. The
+four corner courts lie beyond the ends of B and D, behind the end walls of A
+and C, and open onto the courtyard through passages 0.8 m wide. Measured on
+the plan, block 7 is 45.9 m by 25.7 m over its compound walls; B and D have
+clear spans of about 5.2 m and are 11–12 m long, A spans about 4 m, each half
+of C about 2.4 m, and A and C are about 13 m long. Protzen found the smaller
+kanchas to the north to be reduced versions of the larger ones, with the same
+number of doorways and niches in the same places, and niches 1.30–1.50 m
+apart.[^protzen] The model therefore scales each kancha from block 7: the
+spans of A and C with the width of the block, those of B and D with its depth,
+between 2.8 m and 6.4 m, the range Protzen gives for covered spans in the town
+and for the kancha's north and south buildings. A and C are at most 14 m long;
+in the deeper blocks of the first row and in block 13 the corner courts take
+the remaining depth.
 
 Compound walls are 1.0 m thick and 3 m high and follow the slope of the
 ground. The town's esplanade falls toward the south-south-west by 2–6 % along
@@ -174,8 +191,9 @@ kancha K6E (Fig. 2.21):[^protzen]
   doors to the courtyard flanked by niches, three vents of 30 cm under the
   front eave and again in the back wall, a small window under each gable peak,
   and a row of stone pegs along the gables, 65 cm apart;
-- A has six niches in its back wall either side of the gate, niches in its
-  end walls, and a narrow side door to the corner court;
+- A has six niches in its back wall north of the gate, two niches and a
+  narrow side door to the corner court in its south wall and three niches in
+  its north wall;
 - C has eight niches per room on the party wall, two in each gable wall, and
   a window under each gable;
 - stone rings are set at 1.9 m: on the pier of A, at the centre of the fronts
@@ -220,12 +238,10 @@ arrangement of single-entrance kanchas at Palkay and in Cuzco.[^gm] The
 footprints are modelling choices.
 
 Every kancha has its single gate on its long street. In block 7 the gates are
-traced from Protzen's plan. In blocks 2, 3, 5 and 6 the reproduction of the
-town plan does not resolve them, and they are placed at the centre of the
-block side, behind hall A, as the symmetry of Inca long walls and Protzen's
-account of the entrance through hall A imply. Where a block is too shallow for
-hall A to open onto its court (the two blocks of the third row west of the
-plaza), the gate leads straight into the court. The floor of a hall behind a
+traced from Protzen's plan; both open into the south end of hall A, 1.25–1.5 m
+from its south wall. In blocks 2, 3, 5 and 6 the reproduction of the town plan
+does not resolve them, and they are placed as in block 7, as are the gates of
+the typological kanchas. The floor of a hall behind a
 gate takes the street's level at the gate plus a sill of 0.1 m, so that the
 threshold is a step up from the street; how the kanchas met their streets is
 not recorded.
@@ -234,9 +250,11 @@ Several dimensions are modelling choices rather than measurements; the
 [model parameters](model-parameters.md) list gives the basis of each value.
 The main ones are:
 
-- the clear spans of the buildings (4–5 m) and their eave heights (3 m; 4.6 m
-  for house C);
-- the open corners left between buildings;
+- the scaling of the spans of block 7 to the other blocks, and the greatest
+  length of A and C;
+- the eave height of the single-storey buildings (3 m); that of house C,
+  3.3 m, is read from Protzen's section of block 7;
+- the open corners left between the buildings of the northern compounds;
 - the treatment of the plaza as two blocks;
 - the plain building on the north side of each hall block.
 

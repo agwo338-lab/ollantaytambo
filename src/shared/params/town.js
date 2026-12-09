@@ -16,7 +16,33 @@ export const TOWN = {
     'Mortared fieldstone walls are 65–90 cm thick, most about 80 cm; walls carrying an upper floor 1 m or more (Protzen ch. 12).'),
   foundation: p('Foundation trench depth', 0.4, 'm', 'sourced', 'protzen2014',
     'Trenches of 30–50 cm on unstable ground, the footing 8–15 cm wider than the wall on each face; on bedrock, a level seat cut in the rock (Protzen ch. 13).'),
-  court: p('Open corner between buildings', 1.5, 'm', 'choice'),
+  court: p('Open corner between buildings in the northern compounds', 1.5, 'm', 'choice'),
+  // The standard kancha, measured on Protzen's plan and sections of block 7
+  // (Fig. 2.13) by its scale bar. The reproduction in the 2014 edition is
+  // squashed vertically: its compass circle is 15 % wider than tall, and the
+  // affine fit of the traced block to the street grid gives 14 %, so heights
+  // and north–south lengths are read at 0.099 m per pixel, east–west lengths
+  // at 0.086 m.
+  kancha: {
+    block: p('Standard kancha block (block 7) between the outer faces of its compound walls: width and depth', [45.9, 25.7], 'm', 'sourced', 'protzen2014',
+      'Fig. 2.13. The model\'s block 7, from the street grid, is 50.0 × 27.0 m. Blocks and kanchas grow smaller from south to north, and the smallest kancha is a reduced version of the largest, with the same number of elements in the same places (ch. 13). The typological kanchas therefore take the standard\'s proportions: the spans of A and C scale with each block\'s width, those of B and D with its depth (within `spanMin` and `spanB`), and the buildings\' lengths fill what is left, up to `maxLength`.'),
+    spanBD: p('Clear span of houses B and D in the standard kancha', 5.2, 'm', 'sourced', 'protzen2014',
+      'Fig. 2.13: B 5.25 m, D 5.15 m (both kanchas), against 6.4 m for B of K6E (Fig. 2.21, `spanB`). B and D are 10.9–11.7 m long over their end walls, A and C 12.9–13.0 m, running from the line of B\'s front wall to that of D\'s.'),
+    passage: p('Gap between the end of B or D and the front corner of A or C, into a corner court', 0.8, 'm', 'sourced', 'protzen2014',
+      'Fig. 2.13: 0.7–0.95 m at the eight corners of block 7. The four corner courts of each kancha ("pequeños patios en las cuatro esquinas", ch. 2) lie beyond the ends of B and D, behind the end walls of A and C; they measure about 5.2 × 5.3 m beside A and 4.4 × 5.3 m beside C.'),
+    gate: p('Gate centre from the inner face of hall A\'s south end wall', 1.4, 'm', 'sourced', 'protzen2014',
+      'Fig. 2.13: 1.5 m in K7W, 1.25 m in K7E; both gates open toward the southern end of A, where its narrow side door leads into the south corner court. Earlier the gate stood at A\'s centre (a choice).'),
+    doors: p('Doorways to the court: houses B and D, house C (each side)', [2, 3], '', 'sourced', 'protzen2014',
+      'Two doorways flanked by niches in B and D, three in each front of C (ch. 2; Fig. 2.13). The smaller kanchas repeat the larger with the same number of elements in the same places (ch. 13), so the count does not change with the length of the front; a front would lose a doorway only where the wall between two would fall below `pier`.'),
+    pier: p('Least wall between doorways, and at the ends of the front of hall A', 1.2, 'm', 'choice', 'protzen2014',
+      'Room for a niche of 0.5 m with 0.35 m either side, as the doorways of B and D are flanked by niches (ch. 2). The piers of block 7 measure 2.0–2.8 m (Fig. 2.13).'),
+    hallPier: p('Pier between the two openings of hall A', 1.0, 'm', 'choice', 'protzen2014',
+      'A single pier with a stone ring parts the two wide openings of A (ch. 2), each about 3.9 m in block 7 (Fig. 2.13); narrower than a niche with its margins, so it carries none. The ends of the front, with a niche each (Fig. 2.24), take `pier`.'),
+  },
+  spanMin: p('Least clear span of a kancha house', 2.8, 'm', 'sourced', 'protzen2014',
+    'Covered spans are usually 2.80–4.50 m, the north and south buildings of the kancha up to almost 6.5 m (ch. 13). Spans scaled to a smaller block stop here.'),
+  upperWall: p('Wall thickness of house C, which carries an upper floor', 1.0, 'm', 'sourced', 'protzen2014',
+    'Walls carrying an upper floor are 1 m or more (ch. 12); the outer walls of C measure about 1.0 m on the plan and section of block 7 (Fig. 2.13).'),
   platform: {
     apron: p('Level apron before a building\'s doorways', 1.5, 'm', 'choice', 'protzen2014',
       'Each building stands on a level platform at its floor, with an apron of the same level before its doors; the court keeps the gentle fall of the artificial terrace the town stands on (Protzen ch. 1) between them. Inca builders cut level seats for walls and stepped buildings with the slope (ch. 3, 4, 13); how the kancha courts of Ollantaytambo met their buildings is not recorded.'),
@@ -36,12 +62,16 @@ export const TOWN = {
     wallTop: p('Top width of the retaining walls', 1.0, 'm', 'choice', 'protzen2014', 'Mortared fieldstone walls are 65–90 cm thick (ch. 12); a retaining wall is set a little wider.'),
   },
   eave: p('Eave height, single-storey buildings', 3.0, 'm', 'choice'),
-  eaveC: p('Eave height, two-storey house C', 4.6, 'm', 'choice'),
-  spanA: p('Clear span, hall A', 4.0, 'm', 'choice'),
-  spanB: p('Clear span, houses B and D', 6.4, 'm', 'sourced', 'protzen2014',
-    'Building B of kancha K6E, measured on the plan of Fig. 2.21 (4 m scale bar); Protzen gives "at most almost 6.5 m" for these buildings (ch. 13).'),
-  spanC: p('Clear span per side, house C', 4.0, 'm', 'choice'),
-  maxLength: p('Greatest building length in a kancha', 16, 'm', 'choice'),
+  eaveC: p('Eave height, two-storey house C', 3.3, 'm', 'sourced', 'protzen2014',
+    'Section XX of block 7 (Fig. 2.13): the gable of C rises from 3.3 m, the level of its upper floor, to a ridge at about 9.1 m. Protzen takes the eaves to lie at the upper floor, with no front wall above it, and the back wall to rise 4.5–5 m above the floor beam (ch. 2). Replaces 4.6 m (a choice).'),
+  spanA: p('Clear span, hall A', 4.0, 'm', 'sourced', 'protzen2014',
+    'Fig. 2.13: 3.9 m in K7W, 4.2 m in K7E. Scales with the width of the block (`kancha.block`).'),
+  spanB: p('Clear span of houses B and D, at most', 6.4, 'm', 'sourced', 'protzen2014',
+    'Building B of kancha K6E, measured on the plan of Fig. 2.21 (4 m scale bar); Protzen gives "at most almost 6.5 m" for these buildings (ch. 13). The spans of the kancha houses scale with the block up to this; the northern compounds take it as their span.'),
+  spanC: p('Clear span per side, house C', 2.4, 'm', 'sourced', 'protzen2014',
+    'Fig. 2.13: 2.3–2.5 m on the plan of block 7, 2.2–2.4 m in section XX, each side of a party wall about 1 m thick; about 3.9 m from C\'s outer face to the middle of the party wall. Scales with the width of the block. Replaces 4.0 m (a choice).'),
+  maxLength: p('Greatest length of hall A and house C', 14, 'm', 'inferred', 'protzen2014',
+    'The kanchas keep the number of their niches as they shrink, and niches stand 1.30–1.50 m apart centre to centre (ch. 13), so the buildings vary in length by little more than a tenth: A and C are 12.9–13.0 m long in block 7 (Fig. 2.13). In the deeper blocks of the first row and in block 13, where the span between B and D would be longer, A and C stop at this length and the corner courts take the rest. Was 16 m, for all buildings, when the corners were left open between them.'),
   batter: {
     outer: p('Wall batter, outer face', 4, '°', 'sourced', 'protzen2014',
       'Enclosing walls lean towards the building\'s interior by 2–6°, most by 4°, and are thinner at the top than at the base (ch. 12).'),
