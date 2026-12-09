@@ -69,11 +69,13 @@ export function createLandmarks(container, groundAt, colliders) {
     update(camera, width, height) {
       if (!enabled) return;
       const eye = camera.position;
-      // One occlusion test per frame, round robin; place labels lazily once
-      // the ground they stand on has loaded.
-      const it = items[next++ % items.length];
-      if (Number.isNaN(it.pos.y)) place(it);
-      else if (occluded(it, eye)) HIDE.add(it); else HIDE.delete(it);
+      // A few occlusion tests per frame, round robin; place labels lazily
+      // once the ground they stand on has loaded.
+      for (let k = 0; k < 3; k++) {
+        const it = items[next++ % items.length];
+        if (Number.isNaN(it.pos.y)) place(it);
+        else if (occluded(it, eye)) HIDE.add(it); else HIDE.delete(it);
+      }
       const taken = [];
       for (const it of [...items].sort((a, b) => a.rank - b.rank)) {
         if (Number.isNaN(it.pos.y)) { show(it, false); continue; }

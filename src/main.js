@@ -339,10 +339,10 @@ function updateLookAt(now) {
   lookAt.append(chip, `${d.label} · ${STATUS[d.evidence] ?? 'Unknown'}${cite}`);
 }
 
-// Q opens a panel with the article for where the player stands: the feature
-// under their feet if it is a surveyed one, else the smallest surveyed area
-// (kancha, building, platform, street) around them, else the ground part's
-// article, else the town's. The panel follows the player while open.
+// Q opens a panel with the article for where the player stands: the smallest
+// place around them (a surveyed kancha, building or platform, or a court,
+// house, hall, plaza or street the bake marked out), else the article of the
+// feature or part under their feet, else the town's. The panel follows the player while open.
 const TOWN_ARTICLE = 'inca-town-of-ollantaytambo';
 const places = featureTable.filter((e) => e.ring && e.article).map((e) => {
   const r = e.ring;
@@ -365,9 +365,9 @@ function articleAt({ x, y, z }) {
   const hit = raycaster.intersectObjects(colliders, false)[0];
   const id = hit?.face ? hit.object.geometry.getAttribute('feature')?.getX(hit.face.a) : undefined;
   const below = id === undefined ? null : featureTable[id];
-  if (below?.article && below.kind !== 'part') return below.article;
   const place = places.find((p) => x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1 && inRing(p.ring, x, z));
-  return place?.entry.article ?? below?.article ?? TOWN_ARTICLE;
+  if (place) return place.entry.article;
+  return below?.article ?? TOWN_ARTICLE;
 }
 const keyHint = document.getElementById('keyhint');
 const reader = createReader(document.getElementById('reader'), document.getElementById('reader-frame'), onKey);
@@ -474,4 +474,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls };
+window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks };

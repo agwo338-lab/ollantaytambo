@@ -426,8 +426,39 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
   geometry.deleteAttribute('feature');
   const keys = [null, ...KEYS.map((k) => ({ key: `life:${k}`, kind: 'life', ...ENTRIES[k] }))];
   console.log(`life: ${houses.length} houses, ${courts.length} courts; ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ')}`);
+  // Places for the reader (Q): each court and house by its court's rank or
+  // use, the great halls, the plaza and the streets get their own article.
+  const places = [];
+  {
+    const ARTICLES = { lord: 'lords-compounds', official: 'officials-compounds', retainer: 'officials-compounds', north: 'northern-compounds',
+      accounting: 'accountants-compound', weaving: 'weavers-compound' };
+    const TITLES = { lord: 'Compound of a lord', official: 'Compound of an official household', retainer: 'Compound of a retainer household',
+      north: 'Northern compound', accounting: 'Compound of the khipu-keepers', weaving: 'Compound of the weavers and brewers' };
+    const R = (pts) => pts.map((p) => ({ x: p.x, z: p.z }));
+    courts.forEach((c, i) => {
+      const k = c.special ?? c.rank;
+      if (ARTICLES[k]) places.push({ key: `place:court-${i}`, label: TITLES[k], article: ARTICLES[k], evidence: 'choice', ring: R(c.ring) });
+    });
+    houses.forEach((h, i) => {
+      const ring = R([h.world(0, 0), h.world(h.L, 0), h.world(h.L, h.depth), h.world(0, h.depth)]);
+      if (h.L > 20) places.push({ key: `place:hall-${i}`, label: 'Great hall', article: 'great-halls', evidence: 'inferred', ring });
+      else if (h.court) {
+        const k = h.court.special ?? h.court.rank;
+        if (ARTICLES[k]) places.push({ key: `place:house-${i}`, label: TITLES[k], article: ARTICLES[k], evidence: 'choice', ring });
+      }
+    });
+    anchors.filter((a) => a.type === 'plaza').flatMap((a) => a.quads)
+      .forEach((q, i) => places.push({ key: `place:plaza-${i}`, label: 'Plaza', article: 'main-plaza', evidence: 'inferred', ring: R(q) }));
+    anchors.filter((a) => a.type === 'street').forEach((l, i) => {
+      const t = unit(sub(l.b, l.a)), n = { x: t.z, z: -t.x };
+      const at = (p, u) => ({ x: p.x + n.x * u, z: p.z + n.z * u });
+      places.push({ key: `place:street-${i}`, label: l.name, article: 'streets-and-channels', evidence: 'inferred',
+        ring: [at(l.a, -l.oL), at(l.b, -l.oL), at(l.b, l.oR), at(l.a, l.oR)] });
+    });
+  }
+
   return {
-    name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice', sky: 1 / 3,
+    name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice', sky: 1 / 3, places, soft: { radius: 0.05, cos: 0.5 },
     geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 25, step: [0.002, 0.002, 0.002], // small tiles: the viewer culls them by distance
   };
 }

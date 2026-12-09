@@ -33,7 +33,7 @@ import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
 import { encodeGreyPng } from './bake/png.mjs';
 import { EMPTY, shadowField } from './bake/shadowfield.mjs';
 import { buildAtlas } from './bake/atlas.mjs';
-import { smoothIndirect } from './bake/smooth.mjs';
+import { smoothIndirect, smoothSoft } from './bake/smooth.mjs';
 import { CELL as CELL_M, CELLS_VERSION, cellTable, diffCells, dirtyTester, packCells, unpackCells } from './bake/dirty.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
@@ -121,6 +121,10 @@ const t0 = Date.now();
 //   faces (walls, jambs, the gable ends of the thatch) comes from a texture
 //   too, one chart per plane (bake/atlas.mjs), for sharp eave and doorway
 //   shadows on walls; k follows sunTexture's where both are set.
+// - soft: { radius, cos }: all light, sun included, averaged over vertices
+//   within `radius` whose normals agree within `cos` (bake/smooth.mjs), for
+//   small curved things whose vertices are closer than the noise's grain
+//   (figures, vessels)
 // - smooth: radius (m) over which sky and bounce light are averaged across
 //   each plane at export (bake/smooth.mjs), against noise on large flat
 //   faces; or { radius, cos, offset } with looser tolerances for gently
@@ -208,6 +212,13 @@ for (const f of featureByKey.values()) {
   if (!f.ring || !PLACE_KINDS.has(f.kind)) continue;
   const entry = featureTable[tableEntry(f.key, () => describeFeature(f, {}))];
   entry.ring = f.ring.flatMap((p) => [Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100]);
+}
+// Parts may add places of their own (generated areas, no geometry): { key,
+// label, article, evidence, ring: [{x, z}] }.
+for (const p of parts) for (const pl of p.places ?? []) {
+  const { ring, ...rest } = pl;
+  const entry = featureTable[tableEntry(pl.key, () => ({ kind: 'place', ...rest }))];
+  entry.ring = ring.flatMap((q) => [Math.round(q.x * 100) / 100, Math.round(q.z * 100) / 100]);
 }
 if (featureTable.length > 65535) throw new Error('feature table exceeds 16-bit ids');
 // A non-finite vertex quantizes to the grid's origin and draws long streaks
@@ -531,9 +542,11 @@ async function bakeMoment(MOMENT) {
     const L = light.vertices[pi];
     const n = p.geometry.attributes.position.count;
     const ind = p.smooth ? (typeof p.smooth === 'number' ? smoothIndirect(p.geometry, L, p.smooth) : smoothIndirect(p.geometry, L, p.smooth.radius, p.smooth)) : null;
+    const soft = p.soft ? smoothSoft(p.geometry, L, p.soft.radius, p.soft.cos) : null;
     const rgb = new Float32Array(n * 3), a = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const viaTexture = textured[pi]?.[i];
+      if (soft && !viaTexture) { for (let c = 0; c < 3; c++) rgb[i * 3 + c] = soft[i * 4 + c] + sunRadiance[c] * soft[i * 4 + 3]; a[i] = 0; continue; }
       for (let c = 0; c < 3; c++) rgb[i * 3 + c] = (ind ? ind[i * 3 + c] : L[i * 5 + c]) + (viaTexture ? 0 : sunRadiance[c] * L[i * 5 + 3]);
       a[i] = viaTexture ? L[i * 5 + 4] : 0;
       // Thatch: the lumps are smaller than the spacing of the vertices that
