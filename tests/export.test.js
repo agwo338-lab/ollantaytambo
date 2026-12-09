@@ -51,3 +51,26 @@ test('shared-exponent light keeps 1% of the brightest channel from dark rooms to
     for (let c = 0; c < 3; c++) assert.ok(Math.abs(d[c] - rgb[i * 3 + c]) <= max * 0.01, `vertex ${i} channel ${c}`);
   }
 });
+
+test('the light cache retraces what a change can shade or reach, and nothing else', async () => {
+  const { cellTable, diffCells, dirtyTester } = await import('../tools/bake/dirty.mjs');
+  const box = (x, h) => {
+    // One upright quad, 1 m wide and h tall, at x (z = 0).
+    const pos = new Float32Array([x, 0, 0, x + 1, 0, 0, x + 1, h, 0, x, h, 0]);
+    return { name: 'box', geometry: { attributes: { position: { array: pos } }, index: { array: [0, 1, 2, 0, 2, 3] } }, albedo: new Float32Array(12).fill(0.5) };
+  };
+  const ground = { name: 'ground', geometry: { attributes: { position: { array: new Float32Array([-50, 0, -50, 50, 0, -50, 50, 0, 50]) } }, index: { array: [0, 1, 2] } }, albedo: new Float32Array(9).fill(0.3) };
+  const before = cellTable([ground, box(0, 2)]);
+  assert.equal(diffCells(before, cellTable([ground, box(0, 2)])).length, 0, 'unchanged geometry changes no cell');
+  const changed = diffCells(before, cellTable([ground, box(0, 3)]));
+  assert.equal(changed.length, 1, 'only the changed part’s cell');
+  // Sun from the east (+x), 15° up: the 3 m quad's shadow falls 11 m west,
+  // beyond its 7 m reach.
+  const a = (15 * Math.PI) / 180;
+  const t = dirtyTester(changed, [Math.cos(a), Math.sin(a), 0]);
+  assert.ok(t.point(-9, 0, 0), 'in its shadow');
+  assert.ok(!t.point(-14, 0, 0), 'past its shadow');
+  assert.ok(t.point(2, 0, 3), 'within its reach');
+  assert.ok(!t.point(30, 0, 0), 'towards the sun, out of reach');
+  assert.ok(!t.point(-6, 0, 20), 'beside its shadow, out of reach');
+});

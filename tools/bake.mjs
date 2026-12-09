@@ -11,10 +11,13 @@
 //   node tools/bake.mjs --relight             trace rays even if cached irradiance fits
 //   node tools/bake.mjs --threads=N           worker threads (default: all cores the CPU quota allows)
 //
-// Rays are traced only when geometry or lighting change. Traced light is cached
-// in baked/<moment>/light.bin, keyed on geometry and lighting; an albedo or
-// exposure change reuses it and only re-exports (the bounce term then uses
-// the previous albedo; --strict, as in `npm run build`, traces again).
+// Rays are traced only where geometry or lighting change. Traced light is
+// cached in baked/<moment>/light.bin per part: a part whose geometry is
+// unchanged keeps its light except where changed geometry could shade it or
+// change its sky (./bake/dirty.mjs), and only that is traced again. An
+// albedo or exposure change reuses it and only re-exports (the bounce term
+// then uses the previous albedo; --strict, as in `npm run build`, traces the
+// bounce again where albedo changed). --relight traces everything.
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -31,6 +34,7 @@ import { encodeGreyPng } from './bake/png.mjs';
 import { EMPTY, shadowField } from './bake/shadowfield.mjs';
 import { buildAtlas } from './bake/atlas.mjs';
 import { smoothIndirect } from './bake/smooth.mjs';
+import { CELL as CELL_M, CELLS_VERSION, cellTable, diffCells, dirtyTester, packCells, unpackCells } from './bake/dirty.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { terrainParts } from './bake/parts/terrain.mjs';
@@ -279,44 +283,144 @@ async function bakeMoment(MOMENT) {
 
   // Sky rays per vertex for a part: its `sky` share of the bake's count.
   const skyCount = (p) => Math.max(6, Math.round(samples * (p.sky ?? 1)));
-  const geometryKey = digest((h) => {
+  // The cache is kept per part: a part whose own geometry and settings are
+  // unchanged keeps its light, except where geometry that did change could
+  // light it differently (./bake/dirty.mjs); those vertices, shadow-texture
+  // texels and sun-atlas triangles are traced again.
+  const settingsKey = digest((h) => {
+    h.update(`cache 2, cells ${CELLS_VERSION}`);
     for (const f of ['radiance.mjs', 'shadowfield.mjs', 'atlas.mjs']) h.update(readFileSync(new URL(`./bake/${f}`, import.meta.url)));
     h.update(readFileSync(new URL('../src/shared/sky.js', import.meta.url)));
     h.update(JSON.stringify({ tracedLighting, S, UP }));
-    for (const p of parts) {
-      h.update(`${p.name}|${p.footprint ?? 0}|${p.skyFootprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|${JSON.stringify(p.atlas ?? null)}|`);
-      h.update(bytes(p.geometry.attributes.position.array));
-      h.update(bytes(p.geometry.attributes.normal.array));
-      h.update(bytes(p.geometry.index.array));
-    }
   });
+  const partKeys = parts.map((p) => digest((h) => {
+    h.update(`${p.name}|${p.footprint ?? 0}|${p.skyFootprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|${JSON.stringify(p.atlas ?? null)}|`);
+    h.update(bytes(p.geometry.attributes.position.array));
+    h.update(bytes(p.geometry.attributes.normal.array));
+    h.update(bytes(p.geometry.index.array));
+  }));
   const albedoKey = digest((h) => { for (const p of parts) h.update(bytes(p.albedo)); });
-  const total = parts.reduce((s, p) => s + p.geometry.attributes.position.count, 0);
-  const totalTexels = textures.reduce((s, t) => s + (t.block ? t.block.width * t.block.height : 0), 0);
+  const cacheStart = Date.now();
+  const cells = cellTable(parts);
+  const texOf = parts.map((_, pi) => textures.findIndex((t) => t.pi === pi));
+  const rawSize = (t) => t.width * t.height * t.k * t.k;
 
-  let light = null; // { vertices: Float32Array[] (5 per vertex), maps: Uint8Array[] }
-  let tracedSamples = samples;
-  if (!args.has('--relight') && existsSync(CACHE) && existsSync(CACHE_META)) {
+  // What the cache holds for each part, by name: { vertices, raw } (raw:
+  // the shadow texture's samples before the distance field).
+  let cached = null, cachedSamples = 0, dirty = null;
+  const CACHE_CELLS = `${DIR}/light-cells.bin`;
+  if (!args.has('--relight') && existsSync(CACHE) && existsSync(CACHE_META) && existsSync(CACHE_CELLS)) {
     const meta = JSON.parse(readFileSync(CACHE_META, 'utf8'));
-    const fits = meta.geometryKey === geometryKey && meta.samples >= samples
-      && !(args.has('--strict') && meta.albedoKey !== albedoKey);
-    if (fits) {
+    if (meta.settingsKey === settingsKey && meta.samples >= samples && Array.isArray(meta.parts)) {
       const buf = readFileSync(CACHE);
       const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
       let o = 0;
-      const vertices = parts.map((p) => { const n = p.geometry.attributes.position.count * 5; const a = new Float32Array(ab, o, n); o += n * 4; return a; });
-      const maps = textures.map((t) => { const n = t.width * t.height; const a = new Uint8Array(ab, o, n); o += n; return a; });
-      light = { vertices, maps };
-      tracedSamples = meta.samples;
-      console.log(`Reusing traced light (${meta.samples} sky samples${meta.albedoKey === albedoKey ? '' : '; bounce light from previous albedo'}).`);
+      cached = new Map();
+      for (const m of meta.parts) {
+        const vertices = new Float32Array(ab, o, m.count * 5); o += m.count * 20;
+        const raw = m.raw ? new Uint8Array(ab, o, m.raw) : null; o += m.raw ?? 0;
+        const map = m.map ? new Uint8Array(ab, o, m.map) : null; o += m.map ?? 0;
+        o = Math.ceil(o / 4) * 4;
+        cached.set(m.name, { key: m.key, vertices, raw, map });
+      }
+      cachedSamples = meta.samples;
+      const changed = diffCells(unpackCells(readFileSync(CACHE_CELLS)), cells, { albedo: args.has('--strict') });
+      dirty = dirtyTester(changed, S);
+      const albedoNote = meta.albedoKey === albedoKey ? '' : args.has('--strict') ? '; albedo changed: bounce traced again where it did' : '; bounce light from previous albedo';
+      console.log(`Light cache: ${changed.length} changed ${CELL_M} m cells${albedoNote}.`);
     }
   }
 
   // --- Trace -------------------------------------------------------------------
-  // Work goes out in batches from a shared counter, so fast and slow regions
-  // balance across workers. Seeds depend only on the vertex, so the result does
-  // not depend on the thread count.
-  if (!light) {
+  // Per part: reuse, reuse in part (a list of what to trace again), or trace
+  // all. Work goes out in batches from a shared counter, so fast and slow
+  // regions balance across workers. Seeds depend only on the vertex, so the
+  // result does not depend on the thread count.
+  const jobs = parts.map((p, pi) => {
+    const n = p.geometry.attributes.position.count;
+    const c = cached?.get(p.name);
+    const reuse = c && c.key === partKeys[pi] && c.vertices.length === n * 5;
+    const out = new SharedArrayBuffer(n * 5 * 4);
+    let todo = null;
+    if (reuse) {
+      new Float32Array(out).set(c.vertices);
+      const pos = p.geometry.attributes.position.array, list = [];
+      // Vertices in the same metre cube share the answer.
+      const memo = new Map();
+      for (let i = 0; i < n; i++) {
+        const x = Math.floor(pos[i * 3]), y = Math.floor(pos[i * 3 + 1]), z = Math.floor(pos[i * 3 + 2]);
+        const k = `${x},${z},${y}`;
+        let d = memo.get(k);
+        if (d === undefined) memo.set(k, (d = dirty.point(x + 0.5, y + 0.5, z + 0.5, 0.87)));
+        if (d) list.push(i);
+      }
+      todo = Uint32Array.from(list);
+    }
+    return {
+      positions: p.geometry.attributes.position.array,
+      normals: p.geometry.attributes.normal.array,
+      footprint: p.footprint ?? 0,
+      skyFootprint: p.skyFootprint ?? 0,
+      bias: p.bias ?? LIGHTING.bias,
+      seedBase: pi * 1e7,
+      samples: skyCount(p),
+      textured: textured[pi],
+      out, todo,
+    };
+  });
+  const texJobs = textures.map((t) => {
+    const out = new SharedArrayBuffer(rawSize(t));
+    const c = cached?.get(parts[t.pi].name);
+    const reuse = jobs[t.pi].todo && c.raw && c.raw.length === rawSize(t);
+    let todo = null, atlasTodo = null;
+    if (reuse) {
+      new Uint8Array(out).set(c.raw);
+      // Top-down texels, by any height the part has; atlas triangles, by
+      // their corners' bounding sphere.
+      const pos = parts[t.pi].geometry.attributes.position.array;
+      let y0 = Infinity, y1 = -Infinity;
+      for (let i = 1; i < pos.length; i += 3) { y0 = Math.min(y0, pos[i]); y1 = Math.max(y1, pos[i]); }
+      if (t.block) {
+        const { x0, z0, texel, width, height } = t.block, list = [];
+        const memo = new Map();
+        for (let i = 0; i < width * height; i++) {
+          const x = x0 + ((i % width) + 0.5) * texel, z = z0 + (Math.floor(i / width) + 0.5) * texel;
+          const k = `${Math.floor(x)},${Math.floor(z)}`;
+          let d = memo.get(k);
+          if (d === undefined) memo.set(k, (d = dirty.column(Math.floor(x) + 0.5, Math.floor(z) + 0.5, y0, y1, 0.71)));
+          if (d) list.push(i);
+        }
+        todo = Uint32Array.from(list);
+      }
+      if (t.tris) {
+        const list = [];
+        for (let i = 0; i < t.tris.length / 18; i++) {
+          const f = i * 18;
+          const cx = (t.tris[f + 6] + t.tris[f + 9] + t.tris[f + 12]) / 3, cy = (t.tris[f + 7] + t.tris[f + 10] + t.tris[f + 13]) / 3, cz = (t.tris[f + 8] + t.tris[f + 11] + t.tris[f + 14]) / 3;
+          let r = 0;
+          for (let v = 6; v < 15; v += 3) r = Math.max(r, Math.hypot(t.tris[f + v] - cx, t.tris[f + v + 1] - cy, t.tris[f + v + 2] - cz));
+          if (dirty.point(cx, cy, cz, r)) list.push(i);
+        }
+        atlasTodo = Uint32Array.from(list);
+      } else atlasTodo = new Uint32Array(0);
+      if (!t.block) todo = new Uint32Array(0);
+    } else new Uint8Array(out).fill(EMPTY); // samples no face covers
+    return {
+      ...t,
+      positions: parts[t.pi].geometry.attributes.position.array,
+      index: parts[t.pi].geometry.index.array,
+      out, todo, atlasTodo,
+    };
+  });
+
+  const work = { v: 0, vAll: 0, t: 0, tAll: 0 };
+  jobs.forEach((j, pi) => { const n = parts[pi].geometry.attributes.position.count; work.vAll += n; work.v += j.todo ? j.todo.length : n; });
+  texJobs.forEach((t) => { const n = t.block ? t.block.width * t.block.height : 0; work.tAll += n; work.t += t.todo ? t.todo.length : n; });
+  const reused = jobs.filter((j) => j.todo).length;
+  if (cached) console.log(`Light cache: ${reused} of ${parts.length} parts kept; tracing ${work.v} of ${work.vAll} vertices, ${work.t} of ${work.tAll} texels (checked in ${((Date.now() - cacheStart) / 1000).toFixed(1)} s).`);
+
+  let tracedSamples = samples;
+  if (work.v > 0 || work.t > 0 || texJobs.some((t) => !t.atlasTodo || t.atlasTodo.length)) {
     const merged = mergeGeometries(parts.map((p) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', p.geometry.attributes.position);
@@ -333,36 +437,17 @@ async function bakeMoment(MOMENT) {
       albedo: mergedAlbedo,
       bvh: MeshBVH.serialize(bvh, { cloneBuffers: false }),
     };
-    const jobs = parts.map((p, pi) => ({
-      positions: p.geometry.attributes.position.array,
-      normals: p.geometry.attributes.normal.array,
-      footprint: p.footprint ?? 0,
-      skyFootprint: p.skyFootprint ?? 0,
-      bias: p.bias ?? LIGHTING.bias,
-      seedBase: pi * 1e7,
-      samples: skyCount(p),
-      textured: textured[pi],
-      out: new SharedArrayBuffer(p.geometry.attributes.position.count * 5 * 4),
-    }));
-    const texJobs = textures.map((t) => {
-      const out = new SharedArrayBuffer(t.width * t.height * t.k * t.k);
-      new Uint8Array(out).fill(EMPTY); // samples no face covers
-      return {
-        ...t,
-        positions: parts[t.pi].geometry.attributes.position.array,
-        index: parts[t.pi].geometry.index.array,
-        out,
-      };
-    });
+    // A batch: [kind, job, start, end], over the job's list of what to trace
+    // when it has one, else over its vertices, texels or atlas triangles.
     const batches = [];
-    parts.forEach((p, pi) => {
-      const count = p.geometry.attributes.position.count;
+    jobs.forEach((j, pi) => {
+      const count = j.todo ? j.todo.length : parts[pi].geometry.attributes.position.count;
       for (let s = 0; s < count; s += 2048) batches.push(['v', pi, s, Math.min(count, s + 2048)]);
     });
     texJobs.forEach((t, ti) => {
-      const count = t.block ? t.block.width * t.block.height : 0;
+      const count = t.todo ? t.todo.length : t.block ? t.block.width * t.block.height : 0;
       for (let s = 0; s < count; s += 16384) batches.push(['t', ti, s, Math.min(count, s + 16384)]);
-      const tris = t.tris ? t.tris.length / 18 : 0;
+      const tris = t.atlasTodo ? t.atlasTodo.length : t.tris ? t.tris.length / 18 : 0;
       for (let s = 0; s < tris; s += 2048) batches.push(['a', ti, s, Math.min(tris, s + 2048)]);
     });
     // Each worker holds its own copy of the scene and its BVH: never start
@@ -377,6 +462,7 @@ async function bakeMoment(MOMENT) {
     const done = { v: 0, t: 0 };
     const cost = new Map(); // thread-seconds per part and shadow texture
     let lastReport = 0;
+    const traceStart = Date.now();
     await Promise.all(Array.from({ length: workers }, () => new Promise((resolve, reject) => {
       const w = new Worker(new URL('./bake/worker.mjs', import.meta.url), {
         workerData: { scene, sun: S, samples, parts: jobs, textures: texJobs, batches, counter },
@@ -387,20 +473,44 @@ async function bakeMoment(MOMENT) {
         cost.set(key, (cost.get(key) ?? 0) + m.ms / 1000);
         if (Date.now() - lastReport > 1000) {
           lastReport = Date.now();
-          process.stdout.write(`\rTracing ${((done.v / total) * 100).toFixed(0)}% of ${total} vertices, ${((done.t / Math.max(1, totalTexels)) * 100).toFixed(0)}% of ${totalTexels} texels`);
+          process.stdout.write(`\rTracing ${((done.v / Math.max(1, work.v)) * 100).toFixed(0)}% of ${work.v} vertices, ${((done.t / Math.max(1, work.t)) * 100).toFixed(0)}% of ${work.t} texels`);
         }
       });
       w.on('error', reject);
       w.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`bake worker exited with ${code}`))));
     })));
     process.stdout.write('\n');
-    console.log(`Traced in ${((Date.now() - t0) / 1000).toFixed(1)} s with ${samples} sky samples on ${workers} threads`);
+    console.log(`Traced in ${((Date.now() - traceStart) / 1000).toFixed(1)} s with ${samples} sky samples on ${workers} threads`);
     const sum = [...cost.values()].reduce((a, b) => a + b, 0);
     console.log(`Trace cost (thread-seconds): ${[...cost].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v.toFixed(0)} (${((100 * v) / sum).toFixed(0)}%)`).join(', ')}`);
-    const maps = texJobs.map((t) => shadowField(new Uint8Array(t.out), t.width, t.height, t.k));
-    light = { vertices: jobs.map((j) => new Float32Array(j.out)), maps };
-    writeFileSync(CACHE, Buffer.concat([...light.vertices.map(bytes), ...light.maps.map(bytes)]));
-    writeFileSync(CACHE_META, `${JSON.stringify({ geometryKey, albedoKey, samples }, null, 2)}\n`);
+    // What was kept was traced with at least as many samples as asked.
+    if (reused) tracedSamples = Math.min(cachedSamples, samples);
+  } else {
+    console.log(`Reusing traced light (${cachedSamples} sky samples).`);
+    tracedSamples = cachedSamples;
+  }
+  const fieldStart = Date.now();
+  const light = {
+    vertices: jobs.map((j) => new Float32Array(j.out)),
+    // A texture nothing was traced in keeps its distance field.
+    maps: texJobs.map((t) => (t.todo?.length === 0 && t.atlasTodo?.length === 0 && cached?.get(parts[t.pi].name)?.map)
+      || shadowField(new Uint8Array(t.out), t.width, t.height, t.k)),
+  };
+  console.log(`Shadow fields in ${((Date.now() - fieldStart) / 1000).toFixed(1)} s`);
+  {
+    const chunks = [], meta = [];
+    parts.forEach((p, pi) => {
+      chunks.push(bytes(light.vertices[pi]));
+      const ti = texOf[pi];
+      const raw = ti >= 0 ? new Uint8Array(texJobs[ti].out) : null, map = ti >= 0 ? light.maps[ti] : null;
+      if (raw) chunks.push(raw, map);
+      const len = light.vertices[pi].byteLength + (raw?.length ?? 0) + (map?.length ?? 0);
+      if (len % 4) chunks.push(new Uint8Array(4 - (len % 4)));
+      meta.push({ name: p.name, key: partKeys[pi], count: p.geometry.attributes.position.count, raw: raw?.length ?? 0, map: map?.length ?? 0 });
+    });
+    writeFileSync(CACHE, Buffer.concat(chunks));
+    writeFileSync(CACHE_CELLS, packCells(cells));
+    writeFileSync(CACHE_META, `${JSON.stringify({ settingsKey, albedoKey, samples: tracedSamples, parts: meta }, null, 2)}\n`);
   }
 
   // --- Export ----------------------------------------------------------------

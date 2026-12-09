@@ -175,7 +175,10 @@ export function createKernel(scene, sun, samples) {
     const { positions: pos, normals: nor, footprint, skyFootprint = 0, seedBase, bias, textured, samples: m = samples } = part;
     for (let i = start; i < end; i++) {
       const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
-      const n = [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]];
+      // A vertex of degenerate triangles only has no normal: light it as
+      // facing up rather than leave its light undefined (it would be black).
+      const nl = Math.hypot(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]);
+      const n = nl > 1e-6 ? [nor[i * 3] / nl, nor[i * 3 + 1] / nl, nor[i * 3 + 2] / nl] : [0, 1, 0];
       const L = lightAt(p, n, i + seedBase, footprint, bias, !(textured && textured[i]), m, skyFootprint);
       out.set([...L.indirect, L.direct, L.ndl], i * 5);
     }

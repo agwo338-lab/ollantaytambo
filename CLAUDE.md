@@ -20,8 +20,12 @@ for commands and layout.
   chart in a per-part sun atlas (`tools/bake/atlas.mjs`, vertices carry
   `_SUNUV`), which also holds the top-down texture. `smooth` averages sky and
   bounce over coplanar vertices (`tools/bake/smooth.mjs`). Traced light is cached
-  (`baked/<moment>/light.bin`) keyed on geometry and lighting, so albedo/exposure
-  changes re-export in seconds; `--relight` forces a trace. The lighting
+  per part (`baked/<moment>/light.bin`): a part with unchanged geometry keeps
+  its light except where changed geometry could shade it or alter its sky
+  (`tools/bake/dirty.mjs`, by 4 m cells), so a local edit retraces a few per
+  cent and albedo/exposure changes re-export in about a minute; `--relight`
+  forces a full trace. Changing the kernel or lighting retraces everything;
+  bump `CELLS_VERSION` if the cell table changes. The lighting
   kernel (`tools/bake/radiance.mjs`) runs in worker threads; results must not
   depend on the thread count (seeds are per vertex and texel).
 - New geometry goes in as a part under `tools/bake/parts/` returning
