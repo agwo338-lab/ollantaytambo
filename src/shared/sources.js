@@ -136,6 +136,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Cane, Rebecca M. (2011). *Changing Xauxa Foodways: A Paleoethnobotanical Study of Domestic Structures in the Mantaro Valley, Peru, Before and After the Inka Conquest*. PhD dissertation, University of California, Berkeley. https://escholarship.org/uc/item/44t6h1qd',
   },
+  hunter2021: {
+    kind: 'work',
+    cite: 'Hunter, Raymond Alexander Cameron (2021). *Colonial Agrarianism: A Historical Archaeology of Land and Labor in Cusco, Peru*. PhD dissertation, University of Chicago. https://knowledge.uchicago.edu/records/7gps5-yp552',
+  },
+  huQuave2020: {
+    kind: 'work',
+    cite: 'Hu, Di; Quave, Kylie E. (2020). "Prosperity and prestige: archaeological realities of unfree laborers under Inka imperialism". *Journal of Anthropological Archaeology* 59: 101201.',
+  },
   cieza1553: {
     kind: 'work',
     cite: 'Cieza de León, Pedro (1553). *Crónica del Perú, Primera parte*. Madrid: Calpe, 1922 (archive.org lacrnicadelper00ciez).',
