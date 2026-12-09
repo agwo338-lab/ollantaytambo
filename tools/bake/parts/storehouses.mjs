@@ -31,7 +31,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { STOREHOUSES, TOWN, values } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
 import { groundPatch } from '../patch.mjs';
-import { gableFrame, subdivide, wall as shapeWall, wallHead } from '../town/shapes.mjs';
+import { fromTriangles, gableFrame, subdivide, wall as shapeWall } from '../town/shapes.mjs';
 import { gableRoof } from '../town/thatch.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
@@ -365,7 +365,24 @@ function storeRoof(b) {
     g.attributes.position.needsUpdate = true;
     return g;
   };
-  return { roofs: [...r.thatch, ...r.detail].map(pull), timber: [...frame, ...r.cords].map(pull) };
+  return { roofs: [...r.thatch, ...r.detail].map(pull), timber: [...frame.timber, ...r.cords].map(pull) };
+}
+
+/**
+ * Infill on a storehouse's flat wall head under a roof slope: a wedge along
+ * the wall from `x0` to `x1` (along +x), rising from the outer top edge
+ * (z = `zo`) to the rafters' underside over the inner face (`zo + dz *
+ * width`), so the rafters bear on it. (The town's houses have rebated heads
+ * with wall plates instead, ../town/shapes.mjs, eaveHead; no ledge is
+ * recorded for the storehouses.) Building frame.
+ */
+function wallHead({ x0, x1, zo, dz, width, eave, pitch, rafter = 0.1 }) {
+  const rise = width * Math.tan(pitch) - rafter / Math.cos(pitch);
+  const zi = zo + dz * width;
+  const P = (x, z, y) => new THREE.Vector3(x, y, z);
+  const tri = (x) => [P(x, zo, eave - 0.02), P(x, zi, eave - 0.02), P(x, zi, eave + rise)];
+  const [a0, a1, a2] = tri(x0), [b0, b1, b2] = tri(x1);
+  return fromTriangles([a0, a1, a2, b0, b2, b1, a0, b0, b1, a0, b1, a1, a1, b1, b2, a1, b2, a2, a0, a2, b2, a0, b2, b0]);
 }
 
 /** An axis-aligned box in the building's frame, non-indexed. */

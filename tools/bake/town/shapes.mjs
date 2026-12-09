@@ -144,7 +144,7 @@ function dropInternal(geo, a, s, inward, cuts, planes = []) {
 }
 
 /** Non-indexed geometry from triangles of a convex solid, wound outwards. */
-function fromTriangles(points) {
+export function fromTriangles(points) {
   const centre = points.reduce((acc, q) => acc.add(q), V3(0, 0, 0)).divideScalar(points.length);
   const e1 = V3(0, 0, 0), e2 = V3(0, 0, 0), m = V3(0, 0, 0);
   for (let i = 0; i < points.length; i += 3) {
