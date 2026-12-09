@@ -54,7 +54,7 @@ function profile(pts, s) {
 }
 
 /** Pieces of a part: geometries with their colour and feature, merged at the end. */
-function collector() {
+export function collector() {
   const keys = [null], index = new Map([['', 0]]), items = [];
   const id = (k) => {
     const s = k === null ? '' : typeof k === 'string' ? k : k.key;
@@ -593,7 +593,7 @@ function range(a, b, step) {
 }
 
 /** The near mesh's vertex normal at (x, z), interpolated over its triangles. */
-function nearNormalAt(terrain, x, z) {
+export function nearNormalAt(terrain, x, z) {
   const st = NEAR.step;
   const fc = (x - NEAR.x0) / st, fr = (z - NEAR.z0) / st;
   const c = Math.floor(fc), r = Math.floor(fr), u = fc - c, v = fr - r;
@@ -610,7 +610,7 @@ function nearNormalAt(terrain, x, z) {
 }
 
 /** Adds a 0.5 m skirt below the border of an nx × nz grid mesh. */
-function skirt(g, alb, ids, nx, nz) {
+export function skirt(g, alb, ids, nx, nz) {
   const pos = g.attributes.position.array, nor = g.attributes.normal.array, index = Array.from(g.index.array);
   const ring = [];
   for (let c = 0; c < nx; c++) ring.push(c);
