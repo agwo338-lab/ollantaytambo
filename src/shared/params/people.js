@@ -47,6 +47,8 @@ export const PEOPLE = {
   skin: p('Skin albedo', [0.26, 0.115, 0.055], 'linear RGB', 'choice', null, 'Sun-weathered; no measured reflectance used.'),
   skinTone: p('Spread of skin albedo between people (factor, low and high)', [0.78, 1.12], '', 'choice', null,
     'Lighter and darker individuals, with a slight shift in warmth; lips and cheeks a little redder. No measurement.'),
+  face: p('Spread of face shape between people: cheekbone breadth, jaw breadth, nose size, lip fullness', [0.05, 0.07, 0.09, 0.12], '', 'choice', null,
+    'Factors about a mean face drawn from the general physical anthropology of highland Andean people (broad face with wide, forward cheekbones, flat mid-face, broad rounded nose, full lips, broad jaw, strong chin; tools/bake/life/figures.mjs); triangular draws. No Inca-period measurement used. Some men, more of them men of rank, have a convex bridge after the portrait vessels.'),
   build: p('Spread of body girth between adults', 0.08, '', 'choice', null,
     'Torso and limb girth vary by about ±8% about the mean (triangular draw); no Inca-period measurement of build.'),
   poseJitter: p('Spread of posture between people in the same pose: joints, head turn', [4, 25], 'degrees', 'choice', null,

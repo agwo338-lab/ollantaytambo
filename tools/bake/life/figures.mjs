@@ -214,89 +214,360 @@ function along(pts, rad, seg, colour, { side = null, aspect = [1, 1], cap = fals
   return surface(rows, typeof colour === 'function' ? colour : () => colour, { closed: true, cap, capBottom });
 }
 
-// The head is a surface in its own frame (origin at its centre, y up, +z the
-// face), rows and columns densest over the face. Polar angle θ from the
-// crown; the face is laid out by the usual canons: the eyes at half the
-// head's height, the base of the nose halfway from the eyes to the chin, the
-// mouth a third of the way from the nose to the chin. Its radius carries
-// the forehead, brow ridge, eye sockets, the nose (bridge, tip, wings), the
-// broad cheekbones, lips, chin, jaw angle and the full back of the skull;
-// hair is the same surface pushed out and coloured.
-const HALF_PHI = [0.1, 0.2, 0.31, 0.43, 0.56, 0.7, 0.86, 1.05, 1.28, 1.55, 1.9, 2.4];
-const PHI = [0, ...HALF_PHI, Math.PI, ...HALF_PHI.slice().reverse().map((a) => TAU - a)];
-const [CHIN, MOUTH, NOSE, EYE, BROW] = [147, 125, 107, 88, 75];
-const NOSE_BASE = 114;
-const THETA = [170, 158, 151, 146, 140, 134, 129, 125, 121, 117, 113, 109, 104, 98, 92, 88, 83, 77, 69, 56, 38, 16].map((d) => d * D);
-const [EYE_A, CHEEK_A] = [0.43, 0.9];
+// --- The head -----------------------------------------------------------------
+// The head is a signed-distance field in the frame of a reference man's head
+// (semi-axes HEAD_REF, metres; origin at its centre, level with the eyes, y
+// up, +z the face), scaled to each person's head. Rounded primitives for the
+// cranium and for the bones and soft masses of the face are joined with
+// smooth unions, after the general physical anthropology of highland Andean
+// people: a short, broad cranium; a broad face, flat in profile across the
+// middle, with wide cheekbones set forward; eyes under a soft brow with a
+// full upper lid; a nose with a moderately high bridge and a broad, rounded
+// tip and wings; full lips with a marked philtrum; a broad jaw and a strong,
+// rounded chin. Each person's face varies (`faceShape`), with age: children
+// round-faced with small noses, the old with sunken cheeks and deeper eyes.
+//
+// The skin is sampled along rays from the centre on a grid of polar angle θ
+// (from the crown) and azimuth φ (0 at the face), about 6 mm apart over the
+// face and close-set in θ from the nose to the chin; the skull under the
+// hair is left out. The hair is a separate shell standing off the scalp,
+// its cut edge turned in under the skin so that no seam opens. Eyes,
+// brows, lips and nostrils are thin patches on the face, so that their
+// colour keeps its edge.
+const HEAD_REF = [0.0816, 0.11, 0.1];
+const sdEll = (x, y, z, rx, ry, rz) => {
+  const ax = x / rx, ay = y / ry, az = z / rz, bx = ax / rx, by = ay / ry, bz = az / rz; // Math.hypot is slow
+  const k0 = Math.sqrt(ax * ax + ay * ay + az * az), k1 = Math.sqrt(bx * bx + by * by + bz * bz);
+  return k1 > 1e-12 ? (k0 * (k0 - 1)) / k1 : -Math.min(rx, ry, rz);
+};
+const len3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const smax = (a, b, k) => -smin(-a, -b, k);
+/** A cone with rounded ends from a (radius r1) to b (radius r2), as a distance function. */
+function roundCone(a, b, r1, r2) {
+  const [bx, by, bz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const l2 = bx * bx + by * by + bz * bz, rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1 / l2;
+  return (x, y, z) => {
+    const px = x - a[0], py = y - a[1], pz = z - a[2];
+    const yy = px * bx + py * by + pz * bz, zz = yy - l2;
+    const qx = px * l2 - bx * yy, qy = py * l2 - by * yy, qz = pz * l2 - bz * yy;
+    const x2 = qx * qx + qy * qy + qz * qz, y2 = yy * yy * l2, z2 = zz * zz * l2;
+    const k = Math.sign(rr) * rr * rr * x2;
+    if (Math.sign(zz) * a2 * z2 > k) return Math.sqrt(x2 + z2) * il2 - r2;
+    if (Math.sign(yy) * a2 * y2 < k) return Math.sqrt(x2 + y2) * il2 - r1;
+    return (Math.sqrt(x2 * a2 * il2) + yy * rr) * il2 - r1;
+  };
+}
 
+/**
+ * One person's face: offsets and factors on the reference anatomy, drawn
+ * from `rng`. `age`: 0 adult to 1 small child.
+ */
+function faceShape(rng, { female = false, age = 0, old = false, rank = false } = {}) {
+  const [wS, jS, nS, lS] = P.face;
+  const t = () => tri(rng);
+  return {
+    female, age, old,
+    width: 1 + wS * t(), cheekY: 0.004 * t(), jaw: 1 + jS * t() - (female ? 0.12 : 0), chin: 0.004 * t() - (female ? 0.004 : 0),
+    noseL: 1 + nS * t() - (female ? 0.07 : 0) + (old ? 0.06 : 0), noseP: 1 + nS * t() - (female ? 0.1 : 0), noseW: 1 + nS * t() - (female ? 0.05 : 0),
+    // A convex, aquiline bridge on some men, most among men of rank (the portrait vessels).
+    hump: female ? 0 : Math.max(0, rng() - (rank ? 0.3 : 0.65)) * 1.6,
+    lips: 1 + lS * t() + (female ? 0.05 : 0), brow: age > 0 ? 0.2 : female ? 0.45 : 0.8 + 0.4 * rng(), eyes: 0.002 * t(),
+  };
+}
+const FACE0 = { female: false, age: 0, old: false, width: 1, cheekY: 0, jaw: 1, chin: 0, noseL: 1, noseP: 1, noseW: 1, hump: 0, lips: 1, brow: 1, eyes: 0 };
+
+/** The face's frame within the head: a child's face smaller (`fs`) and lower (`drop`) under the cranium, its eyes larger for the face (`es`). */
+const faceFrame = (F) => ({ fs: 1 - 0.28 * F.age, fy: -0.05, fz: 0.06, drop: 0.012 * F.age, es: 1 + 0.25 * F.age });
+
+/** The field of a head: negative inside, in the reference frame. */
+function headField(F, { ears = false, bound = false, face = true, neck = 0.05 } = {}) {
+  const c = F.age, o = F.old ? 1 : 0;
+  const ab = Math.abs;
+  const { fs, fy, fz, drop, es } = faceFrame(F);
+  const W = F.width, J = F.jaw * (1 - 0.12 * c);
+  const nl = F.noseL * (1 - 0.35 * c), np = F.noseP * (1 - 0.6 * c), nw = F.noseW * (1 + 0.05 * c);
+  const lp = F.lips * (1 - 0.15 * o);
+  const nasion = [0, 0.004, 0.088 - 0.012 * c];
+  const fold = roundCone([0.021, -0.044, 0.088], [0.031, -0.077, 0.08], 0.0035, 0.003); // the old: the fold from the nose to the mouth
+  const tip = [0, 0.004 - 0.04 * nl, 0.087 + 0.022 * np];
+  const dorsum = roundCone(nasion, [0, tip[1] + 0.004, tip[2] - 0.002], 0.0062, 0.0085);
+  const humpC = [0, nasion[1] + (tip[1] - nasion[1]) * 0.45, nasion[2] + (tip[2] - nasion[2]) * 0.45 + 0.0045];
+  const philtrum = roundCone([0.0045, -0.0465, 0.1], [0.0056, -0.0545, 0.1014 + 0.002 * (lp - 1)], 0.0021, 0.0021);
+  const mandible = roundCone([0.057 * J, -0.074, -0.004], [0.024 * J, -0.099, 0.061 + F.chin * 0.5], 0.013, 0.015);
+  const ramus = roundCone([0.057 * J, -0.074, -0.004], [0.06, -0.025, -0.012], 0.011, 0.012);
+  const arch = roundCone([0.061 * W, -0.016 + F.cheekY, 0.036], [0.069, -0.008, -0.002], 0.007, 0.006);
+  const tilt = bound ? 26 * D : 0, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const earC = Math.cos(-0.25), earS = Math.sin(-0.25);
+  const stub = roundCone([0, -0.05, -0.018], [0, -0.15, -0.01], neck, neck);
+  return (x, y, z) => {
+    // Cranium; a bound head is longer, rising to the back.
+    const cy = y - 0.014, cz = z + 0.012;
+    let d = bound ? sdEll(x, cy * ct + cz * st, -cy * st + cz * ct, 0.073, 0.107, 0.097) : sdEll(x, cy, cz, 0.077, 0.096, 0.093);
+    d = smin(d, sdEll(x, y - 0.03, z - 0.03, 0.064, 0.068, 0.058), 0.03); // the forehead
+    // The nape and the top of the neck, which the body's neck continues.
+    d = smin(d, sdEll(x, y + 0.06, z + 0.045, 0.046, 0.05, 0.045), 0.03);
+    d = smin(d, stub(x, y, z), 0.025);
+    if (ears) { // set high, leaning back; the bowl of the ear
+      const ex = ab(x) - 0.079, ey = y + 0.002, ez = z + 0.014;
+      let e = sdEll(ex, ey * earC - ez * earS, ey * earS + ez * earC, 0.009, 0.03, 0.018);
+      e = smax(e, -sdEll(ab(x) - 0.091, y + 0.006, z + 0.01, 0.009, 0.013, 0.009), 0.003);
+      d = smin(d, e, 0.006);
+    }
+    if (!face || z < -0.05 || y > 0.055) return d; // beyond the reach of the face
+    // The face, scaled about its centre for a child.
+    const X = ab(x) / fs, Y = (y + drop - fy) / fs + fy, Z = (z - fz) / fs + fz;
+    const k = (v) => v * fs;
+    let f = sdEll(X, Y - 0.018, Z - 0.072 + 0.012 * (1 - F.brow), 0.056, 0.011, 0.018); // brow
+    f = smin(f, sdEll(X - 0.047 * W, Y + 0.022 - F.cheekY, Z - 0.055, 0.026, 0.018, 0.022), 0.016); // cheekbones
+    f = smin(f, arch(X, Y, Z), 0.02);
+    f = smin(f, sdEll(X - 0.038 * W, Y + 0.037, Z - 0.051 + 0.008 * o - 0.004 * c, 0.03 * (1 + 0.15 * c - 0.18 * o + 0.06 * (F.female ? 1 : 0)), 0.027, 0.028), 0.022); // cheeks
+    f = smin(f, sdEll(X - 0.049 * J, Y + 0.05, Z - 0.012, 0.02, 0.04, 0.04), 0.02); // the side of the jaw over the masseter
+    if (o) f = smin(smin(f, sdEll(X - 0.04, Y + 0.084, Z - 0.05, 0.015, 0.013, 0.015), 0.012), fold(X, Y, Z), 0.006); // jowls, folds
+    f = smin(f, sdEll(X, Y + 0.06, Z - 0.058, 0.039, 0.032, 0.04), 0.018); // muzzle over the teeth
+    f = smin(f, mandible(X, Y, Z), 0.022);
+    f = smin(f, ramus(X, Y, Z), 0.02);
+    f = smin(f, sdEll(X, Y + 0.0955, Z - 0.07 - F.chin + 0.004 * c, 0.027 * (1 - 0.25 * c), 0.018 * (1 - 0.2 * c), 0.021), 0.012); // chin
+    f = smin(f, sdEll(X, Y + 0.088, Z - 0.025, 0.044 * J, 0.024, 0.05), 0.02); // under the jaw
+    d = smin(d, k(f), 0.02 * fs);
+    // Eyes: the socket, the eyeball, the full upper lid and a soft lower lid.
+    const ex = X - 0.033, ey = Y - F.eyes;
+    // A child's eyes are near their adult size, so large for the face.
+    d = smax(d, -k(sdEll(ex, ey - 0.001, Z - 0.083 + 0.004 * o, 0.021 * es, 0.0145 * es, 0.013)), 0.01 * fs);
+    d = smin(d, k(len3(ex, ey, Z - 0.0675) - 0.0123 * es), 0.003 * fs);
+    d = smin(d, k(sdEll(X - 0.033 + 0.002 * es, ey - 0.0045 * es, Z - 0.0722, 0.0165 * es, 0.0065 * es, 0.0085)), 0.004 * fs);
+    d = smin(d, k(sdEll(ex, ey + (0.0058 + 0.004 * o) * es, Z - 0.0705, 0.015 * es, 0.004 + 0.002 * o, 0.0075)), 0.004 * fs);
+    // Nose: bridge, a broad round tip, the wings and the base.
+    let n = dorsum(X, Y, Z);
+    if (F.hump > 0) n = smin(n, len3(X, Y - humpC[1], Z - humpC[2]) - 0.0055 * F.hump, 0.008);
+    n = smin(n, len3(X / (0.85 + 0.15 * nw), Y - tip[1] + 0.001, Z - tip[2] + 0.003) - 0.0112, 0.006);
+    n = smin(n, sdEll(X - 0.0145 * nw, Y - tip[1] + 0.0045, Z - tip[2] + 0.0125, 0.009, 0.008, 0.0095), 0.0055);
+    n = smin(n, sdEll(X, Y - tip[1] + 0.007, Z - tip[2] + 0.007, 0.0055, 0.0035, 0.0075), 0.004);
+    d = smin(d, k(n), 0.007 * fs);
+    // Mouth: the lips on the muzzle, the philtrum, the line between them.
+    let m = sdEll(X, Y + 0.0575, Z - 0.091, 0.0225, 0.0085 * lp, 0.0105 * (0.9 + 0.1 * lp));
+    m = smin(m, sdEll(X, Y + 0.0745, Z - 0.089, 0.0205, 0.0088 * lp, 0.0105 * (0.9 + 0.1 * lp)), 0.003);
+    m = smin(m, philtrum(X, Y, Z), 0.002);
+    d = smin(d, k(m), 0.004 * fs);
+    d = smax(d, -k(sdEll(X, Y + 0.0665, Z - 0.101, 0.0248, 0.0011, 0.0045)), 0.0015 * fs);
+    return d;
+  };
+}
+
+/**
+ * A head in its own frame (origin at its centre, y up, +z the face) for
+ * semi-axes `hr`. `o`: { skin, hair, hairLine [front, side, back] (degrees
+ * from the crown), hairDepth [crown, edge] (m), ears, fullFace, part,
+ * bound, face (from faceShape) }. Returns the skin and hair geometries;
+ * `pt(θ, φ, lift)` a point on the skin, lifted along its normal; `depth(θ,
+ * φ)` the hair's stand-off there; `features` the eyes, brows, lips and
+ * nostrils.
+ */
 function headSurface(hr, o) {
-  const { skin, hair, hairLine, hairDepth, ears, fullFace } = o;
-  const [hx, hy, hz] = hr;
-  const pt = (th, ph, lift = 0) => {
-    const a = ph > Math.PI ? ph - TAU : ph; // signed, 0 = front
-    const sa = Math.abs(a);
-    const front = Math.max(0, Math.cos(a)), back = Math.max(0, -Math.cos(a)), side = Math.sin(sa);
-    const td = th / D;
-    let x = hx * Math.sin(th) * Math.sin(ph), y = hy * Math.cos(th), z = hz * Math.sin(th) * Math.cos(ph);
-    // The lower face: the jaw narrower than the cranium, the chin narrower
-    // still; the jaw angle kept out at the sides until it turns in under the
-    // ear; the underside of the jaw drawn up towards the neck.
-    const jaw = smooth(100, 150, td);
-    x *= (1 - 0.1 * jaw - 0.2 * jaw * front * front) * (1 - 0.06 * gauss(sa - 1.15, 0.3) * gauss(td - 78, 12)); // temples
-    x *= 1 - 0.28 * smooth(138, 162, td) * side;
-    // Cheekbones broaden the face below the eyes.
-    x *= 1 + 0.05 * gauss(td - 98, 10) * gauss(sa - 1.0, 0.45);
-    if (z < 0) z *= (1 + 0.1 * smooth(30, 95, td) * (1 - jaw)) * (1 - 0.5 * smooth(108, 165, td) * back); // full occiput, the nape tucked in
-    else {
-      z *= 1 - 0.12 * smooth(0.3, 1.2, sa) * smooth(55, 120, td); // the face flatter than the skull
-      // The mouth and chin come forward under the nose, as the jaw and teeth
-      // carry them; the polar layout alone would set them far back.
-      z *= 1 + 0.36 * smooth(100, 146, td) * (1 - smooth(150, 170, td)) * front * front;
-    }
-    if (td > 132) y *= 1 - 0.26 * smooth(132, 172, td) * (1 - 0.55 * front);
-    if (td < 80) y *= 1 - 0.07 * smooth(80, 0, td); // the vault lower than an ellipsoid's
-    if (td > 105) y *= 1 + 0.07 * smooth(105, 150, td) * front; // the face long below the nose
-    let dz = 0;
-    if (fullFace) {
-      const g = gauss;
-      dz += 0.05 * g(td - BROW, 7) * g(a, 0.8); // brow ridge
-      dz -= 0.03 * g(td - 84, 4) * g(a, 0.12); // the root of the nose
-      dz -= 0.075 * g(td - EYE, 7) * g(sa - EYE_A, 0.2); // eye sockets
-      dz += 0.035 * g(td - EYE - 1, 3.5) * g(sa - EYE_A, 0.11); // the eyeball and lids
-      // The nose: a bridge rising from between the eyes to the tip, narrow
-      // above and widening to the wings, then turning back under the tip.
-      const ridge = (0.03 + 0.2 * smooth(84, 105, td)) * (1 - smooth(104, NOSE_BASE + 1, td));
-      dz += ridge * g(a, 0.06 + 0.08 * smooth(92, 108, td));
-      dz += 0.11 * g(td - (NOSE_BASE - 3), 4) * g(sa - 0.16, 0.09); // the wings
-      dz += 0.06 * g(td - 98, 9) * g(sa - CHEEK_A, 0.3); // cheekbones
-      dz -= 0.025 * g(td - 118, 7) * g(sa - 0.32, 0.09); // the folds from the nose to the mouth
-      dz += 0.05 * g(td - 120, 4) * g(a, 0.3); // upper lip
-      dz -= 0.03 * g(td - MOUTH, 2.2) * g(a, 0.28); // the line of the mouth
-      dz += 0.045 * g(td - 129, 3.5) * g(a, 0.26); // lower lip
-      dz -= 0.035 * g(td - 135, 4) * g(a, 0.4); // the hollow above the chin
-      dz += 0.085 * g(td - 143, 7) * g(a, 0.38); // chin
-    }
-    const p = v3(x, y, z + hz * dz * front);
-    if (ears) { const e = gauss(td - 101, 9) * gauss(sa - Math.PI / 2 - 0.08, 0.2); p.x += Math.sign(x) * hx * 0.16 * e; }
-    const n = v3(x / (hx * hx), y / (hy * hy), z / (hz * hz)).normalize();
-    return p.addScaledVector(n, lift);
+  const { skin, hair, hairLine, hairDepth, ears, fullFace = true } = o;
+  const F = o.face ?? FACE0;
+  const sc = hr.map((v, i) => v / HEAD_REF[i]);
+  const field = headField(F, { ears, bound: o.bound, face: fullFace, neck: (o.neck ?? 0.053) / sc[0] });
+  // The surface along a ray from the origin, found from outside inwards.
+  const along = (dx, dy, dz) => {
+    let t = 0.035 + 1 / Math.sqrt((dx / 0.082) ** 2 + (dy / 0.11) ** 2 + (dz / 0.1) ** 2), prev = t, v = field(dx * t, dy * t, dz * t);
+    for (let i = 0; i < 80 && v > 2e-5; i++) { prev = t; t -= Math.max(v * 0.8, 2e-4); v = field(dx * t, dy * t, dz * t); }
+    if (v < 0) for (let i = 0; i < 10; i++) { const m = (t + prev) / 2; if (field(dx * m, dy * m, dz * m) < 0) t = m; else prev = m; }
+    return [dx * t, dy * t, dz * t];
   };
-  // Hair line by angle from the front: fringe at the forehead, lower at the sides and back.
-  const line = (ph) => { const a = Math.abs(ph > Math.PI ? ph - TAU : ph); return hairLine[0] + (hairLine[1] - hairLine[0]) * smooth(0.35, 1.5, a) + (hairLine[2] - hairLine[1]) * smooth(1.6, 2.8, a); };
-  const isHair = (th, ph) => th / D < line(ph);
-  // Hair stands off the scalp, most at its cut edge (a bob hangs).
-  const depth = (th, ph) => (isHair(th, ph) ? hairDepth[0] + (hairDepth[1] - hairDepth[0]) * smooth(30, line(ph), th / D) : 0);
-  const rows = THETA.map((th) => PHI.map((ph) => pt(th, ph, depth(th, ph))));
-  const lips = mul(skin, [0.82, 0.66, 0.64]), warm = mul(skin, [1.05, 0.95, 0.92]);
-  const colour = (i, j) => {
-    const th = THETA[i], ph = PHI[j], td = th / D;
-    const a = ph > Math.PI ? ph - TAU : ph, sa = Math.abs(a);
-    if (isHair(th, ph)) return o.part && a === 0 && td > 25 && td < 55 ? mix(hair, skin, 0.3) : hair;
-    if (fullFace && td > 118 && td < 131 && sa < 0.25) return lips;
-    if (fullFace && Math.abs(td - 100) < 6 && Math.abs(sa - CHEEK_A) < 0.2) return warm;
-    return skin;
+  // From a point inside, outwards along d to where the field turns positive.
+  const exit = (p, d) => {
+    let a = 0, b = 0.002;
+    while (b < 0.1 && field(p[0] + d[0] * b, p[1] + d[1] * b, p[2] + d[2] * b) < 0) { a = b; b += 0.002; }
+    for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (field(p[0] + d[0] * m, p[1] + d[1] * m, p[2] + d[2] * m) < 0) a = m; else b = m; }
+    return [p[0] + d[0] * b, p[1] + d[1] * b, p[2] + d[2] * b];
   };
-  return { geometry: surface(rows, colour, { closed: true, cap: true }), pt, depth }; // open below, inside the neck
+  const grad = (p) => {
+    const h = 2e-4, [x, y, z] = p;
+    return v3((field(x + h, y, z) - field(x - h, y, z)) / sc[0], (field(x, y + h, z) - field(x, y - h, z)) / sc[1], (field(x, y, z + h) - field(x, y, z - h)) / sc[2]).normalize();
+  };
+  const toHead = (p, lift = 0) => { const q = v3(p[0] * sc[0], p[1] * sc[1], p[2] * sc[2]); return lift ? q.addScaledVector(grad(p), lift) : q; };
+  const ray = (th, ph) => { const r = [HEAD_REF[0] * Math.sin(th) * Math.sin(ph), HEAD_REF[1] * Math.cos(th), HEAD_REF[2] * Math.sin(th) * Math.cos(ph)]; const l = Math.hypot(...r); return along(r[0] / l, r[1] / l, r[2] / l); };
+  const pt = (th, ph, lift = 0) => toHead(ray(th, ph), lift);
+  /** The point of the face in front of (x, y) of the reference frame. */
+  const front = (x, y, lift = 0) => toHead(exit([x, y, 0.03], [0, 0, 1]), lift);
+  /** On the hair (or skin) at x = u (reference metres), angle a from the crown in the mid plane; `lift` above it. */
+  const over = (u, a, lift = 0) => {
+    const d = [u / 0.09, Math.cos(a), Math.sin(a)], l = Math.hypot(...d);
+    const e = [d[0] / HEAD_REF[0], d[1] / HEAD_REF[1], d[2] / HEAD_REF[2]], m = Math.hypot(...e);
+    const th = Math.acos(e[1] / m), ph = (Math.atan2(e[0], e[2]) + TAU) % TAU;
+    return toHead(along(d[0] / l, d[1] / l, d[2] / l), cover(th, ph) + lift);
+  };
+  /** The skin where the ray from the centre towards p leaves it. */
+  const toward = (p, lift = 0) => { const l = Math.hypot(...p); return toHead(along(p[0] / l, p[1] / l, p[2] / l), lift); };
+
+  // Hair line by angle from the front: fringe at the forehead, lower at the
+  // sides and back; cut round the ears where they show.
+  const line = (ph) => {
+    const a = Math.abs(ph > Math.PI ? ph - TAU : ph);
+    let l = hairLine[0] + (hairLine[1] - hairLine[0]) * smooth(0.35, 1.5, a) + (hairLine[2] - hairLine[1]) * smooth(1.6, 2.8, a);
+    if (ears) l -= 14 * gauss(a - 1.62, 0.32);
+    return l;
+  };
+  const depth = (th, ph) => { const l = line(ph); return th / D < l ? hairDepth[0] + (hairDepth[1] - hairDepth[0]) * smooth(30, l, th / D) : 0; };
+  // The hair's surface carried on smoothly past its edge, for what lies over it (bands, cloths).
+  const cover = (th, ph) => { if (!hairLine) return 0; const l = line(ph); return th / D < l ? depth(th, ph) : hairDepth[1] * (1 - smooth(0, 10, th / D - l)); };
+
+  // Skin.
+  const ths = [], phs = [0];
+  for (let t = hairLine ? Math.max(8, Math.min(line(0), line(Math.PI / 2), line(Math.PI)) - 14) : 6; t < 172;) { ths.push(t * D); t += t < 60 ? 6 : t < 98 ? 3.6 : t < 131 ? 2.2 : t < 150 ? 3.6 : 7; }
+  for (let f = 0; ;) { f += f < 1.0 ? 0.08 : f < 1.9 ? 0.19 : 0.36; if (f > Math.PI - 0.15) break; phs.push(f); }
+  const cols = [...phs, Math.PI, ...phs.slice(1).reverse().map((f) => TAU - f)];
+  const R = ths.length, C = cols.length;
+  const covered = (i, j) => hairLine && ths[i] / D < line(cols[j]) - 7;
+  const tris = [];
+  for (let i = 0; i < R - 1; i++) for (let j = 0; j < C; j++) {
+    const j1 = (j + 1) % C;
+    if (covered(i, j) && covered(i, j1) && covered(i + 1, j) && covered(i + 1, j1)) continue;
+    const a = i * C + j, b = i * C + j1, c = a + C, d = b + C;
+    tris.push(a, c, b, b, c, d);
+  }
+  if (!hairLine) for (let j = 0; j < C; j++) tris.push(-1, j, (j + 1) % C); // close the crown
+  const skinAt = skinColour(skin, F);
+  const pos = [], col = [], index = [], slot = new Map();
+  for (const v of tris) {
+    if (!slot.has(v)) {
+      slot.set(v, pos.length / 3);
+      const p = v < 0 ? ray(0, 0) : ray(ths[Math.floor(v / C)], cols[v % C]), q = toHead(p);
+      pos.push(q.x, q.y, q.z); col.push(...skinAt(p));
+    }
+    index.push(slot.get(v));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  const geometries = [g];
+
+  // Hair: a shell from the crown to the hair line, its edge rolled under.
+  if (hairLine) {
+    const hcols = [];
+    for (let f = 0; f < TAU - 1e-6;) { hcols.push(f); const a = Math.abs(f > Math.PI ? f - TAU : f); f += a < 1.1 ? 0.1 : 0.25; }
+    // Rows follow the hair line near its edge and circle the crown above.
+    const rowTh = (v, ph) => v * (line(ph) * smooth(0.2, 0.7, v) + 60 * (1 - smooth(0.2, 0.7, v))) * D;
+    const rows = [];
+    rows.push(hcols.map((ph) => pt((line(ph) + 0.3) * D, ph, -0.0025)));
+    rows.push(hcols.map((ph) => pt(line(ph) * D, ph, hairDepth[1] * 0.55)));
+    rows.push(hcols.map((ph) => pt((line(ph) - 1.2) * D, ph, hairDepth[1] * 0.92)));
+    for (const v of [0.96, 0.89, 0.79, 0.67, 0.53, 0.38, 0.23, 0.1]) rows.push(hcols.map((ph) => { const th = rowTh(v, ph); return pt(th, ph, depth(th, ph)); }));
+    const partC = mix(hair, skin, 0.35);
+    geometries.push(surface(rows, (i, j) => (o.part && hcols[j] === 0 && i >= 2 && i < rows.length - 1 ? partC : hair), { closed: true, cap: true }));
+  }
+  return { geometry: g, geometries, pt, depth: cover, front, toward, over, F };
+}
+
+/** Skin colour over the face: redder cheeks and nose, darker round the eyes, creases with age. */
+function skinColour(skin, F) {
+  const flush = [1.1, 0.9, 0.86], dusk = [0.8, 0.77, 0.78];
+  const g2 = (x, y, sx, sy) => Math.exp(-(x * x) / (sx * sx) - (y * y) / (sy * sy));
+  return ([x, y, z]) => {
+    if (z < 0.02) return skin;
+    const ax = Math.abs(x);
+    const { fs, fy, drop } = faceFrame(F), X = ax / fs, Y = (y + drop - fy) / fs + fy;
+    let fl = 0.75 * g2(X - 0.042, Y + 0.032, 0.02, 0.017) + 0.5 * g2(X, Y + 0.034, 0.011, 0.012) + 0.25 * g2(X, Y + 0.075, 0.012, 0.006);
+    let dk = 0.75 * g2(X - 0.031, Y + 0.004, 0.022, 0.011) + 0.35 * g2(X - 0.016, Y - 0.002, 0.008, 0.012);
+    dk += 0.35 * g2(X - 0.026, Y + 0.068, 0.006, 0.01); // the corners of the mouth
+    if (F.old) { // folds from the nose to the mouth, under the eyes, at the outer corners
+      const u = Math.min(1, Math.max(0, (-0.042 - Y) / 0.032));
+      dk += 0.6 * g2(X - (0.019 + 0.014 * u), Y + 0.042 + 0.032 * u, 0.0035, 0.02) * (Y < -0.04 ? 1 : 0.3);
+      dk += 0.35 * g2(X - 0.034, Y + 0.016, 0.014, 0.003) + 0.35 * g2(X - 0.058, Y, 0.004, 0.01);
+    }
+    fl = Math.min(1, fl); dk = Math.min(1, dk);
+    return skin.map((v, i) => v * (1 + (flush[i] - 1) * fl) * (1 + (dusk[i] - 1) * dk));
+  };
+}
+
+/**
+ * Eyes, brows, lips and nostrils for a head from headSurface, in its frame:
+ * thin patches on the face. `S` the stature, for their stand-off.
+ */
+function faceFeatures(head, { skin, hair, S }) {
+  const F = head.F;
+  const brow = hair[0] > 0.1 ? mix(hair, [0.02, 0.016, 0.014], 0.6) : hair; // brows stay darker than grey hair
+  const out = [];
+  const { fs, fy, fz, drop, es } = faceFrame(F);
+  const fx = (x) => x * fs, fyy = (y) => (y - fy) * fs + fy - drop, fzz = (z) => (z - fz) * fs + fz; // face scale for a child
+  const lift = 0.001;
+  // A lens: rows across from its lower to its upper edge, columns along it.
+  const patch = (rows, colour) => facing(surface(rows, colour), v3(0, 0, 1));
+  // Eyes: almonds, the inner corner low and rounded under the fold, the
+  // outer corner a little higher; dark iris filling most of the opening.
+  const iris = [0.03, 0.019, 0.014], white = [0.21, 0.185, 0.165], lash = [0.012, 0.009, 0.008];
+  const us = [0, 0.1, 0.24, 0.31, 0.5, 0.69, 0.76, 0.9, 1];
+  const ws = [-1, -0.3, 0.5, 1];
+  for (const sd of [-1, 1]) {
+    const x0 = 0.033 - 0.0155 * es, x1 = 0.033 + 0.0165 * es, h = 0.0046 * es, yc = F.eyes;
+    const rows = ws.map((w) => us.map((u) => {
+      const x = x0 + (x1 - x0) * u;
+      const y = yc - 0.0005 + 0.0025 * u + (w > 0 ? w * h * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.85)), 0.75) : w * h * 0.75 * Math.pow(Math.sin(Math.PI * u), 0.9));
+      return head.front(sd * fx(x), fyy(y), lift);
+    }));
+    out.push(patch(rows, (i, j) => {
+      const w = ws[i], u = us[j];
+      if (w >= 0.8 || j === 0 || j === us.length - 1) return lash;
+      const inIris = Math.abs(u - 0.5) < 0.2;
+      const c = inIris ? iris : u < 0.15 ? mix(white, mul(skin, [1.1, 0.8, 0.8]), 0.6) : white;
+      return w < -0.9 ? mix(c, skin, 0.35) : w > 0.2 ? mix(c, lash, 0.45) : c;
+    }));
+    // Brows: straight and soft, thicker towards the nose.
+    const b0 = 0.014, b1 = 0.058;
+    const brows = [-1, 0, 1].map((w) => Array.from({ length: 5 }, (_, j) => {
+      const u = j / 4, x = b0 + (b1 - b0) * u;
+      const y = 0.0152 + 0.0028 * Math.sin(Math.PI * Math.min(1, u * 1.15)) - 0.0025 * u + w * (0.0034 - 0.0018 * u) * (F.female ? 0.75 : 1) * Math.pow(Math.sin(Math.PI * (0.06 + 0.94 * u)), 0.35);
+      return head.front(sd * fx(x), fyy(y), lift * 1.5);
+    }));
+    out.push(patch(brows, (i, j) => (i === 1 ? mix(skin, brow, 0.7) : mix(skin, brow, 0.4))));
+    // Nostrils, on the underside of the nose.
+    const tipY = 0.004 - 0.04 * F.noseL * (1 - 0.35 * F.age), tipZ = 0.087 + 0.022 * F.noseP * (1 - 0.6 * F.age);
+    const nc = [sd * 0.0068 * F.noseW * (1 + 0.05 * F.age), tipY - 0.0045, tipZ - 0.008];
+    const ring = Array.from({ length: 6 }, (_, j) => {
+      const a = (j / 6) * TAU;
+      return head.toward([fx(nc[0] + sd * 0.0028 * Math.cos(a) * F.noseW), fyy(nc[1]), fzz(nc[2] + 0.0045 * Math.sin(a))], lift);
+    });
+    ring.push(head.toward([fx(nc[0]), fyy(nc[1]), fzz(nc[2])], lift));
+    const fan = new THREE.BufferGeometry().setFromPoints(ring);
+    fan.setIndex(Array.from({ length: 6 }, (_, j) => [6, j, (j + 1) % 6]).flat());
+    fan.computeVertexNormals();
+    out.push(facing(paint(fan, [0.025, 0.017, 0.015]), v3(0, -1, 0)));
+  }
+  // Lips: the upper with its bow over the philtrum, the lower fuller; the line between darkest.
+  const lp = F.lips * (F.old ? 0.85 : 1);
+  const lipC = mul(skin, [0.8, 0.6, 0.6]), lipL = mul(skin, [0.86, 0.66, 0.66]), line = mul(skin, [0.32, 0.22, 0.22]);
+  const xs = Array.from({ length: 9 }, (_, j) => (j / 8) * 2 - 1);
+  const mouthY = -0.0665, half = 0.025;
+  const upper = (u) => mouthY + (0.0094 * lp) * Math.pow(Math.cos((Math.PI / 2) * Math.abs(u)), 0.6) - 0.0016 * Math.exp(-((u / 0.09) ** 2)) + 0.0012 * Math.exp(-(((Math.abs(u) - 0.2) / 0.12) ** 2));
+  const lower = (u) => mouthY - (0.0108 * lp) * Math.pow(Math.cos((Math.PI / 2) * Math.abs(u)), 0.75);
+  const mouthAt = (u) => mouthY - (F.old ? 0.0022 : 0.0006) * u * u; // the corners turned down with age
+  // One patch from the lower border to the upper; the row on the line of the
+  // mouth bridges the groove between the lips (midway between its neighbours).
+  const lw = [-1, -0.65, -0.2, 0, 0.2, 0.65, 1];
+  const rows = lw.map((w) => (w === 0 ? null : xs.map((u) => head.front(fx(u * half * (1 - 0.06 * Math.abs(w))), fyy(mouthAt(u) + ((w > 0 ? upper(u) : lower(u)) - mouthAt(u)) * Math.abs(w)), lift))));
+  rows[3] = rows[2].map((p, j) => p.clone().lerp(rows[4][j], 0.5));
+  out.push(patch(rows, (i, j) => {
+    const w = lw[i], c = w > 0 ? lipC : lipL;
+    if (w === 0) return line;
+    if (Math.abs(xs[j]) > 0.95) return mix(c, line, 0.5);
+    return Math.abs(w) < 0.3 ? mix(c, line, 0.3) : c;
+  }));
+  return out;
+}
+
+/** Winds a patch so that its normals face `dir` on the whole. */
+function facing(g, dir) {
+  const n = g.attributes.normal.array;
+  let s = 0;
+  for (let i = 0; i < n.length; i += 3) s += n[i] * dir.x + n[i + 1] * dir.y + n[i + 2] * dir.z;
+  if (s >= 0) return g;
+  const idx = g.index.array;
+  for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+  g.computeVertexNormals();
+  return g;
 }
 
 const mul = (a, b) => a.map((v, i) => v * b[i]);
@@ -563,40 +834,25 @@ export function person(o) {
   const [fringe, cut] = P.hairCut;
   const hairLine = female && !o.child ? [52, 118, 150] : official ? [60, 96, 112] : [fringe, cut, cut + 6];
   const hairDepth = female && !o.child ? [0.004 * S, 0.007 * S] : shortHair ? [0.004 * S, 0.006 * S] : [0.006 * S, 0.012 * S];
-  const head = headSurface([hr[0], hr[1] * (bound ? 1.1 : 1), hr[2] * (bound ? 1.06 : 1)], { skin, hair, hairLine, hairDepth, ears: official, fullFace: true, part: female && !o.child });
+  const age = o.child ? Math.min(1, Math.max(0, (1.55 - S) / 0.75)) : 0;
+  const face = faceShape(rng, { female, age, old: o.old, rank: official });
+  const neckR = 0.035 * S * girth;
+  const head = headSurface(hr, { skin, hair, hairLine, hairDepth, ears: official, fullFace: true, part: female && !o.child, bound, face, neck: neckR });
   const hq = new THREE.Quaternion().setFromUnitVectors(UP, J.headDir);
   hq.premultiply(new THREE.Quaternion().setFromAxisAngle(J.headDir, ps.turn * D));
-  if (bound) hq.multiply(new THREE.Quaternion().setFromAxisAngle(X, -0.3));
   const toWorld = (g) => g.applyQuaternion(hq).translate(hc.x, hc.y, hc.z);
   const headPt = (th, ph, lift) => head.pt(th, ph, lift).applyQuaternion(hq).add(hc);
-  out.push(toWorld(head.geometry));
-  // Eyes, brows and the line of the mouth: thin patches on the face, so that
-  // their colour does not spread over the face's vertices. The eye is an
-  // almond, the lids closing to points at its corners.
-  const lens = (th, h0, h1, a0, a1, cols, lift, colour) => {
-    const top = [], bot = [];
-    for (let c = 0; c <= cols; c++) {
-      const u = c / cols, w = Math.pow(Math.sin(Math.PI * u), 0.7), a = a0 + (a1 - a0) * u;
-      const ph = a < 0 ? a + TAU : a;
-      top.push(headPt((th - h0 * w) * D, ph, lift)); bot.push(headPt((th + h1 * w) * D, ph, lift));
-    }
-    return surface([bot, top], () => colour);
-  };
-  const eyeC = [0.03, 0.022, 0.018];
-  for (const sd of [-1, 1]) {
-    const [e0, e1] = sd > 0 ? [EYE_A - 0.12, EYE_A + 0.11] : [-EYE_A - 0.11, -EYE_A + 0.12];
-    out.push(lens(EYE + 0.5, 1.8, 1.4, e0, e1, 4, 0.0025 * S, eyeC));
-    const [b0, b1] = sd > 0 ? [0.14, 0.62] : [-0.62, -0.14];
-    out.push(lens(BROW + 4, 1.2, 0.6, b0, b1, 4, 0.003 * S, mix(skin, hair, 0.6)));
-  }
-  out.push(lens(MOUTH, 0.5, 0.5, -0.2, 0.2, 4, 0.0025 * S, mul(skin, [0.45, 0.3, 0.3])));
-  // Neck.
-  out.push(along([nk.clone().addScaledVector(T, -0.04 * S), headPt(150 * D, Math.PI, -0.01 * S)], [0.034 * S * girth, 0.03 * S * girth], 6, skin));
+  for (const g of head.geometries) out.push(toWorld(g));
+  for (const g of faceFeatures(head, { skin, hair, S })) out.push(toWorld(g));
+  // Neck: from the body into the neck the head carries, a little inside it.
+  const neckTop = v3(0, (-0.1 * hr[1]) / HEAD_REF[1], (-0.014 * hr[2]) / HEAD_REF[2]).applyQuaternion(hq).add(hc);
+  out.push(along([nk.clone().addScaledVector(T, -0.05 * S), neckTop], [neckR * 0.97, neckR * 0.96], 12, skin));
 
   // Headdress: the man's band (llautu) over the hair, the woman's band or folded head cloth, the soldier's cane helmet.
-  const band = (th0, th1, lift, colour, n = 10) => {
-    const ths = [th1, (th0 + th1) / 2, th0];
-    const rows = ths.map((th, i) => Array.from({ length: n }, (_, j) => { const ph = (j / n) * TAU; return headPt(th * D, ph, head.depth(th * D, ph) + lift[i]); }));
+  // A band round the head, rounded across and its edges tucked into the hair.
+  const band = (th0, th1, lift, colour, n = 28) => {
+    const ths = [th1 + 0.8, th1, (th0 + th1) / 2, th0, th0 - 0.8], lifts = [-0.001, lift * 0.6, lift, lift * 0.6, -0.001];
+    const rows = ths.map((th, i) => Array.from({ length: n }, (_, j) => { const ph = (j / n) * TAU; return headPt(th * D, ph, head.depth(th * D, ph) + lifts[i]); }));
     return surface(rows, colour, { closed: true });
   };
   if (soldier) {
@@ -605,19 +861,17 @@ export function person(o) {
   } else if (female && !o.child && rng() < P.headCloth) {
     // The folded cloth: over the crown from the forehead, one end down the back.
     const cc = rng() < 0.5 ? accent : mix(base, cream, 0.5);
-    const pathTh = [40, 0, -40, -80, -110, -140], cols = [-0.75, -0.25, 0.25, 0.75];
-    const rows = pathTh.map((t, i) => cols.map((u) => {
-      const back = t < 0, th = Math.abs(t) * D, ph = back ? Math.PI - u : u;
-      const p = headPt(Math.max(th, 1e-3), ph, 0.014 * S + head.depth(th, ph));
-      if (i >= 4) p.addScaledVector(J.headDir, -0.06 * S * (i - 3)).addScaledVector(J.back, 0.012 * S * (i - 3));
-      return p;
-    }));
-    out.push(...clothSheets(rows.reverse(), (i, j) => (j === 0 || j === 3 ? scale(cc, 0.7) : cc), undefined, { offset: 0.004 }));
+    // A strip about 9 cm wide lying on the hair, by angle in the head's mid
+    // plane from the crown (positive to the front); then hanging free.
+    const path = [56, 50, 44, 34, 18, -4, -28, -52, -76, -100, -118], cols = [-0.045, -0.015, 0.015, 0.045];
+    const rows = path.map((a) => cols.map((u) => head.over(u, a * D, 0.004 * S)));
+    for (let i = 1; i <= 2; i++) rows.push(rows.at(-1).map((p) => p.clone().add(v3(0, -0.06 * S, -0.008 * S))));
+    out.push(...clothSheets(rows.reverse().map((r) => r.map((p) => p.applyQuaternion(hq).add(hc))), (i, j) => (j === 0 || j === 3 ? scale(cc, 0.7) : cc), undefined, { offset: 0.003 }));
   } else if (!o.child) {
     const [w0, w1] = female ? [57, 61] : [58 - P.llautu[0] * 100 * 0.3, 58 + P.llautu[0] * 100 * 0.3];
     const lc = rng() < 0.5 ? accent : scale(pick(rng, P.cloth.undyed), 0.9);
     const lc2 = rng() < 0.5 ? lc : accent2;
-    out.push(band(w0, w1, [0.003 * S, 0.008 * S, 0.003 * S], (i, j) => (j % 2 ? lc : lc2)));
+    out.push(band(w0, w1, 0.004 * S, (i, j) => (j % 2 ? lc : lc2)));
   }
   // Women's hair down the back, loose or in two braids.
   if (female && !o.child) {
@@ -762,7 +1016,7 @@ export function person(o) {
   }
   if (official) { // ear spools of rank, and a small bag (chuspa) under the right arm on its strap
     for (const sd of [-1, 1]) {
-      const e = headPt(100 * D, sd > 0 ? Math.PI / 2 : 3 * Math.PI / 2, 0.012 * S);
+      const e = headPt(100 * D, sd > 0 ? Math.PI / 2 : 3 * Math.PI / 2, 0.003 * S);
       const outw = e.clone().sub(hc).setY(0).normalize();
       out.push(along([e.clone().addScaledVector(outw, -0.004), e.clone().addScaledVector(outw, 0.006)], [0.026, 0.026], 8, [0.45, 0.33, 0.12], { cap: true, capBottom: true }));
     }
