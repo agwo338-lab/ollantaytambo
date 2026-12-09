@@ -42,6 +42,8 @@ import { loadFeatures } from './bake/features.mjs';
 import { surveyedParts } from './bake/parts/surveyed.mjs';
 import { townParts } from './bake/parts/town.mjs';
 import { templeParts } from './bake/parts/temple.mjs';
+import { pumatallisParts } from './bake/parts/pumatallis.mjs';
+import { storehouseParts } from './bake/parts/storehouses.mjs';
 import { lifePart } from './bake/parts/life.mjs';
 import { vegetationPart } from './bake/parts/vegetation.mjs';
 
@@ -155,14 +157,18 @@ const anchors = [];
 const surveyed = surveyedParts({ anchors });
 const town = townParts({ anchors });
 const temple = templeParts();
+const pumatallis = pumatallisParts();
+const storehouses = storehouseParts();
 anchors.push(...town.anchors);
 // The life layer seats people in the 09:00 sun: it tests the town's walls and roofs for shade.
 const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry));
 const parts = [
-  ...terrainParts({ hole: town.hole, holes: temple.holes }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
+  ...terrainParts({ hole: town.hole, holes: [...temple.holes, ...pumatallis.holes, ...storehouses.holes] }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
   ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   ...temple.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+  ...pumatallis.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+  ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
   ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
 ];

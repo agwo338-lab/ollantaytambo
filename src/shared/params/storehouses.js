@@ -1,0 +1,106 @@
+// The storehouses (qollqa) on Pinkuylluna and the Pumatallis terraces below
+// Temple Hill (research/2026-12-09-storehouses-and-pumatallis.md). Built by
+// tools/bake/parts/storehouses.mjs and tools/bake/parts/pumatallis.mjs from
+// these values and the feature layers data/features/pinkuylluna-storehouses.geojson
+// and data/features/pumatallis.geojson.
+import { p } from './schema.js';
+
+const SECTION = 'Read off Protzen\'s Fig. 5.15 (PDF p. 214), the cross-section of P31–P33, scaled by the outer width of 4.3 m (interior 3.1 m and two walls of 0.6 m)';
+
+export const STOREHOUSES = {
+  title: 'Storehouses of Pinkuylluna',
+  count: {
+    total: p('Storehouses around Ollantaytambo, types 1 and 2', 30, 'buildings', 'sourced', 'protzen2014',
+      'Protzen ch. 5: 11 of type 1 (32 chambers, two unfinished) and 19 of type 2, scattered on Pinkuylluna, Bandolista, in the Patakancha valley, at Vista Alegre, Piri and Pachar.'),
+    pinkuylluna: p('Storehouses on Pinkuylluna (groups P1–P7)', 16, 'buildings', 'inferred', 'protzen2014',
+      'Tally of Protzen\'s labels and appendix table, whose OCR is garbled: about 7 of type 1 and 9 of type 2. Bandolista has 5.'),
+  },
+  type2: {
+    interior: p('Type 2 storehouse P31–P33: inside length and width', [24.7, 3.1], 'm', 'measured', 'protzen2014',
+      'Appendix: 24.85 × 3.10, 24.71 × 3.05 and 24.46 × 3.10 m.'),
+    wall: p('Type 2: wall thickness', 0.6, 'm', 'inferred', 'osm',
+      'The traced outlines (OpenStreetMap ways 679964214–216) are about 4.3 m wide over an inside width of 3.1 m. Fieldstone in clay mortar (Protzen ch. 5).'),
+    section: p('Type 2 cross-section: front wall, rear wall and ridge above the front floor; ridge in from the front face', [2.4, 5.2, 6.7, 3.0], 'm', 'sourced', 'protzen2014',
+      `${SECTION}; ±0.3 m. The front (downhill) wall is "considerablemente más bajo" than the rear wall, under "un techo a dos aguas, asimétrico y empinado" (ch. 5). The 4.7 m ridge proposed in the research notes does not fit the drawing.`),
+    pitch: p('Type 2 roof pitch, both slopes', 55, '°', 'sourced', 'protzen2014',
+      `${SECTION}: the gable edges rise at 52–56°. Protzen assumes 55–58° for the kancha houses (ch. 2).`),
+    slope: p('Type 2 group P3: floors step up the hill by', [4.4, 5.5], 'm (rise, run)', 'sourced', 'protzen2014',
+      `${SECTION}: the hillside under the group rises at about 39°; the passage behind each building lies 2.4 m above its floor.`),
+    passage: p('Type 2: passage behind a building, above its front floor', 2.4, 'm', 'sourced', 'protzen2014', SECTION),
+    floorStep: p('Type 2: rear half of the floor above the front half', 0.4, 'm', 'measured', 'protzen2014',
+      'Ch. 5, Fig. 5.15: "la mitad posterior 40 centímetros más alta que la mitad frontal".'),
+    ductSpacing: p('Type 2: covered ventilation ducts in the raised rear floor, spacing', 1.2, 'm', 'measured', 'protzen2014',
+      'Ch. 5, Fig. 5.16: drains or ducts "ejecutados con cuidado y cubiertos, espaciados a intervalos regulares de cerca de 1,20 metros"; Fig. 5.14 draws them as pairs of short lines across the rear floor.'),
+    ledge: p('Type 2: ledge at the sill of the rear-wall windows', 0.18, 'm', 'measured', 'protzen2014', 'Ch. 5: "una repisa que mide de 15 a 20 centímetros en la base de las ventanas".'),
+    windows: p('Type 2 P31–P33: high windows in the uphill and the downhill wall', [10, 6], 'count', 'measured', 'protzen2014',
+      'Ch. 5: "seis ventanas altas mirando hacia el valle, 10 hacia el lado de la montaña y una puerta y una ventana en cada uno de los hastiales"; Fig. 5.14.'),
+    windowSize: p('Type 2: window width and height', [0.45, 0.6], 'm', 'choice', 'protzen2014',
+      'Protzen gives counts, not sizes; Fig. 5.14 draws the openings about as wide as the wall is thick. Sills 1.5 m above the front floor in the front wall and on the ledge, 3.6 m above it, in the rear wall.'),
+    door: p('Type 2: gable door width and height; gable window width and height', [0.8, 2.0, 0.5, 0.9], 'm', 'sourced', 'protzen2014',
+      `${SECTION}. Trapezoidal as other Inca openings (choice); the gable window stands 3.6 m above the floor.`),
+    lengths: p('Type 2 lengths on Pinkuylluna: P1-5, unlabelled, P31, P32, P33, P4, P61, P62, P7', [19.75, 20.0, 24.85, 24.71, 24.46, 34.41, 17.14, 15.24, 17.01], 'm', 'measured', 'protzen2014',
+      'Appendix table, OCR partly garbled; widths 3.1, 3.6, 3.1, 3.05, 3.1, 3.45, 2.45, 2.9, 2.95 m; heights 3.8 m (P4) and 3.4 m (P7).'),
+    pegs: p('P3 gables: stone pegs, diameter, projection, spacing', [0.12, 0.2, 0.65], 'm', 'measured', 'protzen2014',
+      'Ch. 13, Fig. 13.17: pegs about 12 cm thick projecting about 20 cm at 65 cm; the gable head set back about 25 cm from the wall face.'),
+    adobe: p('Adobe of the P4 and P7 gables: length, width, thickness', [0.83, 0.19, 0.055], 'm', 'measured', 'protzen2014',
+      'Ch. 7: 82–84 × 18–20 × 5–6 cm, hand-formed, long ichu fibres folded round the ends (Fig. 7.1). Ch. 5: P4\'s door gable and parts of both P7 gables are adobe on stone; P7\'s stone gables were cut for a single pitch and raised in adobe for two ("cambiaron de idea").'),
+  },
+  type1: {
+    chamber: p('Type 1 chamber, inside (P110–P112)', [1.6, 1.8], 'm', 'measured', 'protzen2014',
+      'Ch. 5: three chambers side by side; over all type 1 buildings from 1.45 × 1.5 to 3.06 × 6.93 m; buildings 2.5–4 m high.'),
+    opening: p('Type 1: opening near the floor in the downhill wall, width and height', [0.45, 0.6], 'm', 'measured', 'protzen2014',
+      'Ch. 5: at most 49 × 65 cm, at least 33 × 41 cm; one per chamber, downhill side only.'),
+    height: p('Type 1: wall height at the eaves', 2.6, 'm', 'inferred', 'protzen2014', 'Buildings 2.5–4 m high to the gable tops (ch. 5); eaves set low, gables above.'),
+  },
+  roofedIn1536: p('Storehouses roofed in June 1536', 'all but P7 and one type 1 building', '', 'choice', 'protzen2014',
+    'No source says. The estate was in use (the harvest carried to stores in May and June, Guaman Poma); the P3 gables keep the ties of a roof (ch. 13); P7 and one type 1 building were left unfinished (ch. 5).'),
+  albedo: {
+    plaster: p('Storehouse clay plaster albedo', [0.2, 0.15, 0.1], 'linear RGB', 'choice', 'protzen2014',
+      'Ch. 7: the finest plaster of the site, smooth and oily, on the storehouses; lower on Pinkuylluna a coarser plaster with gravel and ichu. No reflectance recorded; between the town\'s ochre clay and the measured soil.'),
+    adobe: p('Adobe albedo', [0.19, 0.14, 0.095], 'linear RGB', 'choice', 'protzen2014', 'Unplastered sun-dried mud brick with straw.'),
+    fieldstone: p('Pinkuylluna fieldstone albedo', [0.15, 0.13, 0.115], 'linear RGB', 'choice', 'protzen2014', 'Grey and pinkish stone of the hill, where plaster has not yet been applied.'),
+  },
+};
+
+export const PUMATALLIS = {
+  title: 'Pumatallis terraces',
+  walls: {
+    count: p('Pumatallis terrace walls, north and south of the central stair', [13, 14], 'count', 'inferred', 'osm',
+      'OpenStreetMap traces 12 and 14 walls (ways 679960715–679960748); a 17 m gap in the northern flight takes one more wall from Protzen\'s Fig. 3.2, which draws 15–17 walls across the flight. Protzen gives no count.'),
+    spacing: p('Pumatallis wall-to-wall spacing', [3.4, 17], 'm', 'sourced', 'osm', 'Range of the traced spacing: wide treads (8–9 m) low in the flight, narrow ones (3.5–5 m) near the top. Fig. 3.2 gives about 6.5 m on average with a 20 m grid assumed.'),
+    batter: p('Terrace walls: lean of the face from vertical', 4, '°', 'sourced', 'protzen2014', 'Ch. 12: about 1:14 on the terrace walls of the site.'),
+    top: p('Terrace walls: width of the stone head; buried body behind it', [0.6, 1.45], 'm', 'choice', 'protzen2014',
+      'Dry fieldstone terrace walls are backed by stone and gravel fill (ch. 12); only the head course shows on the tread.'),
+    riserMin: p('Terrace walls: least height', 1.8, 'm', 'choice', null, 'The lowest tread stands at least this far above the hillside at the foot of its wall.'),
+    risers: p('Pumatallis wall heights', 'equal in each flight, about 5 m: north 13 walls over 2856–2919 m, south 14 over 2860–2924 m', '', 'inferred', 'copernicusDem',
+      'The lowest and highest treads come from a smooth fit of the Copernicus surface model along each flight (the top held 3 m under the model\'s crest, which a 30 m cell on a ridge reads high); the walls between share the rise equally. No measured height was found (open question D21); Protzen\'s terrace walls elsewhere run 2.5–4 m and up to 18 m on the Andenes Graciles.'),
+  },
+  stairs: {
+    width: p('Pumatallis stairs: width of the southern and the central stair', [3.4, 2.8], 'm', 'inferred', 'osm',
+      'Between their traced side walls; Fig. 3.2 draws the stairs about 3–3.5 m wide. Protzen: the main stair is original, restored by Llanos in 1934 (ch. 3).'),
+    riser: p('Pumatallis stairs: height of a step', 0.22, 'm', 'choice', null, 'Inca stairs of the site run 0.2–0.25 m; Protzen gives no value for these.'),
+  },
+  fountains: {
+    count: p('Fountains in the five lowest terrace walls', 5, 'count', 'inferred', 'protzen2014',
+      'Ch. 3, "Fuentes": "varias fuentes dispuestas en los muros de los cinco andenes más inferiores"; one in each wall beside the central stair, on its north side, after the small squares of Fig. 3.2.'),
+    form: p('Pumatallis fountain: panel width and height, spout height, basin length, width and depth', [0.8, 1.2, 0.95, 0.9, 0.55, 0.25], 'm', 'inferred', 'protzen2014',
+      'After the Baño de la Ñusta and the fountains of the site (a cut-stone face with a spout notch over a slab basin; research/2026-12-09-fountains-and-inkamisana.md); sizes a choice.'),
+  },
+  andesite: {
+    count: p('Unfinished green andesite blocks on the top terrace', 11, 'blocks', 'inferred', 'protzen2014',
+      'Ch. 3, after Llanos (1936: 131): "docenas" of finely worked green andesite blocks laid in rows of three and four on the upper terrace. Three rows, of three, four and four; places a choice.'),
+    size: p('Andesite blocks: length, width, height', [1.2, 0.75, 0.65], 'm', 'choice', 'protzen2014', 'Sizes vary ±25 per cent; dressed on most faces.'),
+    albedo: p('Green andesite albedo', [0.11, 0.125, 0.105], 'linear RGB', 'choice', 'protzen2014', 'Greyish green stone (ch. 3); no reflectance measured.'),
+  },
+  cover: {
+    state: p('Pumatallis treads on 11 June 1536', 'maize stubble with stooks on most treads, a few swept bare or turned, cured grass along the walls', '', 'choice', 'guamanPoma1615',
+      'Maize at 2,850–2,920 m is cut in May–June (Guaman Poma\'s May page shows reaping and stooks; his June page potato digging); whether the flight was cropped at all is not recorded (open question D24).'),
+    shares: p('Treads swept bare and turned for the next sowing', [0.15, 0.1], 'share', 'choice', 'cobo1895', 'Cobo (Bk. 14 ch. 8): fallow ploughing begins once the rains end.'),
+    stook: p('Maize stooks: spacing along a tread, base radius, height', [5.5, 0.45, 1.7], 'm', 'choice', 'guamanPoma1615', 'Shocks of cut stalks tied below the tassels, as on the May page; sizes a choice.'),
+    stalk: p('Dry maize stalk albedo', [0.2, 0.17, 0.09], 'linear RGB', 'choice', null, 'As the stalks in the town (life.maize.stalk).'),
+  },
+  albedo: {
+    stone: p('Terrace wall stone albedo', [0.16, 0.135, 0.115], 'linear RGB', 'choice', 'protzen2014',
+      'Hewn welded tuff and fieldstone of the hill, greyer than the town\'s dressed tuff; no reflectance measured.'),
+  },
+};

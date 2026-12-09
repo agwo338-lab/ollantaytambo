@@ -168,6 +168,58 @@ surface reflectances in red, green and blue.
 | Ground of the worked areas: earth with rhyolite chips | (0.17, 0.13, 0.105) | Modelling choice[^protzen2014] | Chips and dust of pink rhyolite lie at the foot of the walls and around the loose blocks (ch. 10); lighter and pinker than the town's trodden earth. |
 | Quartzite hammerstone albedo | (0.34, 0.32, 0.29) | Modelling choice[^protzen2014] | Light grey river cobbles of quartzite (ch. 8); no reflectance measured. |
 
+## Pumatallis terraces
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Pumatallis terrace walls, north and south of the central stair | (13, 14) count | Inferred[^osm] | OpenStreetMap traces 12 and 14 walls (ways 679960715–679960748); a 17 m gap in the northern flight takes one more wall from Protzen's Fig. 3.2, which draws 15–17 walls across the flight. Protzen gives no count. |
+| Pumatallis wall-to-wall spacing | (3.4, 17) m | Documented[^osm] | Range of the traced spacing: wide treads (8–9 m) low in the flight, narrow ones (3.5–5 m) near the top. Fig. 3.2 gives about 6.5 m on average with a 20 m grid assumed. |
+| Terrace walls: lean of the face from vertical | 4° | Documented[^protzen2014] | Ch. 12: about 1:14 on the terrace walls of the site. |
+| Terrace walls: width of the stone head; buried body behind it | (0.6, 1.45) m | Modelling choice[^protzen2014] | Dry fieldstone terrace walls are backed by stone and gravel fill (ch. 12); only the head course shows on the tread. |
+| Terrace walls: least height | 1.8 m | Modelling choice | The lowest tread stands at least this far above the hillside at the foot of its wall. |
+| Pumatallis wall heights | equal in each flight, about 5 m: north 13 walls over 2856–2919 m, south 14 over 2860–2924 m | Inferred[^copernicusDem] | The lowest and highest treads come from a smooth fit of the Copernicus surface model along each flight (the top held 3 m under the model's crest, which a 30 m cell on a ridge reads high); the walls between share the rise equally. No measured height was found (open question D21); Protzen's terrace walls elsewhere run 2.5–4 m and up to 18 m on the Andenes Graciles. |
+| Pumatallis stairs: width of the southern and the central stair | (3.4, 2.8) m | Inferred[^osm] | Between their traced side walls; Fig. 3.2 draws the stairs about 3–3.5 m wide. Protzen: the main stair is original, restored by Llanos in 1934 (ch. 3). |
+| Pumatallis stairs: height of a step | 0.22 m | Modelling choice | Inca stairs of the site run 0.2–0.25 m; Protzen gives no value for these. |
+| Fountains in the five lowest terrace walls | 5 count | Inferred[^protzen2014] | Ch. 3, "Fuentes": "varias fuentes dispuestas en los muros de los cinco andenes más inferiores"; one in each wall beside the central stair, on its north side, after the small squares of Fig. 3.2. |
+| Pumatallis fountain: panel width and height, spout height, basin length, width and depth | (0.8, 1.2, 0.95, 0.9, 0.55, 0.25) m | Inferred[^protzen2014] | After the Baño de la Ñusta and the fountains of the site (a cut-stone face with a spout notch over a slab basin; research/2026-12-09-fountains-and-inkamisana.md); sizes a choice. |
+| Unfinished green andesite blocks on the top terrace | 11 blocks | Inferred[^protzen2014] | Ch. 3, after Llanos (1936: 131): "docenas" of finely worked green andesite blocks laid in rows of three and four on the upper terrace. Three rows, of three, four and four; places a choice. |
+| Andesite blocks: length, width, height | (1.2, 0.75, 0.65) m | Modelling choice[^protzen2014] | Sizes vary ±25 per cent; dressed on most faces. |
+| Green andesite albedo | (0.11, 0.125, 0.105) | Modelling choice[^protzen2014] | Greyish green stone (ch. 3); no reflectance measured. |
+| Pumatallis treads on 11 June 1536 | maize stubble with stooks on most treads, a few swept bare or turned, cured grass along the walls | Modelling choice[^guamanPoma1615] | Maize at 2,850–2,920 m is cut in May–June (Guaman Poma's May page shows reaping and stooks; his June page potato digging); whether the flight was cropped at all is not recorded (open question D24). |
+| Treads swept bare and turned for the next sowing | (0.15, 0.1) share | Modelling choice[^cobo1895] | Cobo (Bk. 14 ch. 8): fallow ploughing begins once the rains end. |
+| Maize stooks: spacing along a tread, base radius, height | (5.5, 0.45, 1.7) m | Modelling choice[^guamanPoma1615] | Shocks of cut stalks tied below the tassels, as on the May page; sizes a choice. |
+| Dry maize stalk albedo | (0.2, 0.17, 0.09) | Modelling choice | As the stalks in the town (life.maize.stalk). |
+| Terrace wall stone albedo | (0.16, 0.135, 0.115) | Modelling choice[^protzen2014] | Hewn welded tuff and fieldstone of the hill, greyer than the town's dressed tuff; no reflectance measured. |
+
+## Storehouses of Pinkuylluna
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Storehouses around Ollantaytambo, types 1 and 2 | 30 buildings | Documented[^protzen2014] | Protzen ch. 5: 11 of type 1 (32 chambers, two unfinished) and 19 of type 2, scattered on Pinkuylluna, Bandolista, in the Patakancha valley, at Vista Alegre, Piri and Pachar. |
+| Storehouses on Pinkuylluna (groups P1–P7) | 16 buildings | Inferred[^protzen2014] | Tally of Protzen's labels and appendix table, whose OCR is garbled: about 7 of type 1 and 9 of type 2. Bandolista has 5. |
+| Type 2 storehouse P31–P33: inside length and width | (24.7, 3.1) m | Measured[^protzen2014] | Appendix: 24.85 × 3.10, 24.71 × 3.05 and 24.46 × 3.10 m. |
+| Type 2: wall thickness | 0.6 m | Inferred[^osm] | The traced outlines (OpenStreetMap ways 679964214–216) are about 4.3 m wide over an inside width of 3.1 m. Fieldstone in clay mortar (Protzen ch. 5). |
+| Type 2 cross-section: front wall, rear wall and ridge above the front floor; ridge in from the front face | (2.4, 5.2, 6.7, 3) m | Documented[^protzen2014] | Read off Protzen's Fig. 5.15 (PDF p. 214), the cross-section of P31–P33, scaled by the outer width of 4.3 m (interior 3.1 m and two walls of 0.6 m); ±0.3 m. The front (downhill) wall is "considerablemente más bajo" than the rear wall, under "un techo a dos aguas, asimétrico y empinado" (ch. 5). The 4.7 m ridge proposed in the research notes does not fit the drawing. |
+| Type 2 roof pitch, both slopes | 55° | Documented[^protzen2014] | Read off Protzen's Fig. 5.15 (PDF p. 214), the cross-section of P31–P33, scaled by the outer width of 4.3 m (interior 3.1 m and two walls of 0.6 m): the gable edges rise at 52–56°. Protzen assumes 55–58° for the kancha houses (ch. 2). |
+| Type 2 group P3: floors step up the hill by | (4.4, 5.5) m (rise, run) | Documented[^protzen2014] | Read off Protzen's Fig. 5.15 (PDF p. 214), the cross-section of P31–P33, scaled by the outer width of 4.3 m (interior 3.1 m and two walls of 0.6 m): the hillside under the group rises at about 39°; the passage behind each building lies 2.4 m above its floor. |
+| Type 2: passage behind a building, above its front floor | 2.4 m | Documented[^protzen2014] | Read off Protzen's Fig. 5.15 (PDF p. 214), the cross-section of P31–P33, scaled by the outer width of 4.3 m (interior 3.1 m and two walls of 0.6 m) |
+| Type 2: rear half of the floor above the front half | 0.4 m | Measured[^protzen2014] | Ch. 5, Fig. 5.15: "la mitad posterior 40 centímetros más alta que la mitad frontal". |
+| Type 2: covered ventilation ducts in the raised rear floor, spacing | 1.2 m | Measured[^protzen2014] | Ch. 5, Fig. 5.16: drains or ducts "ejecutados con cuidado y cubiertos, espaciados a intervalos regulares de cerca de 1,20 metros"; Fig. 5.14 draws them as pairs of short lines across the rear floor. |
+| Type 2: ledge at the sill of the rear-wall windows | 0.18 m | Measured[^protzen2014] | Ch. 5: "una repisa que mide de 15 a 20 centímetros en la base de las ventanas". |
+| Type 2 P31–P33: high windows in the uphill and the downhill wall | (10, 6) count | Measured[^protzen2014] | Ch. 5: "seis ventanas altas mirando hacia el valle, 10 hacia el lado de la montaña y una puerta y una ventana en cada uno de los hastiales"; Fig. 5.14. |
+| Type 2: window width and height | (0.45, 0.6) m | Modelling choice[^protzen2014] | Protzen gives counts, not sizes; Fig. 5.14 draws the openings about as wide as the wall is thick. Sills 1.5 m above the front floor in the front wall and on the ledge, 3.6 m above it, in the rear wall. |
+| Type 2: gable door width and height; gable window width and height | (0.8, 2, 0.5, 0.9) m | Documented[^protzen2014] | Read off Protzen's Fig. 5.15 (PDF p. 214), the cross-section of P31–P33, scaled by the outer width of 4.3 m (interior 3.1 m and two walls of 0.6 m). Trapezoidal as other Inca openings (choice); the gable window stands 3.6 m above the floor. |
+| Type 2 lengths on Pinkuylluna: P1-5, unlabelled, P31, P32, P33, P4, P61, P62, P7 | (19.75, 20, 24.85, 24.71, 24.46, 34.41, 17.14, 15.24, 17.01) m | Measured[^protzen2014] | Appendix table, OCR partly garbled; widths 3.1, 3.6, 3.1, 3.05, 3.1, 3.45, 2.45, 2.9, 2.95 m; heights 3.8 m (P4) and 3.4 m (P7). |
+| P3 gables: stone pegs, diameter, projection, spacing | (0.12, 0.2, 0.65) m | Measured[^protzen2014] | Ch. 13, Fig. 13.17: pegs about 12 cm thick projecting about 20 cm at 65 cm; the gable head set back about 25 cm from the wall face. |
+| Adobe of the P4 and P7 gables: length, width, thickness | (0.83, 0.19, 0.055) m | Measured[^protzen2014] | Ch. 7: 82–84 × 18–20 × 5–6 cm, hand-formed, long ichu fibres folded round the ends (Fig. 7.1). Ch. 5: P4's door gable and parts of both P7 gables are adobe on stone; P7's stone gables were cut for a single pitch and raised in adobe for two ("cambiaron de idea"). |
+| Type 1 chamber, inside (P110–P112) | (1.6, 1.8) m | Measured[^protzen2014] | Ch. 5: three chambers side by side; over all type 1 buildings from 1.45 × 1.5 to 3.06 × 6.93 m; buildings 2.5–4 m high. |
+| Type 1: opening near the floor in the downhill wall, width and height | (0.45, 0.6) m | Measured[^protzen2014] | Ch. 5: at most 49 × 65 cm, at least 33 × 41 cm; one per chamber, downhill side only. |
+| Type 1: wall height at the eaves | 2.6 m | Inferred[^protzen2014] | Buildings 2.5–4 m high to the gable tops (ch. 5); eaves set low, gables above. |
+| Storehouses roofed in June 1536 | all but P7 and one type 1 building | Modelling choice[^protzen2014] | No source says. The estate was in use (the harvest carried to stores in May and June, Guaman Poma); the P3 gables keep the ties of a roof (ch. 13); P7 and one type 1 building were left unfinished (ch. 5). |
+| Storehouse clay plaster albedo | (0.2, 0.15, 0.1) | Modelling choice[^protzen2014] | Ch. 7: the finest plaster of the site, smooth and oily, on the storehouses; lower on Pinkuylluna a coarser plaster with gravel and ichu. No reflectance recorded; between the town's ochre clay and the measured soil. |
+| Adobe albedo | (0.19, 0.14, 0.095) | Modelling choice[^protzen2014] | Unplastered sun-dried mud brick with straw. |
+| Pinkuylluna fieldstone albedo | (0.15, 0.13, 0.115) | Modelling choice[^protzen2014] | Grey and pinkish stone of the hill, where plaster has not yet been applied. |
+
 ## Daily life
 
 | Parameter | Value | Basis | Notes |
@@ -474,10 +526,12 @@ surface reflectances in red, green and blue.
 [^squier1877]: Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers. Pp. 392–395, the Sondor-huasi at Azángaro, with Garcilaso and Cieza on Inca roofs.
 [^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023, via Earth Search (Element 84).
 [^hanzalova2014]: Hanzalová, K.; Klokočník, J.; Kostelecký, J. (2014). "New knowledge in determining the astronomical orientation of Incas object in Ollantaytambo, Peru". *The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences* XL-5: 273–278. doi:10.5194/isprsarchives-XL-5-273-2014.
+[^osm]: OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.
+[^copernicusDem]: Copernicus GLO-30 Digital Elevation Model, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM.
+[^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
 [^pennMuseum]: Penn Museum (University of Pennsylvania Museum of Archaeology and Anthropology), online collection records of Inca ceramics, objects 31016, 31041, 31972, 62883, 31091, 31099, 31113 and others (collections.penn.museum), accessed 2026-12-07.
 [^metCollection]: The Metropolitan Museum of Art, Open Access collection records for Inca objects, via the Met Collection API (collectionapi.metmuseum.org), accessed 2026-12-07.
 [^bingham1915]: Bingham, Hiram (1915). "Types of Machu Picchu pottery". *American Anthropologist* 17(2): 257–271.
-[^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
 [^garcilaso1609]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.
 [^rowe1946]: Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.
 [^betanzos1551]: Betanzos, Juan de (1987 [1551]). *Suma y narración de los Incas*, ed. M. del C. Martín Rubio. Madrid: Atlas.

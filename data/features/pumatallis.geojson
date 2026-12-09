@@ -1,0 +1,1277 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Pumatallis: the terraces below Temple Hill, their stairs and side walls",
+  "source": "osm",
+  "ref": "OpenStreetMap ways 679960714–679960755 and 110079378, retrieved 2026-12-07 (data/osm/town.json)",
+  "method": "Terrace walls, side walls and stairs copied from the OpenStreetMap trace, each line ordered south-west to north-east so that its terrace lies on the left. Two flights: north of the central stair (way 110079378) twelve traced walls and one placed from Protzen's Fig. 3.2; south of it, to the southern stair (way 679960714), fourteen. Tread levels are not traced: the bake fits them to the elevation model (tools/bake/parts/pumatallis.mjs).",
+  "georeference": {
+   "transform": "none",
+   "note": "OpenStreetMap positions, about ±3 m against imagery."
+  },
+  "notes": "Derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors). Protzen's Fig. 3.2 (unscaled plan) gives 15–17 walls and draws a lower stair, a landing and an upper stair; the stairs here follow the trace."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2653433,
+      -13.2564237
+     ],
+     [
+      -72.2649718,
+      -13.2559812
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960716",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 1)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960716 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.265404,
+      -13.2563786
+     ],
+     [
+      -72.2650377,
+      -13.2559323
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w-c1-2",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 2)",
+    "article": "temple-hill",
+    "source": "protzen2014",
+    "ref": "Fig. 3.2: a wall between OSM ways 679960716 and 679960717, in line with 679960748; placed midway",
+    "evidence": "inferred",
+    "attributes": {
+     "construction": "coursed-fieldstone",
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2654646,
+      -13.2563336
+     ],
+     [
+      -72.2651037,
+      -13.2558834
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960717",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 3)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960717 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2655381,
+      -13.2562791
+     ],
+     [
+      -72.2651664,
+      -13.255837
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960718",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 4)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960718 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2656003,
+      -13.2562328
+     ],
+     [
+      -72.2652306,
+      -13.2557893
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960721",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 5)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960721 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2656679,
+      -13.2561827
+     ],
+     [
+      -72.2653178,
+      -13.2557743
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960722",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 6)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960722 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2657236,
+      -13.2561412
+     ],
+     [
+      -72.2653829,
+      -13.2557378
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960723",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 7)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960723 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2655948,
+      -13.2558716
+     ],
+     [
+      -72.2655713,
+      -13.2558885
+     ],
+     [
+      -72.2654211,
+      -13.2557097
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960724",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 8)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960724 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2656752,
+      -13.255942
+     ],
+     [
+      -72.2654204,
+      -13.2556549
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960725",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 9)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960725 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2656256,
+      -13.2558415
+     ],
+     [
+      -72.2654419,
+      -13.2556209
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960726",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 10)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960726 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2656685,
+      -13.2558102
+     ],
+     [
+      -72.2654714,
+      -13.2555831
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960727",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 11)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960727 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2657128,
+      -13.2557932
+     ],
+     [
+      -72.2655036,
+      -13.2555609
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960728",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 12)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960728 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2658291,
+      -13.2558465
+     ],
+     [
+      -72.2655411,
+      -13.2555361
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960729",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (north flight, wall 13)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960729 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2654834,
+      -13.2565986
+     ],
+     [
+      -72.2653601,
+      -13.2564459
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960715",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 1)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960715 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.265613,
+      -13.2566333
+     ],
+     [
+      -72.2654057,
+      -13.2564159
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960748",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 2)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960748 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2656795,
+      -13.2565957
+     ],
+     [
+      -72.2654713,
+      -13.2563666
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960743",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 3)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960743 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.265746,
+      -13.2565582
+     ],
+     [
+      -72.2655342,
+      -13.2563193
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960744",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 4)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960744 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2658013,
+      -13.2565269
+     ],
+     [
+      -72.2655927,
+      -13.2562754
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960745",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 5)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960745 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2658572,
+      -13.2564953
+     ],
+     [
+      -72.2656531,
+      -13.25623
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960746",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 6)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960746 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2658976,
+      -13.2564725
+     ],
+     [
+      -72.265699,
+      -13.2561955
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960742",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 7)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960742 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2659376,
+      -13.2564499
+     ],
+     [
+      -72.2657468,
+      -13.2561597
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960741",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 8)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960741 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2659742,
+      -13.2564293
+     ],
+     [
+      -72.2657845,
+      -13.2561313
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960740",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 9)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960740 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.266004,
+      -13.2564124
+     ],
+     [
+      -72.2658328,
+      -13.2561117
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960739",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 10)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960739 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2660359,
+      -13.2563944
+     ],
+     [
+      -72.2658643,
+      -13.256085
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960738",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 11)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960738 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2660691,
+      -13.2563757
+     ],
+     [
+      -72.2658931,
+      -13.2560576
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960737",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 12)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960737 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2660979,
+      -13.2563594
+     ],
+     [
+      -72.2659173,
+      -13.2560347
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960736",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 13)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960736 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.266121,
+      -13.2563463
+     ],
+     [
+      -72.2659434,
+      -13.2560184
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960735",
+    "kind": "terrace",
+    "label": "Pumatallis terrace wall (south flight, wall 14)",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960735 (barrier=retaining_wall)",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": {
+      "value": "coursed-fieldstone",
+      "status": "choice",
+      "source": "protzen2014",
+      "note": "Protzen names no masonry for the flight (ch. 3); hewn, coursed stone without plaster after the neighbouring terrace walls."
+     },
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2657932,
+      -13.2560896
+     ],
+     [
+      -72.2657236,
+      -13.2561412
+     ],
+     [
+      -72.2656679,
+      -13.2561827
+     ],
+     [
+      -72.2656123,
+      -13.2562172
+     ],
+     [
+      -72.2656003,
+      -13.2562328
+     ],
+     [
+      -72.2655381,
+      -13.2562791
+     ],
+     [
+      -72.2654646,
+      -13.2563336
+     ],
+     [
+      -72.2653433,
+      -13.2564237
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960730",
+    "kind": "wall",
+    "label": "Wall along the north side of the central stair",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960730 (barrier=wall); stair-north",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": "coursed-fieldstone",
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2661527,
+      -13.2563284
+     ],
+     [
+      -72.266121,
+      -13.2563463
+     ],
+     [
+      -72.2660979,
+      -13.2563594
+     ],
+     [
+      -72.2660691,
+      -13.2563757
+     ],
+     [
+      -72.2660359,
+      -13.2563944
+     ],
+     [
+      -72.266004,
+      -13.2564124
+     ],
+     [
+      -72.2659742,
+      -13.2564293
+     ],
+     [
+      -72.2659376,
+      -13.2564499
+     ],
+     [
+      -72.2658976,
+      -13.2564725
+     ],
+     [
+      -72.2658572,
+      -13.2564953
+     ],
+     [
+      -72.2658013,
+      -13.2565269
+     ],
+     [
+      -72.265746,
+      -13.2565582
+     ],
+     [
+      -72.2656795,
+      -13.2565957
+     ],
+     [
+      -72.265613,
+      -13.2566333
+     ],
+     [
+      -72.2655773,
+      -13.2566535
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960749",
+    "kind": "wall",
+    "label": "Wall along the north side of the southern stair",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960749 (barrier=wall); stair-south-north",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": "coursed-fieldstone",
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2659019,
+      -13.256506
+     ],
+     [
+      -72.265872,
+      -13.2565224
+     ],
+     [
+      -72.2658364,
+      -13.2565419
+     ],
+     [
+      -72.2658029,
+      -13.2565603
+     ],
+     [
+      -72.2657618,
+      -13.2565829
+     ],
+     [
+      -72.2656927,
+      -13.2566208
+     ],
+     [
+      -72.2655365,
+      -13.256706
+     ],
+     [
+      -72.2655156,
+      -13.2567174
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960755",
+    "kind": "wall",
+    "label": "Wall along the south side of the southern stair",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960755 (barrier=wall); stair-south-south",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": "coursed-fieldstone",
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2649718,
+      -13.2559812
+     ],
+     [
+      -72.2651037,
+      -13.2558834
+     ],
+     [
+      -72.2651664,
+      -13.255837
+     ],
+     [
+      -72.2652306,
+      -13.2557893
+     ]
+    ]
+   },
+   "properties": {
+    "id": "w679960720",
+    "kind": "wall",
+    "label": "Wall closing the north-east end of the terraces",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960720 (barrier=wall); flight-end",
+    "evidence": "sourced",
+    "attributes": {
+     "construction": "coursed-fieldstone",
+     "finish": "bare"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2658978,
+      -13.2564929
+     ],
+     [
+      -72.26549,
+      -13.2567186
+     ]
+    ]
+   },
+   "properties": {
+    "id": "s679960714",
+    "kind": "path",
+    "label": "Southern stair of the Pumatallis",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 679960714 (highway=steps); Protzen ch. 3: original, restored by Llanos in 1934",
+    "evidence": "sourced",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 3.4,
+      "status": "inferred",
+      "source": "protzen2014",
+      "note": "Between the traced side walls; Fig. 3.2 draws the stairs about 3–3.5 m wide."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.265629,
+      -13.2562261
+     ],
+     [
+      -72.2653401,
+      -13.2564454
+     ]
+    ]
+   },
+   "properties": {
+    "id": "s110079378",
+    "kind": "path",
+    "label": "Central stair of the Pumatallis",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "OpenStreetMap way 110079378 (highway=steps); Protzen ch. 3: original, restored by Llanos in 1934",
+    "evidence": "sourced",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 2.8,
+      "status": "inferred",
+      "source": "protzen2014",
+      "note": "Between the traced side walls; Fig. 3.2 draws the stairs about 3–3.5 m wide."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2655566,
+       -13.2568213
+      ],
+      [
+       -72.2649376,
+       -13.255986
+      ],
+      [
+       -72.2655687,
+       -13.2554851
+      ],
+      [
+       -72.2658649,
+       -13.2558436
+      ],
+      [
+       -72.2658014,
+       -13.2560685
+      ],
+      [
+       -72.2662022,
+       -13.2563091
+      ],
+      [
+       -72.2655566,
+       -13.2568213
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "flight",
+    "kind": "claim",
+    "label": "Pumatallis terraces",
+    "article": "temple-hill",
+    "source": "osm",
+    "ref": "Outline of the traced walls and stairs",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "vegetation"
+     ]
+    }
+   }
+  }
+ ]
+}

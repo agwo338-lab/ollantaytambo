@@ -22,6 +22,8 @@ import { wall } from '../town/shapes.mjs';
 import { addBuilding, baseHeight, Collector, coping, nicheRow, SCENE_FRAME, streetFaces } from './town.mjs';
 import { loadTerrain } from './terrain.mjs';
 import { TEMPLE_LAYER } from './temple.mjs';
+import { PUMATALLIS_LAYER } from './pumatallis.mjs';
+import { STOREHOUSE_LAYER } from './storehouses.mjs';
 
 const T = values(TOWN);
 const DEG = Math.PI / 180;
@@ -30,8 +32,9 @@ const LEAN = Math.tan(T.batter.outer * DEG);
 // surfaces edit the ground, openings are cut into walls and buildings.
 const ELSEWHERE = new Set(['claim', 'kancha', 'surface', 'opening']);
 const BUILT = new Set(['wall', 'building']);
-// Layers another part builds whole: the Temple of the Sun (./temple.mjs).
-const OWN_PART = new Set([TEMPLE_LAYER]);
+// Layers another part builds whole: the Temple of the Sun (./temple.mjs), the Pumatallis (./pumatallis.mjs),
+// the storehouses on Pinkuylluna (./storehouses.mjs).
+const OWN_PART = new Set([TEMPLE_LAYER, PUMATALLIS_LAYER, STOREHOUSE_LAYER]);
 const SNAP = 1.5; // m: an opening further than this from any wall is not placed
 
 const hash = (s) => {
@@ -89,7 +92,7 @@ export function surveyedParts({ anchors = null } = {}) {
   const kanchas = F.byKind('kancha');
 
   // --- Wall segments ---------------------------------------------------------
-  const walls = F.byKind('wall').map((f) => {
+  const walls = F.byKind('wall').filter((f) => !OWN_PART.has(f.layer)).map((f) => {
     const thickness = f.attr('thickness', T.perimeter.thickness);
     const pts = f.points;
     const closed = pts.length > 3 && Math.hypot(pts[0].x - pts.at(-1).x, pts[0].z - pts.at(-1).z) < 0.5;
@@ -129,7 +132,7 @@ export function surveyedParts({ anchors = null } = {}) {
     && Math.max(along(seg, p), along(seg, add(p, e, L))) > L * 0.25);
 
   const hosts = [];
-  const buildings = F.byKind('building').map((f) => {
+  const buildings = F.byKind('building').filter((f) => !OWN_PART.has(f.layer)).map((f) => {
     let r = rectangle(f.ring);
     const t = f.attr('thickness', T.inner);
     // A compound wall along the front side? Turn the frame so it is the back.
