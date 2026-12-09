@@ -200,6 +200,16 @@ for (const f of featureByKey.values()) {
   entry.ring = f.ring.flatMap((p) => [Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100]);
 }
 if (featureTable.length > 65535) throw new Error('feature table exceeds 16-bit ids');
+// A non-finite vertex quantizes to the grid's origin and draws long streaks
+// across the sky; stop the bake instead, naming the part and the feature.
+for (const p of parts) {
+  const pos = p.geometry.attributes.position.array;
+  for (let i = 0; i < pos.length; i += 3) {
+    if (Number.isFinite(pos[i] + pos[i + 1] + pos[i + 2])) continue;
+    const id = p.features?.ids?.[i / 3];
+    throw new Error(`${p.name}: non-finite vertex ${i / 3}${id !== undefined ? ` (${p.features.keys[id]?.key ?? id})` : ''}`);
+  }
+}
 
 /** Traces (or reuses) and writes one moment; returns its manifest entry. */
 async function bakeMoment(MOMENT) {

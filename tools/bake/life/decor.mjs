@@ -226,7 +226,7 @@ export function clothLine(rng, span, y0, y1, sag) {
       const g = new THREE.BoxGeometry(0.006, hang, w, 1, 4, 4);
       const p = g.attributes.position.array;
       // A soft fold: the cloth swings out a little towards the hem.
-      for (let i = 0; i < p.length; i += 3) p[i] += s * (0.02 + 0.06 * ((hang / 2 - p[i + 1]) / hang) ** 1.5);
+      for (let i = 0; i < p.length; i += 3) p[i] += s * (0.02 + 0.06 * Math.max(0, (hang / 2 - p[i + 1]) / hang) ** 1.5); // max: a float a hair below 0 gives NaN
       g.computeVertexNormals();
       out.push(paint(g.translate(0, y - hang / 2, span * t), (x, yy) => (yy < y - hang + 0.07 && yy > y - hang + 0.03 ? band : ground)));
     }

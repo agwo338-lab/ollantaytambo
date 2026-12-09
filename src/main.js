@@ -14,6 +14,7 @@ import { attributions, SOURCES } from './shared/sources.js';
 import { STATUS } from './shared/params/schema.js';
 import { createStats } from './render/stats.js';
 import { createReader } from './reader.js';
+import { createMinimap } from './minimap.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 // The bake's manifest, and its scene files imported as URLs so the build
 // content-hashes them and they can be cached forever.
@@ -149,7 +150,13 @@ try {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
 }
-(async () => { for (const g of info.groups.filter((x) => !x.required)) await loadGroup(g, false); })();
+// The minimap is drawn from above once the required groups are in, and again
+// when the rest have streamed in (in the frame loop, which owns the culling).
+let mapDirty = true;
+(async () => {
+  for (const g of info.groups.filter((x) => !x.required)) await loadGroup(g, false);
+  mapDirty = true;
+})();
 
 const raycaster = new THREE.Raycaster();
 raycaster.firstHitOnly = true;
@@ -414,6 +421,8 @@ function updateTiles(now) {
   nearSolids = solids.filter((s) => s.centre.distanceTo(p) - s.radius < REACH).map((s) => s.o);
 }
 
+const minimap = createMinimap(document.getElementById('minimap'));
+
 let lastFrame = performance.now();
 let wasFlying = false;
 renderer.setAnimationLoop(() => {
@@ -435,7 +444,16 @@ renderer.setAnimationLoop(() => {
   updateHud(hud, player);
   updateLookAt(performance.now());
   updateReader(performance.now());
+  if (mapDirty) {
+    mapDirty = false;
+    minimap.snapshot(renderer, scene, (all) => {
+      sky.visible = !all;
+      for (const t of tiles.values()) t.levels.forEach((l, i) => { l.o.visible = all && i === 0; });
+      if (!all) lastCull = 0;
+    });
+  }
   updateTiles(performance.now());
+  minimap.update(player.position.x, player.position.z, player.yaw, player.flying);
   renderer.render(scene, camera);
   stats?.update();
 });

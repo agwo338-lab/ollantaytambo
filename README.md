@@ -55,6 +55,10 @@ view's pitch, and touching the ground while flying lands you. Flight passes
 through walls but not the ground; if flight ends inside a wall you are put
 at the nearest point outside it.
 
+The disc at the top right is a minimap turned the way you face, with the
+compass points on its rim and your bearing beneath; it is the scene itself
+drawn from above, and widens while you fly.
+
 ## Layout
 
 | Path | Contents |

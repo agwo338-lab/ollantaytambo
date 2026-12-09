@@ -29,7 +29,10 @@
     .card a { color: #e8c88a; }
     #lookat { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); text-shadow: 0 1px 2px #000a; pointer-events: none; white-space: nowrap; }
     #lookat .hint { color: #ddd8; }
-    #legend { position: fixed; right: 14px; top: 12px; padding: .5rem .7rem; background: #1b1712cc; border-radius: 6px; font-size: 13px; display: none; pointer-events: none; }
+    #minimap { position: fixed; right: 14px; top: 12px; width: 168px; pointer-events: none; }
+    #minimap canvas { display: block; width: 168px; height: 168px; border-radius: 50%; box-shadow: 0 1px 4px #0008; }
+    #minimap .heading { margin-top: 4px; text-align: center; font-size: 12px; color: #fff; text-shadow: 0 1px 2px #000a; font-variant-numeric: tabular-nums; }
+    #legend { position: fixed; right: 14px; top: 212px; padding: .5rem .7rem; background: #1b1712cc; border-radius: 6px; font-size: 13px; display: none; pointer-events: none; }
     #legend.shown { display: block; }
     #legend::before { content: 'Evidence'; display: block; color: #e8c88a; margin-bottom: .2rem; }
     #keyhint { position: fixed; top: 32px; left: 14px; font-size: 12px; color: #ddd8; text-shadow: 0 1px 2px #0008; pointer-events: none; }
@@ -50,6 +53,7 @@
   <div id="crosshair"></div>
   <div id="flyspeed"></div>
   <div id="lookat"></div>
+  <div id="minimap"></div>
   <div id="legend"></div>
   <aside id="reader">
     <iframe id="reader-frame" title="Encyclopedia article"></iframe>

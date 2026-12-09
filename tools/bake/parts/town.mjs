@@ -229,9 +229,18 @@ export class Collector {
     for (const g of [].concat(geos)) this.items[kind === 'roofs' && g.userData.fringe ? 'fringe' : kind].push({ frame, g, color, floor, feature, zones });
   }
 
-  /** Whether a block-local wall a→b runs along a traced wall (within `r` m). */
-  isTraced(frame, a, b, r = 3) {
-    return [0.15, 0.5, 0.85].every((t) => { const p = frame.map(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t); return this.nearestWall(p.x, p.z) < r; });
+  /**
+   * Whether a block-local wall a→b runs along a traced wall (within `r` m).
+   * `across` is the offset to the line of the facing wall across the street:
+   * a traced wall clearly nearer that line belongs to the next block.
+   */
+  isTraced(frame, a, b, across = { x: 0, z: 0 }, r = 3) {
+    return [0.15, 0.5, 0.85].every((t) => {
+      const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
+      const p = frame.map(x, z), q = frame.map(x + across.x, z + across.z);
+      const d = this.nearestWall(p.x, p.z);
+      return d < Math.min(r, this.nearestWall(q.x, q.z) + 1);
+    });
   }
 
   /** Whether block-local (x, z) lies in an area a feature layer claims. */
@@ -599,7 +608,8 @@ function addCompoundWall(col, frame, a, b, inward, thickness, doors, color, extr
   if (col.isClaimed(frame, (a.x + b.x) / 2 + inward.x * thickness / 2, (a.z + b.z) / 2 + inward.z * thickness / 2)) return;
   // A traced wall along the same line takes its place.
   const c = { x: inward.x * thickness / 2, z: inward.z * thickness / 2 };
-  if (col.isTraced(frame, { x: a.x + c.x, z: a.z + c.z }, { x: b.x + c.x, z: b.z + c.z })) return;
+  const across = { x: -inward.x * (STREET_WIDTH + thickness), z: -inward.z * (STREET_WIDTH + thickness) };
+  if (col.isTraced(frame, { x: a.x + c.x, z: a.z + c.z }, { x: b.x + c.x, z: b.z + c.z }, across)) return;
   const batter = extra.batter ?? LEAN;
   col.add('walls', frame, wall({ a, b, inward, thickness, floor: 0, height: DIM.perimeter.height, foundation: 0.3, doors,
     batter: LEAN, ...extra }), color, 'terrain', null, base >= 0 ? streetFaces({ a, b, inward, doors, base }) : null);
