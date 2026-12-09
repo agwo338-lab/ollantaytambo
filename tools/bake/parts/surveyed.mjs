@@ -21,6 +21,7 @@ import { inRing, loadFeatures } from '../features.mjs';
 import { wall } from '../town/shapes.mjs';
 import { addBuilding, baseHeight, Collector, coping, nicheRow, SCENE_FRAME, streetFaces } from './town.mjs';
 import { loadTerrain } from './terrain.mjs';
+import { TEMPLE_LAYER } from './temple.mjs';
 
 const T = values(TOWN);
 const DEG = Math.PI / 180;
@@ -29,6 +30,8 @@ const LEAN = Math.tan(T.batter.outer * DEG);
 // surfaces edit the ground, openings are cut into walls and buildings.
 const ELSEWHERE = new Set(['claim', 'kancha', 'surface', 'opening']);
 const BUILT = new Set(['wall', 'building']);
+// Layers another part builds whole: the Temple of the Sun (./temple.mjs).
+const OWN_PART = new Set([TEMPLE_LAYER]);
 const SNAP = 1.5; // m: an opening further than this from any wall is not placed
 
 const hash = (s) => {
@@ -82,7 +85,7 @@ export function surveyedParts({ anchors = null } = {}) {
   const F = loadFeatures();
   const col = new Collector(ground);
   const unbuilt = {};
-  for (const f of F.features) if (!BUILT.has(f.kind) && !ELSEWHERE.has(f.kind)) unbuilt[f.kind] = (unbuilt[f.kind] ?? 0) + 1;
+  for (const f of F.features) if (!BUILT.has(f.kind) && !ELSEWHERE.has(f.kind) && !OWN_PART.has(f.layer)) unbuilt[f.kind] = (unbuilt[f.kind] ?? 0) + 1;
   const kanchas = F.byKind('kancha');
 
   // --- Wall segments ---------------------------------------------------------

@@ -1,0 +1,1323 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Temple of the Sun on Temple Hill: the Wall of the Six Monoliths, its platform, side walls and loose blocks",
+  "source": "protzen2014",
+  "ref": "Figs. 3.8 (PDF p. 142), 14.2 (p. 394), 14.5 (p. 397)",
+  "method": "The wall's centre (-13.257346, -72.267158) comes from Fig. 3.8 (raw raster, 11.25 px/m) fitted to OpenStreetMap way 679960763 and the cliff and terrace lines round it (residual 2-3 m). From it the wall runs 5.95 m each way along the registry's axis bearing (53°, Hanzalová et al. 2014). The side walls, the platform and the loose blocks are placed in the wall's own frame (metres along the wall from the south-west foot of monolith 1, and in front of its foot line) from readings of Figs. 3.8, 14.2 and 14.5 and the registry's lengths and bearings (src/shared/params/temple.js). Terrace lines carry the platform on their left.",
+  "georeference": {
+   "transform": "similarity",
+   "rmse": 2.5,
+   "note": "Position ±5 m, axis ±4°."
+  },
+  "notes": "Scans are not committed (copyright); see data/raw/. OpenStreetMap data used for the fit is ODbL."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.267413,
+       -13.257209
+      ],
+      [
+       -72.2671868,
+       -13.2575032
+      ],
+      [
+       -72.2669767,
+       -13.257348
+      ],
+      [
+       -72.2671002,
+       -13.2571876
+      ],
+      [
+       -72.267413,
+       -13.257209
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "forecourt",
+    "kind": "surface",
+    "label": "Forecourt of the Temple of the Sun",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8, spot height \"El. 2890 m\"",
+    "evidence": "sourced",
+    "attributes": {
+     "level": {
+      "value": 2890,
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "Fig. 3.8",
+      "note": "About 5 m in front of monolith 1. The Copernicus surface model gives 2893–2897 m here (trees and a smoothed edge)."
+     },
+     "blend": 8
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2673135,
+       -13.2572022
+      ],
+      [
+       -72.2671517,
+       -13.2571911
+      ],
+      [
+       -72.2671549,
+       -13.257146
+      ],
+      [
+       -72.2673167,
+       -13.257157
+      ],
+      [
+       -72.2673135,
+       -13.2572022
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "platform-apron",
+    "kind": "surface",
+    "label": "Ground rising behind the open north-west side of the platform",
+    "source": "protzen2014",
+    "ref": "ch. 14: the platform is built round a bedrock outcrop, open to the north-west",
+    "evidence": "choice",
+    "attributes": {
+     "level": 2894.7,
+     "blend": 8
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2672098,
+       -13.2573681
+      ],
+      [
+       -72.2671376,
+       -13.2573139
+      ],
+      [
+       -72.2671431,
+       -13.2573067
+      ],
+      [
+       -72.2671277,
+       -13.2572953
+      ],
+      [
+       -72.2671015,
+       -13.2572759
+      ],
+      [
+       -72.2671559,
+       -13.2571938
+      ],
+      [
+       -72.2673091,
+       -13.2571997
+      ],
+      [
+       -72.2672098,
+       -13.2573681
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "platform-level",
+    "kind": "surface",
+    "label": "Platform of the Temple of the Sun, levelled",
+    "source": "protzen2014",
+    "ref": "Fig. 14.2, section Y-Y",
+    "evidence": "inferred",
+    "attributes": {
+     "level": {
+      "value": 2894.7,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2, section Y-Y: 4.7 m above the forecourt"
+     },
+     "blend": 0
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.2672098,
+       -13.2573681
+      ],
+      [
+       -72.2671376,
+       -13.2573139
+      ],
+      [
+       -72.2671431,
+       -13.2573067
+      ],
+      [
+       -72.2671277,
+       -13.2572953
+      ],
+      [
+       -72.2671015,
+       -13.2572759
+      ],
+      [
+       -72.2671559,
+       -13.2571938
+      ],
+      [
+       -72.2673091,
+       -13.2571997
+      ],
+      [
+       -72.2672098,
+       -13.2573681
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "platform",
+    "kind": "platform",
+    "label": "Temple of the Sun (platform)",
+    "source": "protzen2014",
+    "ref": "Figs. 3.8, 14.2, 14.5; ch. 3: \"probablemente una plataforma\"",
+    "evidence": "sourced",
+    "attributes": {
+     "level": {
+      "value": 2894.7,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2, section Y-Y"
+     },
+     "surface": "earth"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.267413,
+       -13.257209
+      ],
+      [
+       -72.2671868,
+       -13.2575032
+      ],
+      [
+       -72.2669767,
+       -13.257348
+      ],
+      [
+       -72.2671002,
+       -13.2571876
+      ],
+      [
+       -72.267413,
+       -13.257209
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "worked-ground",
+    "kind": "claim",
+    "label": "Temple sector: worked ground kept clear of the vegetation model",
+    "source": "protzen2014",
+    "ref": "ch. 10: rhyolite chips and dust at the walls and loose blocks",
+    "evidence": "inferred",
+    "attributes": {
+     "what": [
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2672019,
+      -13.2573784
+     ],
+     [
+      -72.2671141,
+      -13.2573136
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "monolith-wall",
+    "kind": "terrace",
+    "label": "Wall of the Six Monoliths",
+    "source": "hanzalova2014",
+    "ref": "Hanzalová et al. 2014, p. 274 (bearing); Protzen 2014, Figs. 3.8 and 14.2 (place and length)",
+    "evidence": "sourced",
+    "attributes": {
+     "riser": {
+      "value": 3.9,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2"
+     },
+     "thickness": {
+      "value": 1.5,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2, plan"
+     },
+     "batter": {
+      "value": 7.5,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2, plan and section Y-Y"
+     },
+     "finish": {
+      "value": "bare",
+      "status": "choice"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2673135,
+      -13.2572022
+     ],
+     [
+      -72.2672142,
+      -13.2573705
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "sw-wall",
+    "kind": "terrace",
+    "label": "South-west wall of the Temple of the Sun",
+    "source": "protzen2014",
+    "ref": "Figs. 3.8 and 14.5; ch. 14",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 4.7,
+      "status": "inferred",
+      "source": "protzen2014",
+      "ref": "Fig. 14.5"
+     },
+     "thickness": {
+      "value": 1.1,
+      "status": "choice"
+     },
+     "finish": {
+      "value": "bare",
+      "status": "choice"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2670863,
+      -13.2572897
+     ],
+     [
+      -72.2671517,
+      -13.2571911
+     ]
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "ne-wall",
+    "kind": "terrace",
+    "label": "North-east wall of the Temple of the Sun",
+    "source": "protzen2014",
+    "ref": "Figs. 3.8 and 14.5; ch. 14 (gap of \"cerca de 4 metros\")",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.5,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.5"
+     },
+     "thickness": {
+      "value": 1.1,
+      "status": "choice"
+     },
+     "finish": {
+      "value": "bare",
+      "status": "choice"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2671416,
+     -13.257338
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-15",
+    "kind": "block",
+    "label": "Loose Block 15",
+    "source": "protzen2014",
+    "ref": "Fig. 14.2 (B); Three cut slabs along the foot of monoliths 4–6; they fit the two curved steps cut in the top of monolith 6 (ch. 11)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 4.6,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (B)"
+     },
+     "width": {
+      "value": 0.5,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (B)"
+     },
+     "height": {
+      "value": 0.4,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (B)"
+     },
+     "bearing": {
+      "value": 53,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (B)"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2671066,
+     -13.2572933
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-16",
+    "kind": "block",
+    "label": "Loose Block 16",
+    "source": "protzen2014",
+    "ref": "Fig. 14.2 (C); In the gap between the monolith wall and the north-east wall; probably a door sill, with carved steps, three polished faces and bosses (ch. 14)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 4.1,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (C)"
+     },
+     "width": {
+      "value": 1.4,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (C)"
+     },
+     "height": {
+      "value": 0.92,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (C)"
+     },
+     "bearing": {
+      "value": 49,
+      "status": "measured",
+      "source": "protzen2014",
+      "ref": "Fig. 14.2 (C)"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670119,
+     -13.2574
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-2",
+    "kind": "block",
+    "label": "Loose Block 2",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; Unfinished, with a bar-shaped boss; set on a low platform to be worked (ch. 10, Figs. 10.2, 11.17)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 4.4,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1.3,
+      "status": "choice"
+     },
+     "height": {
+      "value": 1.2,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 133,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670585,
+     -13.257362
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-3",
+    "kind": "block",
+    "label": "Loose Block 3",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; A wedge stone with concave polished vertical corners and a boss at its foot (ch. 14)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.5,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 1,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 73,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670522,
+     -13.2573415
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-4",
+    "kind": "block",
+    "label": "Loose Block 4",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; Four polished faces, two T-shaped clamp notches, two grooves (ch. 11, 14)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.9,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.9,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 98,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670186,
+     -13.2574424
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-1",
+    "kind": "block",
+    "label": "Loose Block 1",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; Beside the Second Wall, at a right angle to it (ch. 14)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.6,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1.1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 1.1,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 103,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670786,
+     -13.2574561
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-6",
+    "kind": "block",
+    "label": "Loose Block 6",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.3,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1.1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.8,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 88,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670974,
+     -13.2574406
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-7",
+    "kind": "block",
+    "label": "Loose Block 7",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; Two T-shaped clamp notches (ch. 11)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 2,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1.1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.9,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 113,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.267081,
+     -13.2574318
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-8",
+    "kind": "block",
+    "label": "Loose Block 8",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.6,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1.1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.8,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 123,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670665,
+     -13.2574222
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-9",
+    "kind": "block",
+    "label": "Loose Block 9",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.8,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.7,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 63,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2671104,
+     -13.2573561
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-12",
+    "kind": "block",
+    "label": "Loose Block 12",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.3,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.5,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.45,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 128,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670848,
+     -13.2572285
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-17",
+    "kind": "block",
+    "label": "Loose Block 17",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 2,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1.2,
+      "status": "choice"
+     },
+     "height": {
+      "value": 1,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 8,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670932,
+     -13.2571996
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-18",
+    "kind": "block",
+    "label": "Loose Block 18",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 2.2,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.9,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 13,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2671043,
+     -13.2571987
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-19",
+    "kind": "block",
+    "label": "Loose Block 19",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.4,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.8,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.8,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 13,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2671239,
+     -13.2571838
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-20",
+    "kind": "block",
+    "label": "Loose Block 20",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.4,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.9,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.8,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 18,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2670228,
+     -13.2573243
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-26",
+    "kind": "block",
+    "label": "Loose Block 26",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.2,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.6,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.6,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 93,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2669882,
+     -13.2573316
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-27",
+    "kind": "block",
+    "label": "Loose Block 27",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 2.9,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.9,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.8,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 93,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2673032,
+     -13.2572301
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-29",
+    "kind": "block",
+    "label": "Loose Block 29",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; Outside the south-west wall; polished by dragging (ch. 9)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.6,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.9,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 333,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2672943,
+     -13.2572507
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-30",
+    "kind": "block",
+    "label": "Loose Block 30",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; Outside the south-west wall",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.6,
+      "status": "choice"
+     },
+     "width": {
+      "value": 1,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.9,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 338,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "dressed",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2671646,
+     -13.2574584
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-40",
+    "kind": "block",
+    "label": "Loose Block 40",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; The size of a fillet stone, its faces being pecked into panels (ch. 10, Fig. 10.1)",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.2,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.4,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.4,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 88,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2671818,
+     -13.2574451
+    ]
+   },
+   "properties": {
+    "article": "temple-hill",
+    "id": "loose-41",
+    "kind": "block",
+    "label": "Loose Block 41",
+    "source": "protzen2014",
+    "ref": "Fig. 3.8; As Loose Block 40",
+    "evidence": "measured",
+    "attributes": {
+     "length": {
+      "value": 1.2,
+      "status": "choice"
+     },
+     "width": {
+      "value": 0.4,
+      "status": "choice"
+     },
+     "height": {
+      "value": 0.4,
+      "status": "choice"
+     },
+     "bearing": {
+      "value": 83,
+      "status": "choice"
+     },
+     "worked": {
+      "value": "partly",
+      "status": "sourced",
+      "source": "protzen2014",
+      "ref": "ch. 3, 14"
+     }
+    }
+   }
+  }
+ ]
+}

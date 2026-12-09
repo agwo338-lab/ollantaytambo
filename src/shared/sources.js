@@ -7,6 +7,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.',
   },
+  hanzalova2014: {
+    kind: 'work',
+    cite: 'Hanzalová, K.; Klokočník, J.; Kostelecký, J. (2014). "New knowledge in determining the astronomical orientation of Incas object in Ollantaytambo, Peru". *The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences* XL-5: 273–278. doi:10.5194/isprsarchives-XL-5-273-2014.',
+  },
   gasparini1980: {
     kind: 'work',
     cite: 'Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press.',

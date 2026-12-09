@@ -63,8 +63,10 @@ export function loadTerrain() {
   // Then the esplanade's western levels and terraces (../esplanade.mjs).
   // Last, relief finer than the grid on the slopes, clear of the town
   // (../relief.mjs).
-  const ground = relief(esplanade(editGround(hf, loadFeatures().surfaceEdits,
-    { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 })), hf, NEAR, [townBounds(30)]);
+  // Levelled ground (surface edits that set a level) keeps no relief.
+  const edited = editGround(hf, loadFeatures().surfaceEdits,
+    { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 });
+  const ground = relief(esplanade(edited), hf, NEAR, [townBounds(30)], edited.levelWeight);
 
   const positions = new Float32Array(n * n * 3);
   for (let row = 0; row < n; row++) {
@@ -172,6 +174,21 @@ function tentFilter(src, n, r) {
   return out;
 }
 
+/**
+ * Height of the near terrain mesh at (x, z), interpolated over its
+ * triangles as they are drawn (cellIndices): for parts that replace a hole
+ * in it and must meet its edges.
+ */
+export function nearHeightAt(x, z) {
+  const g = loadTerrain().ground, st = NEAR.step;
+  const fc = (x - NEAR.x0) / st, fr = (z - NEAR.z0) / st;
+  const c = Math.floor(fc), r = Math.floor(fr), u = fc - c, v = fr - r;
+  const H = (cc, rr) => g.heightAt(NEAR.x0 + cc * st, NEAR.z0 + rr * st);
+  // Triangles (c, r)(c, r+1)(c+1, r) and (c+1, r)(c, r+1)(c+1, r+1).
+  if (u + v <= 1) return H(c, r) + u * (H(c + 1, r) - H(c, r)) + v * (H(c, r + 1) - H(c, r));
+  return H(c + 1, r + 1) + (1 - u) * (H(c, r + 1) - H(c + 1, r + 1)) + (1 - v) * (H(c + 1, r) - H(c + 1, r + 1));
+}
+
 function cellIndices(nx, nz, isHole) {
   const out = [];
   for (let row = 0; row < nz - 1; row++) {
@@ -187,9 +204,13 @@ function cellIndices(nx, nz, isHole) {
 /**
  * @param hole optional { col0, col1, row0, row1 }: 30 m cells (half-open
  *   ranges) that another part covers in more detail; must lie inside NEAR.
+ * @param holes optional [{ x0, x1, z0, z1 }]: further areas, in scene metres
+ *   on the near mesh's grid lines (NEAR.step), that other parts cover with
+ *   their own ground; that ground must meet the near mesh's edges round them
+ *   (nearHeightAt).
  * @returns [coarse terrain, near terrain]
  */
-export function terrainParts({ hole = null } = {}) {
+export function terrainParts({ hole = null, holes = [] } = {}) {
   const t = loadTerrain();
   const { meta } = t;
   const sp = meta.spacing;
@@ -224,10 +245,14 @@ export function terrainParts({ hole = null } = {}) {
     col0: (hole.col0 - near.col0) * sub, col1: (hole.col1 - near.col0) * sub,
     row0: (hole.row0 - near.row0) * sub, row1: (hole.row1 - near.row0) * sub,
   }) : () => false;
+  const inHoles = (c, r) => holes.some((h) => {
+    const x = NEAR.x0 + (c + 0.5) * st, z = NEAR.z0 + (r + 0.5) * st;
+    return x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1;
+  });
   const fine = new THREE.BufferGeometry();
   fine.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   fine.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  fine.setIndex(new THREE.BufferAttribute(cellIndices(nx, nz, townHole), 1));
+  fine.setIndex(new THREE.BufferAttribute(cellIndices(nx, nz, (c, r) => townHole(c, r) || inHoles(c, r)), 1));
 
   // footprint: radius (m) of surface each vertex stands for, for shadow sampling.
   return [
