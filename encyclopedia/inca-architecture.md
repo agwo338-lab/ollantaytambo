@@ -260,8 +260,10 @@ suggest that the steep pitch reduced that thrust; Protzen replies that a
 steeper roof catches more of Ollantaytambo's strong winds, whose loads can
 exceed the thrust by one or two orders of magnitude.[^gm310][^p13] Protzen
 judges the reconstruction by Vincent Lee, from the gables of Inkawasi in the
-Punkuyoq mountains, the most convincing: tripods of poles stand on ledges cut
-into the inner half of the long-wall heads, purlins are lashed to pegs on the
+Punkuyoq mountains, the most convincing: the long-wall heads are rebated so
+that their inner halves lie lower than the outer, tripods of poles stand on
+the ledges so formed, a pole set in notches at the foot of the gables rests
+on the outer half of each head, purlins are lashed to pegs on the
 gable slopes, and stone tie-loops hold a mat over the purlins to which the
 thatch is sewn. Storehouses on Pinkuylluna have similar gables, with outer
 pegs 12 cm thick projecting almost 20 cm at intervals of 65 cm. Most gables,
@@ -326,10 +328,23 @@ The reconstruction builds the kancha with outer wall faces leaning inwards by
 with sills at 1.35 m, in the numbers Protzen records for each building. The
 side buildings carry the three vents front and back, a window under each gable
 apex and stone pegs along the gables 65 cm apart; stone rings stand at 1.9 m.
-Roofs are thatched at 57.5°, within both of Protzen's ranges. Each roof has
-a frame after Lee's reconstruction: pairs of round rafters 10 cm thick, 65 cm
-apart (the spacing of the Pinkuylluna gable pegs), crossing over a ridge pole,
-with a cane mat in bands 0.3 m apart beneath the thatch; the thatch is 0.30 m
+Roofs are thatched at 57.5°, within both of Protzen's ranges, on a frame
+after Lee's reconstruction. The head of each long wall is rebated as at
+Inkawasi: its outer half stands 15 cm above the inner half, which forms a
+ledge. A round wall plate 14 cm thick lies along the outer half, flush with
+the outer face, its ends set into the gables. Pairs of round rafters 10 cm
+thick and 65 cm apart (the spacing of the Pinkuylluna gable pegs) are
+notched over the plate and bound to it with cord; they cross over a ridge
+pole at the top and run on beyond the wall to the eave. At a pitch near 60°
+a straight rafter that clears the outer edge of a wall head can bear only
+there, so the frame that Lee sets on the inner ledges is built as pairs of
+legs about 2.6 m apart, their feet on the ledge against the rebate, crossing
+under the ridge pole and carrying a purlin on each side beneath the rafters.
+Stones and clay packed between the rafter feet over the plate close the
+joint between wall and roof. The rebate, plate and leg frame follow the
+evidence from Inkawasi; their sizes, the legs' spacing and the packing are
+modelling choices. A cane mat in bands 0.3 m apart lies beneath the thatch;
+the thatch is 0.30 m
 thick at the eave and 0.20 m at the ridge, finished with a rounded ridge roll,
 and projects 0.5 m beyond the walls. Most roofs are weathered grey-brown, with
 some new and patched ones. Walls are plastered in the two clays, the same

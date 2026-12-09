@@ -22,7 +22,7 @@ import { TOWN, values } from '../../../src/shared/params/index.js';
 import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
 import { levelGround } from '../town/platforms.mjs';
 import { buildStreets } from '../town/streets.mjs';
-import { gableFrame, hipFrame, place, pole, sliceY, subdivide, wall, wall as shapeWall, wallHead } from '../town/shapes.mjs';
+import { eaveHead, eaveSection, gableFrame, hipFrame, place, pole, sliceY, subdivide, wall, wall as shapeWall } from '../town/shapes.mjs';
 import { gableRoof, hipRoof } from '../town/thatch.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
@@ -119,6 +119,19 @@ function roofColour(spec, b, c) {
 }
 const CAP_CORD = { key: 'town:cap-cords', label: 'Cords over the ridge cap', kind: 'part', evidence: 'choice', source: 'commonsThatch2014',
   ref: 'a minority of modern caps are tied; nothing Inca is recorded' };
+// The eave (src/shared/params/town.js, roof.ledge to roof.packing).
+const EAVE = {
+  head: { key: 'town:eave-head', label: 'Wall head rebated to a ledge, its outer half raised', kind: 'part', evidence: 'inferred', source: 'protzen2014',
+    ref: 'ch. 13, Fig. 13.15: the long-wall heads at Inkawasi (Lee)' },
+  packing: { key: 'town:eave-packing', label: 'Stones and clay packed between the rafter feet', kind: 'part', evidence: 'choice', source: null,
+    ref: 'closes the joint between plate and mat' },
+  plate: { key: 'town:wall-plate', label: 'Wall plate on the outer head, its ends in the gables', kind: 'part', evidence: 'inferred', source: 'protzen2014',
+    ref: 'ch. 13, after Lee 1988a: 14–18' },
+  legs: { key: 'town:roof-legs', label: 'Leg frames on the inner ledges, carrying the ridge pole and purlins', kind: 'part', evidence: 'inferred', source: 'protzen2014',
+    ref: 'ch. 13: tripods on the inner ledges (Bouchard, Lee)' },
+  lashing: { key: 'town:roof-lashing', label: 'Cord lashings of the roof frame', kind: 'part', evidence: 'inferred', source: 'cobo1895',
+    ref: 'Bk. 14 ch. 3: tied with cords, no nails' },
+};
 const CORD = { key: 'town:gable-cords', label: 'Cords tying the thatch to the gable pegs', kind: 'part', evidence: 'inferred', source: 'protzen2014',
   ref: 'ch. 13, after Lee 1988a: 14–18' };
 // The retaining walls west of Pata Calle (../esplanade.mjs), in fieldstone:
@@ -243,6 +256,26 @@ export class Collector {
     });
   }
 
+  /**
+   * Leaves the clay cap off a compound wall where a building placed at `pl`
+   * (length `L`, its back on the wall's outer face) roofs it over.
+   */
+  uncap(frame, pl, L) {
+    const [ex, ez] = rotY(1, 0, pl.theta);
+    const P0 = { x: pl.x, z: pl.z }, P1 = { x: pl.x + ex * L, z: pl.z + ez * L };
+    for (const item of this.items.walls) {
+      const c = item.g.userData.coping;
+      if (!c || item.frame !== frame) continue;
+      const l = dist(c.a, c.b), s = { x: (c.b.x - c.a.x) / l, z: (c.b.z - c.a.z) / l };
+      if (Math.abs(s.x * ex + s.z * ez) < 0.98) continue;
+      const off = (p) => Math.abs((p.x - c.a.x) * -s.z + (p.z - c.a.z) * s.x);
+      if (off(P0) > 0.4 || off(P1) > 0.4) continue;
+      const u0 = (P0.x - c.a.x) * s.x + (P0.z - c.a.z) * s.z, u1 = (P1.x - c.a.x) * s.x + (P1.z - c.a.z) * s.z;
+      if (Math.max(u0, u1) < 0 || Math.min(u0, u1) > l) continue;
+      item.g = coping({ ...c, skip: [...c.skip, [Math.min(u0, u1), Math.max(u0, u1)]] });
+    }
+  }
+
   /** Whether block-local (x, z) lies in an area a feature layer claims. */
   isClaimed(frame, x, z) {
     const p = frame.map(x, z);
@@ -269,7 +302,8 @@ export class Collector {
       // above it so that every wall carries full rows of vertices: with only
       // the subdivision's diagonal splits, the floor bounce, which falls off
       // with height, showed as diamonds on shaded faces.
-      let sub = subdivide(kind === 'walls' ? sliceY(g, [FOOT.height, ...WALL_ROWS, ...(zones?.slices ?? [])]) : g, MAX_EDGE[kind]);
+      // (Small pieces high on a wall, such as the eave masonry, may ask for a coarser `maxEdge`.)
+      let sub = subdivide(kind === 'walls' ? sliceY(g, [FOOT.height, ...WALL_ROWS, ...(zones?.slices ?? [])]) : g, g.userData.maxEdge ?? MAX_EDGE[kind]);
       // Poles are round: their vertices are shared and their normals smooth;
       // so are the thatch's curved surfaces (./town/thatch.mjs) and the clay
       // caps of the wall heads (coping).
@@ -474,20 +508,36 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     }
   }
   // Roofs rest on the wall heads, which the batter draws in by eave × tan.
-  // Under the thatch, the frame (src/shared/params/town.js, roof); the flat
-  // heads of the walls under a slope are built up to the rafters.
+  // Each long-wall head is rebated, with a plate on its outer half and the
+  // rafters notched over the plate, so the mat lies `S.raise` above the
+  // wall's eave over its outer face (./town/shapes.mjs, eaveSection; the
+  // frame and its evidence in src/shared/params/town.js, roof).
   const lean = eave * LEAN.outer;
-  const R = DIM.roof;
-  // The thatch (./town/thatch.mjs): pieces flagged userData.fringe (the cut
-  // eave, ridge caps, straws) are collected as their own kind (Collector.add).
-  const slab = { eave, pitch, overhang: R.overhang, thickness: R.thatch, look, seed };
-  const frame = { eave, pitch, overhang: R.overhang, spacing: R.rafterSpacing, rafter: R.rafterDiameter, ridgePole: R.ridgePole };
-  const roofs = [], timber = [], cords = [], capCords = [];
-  const head = (o) => walls.push(wallHead({ eave, pitch, rafter: R.rafterDiameter, ...o }));
-  const swapXZ = (g) => { const q = g.attributes.position.array; for (let i = 0; i < q.length; i += 3) [q[i], q[i + 2]] = [q[i + 2], q[i]]; return g; };
   const top = (w) => w - eave * (LEAN.outer - LEAN.inner); // wall thickness at the head
   // The back is the building's own wall or a compound wall (`backFace` thick).
   const backT = hasBack ? t : backFace;
+  const R = DIM.roof;
+  const S = eaveSection({ eave, pitch, ledge: R.ledge, plate: R.plate, rafter: R.rafterDiameter });
+  const mat = eave + S.raise;
+  // The thatch (./town/thatch.mjs): pieces flagged userData.fringe (the cut
+  // eave, ridge caps, straws) are collected as their own kind (Collector.add).
+  // (The underside takes extra rows of vertices just inside the heads and the gables.)
+  const slab = { eave: mat, pitch, overhang: R.overhang, thickness: R.thatch, look, seed,
+    under: { rows: [S.plate.in + 0.05, Math.max(top(t), backT ? top(backT) : 0) + 0.05], ends: t + 0.03 } };
+  const frame = { eave: mat, pitch, overhang: R.overhang, spacing: R.rafterSpacing, rafter: R.rafterDiameter, ridgePole: R.ridgePole,
+    plates: { y: S.plate.y, r: S.plate.r }, lash: R.lashing };
+  const roofs = [], timber = [], cords = [], capCords = [];
+  const heads = [], plates = [], legs = [], lashings = [];
+  const head = (o) => heads.push(...eaveHead({ eave, section: S, ...o }));
+  // Swapping x and z mirrors: turn the triangles back outwards.
+  const swapXZ = (g) => {
+    const q = g.attributes.position.array;
+    for (let i = 0; i < q.length; i += 3) [q[i], q[i + 2]] = [q[i + 2], q[i]];
+    for (let i = 0; i < q.length; i += 9) for (let k = 0; k < 3; k++) [q[i + 3 + k], q[i + 6 + k]] = [q[i + 6 + k], q[i + 3 + k]];
+    return g;
+  };
+  const wF = top(t), wB = backT ? top(backT) : 0;
+  const keep = (f) => { timber.push(...f.timber); plates.push(...f.plates); legs.push(...f.legs); lashings.push(...f.cords); };
   if (roof === 'gable') {
     const span = depth - 2 * lean;
     const r = gableRoof({ length: L, span, ...slab });
@@ -508,25 +558,33 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
         for (let k = 0; k + 1 < pts.length; k++) cords.push(pole(pts[k], pts[k + 1], R.cord, 3));
       }
     }
-    timber.push(...gableFrame({ ...frame, foot: r.soffit + 0.04, span, length: L, x0: t + 0.2, x1: L - t - 0.2 }).map((g) => g.translate(0, 0, lean)));
-    head({ x0: t, x1: L - t, zo: depth - lean, dz: -1, width: top(t) });
-    if (backT) head({ x0: t, x1: L - t, zo: lean, dz: 1, width: top(backT) });
+    // Legs stand on both ledges; not where a party wall rises to the ridge.
+    const [ls, ld] = R.legs;
+    const f = gableFrame({ ...frame, foot: r.soffit + 0.04, span, length: L, x0: t + 0.2, x1: L - t - 0.2,
+      plates: { ...frame.plates, in: [backT ? S.plate.in : null, S.plate.in], ends: t },
+      legs: backT && !divider ? { y: eave, risers: [wB / 2, wF / 2], spacing: ls, radius: ld / 2, purlin: R.purlin } : null });
+    for (const k of ['timber', 'plates', 'legs', 'cords']) f[k] = f[k].map((g) => g.translate(0, 0, lean));
+    keep(f);
+    head({ x0: t, x1: L - t, zo: depth - lean, dz: -1, width: wF });
+    if (backT) head({ x0: t, x1: L - t, zo: lean, dz: 1, width: wB });
   } else if (roof === 'hip') {
     const r = hipRoof({ length: L - 2 * lean, span: depth - 2 * lean, ...slab });
     roofs.push(...[...r.thatch, ...r.detail].map((g) => g.translate(lean, 0, lean)));
     capCords.push(...r.cords.map((g) => g.translate(lean, 0, lean)));
-    timber.push(...hipFrame({ ...frame, foot: r.soffit + 0.04, length: L - 2 * lean, span: depth - 2 * lean }).map((g) => g.translate(lean, 0, lean)));
-    // Under a hip the slope also falls toward each end, so the wedges stop
-    // one wall's width short of the corners, where the end slopes come down.
-    // (The heads' outer edges are drawn in by `lean` at the top.)
-    const wF = top(t), wB = backT ? top(backT) : 0;
-    const e0 = lean + wF, z0h = lean + Math.max(wB, wF), z1h = depth - lean - wF;
-    head({ x0: e0, x1: L - e0, zo: depth - lean, dz: -1, width: wF });
-    if (backT) head({ x0: e0, x1: L - e0, zo: lean, dz: 1, width: wB });
-    walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: z0h, x1: z1h, zo: lean, dz: 1, width: wF })));
-    walls.push(swapXZ(wallHead({ eave, pitch, rafter: R.rafterDiameter, x0: z0h, x1: z1h, zo: L - lean, dz: -1, width: wF })));
+    const f = hipFrame({ ...frame, foot: r.soffit + 0.04, length: L - 2 * lean, span: depth - 2 * lean, plates: { ...frame.plates, in: S.plate.in } });
+    for (const k of ['timber', 'plates', 'legs', 'cords']) f[k] = f[k].map((g) => g.translate(lean, 0, lean));
+    keep(f);
+    // Heads on all four walls: the long ones end to end, the ends between
+    // them. (The heads' outer edges are drawn in by `lean` at the top.)
+    head({ x0: lean, x1: L - lean, zo: depth - lean, dz: -1, width: wF });
+    if (backT) head({ x0: lean, x1: L - lean, zo: lean, dz: 1, width: wB });
+    const z0h = lean + (backT ? wB / 2 : 0), z1h = depth - lean - wF / 2;
+    for (const [zo, dz] of [[lean, 1], [L - lean, -1]]) {
+      heads.push(...eaveHead({ eave, section: S, x0: z0h, x1: z1h, zo, dz, width: wF,
+        packing: [lean + (backT ? S.plate.in : 0), depth - lean - S.plate.in] }).map(swapXZ));
+    }
   }
-  return { walls, roofs, timber, cords, capCords, niches };
+  return { walls, heads, roofs, timber, plates, legs, lashings, cords, capCords, niches };
 }
 
 const evenly = (length, count, spec) =>
@@ -552,6 +610,15 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
   col.add('walls', frame, b.walls.map(put), color, level, feature);
   col.add('roofs', frame, b.roofs.map(put), roofColour(spec, b, thatch), level, feature);
   col.add('timber', frame, b.timber.map(put), TIMBER[0], level, feature);
+  // The eave: rebated heads, packing, plates, legs and lashings.
+  const kerbs = b.heads.filter((g) => g.userData.part === 'kerb'), packs = b.heads.filter((g) => g.userData.part === 'packing');
+  col.add('walls', frame, kerbs.map(put), color, level, feature ?? EAVE.head);
+  col.add('walls', frame, packs.map(put), color, level, feature ?? EAVE.packing);
+  col.add('timber', frame, b.plates.map(put), TIMBER[0], level, feature ?? EAVE.plate);
+  if (b.legs.length) col.add('timber', frame, b.legs.map(put), TIMBER[0], level, feature ?? EAVE.legs);
+  col.add('timber', frame, b.lashings.map(put), THATCH[0].map((v) => v * 0.8), level, feature ?? EAVE.lashing);
+  // A compound wall behind the building loses its clay cap under the roof.
+  if (spec.backFace) col.uncap(frame, pl, spec.L);
   if (b.cords.length) col.add('timber', frame, b.cords.map(put), THATCH[0], level, feature ?? CORD);
   if (b.capCords.length) col.add('timber', frame, b.capCords.map(put), THATCH[0].map((v) => v * 0.7), level, feature ?? CAP_CORD);
   // The building's frame for the life layer: x' along the length, z' from
@@ -624,46 +691,53 @@ function addCompoundWall(col, frame, a, b, inward, thickness, doors, color, extr
  * rounded crown whose height and overhang wander along the wall, so the
  * wall head does not read as a ruled edge against the sky. Its normals are
  * smooth (the crown is round, and its small faces keep vertex light).
+ * `skip`: stretches [from, to] (m along a→b) left uncapped, under roofs.
  */
-export function coping({ a, b, inward, thickness, height, batter }) {
+export function coping({ a, b, inward, thickness, height, batter, skip = [] }) {
   const h = DIM.wall.coping, L = dist(a, b);
   const c0 = height * (batter?.outer ?? 0), c1 = thickness + height * (batter?.inner ?? 0);
   const seed = Math.round(a.x * 7.3 + a.z * 13.1 + b.x * 3.7 + b.z * 5.9);
   const ph = [0, 1, 2, 3, 4, 5].map((k) => rand(seed * 11 + k) * 2 * Math.PI);
   // Smooth wander along the wall, in [-1, 1].
   const wave = (s, k) => 0.6 * Math.sin(s / 1.7 + ph[k]) + 0.4 * Math.sin(s / 0.63 + ph[k + 1]);
-  const m = Math.max(1, Math.ceil(L / 0.45));
   const y0 = height - 0.03;
   // Cross-section, outer edge to inner edge: (fraction across, fraction of crown height).
   const prof = [[0, 0], [0.04, 0.45], [0.16, 0.82], [0.5, 1], [0.84, 0.82], [0.96, 0.45], [1, 0]];
-  const rings = [];
-  for (let i = 0; i <= m; i++) {
-    const t = i / m, s = t * L;
+  const n = prof.length;
+  const ring = (s) => {
+    const t = s / L;
     const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
     const crown = h * (1 + 0.28 * wave(s, 0));
     const lip = 0.05 + 0.02 * wave(s, 2);
     const shift = 0.015 * wave(s, 4);
     const lo = c0 - lip + shift, hi = c1 + lip + shift;
-    rings.push(prof.map(([f, k]) => new THREE.Vector3(p.x + inward.x * (lo + f * (hi - lo)), y0 + k * crown, p.z + inward.z * (lo + f * (hi - lo)))));
-  }
+    return prof.map(([f, k]) => new THREE.Vector3(p.x + inward.x * (lo + f * (hi - lo)), y0 + k * crown, p.z + inward.z * (lo + f * (hi - lo))));
+  };
+  // The stretches to cap: [0, L] less the skipped ones.
+  let runs = [[0, L]];
+  for (const [u0, u1] of skip) runs = runs.flatMap(([s0, s1]) => [[s0, Math.min(s1, u0)], [Math.max(s0, u1), s1]]).filter(([s0, s1]) => s1 - s0 > 0.05);
   const pts = [];
   const quad = (w, x, y, z) => pts.push(w, x, y, w, y, z);
-  const n = prof.length;
-  for (let i = 0; i < m; i++) {
-    const r = rings[i], q = rings[i + 1];
-    for (let j = 0; j < n - 1; j++) quad(r[j], r[j + 1], q[j + 1], q[j]);
-    quad(r[n - 1], r[0], q[0], q[n - 1]); // underside
-  }
-  // End caps, fanned from the middle of the base.
-  for (const [r, flip] of [[rings[0], false], [rings[m], true]]) {
-    const c = r[0].clone().add(r[n - 1]).multiplyScalar(0.5);
-    for (let j = 0; j < n - 1; j++) flip ? pts.push(c, r[j], r[j + 1]) : pts.push(c, r[j + 1], r[j]);
+  for (const [s0, s1] of runs) {
+    const m = Math.max(1, Math.ceil((s1 - s0) / 0.45));
+    const rings = Array.from({ length: m + 1 }, (_, i) => ring(s0 + ((s1 - s0) * i) / m));
+    for (let i = 0; i < m; i++) {
+      const r = rings[i], q = rings[i + 1];
+      for (let j = 0; j < n - 1; j++) quad(r[j], r[j + 1], q[j + 1], q[j]);
+      quad(r[n - 1], r[0], q[0], q[n - 1]); // underside
+    }
+    // End caps, fanned from the middle of the base.
+    for (const [r, flip] of [[rings[0], false], [rings[m], true]]) {
+      const c = r[0].clone().add(r[n - 1]).multiplyScalar(0.5);
+      for (let j = 0; j < n - 1; j++) flip ? pts.push(c, r[j], r[j + 1]) : pts.push(c, r[j + 1], r[j]);
+    }
   }
   // Faces wind outward whichever side of a→b the wall's inside lies.
   if ((b.z - a.z) * inward.x - (b.x - a.x) * inward.z > 0) for (let i = 0; i < pts.length; i += 3) [pts[i + 1], pts[i + 2]] = [pts[i + 2], pts[i + 1]];
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.flatMap((v) => [v.x, v.y, v.z])), 3));
   g.userData.smooth = true;
+  g.userData.coping = { a, b, inward, thickness, height, batter, skip };
   return g;
 }
 

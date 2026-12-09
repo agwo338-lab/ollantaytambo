@@ -138,9 +138,10 @@ export function surveyedParts({ anchors = null } = {}) {
     const backWall = sideWall(r, 0);
     let divider = null;
     if (backWall) {
-      // The footprint runs to the compound wall's outer face; the building
-      // starts at its inner face.
-      const shift = Math.min(r.depth * 0.4, Math.max(0, backWall.thickness / 2 + dot({ x: backWall.a.x - r.origin.x, z: backWall.a.z - r.origin.z }, r.d)));
+      // The footprint runs to about the compound wall's outer face; the
+      // building's frame starts exactly there, and the wall is its back
+      // (`backFace`), as in the typology.
+      const shift = Math.min(r.depth * 0.4, Math.max(-0.5, dot({ x: backWall.a.x - r.origin.x, z: backWall.a.z - r.origin.z }, r.d) - backWall.thickness / 2));
       r = { ...r, origin: add(r.origin, r.d, shift), depth: r.depth - shift };
     } else {
       // A wall through the middle, along the length: the party wall under house C.
@@ -250,6 +251,7 @@ export function surveyedParts({ anchors = null } = {}) {
       pitch: f.attr('pitch', T.roofPitch) * DEG,
       front,
       back: backWall ? null : { doors: back },
+      backFace: backWall ? backWall.thickness : null,
       frontBoth: !!divider,
       divider,
       fit,
