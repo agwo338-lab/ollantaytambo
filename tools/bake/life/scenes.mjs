@@ -55,7 +55,7 @@ export function householdScenes(ctx) {
       const d = face.doors.find((e) => e.width <= 1.5);
       if (!d) continue;
       const u0 = h.t + d.at;
-      const world = (u, v) => ({ x: h.o.x + h.ex.x * u + h.ez.x * (face.z + face.s * v), z: h.o.z + h.ex.z * u + h.ez.z * (face.z + face.s * v) });
+      const world = (u, v) => h.world(u, face.z + face.s * v);
       const out = unit({ x: h.ez.x * face.s, z: h.ez.z * face.s });
       const along = { x: h.ex.x, z: h.ex.z };
       const probe = world(u0, 1.2);

@@ -95,10 +95,27 @@ const sub = (a, b) => ({ x: a.x - b.x, z: a.z - b.z });
 const dot = (a, b) => a.x * b.x + a.z * b.z;
 const unit = (v) => { const l = Math.hypot(v.x, v.z); return { x: v.x / l, z: v.z / l }; };
 
-/** A house anchor's frame as origin and unit axes (the block maps are near-rigid over a building). */
+/**
+ * A house anchor's frame: origin and unit axes for directions, and positions
+ * through the anchor's own map. The block maps are bilinear and stretch a
+ * building by up to a tenth in the trapezoidal blocks, so a rigid frame would
+ * put things at its far end up to a metre off, into or through its walls.
+ * `local` inverts the map by Newton's method from the origin.
+ */
 function houseFrame(h) {
   const o = h.map(0, 0);
-  return { o, ex: unit(sub(h.map(1, 0), o)), ez: unit(sub(h.map(0, 1), o)) };
+  const c = h.map(h.L / 2, h.depth / 2), reach = Math.hypot(h.L, h.depth) * 0.6 + 2;
+  const local = (p) => {
+    let u = 0, v = 0;
+    for (let k = 0; k < 3; k++) {
+      const q = h.map(u, v), r = sub(p, q), a = sub(h.map(u + 1, v), q), b = sub(h.map(u, v + 1), q);
+      const det = a.x * b.z - a.z * b.x;
+      u += (r.x * b.z - r.z * b.x) / det;
+      v += (a.x * r.z - a.z * r.x) / det;
+    }
+    return { u, v };
+  };
+  return { o, ex: unit(sub(h.map(1, 0), o)), ez: unit(sub(h.map(0, 1), o)), world: (x, z) => h.map(x, z), local, near: (p, m) => Math.hypot(p.x - c.x, p.z - c.z) < reach + m };
 }
 
 /** `ground`: the levelled town ground (./town.mjs), so objects stand on the platforms. */
@@ -151,7 +168,8 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
 
   // --- Free ground in the courtyards ---------------------------------------
   const inHouse = (p, margin) => houses.some((h) => {
-    const d = sub(p, h.o), u = dot(d, h.ex), v = dot(d, h.ez);
+    if (!h.near(p, margin)) return false;
+    const { u, v } = h.local(p);
     if (u > -margin && u < h.L + margin && v > -margin && v < h.depth + margin) return true;
     // Keep the ground before doorways clear.
     const doorways = [...h.front.map((d0) => [d0, h.depth, 1]), ...(h.frontBoth ? h.backDoors.map((d0) => [d0, 0, -1]) : [])];
@@ -191,7 +209,7 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
   // --- Houses ------------------------------------------------------------------
   for (const [hi, h] of houses.entries()) {
     const r = rng(hi * 31 + 17 + Math.round(h.o.x * 10) + Math.round(h.o.z * 100));
-    const world = (x, z) => ({ x: h.o.x + h.ex.x * x + h.ez.x * z, z: h.o.z + h.ex.z * x + h.ez.z * z });
+    const world = h.world;
     const dir = (dx, dz) => unit({ x: h.ex.x * dx + h.ez.x * dz, z: h.ex.z * dx + h.ez.z * dz });
     const x0 = h.t + 0.1, x1 = h.L - h.t - 0.1;
     if (x1 - x0 < 1.5) continue;
@@ -362,7 +380,7 @@ function decorate({ put, taken, houses, courts, anchors, ground, free, spots, ed
   const D = V.decor;
   const F = loadFeatures();
   const frame = (h) => ({
-    world: (x, z) => ({ x: h.o.x + h.ex.x * x + h.ez.x * z, z: h.o.z + h.ex.z * x + h.ez.z * z }),
+    world: h.world,
     dir: (dx, dz) => unit({ x: h.ex.x * dx + h.ez.x * dz, z: h.ex.z * dx + h.ez.z * dz }),
   });
 
@@ -497,7 +515,7 @@ function decorate({ put, taken, houses, courts, anchors, ground, free, spots, ed
       for (let i = 0; i < ring.length; i++) feet.push({ a: ring[i], b: ring[(i + 1) % ring.length] });
     }
     for (const h of houses) {
-      const c = [[0, 0], [h.L, 0], [h.L, h.depth], [0, h.depth]].map(([u, v]) => ({ x: h.o.x + h.ex.x * u + h.ez.x * v, z: h.o.z + h.ex.z * u + h.ez.z * v }));
+      const c = [[0, 0], [h.L, 0], [h.L, h.depth], [0, h.depth]].map(([u, v]) => h.world(u, v));
       for (let i = 0; i < 4; i++) feet.push({ a: c[i], b: c[(i + 1) % 4] });
     }
     const on = D.tufts / (1 - D.tufts); // patch : gap length

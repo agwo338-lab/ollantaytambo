@@ -402,11 +402,11 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const walls = [];
   // Niches as built, for the life layer: { at, sill, width, height } along a→b, opening on the face `thickness` in.
   const niches = [];
-  // Stone pegs between neighbouring niches on the inner face (Protzen, house C), unless a door parts them.
+  // Stone pegs between neighbouring niches on the inner face (Protzen, house C), unless a door or a divider parts them.
   const wall = (o) => {
     const ns = [...(o.niches ?? [])].sort((p, q) => p.at - q.at);
     const pegs = ns.slice(1).map((n, i) => ({ at: (ns[i].at + n.at) / 2, y: n.sill + DIM.peg.between, face: 'inner', length: DIM.peg.projection, radius: DIM.peg.diameter / 2 }))
-      .filter((pg) => !(o.doors ?? []).some((d) => Math.abs(d.at - pg.at) < d.width / 2 + 0.2) && pg.at > 0.3);
+      .filter((pg) => !(o.doors ?? []).some((d) => Math.abs(d.at - pg.at) < d.width / 2 + 0.2) && pg.at > 0.3 && !o.parted?.(pg.at));
     if (ns.length) niches.push({ a: o.a, b: o.b, inward: o.inward, thickness: o.thickness, niches: ns, pegs });
     return shapeWall({ ...o, pegs: [...(o.pegs ?? []), ...pegs] });
   };
@@ -445,7 +445,8 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
       }
     }
   }
-  const endWall = (x, inward, k) => wall({ ...common, a: { x, z: z0 }, b: { x, z: depth }, inward, gable,
+  const parted = divider ? (at) => Math.abs(at + z0 - depth / 2) < divider.thickness / 2 + 0.2 : null;
+  const endWall = (x, inward, k) => wall({ ...common, a: { x, z: z0 }, b: { x, z: depth }, inward, gable, parted,
     taper: [hasBack ? LEAN.outer : 0, LEAN.outer], doors: endDoors(k), niches: endNiches(k), holes: windows, pegs: gablePegs });
   walls.push(...endWall(0, { x: 1, z: 0 }, 0), ...endWall(L, { x: -1, z: 0 }, 1));
 
@@ -666,10 +667,42 @@ export function coping({ a, b, inward, thickness, height, batter }) {
   return g;
 }
 
-/** A block of two kanchas, west and east, sharing a party wall. */
+/**
+ * `count` doorways spaced evenly along a front `run` long (between its end
+ * walls); fewer where the wall between two of them would be narrower than
+ * `kancha.pier`.
+ */
+function doorsAlong(run, count, spec) {
+  let n = count;
+  while (n > 1 && run / (n + 1) - spec.width < DIM.kancha.pier) n--;
+  return evenly(run, n, spec);
+}
+
+/** Middles of the walls between neighbouring doorways. */
+const piersOf = (doors) => doors.slice(1).map((d, i) => (doors[i].at + d.at) / 2);
+
+/** The pier nearest the middle of a front; beside the doorway if there is one. */
+function middlePier(run, doors) {
+  const piers = piersOf(doors);
+  if (!piers.length) return (doors[0].at - doors[0].width / 2) / 2;
+  return piers.reduce((p, q) => (Math.abs(q - run / 2) < Math.abs(p - run / 2) ? q : p));
+}
+
+/**
+ * A block of two kanchas, west and east, sharing a party wall, after the
+ * standard kancha of block 7 (Protzen ch. 2, Fig. 2.13). Houses B (north) and
+ * D (south) stand against the compound walls; hall A (behind the gate) and
+ * the two-storey house C (over the party wall) run between the fronts of B
+ * and D. Beyond the ends of B and D, behind the end walls of A and C, lie the
+ * four corner courts, reached from the central court by narrow passages.
+ * The spans follow the block's size: A and C with its width, B and D with
+ * its depth (`kancha.block`), so that a shallow block has narrower houses
+ * rather than shorter ones, and every kancha keeps the standard's doorways
+ * and niches (ch. 13).
+ */
 function kanchaBlock(col, frame, seed) {
   const { W, D } = frame;
-  const T = DIM.perimeter.thickness, P = DIM.party, g = DIM.court;
+  const T = DIM.perimeter.thickness, P = DIM.party, t = DIM.inner, K = DIM.kancha, g = K.passage;
   // One clay for the block's street faces; a building inside now and then
   // in the other (modelling choice: how the two clays were used is unknown).
   const block = Math.floor(seed / 7);
@@ -679,26 +712,34 @@ function kanchaBlock(col, frame, seed) {
   const base = baseHeight(block);
   const half = W / 2;
 
-  const depthA = T + DIM.spanA + DIM.inner;
-  const depthB = T + DIM.spanB + DIM.inner;
-  const halfC = P / 2 + DIM.spanC + DIM.inner;
-  const lenNS = Math.min(DIM.maxLength, D - 2 * depthB - 2 * g); // A and C
-  const lenEW = Math.min(DIM.maxLength, half - depthA - halfC - 2 * g); // B and D
-  const zMid = -D / 2;
-  const zS = zMid + lenNS / 2; // south end of A and C
-  const zN = zMid - lenNS / 2;
-  // Hall A's court front: two wide openings either side of a central pier.
-  // Where the block is too shallow for them, there is no hall and the gate
-  // opens straight into the court (research 2026-12-08 entrances, 4.3).
-  const t0 = DIM.inner, runA = lenNS - 2 * t0, pier = 1.0, endA = 1.2, wA = (runA - pier - 2 * endA) / 2;
-  const hallA = lenNS > 3 && wA >= DIM.gate.directBelow;
+  const kW = W / K.block[0], kD = D / K.block[1];
+  const clamp = (v) => Math.min(DIM.spanB, Math.max(DIM.spanMin, v));
+  const spanBD = clamp(K.spanBD * kD), spanA = clamp(DIM.spanA * kW);
+  const spanC = Math.min(DIM.spanB, DIM.spanC * kW), tC = DIM.upperWall;
+  const depthA = T + spanA + t, depthB = T + spanBD + t, halfC = P / 2 + spanC + tC;
+  // A and C run from the line of B's front wall to that of D's; where a deep
+  // block would make them longer than `maxLength`, the corner courts take
+  // the rest.
+  const lenNS = Math.min(DIM.maxLength, D - 2 * (T + spanBD));
+  const zS = -D / 2 + lenNS / 2, zN = -D / 2 - lenNS / 2; // south and north ends of A and C
+  const lenEW = half - depthA - halfC - 2 * g; // B and D
+  const hasC = lenNS >= 2 * halfC, hasBD = lenEW >= depthB;
+
+  // Hall A's court front: two wide openings either side of one pier (ch. 2),
+  // with a wall of `kancha.pier` at each end. Where the block is too shallow
+  // for them there is no hall and the gate opens straight into the court
+  // (research 2026-12-08 entrances, 4.3).
+  const runA = lenNS - 2 * t, endA = K.pier, pierA = K.hallPier;
+  const nA = 2, wA = (runA - 2 * endA - (nA - 1) * pierA) / nA;
+  const hallA = lenNS >= depthA && wA >= DIM.gate.directBelow;
+  // The gate opens into the south end of A, by its side door (Fig. 2.13).
+  const zGate = hallA ? zS - t - K.gate : -D / 2;
 
   // The compound walls are the back walls of A, B and D, so they carry those
   // buildings' niches and vents (Protzen ch. 2): six niches and three vents
-  // behind B and D, six niches either side of the gate behind A.
-  const t = DIM.inner;
+  // behind B and D, six niches behind A, north of the gate.
   const backs = { s0: { niches: [], holes: [] }, s1: { niches: [], holes: [] }, n0: { niches: [], holes: [] }, n1: { niches: [], holes: [] } };
-  if (lenEW > 3) {
+  if (hasBD) {
     for (const [k, x0] of [[0, depthA + g], [1, half + halfC + g]]) {
       const xs = nicheRow(6, x0 + t + 0.6, x0 + lenEW - t - 0.6).map((n) => n.at);
       const centre = x0 + lenEW / 2;
@@ -714,64 +755,60 @@ function kanchaBlock(col, frame, seed) {
   // Compound walls: south and north full width (in halves, so that each
   // kancha can be claimed), west and east between them. Outer faces lean
   // in; the ends at the block's corners draw in with the walls they meet.
-  const gate = (L) => [{ ...DIM.gate, at: L / 2 }];
   const o = LEAN.outer;
   addCompoundWall(col, frame, { x: 0, z: 0 }, { x: half, z: 0 }, { x: 0, z: -1 }, T, [], colors[0], { ...backs.s0, taper: [o, 0] }, base);
   addCompoundWall(col, frame, { x: half, z: 0 }, { x: W, z: 0 }, { x: 0, z: -1 }, T, [], colors[1], { ...backs.s1, taper: [0, o] }, base);
   addCompoundWall(col, frame, { x: W, z: -D }, { x: half, z: -D }, { x: 0, z: 1 }, T, [], colors[1], { ...backs.n1, taper: [o, 0] }, base);
   addCompoundWall(col, frame, { x: half, z: -D }, { x: 0, z: -D }, { x: 0, z: 1 }, T, [], colors[0], { ...backs.n0, taper: [0, o] }, base);
-  // West and east walls run north→south so the gate sits at A's centre
-  // (block-local z = zMid); positions along them are -T - z.
-  const gateAt = D / 2 - T, gw = DIM.gate.width / 2 + 0.55;
-  const aNiches = hallA ? [
-    ...nicheRow(3, -T - zS + t + 0.4, gateAt - gw), ...nicheRow(3, gateAt + gw, -T - zN - t - 0.4),
-  ] : [];
-  addCompoundWall(col, frame, { x: 0, z: -T }, { x: 0, z: -D + T }, { x: 1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[0], { niches: aNiches }, base);
-  addCompoundWall(col, frame, { x: W, z: -T }, { x: W, z: -D + T }, { x: -1, z: 0 }, T, lenNS > 3 ? gate(D - 2 * T) : [], colors[1], { niches: aNiches }, base);
+  // West and east walls run north→south; positions along them are -T - z.
+  const gateAt = -T - zGate, gw = DIM.gate.width / 2 + 0.55;
+  const aNiches = hallA ? nicheRow(6, gateAt + gw, -T - zN - t - 0.4) : [];
+  const gate = [{ ...DIM.gate, at: gateAt }];
+  addCompoundWall(col, frame, { x: 0, z: -T }, { x: 0, z: -D + T }, { x: 1, z: 0 }, T, gate, colors[0], { niches: aNiches }, base);
+  addCompoundWall(col, frame, { x: W, z: -T }, { x: W, z: -D + T }, { x: -1, z: 0 }, T, gate, colors[1], { niches: aNiches }, base);
   // Party wall, interrupted where house C stands over it. It belongs to both
   // kanchas, so both faces lean in by half the batter (modelling choice).
   const party = (z1, z2) => addCompoundWall(col, frame, { x: half - P / 2, z: z1 }, { x: half - P / 2, z: z2 }, { x: 1, z: 0 }, P, [], colors[0],
     { batter: { outer: o / 2, inner: -o / 2 } }, -1);
-  if (lenNS > 3) { party(-T, zS); party(zN, -D + T); } else party(-T, -D + T);
+  if (hasC) { party(-T, zS); party(zN, -D + T); } else party(-T, -D + T);
 
   if (hallA) {
-    // A: open entrance halls with two wide openings, a central pier with a
-    // stone ring, a niche at each end of the front, two niches and a narrow
-    // door to the corner court in the south wall, three in the north wall
-    // (Protzen ch. 2, Fig. 2.24).
-    const run = runA, end = endA, w = wA;
-    const openings = [
-      { at: end + w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
-      { at: run - end - w / 2, width: w, topWidth: w * 0.95, height: 2.5 },
-    ];
+    // A: open entrance halls with two wide openings, a stone ring on the
+    // pier, a niche at each end of the front, two niches and a narrow door to the
+    // corner court in the south wall, three in the north wall (Protzen ch. 2,
+    // Figs. 2.24, 2.25); a hipped roof, as no gable survives (ch. 2).
+    const step = wA + pierA;
+    const openings = Array.from({ length: nA }, (_, i) => ({ at: endA + wA / 2 + i * step, width: wA, topWidth: wA * 0.95, height: 2.5 }));
+    const rings = Array.from({ length: nA - 1 }, (_, i) => endA + wA + pierA / 2 + i * step);
     const narrow = [{ at: (depthA - t) / 2, width: 0.8, topWidth: 0.65, height: 2.0 }]; // size: modelling choice
-    const fitA = (southFirst) => ({ frontNiches: true, rings: [run / 2],
+    const fitA = (southFirst) => ({ frontNiches: true, rings,
       endNiches: southFirst ? [2, 3] : [3, 2], endDoors: southFirst ? [narrow, []] : [[], narrow] });
     const specA = { L: lenNS, depth: depthA, eave: DIM.eave, roof: 'hip', front: openings, use: 'hall', backFace: T };
-    addBuilding(col, frame, { theta: Math.PI / 2, x: 0, z: zS }, { ...specA, fit: fitA(true), gateAt: frame.map(-0.6, zMid) }, inner(0));
-    addBuilding(col, frame, { theta: -Math.PI / 2, x: W, z: zN }, { ...specA, fit: fitA(false), gateAt: frame.map(W + 0.6, zMid) }, inner(1));
+    addBuilding(col, frame, { theta: Math.PI / 2, x: 0, z: zS }, { ...specA, fit: fitA(true), gateAt: frame.map(-0.6, zGate) }, inner(0));
+    addBuilding(col, frame, { theta: -Math.PI / 2, x: W, z: zN }, { ...specA, fit: fitA(false), gateAt: frame.map(W + 0.6, zGate) }, inner(1));
   }
-  if (lenNS > 3) {
-    const run = runA;
-    // C: two storeys over the party wall, three doors to each courtyard with
+  if (hasC) {
+    // C: two storeys over the party wall, three doors to each court with
     // niches beside them and two stone rings between, eight niches along the
     // party wall in each room, two in each gable and a window under the apex.
+    const run = lenNS - 2 * tC;
+    const front = doorsAlong(run, K.doors[1], { ...DIM.door, height: 2.2 });
     const specC = {
-      L: lenNS, depth: 2 * halfC, eave: DIM.eaveC, roof: 'gable', frontBoth: true,
-      front: evenly(run, 3, { ...DIM.door, height: 2.2 }),
+      L: lenNS, depth: 2 * halfC, thickness: tC, eave: DIM.eaveC, roof: 'gable', frontBoth: true, front,
       divider: { thickness: P },
-      fit: { backNiches: 8, endNiches: 2, frontNiches: true, gableWindow: true, gablePegs: true, rings: [run * 3 / 8, run * 5 / 8] },
+      fit: { backNiches: 8, endNiches: 2, frontNiches: true, gableWindow: true, gablePegs: true, rings: piersOf(front) },
     };
     addBuilding(col, frame, { theta: Math.PI / 2, x: half - halfC, z: zS }, specC, inner(2));
   }
-  if (lenEW > 3) {
-    // B (north) and D (south) in each kancha: two doors to the courtyard
+  if (hasBD) {
+    // B (north) and D (south) in each kancha: two doors to the court
     // flanked by niches, three vents under the eave and a stone ring at the
-    // centre of the front, three niches and a window in each gable, pegs
+    // middle of the front, three niches and a window in each gable, pegs
     // along the gables (Protzen ch. 2, Figs. 2.19-2.21).
-    const doors = evenly(lenEW - 2 * t, 2, DIM.door);
+    const run = lenEW - 2 * t;
+    const doors = doorsAlong(run, K.doors[0], DIM.door);
     const specB = { L: lenEW, depth: depthB, eave: DIM.eave, roof: 'gable', front: doors, backFace: T,
-      fit: { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [(lenEW - 2 * t) / 2] } };
+      fit: { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [middlePier(run, doors)] } };
     for (const [k, x0] of [[0, depthA + g], [1, half + halfC + g]]) {
       addBuilding(col, frame, { theta: 0, x: x0, z: -D }, specB, inner(3 + k));
       addBuilding(col, frame, { theta: Math.PI, x: x0 + lenEW, z: 0 }, specB, inner(5 + k));
@@ -810,7 +847,7 @@ function northBlock(col, frame, seed) {
     addCompoundWall(col, frame, { x: street, z: -T }, { x: street, z: -D + T }, { x: -out, z: 0 }, T, gate, color, {}, base);
     addCompoundWall(col, frame, { x: alley, z: -T }, { x: alley, z: -D + T }, { x: out, z: 0 }, T, [], color, {}, base);
     const xi0 = x0 + T, xi1 = x1 - T;
-    const L = Math.min(DIM.maxLength, xi1 - xi0 - 2 * g), xm = (xi0 + xi1) / 2;
+    const L = xi1 - xi0 - 2 * g, xm = (xi0 + xi1) / 2;
     const doors = evenly(L - 2 * t, 2, DIM.door);
     const fitB = { endNiches: 3, frontNiches: true, vents: true, gableWindow: true, gablePegs: true, rings: [(L - 2 * t) / 2] };
     // B: on the north wall, facing the court.
@@ -820,7 +857,7 @@ function northBlock(col, frame, seed) {
     addBuilding(col, frame, { theta: Math.PI, x: xm + L / 2, z: zY }, { L, depth: depthD, eave: DIM.eave, roof: 'gable', front: doors,
       back: { doors: [{ ...DIM.door, at: (L - 2 * t) / 2 }] }, fit: { endNiches: 3, frontNiches: true, gableWindow: true, gablePegs: true } }, inner(3 * k + 1));
     // E: along the alley wall, facing the court.
-    const LE = Math.min(DIM.maxLength, zCourtS - zCourtN - 2 * g);
+    const LE = zCourtS - zCourtN - 2 * g;
     if (LE > 4) {
       const specE = { L: LE, depth: depthE, eave: DIM.eave, roof: 'gable', front: evenly(LE - 2 * t, 2, DIM.door), backFace: T,
         fit: { endNiches: 2, frontNiches: true, gableWindow: true, gablePegs: true } };
