@@ -366,6 +366,25 @@ async function bakeMoment(MOMENT) {
     h.update(bytes(p.geometry.attributes.normal.array));
     h.update(bytes(p.geometry.index.array));
   }));
+  // The same without the geometry: a changed part whose settings are these
+  // can keep the light of its vertices that did not change (below).
+  const partSettings = parts.map((p) => `${p.footprint ?? 0}|${p.skyFootprint ?? 0}|${p.bias ?? ''}|${p.sky ?? 1}|${JSON.stringify(p.sunTexture ?? null)}|${JSON.stringify(p.atlas ?? null)}`);
+  // A vertex's fingerprint: its position (to 1 mm) and normal (to 1/1000),
+  // hashed two ways into 64 bits.
+  const fingerprints = (p) => {
+    const pos = p.geometry.attributes.position.array, nor = p.geometry.attributes.normal.array;
+    const n = pos.length / 3, out = new Uint32Array(n * 2);
+    for (let i = 0; i < n; i++) {
+      let h1 = 0x811c9dc5, h2 = 0x2545f491;
+      for (let k = 0; k < 3; k++) {
+        const q = Math.round(pos[i * 3 + k] * 1000) | 0, m = Math.round(nor[i * 3 + k] * 1000) | 0;
+        h1 = Math.imul(h1 ^ q, 0x9e3779b1); h1 ^= h1 >>> 15; h1 = Math.imul(h1 ^ m, 0x85ebca6b); h1 ^= h1 >>> 13;
+        h2 = Math.imul(h2 ^ (q + 0x5bd1e995), 0xc2b2ae35); h2 ^= h2 >>> 16; h2 = Math.imul(h2 ^ (m - 0x27d4eb2f), 0x165667b1); h2 ^= h2 >>> 15;
+      }
+      out[i * 2] = h1 >>> 0; out[i * 2 + 1] = h2 >>> 0;
+    }
+    return out;
+  };
   const albedoKey = digest((h) => { for (const p of parts) h.update(bytes(p.albedo)); });
   const cacheStart = Date.now();
   const cells = cellTable(parts);
@@ -388,7 +407,8 @@ async function bakeMoment(MOMENT) {
         const raw = m.raw ? new Uint8Array(ab, o, m.raw) : null; o += m.raw ?? 0;
         const map = m.map ? new Uint8Array(ab, o, m.map) : null; o += m.map ?? 0;
         o = Math.ceil(o / 4) * 4;
-        cached.set(m.name, { key: m.key, vertices, raw, map });
+        const fp = m.fp ? new Uint32Array(ab, o, m.count * 2) : null; o += m.fp ? m.count * 8 : 0;
+        cached.set(m.name, { key: m.key, settings: m.settings, block: m.block, vertices, raw, map, fp });
       }
       cachedSamples = meta.samples;
       const changed = diffCells(unpackCells(readFileSync(CACHE_CELLS)), cells, { albedo: args.has('--strict') });
@@ -408,7 +428,7 @@ async function bakeMoment(MOMENT) {
   // all. Work goes out in batches from a shared counter, so fast and slow
   // regions balance across workers. Seeds depend only on the vertex, so the
   // result does not depend on the thread count.
-  let skipped = 0;
+  let skipped = 0, kept = 0;
   const skippedBy = [];
   const jobs = parts.map((p, pi) => {
     const n = p.geometry.attributes.position.count;
@@ -426,8 +446,23 @@ async function bakeMoment(MOMENT) {
       L.set([NaN, NaN, NaN, 0, Math.max(0, nor[i * 3] * S[0] + nor[i * 3 + 1] * S[1] + nor[i * 3 + 2] * S[2])], i * 5);
     };
     let todo = null;
-    if (reuse) {
-      L.set(c.vertices);
+    // A changed part with the same settings keeps the light of each vertex
+    // found unchanged (by fingerprint) in the last bake and not near a change.
+    let matched = null;
+    if (!reuse && c?.fp && c.settings === partSettings[pi]) {
+      const old = new Map(), fp = fingerprints(p);
+      for (let j = 0; j < c.fp.length / 2; j++) {
+        const e = old.get(c.fp[j * 2]);
+        if (e === undefined) old.set(c.fp[j * 2], j); else if (e >= 0 && c.fp[e * 2 + 1] !== c.fp[j * 2 + 1]) old.set(c.fp[j * 2], -1);
+      }
+      matched = new Int32Array(n).fill(-1);
+      for (let i = 0; i < n; i++) {
+        const j = old.get(fp[i * 2]);
+        if (j !== undefined && j >= 0 && c.fp[j * 2 + 1] === fp[i * 2 + 1]) matched[i] = j;
+      }
+    }
+    if (reuse || matched) {
+      if (reuse) L.set(c.vertices);
       const pos = p.geometry.attributes.position.array, list = [];
       // Vertices in the same metre cube share the answer.
       const memo = new Map();
@@ -436,6 +471,14 @@ async function bakeMoment(MOMENT) {
         const k = `${x},${z},${y}`;
         let d = memo.get(k);
         if (d === undefined) memo.set(k, (d = (p.minor ? dirtyAll : dirty).point(x + 0.5, y + 0.5, z + 0.5, 0.87)));
+        if (matched) {
+          const j = matched[i];
+          // Kept: matched, not near a change, and traced last time unless it
+          // is a follower now.
+          if (j >= 0 && !d && (follow?.[i] || !Number.isNaN(c.vertices[j * 5]))) { L.set(c.vertices.subarray(j * 5, j * 5 + 5), i * 5); kept++; continue; }
+          if (follow?.[i]) { unset(i); skipped++; } else list.push(i);
+          continue;
+        }
         if (!d) continue;
         if (follow?.[i]) { unset(i); skipped++; } else list.push(i);
       }
@@ -461,7 +504,11 @@ async function bakeMoment(MOMENT) {
   const texJobs = textures.map((t) => {
     const out = new SharedArrayBuffer(rawSize(t));
     const c = cached?.get(parts[t.pi].name);
-    const reuse = jobs[t.pi].reuse && c.raw && c.raw.length === rawSize(t);
+    // A changed part's top-down texture keeps its unchanged texels when it
+    // covers the same ground (parts with an atlas lay theirs out afresh).
+    const sameBlock = t.block && !t.tris && c?.block && c.settings === partSettings[t.pi]
+      && [t.block.x0, t.block.z0, t.block.texel, t.block.width, t.block.height, t.k].every((v, k) => v === c.block[k]);
+    const reuse = (jobs[t.pi].reuse || sameBlock) && c.raw && c.raw.length === rawSize(t);
     let todo = null, atlasTodo = null;
     if (reuse) {
       new Uint8Array(out).set(c.raw);
@@ -503,6 +550,7 @@ async function bakeMoment(MOMENT) {
     };
   });
 
+  if (kept) console.log(`Light cache: ${kept} vertices of changed parts kept where they did not change.`);
   if (skipped) console.log(`Light: ${skipped} vertices on smoothed planes left to their plane's traced neighbours (${skippedBy.join(', ')}).`);
   const work = { v: 0, vAll: 0, t: 0, tAll: 0 };
   jobs.forEach((j, pi) => { const n = parts[pi].geometry.attributes.position.count; work.vAll += n; work.v += j.todo ? j.todo.length : n; });
@@ -597,7 +645,10 @@ async function bakeMoment(MOMENT) {
       if (raw) chunks.push(raw, map);
       const len = light.vertices[pi].byteLength + (raw?.length ?? 0) + (map?.length ?? 0);
       if (len % 4) chunks.push(new Uint8Array(4 - (len % 4)));
-      meta.push({ name: p.name, key: partKeys[pi], count: p.geometry.attributes.position.count, raw: raw?.length ?? 0, map: map?.length ?? 0 });
+      chunks.push(bytes(fingerprints(p)));
+      const b = ti >= 0 ? texJobs[ti].block : null;
+      meta.push({ name: p.name, key: partKeys[pi], settings: partSettings[pi], count: p.geometry.attributes.position.count, raw: raw?.length ?? 0, map: map?.length ?? 0, fp: true,
+        block: b ? [b.x0, b.z0, b.texel, b.width, b.height, texJobs[ti].k] : null });
     });
     writeFileSync(CACHE, Buffer.concat(chunks));
     writeFileSync(CACHE_CELLS, packCells(cells));
