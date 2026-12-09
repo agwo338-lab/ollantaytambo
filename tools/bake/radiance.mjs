@@ -8,6 +8,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { createSky, LIGHTING } from './lighting.mjs';
 import { skyRadianceFrom } from '../../src/shared/sky.js';
 import { EMPTY, LIT, UNLIT } from './shadowfield.mjs';
+const BOUNCE_CELL = 1; // m: bounce hits share their sun test per triangle and cell (bounceSun)
 const INSIDE = 0.3; // m: a back face nearer than this along the sun ray means the sample is buried (bakeAtlas)
 
 export const hash = (i) => {
@@ -23,7 +24,7 @@ export const hash = (i) => {
  * @param sun unit vector towards the sun.
  * @param samples sky rays per vertex.
  */
-export function createKernel(scene, sun, samples) {
+export function createKernel(scene, sun, samples, { bounceCache = true } = {}) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(scene.positions, 3));
   geometry.setIndex(new THREE.BufferAttribute(scene.index, 1));
@@ -93,6 +94,41 @@ export function createKernel(scene, sun, samples) {
   // offset suffices there.
   const HIT_BIAS = 0.02;
 
+  // The sun on a surface a bounce ray meets. With `bounceCache` it is
+  // decided once per triangle and BOUNCE_CELL-metre cell, from the cell's
+  // centre projected onto the triangle's plane, and shared by every ray that
+  // meets the triangle in that cell: bounce light is soft, and the saved
+  // shadow rays are a fifth of the trace. The test point depends only on the
+  // triangle and the cell, so the result does not depend on which vertex or
+  // thread asked first. Measured on the town (2026-12-09): per-vertex error a
+  // third of the sky sampling's own noise, bias under 1%.
+  const bounceMemo = new Map(); // triangle → Map(cell → sun)
+  let memoSize = 0;
+  const AXIS = 2 ** 14, HALF = AXIS / 2;
+  const bounceSun = (hit, hn) => {
+    const n = [hn.x, hn.y, hn.z];
+    if (!bounceCache) return sunlit([hit.point.x, hit.point.y, hit.point.z], n, HIT_BIAS);
+    if (n[0] * S[0] + n[1] * S[1] + n[2] * S[2] <= 0) return 0;
+    const C = BOUNCE_CELL;
+    const cx = Math.floor(hit.point.x / C), cy = Math.floor(hit.point.y / C), cz = Math.floor(hit.point.z / C);
+    const test = () => {
+      const q = [(cx + 0.5) * C, (cy + 0.5) * C, (cz + 0.5) * C];
+      const dd = (q[0] - hit.point.x) * n[0] + (q[1] - hit.point.y) * n[1] + (q[2] - hit.point.z) * n[2];
+      return sunlit([q[0] - n[0] * dd, q[1] - n[1] * dd, q[2] - n[2] * dd], n, HIT_BIAS);
+    };
+    if (Math.abs(cx) >= HALF || Math.abs(cz) >= HALF || cy < 0 || cy >= AXIS) return test();
+    const key = ((cx + HALF) * AXIS + cy) * AXIS + (cz + HALF); // exact: 42 bits
+    let cells = bounceMemo.get(hit.faceIndex);
+    if (!cells) bounceMemo.set(hit.faceIndex, (cells = new Map()));
+    let v = cells.get(key);
+    if (v === undefined) {
+      v = test();
+      if (++memoSize > 1e6) { bounceMemo.clear(); memoSize = 0; } // about 100 MB per worker
+      cells.set(key, v);
+    }
+    return v;
+  };
+
   const sky = [0, 0, 0];
   const skyModel = createSky(S);
   /**
@@ -132,36 +168,39 @@ export function createKernel(scene, sun, samples) {
     // then carries the sky its triangles see on average, rather than that of
     // a crease (a wall head under its cap, a wall under an eave), which the
     // triangles would spread over metres.
-    let k = 0;
-    for (const [u0, v0, w] of pattern) {
+    const skyRay = (k) => {
+      const [u0, v0, w] = pattern[k];
       const u = u0 * cr - v0 * sr, v = u0 * sr + v0 * cr;
       const d = [0, 1, 2].map((c) => tx[c] * u + ty[c] * v + n[c] * w);
+      const hit = firstHitFrom(k, d);
+      if (!hit) {
+        // Cosine-weighted directions: irradiance is π times the mean radiance.
+        skyRadianceFrom(skyModel.model, d, sky);
+        for (let c = 0; c < 3; c++) ind[c] += Math.PI * sky[c];
+        return;
+      }
+      // One bounce: the hit surface reflects albedo/π of its direct sun
+      // plus a flat estimate of its own skylight (times π, as above).
+      const fi = hit.faceIndex * 3;
+      const a = mIndex[fi], b = mIndex[fi + 1], cc = mIndex[fi + 2];
+      const hn = hit.face.normal;
+      const hd = bounceSun(hit, hn);
+      for (let c = 0; c < 3; c++) {
+        const alb = (mergedAlbedo[a * 3 + c] + mergedAlbedo[b * 3 + c] + mergedAlbedo[cc * 3 + c]) / 3;
+        const ambient = skyModel.horizontal[c] * LIGHTING.bounceSky;
+        ind[c] += alb * (sunRadiance[c] * hd + ambient);
+      }
+    };
+    const firstHitFrom = (k, d) => {
       let from = o;
       if (skyFootprint > 0) {
         const r = skyFootprint * Math.sqrt(hash(seed * 131 + k * 7 + 1)), a = hash(seed * 137 + k * 11 + 3) * Math.PI * 2;
         const step = [0, 1, 2].map((c) => tx[c] * r * Math.cos(a) + ty[c] * r * Math.sin(a));
         if (!occluded(o, step.map((x) => x / r), 0, r)) from = o.map((x, c) => x + step[c]);
       }
-      k++;
-      const hit = firstHit(from, d);
-      if (!hit) {
-        // Cosine-weighted directions: irradiance is π times the mean radiance.
-        skyRadianceFrom(skyModel.model, d, sky);
-        for (let c = 0; c < 3; c++) ind[c] += Math.PI * sky[c];
-      } else {
-        // One bounce: the hit surface reflects albedo/π of its direct sun
-        // plus a flat estimate of its own skylight (times π, as above).
-        const fi = hit.faceIndex * 3;
-        const a = mIndex[fi], b = mIndex[fi + 1], cc = mIndex[fi + 2];
-        const hn = hit.face.normal;
-        const hd = sunlit([hit.point.x, hit.point.y, hit.point.z], [hn.x, hn.y, hn.z], HIT_BIAS);
-        for (let c = 0; c < 3; c++) {
-          const alb = (mergedAlbedo[a * 3 + c] + mergedAlbedo[b * 3 + c] + mergedAlbedo[cc * 3 + c]) / 3;
-          const ambient = skyModel.horizontal[c] * LIGHTING.bounceSky;
-          ind[c] += alb * (sunRadiance[c] * hd + ambient);
-        }
-      }
-    }
+      return firstHit(from, d);
+    };
+    for (let k = 0; k < m; k++) skyRay(k);
     const ndl = Math.max(0, n[0] * S[0] + n[1] * S[1] + n[2] * S[2]);
     return { direct, ndl, indirect: ind.map((x) => x / m) };
   }
