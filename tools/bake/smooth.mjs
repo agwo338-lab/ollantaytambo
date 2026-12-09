@@ -35,6 +35,7 @@ export function smoothIndirect(geometry, light, radius, { cos = 0.995, offset = 
     list.push(i);
   }
   const s2 = 2 * (radius / 2) ** 2;
+  let unlit = 0;
   for (let i = 0; i < n; i++) {
     const px = pos[i * 3], py = pos[i * 3 + 1], pz = pos[i * 3 + 2];
     const nx = nor[i * 3], ny = nor[i * 3 + 1], nz = nor[i * 3 + 2];
@@ -50,12 +51,19 @@ export function smoothIndirect(geometry, light, radius, { cos = 0.995, offset = 
         if (dist2 > radius * radius) continue;
         if (nor[j * 3] * nx + nor[j * 3 + 1] * ny + nor[j * 3 + 2] * nz < cos) continue;
         if (Math.abs(qx * nx + qy * ny + qz * nz - d) > offset) continue;
+        if (Number.isNaN(light[j * 5])) continue; // not traced (a follower, bake.mjs)
         const wj = Math.exp(-dist2 / s2);
         w += wj; r += wj * light[j * 5]; g += wj * light[j * 5 + 1]; b += wj * light[j * 5 + 2];
       }
     }
-    out[i * 3] = r / w; out[i * 3 + 1] = g / w; out[i * 3 + 2] = b / w;
+    if (w > 0) { out[i * 3] = r / w; out[i * 3 + 1] = g / w; out[i * 3 + 2] = b / w; } else {
+      // No neighbour within the tolerances (a vertex without a normal):
+      // its own traced light, if it has one.
+      for (let c = 0; c < 3; c++) out[i * 3 + c] = Number.isNaN(light[i * 5 + c]) ? 0 : light[i * 5 + c];
+      if (Number.isNaN(light[i * 5])) unlit++;
+    }
   }
+  if (unlit) console.warn(`smooth: ${unlit} vertices found no traced neighbour on their plane`);
   return out;
 }
 
@@ -97,7 +105,7 @@ export function smoothSoft(geometry, light, radius, cos = 0.6) {
         const dist2 = (qx - px) ** 2 + (qy - py) ** 2 + (qz - pz) ** 2;
         if (dist2 > r2) continue;
         const c = nor[j * 3] * nx + nor[j * 3 + 1] * ny + nor[j * 3 + 2] * nz;
-        if (c < cos) continue;
+        if (c < cos || Number.isNaN(light[j * 5])) continue;
         const wj = Math.exp(-dist2 / s2) * (c - cos) / (1 - cos + 1e-6) + (j === i ? 1e-3 : 0);
         w += wj; r += wj * light[j * 5]; g += wj * light[j * 5 + 1]; b += wj * light[j * 5 + 2]; s += wj * light[j * 5 + 3];
       }

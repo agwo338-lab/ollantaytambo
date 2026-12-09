@@ -458,7 +458,7 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
   }
 
   return {
-    name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice', sky: 1 / 3, places, soft: { radius: 0.05, cos: 0.5 },
+    name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice', sky: 1 / 3, places, soft: { radius: 0.05, cos: 0.5 }, minor: true,
     geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 25, step: [0.002, 0.002, 0.002], // small tiles: the viewer culls them by distance
   };
 }

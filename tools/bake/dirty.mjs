@@ -28,7 +28,7 @@ const keyOf = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
 // Cells are kept per part (the part's name, hashed, above the cell's key), so
 // a change carries the height and extent of what changed, not of everything
 // that shares its cell.
-const partId = (name) => { let h = 0x811c9dc5; for (const ch of name) h = mix(h, ch.codePointAt(0)); return h & 0xffff; };
+export const partId = (name) => { let h = 0x811c9dc5; for (const ch of name) h = mix(h, ch.codePointAt(0)); return h & 0xffff; };
 const PART = 2 ** 32;
 
 /**
@@ -87,8 +87,9 @@ export function unpackCells(buf) {
 
 /**
  * Cells whose geometry (and, with `albedo`, whose albedo) differs between two
- * tables, each with the union of its old and new height range and extent:
- * [{ cx, cz, y0, y1, ext }].
+ * tables, each with its part's id and the union of its old and new height
+ * range and extent: [{ part, cx, cz, y0, y1, ext }]. A change marked
+ * `sunOnly` (by the caller) alters only the sun of what it shades.
  */
 export function diffCells(old, cur, { albedo = false } = {}) {
   const out = [];
@@ -97,7 +98,7 @@ export function diffCells(old, cur, { albedo = false } = {}) {
     const cell = k % PART;
     const cx = Math.floor(cell / 65536) - 32768, cz = (cell % 65536) - 32768;
     const y0 = Math.min(ra?.[0] ?? Infinity, rb?.[0] ?? Infinity), y1 = Math.max(ra?.[1] ?? -Infinity, rb?.[1] ?? -Infinity);
-    out.push({ cx, cz, y0, y1, ext: Math.max(ra?.[2] ?? 0, rb?.[2] ?? 0) });
+    out.push({ part: Math.floor(k / PART), cx, cz, y0, y1, ext: Math.max(ra?.[2] ?? 0, rb?.[2] ?? 0) });
   };
   const r = (t, n) => t.ranges.subarray(n * 3, n * 3 + 3);
   while (i < old.keys.length || j < cur.keys.length) {
@@ -126,12 +127,12 @@ export function dirtyTester(dirty, S) {
     x0: d.cx * CELL - d.ext, x1: (d.cx + 1) * CELL + d.ext,
     z0: d.cz * CELL - d.ext, z1: (d.cz + 1) * CELL + d.ext,
     y0: d.y0, y1: d.y1,
-    reach: Math.min(REACH_MAX, 2 * (d.y1 - d.y0) + 1),
+    reach: d.sunOnly ? -Infinity : Math.min(REACH_MAX, 2 * (d.y1 - d.y0) + 1),
   }));
   const index = new Map();
   let top = -Infinity, X0 = Infinity, X1 = -Infinity, Z0 = Infinity, Z1 = -Infinity;
   boxes.forEach((b, i) => {
-    const g = b.reach + 2; // and the largest receiver radius the bake asks about
+    const g = Math.max(0, b.reach) + 2; // and the largest receiver radius the bake asks about
     for (let cz = Math.floor((b.z0 - g) / CELL); cz <= Math.floor((b.z1 + g) / CELL); cz++) {
       for (let cx = Math.floor((b.x0 - g) / CELL); cx <= Math.floor((b.x1 + g) / CELL); cx++) {
         const k = keyOf(cx, cz);
