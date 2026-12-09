@@ -113,6 +113,17 @@ export const KINDS = {
       worked: str(['natural', 'partly', 'dressed'], 'How far it was worked (Protzen, ch. 3).'),
     },
   },
+  fountain: {
+    geometry: ['Point'],
+    doc: 'A fountain: a spout over a basin, at the middle of the foot of its face.',
+    attributes: {
+      facing: num('°', 'Bearing the face looks to, clockwise from north.'),
+      spoutWidth: num('m', 'Width of the spout notch.'),
+      drop: num('m', 'From the spout lip to the basin floor.'),
+      jets: num('', 'Number of spouts.'),
+      state: str(['running', 'dry', 'unfinished'], 'On the model\'s day.'),
+    },
+  },
   surface: {
     geometry: ['Polygon'],
     doc: 'An edit to the ground: sets it to `level`, or moves it by `offset`, inside the polygon, blending over `blend` metres outside. Used to remove modern features and to shape terraces.',

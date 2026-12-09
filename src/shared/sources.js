@@ -19,6 +19,18 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Lee, Vincent R. (1988). *The Lost Half of Inca Architecture*. Wilson, Wyoming: Sixpac Manco Publications. As relayed by Protzen (2014, ch. 13).',
   },
+  doranThesis: {
+    kind: 'work',
+    cite: 'Doran, B. *The Hydraulic Analysis and Simulation of the Inkamisana at Ollantaytambo, Peru*. MS thesis, University of Virginia (fieldwork 2011–2012). https://libraetd.lib.virginia.edu/public_view/4t64gn39h',
+  },
+  sollnerThesis: {
+    kind: 'work',
+    cite: 'Sollner, J. *Paleohydrology of the Incamisana Watershed and Mountain Canal System at Ollantaytambo, Peru*. MS thesis, University of Virginia. https://libraetd.lib.virginia.edu/public_view/9019s265v',
+  },
+  commonsStevage: {
+    kind: 'work',
+    cite: 'Stevage (2009). "Ollantaytambo bath of the princess Stevage.jpg", photograph, 12 January 2009. Wikimedia Commons, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Ollantaytambo_bath_of_the_princess_Stevage.jpg',
+  },
   copernicusDem: {
     kind: 'dataset',
     cite: 'Copernicus GLO-30 Digital Elevation Model, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM.',
