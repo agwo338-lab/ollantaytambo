@@ -422,8 +422,11 @@ async function bakeMoment(MOMENT) {
       // shade other parts' sun, but their effect on others' sky and bounce
       // is left for the next full trace; their own vertices take every change.
       const minor = new Set(parts.filter((p) => p.minor).map((p) => partIdOf(p.name)));
-      dirtyAll = dirtyTester(changed, S);
-      dirty = dirtyTester(changed.map((d) => (minor.has(d.part) ? { ...d, sunOnly: true } : d)), S);
+      // The lowest receiver: shadows are followed down to it.
+      let floor = Infinity;
+      for (const p of parts) { const a = p.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) if (a[i] < floor) floor = a[i]; }
+      dirtyAll = dirtyTester(changed, S, { floor });
+      dirty = dirtyTester(changed.map((d) => (minor.has(d.part) ? { ...d, sunOnly: true } : d)), S, { floor });
       const albedoNote = meta.albedoKey === albedoKey ? '' : args.has('--strict') ? '; albedo changed: bounce traced again where it did' : '; bounce light from previous albedo';
       console.log(`Light cache: ${changed.length} changed ${CELL_M} m cells${albedoNote}.`);
     }
@@ -474,7 +477,7 @@ async function bakeMoment(MOMENT) {
       const memo = new Map();
       for (let i = 0; i < n; i++) {
         const x = Math.floor(pos[i * 3]), y = Math.floor(pos[i * 3 + 1]), z = Math.floor(pos[i * 3 + 2]);
-        const k = `${x},${z},${y}`;
+        const k = ((x + 32768) * 65536 + (z + 32768)) * 16384 + y;
         let d = memo.get(k);
         if (d === undefined) memo.set(k, (d = (p.minor ? dirtyAll : dirty).point(x + 0.5, y + 0.5, z + 0.5, 0.87)));
         if (matched) {
@@ -528,7 +531,7 @@ async function bakeMoment(MOMENT) {
         const memo = new Map();
         for (let i = 0; i < width * height; i++) {
           const x = x0 + ((i % width) + 0.5) * texel, z = z0 + (Math.floor(i / width) + 0.5) * texel;
-          const k = `${Math.floor(x)},${Math.floor(z)}`;
+          const k = (Math.floor(x) + 32768) * 65536 + Math.floor(z) + 32768;
           let d = memo.get(k);
           if (d === undefined) memo.set(k, (d = dirty.column(Math.floor(x) + 0.5, Math.floor(z) + 0.5, y0, y1, 0.71)));
           if (d) list.push(i);

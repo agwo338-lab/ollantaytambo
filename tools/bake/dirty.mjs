@@ -119,54 +119,73 @@ export function diffCells(old, cur, { albedo = false } = {}) {
  * within r of it) may differ; `column(x, z, y0, y1, r)` the same for any
  * height between y0 and y1.
  */
-export function dirtyTester(dirty, S) {
+export function dirtyTester(dirty, S, { floor = 0, rMax = 2 } = {}) {
   // Each change as a box: its cell grown by its triangles' extent, over its
-  // height range, with the reach of its effect on sky and bounce. A spatial
-  // index finds the boxes near a point.
+  // height range, with the reach of its effect on sky and bounce. Two
+  // spatial indexes find the boxes near a point: by reach (sky and bounce)
+  // and by shadow (the ground a sun ray from the box can come down to, as
+  // low as `floor`, for receivers up to `rMax` in radius).
   const boxes = dirty.map((d) => ({
     x0: d.cx * CELL - d.ext, x1: (d.cx + 1) * CELL + d.ext,
     z0: d.cz * CELL - d.ext, z1: (d.cz + 1) * CELL + d.ext,
     y0: d.y0, y1: d.y1,
     reach: d.sunOnly ? -Infinity : Math.min(REACH_MAX, 2 * (d.y1 - d.y0) + 1),
   }));
-  const index = new Map();
-  let top = -Infinity, X0 = Infinity, X1 = -Infinity, Z0 = Infinity, Z1 = -Infinity;
-  boxes.forEach((b, i) => {
-    const g = Math.max(0, b.reach) + 2; // and the largest receiver radius the bake asks about
-    for (let cz = Math.floor((b.z0 - g) / CELL); cz <= Math.floor((b.z1 + g) / CELL); cz++) {
-      for (let cx = Math.floor((b.x0 - g) / CELL); cx <= Math.floor((b.x1 + g) / CELL); cx++) {
+  const h = Math.hypot(S[0], S[2]) || 1;
+  const sx = S[0] / h, sz = S[2] / h, rise = S[1] / h; // per metre across the ground
+  const add = (index, i, x0, x1, z0, z1) => {
+    for (let cz = Math.floor(z0 / CELL); cz <= Math.floor(z1 / CELL); cz++) {
+      for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
         const k = keyOf(cx, cz);
         const list = index.get(k);
-        if (list) list.push(i); else index.set(k, [i]);
+        if (!list) index.set(k, [i]); else if (list[list.length - 1] !== i) list.push(i);
       }
     }
-    top = Math.max(top, b.y1);
-    X0 = Math.min(X0, b.x0); X1 = Math.max(X1, b.x1); Z0 = Math.min(Z0, b.z0); Z1 = Math.max(Z1, b.z1);
+  };
+  const near = new Map(), shade = new Map();
+  boxes.forEach((b, i) => {
+    const g = Math.max(0, b.reach) + rMax;
+    add(near, i, b.x0 - g, b.x1 + g, b.z0 - g, b.z1 + g);
+    if (rise <= 0) return;
+    // Sweep the box's footprint away from the sun, in half-cell steps.
+    const far = Math.max(0, (b.y1 + rMax - floor) / rise);
+    for (let d = 0; ; d = Math.min(far, d + CELL / 2)) {
+      const ox = -sx * d, oz = -sz * d;
+      add(shade, i, b.x0 + ox - rMax, b.x1 + ox + rMax, b.z0 + oz - rMax, b.z1 + oz + rMax);
+      if (d >= far) break;
+    }
   });
   // Distance from a point (or a vertical span) to a box, in 3D.
   const gap = (b, x, z, y0, y1) => Math.hypot(
     Math.max(0, b.x0 - x, x - b.x1), Math.max(0, b.z0 - z, z - b.z1), Math.max(0, b.y0 - y1, y0 - b.y1));
-  const h = Math.hypot(S[0], S[2]) || 1;
-  const sx = S[0] / h, sz = S[2] / h, rise = S[1] / h; // per metre across the ground
-  const STEP = 0.5;
+  // Whether a sun ray from any point of the span passes within r of a box
+  // (the box grown by r): the ray's horizontal interval inside the box, then
+  // its height over that interval.
+  const sunHits = (b, x, z, y0, y1, r) => {
+    let t0 = 0, t1 = Infinity;
+    for (const [p, s, lo, hi] of [[x, sx, b.x0 - r, b.x1 + r], [z, sz, b.z0 - r, b.z1 + r]]) {
+      if (Math.abs(s) < 1e-12) { if (p < lo || p > hi) return false; continue; }
+      const a = (lo - p) / s, c = (hi - p) / s;
+      t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c));
+    }
+    if (t0 > t1) return false;
+    return y0 + rise * t0 <= b.y1 + r && y1 + rise * t1 >= b.y0 - r;
+  };
 
   function column(x, z, y0, y1, r = 0) {
     if (!boxes.length) return false;
+    const k = keyOf(Math.floor(x / CELL), Math.floor(z / CELL));
     // Sky and bounce: within a change's reach.
-    for (const i of index.get(keyOf(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []) {
+    for (const i of near.get(k) ?? []) {
       if (gap(boxes[i], x, z, y0, y1) <= boxes[i].reach + r) return true;
     }
     if (rise <= 0) return false;
-    // Sun: march towards the sun until the ray's lowest height clears every
-    // change, or the ray has left them behind.
-    for (let d = 0; y0 - r + d * rise <= top; d += STEP) {
-      const px = x + sx * d, pz = z + sz * d;
-      if ((sx >= 0 ? px - r > X1 : px + r < X0) || (sz >= 0 ? pz - r > Z1 : pz + r < Z0)) break;
-      for (const i of index.get(keyOf(Math.floor(px / CELL), Math.floor(pz / CELL))) ?? []) {
-        if (gap(boxes[i], px, pz, y0 + d * rise, y1 + d * rise) <= r) return true;
-      }
+    // Sun: the ray towards the sun passes a change.
+    for (const i of shade.get(k) ?? []) {
+      if (sunHits(boxes[i], x, z, y0, y1, r)) return true;
     }
     return false;
   }
   return { point: (x, y, z, r = 0) => column(x, z, y, y, r), column, size: dirty.length };
 }
+
