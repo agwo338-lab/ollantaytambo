@@ -125,9 +125,9 @@ const CORD = { key: 'town:gable-cords', label: 'Cords tying the thatch to the ga
 // the first is recorded (Valer), the terraces below it are a choice.
 const TERRACE = [
   { key: 'town:pata-wall', label: 'Retaining wall on the west side of Pata Calle', kind: 'part', evidence: 'inferred', source: 'valer2024',
-    ref: 'p. 176: "un muro de contención al extremo oeste de la calle"; height a choice', pattern: 'fieldstone' },
+    ref: 'p. 176: "un muro de contención al extremo oeste de la calle"', pattern: 'fieldstone' },
   { key: 'town:pata-terraces', label: 'Terrace walls below Pata Calle', kind: 'part', evidence: 'choice', source: 'protzen2014',
-    ref: 'ch. 2: terraces descend from Pata Calle to the river; number, height and spacing not recorded', pattern: 'fieldstone' },
+    ref: 'ch. 2: terraces descend from Pata Calle to the river', pattern: 'fieldstone' },
 ];
 function retainingWalls(ground, groundAlbedo, groundEntry) {
   const walls = ground.walls?.() ?? [];

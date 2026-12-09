@@ -87,3 +87,16 @@ test('walls stop sideways movement and the player slides along them', () => {
   assert.ok(Math.abs(p.position.x - 4.7) < 1e-9, 'stopped at the wall');
   assert.ok(p.position.z < -5, 'kept moving along it');
 });
+
+test('flight speed returns to 1 when the player comes to rest after moving, not while still', () => {
+  const p = createPlayer({ y: 50 });
+  p.flying = true;
+  p.flyScale = 4;
+  run(p, none, 1);
+  assert.equal(p.flyScale, 4, 'set at rest, kept until moving');
+  run(p, { ...none, forward: true }, 1);
+  assert.equal(p.flyScale, 4);
+  run(p, none, 4);
+  assert.equal(p.flyScale, 1);
+  assert.equal(p.position.y, 50);
+});

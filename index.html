@@ -11,6 +11,8 @@
     body { font: 14px/1.4 system-ui, sans-serif; color: #fff; }
     #hud { position: fixed; top: 12px; left: 14px; text-shadow: 0 1px 2px #0008; pointer-events: none; }
     #crosshair { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #fffa; pointer-events: none; }
+    #flyspeed { position: fixed; left: 50%; top: calc(50% + 18px); transform: translateX(-50%); font-size: 12px; color: #fff; text-shadow: 0 1px 2px #000a; pointer-events: none; opacity: 0; transition: opacity .4s; }
+    #flyspeed.shown { opacity: 1; transition: none; }
     #overlay { position: fixed; inset: 0; display: grid; place-items: center; background: #0006; cursor: progress; }
     #overlay.ready { cursor: pointer; }
     body.drag-look canvas { cursor: grab; }
@@ -46,6 +48,7 @@
   <div id="hud"></div>
   <div id="keyhint">Q: read about this place</div>
   <div id="crosshair"></div>
+  <div id="flyspeed"></div>
   <div id="lookat"></div>
   <div id="legend"></div>
   <aside id="reader">
@@ -57,10 +60,12 @@
       <h1>Ollantaytambo</h1>
       <p id="moment"></p>
       <dl>
-        <dt>WASD</dt><dd>Move (double-tap W to sprint)</dd>
+        <dt>WASD</dt><dd>Move</dd>
+        <dt>F</dt><dd>Sprint (or double-tap W)</dd>
+        <dt>Ctrl</dt><dd>Crouch</dd>
         <dt>Mouse</dt><dd>Look</dd>
         <dt>Space</dt><dd>Jump; double-tap to fly</dd>
-        <dt>Space / Shift</dt><dd>Fly up / down</dd>
+        <dt>Space / Ctrl</dt><dd>Fly up / down (Shift also sinks); flight passes through walls</dd>
         <dt>Wheel</dt><dd>Flight speed</dd>
         <dt>U</dt><dd>Show how each part is known</dd>
         <dt>Q</dt><dd>Read about where you stand</dd>

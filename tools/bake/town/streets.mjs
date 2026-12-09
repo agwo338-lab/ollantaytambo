@@ -211,7 +211,7 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
     k.oL = k.oR = T.north.alley / 2;
     [k.Ls, k.Rs, k.Le, k.Re] = [add(k.a, mul(k.n, -k.oL)), add(k.a, mul(k.n, k.oR)), add(k.b, mul(k.n, -k.oL)), add(k.b, mul(k.n, k.oR))];
     const ch = { key: `alley-${al.block}`, spec: ST.channel.cross, wet: false, label: 'Drain of the alley through the block', source: 'protzen2014',
-      ref: 'Epilogue, "Sector Qozqo": a channel along an alley running north–south through blocks 18 and 20; section taken from the Chachacomayoq drain (choice)' };
+      ref: 'Epilogue, "Sector Qozqo": a channel along an alley running north–south through blocks 18 and 20; section after the Chachacomayoq drain' };
     chains.push({ name: 'Alley', slug: ch.key, channel: ch, chords: [k], eps: EPS_CROSS - 0.005 });
   }
 
@@ -226,7 +226,7 @@ export function buildStreets({ grid, ground, groundAlbedo, nearestWall, halfStre
     : { key: `channel:${ch.key}`, label: ch.label, kind: 'canal', evidence: 'sourced', source: 'valer2024', ref: `${ch.ref}; section restored in cement` });
   const waterEntry = (ch) => entry({
     key: `water:${ch.key}`, label: `Water in the ${ch.label.replace('Water channel', 'channel')}`, kind: 'canal', evidence: 'choice', source: 'valer2024',
-    ref: 'a supply channel after Gibaja (Conclusions); the level is a modelling choice',
+    ref: 'a supply channel after Gibaja (Conclusions)',
   });
 
   // --- Mesh ----------------------------------------------------------------------

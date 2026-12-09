@@ -1,7 +1,7 @@
 // DOM input for the player: pointer-lock mouse look, keyboard, wheel.
 //
 //   WASD / arrows   move              Space        jump; double-tap: fly
-//   double-tap W    sprint            Shift        sneak / fly down
+//   F, double-tap W sprint            Ctrl, Shift  crouch / fly down
 //   mouse wheel     flight speed      Esc          release the mouse
 //
 // Call engage() from a click to capture the mouse. Where the browser refuses
@@ -11,8 +11,8 @@
 // bogus movement under pointer lock, which made the view jump. Raw
 // (unaccelerated) input avoids it where supported, and outliers are dropped.
 //
-// Ctrl is not used for sprint (Minecraft's default) because Ctrl+W closes the
-// browser tab.
+// Ctrl crouches. Browsers do not let a page catch Ctrl+W, which closes the
+// tab, so main.js asks before the page is left while the mouse is captured.
 
 import { PLAYER, pressJump } from './physics.js';
 
@@ -23,20 +23,23 @@ const KEYS = {
   KeyD: 'right', ArrowRight: 'right',
   Space: 'up',
   ShiftLeft: 'down', ShiftRight: 'down',
+  ControlLeft: 'down', ControlRight: 'down',
+  KeyF: 'sprint',
 };
 
 export class PlayerControls {
   constructor(player, element) {
     this.player = player;
     this.element = element;
-    this.input = { forward: false, back: false, left: false, right: false, up: false, down: false };
+    this.input = { forward: false, back: false, left: false, right: false, up: false, down: false, sprint: false };
     this.active = false; // receiving input (pointer locked, or drag fallback)
     this.dragMode = false;
-    this.sensitivity = 0.0022;
+    this.sensitivity = 0.00187;
     this.maxMovement = 200; // px per event; larger is treated as a glitch
     this.skipMoves = 0;
     this.lastForwardPress = -Infinity;
     this.onActiveChange = () => {};
+    this.onFlySpeed = () => {};
 
     element.addEventListener('click', () => { if (!this.active) this.engage(); });
     document.addEventListener('pointerlockchange', () => {
@@ -128,5 +131,6 @@ export class PlayerControls {
     const p = this.player;
     const f = e.deltaY < 0 ? 1.25 : 0.8;
     p.flyScale = Math.min(PLAYER.maxFlyScale, Math.max(PLAYER.minFlyScale, p.flyScale * f));
+    this.onFlySpeed(p.flyScale);
   }
 }

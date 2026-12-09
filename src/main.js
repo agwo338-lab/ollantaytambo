@@ -191,6 +191,66 @@ function collide(x, y, z, dx, dz) {
   return [dir.x * allowed, dir.z * allowed];
 }
 
+// Flight passes through walls; where it ends inside one, the player is put
+// at the nearest point outside. A point is inside a wall when the nearest
+// surface of a nearby wall faces away from it. Walls and terraces are closed
+// solids; roofs are not (thatch has no underside), so they are left out.
+const CLOSED = /walls|terraces/;
+const closest = new THREE.Vector3(), local = new THREE.Vector3(), inv = new THREE.Matrix4();
+const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const hitInfo = {};
+let probeSolids = null; // the solids near the point being cleared, during leaveWalls
+function insideSolid(x, y, z) {
+  const p = new THREE.Vector3(x, y, z);
+  let best = Infinity, inside = false;
+  for (const o of probeSolids ?? nearSolids) {
+    const tree = o.geometry.boundsTree;
+    if (!tree || !CLOSED.test(o.userData.part)) continue;
+    local.copy(p).applyMatrix4(inv.copy(o.matrixWorld).invert());
+    if (!tree.closestPointToPoint(local, hitInfo)) continue;
+    closest.copy(hitInfo.point).applyMatrix4(o.matrixWorld);
+    const d = closest.distanceTo(p);
+    if (d >= best) continue;
+    best = d;
+    const pos = o.geometry.attributes.position, idx = o.geometry.index;
+    for (let k = 0; k < 3; k++) {
+      const vi = idx ? idx.getX(hitInfo.faceIndex * 3 + k) : hitInfo.faceIndex * 3 + k;
+      tri[k].fromBufferAttribute(pos, vi).applyMatrix4(o.matrixWorld);
+    }
+    const n = tri[1].sub(tri[0]).cross(tri[2].sub(tri[0]));
+    inside = n.dot(p.clone().sub(closest)) < 0;
+  }
+  return best < 3 && inside;
+}
+function bodyBlocked(x, z) {
+  const g = groundAt(x, z, player.position.y + PLAYER.stepHeight + 0.5) ?? player.position.y;
+  return HEIGHTS.some((h) => insideSolid(x, g + h, z)) ? null : g;
+}
+function leaveWalls() {
+  const p = player.position;
+  probeSolids = solids.filter((s) => s.centre.distanceTo(p) - s.radius < 15).map((s) => s.o);
+  try { clearOut(p.x, p.z); } finally { probeSolids = null; }
+}
+function clearOut(x, z) {
+  if (bodyBlocked(x, z) !== null) return;
+  for (let r = 0.25; r <= 12; r += 0.25) {
+    const n = Math.max(8, Math.round((2 * Math.PI * r) / 0.25));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI, cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r;
+      const g = bodyBlocked(cx, cz);
+      if (g === null) continue;
+      // Clear of the wall face by the body's radius, not just out of it.
+      const ox = cx + Math.cos(a) * PLAYER.radius, oz = cz + Math.sin(a) * PLAYER.radius;
+      const go = bodyBlocked(ox, oz);
+      player.position.x = go === null ? cx : ox;
+      player.position.z = go === null ? cz : oz;
+      player.position.y = go ?? g;
+      player.velocity.x = player.velocity.z = 0;
+      return;
+    }
+  }
+}
+
 const half = SITE.extent / 2 - 10;
 const bounds = { minX: -half, maxX: half, minZ: -half, maxZ: half, maxY: 7000 };
 
@@ -210,6 +270,23 @@ document.getElementById('moment').textContent = formatMoment(info.moment);
 status.textContent = 'Click to explore';
 overlay.classList.add('ready');
 const hud = document.getElementById('hud');
+
+// The flight speed, briefly under the crosshair when the wheel changes it
+// (and when it returns to 100% at rest).
+const flySpeed = document.getElementById('flyspeed');
+let shownScale = player.flyScale, flySpeedTimer = 0;
+function showFlySpeed(scale) {
+  shownScale = scale;
+  flySpeed.textContent = `Fly speed ${Math.round(scale * 100)}%`;
+  flySpeed.classList.add('shown');
+  clearTimeout(flySpeedTimer);
+  flySpeedTimer = setTimeout(() => flySpeed.classList.remove('shown'), 900);
+}
+controls.onFlySpeed = showFlySpeed;
+
+// Ctrl crouches, and browsers close the tab on Ctrl+W before a page can
+// stop it: ask first while the mouse is captured.
+window.addEventListener('beforeunload', (e) => { if (controls.active) e.preventDefault(); });
 
 // U tints the scene by evidence class.
 const legend = document.getElementById('legend');
@@ -338,14 +415,20 @@ function updateTiles(now) {
 }
 
 let lastFrame = performance.now();
+let wasFlying = false;
 renderer.setAnimationLoop(() => {
   const frameStart = performance.now();
   const raw = (frameStart - lastFrame) / 1000;
   lastFrame = frameStart;
   const dt = Math.min(raw, 0.05);
   adaptResolution(raw);
+  // Flight ends on landing (in stepPlayer) or by a double-tap of Space
+  // between frames: compare with the last frame's state.
   stepPlayer(player, controls.input, dt, groundAt, bounds, collide);
-  camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight, player.position.z);
+  if (wasFlying && !player.flying) leaveWalls();
+  wasFlying = player.flying;
+  if (player.flyScale !== shownScale) showFlySpeed(player.flyScale);
+  camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight - PLAYER.crouchDrop * player.crouch, player.position.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
   sky.position.copy(camera.position);
   sky.updateMatrixWorld();
@@ -358,4 +441,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls, renderer, colliders, groundAt };
+window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls };

@@ -4,10 +4,17 @@
 // Flight: horizontal movement follows the view's yaw only (looking down does
 // not make you descend); Space rises, Shift sinks, and with neither held the
 // altitude stays where it is. Double-tap Space toggles flight; touching the
-// ground while flying lands you.
+// ground while flying lands you. Flight passes through walls but not
+// through the ground; where flight ends inside a wall the caller moves the
+// player out (main.js). The flight speed set with the wheel holds until the
+// player comes to rest after moving, then returns to 1.
+//
+// Crouching (Ctrl or Shift on the ground) slows the walk and lowers the eye.
 
 export const PLAYER = {
   eyeHeight: 1.6,
+  crouchDrop: 0.35, // m the eye lowers when crouching
+  crouchResponse: 12,
   walkSpeed: 4.3,
   sprintSpeed: 5.6,
   sneakSpeed: 1.3,
@@ -39,6 +46,8 @@ export function createPlayer({ x = 0, y = 0, z = 0, yaw = 0, pitch = 0 } = {}) {
     sprinting: false,
     onGround: false,
     flyScale: 1,
+    flyMoved: false, // moved since the flight speed was last set back
+    crouch: 0, // 0 standing … 1 crouched
     lastJumpPress: -Infinity,
   };
 }
@@ -72,6 +81,7 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
   // Wish direction on the horizontal plane, from yaw only.
   const fwd = (input.forward ? 1 : 0) - (input.back ? 1 : 0);
   const side = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  if (input.sprint && fwd > 0) state.sprinting = true;
   if (fwd <= 0) state.sprinting = false;
   const sin = Math.sin(state.yaw), cos = Math.cos(state.yaw);
   let wx = -sin * fwd + cos * side;
@@ -89,6 +99,13 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
     // Sticky altitude: once the keys are released and the residual velocity is
     // tiny, stop exactly rather than creeping.
     if (vertical === 0 && Math.abs(v.y) < 0.05) v.y = 0;
+    // Back to the normal flight speed once the player has moved and come to rest.
+    const moving = Math.hypot(v.x, v.y, v.z);
+    if (moving > 0.5) state.flyMoved = true;
+    else if (state.flyMoved && wl === 0 && vertical === 0 && moving < 0.05) {
+      state.flyMoved = false;
+      state.flyScale = 1;
+    }
   } else {
     const speed = input.down ? PLAYER.sneakSpeed : state.sprinting ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
     const rate = state.onGround ? PLAYER.groundResponse : PLAYER.airResponse;
@@ -102,9 +119,12 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
     }
   }
 
+  state.crouch = approach(state.crouch, !state.flying && input.down ? 1 : 0, PLAYER.crouchResponse, dt);
+
   const wasOnGround = state.onGround;
   let dx = v.x * dt, dz = v.z * dt;
-  if (collide && (dx || dz)) {
+  // Walls stop the walker only: flight passes through them.
+  if (collide && !state.flying && (dx || dz)) {
     // The whole move first, so that a narrow doorway at any bearing lets the
     // player through; if it is blocked, slide along each axis in turn.
     const [mx, mz] = collide(p.x, p.y, p.z, dx, dz);
@@ -143,7 +163,7 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
       p.y = ground;
       if (v.y < 0) v.y = 0;
       state.onGround = true;
-      if (state.flying && v.y <= 0) state.flying = false;
+      if (state.flying && v.y <= 0) { state.flying = false; state.flyScale = 1; state.flyMoved = false; }
     }
   }
 }
