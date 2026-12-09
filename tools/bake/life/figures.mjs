@@ -213,41 +213,69 @@ function along(pts, rad, seg, colour, { side = null, aspect = [1, 1], cap = fals
 }
 
 // The head is a surface in its own frame (origin at its centre, y up, +z the
-// face), columns denser over the face. Its radius carries brow, eye sockets,
-// nose, cheekbones and jaw; hair is the same surface pushed out and coloured.
-const HEAD_PHI = [0, 0.25, 0.52, 0.95, 1.5, 2.3, Math.PI];
-const PHI = [...HEAD_PHI, ...HEAD_PHI.slice(1, -1).reverse().map((a) => TAU - a)];
-const [CHIN, MOUTH, NOSE, EYE, BROW] = [145, 124, 104, 88, 72];
-const THETA = [166, CHIN, MOUTH, NOSE, EYE, BROW, 48, 16].map((d) => d * D);
-const [EYE_A, CHEEK_A] = [0.52, 0.95];
+// face), rows and columns densest over the face. Polar angle θ from the
+// crown; the face is laid out by the usual canons: the eyes at half the
+// head's height, the base of the nose halfway from the eyes to the chin, the
+// mouth a third of the way from the nose to the chin. Its radius carries
+// the forehead, brow ridge, eye sockets, the nose (bridge, tip, wings), the
+// broad cheekbones, lips, chin, jaw angle and the full back of the skull;
+// hair is the same surface pushed out and coloured.
+const HALF_PHI = [0.1, 0.2, 0.31, 0.43, 0.56, 0.7, 0.86, 1.05, 1.28, 1.55, 1.9, 2.4];
+const PHI = [0, ...HALF_PHI, Math.PI, ...HALF_PHI.slice().reverse().map((a) => TAU - a)];
+const [CHIN, MOUTH, NOSE, EYE, BROW] = [147, 125, 107, 88, 75];
+const NOSE_BASE = 114;
+const THETA = [170, 158, 151, 146, 140, 134, 129, 125, 121, 117, 113, 109, 104, 98, 92, 88, 83, 77, 69, 56, 38, 16].map((d) => d * D);
+const [EYE_A, CHEEK_A] = [0.43, 0.9];
 
 function headSurface(hr, o) {
   const { skin, hair, hairLine, hairDepth, ears, fullFace } = o;
   const [hx, hy, hz] = hr;
   const pt = (th, ph, lift = 0) => {
     const a = ph > Math.PI ? ph - TAU : ph; // signed, 0 = front
-    const front = Math.max(0, Math.cos(a));
+    const sa = Math.abs(a);
+    const front = Math.max(0, Math.cos(a)), back = Math.max(0, -Math.cos(a)), side = Math.sin(sa);
     const td = th / D;
     let x = hx * Math.sin(th) * Math.sin(ph), y = hy * Math.cos(th), z = hz * Math.sin(th) * Math.cos(ph);
-    // Jaw narrower than the cranium, the face flatter than the skull; the
-    // back of the head full above and tucked into the neck below; the
-    // underside of the jaw drawn up.
-    const jaw = smooth(100, 160, td), back = Math.max(0, -Math.cos(a));
-    x *= (1 - 0.24 * jaw) * (1 - 0.1 * front * smooth(0.3, 1.1, Math.abs(a)) * smooth(60, 100, td));
-    if (z < 0) z *= (1 + 0.08 * smooth(30, 90, td) * (1 - jaw)) * (1 - 0.45 * smooth(105, 160, td) * back);
-    else z *= 1 - 0.1 * smooth(0.35, 1.2, Math.abs(a)) * smooth(60, 120, td);
-    if (td > 140) y *= 1 - 0.25 * smooth(140, 175, td) * (1 - 0.6 * front);
+    // The lower face: the jaw narrower than the cranium, the chin narrower
+    // still; the jaw angle kept out at the sides until it turns in under the
+    // ear; the underside of the jaw drawn up towards the neck.
+    const jaw = smooth(100, 150, td);
+    x *= (1 - 0.1 * jaw - 0.2 * jaw * front * front) * (1 - 0.06 * gauss(sa - 1.15, 0.3) * gauss(td - 78, 12)); // temples
+    x *= 1 - 0.28 * smooth(138, 162, td) * side;
+    // Cheekbones broaden the face below the eyes.
+    x *= 1 + 0.05 * gauss(td - 98, 10) * gauss(sa - 1.0, 0.45);
+    if (z < 0) z *= (1 + 0.1 * smooth(30, 95, td) * (1 - jaw)) * (1 - 0.5 * smooth(108, 165, td) * back); // full occiput, the nape tucked in
+    else {
+      z *= 1 - 0.12 * smooth(0.3, 1.2, sa) * smooth(55, 120, td); // the face flatter than the skull
+      // The mouth and chin come forward under the nose, as the jaw and teeth
+      // carry them; the polar layout alone would set them far back.
+      z *= 1 + 0.36 * smooth(100, 146, td) * (1 - smooth(150, 170, td)) * front * front;
+    }
+    if (td > 132) y *= 1 - 0.26 * smooth(132, 172, td) * (1 - 0.55 * front);
+    if (td < 80) y *= 1 - 0.07 * smooth(80, 0, td); // the vault lower than an ellipsoid's
+    if (td > 105) y *= 1 + 0.07 * smooth(105, 150, td) * front; // the face long below the nose
     let dz = 0;
     if (fullFace) {
-      dz += hz * 0.06 * gauss(td - BROW, 9) * gauss(a, 0.7); // brow
-      dz -= hz * 0.05 * gauss(td - EYE, 8) * gauss(Math.abs(a) - EYE_A, 0.2); // eye sockets
-      dz += hz * (0.24 * gauss(td - NOSE, 8) + 0.1 * gauss(td - EYE, 7)) * gauss(a, 0.15); // nose
-      dz += hz * 0.04 * gauss(td - NOSE, 10) * gauss(Math.abs(a) - CHEEK_A, 0.25); // cheekbones
-      dz -= hz * 0.03 * gauss(td - MOUTH, 6) * gauss(a, 0.4); // the mouth set back under the nose
-      dz += hz * 0.06 * gauss(td - CHIN, 10) * gauss(a, 0.35); // chin
+      const g = gauss;
+      dz += 0.05 * g(td - BROW, 7) * g(a, 0.8); // brow ridge
+      dz -= 0.03 * g(td - 84, 4) * g(a, 0.12); // the root of the nose
+      dz -= 0.075 * g(td - EYE, 7) * g(sa - EYE_A, 0.2); // eye sockets
+      dz += 0.035 * g(td - EYE - 1, 3.5) * g(sa - EYE_A, 0.11); // the eyeball and lids
+      // The nose: a bridge rising from between the eyes to the tip, narrow
+      // above and widening to the wings, then turning back under the tip.
+      const ridge = (0.03 + 0.2 * smooth(84, 105, td)) * (1 - smooth(104, NOSE_BASE + 1, td));
+      dz += ridge * g(a, 0.06 + 0.08 * smooth(92, 108, td));
+      dz += 0.11 * g(td - (NOSE_BASE - 3), 4) * g(sa - 0.16, 0.09); // the wings
+      dz += 0.06 * g(td - 98, 9) * g(sa - CHEEK_A, 0.3); // cheekbones
+      dz -= 0.025 * g(td - 118, 7) * g(sa - 0.32, 0.09); // the folds from the nose to the mouth
+      dz += 0.05 * g(td - 120, 4) * g(a, 0.3); // upper lip
+      dz -= 0.03 * g(td - MOUTH, 2.2) * g(a, 0.28); // the line of the mouth
+      dz += 0.045 * g(td - 129, 3.5) * g(a, 0.26); // lower lip
+      dz -= 0.035 * g(td - 135, 4) * g(a, 0.4); // the hollow above the chin
+      dz += 0.085 * g(td - 143, 7) * g(a, 0.38); // chin
     }
-    const p = v3(x, y, z + dz * front);
-    if (ears) { const e = gauss(td - NOSE, 12) * gauss(Math.abs(a) - Math.PI / 2, 0.22); p.x += Math.sign(x) * hx * 0.14 * e; }
+    const p = v3(x, y, z + hz * dz * front);
+    if (ears) { const e = gauss(td - 101, 9) * gauss(sa - Math.PI / 2 - 0.08, 0.2); p.x += Math.sign(x) * hx * 0.16 * e; }
     const n = v3(x / (hx * hx), y / (hy * hy), z / (hz * hz)).normalize();
     return p.addScaledVector(n, lift);
   };
@@ -257,15 +285,18 @@ function headSurface(hr, o) {
   // Hair stands off the scalp, most at its cut edge (a bob hangs).
   const depth = (th, ph) => (isHair(th, ph) ? hairDepth[0] + (hairDepth[1] - hairDepth[0]) * smooth(30, line(ph), th / D) : 0);
   const rows = THETA.map((th) => PHI.map((ph) => pt(th, ph, depth(th, ph))));
+  const lips = mul(skin, [0.82, 0.66, 0.64]), warm = mul(skin, [1.05, 0.95, 0.92]);
   const colour = (i, j) => {
     const th = THETA[i], ph = PHI[j], td = th / D;
-    const a = ph > Math.PI ? ph - TAU : ph;
+    const a = ph > Math.PI ? ph - TAU : ph, sa = Math.abs(a);
     if (isHair(th, ph)) return o.part && a === 0 && td > 25 && td < 55 ? mix(hair, skin, 0.3) : hair;
-    if (fullFace && Math.abs(td - NOSE) < 0.5 && Math.abs(Math.abs(a) - CHEEK_A) < 0.01) return mul(skin, [1.06, 0.93, 0.9]); // cheeks
+    if (fullFace && td > 118 && td < 131 && sa < 0.25) return lips;
+    if (fullFace && Math.abs(td - 100) < 6 && Math.abs(sa - CHEEK_A) < 0.2) return warm;
     return skin;
   };
   return { geometry: surface(rows, colour, { closed: true, cap: true }), pt, depth }; // open below, inside the neck
 }
+
 const mul = (a, b) => a.map((v, i) => v * b[i]);
 
 /**
@@ -366,9 +397,10 @@ export function person(o) {
   // The tunic is woven wider than the shoulders and falls over the upper
   // arms: rows of the tunic take in the arm wherever they cross it (the arm as
   // spheres along its upper third), and end a little below.
-  const armBalls = female ? [] : J.arms.flatMap((a) => {
+  // The woman's dress, pinned on the shoulders, covers the shoulder joint.
+  const armBalls = J.arms.flatMap((a) => {
     const [sh, el] = [a.sh, a.elbow].map(s);
-    return [0, 0.15, 0.3, 0.42].map((u) => ({ p: sh.clone().lerp(el, u), r: lr * 1.12 + 0.012 * k }));
+    return (female ? [0, 0.1] : [0, 0.15, 0.3, 0.42]).map((u) => ({ p: sh.clone().lerp(el, u), r: lr * 1.12 + 0.012 * k }));
   });
   // Elite tunics: the yoke (inverted triangle, or the checkerboard's solid
   // yoke) at the neck and, on the tocapu design, a band of squares at the waist.
@@ -433,8 +465,11 @@ export function person(o) {
     for (let i = 0; i <= n; i++) {
       const u = i / n;
       if (female) { const p = u < 0.5 ? hip.clone().lerp(knee, u * 2) : knee.clone().lerp(ankle, u * 2 - 1); legDiscs.push({ p, r: (u < 0.5 ? 0.075 - 0.08 * u : 0.04 - 0.03 * (u - 0.5)) * k }); }
-      else legDiscs.push({ p: hip.clone().lerp(knee, 0.88 * u), r: (0.075 - 0.025 * u) * k });
+      else legDiscs.push({ p: hip.clone().lerp(knee, u), r: (0.075 - 0.022 * u) * k }); // to the knee: kneeling, the tunic covers it
     }
+    // Kneeling or sitting on the heels, the man's tunic settles over the
+    // folded legs: the shins under it join what it covers.
+    if (!female && ps.knee[J.legs.indexOf(l)] > 100) for (let i = 1; i <= 4; i++) legDiscs.push({ p: knee.clone().lerp(ankle, i / 4), r: (0.05 - 0.012 * (i / 4)) * k });
   }
   const shoulderY = Math.max(shL.y, shR.y);
   const fall = female ? 0.785 * S : (P.tunic[1] - 0.02) * (S / 1.57) * (o.child ? 1.1 : 1);
@@ -471,7 +506,9 @@ export function person(o) {
   // --- Limbs. ---
   for (const a of J.arms) {
     const [sh, el, wr] = [a.sh, a.elbow, a.wrist].map(s);
-    out.push(along([sh.clone().lerp(el, -0.1), sh.clone().lerp(el, 0.45), el, wr], [lr * 1.12, lr * 0.98, lr * 0.8, lr * 0.62], 6, skin));
+    // The arm starts inside the garment: under the man's tunic, which falls
+    // over the upper arm, and under the dress at the woman's shoulder.
+    out.push(along([sh.clone().lerp(el, female ? 0.04 : 0.2), sh.clone().lerp(el, 0.45), el, wr], [lr * 1.06, lr * 0.98, lr * 0.8, lr * 0.62], 6, skin));
     // A mitten hand, palm towards the body.
     const dir = a.dir.clone();
     const side = Math.sign(a.sh.x) || 1;
@@ -487,7 +524,8 @@ export function person(o) {
   for (const l of J.legs) {
     const [hip, knee, ankle, toe, heel] = [l.hip, l.knee, l.ankle, l.toe, l.heel].map(s);
     // Legs: the man's bare from mid-thigh, the woman's from the ankle (seen as she walks).
-    if (!female) out.push(along([hip.clone().lerp(knee, 0.45), knee, knee.clone().lerp(ankle, 0.3), ankle.clone().lerp(knee, 0.08)], [lr * 1.3, lr * 1.0, lr * 1.12, lr * 0.66], 6, skin));
+    // Kneeling or squatting, the tunic covers the thigh to the knee.
+    if (!female) out.push(along([hip.clone().lerp(knee, ps.knee[J.legs.indexOf(l)] > 100 ? 0.78 : 0.45), knee, knee.clone().lerp(ankle, 0.3), ankle.clone().lerp(knee, 0.08)], [lr * 1.3, lr * 1.0, lr * 1.12, lr * 0.66], 6, skin));
     else if (['walk', 'stride', 'carry', 'spinWalk'].includes(o.pose)) out.push(along([knee.clone().lerp(ankle, 0.55), ankle.clone().lerp(knee, 0.08)], [lr * 0.95, lr * 0.66], 6, skin));
     // The foot over the rawhide sole, the toes past its end; the cord across the instep.
     const fd = toe.clone().sub(heel);
@@ -529,19 +567,26 @@ export function person(o) {
   const toWorld = (g) => g.applyQuaternion(hq).translate(hc.x, hc.y, hc.z);
   const headPt = (th, ph, lift) => head.pt(th, ph, lift).applyQuaternion(hq).add(hc);
   out.push(toWorld(head.geometry));
-  // Eyes, brows and mouth: small patches on the face, so that their colour
-  // does not spread over the face's few vertices.
-  const patch = (th0, th1, a0, a1, lift, colour) => {
-    const q = (th, a) => headPt(th * D, a < 0 ? a + TAU : a, lift);
-    return surface([[q(th1, a0), q(th1, a1)], [q(th0, a0), q(th0, a1)]], () => colour);
+  // Eyes, brows and the line of the mouth: thin patches on the face, so that
+  // their colour does not spread over the face's vertices. The eye is an
+  // almond, the lids closing to points at its corners.
+  const lens = (th, h0, h1, a0, a1, cols, lift, colour) => {
+    const top = [], bot = [];
+    for (let c = 0; c <= cols; c++) {
+      const u = c / cols, w = Math.pow(Math.sin(Math.PI * u), 0.7), a = a0 + (a1 - a0) * u;
+      const ph = a < 0 ? a + TAU : a;
+      top.push(headPt((th - h0 * w) * D, ph, lift)); bot.push(headPt((th + h1 * w) * D, ph, lift));
+    }
+    return surface([bot, top], () => colour);
   };
+  const eyeC = [0.03, 0.022, 0.018];
   for (const sd of [-1, 1]) {
-    const [e0, e1] = sd > 0 ? [EYE_A - 0.13, EYE_A + 0.12] : [-EYE_A - 0.12, -EYE_A + 0.13];
-    out.push(patch(EYE - 2.5, EYE + 3, e0, e1, 0.004 * S, [0.018, 0.012, 0.01]));
-    const [b0, b1] = sd > 0 ? [0.2, 0.72] : [-0.72, -0.2];
-    out.push(patch(BROW + 1, BROW + 4, b0, b1, 0.004 * S, mix(skin, hair, 0.75)));
+    const [e0, e1] = sd > 0 ? [EYE_A - 0.12, EYE_A + 0.11] : [-EYE_A - 0.11, -EYE_A + 0.12];
+    out.push(lens(EYE + 0.5, 1.8, 1.4, e0, e1, 4, 0.0025 * S, eyeC));
+    const [b0, b1] = sd > 0 ? [0.14, 0.62] : [-0.62, -0.14];
+    out.push(lens(BROW + 4, 1.2, 0.6, b0, b1, 4, 0.003 * S, mix(skin, hair, 0.6)));
   }
-  out.push(patch(MOUTH - 1.5, MOUTH + 1.5, -0.24, 0.24, 0.003 * S, mul(skin, [0.55, 0.38, 0.38])));
+  out.push(lens(MOUTH, 0.5, 0.5, -0.2, 0.2, 4, 0.0025 * S, mul(skin, [0.45, 0.3, 0.3])));
   // Neck.
   out.push(along([nk.clone().addScaledVector(T, -0.04 * S), headPt(150 * D, Math.PI, -0.01 * S)], [0.034 * S * girth, 0.03 * S * girth], 6, skin));
 
@@ -615,21 +660,26 @@ export function person(o) {
     // What the cloth falls over: torso, upper arms, the skirt below.
     const discs = legDiscs.filter((d) => !seated || d.p.y > pel.y - 0.05 * S).map((d) => ({ p: d.p, r: d.r + 0.03 * k }));
     for (const t of [0.2, 0.45, 0.7]) { const c = at(t); for (let m = 0; m < 6; m++) { const f = (m / 6) * TAU; discs.push({ p: c.clone().addScaledVector(X, Math.sin(f) * 0.14 * k).addScaledVector(F, Math.cos(f) * 0.09 * k), r: 0.02 * k }); } }
+    // The cloth rests on the upper arms and falls from them; a forearm
+    // hanging at the side stays under it, one raised to work or hold comes
+    // out from under it rather than holding the cloth out like a tent.
     for (const a of J.arms) {
       const [sh, el, wr] = [a.sh, a.elbow, a.wrist].map(s);
-      for (let u = 0; u <= 1; u += 0.25) discs.push({ p: sh.clone().lerp(el, u), r: lr * 1.25 + (female ? 0 : 0.018 * k) });
-      for (let u = 0.25; u <= 1; u += 0.25) discs.push({ p: el.clone().lerp(wr, u), r: lr * 1.1 });
-      discs.push({ p: s(a.hand), r: 0.03 * S });
+      for (let u = 0; u <= 1; u += 0.25) discs.push({ p: sh.clone().lerp(el, u), r: lr * 1.2 + (female ? 0 : 0.012 * k) });
+      if (a.dir.y < -0.75) {
+        for (let u = 0.25; u <= 1; u += 0.25) discs.push({ p: el.clone().lerp(wr, u), r: lr * 1.05 });
+        discs.push({ p: s(a.hand), r: 0.028 * S });
+      }
     }
     const centre = nk.clone().addScaledVector(F, -0.01 * S);
     const openAt = (v) => (v < vSh + 0.1 ? 0.7 - 0.5 * smooth(0, vSh + 0.1, v) : 0.2 + 0.5 * smooth(vSh + 0.1, 1, v)) * (female ? 1 : 1.15);
-    const n = 9;
+    const n = 13;
     const arc = (v) => { const a0 = openAt(v); return Array.from({ length: n }, (_, j) => a0 + ((TAU - 2 * a0) * j) / (n - 1)); };
     const fold = folds(rng, 5, 8);
     const wrap = (vs, ease, colour) => {
       const g = hang({
         top: v3(centre.x, top, centre.z), axis: UP, rx: 0.06 * k, rzf: 0.05 * k, rzb: 0.06 * k, hemY: hem, discs,
-        seg: n, vs, ease, flare: 0.08, fold, amp: 0.016 * k, sideways: 0.3, uneven: (f) => fold(f * 1.7 + 1) * 0.012 * S, colour, arc,
+        seg: n, vs, ease, flare: 0.03, fold, amp: 0.022 * k, sideways: 0.3, uneven: (f) => fold(f * 1.7 + 1) * 0.012 * S, colour, arc,
       });
       return g;
     };
