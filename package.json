@@ -11,7 +11,7 @@
     "bake": "node tools/bake.mjs",
     "predev": "node tools/bake.mjs --if-stale",
     "dev": "vite",
-    "prebuild": "node tools/vercel-cache.mjs restore && node tools/bake.mjs --if-stale --strict && node tools/vercel-cache.mjs save",
+    "prebuild": "node tools/bake.mjs --if-stale --strict",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test \"tests/**/*.test.js\"",

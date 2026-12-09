@@ -1,14 +1,39 @@
-# Tests, then the production build exactly as Vercel runs it: a full,
-# network-free bake from committed data, then the Vite build.
-name: CI
+# Tests, the lighting bake and the site build, then a deployment to Vercel
+# of the site built here (`vercel deploy --prebuilt`): Vercel serves the
+# files and never runs the bake (its Git builds are off in vercel.json).
+#
+# - main: production.
+# - Other branches: a preview when the commit message contains "[preview]",
+#   or when run by hand (Actions → Build and deploy → Run workflow).
+# - Pull requests: tests and build only.
+#
+# The bake's output (baked/, with its light cache) is kept in the Actions
+# cache under the hash of the bake's inputs: an exact hit skips the bake; else
+# the newest earlier entry is restored and the bake traces only what changed
+# (tools/bake/dirty.mjs). Needs the repository secrets VERCEL_TOKEN,
+# VERCEL_ORG_ID and VERCEL_PROJECT_ID; without them the deploy is skipped.
+name: Build and deploy
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false # a bake under way finishes, and its cache is kept
 jobs:
   build:
+    if: >-
+      github.event_name != 'push' || github.ref == 'refs/heads/main'
+      || contains(github.event.head_commit.message, '[preview]')
     runs-on: ubuntu-latest
-    timeout-minutes: 20 # the bake must stay well inside Vercel's build limit
+    timeout-minutes: 240 # a full bake from nothing on two cores
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      DEPLOY: ${{ github.event_name != 'pull_request' }}
+      PROD: ${{ github.ref == 'refs/heads/main' && '--prod' || '' }}
+      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +42,31 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - name: Hash the bake's inputs
+        id: inputs
+        run: echo "hash=$(node -e "import('./tools/bake/cache.mjs').then((m) => console.log(m.inputHash()))")" >> "$GITHUB_OUTPUT"
+      - name: Restore the bake
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: baked
+          key: bake-${{ steps.inputs.outputs.hash }}
+          restore-keys: bake-
+      - name: Bake and build
+        run: npm run build
+      - name: Save the bake
+        if: steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: baked
+          key: bake-${{ steps.inputs.outputs.hash }}
       - name: Report scene size
         run: ls -l dist/assets/*.glb && du -ch dist/assets/*.glb | tail -1
+      - name: Deploy to Vercel
+        if: env.DEPLOY == 'true' && env.VERCEL_TOKEN != ''
+        run: |
+          npx --yes vercel@latest pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+          # Runs `npm run build` as Vercel would; the bake is current, so it is skipped.
+          npx --yes vercel@latest build $PROD --token="$VERCEL_TOKEN"
+          url=$(npx --yes vercel@latest deploy --prebuilt $PROD --token="$VERCEL_TOKEN")
+          echo "Deployed ($TARGET): $url" | tee -a "$GITHUB_STEP_SUMMARY"

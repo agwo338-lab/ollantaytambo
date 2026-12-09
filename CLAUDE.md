@@ -62,11 +62,15 @@ for commands and layout.
   (`import.meta.glob`); `/assets/*` is served immutable. A new time of day is
   one more `MOMENTS` entry, a new region one more group. `predev`/`prebuild` rebake only when the
   input hash in `tools/bake/cache.mjs` changes; add new bake inputs to its
-  `ROOTS`. Vercel builds run the bake without network access, so everything
-  it reads must be committed. Vercel builds only production (main) and
-  commits whose message contains `[preview]` (`tools/vercel-ignore.mjs`):
-  a full bake takes tens of minutes on its 2-core machine, against a 45 min
-  limit. The bake prints its trace cost per part; keep an eye on it when
+  `ROOTS`. The bake reads nothing from the network, so everything it reads
+  must be committed. GitHub Actions bakes and builds
+  (`.github/workflows/ci.yml`) and deploys the result to Vercel with
+  `vercel deploy --prebuilt`; Vercel's own Git builds are off (vercel.json).
+  It deploys main to production and other branches as previews when the
+  commit message contains `[preview]` (or when run by hand). `baked/` and its
+  light cache are kept in the Actions cache by input hash, so a run traces
+  only what changed; a full bake from nothing takes tens of minutes on its
+  2-core runner. The bake prints its trace cost per part; keep an eye on it when
   adding geometry, and give small or busy parts a lower `sky` share.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
