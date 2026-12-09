@@ -28,8 +28,8 @@ const WALLS = 3; // at most, below Pata Calle
 // The ground mesh near the town has 1 m cells, so a step in it smears over
 // about 1.4 m either side of the line where it drops. The drop is placed
 // STEPIN inside each wall's inner face, so the smear stays inside the wall
-// below and under a strip of earth on the wall top above (CAP wide; under
-// the street for the first wall).
+// below and under a strip of earth on the wall top above (CAP wide; for the
+// first wall, under its cap, which runs in to the compound walls).
 const STEPIN = 0.45, STEP = 0.05, CAP = 2.0;
 const BLEND = 10; // m past the last wall over which the ground returns to the model
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -172,7 +172,10 @@ export function esplanade(ground) {
         // Cross-section: inner top, outer top, outer foot, inner foot.
         const sec = rs.map(({ r, top: t, foot: f }) => {
           const top = t + 0.03, foot = f - 0.4;
-          const xi = r.x[k] + (k ? 0 : 0.1), xo = r.x[k] - E.wallTop;
+          // The first wall's top runs in to the foot of the compound walls:
+          // the walk along them is its cap, over the step in the ground
+          // (left open, the step showed as a trench between the two walls).
+          const xi = k ? r.x[k] : r.vp - 0.05, xo = r.x[k] - E.wallTop;
           return [P(r.u, xi, top), P(r.u, xo, top), P(r.u, xo - BATTER * (top - foot), foot), P(r.u, xi, foot)];
         });
         // The earth strip: from the inner face uphill, and a lip down.
