@@ -18,6 +18,16 @@ Reference articles on Ollantaytambo, its history and this reconstruction.
 - [Inca architecture](inca-architecture.md)
 - [Daily life in the kanchas](daily-life-in-the-kanchas.md)
 
+### Places in the town
+- [Inca plaza of Ollantaytambo](main-plaza.md)
+- [Great halls of Ollantaytambo](great-halls.md)
+- [Streets and channels of Ollantaytambo](streets-and-channels.md)
+- [Kanchas of the lords](lords-compounds.md)
+- [Compounds of officials and retainers](officials-compounds.md)
+- [Compound of the khipu-keepers](accountants-compound.md)
+- [Compound of the weavers and brewers](weavers-compound.md)
+- [Northern blocks of Ollantaytambo](northern-compounds.md)
+
 ### The model
 - [Terrain model](terrain-model.md)
 - [Baked lighting](baked-lighting.md)
