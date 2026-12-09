@@ -299,29 +299,51 @@ async function bakeMoment(MOMENT) {
   });
 
   // On parts whose sky and bounce are smoothed over planes (`smooth`), the
-  // traced light of one vertex per plane patch suffices: of the vertices
-  // whose sun comes from a texture or that face away from the sun, those
-  // whose patch (a cube of `SPARSE` or a third of the smoothing radius, on
-  // the same plane within the smoothing's tolerances) already has a traced
-  // vertex follow it.
+  // traced light of a vertex every `SPARSE` m (or a third of the smoothing
+  // radius) on each plane suffices: of the vertices whose sun comes from a
+  // texture or that face away from the sun, those with a traced vertex that
+  // near on their plane (by the smoothing's own tolerances) follow it.
   const SPARSE = 0.5; // m
   function followers(p, flags) {
     if (!p.smooth) return null;
-    const radius = typeof p.smooth === 'number' ? p.smooth : p.smooth.radius;
+    const o = typeof p.smooth === 'number' ? { radius: p.smooth } : p.smooth;
+    const { radius, cos = 0.995, offset = 0.03, vertical = 1 } = o;
     const cell = Math.min(SPARSE, radius / 3);
     const pos = p.geometry.attributes.position.array, nor = p.geometry.attributes.normal.array;
-    const n = pos.length / 3, out = new Uint8Array(n), seen = new Set();
+    const n = pos.length / 3, out = new Uint8Array(n);
+    // Traced vertices so far, by cell: a candidate follows when one of them
+    // lies within `cell` and passes the smoothing's own tests (normal within
+    // `cos`, plane offset within `offset`), so the smoothing will find it.
+    const grid = new Map();
+    const key = (x, y, z) => (x * 73856093) ^ (y * 19349663) ^ (z * 83492791);
+    const c2 = cell * cell;
     for (let i = 0; i < n; i++) {
+      const px = pos[i * 3], py = pos[i * 3 + 1], pz = pos[i * 3 + 2];
       const nx = nor[i * 3], ny = nor[i * 3 + 1], nz = nor[i * 3 + 2];
-      if (nx * nx + ny * ny + nz * nz < 0.25) continue; // no normal (degenerate triangles): traced
-      if (!flags?.[i] && nx * S[0] + ny * S[1] + nz * S[2] > 0) continue;
-      const d = pos[i * 3] * nx + pos[i * 3 + 1] * ny + pos[i * 3 + 2] * nz;
-      const k = `${Math.round(nx * 100)},${Math.round(ny * 100)},${Math.round(nz * 100)},${Math.round(d / 0.02)},`
-        + `${Math.floor(pos[i * 3] / cell)},${Math.floor(pos[i * 3 + 1] / cell)},${Math.floor(pos[i * 3 + 2] / cell)}`;
-      if (seen.has(k)) out[i] = 1; else seen.add(k);
+      const gx = Math.floor(px / cell), gy = Math.floor(py / cell), gz = Math.floor(pz / cell);
+      const candidate = nx * nx + ny * ny + nz * nz > 0.25 // no normal (degenerate triangles): traced
+        && (flags?.[i] || nx * S[0] + ny * S[1] + nz * S[2] <= 0);
+      if (candidate) {
+        const d = px * nx + py * ny + pz * nz;
+        let found = false;
+        for (let ox = -1; ox <= 1 && !found; ox++) for (let oy = -1; oy <= 1 && !found; oy++) for (let oz = -1; oz <= 1 && !found; oz++) {
+          for (const j of grid.get(key(gx + ox, gy + oy, gz + oz)) ?? []) {
+            const qx = pos[j * 3], qy = pos[j * 3 + 1], qz = pos[j * 3 + 2];
+            if ((qx - px) ** 2 + ((qy - py) / vertical) ** 2 + (qz - pz) ** 2 > c2) continue;
+            if (nor[j * 3] * nx + nor[j * 3 + 1] * ny + nor[j * 3 + 2] * nz < cos) continue;
+            if (Math.abs(qx * nx + qy * ny + qz * nz - d) > offset) continue;
+            found = true; break;
+          }
+        }
+        if (found) { out[i] = 1; continue; }
+      }
+      const k = key(gx, gy, gz);
+      const list = grid.get(k);
+      if (list) list.push(i); else grid.set(k, [i]);
     }
     return out;
   }
+
 
   // Sky rays per vertex for a part: its `sky` share of the bake's count.
   const skyCount = (p) => Math.max(6, Math.round(samples * (p.sky ?? 1)));

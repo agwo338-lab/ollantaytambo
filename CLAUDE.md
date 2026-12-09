@@ -24,7 +24,11 @@ for commands and layout.
   its light except where changed geometry could shade it or alter its sky
   (`tools/bake/dirty.mjs`, by 4 m cells), so a local edit retraces a few per
   cent and albedo/exposure changes re-export in about a minute; `--relight`
-  forces a full trace. Changing the kernel or lighting retraces everything;
+  forces a full trace. Parts marked `minor` (the life layer) only dirty
+  other parts' sun, not their sky and bounce. On `smooth` parts only one
+  vertex per plane patch is traced among those lit via a texture or facing
+  away from the sun; the rest take their plane's smoothed light. Changing
+  the kernel or lighting retraces everything;
   bump `CELLS_VERSION` if the cell table changes. The lighting
   kernel (`tools/bake/radiance.mjs`) runs in worker threads; results must not
   depend on the thread count (seeds are per vertex and texel).

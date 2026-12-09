@@ -8,6 +8,7 @@ import { PlayerControls } from './player/PlayerControls.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { TOWN } from './shared/params/index.js';
 import { createSky } from './render/sky.js';
+import { createAdaptation } from './render/adaptation.js';
 import { createBVHPool } from './render/bvhPool.js';
 import { formatMoment, updateHud } from './hud.js';
 import { attributions, SOURCES } from './shared/sources.js';
@@ -63,6 +64,7 @@ const fog = { color: info.sky.horizon, near: 4000, far: 30000 };
 const featureTable = manifest.features ?? [];
 const featureColors = featureColorTexture(featureTable, (e) => EVIDENCE_COLORS[e.evidence] ?? [1, 1, 1], (e) => PATTERNS[e.pattern] ?? 0);
 const materials = new Map();
+let currentExposure = info.lighting.exposure; // follows the eye's adaptation
 let evidenceMix = 0; // the evidence overlay's strength, 0 when off
 const materialFor = (o) => {
   const { sunMap, sunTexel = null, part, surface = null } = o.userData;
@@ -73,6 +75,7 @@ const materialFor = (o) => {
     const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
     const material = createBakedMaterial({ ...info.lighting, sunDirection: info.sun.direction }, fog, map, featureColors, TOWN.street.stoneSize.value, surface);
     material.uniforms.evidenceMix.value = evidenceMix;
+    material.uniforms.exposure.value = currentExposure;
     materials.set(key, material);
   }
   return materials.get(key);
@@ -434,6 +437,14 @@ function updateTiles(now) {
 }
 
 const minimap = createMinimap(document.getElementById('minimap'));
+// The eye adapts to the dark (src/render/adaptation.js); ?adapt=0 keeps the
+// scene's exposure fixed.
+const adaptation = new URLSearchParams(location.search).get('adapt') === '0' ? null
+  : createAdaptation(renderer, info.lighting, (e) => {
+    currentExposure = e;
+    for (const m of materials.values()) m.uniforms.exposure.value = e;
+    sky.material.uniforms.exposure.value = e;
+  });
 const landmarks = createLandmarks(document.getElementById('landmarks'), groundAt, colliders);
 
 let lastFrame = performance.now();
@@ -468,10 +479,11 @@ renderer.setAnimationLoop(() => {
   }
   updateTiles(performance.now());
   renderer.render(scene, camera);
+  adaptation?.update(dt);
   landmarks.update(camera, window.innerWidth, window.innerHeight);
   minimap.draw(renderer, player.position.x, player.position.z, player.yaw, player.flying);
   stats?.update();
 });
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks };
+window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation };

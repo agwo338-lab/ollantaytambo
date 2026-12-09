@@ -19,8 +19,10 @@ labelled as such, so the two never blur.
   with its basis, never by grading the image. Dyed textiles and painted
   ceramics use the colours of surviving Inca pieces and their dyes.
 - The display transform is a camera's: one exposure and a filmic curve,
-  shared by ground and sky. No bloom, vignette, colour grading, outlines or
-  depth of field.
+  shared by ground and sky. The exposure follows the eye's adaptation to
+  what is in view (slowly to the dark, quickly to the light, a few stops at
+  most), so a windowless room stays dim but readable. No bloom, vignette,
+  colour grading, outlines or depth of field.
 - Distance haze is fog towards the horizon sky's radiance, as atmosphere
   does, not a stylistic gradient.
 
