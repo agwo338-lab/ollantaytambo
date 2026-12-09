@@ -41,14 +41,21 @@ history), **dropped**.
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| D1 | Wall of the Six Monoliths and Sun Temple platform: position, size; monolith dimensions (Protzen Fig. 14.2) | landmark-coordinates 1, town-plan 4, construction-details | open | Dimensions are only in Fig. 14.2, not the text; the gap to the temple's NE wall is 4 m (ch. 14) |
+| D1 | Wall of the Six Monoliths and Sun Temple platform: position, size; monolith dimensions (Protzen Fig. 14.2) | landmark-coordinates 1, town-plan 4, construction-details | **answered** | temple-of-the-sun (sizes of the six monoliths, fillets, batter 7.5°, side walls) and temple-sector-location (position ±5 m, axis 53°, forecourt 2890 m); remaining doubts in D9–D15 |
 | D2 | Pumatallis terraces: number, heights, widths, steps (Protzen Figs. 3.2, 3.8, 3.12) | town-plan 5, construction-details | open | Needed before terraces are modelled. Text gives the ramp (over 350 m, 8°, retaining wall up to 16 m) and the Andenes Graciles (up to 18 m) |
 | D3 | Valley-floor terrace heights; Inca river walls and canalisation of the Urubamba and Patakancha (Farrington 1983) | town-plan 10, landscape 2, in-1536 9, construction-details | partial | Maskabamba terrace walls average 2.90 m, the wall above Lari Calle 2.46–2.60 m (Valer 2024); Farrington not read |
 | D4 | Which defensive works existed by 11 June 1536 (T'iyupunku, Choqana, perimeter wall, Pinkuylluna towers, Pachar bank) | site-layout 4, landmark-coordinates 7, in-1536 5, town-plan 8 | open | No excavation dating exists (Protzen) |
-| D5 | Was work on Temple Hill in progress in June 1536? | in-1536 6, site-layout 5 | open | |
-| D6 | Was the Temple of the Sun meant to be roofed; plaster on ashlar? | town-plan 6 | open | |
+| D5 | Was work on Temple Hill in progress in June 1536? | in-1536 6, site-layout 5, temple-of-the-sun 5 | modelled | No source dates the stoppage (Protzen ch. 15: Qolla revolt, civil war or invasion); the West quarry was active at abandonment. Modelled as dormant: unfinished, no gang at the Temple (choice) |
+| D6 | Was the Temple of the Sun meant to be roofed; plaster on ashlar? | town-plan 6, temple-of-the-sun 10 | modelled | No evidence either way (Protzen: "probablemente una plataforma"; plaster open in ch. 12). Modelled unroofed, bare dressed stone (choice) |
 | D7 | Documented solstice alignments of Temple Hill or Pinkuylluna | anchor-date 2 | open | |
 | D8 | Number and widths of the Pumatallis terraces; which Pinkuylluna storehouses were roofed in 1536 | review 5 | open | Overlaps D2 |
+| D9 | Monolith heights: Fig. 14.2 (3.5–4.45 m) against the end elevations of Fig. 14.5 (up to 5.5 m) | temple-of-the-sun 1 | open | Needs an independent measure (photogrammetry, a dated photograph with a person) |
+| D10 | True azimuth of the monolith wall: Protzen's declination and survey date; Hanzalová's 53° against 49.7° magnetic; the true-vs-magnetic rotation of Fig. 3.8 | temple-of-the-sun 3, temple-sector-location 1 | partial | 50–53° ±4. Decides whether the face is lit at 09:00: the sun (azimuth 50.5°) lies almost in the wall's plane |
+| D11 | Section Y-Y of Fig. 14.2: rock level behind the wall, trench depth, platform surface against the forecourt; is the 2890 m spot height on the forecourt or the rock? | temple-of-the-sun 2, temple-sector-location 2, 4 | open | Trench read at about 8 × 1.3 m, 2.3 m deep (low confidence) |
+| D12 | The upper-course stones Rugendas drew on monoliths 3–6 (1843/44): Inca-set, so present in 1536? Loose Block 15's place in 1536 | temple-of-the-sun 4 | open | |
+| D13 | The 45 loose blocks: sizes and positions; the Ten-Niche Enclosure and Unfinished Gate outlines; the platform's NW closure | temple-of-the-sun 7, 8, temple-sector-location 5 | open | Fig. 3.8 crops the enclosure; positions ±2–3 m from a rectified trace |
+| D14 | Colour and reflectance of the weathered pink rhyolite; plaster or paint on the monoliths | temple-of-the-sun 9, 10 | open | No measurement in the sources read; the registry's value stays a choice |
+| D15 | Unread: Protzen 1985a (JSAH 44(2)), Llanos 1936, Ubbelohde-Doering 1941/1966, Gibaja 1984 and Kendall 1985 sequences; the 20,000-worker passage (Acosta cap. L or Cieza cap. LI) | temple-of-the-sun 5, 6, 11 | open | |
 
 ## Construction details
 
