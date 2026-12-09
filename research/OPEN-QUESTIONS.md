@@ -42,13 +42,13 @@ history), **dropped**.
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
 | D1 | Wall of the Six Monoliths and Sun Temple platform: position, size; monolith dimensions (Protzen Fig. 14.2) | landmark-coordinates 1, town-plan 4, construction-details | **answered** | temple-of-the-sun (sizes of the six monoliths, fillets, batter 7.5°, side walls) and temple-sector-location (position ±5 m, axis 53°, forecourt 2890 m); remaining doubts in D9–D15 |
-| D2 | Pumatallis terraces: number, heights, widths, steps (Protzen Figs. 3.2, 3.8, 3.12) | town-plan 5, construction-details | open | Needed before terraces are modelled. Text gives the ramp (over 350 m, 8°, retaining wall up to 16 m) and the Andenes Graciles (up to 18 m) |
+| D2 | Pumatallis terraces: number, heights, widths, steps (Protzen Figs. 3.2, 3.8, 3.12) | town-plan 5, construction-details | partial | Needed before terraces are modelled. Text gives the ramp (over 350 m, 8°, retaining wall up to 16 m) and the Andenes Graciles (up to 18 m); storehouses-and-pumatallis: about 16 walls 6.5 m apart read off Fig. 3.2 (scale unconfirmed), heights not measured; see D21. |
 | D3 | Valley-floor terrace heights; Inca river walls and canalisation of the Urubamba and Patakancha (Farrington 1983) | town-plan 10, landscape 2, in-1536 9, construction-details | partial | Maskabamba terrace walls average 2.90 m, the wall above Lari Calle 2.46–2.60 m (Valer 2024); Farrington not read |
 | D4 | Which defensive works existed by 11 June 1536 (T'iyupunku, Choqana, perimeter wall, Pinkuylluna towers, Pachar bank) | site-layout 4, landmark-coordinates 7, in-1536 5, town-plan 8 | open | No excavation dating exists (Protzen) |
 | D5 | Was work on Temple Hill in progress in June 1536? | in-1536 6, site-layout 5, temple-of-the-sun 5 | modelled | No source dates the stoppage (Protzen ch. 15: Qolla revolt, civil war or invasion); the West quarry was active at abandonment. Modelled as dormant: unfinished, no gang at the Temple (choice) |
 | D6 | Was the Temple of the Sun meant to be roofed; plaster on ashlar? | town-plan 6, temple-of-the-sun 10 | modelled | No evidence either way (Protzen: "probablemente una plataforma"; plaster open in ch. 12). Modelled unroofed, bare dressed stone (choice) |
 | D7 | Documented solstice alignments of Temple Hill or Pinkuylluna | anchor-date 2 | open | |
-| D8 | Number and widths of the Pumatallis terraces; which Pinkuylluna storehouses were roofed in 1536 | review 5 | open | Overlaps D2 |
+| D8 | Number and widths of the Pumatallis terraces; which Pinkuylluna storehouses were roofed in 1536 | review 5 | partial | Overlaps D2; storehouses-and-pumatallis: about 16 walls 6.5 m apart read off Fig. 3.2 (scale unconfirmed), heights not measured; see D21. |
 | D9 | Monolith heights: Fig. 14.2 (3.5–4.45 m) against the end elevations of Fig. 14.5 (up to 5.5 m) | temple-of-the-sun 1 | open | Needs an independent measure (photogrammetry, a dated photograph with a person) |
 | D10 | True azimuth of the monolith wall: Protzen's declination and survey date; Hanzalová's 53° against 49.7° magnetic; the true-vs-magnetic rotation of Fig. 3.8 | temple-of-the-sun 3, temple-sector-location 1 | partial | 50–53° ±4. Decides whether the face is lit at 09:00: the sun (azimuth 50.5°) lies almost in the wall's plane |
 | D11 | Section Y-Y of Fig. 14.2: rock level behind the wall, trench depth, platform surface against the forecourt; is the 2890 m spot height on the forecourt or the rock? | temple-of-the-sun 2, temple-sector-location 2, 4 | open | Trench read at about 8 × 1.3 m, 2.3 m deep (low confidence) |
@@ -56,6 +56,15 @@ history), **dropped**.
 | D13 | The 45 loose blocks: sizes and positions; the Ten-Niche Enclosure and Unfinished Gate outlines; the platform's NW closure | temple-of-the-sun 7, 8, temple-sector-location 5 | open | Fig. 3.8 crops the enclosure; positions ±2–3 m from a rectified trace |
 | D14 | Colour and reflectance of the weathered pink rhyolite; plaster or paint on the monoliths | temple-of-the-sun 9, 10 | open | No measurement in the sources read; the registry's value stays a choice |
 | D15 | Unread: Protzen 1985a (JSAH 44(2)), Llanos 1936, Ubbelohde-Doering 1941/1966, Gibaja 1984 and Kendall 1985 sequences; the 20,000-worker passage (Acosta cap. L or Cieza cap. LI) | temple-of-the-sun 5, 6, 11 | open | |
+| D16 | Primary survey of the water temple (Wright et al. 2014, ASCE): plan, fountain block dimensions, elevations; georeferenced positions of the 16 fountains beyond the OSM points | fountains 1, 2, 5 | open | Paywalled; Princess Fountain and Fountain House positions from OSM (±10–20 m) |
+| D17 | The flood that buried the Inca floor at the foot of Temple Hill by about 2.4 m (Doran: "the 1600s", unsourced); its effect on basin heights and the plaza ground | fountains 3 | open | |
+| D18 | Date of the Princess Fountain and Fountain House (1530s per Doran, unsourced) and of the Manyaraki canal; the "Ñusta" name has no sixteenth-century source | fountains 4, 8 | open | |
+| D19 | Size, height and orientation of Inkamisana's carved rock face (Protzen Fig. E.7, no scale); whether its stepped cuts bedded walls, and how tall | fountains 9 | open | |
+| D20 | Dry-season (June) flow of the Patacancha and the Media Luna stream (SENAMHI or ANA gauges) | fountains 7 | open | Model reading: fountains ran in June 1536 (inferred) |
+| D21 | Pumatallis: measured wall heights and tread widths; the scale of Protzen Fig. 3.2 (a 20 m grid assumed); fountain positions in the five lowest walls; masonry of the risers | storehouses 1, 2, 9; fountains 6 | open | Read off Fig. 3.2: about 16 walls 6.5 m apart (partly answers D2) |
+| D22 | Positions of storehouse groups P1, P2, P4–P7 and B1–B3 (Fig. 5.2 schematic, ±50 m); which OSM walls are which; door, window and floor sizes of type 2 buildings; ridge height and pitch | storehouses 3, 4, 6, 11 | open | P31–P33 traced from OSM |
+| D23 | Whether the storehouses were roofed and filled in 1536; the path and stair from the town to them; who kept them (qollqa kamayuq) | storehouses 5, 7; D8 | open | |
+| D24 | What the Pumatallis terraces carried in 1536 (maize stubble inferred) | storehouses 10 | open | |
 
 ## Construction details
 
@@ -176,6 +185,14 @@ history), **dropped**.
 | M56 | Dye pots and dye plants in household use | activity-traces 7 | open | |
 | M57 | Cobo Bk. 14 chs. 8–9 (sling, ropes, farm tools) in a cleaner scan | activity-traces 10 | open | |
 | M58 | What hung on the interior stone pegs, and the pegs' height in the Ollantaytambo houses (Protzen ch. 2 gives them for house C without heights) | life layer (interiors) | open | Pegs at the niches' mid-height; a coca bag, cord or gourd on about half (choices) |
+| M59 | Who lived in any one kancha: an excavation report with finds for blocks 7, 15 or 20 (COPESCO, DDC Cusco); Niles 1987 and 1999 on double-jambed gates and status | rank 1, 2 | open | Model: tiers by distance to the plaza (choice) |
+| M60 | Quantified elite against commoner assemblages in the Cuzco region (painted serving ware, meat, storage, servants): D'Altroy & Hastorf 2001, Hayashida 2008, Covey, Kendall | rank 3, 7 | open | |
+| M61 | Huánuco Pampa VB5 per building: hearths, grinding stones, jar sizes (Morris & Thompson 1985); the Cuzco aqllawasi (Cobo Bk. 13); any mention of aqllakuna at Ollantaytambo | rank 4, 5 | open | Model: one weaving and brewing kancha (choice) |
+| M62 | What the northern blocks did against the south (lodging, service, plaza side) | rank 6 | open | Model: households of the commoner kit, a third away |
+| M63 | Metalworking in the Urubamba valley | rank 8 | open | Not modelled |
+| M64 | Simapuqio–Muyupata (Hunter 2021): georeferenced extent and house count; Sector B house sizes, walls and roofs; who lived in Sector A; whether it was occupied in June 1536 | yanakuna 1, 4, 5, 8 | open | Supports retainer housing on the south bank, not on the river flat |
+| M65 | Glave & Remy 1983 on yanakuna, Collas and Aracama settlement 1540–1575; the 1575 visita's hamlets (Cook 1975, Julien 2000, the 1594–95 composición) | yanakuna 2, 3 | open | No digital copy found |
+| M66 | Kosiba 2010 survey counts of Inca-period house groups around Ollantaytambo; retainer houses at Machu Picchu's lower sectors, Chinchero, Pisac, Tipón, Callachaca; Quave 2012 on Cheqoq | yanakuna 6, 7 | open | |
 
 ## Sun and sky
 

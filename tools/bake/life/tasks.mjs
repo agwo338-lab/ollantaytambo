@@ -652,3 +652,49 @@ export function pegGoods(rng) {
   g.translate(0, -drop - r * 2.6, r + 0.01);
   return [g, strand([0, -drop, r + 0.01], hook, 0.005, scale(STRAW, 0.6))];
 }
+
+// --- Households of rank and kanchas given over to one work --------------------
+
+/**
+ * A khipu laid out flat: the main cord straight, the pendants fanned out
+ * below it on the cloth (the accountants' work, Guaman Poma p. 337).
+ */
+export function laidKhipu(rng, n = 16) {
+  const [mc, pl] = H.objects.khipu;
+  const colours = [CREAM, BROWN, RED, mix(RED, YELLOW, 0.6), FAWN];
+  const out = [box(mc, 0.006, 0.006, CREAM).translate(0, 0.003, 0)];
+  for (let i = 0; i < n; i++) {
+    const x = -mc / 2 + (i + 0.5) * (mc / n), h = pl * (0.55 + 0.45 * rng()), a = (rng() - 0.5) * 0.25;
+    const c = colours[Math.floor(rng() * colours.length)];
+    const g = box(0.004, 0.004, h, c).translate(0, 0.002, h / 2).rotateY(a).translate(x, 0, 0.003);
+    out.push(g);
+    for (let k = 0; k < 2; k++) out.push(ellipsoid(0.006, 0.005, 0.007, scale(c, 0.8), 4).translate(x + Math.sin(a) * h * (0.3 + 0.35 * k), 0.004, 0.003 + Math.cos(a) * h * (0.3 + 0.35 * k)));
+  }
+  return out;
+}
+
+/**
+ * The counting cloth: a plain cloth with rows of pebbles in groups (the
+ * counting the khipukamayuq did before knotting, Acosta Bk. 6 ch. 18 via the
+ * khipu note), and one or two khipu laid out beside them.
+ */
+export function countingCloth(rng) {
+  const out = [spreadCloth(1.1, 0.8, (x, z) => scale(CREAM, 0.88 + 0.08 * hash(x * 9, z * 9)), rng)];
+  const stone = [0.22, 0.2, 0.18];
+  for (let row = 0; row < 4; row++) {
+    const k = 1 + Math.floor(rng() * 9);
+    for (let i = 0; i < k; i++) out.push(ellipsoid(0.012, 0.009, 0.011, scale(stone, 0.7 + 0.6 * rng()), 4).translate(-0.42 + i * 0.045 + (i >= 5 ? 0.04 : 0), 0.024, -0.3 + row * 0.08));
+  }
+  out.push(...laidKhipu(rng).map((g) => g.translate(0.1, 0.022, 0.02)));
+  if (rng() < 0.6) out.push(...laidKhipu(rng, 10).map((g) => g.rotateY(0.15).translate(-0.15, 0.024, 0.12)));
+  return out;
+}
+
+/** A mantle laid on the ground as the lord's cloth for the meal, a painted plate and a kero on it. */
+export function lordsCloth(rng, food = 'locro') {
+  const band = mix(RED, YELLOW, 0.3);
+  const out = [spreadCloth(0.9, 0.7, (x, z) => (Math.abs(Math.abs(z) - 0.27) < 0.04 ? band : Math.abs(z) > 0.31 ? RED : scale(CREAM, 0.95)), rng)];
+  out.push(...servedPlate(rng, food, 0.2).map((g) => g.translate(-0.15, 0.02, 0.05)));
+  out.push(...kero(V.kero, rng, 8).map((g) => g.translate(0.2, 0.02, -0.05)));
+  return out;
+}

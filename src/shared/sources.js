@@ -144,6 +144,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Hu, Di; Quave, Kylie E. (2020). "Prosperity and prestige: archaeological realities of unfree laborers under Inka imperialism". *Journal of Anthropological Archaeology* 59: 101201.',
   },
+  morris2013: {
+    kind: 'work',
+    cite: 'Morris, Craig (2013). *El palacio, la plaza y la fiesta en el Imperio inca*. Lima: Instituto de Estudios Peruanos / Fondo Editorial PUCP (Colección Estudios Andinos). Reprints his Huánuco Pampa papers.',
+  },
+  burger2020: {
+    kind: 'work',
+    cite: 'Burger, Richard L. (2020). "Nuevos alcances científicos sobre la vida diaria en Machu Picchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 87–94.',
+  },
   cieza1553: {
     kind: 'work',
     cite: 'Cieza de León, Pedro (1553). *Crónica del Perú, Primera parte*. Madrid: Calpe, 1922 (archive.org lacrnicadelper00ciez).',

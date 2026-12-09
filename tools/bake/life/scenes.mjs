@@ -20,6 +20,7 @@ import { HOUSEHOLDS, LIFE, PEOPLE, values } from '../../../src/shared/params/ind
 import { inRing } from '../features.mjs';
 import * as O from './objects.mjs';
 import * as T from './tasks.mjs';
+import { duho } from './decor.mjs';
 
 const H = values(HOUSEHOLDS);
 const V = values(LIFE);
@@ -118,11 +119,11 @@ export function householdScenes(ctx) {
   }
 
   // --- Members ----------------------------------------------------------------
-  const members = (r) => ({
-    woman: r() < H.present.woman,
+  const members = (r, court) => ({
+    woman: r() < H.present.woman * (court.rank === 'north' ? 1 - H.rank.northEmpty : 1),
     children: Array.from({ length: Math.floor(between(r, [H.present.children[0], H.present.children[1] + 1])) }, () => (r() < 0.6 ? 'girl' : 'boy')),
     old: r() < H.present.old,
-    man: r() < H.present.man,
+    man: r() < H.present.man * (court.special === 'accounting' ? 3 : 1),
     infant: r() < H.present.infant ? pick(r, { cradle: H.present.infantPlace[0], back: H.present.infantPlace[1], pit: H.present.infantPlace[2] }) : null,
   });
 
@@ -277,6 +278,107 @@ export function householdScenes(ctx) {
       return a && { used: { man: m.man, old: !m.man && m.old }, woman: null, sits: false };
     },
 
+    lord(home, m, r) {
+      // The head of a household of rank at his meal (Cobo Bk. 14 ch. 5; the
+      // duho Bk. 14 ch. 4): an old lord (the men of fighting age are with
+      // the levy) on the duho before his door, in the sun, a mantle laid
+      // before him with a painted plate and a cup; a girl kneels to serve,
+      // a woman brings the next dish; sometimes an accountant squats by him.
+      const nServe = Math.round(between(r, H.rank.servants));
+      const visitor = r() < 0.5;
+      const build = (full) => (sc) => {
+        const f = sc.dirL(0, 1);
+        sc.obj('duho', duho(r), 0, 0, f, { rad: 0.4 });
+        sc.who('man', 'perch', 0, -0.06, f, { feature: 'lord', role: 'official', old: true, seat: 0.225, rad: 0.3, free: false });
+        sc.obj('lord', T.lordsCloth(r), 0, 1.2, f, { drape: true, rad: 0.4 });
+        sc.who('child', 'serve', 0.1, 1.75, sc.dirL(0, -1), { feature: 'lord', hold: T.holdServe(r, 'locro'), stature: 1.3, rad: 0.28 });
+        if (!full) return;
+        if (nServe > 1) sc.who('woman', 'carry', -0.85, 1.45, sc.dirL(0.6, -0.4), { feature: 'lord', hold: T.holdServe(r, 'mote'), rad: 0.3 });
+        if (nServe > 2) sc.who('woman', 'stand', 0.9, 0.35, sc.dirL(-0.5, 0.3), { feature: 'lord', shawl: true, rad: 0.3 });
+        if (visitor) sc.who('man', 'squat', 0.95, 1.2, sc.dirL(-1, 0.1), { feature: 'accounts', role: 'official', hold: (l, rr) => T.khipuInHand(l, rr, r), rad: 0.3 });
+      };
+      const opts = { want: 'sun', depth: [0.6, 1.4], reach: 6 };
+      const a = compose(home, r, opts, build(true)) ?? compose(home, r, opts, build(false));
+      return a && { used: { woman: nServe > 1, girl: 1, man: true }, woman: null, sits: false };
+    },
+
+    accounts(home, m, r) {
+      // The accountants at work before the administrator (Protzen p. 118
+      // "contadores"; Guaman Poma p. 337): he sits on the duho, two or three
+      // khipukamayuq squat round a cloth of counting pebbles and laid-out
+      // khipu, one holding a khipu up to read it; the storage jars along the
+      // wall and bundles of cloth from the store beside them.
+      const n = Math.round(between(r, H.special.clerks));
+      const build = (full) => (sc) => {
+        const f = sc.dirL(0, 1);
+        sc.obj('duho', duho(r), 0, 0, f, { rad: 0.4 });
+        sc.who('man', 'perch', 0, -0.06, f, { feature: 'accounts', role: 'official', old: true, seat: 0.225, rad: 0.3, free: false });
+        sc.obj('accounts', T.countingCloth(r), 0, 1.6, f, { drape: true, rad: 0.5 });
+        const k = full ? n : 1;
+        for (let i = 0; i < k; i++) {
+          const ang = (i - (k - 1) / 2) * 0.95;
+          const du = Math.sin(ang) * 0.8, dv = 1.6 + Math.cos(ang) * 0.7;
+          sc.who('man', 'squat', du, dv, sc.dirL(-du, 1.6 - dv), { feature: 'accounts', role: i === 0 ? 'official' : null, hold: i === 0 ? (l, rr) => T.khipuInHand(l, rr, r) : null, rad: 0.3 });
+        }
+        if (!full) return;
+        for (let j = 0; j < 3; j++) sc.obj('stores', O.urpu(V.urpu.large * (0.85 + 0.2 * r()), r), -1.3 - j * 0.5, -0.2, f, { rad: 0.22, tilt: 0.04 });
+        sc.obj('stores', [...O.foldedCloth(r, 0.4, 0.3), ...O.foldedCloth(r, 0.4, 0.3).map((g) => g.translate(0, 0.09, 0))], 1.2, -0.2, f, { rad: 0.22 });
+      };
+      const opts = { want: 'sun', depth: [0.6, 1.3], reach: 6 };
+      const a = compose(home, r, opts, build(true)) ?? compose(home, r, opts, build(false));
+      return a && { used: { man: true }, woman: null, sits: false };
+    },
+
+    weaving(home, m, r) {
+      // The weavers of the estate (Huánuco Pampa VB5, Morris 2013 pp. 72–77):
+      // a loom before every door, the weaver kneeling at it, two or three
+      // women and girls spinning seated by her, fleece and thread at hand.
+      const spinners = 2 + Math.floor(r() * 2);
+      const build = (spinners) => (sc) => {
+        const f = sc.dirL(1, 0);
+        sc.obj('loom', O.loom(r), 0, 0, f, { drape: true, rad: 1.0 });
+        sc.who('woman', 'weave', -(V.loom.warp / 2 + 0.3), 0, f, { feature: 'weavers', rad: 0.35, free: false });
+        sc.obj('textile', T.basket(r, 'balls'), -(V.loom.warp / 2 + 0.2), 0.75, f, { rad: 0.2 });
+        for (let i = 0; i < spinners; i++) {
+          const du = -0.6 + i * 0.85, dv = -1.05 - (i % 2) * 0.25;
+          sc.who(i === spinners - 1 && r() < 0.5 ? 'child' : 'woman', 'sit', du, dv, sc.dirL(0.2 * (r() - 0.5), 1), { feature: 'weavers', spinning: true, ...(i === spinners - 1 ? { stature: 1.35 } : {}), rad: 0.32 });
+          sc.obj('textile', T.spindleInDish(r), du + 0.3, dv + 0.3, f, { rad: 0.1 });
+        }
+        sc.obj('textile', T.fleece(r), 0.9, -0.6, f, { rad: 0.15 });
+      };
+      const opts = { want: 'sun', depth: [1.4, 3.2], reach: 6 };
+      const a = compose(home, r, opts, build(spinners)) ?? compose(home, r, opts, build(1));
+      return a && { used: { woman: true, girl: 1, children: m.children.length }, woman: a, sits: true };
+    },
+
+    brewery(home, m, r) {
+      // The weavers' brewery: a row of fermenting jars half sunk along the
+      // wall in the shade, the big pot over its fire, two women grinding the
+      // sprouted maize at two stones, an old overseer seated by the jars.
+      const jars = Math.round(between(r, H.special.jars));
+      const build = (full) => (sc) => {
+        const f = sc.dirL(0, 1);
+        // Two rows against the wall, the back row a step behind the gaps.
+        const nj = full ? jars : Math.min(jars, 3), row = Math.ceil(nj / 2);
+        for (let k = 0; k < nj; k++) {
+          const back = k >= row, i = back ? k - row : k;
+          sc.obj('chicha', T.brewJar(r), (i - (row - 1) / 2) * 0.78 + (back ? 0.39 : 0), back ? -0.05 : 0.7, f, { rad: 0.36, y: null, free: !back });
+        }
+        sc.obj('fire', T.outdoorFire(r, true), 0.3, 2.0, f, { rad: 0.55 });
+        sc.obj('chicha', T.paddle(r), -0.35, 1.65, sc.dirL(1, 0), { rad: 0.1 });
+        sc.who('woman', 'kneel', 0.3, 2.7, sc.dirL(0, -1), { feature: 'weavers', rad: 0.3 });
+        sc.obj('hearth', T.fuelAtHand(r), 1.05, 2.35, f, { rad: 0.22 });
+        for (const s of full ? [-1, 1] : [1]) {
+          sc.obj('batan', O.batan(r), s * 1.7, 1.85, f, { rad: 0.42 });
+          sc.who('woman', 'grind', s * 1.7 + 0.62, 1.85, sc.dirL(-1, 0), { feature: 'weavers', rad: 0.28, free: false });
+        }
+        if (full) sc.who('old', 'sit', -(row / 2) * 0.78 - 0.55, 1.0, sc.dirL(0.4, 1), { feature: 'weavers', rad: 0.3 });
+      };
+      const opts = { want: 'shade', depth: [0.5, 0.8], reach: 6 };
+      const a = compose(home, r, opts, build(true)) ?? compose(home, r, opts, build(false));
+      return a && { used: { woman: true, old: true }, woman: null, sits: false };
+    },
+
     rest(home, m, r) {
       // Resting at the wall in the sun, a neighbour come with her spinning.
       const a = compose(home, r, { want: 'sun', depth: [0.6, 1.4] }, (sc) => {
@@ -295,15 +397,37 @@ export function householdScenes(ctx) {
     if (!mine.length) continue;
     const rc = rng(court.seed * 37 + 11);
     // One court in about sixteen: the June count of a household's stores.
-    const inspected = rc() < H.cards.inspect ? mine[Math.floor(rc() * mine.length)] : null;
-    for (const home of mine) {
+    const inspected = !court.special && court.rank !== 'lord' && rc() < H.cards.inspect ? mine[Math.floor(rc() * mine.length)] : null;
+    // The court's own card for its principal house (the largest): the lord at
+    // his meal, the accountants at work, or the weavers' brewery.
+    const byArea = [...mine].sort((a, b) => b.h.L * b.h.depth - a.h.L * a.h.depth);
+    const forced = new Map(), handled = new Map();
+    if (court.special === 'weaving') mine.forEach((x) => forced.set(x, x === byArea[0] ? 'brewery' : 'weaving'));
+    // The lord's or the administrator's scene goes before the first house it fits.
+    const principal = court.special === 'accounting' ? 'accounts' : court.rank === 'lord' ? 'lord' : null;
+    if (principal) for (const home of byArea) {
       const r = rng(home.hi * 97 + 13 + court.seed);
-      const m = members(r);
+      const m = members(r, court);
+      const res = CARDS[principal](home, m, r);
+      if (res) { handled.set(home, { m, r, res }); break; }
+    }
+    for (const home of mine) {
+      if (handled.has(home)) {
+        const { m, r, res } = handled.get(home);
+        home.card = principal;
+        leftovers(home, m, r, res);
+        traces(home, m, r, res);
+        done.push(home);
+        continue;
+      }
+      const r = rng(home.hi * 97 + 13 + court.seed);
+      const m = members(r, court);
       const weights = Object.fromEntries(Object.entries(H.cards).filter(([k]) => k !== 'inspect' && k !== 'empty'));
-      let card = m.woman ? pick(r, weights) : 'empty';
+      let card = forced.get(home) ?? (m.woman ? pick(r, weights) : 'empty');
       let res = null;
       if (home === inspected) res = inspect(home, m, r);
       else if (card !== 'empty') res = CARDS[card](home, m, r);
+      if (!res && forced.has(home)) { card = 'textile'; res = CARDS.textile(home, m, r); }
       if (card !== 'empty' && !res && home !== inspected) res = CARDS.rest(home, m, r) && { used: { woman: true, old: m.old }, woman: null, sits: true };
       if (!res && card === 'empty') closeDoor(home, r);
       home.card = home === inspected ? 'inspect' : res ? card : 'empty';

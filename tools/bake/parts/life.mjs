@@ -83,6 +83,11 @@ const ENTRIES = {
   fodder: { label: 'Fodder for the guinea pigs', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 4: maize leaves "maravilloso pasto"; guinea pigs kept indoors (Bk. 9 ch. 46) and counted in June (Poma p. 249)' },
   taclla: { label: 'Foot plough (taclla) by the door', evidence: 'sourced', source: 'cobo1895', ref: 'Cobo (1890–95 ed., vol. IV p. 190): a staff thick as the wrist, a little over two cubits, hooked handle, footrest, hardwood point; potatoes dug in June (Poma p. 1156)' },
   midden: { label: 'Ash and sweepings at the wall foot', evidence: 'inferred', source: 'cane2011', ref: 'Excavated Mantaro compounds: refuse along patio walls and in corners, never in the middle; kept small (June cleaning, Poma p. 1156)' },
+  // Households of rank and kanchas given over to one work (research/2026-12-09-rank-and-specialist-kanchas.md).
+  lord: { label: 'The head of a household of rank at his meal, served', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: the duho only for lords; ch. 5: the meal at eight or nine. Protzen p. 118 (after Niles): the kanchas\' fitted stone and double-jambed gates mark a class of high status. Which kancha housed a lord is a choice (nearest the plaza)' },
+  accounts: { label: 'Accountants (khipukamayuq) at work before the administrator', evidence: 'choice', source: 'protzen2014', ref: 'P. 118: administrators, accountants and specialists among the possible occupants of the kanchas; khipu and counting stones after Guaman Poma p. 337 and Acosta; storage jars after Morris 2013 p. 41. Not attested at Ollantaytambo' },
+  weavers: { label: 'Women weaving and brewing for the estate', evidence: 'choice', source: 'morris2013', ref: 'Pp. 72–77: Huánuco Pampa unit VB5, a walled compound with one entrance, hundreds of spindle whorls and weaving tools and tonnes of large-jar sherds, read as aqllakuna making cloth and chicha. Not attested at Ollantaytambo' },
+  lodging: { label: 'Bedding and gear of people lodged in the great hall', evidence: 'choice', source: 'protzen2014', ref: 'Protzen pp. 119–120: the hall of block 15 probably not for public use; Morris (Huánuco Pampa) reads such halls as lodging for soldiers and corvée workers. Lightly used with the levy away' },
   empty: { label: 'Doorway shut: nobody at home', evidence: 'sourced', source: 'cobo1895', ref: 'Bk. 14 ch. 3: no fixed doors; the doorway closed with a cane hurdle and stones propped against it to show nobody is home' },
 };
 const KEYS = Object.keys(ENTRIES);
@@ -187,6 +192,38 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
   const freeRect = (court, p, a, w, l) => [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]].every(([i, j]) =>
     free(court, { x: p.x + (a.z * i * w) / 2 + (a.x * j * l) / 2, z: p.z - (a.x * i * w) / 2 + (a.z * j * l) / 2 }));
 
+  // --- Rank and use of each court --------------------------------------------
+  // Southern kanchas by tier, nearest the plaza first (HOUSEHOLDS.rank); two
+  // of the official tier given over to one work (HOUSEHOLDS.special).
+  for (const h of houses) {
+    const d = h.front.find((e) => e.width <= 1.5) ?? (h.frontBoth ? h.backDoors[0] : null);
+    if (!d) continue;
+    const pr = h.world(h.t + d.at, h.depth + 1.2);
+    h.court = courts.find((c) => inRing(c.ring, pr.x, pr.z)) ?? null;
+  }
+  {
+    const pq = anchors.filter((a) => a.type === 'plaza').flatMap((a) => a.quads).flat();
+    const pc = pq.length ? { x: pq.reduce((s, p) => s + p.x, 0) / pq.length, z: pq.reduce((s, p) => s + p.z, 0) / pq.length } : { x: 0, z: 0 };
+    const centre = (c) => ({ x: c.ring.reduce((s, p) => s + p.x, 0) / c.ring.length, z: c.ring.reduce((s, p) => s + p.z, 0) / c.ring.length });
+    const homesIn = (c) => houses.filter((h) => h.use === 'house' && h.court === c).length;
+    const south = courts.filter((c) => c.zone !== 'north' && homesIn(c) > 0)
+      .map((c) => ({ c, d: Math.hypot(centre(c).x - pc.x, centre(c).z - pc.z) })).sort((a, b) => a.d - b.d).map((e) => e.c);
+    const [tl, to] = HS.rank.tiers;
+    south.forEach((c, i) => { const u = (i + 0.5) / south.length; c.rank = u < tl ? 'lord' : u < tl + to ? 'official' : 'retainer'; });
+    for (const c of courts) if (!c.rank) c.rank = c.zone === 'north' ? 'north' : 'retainer';
+    // The accountants nearest the plaza and its stores; the weavers mid-town,
+    // in a court with room for their looms (three houses or more).
+    const officials = south.filter((c) => c.rank === 'official');
+    const acc = officials.find((c) => homesIn(c) >= 2);
+    if (acc && HS.special.accounting) acc.special = 'accounting';
+    const roomy = officials.filter((c) => c !== acc && homesIn(c) >= 3);
+    const wv = roomy[Math.floor(roomy.length / 2)];
+    if (wv && HS.special.weaving) wv.special = 'weaving';
+    const tally = {};
+    for (const c of courts) { const k = c.special ?? c.rank; tally[k] = (tally[k] ?? 0) + 1; }
+    console.log(`life: courts by rank and use: ${Object.entries(tally).map(([k, n]) => `${n} ${k}`).join(', ')}`);
+  }
+
   // --- Courtyards ------------------------------------------------------------
   for (const court of courts) {
     const r = rng(court.seed * 7 + 3);
@@ -246,8 +283,20 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
     // Things hung on the pegs between the niches (none in the great halls).
     if (h.L <= 20) for (const pg of h.pegs ?? []) if (rn() < HS.stores.pegGoods) put('peggoods', T.pegGoods(rn), world(pg.x, pg.z), dir(pg.out.x, pg.out.z), { y: h.level + pg.y });
     if (h.use === 'hall') {
-      // Entrance halls: chicha jars and sacks along the back (choice); none in the great halls.
-      if (h.L > 20) continue;
+      // The great halls on the plaza: lodging, lightly used with the levy
+      // away (rank research §5.1): bedding rolled or spread and bundles of
+      // gear along the back wall, in a few bays.
+      if (h.L > 20) {
+        const zb = h.back + 0.6;
+        for (let x = x0 + 1.5; x < x1 - 1.5; x += 2.2 + 1.5 * r()) {
+          if (r() > HS.rank.hallLodged) continue;
+          put('lodging', O.bedding(r), world(x, zb + 0.4), dir(0, 1));
+          if (r() < 0.7) put('lodging', O.sack(r), world(x + 0.9, zb - 0.1), dir(0, 1));
+          if (r() < 0.4) put('lodging', O.foldedCloth(r, 0.4, 0.3), world(x - 0.8, zb), dir(0, 1));
+        }
+        continue;
+      }
+      // Entrance halls: chicha jars and sacks along the back (choice).
       const zb = h.back + 0.5;
       for (let k = 0; k < 2; k++) if (r() < 0.6) put('pottery', O.urpu(V.urpu.large * (0.85 + 0.2 * r()), r), world(x0 + 0.6 + r() * (x1 - x0 - 1.2), zb), dir(0, 1), { tilt: 0.08 });
       for (let k = 0; k < 3; k++) if (r() < 0.6) put('sack', O.sack(r), world(x0 + 0.4 + r() * (x1 - x0 - 0.8), zb - 0.1), dir(0, 1));
@@ -410,29 +459,7 @@ function decorate({ put, taken, houses, courts, anchors, ground, free, spots, ed
     for (const b of spots.pirua) if (r() < D.binCloth) put('maizecult', Dc.binCloth(r), b.p, b.f);
   }
 
-  // One duho, in the court of the house nearest the plaza, by its door.
-  const quads = anchors.filter((a) => a.type === 'plaza').flatMap((a) => a.quads);
-  if (quads.length) {
-    const pts = quads.flat();
-    const c = { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
-    const r = rng(1536 * 3);
-    const order = houses.filter((h) => h.use === 'house' && h.front.some((d) => d.width <= 1.5))
-      .sort((a, b) => Math.hypot(a.o.x - c.x, a.o.z - c.z) - Math.hypot(b.o.x - c.x, b.o.z - c.z));
-    search: for (const h of order) {
-      const { world, dir } = frame(h);
-      const d = h.front.find((e) => e.width <= 1.5);
-      for (const side of [1, -1]) {
-        const x = h.t + d.at + side * (d.width / 2 + 0.8);
-        const p = world(x, h.depth + 0.45);
-        if (x < 0.6 || x > h.L - 0.6 || F.nearestWall(p.x, p.z) < 0.4 || !taken.clear(p, 0.9)) continue;
-        const mat = world(x, h.depth + 1.4);
-        const court = courts.find((k) => inRing(k.ring, mat.x, mat.z));
-        if (!court || !free(court, mat, 0.2)) continue;
-        put('duho', Dc.duho(r), p, dir(0, 1), { y: ground.heightAt(p.x, p.z) - 0.005 });
-        break search;
-      }
-    }
-  }
+  // The duho stands only before the houses of lords (../life/scenes.mjs).
 
   // Per court: dung cakes in a corner, a cantuta against a wall, cloth between facing rings.
   const rings = houses.flatMap((h) => {

@@ -951,8 +951,12 @@ export function townParts({ anchors: surveyed = [] } = {}) {
     }
     if (key === '4,1' || key === '4,2') return hallBlock(col, blockFrame(q), i);
     const frame = blockFrame(q);
-    if (isDeep(frame)) { northBlock(col, frame, i * 7); alleys.push({ a: frame.map(W2(frame), 0), b: frame.map(W2(frame), -frame.D), block: i }); return; }
-    kanchaBlock(col, frame, i * 7); kanchaCourts(col, frame, i * 7);
+    // The town's two sectors (Protzen): north of the fifth cross street the
+    // blocks are of fieldstone and looser plan. The life layer reads it.
+    const first = col.anchors.length;
+    const tag = () => { for (const a of col.anchors.slice(first)) if (a.type === 'kancha') Object.assign(a, { block: key, zone: b.row >= 4 ? 'north' : 'south' }); };
+    if (isDeep(frame)) { northBlock(col, frame, i * 7); tag(); alleys.push({ a: frame.map(W2(frame), 0), b: frame.map(W2(frame), -frame.D), block: i }); return; }
+    kanchaBlock(col, frame, i * 7); kanchaCourts(col, frame, i * 7); tag();
   });
 
   // Level platforms under every building, typological and surveyed, and

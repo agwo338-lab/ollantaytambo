@@ -20,6 +20,39 @@ export const HOUSEHOLDS = {
     infantPlace: p('Infant placement: cradle on the ground, on the back, toddler in the pit', [0.5, 0.35, 0.15], '', 'inferred', 'cobo1895',
       'Cobo Bk. 14 ch. 6: the cradle carried on the back and set on its feet by the mother at work; Garcilaso Bk. IV ch. 12: never in arms; the crawling child put in a rag-lined pit with toys.'),
   },
+  // Rank across the grid (research/2026-12-09-rank-and-specialist-kanchas.md).
+  // Protzen (p. 118, after Niles) reads the kanchas' size, fitted street walls
+  // and double-jambed gates as marks of a class of high status, but does not
+  // say who lived in any one; the northern blocks are fieldstone and looser.
+  rank: {
+    south: p('Southern walled kanchas: households above the commoner baseline', 1, 'flag', 'sourced', 'protzen2014',
+      'Protzen p. 118: "aún se desconoce quiénes ocuparon las kancha"; size, fitted stone and double-jambed entrances indicate a class of high status (administrators, accountants and specialists with their families, or nobles of Cuzco as at Chinchero). Applies to the class, not to any one kancha.'),
+    tiers: p('Southern kanchas by tier, nearest the plaza first: lord, official or specialist family, retainers', [0.25, 0.5, 0.25], '', 'choice', 'protzen2014',
+      'No source gives shares or a gradient. Graded by distance to the plaza, after the Inca practice of ordering rank by nearness to the central space (comparison, not tied to a source read).'),
+    north: p('Northern fieldstone blocks: lodging and service compounds, households of the commoner kit', 1, 'flag', 'inferred', 'protzen2014',
+      'Protzen pp. 119–120, 474: unwalled, irregular, large buildings, no occupants named; their use against the south is an open question. Read here as service and lodging space.'),
+    northEmpty: p('Share of northern households away from their doors (lodgers, corvée)', 0.3, '', 'choice', null, 'Lodging space stands half empty with the levy away.'),
+    hallLodged: p('Share of bays in the great halls with someone\'s bedding and gear', 0.3, '', 'choice', 'morris2013',
+      'Morris reads the halls of the provincial centres as lodging for soldiers and corvée workers; with the levy away in June 1536 few are lodged.'),
+    servants: p('Servants about a lord: serving girls and women, an old doorkeeper', [2, 3], 'count', 'choice', 'guamanPoma1615',
+      'Guaman Poma\'s age grades: girls of about nine serve noblewomen, old men keep doors. No count in any source.'),
+    duho: p('Duho, at most one per kancha, in a lord\'s household', 1, 'count', 'sourced', 'cobo1895',
+      'Cobo Bk. 14 ch. 4: only caciques and lords by the Inca\'s grant sat on the duho. Rank shows in serving ware, cloth, the duho and servants, not in the cooking kit (Morris 2013 pp. 40–42).'),
+    painted: p('Share of stored and serving vessels that are painted, by tier: lord, official, retainer and north', [0.5, 0.25, 0.05], '', 'choice', 'morris2013',
+      'Morris 2013 pp. 40–42: in ordinary Huánuco Pampa houses large jars, sooted cooking pots and serving bowls with little paint; offering and elite contexts far more painted. Shares are choices.'),
+  },
+  // Kanchas given over to one work (research/2026-12-09-rank-and-specialist-kanchas.md
+  // §5.2). None is attested at Ollantaytambo; the kinds are attested in Inca centres.
+  special: {
+    weaving: p('One kancha of women weaving and brewing for the estate (aqllawasi type)', 1, 'count', 'inferred', 'morris2013',
+      'Huánuco Pampa unit VB5 (Morris 2013 pp. 72–77): a walled compound of 50 buildings with one entrance, 200–300 spindle whorls and over 100 other weaving tools in 20 excavated buildings, tonnes of large-jar sherds; read as aqllakuna making cloth and chicha. Its place at Ollantaytambo is a choice.'),
+    weavers: p('Women and girls at work in the weaving kancha at 09:00', [10, 16], 'count', 'choice', 'morris2013',
+      'Scaled from VB5 (2.5–5 people per building, Morris p. 73) to a kancha of four to six houses; an old overseer seated and an old man at the gate.'),
+    jars: p('Large brewing and storage jars in the weaving kancha', [4, 8], 'count', 'choice', 'morris2013', 'VB5: several thousand jars across 50 buildings (Morris pp. 72, 174); two grinding stones for the malt.'),
+    accounting: p('One kancha of the estate\'s accountants (khipukamayuq) and its administrator', 1, 'count', 'choice', 'protzen2014',
+      'Protzen p. 118 names "contadores" among the possible occupants; Morris p. 41: low stone benches and 60–80 % storage jars in Huánuco Pampa\'s storage-control buildings; khipu after Guaman Poma p. 337. Not attested at Ollantaytambo.'),
+    clerks: p('Khipukamayuq at work with the administrator', [2, 3], 'count', 'choice', 'morris2013'),
+  },
   // The household's state at 09:00, one per household with the woman at home
   // (a partition): the scene cards of the daily-round note, §7.
   cards: {

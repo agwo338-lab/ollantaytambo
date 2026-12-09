@@ -109,6 +109,8 @@ export const POSES = {
   // Women sit low on their heels, knees together, hands in the lap; men at
   // rest squat (Guaman Poma's seated figures; the people note).
   sit: pose({ lean: 8, hip: [[86, 4], [86, 4]], knee: [168, 168], point: true, shoulder: [[14, 10], [10, 10]], elbow: [62, 70], head: 10 }),
+  // Seated on a low stool (the duho), knees up, hands on the knees.
+  perch: pose({ lean: 10, hip: [[96, 12], [96, 12]], knee: [118, 118], shoulder: [[34, 12], [30, 12]], elbow: [40, 46], head: 6 }),
   squat: pose({ lean: 30, hip: [[100, 22], [100, 22]], knee: [150, 150], shoulder: [[52, 12], [40, 12]], elbow: [20, 30], head: 14 }),
   guard: pose({ shoulder: [[4, 7], [16, 10]], elbow: [12, 78] }),
   // At the meal, sitting low: a dish in the left hand at the lap, the right
@@ -352,7 +354,8 @@ export function person(o) {
   const J = skeleton(ps, b);
   // Set down: lowest of soles, knees and the seat touches the ground.
   const lows = [...J.legs.flatMap((l) => [l.toe.y - 0.02, l.heel.y - 0.025, l.knee.y - b.limb, l.ankle.y - b.limb * 0.8]), J.pelvis.y - 0.07];
-  const drop = Math.min(...lows);
+  // On a seat (`o.seat`, its height in metres) the seat bears the pelvis.
+  const drop = o.seat != null ? J.pelvis.y - 0.07 - o.seat / S : Math.min(...lows);
   const s = (v) => v3(v.x * S, (v.y - drop) * S, v.z * S);
   const out = [];
   const official = o.role === 'official', soldier = o.role === 'soldier';
