@@ -46,21 +46,132 @@ export function cob(l, d, color) {
 }
 export const rod = (r, length, color, seg = 5) => paint(new THREE.CylinderGeometry(r, r, length, seg).rotateZ(Math.PI / 2), color);
 
-/** Aryballos (urpu), after Met 310520 and Penn 31016: pointed base, ovoid body, flaring neck, two strap handles low on the body. */
+// --- Painted wares ------------------------------------------------------------
+// Cuzco-Inca polychrome after research/2026-12-09-painted-wares-and-kancha-details.md
+// §1.4: four layouts read off measured Met vessels (fern panel 1978.412.68,
+// rhomb band 1979.206.1094, zigzag in a frame 1970.246.7, roundels 66.30.6),
+// the design on the front (the nubbin side) only. Heights here run from the
+// base (v = 0) to the rim (v = 1); the research's fractions run from the rim.
+const PW = () => V.wares.colours; // cream, orange, red, black, white, brown-black
+
+/** Profile points resampled to about `n` rows, so that vertex colours can carry a design. */
+function densify(prof, n) {
+  const out = [prof[0]];
+  const seg = (i) => Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]);
+  let total = 0;
+  for (let i = 1; i < prof.length; i++) total += seg(i);
+  for (let i = 1; i < prof.length; i++) {
+    const [r0, y0] = prof[i - 1], [r1, y1] = prof[i];
+    const k = Math.max(1, Math.round((seg(i) / total) * n));
+    for (let j = 1; j <= k; j++) out.push([r0 + ((r1 - r0) * j) / k, y0 + ((y1 - y0) * j) / k]);
+  }
+  return out;
+}
+
+/**
+ * A turned form whose columns stand at the given angles (radians, from +z,
+ * ascending over one turn): dense where a design is painted, sparse behind.
+ */
+function latheAt(profile, angles, color) {
+  const pos = [], idx = [], n = angles.length;
+  for (const [r, y] of profile) for (const a of angles) pos.push(r * Math.sin(a), y, r * Math.cos(a));
+  for (let i = 0; i < profile.length - 1; i++) for (let j = 0; j < n; j++) {
+    const a = i * n + j, b = i * n + ((j + 1) % n), c = a + n, d = b + n;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return paint(g, color);
+}
+/** Column angles: `step` apart within `reach` of the front, `back` apart behind. */
+function frontAngles(reach, step, back) {
+  const out = [];
+  for (let a = -Math.PI; a < Math.PI - 1e-6;) { out.push(a); a += Math.abs(a) < reach || Math.abs(a + back) < reach ? step : back; }
+  return out;
+}
+
+/** The painted aryballos' colour at (v, a): v height fraction, a angle from the front (radians). */
+function urpuDesign(style, v, a) {
+  const [cream, orange, red, black, white, brownBlack] = PW();
+  const aa = Math.abs(a);
+  if (style === 'fern') {
+    if (v > 0.76) return Math.abs(((v - 0.76) * 60) % 1 - 0.5) < 0.12 && v < 0.94 ? white : orange;
+    if (v > 0.12 && v < 0.66 && aa < 0.6) {
+      if (aa < 0.12) return ((v * 45) % 1) < 0.28 ? black : red; // the ladder
+      if (aa < 0.18) return ((v * 70 + aa * 40) % 1) < 0.5 ? black : orange; // hatched band
+      const u = (aa - 0.18) / 0.42; // herringbone (ferns), chevrons pointing up
+      return ((v * 30 + Math.abs(u - 0.5) * 3) % 1) < 0.35 ? black : orange;
+    }
+    return orange;
+  }
+  if (style === 'rhomb') {
+    if (v > 0.76) return red;
+    if (v > 0.18 && v < 0.4 && aa < 1.1) {
+      if (Math.abs(v - 0.245) < 0.006 || Math.abs(v - 0.335) < 0.006) return white;
+      const cell = 0.22, x = ((a / cell) % 1 + 1.5) % 1 - 0.5;
+      if (v > 0.25 && v < 0.33) { const d = Math.abs(x) / 0.5 + Math.abs(v - 0.29) / 0.04; return d < 0.75 ? red : d < 1 ? white : brownBlack; }
+      const vv = v < 0.29 ? (v - 0.18) / 0.06 : (0.4 - v) / 0.06; // small triangles pointing in
+      return Math.abs(x) < 0.5 * vv ? red : brownBlack;
+    }
+    return brownBlack;
+  }
+  if (style === 'zigzag') {
+    if (v > 0.75 && v < 0.8) return ((v - 0.75) * 80) % 1 < 0.4 ? black : cream;
+    if (v > 0.07 && v < 0.45 && aa < 0.9) {
+      for (const e of [0.07, 0.45]) for (const k of [0, 1, 2]) if (Math.abs(v - (e + (e < 0.2 ? 1 : -1) * k * 0.014)) < 0.004) return black;
+      const t = (a / 0.9 + 1) / 2, zig = 0.12 + 0.24 * Math.abs(((t * 2) % 1) * 2 - 1);
+      if (Math.abs(v - zig) < 0.03) return black;
+      const gap = Math.abs(((t * 2 + 0.5) % 1) * 2 - 1); // a nested square in each gap
+      const sq = Math.max(Math.abs(gap - 0.5) * 0.7, Math.abs(v - (v > zig ? 0.37 : 0.15)) / 0.06);
+      return sq < 0.25 && sq > 0.15 ? black : cream;
+    }
+    return cream;
+  }
+  // Roundels: red discs, staggered, all over the body, a dot between.
+  if (v > 0.78) return ((v * 40) % 1 < 0.2 && ((a * 6) % 1 + 1) % 1 < 0.2) ? red : cream;
+  if (v < 0.08) return cream;
+  const row = Math.floor(v / 0.18), off = row % 2 ? 0.5 : 0;
+  const x = ((a / 0.7 + off) % 1 + 1) % 1 - 0.5, y = (v / 0.18) % 1 - 0.5;
+  const d = Math.hypot(x * 0.3, y * 0.18) / 0.09; // in units of the height (the body's radius about 0.43 of it)
+  return d < 1 ? red : Math.hypot(x, y) > 0.62 && Math.hypot(x, y) < 0.68 ? black : cream;
+}
+
+/** A painted aryballos (Cuzco-Inca polychrome) in one of the four layouts, or a random one. */
+export function paintedUrpu(h, rng, style = null) {
+  const shares = V.wares.styles;
+  if (!style) { let u = rng(); style = Object.keys(shares).find((k) => (u -= shares[k]) <= 0) ?? 'fern'; }
+  const w = V.urpu.widthRatio / 2;
+  const prof = densify([[0, 0], [0.07, 0.025], [0.22, 0.12], [0.34, 0.26], [0.4, 0.38], [w, 0.47], [0.4, 0.58], [0.31, 0.68], [0.17, 0.76],
+    [0.115, 0.8], [0.11, 0.88], [0.14, 0.95], [0.2, 1.0], [0.17, 1.0], [0.1, 0.97], [0, 0.95]], 56).map(([r, y]) => [r * h, y * h]);
+  const tone = 0.92 + 0.14 * rng();
+  const angles = style === 'roundel' ? frontAngles(4, 0.08, 0.08) : frontAngles(style === 'rhomb' ? 1.2 : 0.95, 0.06, 0.4);
+  const out = [latheAt(prof, angles, (x, y, z) => scale(urpuDesign(style, y / h, Math.atan2(x, z)), tone))];
+  const body = urpuDesign(style, 0.47, Math.PI);
+  for (const s of [-1, 1]) out.push(ellipsoid(0.035 * h, 0.06 * h, 0.05 * h, scale(body, tone * 0.9), 5).translate(s * (w + 0.02) * h, 0.42 * h, 0));
+  out.push(ellipsoid(0.03 * h, 0.03 * h, 0.04 * h, scale(urpuDesign(style, 0.72, Math.PI), tone), 4).translate(0, 0.7 * h, 0.3 * h));
+  return out;
+}
+
+/**
+ * Aryballos (urpu), after Met 310520 and Penn 31016: pointed base, ovoid
+ * body, flaring neck, two strap handles low on the body. The everyday jar:
+ * slipped red at the neck, a dark line at its foot, the body plain (Morris
+ * 2013 pp. 40–42: little paint in ordinary houses); the painted ones are
+ * `paintedUrpu`.
+ */
 export function urpu(h, rng, seg = 12) {
   const [buff, cream, maroon, black] = V.urpu.colours;
   const w = V.urpu.widthRatio / 2;
   const prof = [[0, 0], [0.07, 0.025], [0.22, 0.12], [0.34, 0.26], [0.4, 0.38], [w, 0.47], [0.4, 0.58], [0.31, 0.68], [0.17, 0.76],
     [0.115, 0.8], [0.11, 0.88], [0.14, 0.95], [0.2, 1.0], [0.17, 1.0], [0.1, 0.97], [0, 0.95]].map(([r, y]) => [r * h, y * h]);
-  // Bands as in the Met piece: maroon neck, black line at the neck's foot,
-  // cream panel on the front of the body with dark lattice, buff elsewhere.
+  // Maroon neck and shoulder, a black line at the neck's foot, buff body.
   const color = (x, y, z) => {
     const v = y / h;
     if (v > 0.94) return maroon;
     if (v > 0.78) return mix(maroon, buff, 0.25);
     if (v > 0.74) return black;
-    const front = Math.atan2(x, z);
-    if (v > 0.3 && v < 0.68 && Math.abs(front) < 0.9) return (Math.round(v * 30) + Math.round(front * 6)) % 3 === 0 ? black : cream;
     if (v > 0.68) return maroon;
     return buff;
   };
@@ -90,6 +201,32 @@ export function kero(h, rng, seg = 8) {
   const prof = [[0, 0], [0.36, 0], [0.37, 0.03], [0.48, 1.0], [0.44, 1.0], [0.33, 0.1], [0, 0.1]].map(([r, y]) => [r * h, y * h]);
   const tone = 0.85 + 0.3 * rng();
   return [lathe(prof, seg, (x, y) => scale(Math.abs(y / h - 0.55) < 0.06 || Math.abs(y / h - 0.8) < 0.04 ? band : wood, tone))];
+}
+
+/**
+ * Painted plate (Bingham type 11, Meyers 13): cream slip inside, a red rim
+ * line, a cross-hatched ring and a small rhomb at the centre (the banded
+ * layout is a choice: no plate was read), the bird-head handle on the rim
+ * and a pair of nubbins opposite.
+ */
+export function paintedPlate(rng) {
+  const [h, w] = V.plate;
+  const r = w / 2;
+  const [cream, , red, black] = PW();
+  const slip = [0.3, 0.1, 0.06];
+  const prof = densify([[0, 0], [r * 0.55, 0], [r * 0.9, h * 0.6], [r, h], [r * 0.9, h], [0, h * 0.35]], 12);
+  const tone = 0.9 + 0.15 * rng();
+  const inside = (x, z) => {
+    const d = Math.hypot(x, z) / r, a = Math.atan2(x, z);
+    if (d > 0.84) return red;
+    if (d > 0.6 && d < 0.78) return ((a * 8 + d * 10) % 1 + 1) % 1 < 0.3 || ((a * 8 - d * 10) % 1 + 1) % 1 < 0.3 ? black : cream;
+    if (Math.abs(x) / 0.25 + Math.abs(z) / 0.35 < r) return red;
+    return cream;
+  };
+  const out = [lathe(prof, 24, (x, y, z, nx, ny) => scale(ny > 0.3 && y > h * 0.3 ? inside(x, z) : slip, tone))];
+  out.push(ellipsoid(0.018, 0.014, 0.026, scale(slip, tone), 4).translate(0, h + 0.004, r + 0.014)); // the bird's head
+  for (const s of [-1, 1]) out.push(ellipsoid(0.008, 0.008, 0.01, scale(slip, tone), 4).translate(s * 0.012, h, -r - 0.006));
+  return out;
 }
 
 /** Handled plate (Bingham 1915, type 11), red slip. */

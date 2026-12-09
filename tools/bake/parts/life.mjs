@@ -87,6 +87,8 @@ const ENTRIES = {
   lord: { label: 'The head of a household of rank at his meal, served', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: the duho only for lords; ch. 5: the meal at eight or nine. Protzen p. 118 (after Niles): the kanchas\' fitted stone and double-jambed gates mark a class of high status. Which kancha housed a lord is a choice (nearest the plaza)' },
   accounts: { label: 'Accountants (khipukamayuq) at work before the administrator', evidence: 'choice', source: 'protzen2014', ref: 'P. 118: administrators, accountants and specialists among the possible occupants of the kanchas; khipu and counting stones after Guaman Poma p. 337 and Acosta; storage jars after Morris 2013 p. 41. Not attested at Ollantaytambo' },
   weavers: { label: 'Women weaving and brewing for the estate', evidence: 'choice', source: 'morris2013', ref: 'Pp. 72–77: Huánuco Pampa unit VB5, a walled compound with one entrance, hundreds of spindle whorls and weaving tools and tonnes of large-jar sherds, read as aqllakuna making cloth and chicha. Not attested at Ollantaytambo' },
+  painted: { label: 'Painted pottery (Cuzco-Inca polychrome)', evidence: 'inferred', source: 'metCollection', ref: 'Layouts measured off Met 1978.412.68 (fern panel), 1979.206.1094 (rhomb band), 1970.246.7 (zigzag), 66.30.6 (roundels); plates after Bingham type 11 with a banded interior (choice). More in households of rank: Morris 2013 pp. 40–42 finds little paint in ordinary houses; shares by tier are choices' },
+  paintedband: { label: 'Black band painted across the walls and niches of the principal house', evidence: 'inferred', source: 'protzen2014', ref: 'Ch. 13: a black band across walls and niches at the Qorikancha and the Choqana fort; Cobo Bk. 14 ch. 3: chiefs\' houses painted, ordinary ones not. Only in the principal house of the highest-ranking kancha (choice)' },
   lodging: { label: 'Bedding and gear of people lodged in the great hall', evidence: 'choice', source: 'protzen2014', ref: 'Protzen pp. 119–120: the hall of block 15 probably not for public use; Morris (Huánuco Pampa) reads such halls as lodging for soldiers and corvée workers. Lightly used with the levy away' },
   empty: { label: 'Doorway shut: nobody at home', evidence: 'sourced', source: 'cobo1895', ref: 'Bk. 14 ch. 3: no fixed doors; the doorway closed with a cane hurdle and stones propped against it to show nobody is home' },
 };
@@ -211,6 +213,7 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
     const [tl, to] = HS.rank.tiers;
     south.forEach((c, i) => { const u = (i + 0.5) / south.length; c.rank = u < tl ? 'lord' : u < tl + to ? 'official' : 'retainer'; });
     for (const c of courts) if (!c.rank) c.rank = c.zone === 'north' ? 'north' : 'retainer';
+    if (south[0]) south[0].top = true; // the highest-ranking kancha: its principal house is painted
     // The accountants nearest the plaza and its stores; the weavers mid-town,
     // in a court with room for their looms (three houses or more).
     const officials = south.filter((c) => c.rank === 'official');
@@ -303,6 +306,9 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
       continue;
     }
 
+    // Painted wares by the court's tier (HOUSEHOLDS.rank.painted).
+    const [pl, po, pr] = HS.rank.painted;
+    const paintShare = { lord: pl, official: po }[h.court?.rank] ?? pr;
     // Inside, per room: the stove beside the first door, the household's
     // pots by it, the bedding along the far wall, stores in the corners.
     const rooms = h.divider
@@ -341,7 +347,8 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
           const fz = hz + inward * (W / 2 + 0.35);
           put('pottery', O.olla(V.olla.height[0], r, false), world(hx - side * 0.15, fz), f);
           const plates = 1 + Math.floor(r() * 3);
-          put('pottery', Array.from({ length: plates }, (_, i) => O.plate(r).map((g) => g.translate(0, i * 0.02, 0))).flat(), world(hx + side * 0.2, fz + inward * 0.1), dir(r() - 0.5, inward));
+          const fine = r() < paintShare;
+          put(fine ? 'painted' : 'pottery', Array.from({ length: plates }, (_, i) => (fine ? O.paintedPlate(r) : O.plate(r)).map((g) => g.translate(0, i * 0.02, 0))).flat(), world(hx + side * 0.2, fz + inward * 0.1), dir(r() - 0.5, inward));
           if (r() < 0.6) for (const s of [-1, 1]) put('kero', O.kero(V.kero, r), world(hx + side * 0.45 + s * 0.09, fz), f);
         }
       }
@@ -375,9 +382,9 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
       for (let k = 0, placed = 0; k < 16 && placed < vessels && (zEnd - z) * inward < 0; k++, z -= inward * (0.28 + 0.3 * r())) {
         const p = world(sideX + sx * (0.26 + (r() < 0.25 ? 0.25 : 0.08) * r()), z);
         if (!taken.clear(p, 0.14)) continue;
-        const v = T.storedVessel(r, clothes);
+        const v = T.storedVessel(r, clothes, paintShare);
         clothes = false;
-        put('stores', v.parts, p, dir(sx * (r() - 0.5), inward), { tilt: v.tilt });
+        put(v.painted ? 'painted' : 'stores', v.parts, p, dir(sx * (r() - 0.5), inward), { tilt: v.tilt });
         placed++;
         if (r() < 0.2) {
           const q = world(sideX + sx * 0.75, z + inward * 0.1 * (r() - 0.5));
@@ -397,6 +404,15 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
   for (const h of homes) cards[h.card] = (cards[h.card] ?? 0) + 1;
   console.log(`life: ${homes.length} households; ${Object.entries(cards).map(([k, n]) => `${n} ${k}`).join(', ')}`);
 
+  // The principal house of the highest-ranking kancha: one black band across
+  // its inner walls and niches (painted-wares research §2.2, option A).
+  {
+    const top = courts.find((c) => c.top);
+    const principal = houses.filter((h) => h.use === 'house' && h.court === top && !h.divider).sort((a, b) => b.L * b.depth - a.L * a.depth)[0];
+    if (principal) put('paintedband', paintedBand(principal), { x: 0, z: 0 }, { x: 0, z: 1 }, { y: 0 });
+    if (principal && process.env.LIFE_WHERE) { const c = principal.world(principal.L / 2, principal.depth / 2), d = principal.world(principal.L / 2, principal.depth + 3); console.log(`life: principal house centre ${c.x.toFixed(1)} ${c.z.toFixed(1)} door side ${d.x.toFixed(1)} ${d.z.toFixed(1)} L ${principal.L.toFixed(1)} depth ${principal.depth.toFixed(1)} level ${principal.level.toFixed(2)}`); }
+  }
+
   decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance, inHouse, counts });
 
   populate({ put, taken, houses, courts, anchors, ground, free, freeRect, inHouse, spots, rng });
@@ -414,6 +430,57 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
     name: 'life', label: 'Articles of daily life', article: ARTICLE, evidence: 'choice', sky: 1 / 3,
     geometry, albedo, features: { keys, ids }, collide: false, footprint: 0.08, bias: 0.01, tile: 25, step: [0.002, 0.002, 0.002], // small tiles: the viewer culls them by distance
   };
+}
+
+/**
+ * A black band painted round the inside of house `h`, across its niches,
+ * built in world coordinates (place at the origin with y 0): strips on the
+ * four inner faces at mid-niche height, broken at the doorways, and the same
+ * band on the back of each niche it crosses. Faces are subdivided so that
+ * the baked light varies along them.
+ */
+function paintedBand(h) {
+  const B = HS.rank.band;
+  const y0 = h.level + B.centre - B.width / 2, y1 = h.level + B.centre + B.width / 2;
+  const x0 = h.t, x1 = h.L - h.t, z0 = h.back, z1 = h.depth - h.t, eps = 0.006;
+  const out = [];
+  const strip = (pa, pb) => { // pa, pb: [u, v] in the house frame
+    const len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+    if (len < 0.05) return;
+    const n = Math.max(1, Math.ceil(len / 0.4)), pos = [], idx = [];
+    for (let i = 0; i <= n; i++) {
+      const u = pa[0] + ((pb[0] - pa[0]) * i) / n, v = pa[1] + ((pb[1] - pa[1]) * i) / n;
+      const w = h.world(u, v);
+      pos.push(w.x, y0, w.z, w.x, y1, w.z);
+      if (i) { const k = 2 * i; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    // Face the room: flip if the normal points away from the house's middle.
+    const c = h.world(h.L / 2, h.depth / 2), m = h.world((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2), nn = g.attributes.normal.array;
+    if (nn[0] * (c.x - m.x) + nn[2] * (c.z - m.z) < 0) { g.setIndex(idx.map((_, i) => idx[i - (i % 3) + [0, 2, 1][i % 3]])); g.computeVertexNormals(); }
+    out.push(O.paint(g, B.colour));
+  };
+  // Gaps for the doorways taller than the band's foot, along each face.
+  const gaps = (doors) => doors.filter((d) => (d.height ?? 2) > B.centre - B.width).map((d) => [h.t + d.at - d.width / 2, h.t + d.at + d.width / 2]);
+  const run = (a, b, holes, at) => {
+    let s = a;
+    for (const [g0, g1] of holes.sort((p, q) => p[0] - q[0])) { if (g1 <= s || g0 >= b) continue; if (g0 > s) at(s, g0); s = Math.max(s, g1); }
+    if (s < b) at(s, b);
+  };
+  run(x0, x1, gaps(h.front), (a, b) => strip([a, z1 - eps], [b, z1 - eps]));
+  run(x0, x1, h.frontBoth ? gaps(h.backDoors) : [], (a, b) => strip([b, z0 + eps], [a, z0 + eps]));
+  strip([x0 + eps, z0], [x0 + eps, z1]);
+  strip([x1 - eps, z1], [x1 - eps, z0]);
+  // Across each niche at the band's height: on its back, 0.22 m behind the point on its floor.
+  for (const n of h.niches ?? []) {
+    if (n.sill + n.height < B.centre - B.width / 2 || n.sill > B.centre + B.width / 2) continue;
+    const back = { x: n.x - n.open.x * 0.22, z: n.z - n.open.z * 0.22 }, along = { x: n.open.z, z: -n.open.x }, hw = (n.width * 0.9) / 2;
+    strip([back.x - along.x * hw, back.z - along.z * hw], [back.x + along.x * hw, back.z + along.z * hw]);
+  }
+  return out;
 }
 
 /**

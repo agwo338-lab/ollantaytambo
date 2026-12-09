@@ -194,6 +194,39 @@ cutting of the maize and its carrying to the houses in May, the month of
 May and June and freeze-dried into chuño by spreading them on the ground to
 take the sun by day and the frost by night.[^cobo-maize]
 
+## Rank and craft
+
+Who lived in the kanchas of Ollantaytambo is not known. Protzen, following
+Niles, reads their size, their street walls of fitted stone and their
+double-jambed gateways as marks of a class of high status, which could have
+been administrators, accountants and specialists with their families, or
+nobles from Cusco; no excavation inside a kancha has identified the
+occupants of any one.[^protzen-1] At Huánuco Pampa, Craig Morris found the
+cooking equipment of ordinary houses much alike: large jars, sooted cooking
+pots and serving bowls, with little paint, while painted wares were far more
+common in offering and elite contexts.[^morris-houses] Besides the *duho*
+and the painted walls of chiefs' houses noted above, Protzen describes a black band
+painted across walls and niches at the Qorikancha in Cusco and at the fort of
+Choqana.[^protzen-13]
+
+Some compounds were given over to one kind of work. Unit VB5 at Huánuco
+Pampa, a walled compound of about fifty buildings entered by a single
+gateway, yielded several hundred spindle whorls, more than a hundred other
+weaving tools and tonnes of sherds of large jars; Morris interprets it as the
+quarters of chosen women (*aqllakuna*) who wove cloth and brewed chicha for
+the state.[^morris-vb5]
+
+Inca polychrome pottery was painted in white, red and black on a red,
+orange or cream ground, in a repertoire of geometric designs: ferns,
+rhombs, bands, checkers, triangles and cross-hatching.[^rowe-pottery] The
+painted forms were the aryballos, the shallow handled plate and the deep
+dish; the pedestalled cooking pot and its cover were left
+plain.[^bingham] On the aryballos the design occupies the front, the side
+of the small modelled head on the shoulder: on vessels in the Metropolitan
+Museum of Art it is a vertical panel of ladder and fern motifs, a band of
+rhombs between rows of small triangles, a zigzag framed by triple lines, or
+red roundels over a cream body.[^met-wares]
+
 ## In the model
 
 The reconstruction furnishes its kanchas from these sources, as an
@@ -232,6 +265,26 @@ streets. Sizes follow Cobo, Rowe, Bingham and museum pieces where they give
 them; the shares of each household state, the counts per house and the
 layout of each task are choices.
 
+The southern kanchas are graded by rank, a modelling choice: a quarter of
+them, nearest the plaza, house a lord, half an official or specialist
+family and a quarter retainers, while the compounds of the northern blocks
+keep the plainer household and stand a third empty. Before the principal
+house of each lord's kancha an old man sits on a *duho* at his meal, a
+mantle laid before him with a painted plate and a cup, a girl kneeling to
+serve and women bringing the dishes. About half the stored aryballoi and
+plates in a lord's houses are painted, a quarter in an official's and one in
+twenty elsewhere, in the four layouts above; the plates carry a red rim, a
+cross-hatched ring and a small rhomb, an arrangement chosen for want of a
+measured example. The principal house of the highest-ranking kancha has a
+black band painted round its inner walls and through its niches at
+mid-niche height, after Choqana. One kancha of the official tier is given
+to the estate's accountants, who squat with their knotted cords (*khipu*)
+round a cloth of counting pebbles before the administrator; another to women
+weaving at a loom before every door, with a brewery of fermenting jars, a
+fire and two grinding stones, after Huánuco Pampa VB5. Neither use is
+attested at Ollantaytambo. Bedding and bundles lie in a few bays of the
+great halls on the plaza, as lodging lightly used with the levy away.
+
 Cane hurdles lean beside some doorways and bundles of maize stalks against
 some fronts; clay grain bins stand in the court corners. Ducks keep to the
 courts, dogs lie in the courts and streets, and a girl drives a few llamas
@@ -242,8 +295,7 @@ are described in
 house doors in ten have a trade emblem hung beside them, after Betanzos: a
 llama's jaw, a bunch of cobs, feathers with an egg or a coiled sling. Some
 empty niches hold a stone llama after the Metropolitan Museum's piece, a few
-grain bins carry a banded cloth and cobs on the lid, one house near the plaza
-has a duho with a mantle and a rush mat before its door, some courts have a
+grain bins carry a banded cloth and cobs on the lid, some courts have a
 stack of dung cakes, a cantuta bush or a blanket on a cord between two facing
 stone rings, and bundles of firewood lean on the street walls. All of these
 placements are choices; there are no hangings, curtains, benches or plants
@@ -288,4 +340,10 @@ that day. The values are listed in [Model parameters](model-parameters.md).
 [^garcilaso-4]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. IV chs. 12–13.
 [^garcilaso-6]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. VI ch. 1.
 [^guamanpoma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 245–249, 1156. https://poma.kb.dk/
+[^protzen-1]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Ch. 1, "El asentamiento".
+[^protzen-13]: Protzen (2014), ch. 13 and Fig. 13.24.
+[^morris-houses]: Morris, Craig (2013). *El palacio, la plaza y la fiesta en el Imperio inca*. Lima: Instituto de Estudios Peruanos / Fondo Editorial PUCP. Pp. 40–42.
+[^morris-vb5]: Morris (2013), pp. 72–77.
+[^rowe-pottery]: Rowe (1946), pp. 243–244.
+[^met-wares]: Metropolitan Museum of Art, New York, objects 1978.412.68, 1979.206.1094, 1970.246.7 and 66.30.6.
 [^cane]: Cane, Rebecca M. (2011). *Changing Xauxa Foodways: A Paleoethnobotanical Study of Domestic Structures in the Mantaro Valley, Peru, Before and After the Inka Conquest*. PhD dissertation, University of California, Berkeley. https://escholarship.org/uc/item/44t6h1qd

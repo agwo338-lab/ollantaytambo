@@ -140,7 +140,11 @@ kneeling at the grinding stones, sorting the potato heaps, spinning, sitting
 with children or carrying loads, with children playing; in the streets
 women spinning as they walk, people carrying bundles and sacks, and girls
 driving llamas; in the plaza groups talking and seated, two officials, a few
-armed men and a small llama train with its drivers. Statures follow Verano,
+armed men and a small llama train with its drivers. In the courts of the
+kanchas graded highest, old lords sit on their stools at the morning meal,
+served by girls and women, and in one court the estate's accountants work
+with their knotted cords (see
+[Daily life in the kanchas](daily-life-in-the-kanchas.md)). Statures follow Verano,
 a fifth of adults have the bound head shape, and dress follows Cobo's
 measurements. Tunics and dresses are of undyed wool; dyed colour is
 confined to belts, headbands, head cloths and the stripes of shawls, with a

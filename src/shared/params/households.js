@@ -32,6 +32,12 @@ export const HOUSEHOLDS = {
     north: p('Northern fieldstone blocks: lodging and service compounds, households of the commoner kit', 1, 'flag', 'inferred', 'protzen2014',
       'Protzen pp. 119–120, 474: unwalled, irregular, large buildings, no occupants named; their use against the south is an open question. Read here as service and lodging space.'),
     northEmpty: p('Share of northern households away from their doors (lodgers, corvée)', 0.3, '', 'choice', null, 'Lodging space stands half empty with the levy away.'),
+    band: {
+      centre: p('Painted band: height of its middle above the floor (mid-niche)', 1.8, 'm', 'inferred', 'protzen2014',
+        'Ch. 13, Fig. 13.24: at Choqana a black band runs across the wall and through a niche at mid-niche height; niche sill 1.35 m and height 0.9 m here.'),
+      width: p('Painted band: width', 0.13, 'm', 'choice', 'protzen2014', 'Not given; 0.12–0.15 m proposed in the painted-wares research §2.2.'),
+      colour: p('Painted band: black over clay plaster, linear albedo', [0.035, 0.03, 0.027], 'linear RGB', 'choice', null, 'No measurement; a dull carbon black.'),
+    },
     hallLodged: p('Share of bays in the great halls with someone\'s bedding and gear', 0.3, '', 'choice', 'morris2013',
       'Morris reads the halls of the provincial centres as lodging for soldiers and corvée workers; with the levy away in June 1536 few are lodged.'),
     servants: p('Servants about a lord: serving girls and women, an old doorkeeper', [2, 3], 'count', 'choice', 'guamanPoma1615',

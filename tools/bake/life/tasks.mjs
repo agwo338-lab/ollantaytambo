@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { HOUSEHOLDS, LIFE, TOWN, values } from '../../../src/shared/params/index.js';
-import { box, cob, ellipsoid, kero, lathe, olla, paint, plate, rod, urpu } from './objects.mjs';
+import { box, cob, ellipsoid, kero, lathe, olla, paint, paintedPlate, paintedUrpu, plate, rod, urpu } from './objects.mjs';
 
 const V = values(LIFE);
 const H = values(HOUSEHOLDS);
@@ -118,9 +118,9 @@ export function decal(w, d, n, fn) {
 
 /** Food in a dish: mote (boiled maize), locro (stew) or cancha (toasted maize). */
 const FOOD = { mote: [0.5, 0.42, 0.24], locro: [0.36, 0.16, 0.05], cancha: [0.4, 0.22, 0.07], potato: [0.42, 0.33, 0.18] };
-export function servedPlate(rng, food = 'mote', eaten = 0) {
+export function servedPlate(rng, food = 'mote', eaten = 0, painted = false) {
   const [h, w] = V.plate;
-  const out = plate(rng);
+  const out = painted ? paintedPlate(rng) : plate(rng);
   if (eaten < 1) out.push(mound(w * 0.32 * (1 - eaten * 0.6), 0.025 * (1 - eaten), FOOD[food], 6, rng).translate(0, h * 0.7, 0));
   return out;
 }
@@ -564,7 +564,8 @@ export function pithos(rng, clothes = false) {
 }
 
 /** One stored vessel, drawn by the registry's shares: a cooking pot (upright, covered, or upside down), an aryballos or a wide jar. */
-export function storedVessel(rng, clothes = false) {
+/** `painted`: the chance that an aryballos is a painted one (HOUSEHOLDS.rank.painted by tier). */
+export function storedVessel(rng, clothes = false, painted = 0) {
   if (clothes) return { parts: pithos(rng, true), tilt: 0 };
   const [pot, ary] = S.mix, u = rng();
   if (u < pot) {
@@ -573,7 +574,11 @@ export function storedVessel(rng, clothes = false) {
     if (v < 0.3) return { parts: olla(h, rng, false, 7).map((g) => g.rotateX(Math.PI).translate(0, h * 1.0, 0)), tilt: 0 };
     return { parts: olla(h, rng, v < 0.65, 7), tilt: 0.04 };
   }
-  if (u < pot + ary) return { parts: urpu(V.urpu.medium[0] + rng() * (V.urpu.large - V.urpu.medium[0]), rng, 9), tilt: 0.12 };
+  if (u < pot + ary) {
+    const h = V.urpu.medium[0] + rng() * (V.urpu.large - V.urpu.medium[0]);
+    const p = rng() < painted;
+    return { parts: p ? paintedUrpu(h, rng) : urpu(h, rng, 9), tilt: 0.12, painted: p };
+  }
   return { parts: pithos(rng), tilt: 0 };
 }
 
@@ -694,7 +699,7 @@ export function countingCloth(rng) {
 export function lordsCloth(rng, food = 'locro') {
   const band = mix(RED, YELLOW, 0.3);
   const out = [spreadCloth(0.9, 0.7, (x, z) => (Math.abs(Math.abs(z) - 0.27) < 0.04 ? band : Math.abs(z) > 0.31 ? RED : scale(CREAM, 0.95)), rng)];
-  out.push(...servedPlate(rng, food, 0.2).map((g) => g.translate(-0.15, 0.02, 0.05)));
+  out.push(...servedPlate(rng, food, 0.2, true).map((g) => g.translate(-0.15, 0.02, 0.05)));
   out.push(...kero(V.kero, rng, 8).map((g) => g.translate(0.2, 0.02, -0.05)));
   return out;
 }

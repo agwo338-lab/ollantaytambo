@@ -28,7 +28,7 @@ history), **dropped**.
 | T12 | Interior posts or hip frame in the open halls and Manyaraki Hall A (Lee 1998: posts at Inkallacta, unverified) | roofs 6 | open | Model: hipped frames of common, jack and hip rafters without posts (choice) |
 | T13 | G&M pp. 300–315 (roof chapter with figures); Guaman Poma's house drawings beyond p. 1160; open-licence photographs of reconstructed understructures (Machu Picchu, Inkallajta) | roofs 7, 9, 10 | open | |
 | T14 | Measured reflectance of dry ichu, new and weathered | roofs 8, thatch-appearance 4 | open | Model: weathered [0.15, 0.125, 0.09], new [0.30, 0.22, 0.10] (choices); 70/20/10 % weathered, mid, new roofs |
-| T15 | Painted decoration on the town's plaster; plaster renewal and loss; whether the gate jambs and lintels were plastered; adobe sizes in kancha gables | walls 5, 6, 8, 9 | open | Model: no paint (`town.wall.paintedBands` 0, inferred), worn foot 0.45 m, bare gate stone |
+| T15 | Painted decoration on the town's plaster; plaster renewal and loss; whether the gate jambs and lintels were plastered; adobe sizes in kancha gables | walls 5, 6, 8, 9; painted-wares 2 | partial | Painted-wares run: black bands attested at the Qorikancha and Choqana (Protzen Fig. 13.24), red plaster at Soq'amarka; Cobo's painted chiefs' houses. Model: one black band inside the principal house of the top court (inferred), all else plain; worn foot 0.45 m, bare gate stone |
 | T16 | Mapping of model block rows to Protzen's blocks 17–21; whether the N–S alley in 18 and 20 is Inca; whether 14 and 16 were unwalled groups like 15; northern gates | entrances 1, 5, 6, 7 | modelled | entrances 4.2: the deep row is built as W/E compounds either side of a 1.8 m N–S alley with a drain (`town.north`), buildings in the northern 34 m around a court, a gate from the long street straight into it, open yards to the south (footprints choice). Row 4 west (block 14) is still a standard kancha block. Open: the block mapping; the alley's date; 14 and 16 |
 | T17 | Gate sizes and jamb recess of K2E and K13W; position of the gate along hall A's back wall; sill and court levels | entrances 2, 3, 4 | partial | Block 7 gates traced (0.70–0.75 m passages, with 0.1 m added for the drawn lines). Position answered from Fig. 2.13: both gates of block 7 open 1.25–1.5 m from the inner face of A's south end wall, beside A's side door to the south corner court (`town.kancha.gate`, 2026-12-09); the inferred gates of blocks 2, 3, 5, 6 and the typological gates follow it. With spans scaled to the block, every southern block now has hall A (`town.gate.directBelow` no longer applies there); hall A's floor at street level plus a 0.1 m sill (`town.gate.sill`, choice). Open: gate sizes (typological gates 1.6 m, a choice, against 0.70–0.75 m in block 7); Figs. 2.16, E.3, 15.5; Bingham map 554 |
 | T18 | Where the estate's lord lodged (Q'ellu Raqay or a town compound) | review 9 | open | Nothing in the model marks it |
@@ -36,6 +36,9 @@ history), **dropped**.
 | T20 | Guaman Poma's house drawings beyond p. 1160: ridge, eave, cord nets; whether field cords showed on Inca roofs | thatch-appearance 2, 7 | open | |
 | T21 | Garcilaso Bk. VI ch. 4 in Spanish on thickness and the clipped eave (Squier's translation is loose) | thatch-appearance 3 | open | |
 | T22 | Thatch thickness at the eave on dated reconstructions; whether Sondor-huasi's stepped, tile-like edge applied to rectangular houses; the model followed at Machu Picchu | thatch-appearance 6, 8, 9 | open | Model: 0.25–0.30 m lip from a Machu Picchu photograph (inferred) |
+| T23 | Black band heights and motifs in highland Inca interiors (Niles 1999: 298; Protzen 1993: 237, 2005; Huánuco Pampa, Inkallajta, Machu Picchu, Chinchero plaster reports) | painted-wares 2 | open | Model: centre 1.8 m, mid-niche as at Choqana |
+| T24 | House C stair: count, tread size, projection and rise (Protzen Figs. 2.18, K7E mirror); the front wall of the upper floor (Figs. 2.14–2.15); whether the upper floor opened to the court | painted-wares 4 | open | Not modelled |
+| T25 | Gate fastener (sujetador) height and recess size (Protzen Figs. 2.16, 2.17, 13.3) | painted-wares 4 | open | Not modelled |
 
 ## Temple Hill, terraces and defences
 
@@ -193,6 +196,9 @@ history), **dropped**.
 | M64 | Simapuqio–Muyupata (Hunter 2021): georeferenced extent and house count; Sector B house sizes, walls and roofs; who lived in Sector A; whether it was occupied in June 1536 | yanakuna 1, 4, 5, 8 | open | Supports retainer housing on the south bank, not on the river flat |
 | M65 | Glave & Remy 1983 on yanakuna, Collas and Aracama settlement 1540–1575; the 1575 visita's hamlets (Cook 1975, Julien 2000, the 1594–95 composición) | yanakuna 2, 3 | open | No digital copy found |
 | M66 | Kosiba 2010 survey counts of Inca-period house groups around Ollantaytambo; retainer houses at Machu Picchu's lower sectors, Chinchero, Pisac, Tipón, Callachaca; Quave 2012 on Cheqoq | yanakuna 6, 7 | open | |
+| M67 | Rowe 1944 (style definitions, panel layouts, plate designs) and Fernández Baca 1989; plate decoration from museum plates (Bingham 1930 figs. 70–72, 95, 112–125) | painted-wares 1 | open | Model: four urpu layouts from Met vessels; plate design inferred |
+| M68 | Whether Ollantaytambo households held painted ware (Llanos 1936; Bray 2003a, Latin American Antiquity 14, counts) | painted-wares 1 | open | Model: share by rank, 0.5 / 0.25 / 0.05 (choice) |
+| M69 | Hung seed maize (*huayunca*): González Holguín 1608 and Santo Tomás 1560 entries need a clean transcription; no Inca-period testimony found | painted-wares 3 | open | Not modelled |
 
 ## Sun and sky
 

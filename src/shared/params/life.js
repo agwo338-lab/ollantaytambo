@@ -30,6 +30,12 @@ export const LIFE = {
     colour: p('Cooking pot albedo', [0.22, 0.13, 0.08], 'linear RGB', 'choice', null, 'Plain brown ware, blackened below by the fire.'),
   },
   kero: p('Wooden cup (kero) height', 0.15, 'm', 'inferred', 'metCollection', 'Met 319487: 11.7 cm, 313267: 15.6 cm; rim about as wide as the height. Drunk from in pairs (Betanzos, via Bray 2003).'),
+  wares: {
+    colours: p('Painted wares: cream slip, orange, red, black, white strokes, brown-black slip', [[0.61, 0.485, 0.262], [0.61, 0.141, 0.026], [0.262, 0.026, 0.013], [0.017, 0.012, 0.01], [0.753, 0.68, 0.515], [0.045, 0.021, 0.014]], 'linear RGB', 'choice', 'metCollection',
+      'Read from photographs of Met 1978.412.68, 1979.206.1094, 1970.246.7, 66.30.6 (painted-wares research §1.2, §1.4); Rowe 1946: white and lustrous reds and blacks on brick red or orange; no measured reflectance.'),
+    styles: p('Painted aryballoi by layout: fern panel, rhomb band, zigzag in a frame, roundels', { fern: 0.35, rhomb: 0.3, zigzag: 0.25, roundel: 0.1 }, '', 'choice', 'metCollection',
+      'Four layouts measured off dated Met vessels (§1.4): fern panel 35–88 % of height on an orange body; three-row rhomb band 60–82 % on a brown-black body with a red neck; zigzag with nested squares in a triple-line frame 55–93 % on cream; staggered red roundels on cream. Design on the nubbin side only. Shares are choices.'),
+  },
   plate: p('Handled plate height and width', [0.035, 0.16], 'm', 'inferred', 'bingham1915',
       'Bingham 1915, type 11: 2.75–4 cm high, 13–16.5 cm wide, with a bird, llama or human head handle, "very common" at Machu Picchu. Penn 31113 and 31091 (15.7, 17.2 cm wide) are deeper coastal pieces.'),
   batan: {
