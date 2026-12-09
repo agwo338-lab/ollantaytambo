@@ -170,8 +170,10 @@ stepping them with the slope (see
 [Inca architecture](inca-architecture.md)); how the courts of Ollantaytambo
 met their buildings is not recorded, and the arrangement is a modelling
 choice. Roofs are thatched and pitched at 57.5°, a value within both of
-Protzen's ranges, on a frame of rafter pairs, a ridge pole and a cane mat
-after Lee's reconstruction (see [Inca architecture](inca-architecture.md)).
+Protzen's ranges, on a frame after Lee's reconstruction: rafter pairs
+notched over a wall plate on the rebated long-wall heads, leg frames on the
+inner ledges carrying a purlin on each side, a ridge pole and a cane mat
+(see [Inca architecture](inca-architecture.md)).
 The thatch beyond the walls sags slightly between the gables, and over
 houses with a stove it darkens toward the ridge, since houses had no smoke
 outlet and smoke left through the thatch.[^cobo] Cords run from the outer gable pegs round the edge of the

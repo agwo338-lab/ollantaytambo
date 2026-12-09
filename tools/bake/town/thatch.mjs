@@ -110,7 +110,7 @@ const thatchAt = (thickness, ye, yr, y, cos) => {
  * by `R`) or hips (`hip`: the slope narrows by d at each end, and nothing
  * displaces it there, so it meets its neighbour exactly).
  */
-function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, seed, ridgeWave = null, R = 0 }) {
+function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, seed, ridgeWave = null, R = 0, under: inside = null }) {
   const wear = look.wear;
   const kT = (yT(depth) - yT(0)) / depth;
   const n0 = o.clone().multiplyScalar(kT).add(UP).normalize();
@@ -279,17 +279,25 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
   soffit.zip(bottom.map(lipRec), inner.map(lipRec), bottomS, s0, UP.clone().negate());
 
   // --- Underside: the mat, from the soffit up to the ridge ---------------------
+  // Vertices of the underside carry the baked light, and it is coarse: extra
+  // rows just inside the wall head and samples just inside the gables
+  // (`inside`: { rows: [m in from the wall face], ends: m in from each end })
+  // keep the light of the eave and verge outside from spreading indoors.
   const underRow = (d, step) => {
     const [a, b] = range(d);
     if (b - a < 1e-4) return [(a + b) / 2];
     const n = Math.max(1, Math.round((b - a) / step));
-    return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+    const ss = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+    if (!inside?.ends) return ss;
+    const extra = [a + inside.ends, b - inside.ends].filter((x) => x > a + 0.05 && x < b - 0.05);
+    return [...ss, ...extra].sort((p, q) => p - q).filter((x, i, arr) => i === 0 || x - arr[i - 1] > 0.05);
   };
   const uRows = [inner.map((p) => rec(p, fall))], uS = [s0];
   const dMax = Math.max(...soffitD);
-  if (dMax < overhang - 0.05) {
-    const ss = underRow(overhang, 1.0);
-    uRows.push(ss.map((s) => rec(base(s, overhang, yU(overhang)), fall))); uS.push(ss);
+  const rowsAt = [overhang, ...(inside?.rows ?? []).map((r) => overhang + r)].filter((d) => d > dMax + 0.05 && d < depth - 0.3);
+  for (const d of rowsAt) {
+    const ss = underRow(d, 1.0);
+    uRows.push(ss.map((s) => rec(base(s, d, yU(d)), fall))); uS.push(ss);
   }
   {
     const ss = underRow(depth, 2.5);
@@ -415,7 +423,7 @@ const along = (a, b) => {
  * (eave lips, soffits, ridge cap, straws: the detail part), cords,
  * verge(z, atEnd), soffit (m in from the eave to where the mat shows) }.
  */
-export function gableRoof({ length, span, eave, pitch, overhang = 0.5, thickness = [0.3, 0.2], look, seed = 0 }) {
+export function gableRoof({ length, span, eave, pitch, overhang = 0.5, thickness = [0.3, 0.2], look, seed = 0, under = null }) {
   const [go, R] = look.verge;
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const half = span / 2 + overhang;
@@ -429,6 +437,7 @@ export function gableRoof({ length, span, eave, pitch, overhang = 0.5, thickness
   const slopes = [-1, 1].map((side, k) => buildSlope({
     Ea: V3(-go, 0, span / 2 + side * half), e: V3(1, 0, 0), o: V3(0, 0, side), len: total, depth: half, hip: false,
     yU, yT, tanU: tan, overhang, look, seed: seed * 7 + k * 101, ridgeWave, R,
+    under: under && { rows: under.rows, ends: go + under.ends },
   }));
   const [A, B] = slopes;
   // Gable ends: one planar face from the verge's top down the lip to the
@@ -469,7 +478,7 @@ export function gableRoof({ length, span, eave, pitch, overhang = 0.5, thickness
  * cords, soffit } as gableRoof; caps run along the ridge and the hips,
  * stopping short of the eave corners.
  */
-export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness = [0.3, 0.2], look, seed = 0 }) {
+export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness = [0.3, 0.2], look, seed = 0, under = null }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const cx = length / 2, cz = span / 2;
   const a = length / 2 + overhang, b = span / 2 + overhang;
@@ -480,7 +489,8 @@ export function hipRoof({ length, span, eave, pitch, overhang = 0.5, thickness =
   const yT = (d) => yU(d) + thatchAt(thickness, ye, yr, yU(d), cos);
   const E = [V3(cx - a, 0, cz - b), V3(cx + a, 0, cz - b), V3(cx + a, 0, cz + b), V3(cx - a, 0, cz + b)];
   const dirs = [[V3(1, 0, 0), V3(0, 0, -1), 2 * a], [V3(0, 0, 1), V3(1, 0, 0), 2 * b], [V3(-1, 0, 0), V3(0, 0, 1), 2 * a], [V3(0, 0, -1), V3(-1, 0, 0), 2 * b]];
-  const slopes = dirs.map(([e, o, len], i) => buildSlope({ Ea: E[i], e, o, len, depth: b, hip: true, yU, yT, tanU: tan, overhang, look, seed: seed * 7 + i * 101 }));
+  const slopes = dirs.map(([e, o, len], i) => buildSlope({ Ea: E[i], e, o, len, depth: b, hip: true, yU, yT, tanU: tan, overhang, look, seed: seed * 7 + i * 101,
+    under: under && { rows: under.rows } }));
   const detail = slopes.flatMap((s) => [...s.lip, s.soffit]);
   const cords = [];
   const dIn = slopes[0].dIn;

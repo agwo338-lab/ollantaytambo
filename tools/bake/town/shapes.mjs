@@ -273,8 +273,11 @@ export function wall({ a, b, inward, thickness, floor, height, gable = 0, founda
   return parts;
 }
 
-/** A round pole (timber) from `a` to `b`, `sides`-sided, capped at both ends. */
-export function pole(a, b, radius, sides = 6) {
+/**
+ * A round pole (timber) from `a` to `b`, `sides`-sided, cut square at both
+ * ends; `open`: no end faces (a band of cord round a pole).
+ */
+export function pole(a, b, radius, sides = 6, open = false) {
   const d = new THREE.Vector3().subVectors(b, a);
   const length = d.length();
   d.divideScalar(length);
@@ -289,42 +292,170 @@ export function pole(a, b, radius, sides = 6) {
   for (let i = 0; i < sides; i++) {
     const j = (i + 1) % sides;
     tris.push(r0[i], r0[j], r1[j], r0[i], r1[j], r1[i]);
-    if (i > 0 && i < sides - 1) tris.push(r0[0], r0[i], r0[i + 1], r1[0], r1[i], r1[i + 1]);
+    if (!open && i > 0 && i < sides - 1) tris.push(r0[0], r0[i], r0[i + 1], r1[0], r1[i], r1[i + 1]);
   }
   return fromTriangles(tris);
 }
 
 /**
- * The frame under a gable roof (Lee's reconstruction as relayed by Protzen,
- * ch. 13): rafter pairs from the eave to the ridge, crossing over a ridge
- * pole that rests in the gables. Rafters lie against the underside of the
- * thatch (the mat between is part of the slab) and on the wall heads. `x0`..`x1`: the clear length between the gables.
+ * A straight bar along x from `x0` to `x1` whose cross-section is the
+ * convex polygon `section` of (z, y) points. Building frame.
  */
-export function gableFrame({ span, eave, pitch, overhang = 0.5, x0, x1, length, spacing = 0.65, rafter = 0.1, ridgePole = 0.15, foot = 0.08 }) {
+export function bar(x0, x1, section) {
+  const P = (x, [z, y]) => V3(x, y, z);
+  const A = section.map((q) => P(x0, q)), B = section.map((q) => P(x1, q));
+  const n = section.length, tris = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    tris.push(A[i], A[j], B[j], A[i], B[j], B[i]);
+    if (i > 0 && i < n - 1) tris.push(A[0], A[i], A[i + 1], B[0], B[i], B[i + 1]);
+  }
+  return fromTriangles(tris);
+}
+
+/**
+ * Where the roof meets a long-wall head (Lee's reconstruction as Protzen
+ * relays it, ch. 13; src/shared/params/town.js, roof.ledge to roof.packing).
+ * The head is rebated: its outer half stands `ledge` above the inner half,
+ * which is the ledge the leg frames stand on. A round plate lies along the
+ * outer half, flush with the outer face; the rafters are notched over it,
+ * so that their undersides just clear the outer arris, and the mat on the
+ * rafters lies `raise` above the wall's eave over the outer face. Packing
+ * fills the outer head between the rafter feet up to the mat, outside the
+ * plate's axis. Offsets `in` are measured in from the outer face.
+ */
+export function eaveSection({ eave, pitch, ledge, plate, rafter, notch = 0.03 }) {
+  const tan = Math.tan(pitch), cos = Math.cos(pitch);
+  const r = plate / 2;
+  const kerb = eave + ledge;
+  // The rafters' underside line through the plate's top, less the notch.
+  const raise = ledge + plate - notch + rafter / cos - r * tan;
+  return { kerb, raise, plate: { in: r, y: kerb + r, r }, mat: (c) => eave + raise + c * tan };
+}
+
+/**
+ * The masonry of one eave along x from `x0` to `x1`: the raised outer half
+ * of the head (`width` its full width) and the packing over it up to the
+ * mat (`packing`: its own x range). `zo` is the outer face at the head,
+ * `dz` (±1) points inwards.
+ */
+export function eaveHead({ x0, x1, zo, dz, width, eave, section: S, packing = [x0, x1] }) {
+  const Z = (c) => zo + dz * c;
+  const out = [bar(x0, x1, [[Z(0), eave - 0.02], [Z(width / 2), eave - 0.02], [Z(width / 2), S.kerb], [Z(0), S.kerb]])];
+  const c = S.plate.in;
+  out.push(bar(...packing, [[Z(0), S.kerb], [Z(c), S.kerb], [Z(c), S.mat(c) + 0.01], [Z(0), S.mat(0) + 0.01]]));
+  out[0].userData = { part: 'kerb', maxEdge: 3 };
+  out[1].userData = { part: 'packing', maxEdge: 3 };
+  return out;
+}
+
+/** A few turns of cord round a pole at `p`: a band `length` long along `dir`. */
+export function lashing(p, dir, radius, length) {
+  const d = dir.clone().normalize().multiplyScalar(length / 2);
+  return pole(p.clone().sub(d), p.clone().add(d), radius, 4, true);
+}
+
+/**
+ * The frame under a gable roof (Lee's reconstruction as relayed by Protzen,
+ * ch. 13; src/shared/params/town.js, roof): rafter pairs from the eave to the
+ * ridge, crossing over a ridge pole that rests in the gables. The rafters
+ * lie against the underside of the mat and are notched over the wall plates
+ * (`plates`: { y, r, in: [back, front] } in from each outer face; `ends`:
+ * the gable thickness, where plates, purlins and ridge pole are cut), to which
+ * each is lashed; their tails run on beyond the wall to the cut eave.
+ * `legs` ({ y, risers: [back, front], spacing, radius, purlin }): pairs of legs
+ * standing on the inner ledges against the rebate, crossing under the ridge
+ * pole between the rafters, with a purlin each side resting on them under
+ * the rafters. `x0`..`x1`: the clear length between the gables; the plates,
+ * purlins and ridge pole run on into them. Returns { timber (rafters and
+ * ridge pole), plates, legs (with the purlins), cords (lashings) }.
+ */
+export function gableFrame({ span, eave, pitch, overhang = 0.5, x0, x1, length, spacing = 0.65, rafter = 0.1, ridgePole = 0.15, foot = 0.08,
+  plates = null, legs = null, lash = 0.1 }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const r = rafter / 2, rr = ridgePole / 2;
-  const under = (z) => eave + Math.min(z, span - z) * tan; // underside of the thatch
+  const under = (z) => eave + Math.min(z, span - z) * tan; // underside of the mat
   const axis = (z) => under(z) - r / cos;
-  const out = [];
+  const timber = [], plated = [], legged = [], cords = [];
   const n = Math.max(1, Math.round((x1 - x0) / spacing));
+  const xs = Array.from({ length: n + 1 }, (_, i) => x0 + ((x1 - x0) * i) / n);
   const cross = 0.12; // rafter ends cross past the apex
-  for (let i = 0; i <= n; i++) {
-    const x = x0 + ((x1 - x0) * i) / n;
-    const zt = -overhang + foot; // rafter feet where the mat begins behind the cut eave
-    out.push(pole(V3(x, axis(zt), zt), V3(x, axis(span / 2) + cross * tan, span / 2 + cross), r));
-    out.push(pole(V3(x, axis(span - zt), span - zt), V3(x, axis(span / 2) + cross * tan, span / 2 - cross), r));
+  const zt = -overhang + foot; // rafter feet where the mat begins behind the cut eave
+  const top = V3(0, axis(span / 2) + cross * tan, 0);
+  for (const x of xs) {
+    timber.push(pole(V3(x, axis(zt), zt), V3(x, top.y, span / 2 + cross), r));
+    timber.push(pole(V3(x, axis(span - zt), span - zt), V3(x, top.y, span / 2 - cross), r));
   }
   const yRidge = axis(span / 2) - r / cos - rr;
-  out.push(pole(V3(0.2, yRidge, span / 2), V3(length - 0.2, yRidge, span / 2), rr, 8));
-  return out;
+  // Poles that run into the gables are cut at the gable faces (`plates.ends`),
+  // so the ends inside the masonry, whose vertices see through it, do not
+  // smear their light along the room.
+  const cut = plates?.ends;
+  const beam = (y, z, rad, e) => {
+    const at = (x) => V3(x, y, z);
+    if (!cut) return [pole(at(e), at(length - e), rad, 8)];
+    return [pole(at(e), at(cut), rad, 8), pole(at(cut), at(length - cut), rad, 8, true), pole(at(length - cut), at(length - e), rad, 8)];
+  };
+  timber.push(...beam(yRidge, span / 2, rr, 0.2));
+  // Wall plates, and a lashing where each rafter crosses one.
+  if (plates) {
+    plates.in.forEach((c, k) => {
+      if (c == null) return;
+      const z = k ? span - c : c;
+      plated.push(...beam(plates.y, z, plates.r, 0.15));
+      const dir = V3(0, (k ? -1 : 1) * tan, k ? -1 : 1);
+      for (const x of xs) {
+        cords.push(lashing(V3(x, axis(z), z), dir, r + 0.012, lash));
+      }
+    });
+  }
+  if (legs) {
+    const rl = legs.radius;
+    const nl = Math.max(1, Math.round((x1 - x0) / legs.spacing));
+    // Midway between the two rafters nearest each evenly spaced frame.
+    const at = [...new Set(Array.from({ length: nl }, (_, i) => {
+      const want = x0 + ((x1 - x0) * (i + 0.5)) / nl;
+      const k = Math.min(n - 1, Math.max(0, Math.floor((want - x0) / ((x1 - x0) / n))));
+      return (xs[k] + xs[k + 1]) / 2;
+    }))];
+    const yCross = yRidge - (rr + rl) * 1.4; // the legs' axes cross under the ridge pole, which rests in the crotch
+    legs.risers.forEach((c, k) => {
+      // The foot, cut square, rests on the ledge against the rebate.
+      const zs = (z) => (k ? span - z : z); // z measured from this side's outer face
+      let F = V3(0, legs.y + rl, zs(c + rl + 0.01)), d = V3(), len = 0, cosL = 1;
+      for (let it = 0; it < 3; it++) {
+        d = V3(0, yCross - F.y, span / 2 - F.z); len = d.length(); d.normalize();
+        cosL = Math.abs(d.z); const sinL = Math.abs(d.y);
+        F = V3(0, legs.y + rl * cosL, zs(c + rl * sinL + 0.005));
+      }
+      // A purlin each side, under the rafters, where a round pole of the
+      // purlin radius fills the gap between them and the legs.
+      const fit = (u, rp) => { const z = F.z + d.z * u; return axis(z) - r / cos - rp / cos - (F.y + d.y * u) - (rl + rp) / cosL; };
+      const rp = legs.purlin / 2;
+      let u = 0.5 * len;
+      for (let q = 0.15; q <= 0.9; q += 0.01) if (fit(q * len, rp) <= 0) { u = q * len; break; }
+      const zp = F.z + d.z * u, yp = axis(zp) - r / cos - rp / cos;
+      legged.push(...beam(yp, zp, rp, 0.2));
+      for (const x of at) {
+        const f = F.clone().setX(x);
+        legged.push(pole(f, f.clone().addScaledVector(d, len + 0.15), rl, 6));
+        cords.push(lashing(f.clone().addScaledVector(d, u), d, rl + 0.012, lash));
+      }
+    });
+  }
+  return { timber, plates: plated, legs: legged, cords };
 }
 
 /**
  * The frame under a hipped roof: hip rafters from the corners to the ends
  * of a short ridge pole, common rafters square to each eave, cut where they
- * meet a hip.
+ * meet a hip. `plates` ({ y, r, in }): a wall plate along each wall head,
+ * `in` from its outer face, the four crossing at the corners, with a
+ * lashing at each common rafter. Returns { timber, plates, legs, cords }
+ * as gableFrame.
  */
-export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 0.65, rafter = 0.1, ridgePole = 0.15, foot = 0.08 }) {
+export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 0.65, rafter = 0.1, ridgePole = 0.15, foot = 0.08,
+  plates = null, lash = 0.1 }) {
   const tan = Math.tan(pitch), cos = Math.cos(pitch);
   const cx = length / 2, cz = span / 2;
   const a = length / 2 + overhang, b = span / 2 + overhang;
@@ -333,8 +464,12 @@ export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 
   // Height of the underside above a point at horizontal distance d inside the eave line.
   const under = (d) => eave + (d - overhang) * tan;
   const off = rr / cos;
-  const out = [];
+  const timber = [], plated = [], legged = [], cords = [];
   const d0 = foot; // rafter feet where the mat begins behind the cut eave
+  const dp = plates ? overhang + plates.in : 0; // the plates, in from the eave line
+  const tie = (p, dir) => {
+    cords.push(lashing(p, dir, rr + 0.012, lash));
+  };
   // Long slopes: rafters along z, at x positions.
   const nx = Math.max(1, Math.round((2 * a - 2 * d0) / spacing));
   for (let i = 1; i < nx; i++) {
@@ -343,7 +478,8 @@ export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 
     if (reach < 0.3) continue;
     for (const sz of [-1, 1]) {
       const p = (d) => V3(x, under(d) - off, cz + sz * (b - d));
-      out.push(pole(p(d0), p(reach - (reach < b ? rr * 1.5 : -0.05)), rr));
+      timber.push(pole(p(d0), p(reach - (reach < b ? rr * 1.5 : -0.05)), rr));
+      if (plates && reach > dp + 0.1) tie(p(dp), V3(0, tan, -sz));
     }
   }
   // End slopes: rafters along x, at z positions.
@@ -354,33 +490,25 @@ export function hipFrame({ length, span, eave, pitch, overhang = 0.5, spacing = 
     if (reach < 0.3) continue;
     for (const sx of [-1, 1]) {
       const p = (d) => V3(cx + sx * (a - d), under(d) - off, z);
-      out.push(pole(p(d0), p(reach - rr * 1.5), rr));
+      timber.push(pole(p(d0), p(reach - rr * 1.5), rr));
+      if (plates && reach > dp + 0.1) tie(p(dp), V3(-sx, tan, 0));
     }
   }
   // Hips, a little stouter, and the ridge pole between them.
   const top = under(b) - off;
   for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     const foot = V3(cx + sx * (a - d0), under(d0) - off * 1.3, cz + sz * (b - d0));
-    out.push(pole(foot, V3(cx + sx * r, top - off * 0.3, cz), rr * 1.3));
+    timber.push(pole(foot, V3(cx + sx * r, top - off * 0.3, cz), rr * 1.3));
   }
   const rp = ridgePole / 2;
-  if (r > 0.2) out.push(pole(V3(cx - r, top - off - rp, cz), V3(cx + r, top - off - rp, cz), rp, 8));
-  return out;
-}
-
-/**
- * Infill on a flat wall head under a roof slope: a wedge along the wall from
- * `x0` to `x1` (along +x), rising from the outer top edge (z = `zo`) to the
- * rafters' underside over the inner face (`zo + dz * width`), so the rafters
- * bear on it. Building frame.
- */
-export function wallHead({ x0, x1, zo, dz, width, eave, pitch, rafter = 0.1 }) {
-  const rise = width * Math.tan(pitch) - rafter / Math.cos(pitch);
-  const P = (x, z, y) => V3(x, y, z);
-  const zi = zo + dz * width;
-  const tri = (x) => [P(x, zo, eave - 0.02), P(x, zi, eave - 0.02), P(x, zi, eave + rise)];
-  const [a0, a1, a2] = tri(x0), [b0, b1, b2] = tri(x1);
-  return fromTriangles([a0, a1, a2, b0, b2, b1, a0, b0, b1, a0, b1, a1, a1, b1, b2, a1, b2, a2, a0, a2, b2, a0, b2, b0]);
+  if (r > 0.2) timber.push(pole(V3(cx - r, top - off - rp, cz), V3(cx + r, top - off - rp, cz), rp, 8));
+  // Plates: along the long walls end to end, along the end walls between them.
+  if (plates) {
+    const c = plates.in, y = plates.y, e = plates.r;
+    for (const z of [c, span - c]) plated.push(pole(V3(c - e, y, z), V3(length - c + e, y, z), e, 8));
+    for (const x of [c, length - c]) plated.push(pole(V3(x, y, c + e), V3(x, y, span - c - e), e, 8));
+  }
+  return { timber, plates: plated, legs: legged, cords };
 }
 
 /**
