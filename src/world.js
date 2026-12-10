@@ -41,8 +41,11 @@ function releaseArray() { this.array = null; }
  * @param buildBVH (geometry) => Promise, bounds trees built off the main thread
  * @param fogRange the haze's visual range, m (the colour is the home site's horizon)
  * @param wanted the moment asked for (?moment=), else each scene's first
+ * @param prepare optional (group) => Promise, called with one stand-in mesh per
+ *   material of a streamed group before its tiles are drawn (the viewer
+ *   compiles their shader programs there)
  */
-export async function createWorld({ scene, loader, buildBVH, fogRange, wanted }) {
+export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
   const loaded = await Promise.all(ids.map((id) => manifests[`../baked/${id}/manifest.json`]?.() ?? null));
   if (!loaded[ids.indexOf(SITE.id)]) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
@@ -104,7 +107,11 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted })
   // collide: 'ground' meshes carry the player; 'solid' ones also block
   // sideways movement. Every full-detail tile gets a bounds tree, built in
   // workers; ground and buildings join collision once theirs is ready.
-  function addGroup(rec, gltf, entry) {
+  // A group streamed in while the player moves joins the scene with its tiles
+  // held back (`pending`); the viewer lets them be drawn a few megabytes a
+  // frame (world.pending), so their upload to the GPU does not land in one
+  // frame. The first load shows everything at once, behind the loading card.
+  function addGroup(rec, gltf, entry, streamed) {
     const group = entry.def.name;
     const root = gltf.scene;
     root.name = `${rec.id}/${group}`;
@@ -114,6 +121,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted })
     root.updateMatrixWorld(true);
     entry.root = root;
     const ready = [];
+    const counted = new Set(), held = [];
     root.traverse((o) => {
       if (!o.isMesh) return;
       for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up'], ['slope', 'slope'], ['facing', 'facing']]) {
@@ -144,6 +152,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted })
         entry.tiles.push(id);
       }
       t.levels[lod] = { o, far };
+      if (streamed) {
+        o.visible = false;
+        if (!t.pending) { t.pending = true; t.bytes = 0; held.push(t); }
+        for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) {
+          // Simplified levels share the tile's vertex attributes: count each array once.
+          if (a?.array && !counted.has(a.array)) { counted.add(a.array); t.bytes += a.array.byteLength; }
+        }
+      }
       // Simplified levels are only drawn; collision and picking use the tile.
       if (lod > 0) return;
       const collide = o.userData.collide;
@@ -155,6 +171,21 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted })
       }));
     });
     for (const id of entry.tiles) { const t = tiles.get(id); t.levels = t.levels.filter(Boolean); }
+    if (held.length) {
+      // Compile the group's shader programs first (in parallel where the
+      // browser can), on one stand-in mesh per material, then release the
+      // tiles to the viewer.
+      const reps = new THREE.Group();
+      const seen = new Set();
+      for (const o of entry.meshes) {
+        if (seen.has(o.material)) continue;
+        seen.add(o.material);
+        reps.add(new THREE.Mesh(o.geometry, o.material));
+      }
+      Promise.resolve(prepare?.(reps)).catch((e) => console.warn('prepare', e)).then(() => {
+        if (entry.state === 'loaded') world.pending.push(...held);
+      });
+    }
     return Promise.all(ready);
   }
 
@@ -163,8 +194,9 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted })
     if (!entry || entry.state !== 'idle') return;
     entry.state = 'loading';
     const gltf = await loader.loadAsync(sceneUrls[`../baked/${entry.def.file}`], progress);
+    const streamed = !progress;
     entry.state = 'loaded';
-    await addGroup(rec, gltf, entry);
+    await addGroup(rec, gltf, entry, streamed);
     world.changed = true;
   }
 
@@ -178,6 +210,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted })
       for (let i = list.length - 1; i >= 0; i--) if (gone.has(list[i])) list.splice(i, 1);
     }
     for (let i = solids.length - 1; i >= 0; i--) if (gone.has(solids[i].o)) solids.splice(i, 1);
+    const goneTiles = new Set(entry.tiles.map((id) => tiles.get(id)));
+    world.pending = world.pending.filter((t) => !goneTiles.has(t));
     for (const id of entry.tiles) tiles.delete(id);
     for (const o of entry.meshes) { o.geometry.boundsTree = null; o.geometry.dispose(); }
     // Materials made for this group's parts, with their shadow textures.
@@ -219,6 +253,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted })
     records, tiles, colliders, solids, pickables, home, corridor,
     /** Set when groups come or go (the minimap redraws). */
     changed: false,
+    /** Streamed tiles held back until the viewer lets them be drawn (`pending`, `bytes`). */
+    pending: [],
     /** The site whose tile holds (x, z), else the nearest. */
     active: home,
 

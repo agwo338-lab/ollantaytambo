@@ -67,7 +67,8 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const buildBVH = createBVHPool(Math.max(1, Math.min(3, (navigator.hardwareConcurrency ?? 2) - 1)));
 let world;
 try {
-  world = await createWorld({ scene, loader, buildBVH, fogRange: HAZE.visualRange.value, wanted });
+  world = await createWorld({ scene, loader, buildBVH, fogRange: HAZE.visualRange.value, wanted,
+    prepare: new URLSearchParams(location.search).get('stream') === 'all' ? null : (group) => renderer.compileAsync(group, camera, scene) });
 } catch (err) {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
@@ -350,15 +351,31 @@ function adaptResolution(dt) {
 // Five times a second: each tile shows the level for its distance (from the
 // camera to its bounds), or nothing beyond its cull distance.
 let lastCull = 0;
+function placeTile(t) {
+  const d = t.centre.distanceTo(camera.position) - t.radius;
+  let shown = d < t.cull && !t.pending ? 0 : -1;
+  if (shown === 0) for (let i = 1; i < t.levels.length; i++) if (d >= t.levels[i].far) shown = i;
+  for (let i = 0; i < t.levels.length; i++) t.levels[i].o.visible = i === shown;
+}
+// Streamed tiles join the drawing a few megabytes of vertex data a frame, so
+// their upload to the GPU is spread over frames rather than landing in one.
+// ?stream=all shows a streamed group at once, as before (for comparisons).
+const STREAM_ALL = new URLSearchParams(location.search).get('stream') === 'all';
+const REVEAL_BYTES = STREAM_ALL ? Infinity : 6e6;
+function revealTiles() {
+  let budget = REVEAL_BYTES;
+  while (world.pending.length && budget > 0) {
+    const t = world.pending.shift();
+    t.pending = false;
+    placeTile(t);
+    if (t.levels.some((l) => l.o.visible)) budget -= t.bytes; // hidden ones upload later, when they show
+  }
+}
 function updateTiles(now) {
+  revealTiles();
   if (now - lastCull < 200) return;
   lastCull = now;
-  for (const t of tiles.values()) {
-    const d = t.centre.distanceTo(camera.position) - t.radius;
-    let shown = d < t.cull ? 0 : -1;
-    if (shown === 0) for (let i = 1; i < t.levels.length; i++) if (d >= t.levels[i].far) shown = i;
-    for (let i = 0; i < t.levels.length; i++) t.levels[i].o.visible = i === shown;
-  }
+  for (const t of tiles.values()) placeTile(t);
   const p = player.position;
   nearSolids = solids.filter((s) => s.centre.distanceTo(p) - s.radius < REACH).map((s) => s.o);
 }
@@ -484,7 +501,7 @@ renderer.setAnimationLoop(() => {
       // Only the tiles over the map's ground, at full detail.
       for (const t of tiles.values()) {
         const over = all && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius;
-        t.levels.forEach((l, i) => { l.o.visible = over && i === 0; });
+        t.levels.forEach((l, i) => { l.o.visible = over && i === 0 && !t.pending; });
       }
       if (!all) lastCull = 0;
     });
