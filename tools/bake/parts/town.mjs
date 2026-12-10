@@ -26,6 +26,7 @@ import { eaveHead, eaveSection, gableFrame, hipFrame, place, pole, sliceY, subdi
 import { gableRoof, hipRoof } from '../town/thatch.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
+import { fieldPathDistance, TRAIL_TOWN_RECT } from '../trail.mjs';
 
 // Dimensions and surfaces, with their evidence, are in src/shared/params/town.js.
 const T = values(TOWN);
@@ -1070,7 +1071,10 @@ export function townParts({ anchors: surveyed = [] } = {}) {
     const town = smooth(15, 0, quadDistance(outline, p));
     const local = onPlaza(p) ? PLAZA_EARTH : EARTH;
     const base = terrain.albedoAt(x, z, GROUND_STEP, true);
-    return [0, 1, 2].map((k) => base[k] + (local[k] * jitter - base[k]) * town);
+    const c = [0, 1, 2].map((k) => base[k] + (local[k] * jitter - base[k]) * town);
+    // The path to the storehouses across the field (../trail.mjs): trodden earth.
+    const path = smooth(1.6, 0.5, fieldPathDistance(x, z));
+    return path > 0 ? [0, 1, 2].map((k) => c[k] + (EARTH[k] * 0.8 * jitter - c[k]) * path) : c;
   };
   const streets = buildStreets({
     grid, ground: hf, groundAlbedo, nearestWall, halfStreet, onPlaza, alleys,
@@ -1094,7 +1098,10 @@ export function townParts({ anchors: surveyed = [] } = {}) {
   const index = [];
   const P = (i) => ({ x: pos[i * 3], z: pos[i * 3 + 2] });
   let cut = 0;
-  const push = (a, b, c) => { if (streets.cutsGround(P(a), P(b), P(c))) cut++; else index.push(a, b, c); };
+  // The storehouse patch draws the lower slope where the path climbs it (../trail.mjs).
+  const R = TRAIL_TOWN_RECT;
+  const inRect = (a, b, c) => { const x = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, z = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3; return x > R.x0 && x < R.x1 && z > R.z0 && z < R.z1; };
+  const push = (a, b, c) => { if (inRect(a, b, c)) return; if (streets.cutsGround(P(a), P(b), P(c))) cut++; else index.push(a, b, c); };
   for (let r = 0; r < nz - 1; r++) {
     for (let c = 0; c < nx - 1; c++) {
       const i = r * nx + c;

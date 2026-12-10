@@ -23,11 +23,17 @@ const lerp = (a, b, t) => a + (b - a) * t;
  * rough(x, z, L): offset added to a designed level (default 0).
  * colour(x, z, L, w): { albedo: [r, g, b], id } where w (0..1) is the blend
  *   from the near mesh at the border to the patch inside.
+ * skip(x, z): true for cells another mesh covers (left out of the patch).
+ * rim(x, z): { height, normal } of the mesh the border meets there, where
+ *   that is not the near terrain (default: the near terrain everywhere).
  * Returns { holes, geometry, albedo, ids }.
  */
-export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, designed, natural = null, rough = () => 0, colour }) {
+export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, designed, natural = null, rough = () => 0, colour, skip = null, rim = null }) {
   const N = natural ?? ((x, z) => terrain.ground.heightAt(x, z));
-  const cellIn = (x, z) => rings.some((r) => inRing(r, x, z) || ringDistance(r, x, z) < margin);
+  // skip(x, z): cells left to another mesh. rim(x, z): where the patch's
+  // border meets a mesh other than the near terrain, { height, normal } of
+  // that mesh there, or null.
+  const cellIn = (x, z) => !skip?.(x, z) && rings.some((r) => inRing(r, x, z) || ringDistance(r, x, z) < margin);
   const bx = rings.flat().map((q) => q.x), bz = rings.flat().map((q) => q.z);
   const snap = (v, o, up) => o + (up ? Math.ceil((v - o) / NEAR.step) : Math.floor((v - o) / NEAR.step)) * NEAR.step;
   const BOX = { x0: snap(Math.min(...bx) - margin, NEAR.x0, false), x1: snap(Math.max(...bx) + margin, NEAR.x0, true),
@@ -112,7 +118,7 @@ export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, 
         h = Number.isNaN(t) ? nat : lerp(t, nat, smooth(dist / reach));
       }
       const w = smooth(edgeD[k] / edge);
-      if (w < 1) h = lerp(nearHeightAt(x, z), h, w);
+      if (w < 1) h = lerp(rim?.(x, z)?.height ?? nearHeightAt(x, z), h, w);
       index[k] = pos.length / 3;
       pos.push(x, h, z);
       const c = colour(x, z, info[k], w);
@@ -138,16 +144,22 @@ export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, 
     if (!used[k]) continue;
     const w = smooth(edgeD[k] / edge);
     if (w >= 1) continue;
-    const q = index[k], m = nearNormalAt(terrain, p[q * 3], p[q * 3 + 2]);
+    const q = index[k], m = rim?.(p[q * 3], p[q * 3 + 2])?.normal ?? nearNormalAt(terrain, p[q * 3], p[q * 3 + 2]);
     const n = [0, 1, 2].map((c) => lerp(m[c], nor[q * 3 + c], w));
     const l = Math.hypot(...n);
     nor.set(n.map((c) => c / l), q * 3);
   }
-  return { holes, ...skirtBorder(g, new Float32Array(alb), Uint16Array.from(ids)) };
+  return { holes, ...skirtBorder(g, new Float32Array(alb), Uint16Array.from(ids), (x, z) => rim?.(x, z)?.height ?? nearHeightAt(x, z)) };
 }
 
-/** Adds a 0.5 m skirt below the border edges of an indexed mesh (edges used by one triangle). */
-function skirtBorder(g, alb, ids) {
+/**
+ * Adds a 0.5 m skirt below the border edges of an indexed mesh (edges used
+ * by one triangle), and an underlay reaching 0.3 m out from them just below
+ * the neighbouring mesh (`below(x, z)`, its height). The patch's 0.5 m
+ * border meets coarser meshes in T-junctions, which leave pixel cracks: the
+ * skirt fills them seen from outside, the underlay seen from the patch.
+ */
+function skirtBorder(g, alb, ids, below) {
   const pos = g.attributes.position.array, nor = g.attributes.normal.array, index = Array.from(g.index.array);
   const count = new Map();
   const key = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`);
@@ -158,10 +170,16 @@ function skirtBorder(g, alb, ids) {
     }
   }
   const edges = [];
+  const outward = new Map(); // border vertex -> summed outward direction (x, z)
   for (let t = 0; t < index.length; t += 3) {
     for (let e = 0; e < 3; e++) {
-      const a = index[t + e], b = index[t + (e + 1) % 3];
-      if (count.get(key(a, b)) === 1) edges.push([a, b]); // in the triangle's winding
+      const a = index[t + e], b = index[t + (e + 1) % 3], c = index[t + (e + 2) % 3];
+      if (count.get(key(a, b)) !== 1) continue;
+      edges.push([a, b]); // in the triangle's winding
+      const ex = pos[b * 3] - pos[a * 3], ez = pos[b * 3 + 2] - pos[a * 3 + 2], l = Math.hypot(ex, ez) || 1;
+      let ox = -ez / l, oz = ex / l;
+      if (ox * (pos[c * 3] - pos[a * 3]) + oz * (pos[c * 3 + 2] - pos[a * 3 + 2]) > 0) { ox = -ox; oz = -oz; }
+      for (const v of [a, b]) { const o = outward.get(v) ?? [0, 0]; o[0] += ox; o[1] += oz; outward.set(v, o); }
     }
   }
   const n0 = pos.length / 3;
@@ -175,10 +193,23 @@ function skirtBorder(g, alb, ids) {
     }
     return extra.get(v);
   };
+  const under = new Map();
+  const out = (v) => {
+    if (!under.has(v)) {
+      under.set(v, n0 + extra.size + under.size);
+      const o = outward.get(v), l = Math.hypot(o[0], o[1]) || 1;
+      const x = pos[v * 3] + (o[0] / l) * 0.3, z = pos[v * 3 + 2] + (o[1] / l) * 0.3;
+      P2.push(x, Math.min(pos[v * 3 + 1], below(x, z)) - 0.03, z); N2.push(nor[v * 3], nor[v * 3 + 1], nor[v * 3 + 2]);
+      A2.push(alb[v * 3], alb[v * 3 + 1], alb[v * 3 + 2]); I2.push(ids[v]);
+    }
+    return under.get(v);
+  };
   for (const [a, b] of edges) { const la = low(a), lb = low(b); index.push(b, a, la, b, la, lb); }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P2), 3));
-  out.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N2), 3));
-  out.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
-  return { geometry: out, albedo: new Float32Array(A2), ids: Uint16Array.from(I2) };
+  // The skirt's vertices come first, so the underlay's are numbered after them all.
+  for (const [a, b] of edges) { const oa = out(a), ob = out(b); index.push(b, a, oa, b, oa, ob); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P2), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N2), 3));
+  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
+  return { geometry: geo, albedo: new Float32Array(A2), ids: Uint16Array.from(I2) };
 }

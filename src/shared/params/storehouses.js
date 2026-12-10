@@ -54,6 +54,17 @@ export const STOREHOUSES = {
   },
   roofedIn1536: p('Storehouses roofed in June 1536', 'all but P7 and one type 1 building', '', 'choice', 'protzen2014',
     'No source says. The estate was in use (the harvest carried to stores in May and June, Guaman Poma); the P3 gables keep the ties of a roof (ch. 13); P7 and one type 1 building were left unfinished (ch. 5).'),
+  trail: {
+    route: p('Path from the town up to the storehouses', 'Laris Calle at Sipas K\'iklla, across the field, a zigzag stair to P110, then along the contour to P31', '', 'choice', 'protzen2014',
+      'No source names a path from the town to the P groups (research 2026-12-09, storehouses, §1.7). The modern path starts at the same corner of the grid and climbs by stairs to P3; whether it follows an Inca line is unknown. Inside the groups the buildings are linked by passages and stairs at the gable ends (Figs. 5.14–5.15), so the path ends at the gables of P110 and P31.'),
+    width: p('Path: width of the stair treads and of the contour path', [1.2, 1.4], 'm', 'choice', null,
+      'Footpaths on steep Inca slopes run about 1–1.5 m; the stairs of the site are 2.8–3.5 m wide on Pumatallis, which is a show front.'),
+    riser: p('Path stair: height of a step', 0.2, 'm', 'choice', null, 'As the stairs of the site (0.2–0.25 m); fieldstone set in the bench, two or three stones a step.'),
+    gradient: p('Path stair: rise per metre of the legs', 0.55, 'm/m', 'choice', null,
+      'About 29°, so that a step of 0.2 m has a tread of about 0.36 m; legs cross the 40–50° slope at about 35° to the contour and turn on landings.'),
+    wall: p('Path: retaining wall on the downhill side, thickness and batter', [0.55, 0.1], 'm, m/m', 'inferred', 'protzen2014',
+      'Fieldstone in clay as the storehouse platforms\' retaining walls (ch. 5, Fig. 5.17); the bench is cut into the hill on its uphill side.'),
+  },
   albedo: {
     plaster: p('Storehouse clay plaster albedo', [0.2, 0.15, 0.1], 'linear RGB', 'choice', 'protzen2014',
       'Ch. 7: the finest plaster of the site, smooth and oily, on the storehouses; lower on Pinkuylluna a coarser plaster with gravel and ichu. No reflectance recorded; between the town\'s ochre clay and the measured soil.'),

@@ -13,6 +13,7 @@
 import { values, VEGETATION } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
 import { COVER } from '../landcover.mjs';
+import { trailPlan } from '../trail.mjs';
 import { loadGrid } from '../town/grid.mjs';
 
 // The area vegetation is placed in (scene metres). Trees reach further out
@@ -145,7 +146,7 @@ export function placeVegetation(hf, lc, sun) {
         for (let j = 0; j < k; j++) {
           const px = x + (hash(c, r, 200 + si * 10 + j) - 0.5) * sp;
           const pz = z + (hash(c, r, 300 + si * 10 + j) - 0.5) * sp;
-          if (claimed('vegetation', px, pz)) continue;
+          if (claimed('vegetation', px, pz) || trailPlan()?.near(px, pz, 1.5)) continue;
           plants.push({ species: sp_, x: px, z: pz, y: hf.heightAt(px, pz), scale: 0.75 + 0.5 * hash(c, r, 400 + si * 10 + j), seed: Math.floor(hash(c, r, 500 + si * 10 + j) * 2 ** 31) });
         }
       });

@@ -31,6 +31,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { STOREHOUSES, TOWN, values } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
 import { groundPatch } from '../patch.mjs';
+import { planTrail, setTrailPlan, TRAIL_TOWN_RECT } from '../trail.mjs';
 import { fromTriangles, gableFrame, subdivide, wall as shapeWall } from '../town/shapes.mjs';
 import { gableRoof } from '../town/thatch.mjs';
 import { collector } from './temple.mjs';
@@ -71,6 +72,9 @@ const ENTRY = {
   pegs: entry('gable-pegs', 'Stone pegs under the verge', 'measured', 'Ch. 13, Fig. 13.17: pegs about 12 cm thick projecting 20 cm at 65 cm'),
   adobe: entry('adobe-gable', 'Adobe gable on the stone wall', 'sourced', 'Ch. 5 and 7, Fig. 7.1: the gable above P4\'s door is adobe on stone; adobes 82–84 × 18–20 × 5–6 cm'),
   floor: entry('platforms', 'Storehouse platforms and passages', 'inferred', 'Figs. 5.14–5.15: level passages between the stepped buildings, linking the gable doors'),
+  path: entry('path', 'Path to the storehouses', 'choice', 'A bench cut into the hill from the corner of Laris Calle up to the gables of P110 and P31; the route follows the modern path\'s start, ch. 5 for the gable passages (Figs. 5.14–5.15)'),
+  steps: entry('path-steps', 'Steps of the path to the storehouses', 'choice', 'Fieldstone set across the bench, 0.2 m a step, as the stairs of the site', { pattern: 'fieldstone' }),
+  pathWall: entry('path-wall', 'Retaining wall of the path to the storehouses', 'choice', 'Fieldstone in clay, battered, as the platforms\' retaining walls (ch. 5, Fig. 5.17)', { pattern: 'fieldstone' }),
   unfinished: entry('unfinished', 'Unplastered fieldstone of an unfinished storehouse', 'sourced', 'Ch. 5: one type 1 building and two chambers left unfinished', { pattern: 'fieldstone' }),
 };
 
@@ -88,7 +92,12 @@ const SPEC = {
 const GROUPS = [['P31', 'P32', 'P33'], ['P110', 'P111', 'P112']];
 const T1_WALL = 0.5, T1_PARTITION = 0.4;
 
-export function storehouseParts() {
+/**
+ * townHole: { x0, x1, z0, z1 } the town ground covers (./town.mjs); the
+ * patch leaves it alone except for TRAIL_TOWN_RECT, which the town ground
+ * leaves to it.
+ */
+export function storehouseParts({ townHole = null } = {}) {
   const terrain = loadTerrain();
   const DEM = (x, z) => terrain.ground.heightAt(x, z);
   const F = loadFeatures();
@@ -195,15 +204,53 @@ export function storehouseParts() {
     }
     return pass ?? apron;
   };
+  // --- The path up from the town (../trail.mjs) ---------------------------------
+  // It ends at the north gable of P110 and the south gable door of P31,
+  // beyond each platform, at its floor.
+  const gableEnd = (id, north, across) => {
+    const b = buildings.find((q) => q.id === id);
+    const out = -b.e.z < 0 === north ? -1 : 1; // the end whose outward direction points the way asked
+    const p = b.map(out < 0 ? -APRON - 0.3 : b.L + APRON + 0.3, across(b));
+    return { x: p.x, z: p.z, y: b.F };
+  };
+  const trail = planTrail({ nat: natural, p1: gableEnd('P110', true, (b) => b.W / 2), p3: gableEnd('P31', false, (b) => b.t + 0.85) });
+  setTrailPlan(trail);
+  console.log(`storehouse path: ${trail.runs.map((r) => `${r.name} ${r.L.toFixed(0)} m${r.risers.length ? `, ${r.risers.length} steps` : ''}`).join('; ')}; ${trail.landings.length} landings`);
+  const site = designed;
+  const designedAll = (x, z) => site(x, z) ?? trail.designed(x, z);
+  const inBox = (b, x, z) => b && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1;
+  const R = TRAIL_TOWN_RECT;
+  if (townHole && !(R.x0 >= townHole.x0 && R.x1 <= townHole.x1 && R.z0 >= townHole.z0 && R.z1 <= townHole.z1)) throw new Error('storehouses: the path\'s rectangle must lie in the town ground');
+  const rectRing = [{ x: R.x0 + 0.01, z: R.z0 + 0.01 }, { x: R.x1 - 0.01, z: R.z0 + 0.01 }, { x: R.x1 - 0.01, z: R.z1 - 0.01 }, { x: R.x0 + 0.01, z: R.z1 - 0.01 }];
+
   const earth = values(TOWN).albedo.earth;
   const colour = (x, z, L, w) => {
     // The hillside as the near mesh colours it, so the patch does not show.
     const base = terrain.albedoAt(x, z, NEAR.step, true);
     if (!L) return { albedo: base, id: 0 };
     const jit = 0.9 + 0.2 * hash(`${Math.round(x * 2)},${Math.round(z * 2)}`);
+    if (L.trail === 'tread') return { albedo: mix3(base, scale3(earth, 0.8 * jit), w), id: 2 };
+    if (L.trail === 'bank') return { albedo: mix3(base, scale3(earth, 0.95 * jit), w * 0.45 * smooth((L.y - natural(x, z) + 0.6) / 0.6)), id: 0 };
+    if (L.trail) return { albedo: base, id: 2 };
     return { albedo: mix3(base, scale3(earth, jit), w), id: 1 };
   };
-  const patch = groundPatch({ terrain, rings: groups.map((g) => g.ring), margin: 6, step: STEP, edge: 5, designed, natural, colour });
+  // The town ground where the patch meets it: its 1 m grid, linear between
+  // the grid's vertices (so the patch's 0.5 m border leaves no cracks), and
+  // its normal.
+  const townRim = (x, z) => {
+    if (!inBox(townHole, x, z)) return null;
+    const grid = (a, c) => {
+      const x0 = Math.floor(a), z0 = Math.floor(c), fx = a - x0, fz = c - z0;
+      const n = (i, j) => natural(x0 + i, z0 + j);
+      return (n(0, 0) * (1 - fx) + n(1, 0) * fx) * (1 - fz) + (n(0, 1) * (1 - fx) + n(1, 1) * fx) * fz;
+    };
+    const d = 1, h = grid;
+    const dx = (h(x + d, z) - h(x - d, z)) / (2 * d), dz = (h(x, z + d) - h(x, z - d)) / (2 * d), l = Math.hypot(dx, 1, dz);
+    return { height: h(x, z), normal: [-dx / l, 1 / l, -dz / l] };
+  };
+  const patch = groundPatch({ terrain, rings: [...groups.map((g) => g.ring), ...trail.rings, rectRing], margin: 6, step: STEP, edge: 5,
+    designed: designedAll, natural, colour,
+    skip: (x, z) => inBox(townHole, x, z) && !inBox(R, x, z), rim: townRim });
 
   // --- Buildings ----------------------------------------------------------------
   const col = new Collector(terrain.ground);
@@ -227,18 +274,35 @@ export function storehouseParts() {
     // Retaining bases: in front from the lower ground to the floor, behind
     // from the floor to the passage, each across the platform and its aprons.
     const x0 = -APRON, x1 = b.L + APRON;
-    stone.add(toScene(box(x0, x1, b.lower - b.F - 0.4, -0.02, -0.9, b.t), b), scale3(fieldstone, 0.95), ENTRY.base);
+    // The front base in lengths of up to a metre, each down to the ground
+    // round it (the hillside, or the path cut past a gable), so it never hangs.
+    const nb = Math.ceil(x1 - x0);
+    const low = (x, z) => { const L = designedAll(x, z); return Math.min(natural(x, z), L ? L.y : Infinity); };
+    for (let i = 0; i < nb; i++) {
+      const a = x0 + ((x1 - x0) * i) / nb, c = x0 + ((x1 - x0) * (i + 1)) / nb;
+      const hill = Math.min(...[[a - 1, -1.9], [c + 1, -1.9], [a - 1, b.t + 1], [c + 1, b.t + 1]].map(([u, v]) => { const q = b.map(u, v); return low(q.x, q.z); }));
+      stone.add(toScene(box(a, c, Math.min(b.lower, hill) - b.F - 0.4, -0.02, -0.9, b.t), b), scale3(fieldstone, 0.95), ENTRY.base);
+    }
     stone.add(toScene(box(x0, x1, -0.3, b.rise - 0.04, b.W - Math.min(BASE, b.t), b.W + BASE), b), scale3(fieldstone, 0.9), ENTRY.base);
   }
 
+  // The path's steps and walls, seated on the patch as built.
+  const groundAt = (x, z) => { const L = designedAll(x, z); return L ? L.y : natural(x, z); };
+  const steps = collector(), pathWalls = collector();
+  let seed = 1536;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (const it of trail.build(groundAt, rand)) {
+    (it.kind === 'step' ? steps : pathWalls).add(it.g, scale3(fieldstone, it.shade), it.kind === 'step' ? ENTRY.steps : ENTRY.pathWall);
+  }
+
   const walls = col.build('walls'), roofs = col.build('roofs'), fringe = col.build('fringe'), timber = col.build('timber');
-  const St = stone.build();
+  const St = stone.build(), Sp = steps.build(), Wp = pathWalls.build();
   return {
     holes: patch.holes,
-    groundAt: (x, z) => { const L = designed(x, z); return L ? L.y : natural(x, z); },
+    groundAt,
     parts: [
       { name: 'storehouse-ground', label: 'Storehouse platforms', article: ARTICLE, evidence: 'inferred', geometry: patch.geometry, albedo: patch.albedo,
-        features: { keys: [null, ENTRY.floor], ids: patch.ids }, collide: 'ground', footprint: STEP * 0.4, bias: 0.05, sunTexture: { texel: 0.2, k: 2 }, surface: 'earth' },
+        features: { keys: [null, ENTRY.floor, ENTRY.path], ids: patch.ids }, collide: 'ground', footprint: STEP * 0.4, bias: 0.05, sunTexture: { texel: 0.2, k: 2 }, surface: 'earth' },
       { name: 'storehouse-walls', label: 'Storehouses', article: ARTICLE, evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid',
         footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       { name: 'storehouse-roofs', label: 'Storehouse roofs', article: ARTICLE, evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid',
@@ -248,6 +312,10 @@ export function storehouseParts() {
       { name: 'storehouse-timber', label: 'Storehouse roof frames', article: ARTICLE, evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 4 },
       { name: 'storehouse-stone', label: 'Storehouse platforms', article: ARTICLE, evidence: 'inferred', ...St, surface: 'stone', collide: 'solid',
         footprint: 0.2, bias: 0.02, sky: 0.5, atlas: { texel: 0.12, k: 2 } },
+      { name: 'storehouse-path-steps', label: 'Path to the storehouses', article: ARTICLE, evidence: 'choice', ...Sp, surface: 'stone', collide: 'ground',
+        footprint: 0.15, bias: 0.01, sky: 1 / 3 },
+      { name: 'storehouse-path-walls', label: 'Path to the storehouses', article: ARTICLE, evidence: 'choice', ...Wp, surface: 'stone', collide: 'solid',
+        footprint: 0.25, bias: 0.02, sky: 0.5 },
     ].filter(Boolean),
   };
 }

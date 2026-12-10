@@ -37,7 +37,7 @@ import { smoothIndirect, smoothSoft } from './bake/smooth.mjs';
 import { CELL as CELL_M, CELLS_VERSION, cellTable, diffCells, dirtyTester, packCells, partId as partIdOf, unpackCells } from './bake/dirty.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
-import { terrainParts } from './bake/parts/terrain.mjs';
+import { loadTerrain, terrainParts } from './bake/parts/terrain.mjs';
 import { loadFeatures } from './bake/features.mjs';
 import { surveyedParts } from './bake/parts/surveyed.mjs';
 import { townParts } from './bake/parts/town.mjs';
@@ -166,7 +166,13 @@ const town = townParts({ anchors });
 const temple = templeParts();
 const water = waterParts();
 const pumatallis = pumatallisParts();
-const storehouses = storehouseParts();
+// The town ground's extent (its hole in the near terrain), which the
+// storehouse patch must not overlap except where the path takes it over.
+const townHole = (() => {
+  const m = loadTerrain().meta, h = town.hole;
+  return { x0: m.originX + h.col0 * m.spacing, x1: m.originX + h.col1 * m.spacing, z0: m.originZ + h.row0 * m.spacing, z1: m.originZ + h.row1 * m.spacing };
+})();
+const storehouses = storehouseParts({ townHole });
 anchors.push(...town.anchors);
 // The life layer seats people in the 09:00 sun: it tests the town's walls and roofs for shade.
 const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry));

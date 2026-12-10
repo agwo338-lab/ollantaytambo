@@ -113,6 +113,15 @@ Protzen's section and blended back into the model over about 15
 m.[^protzen][^copernicus] All buildings but P111 are shown roofed and in use
 in June 1536, a choice: nothing records their state at the time.
 
+No source names a route from the town to the storehouses, so the path in the
+model is a choice. It leaves the town at the corner of Laris Calle and Sipas
+K'iklla and crosses the field as trodden earth. On the slope it is a bench
+1.2–1.4 m wide cut into the hill, climbing in four flights of stone steps 0.2 m
+high to the gable of P110, then running along the contour to a level landing
+before the gable door of P31, as wide as the flat corridors that link the
+gable doors of group P3.[^protzen] Where the hill falls away, battered
+fieldstone walls laid in clay hold it, like the platforms' retaining walls.
+
 ## References
 
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 1, 5, 7 and 13; Figs. 5.1–5.17, 7.1 and 13.17; appendix table of storehouses.
