@@ -113,16 +113,16 @@ history), **dropped**.
 |---|---|---|---|---|
 | V1 | Replace the albedos with measured values? | appearance 1 | answered | Calibrated in the model (ground-cover model) |
 | V2 | Sentinel-2 integer offset; broadband coefficients | appearance 1 | open | |
-| V3 | Pure-surface spectra for grass, granite, rhyolite, phyllite; bedrock map (INGEMMET) | appearance 2–3 | open | |
+| V3 | Pure-surface spectra for grass, granite, rhyolite, phyllite; bedrock map (INGEMMET) | appearance 2–3 | partial | slopes-surface: bedrock units described (Carlotto et al. 2007; INGEMMET 2011, 2023) and mixed-pixel rock albedos measured; lab spectra still missing (SL2), unit polygons not obtained (SL1) |
 | V4 | Field state in June 1536: bare, stubble or green; harvest dates (Cieza, Guaman Poma, Garcilaso) | appearance 4, landscape 6 | modelled | Modern June NDVI pattern used; Marcacocha record (V5) may bear on maize. daily-life §3.1 (Guaman Poma's May and June pages, viewed): maize cut and stooked in May, potatoes dug in June; written c. 1615, so partial support only |
 | V5 | Native taxa and densities on the dry lower slopes (Furcraea, Opuntia, Kageneckia, Tecoma); Sacred Valley floristic source | appearance 5, landscape 8, data-sources-survey | modelled | Densities are choices. Lead: Marcacocha palaeoenvironmental dataset (BGS, OGL, doi:10.5285/58d434f7-81ab-4086-b6f2-d90a775ff439), decadal pollen over ~1,200 years; not downloaded |
 | V6 | Agave americana, Opuntia ficus-indica before 1536 | appearance 6 | open | Eucalyptus and Spartium settled as absent |
-| V7 | Date of eucalyptus introduction in the Cusco valleys (1860s single-sourced) | landscape 4 | open | Does not affect the model |
+| V7 | Date of eucalyptus introduction in the Cusco valleys (1860s single-sourced) | landscape 4 | partial | slopes-surface: Frogley et al. 2025 (Ambio) say Andean trees were replaced by eucalyptus "since the late nineteenth century" (Dickinson 1969, Gade 1975 not read: SL14); Bingham 1912–15 saw one or two groves near Cusco. Does not affect the model |
 | V8 | Separating eucalyptus from native stands in modern imagery | appearance 8 | modelled | Plantations replaced by scrub woodland |
 | V9 | Modern features in the DEM: railway, station, road, bridges, flood walls, buildings | landscape 1, data-sources-survey, modern-earthworks | partial | modern-earthworks: railway, station yard, roads and car parks are below the 30 m grid's resolution (cuttings smoothed over, no embankment on open ground), so no surface edits; river banks cannot be told from Inca walls. Remaining artefacts: tree crowns (grove west of the station 10–16 m; see V13) and buildings. Zenodo 18920925 covers Cusco (UTM 19S), not Ollantaytambo. Lead for finer ground: SAN 1956 aerial frames 8485-1022 to -1024 (licence unknown) |
-| V10 | Debris flows on the Patakancha fan since 1536 | landscape 3 | open | |
+| V10 | Debris flows on the Patakancha fan since 1536 | landscape 3 | partial | slopes-surface: INGEMMET 2011 describes the fan and quebrada (24 km, 6.6 %); the nearest dated events are Runtumayo 2005 and Ñaupaderrumbe 2020–22; nothing dated before the 20th century (SL13) |
 | V11 | Veronica's glacier c. 1536; visibility from town and the plaza | landscape 5, review 8 | open | |
-| V12 | June haze and burning; climate normals (SENAMHI) | landscape 7 | open | |
+| V12 | June haze and burning; climate normals (SENAMHI) | landscape 7 | partial | slopes-surface: fires in Cusco are mainly August–October (Román et al. 2025), Marcacocha charcoal suppressed AD 1400–1540 (Chepstow-Lusty et al. 2009); Huancayo AOD about 0.10, September peak; no Cusco aerosol record (SL12) |
 | V13 | Tree crowns in the DEM on the valley floor: remove by a surface offset over wooded floodplain, or subtract an estimated crown height? | modern-earthworks | modelled | Neither: tools/bake/crowns.mjs lowers wooded valley-floor patches (WorldCover trees) to a plane fitted to the open ground around them, where that ground is level, before any mesh is built (thresholds in src/shared/params/terrain.js, choice). 55 nodes in 7 patches; the grove west of the station comes down by up to 17 m to 2,794–2,800 m, other near-town nodes by under 3 m. The bumps at x 90–240, z 570–600 and x −540…−510, z 630–690 are the scarp shoulder and the terrace step (monotonic in the grid), not crowns, and are left. Open: crowns on slopes and slope feet; crown skirts beyond the WorldCover pixels (up to ~4 m at one far patch); one 2.6 m lowering at a slope foot (x −1050, z −480); FABDEM (GLO-30 with forests and buildings removed) as an alternative source, licence to check |
 
 ## History of 1536
@@ -284,6 +284,26 @@ history), **dropped**.
 | MP28 | A ground model under the forest canopy (Fletcher et al. lidar DTM, canopy-height product) | mp-build-scope 6 | open | Related to MP11 |
 | MP29 | The Urubamba below the site: channel width and state in May, boulder bed below Puente Ruinas | mp-build-scope 7 | open | |
 | MP30 | A light-cache dirty check that scales with texels (97 s for a terrain-only relight) | mp-build-scope 8 | open | Engineering, not research |
+
+## Slopes and surface (Urubamba corridor)
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| SL1 | Unit per pixel: INGEMMET sheets 27-r and 27-q (Carlotto et al. 1996, Boletín 65; Boletín 30-L) as polygons; bedding dip of the Ollantaytambo Formation on the town's flanks; the unit of the Kachiqhata pink rhyolite (Mitu?) | slopes-surface 1 | open | Units and colours are described, not mapped per pixel |
+| SL2 | Laboratory spectra of fresh and weathered granite, quartzite, slate, phyllite; lichen cover of the cliffs | slopes-surface 2 | open | USGS splib07 (5.5 GB zip) and ECOSTRESS not reachable; Watson 1971 abstract only. Extends V3 |
+| SL3 | Joint spacing statistics of the Machu Picchu granite and the Ollantaytambo metasediments | slopes-surface 3 | open | Sets known (NW-SE, E-W, NE-SW); blocks decimetres to metres; spacing not measured. Springer chapters on the rock slope not read |
+| SL4 | Gully spacing, depth and cross-section on these slopes (lidar or field); Fletcher et al. lidar at Machu Picchu | slopes-surface 4 | open | Model: 60–120 m, 1–8 m (inferred, choice). Extends MP7, MP28 |
+| SL5 | Published drainage density or channel-head areas for the Patacancha, Pumahuanca, Chicón, Torontoy catchments | slopes-surface 5 | open | DEM gives 10 km/km² at 1 ha, 2.7 at 5 ha (slopes over 25°); OSM-mapped 0.7–1.2 |
+| SL6 | Exposed-rock fraction at metre scale; a citable orthophoto or Pléiades scene | slopes-surface 6 | open | At 10 m only 2.5 % (Ollantaytambo) and 0.4 % (Machu Picchu) of steep ground is rock-like |
+| SL7 | Quantitative cover of shrub, tussock, cactus and bare ground on the dry slopes of Ollantaytambo (relevés); which of Tupayachi's species grow on this side; Polylepis sacra stands in the Patacancha | slopes-surface 7 | open | Extends V5 |
+| SL8 | Eucalyptus against native trees in the 21 % tree cover of shade-facing slopes at 3,100–3,500 m | slopes-surface 8 | open | Extends V8 |
+| SL9 | A May Sentinel-2 composite (the present one is June–July 2023) and the 1520 against 2023 climate for the aspect contrast | slopes-surface 9 | open | |
+| SL10 | Structure of the cloud forest at the llaqta (understory, bamboo, epiphytes) | slopes-surface 10 | open | Extends MP26, MP28, MP36 |
+| SL11 | The Inca burning regime: season, patch size, frequency; was grass round Ollantaytambo burned before the May harvest | slopes-surface 11 | open | Extends V12 |
+| SL12 | A Cusco aerosol record for May; valley mist at 09:00 | slopes-surface 12 | open | Extends V12, S2 |
+| SL13 | INGEMMET inventory of rock-fall and debris-flow scars (GEOCATMIN) as counts per km² on the Ollantaytambo and Torontoy slopes | slopes-surface 13 | open | Extends V10 |
+| SL14 | Dickinson 1969 and Gade 1975 on eucalyptus in the southern Peruvian sierra | slopes-surface 14 | open | Extends V7 |
+| SL15 | Talus angle and clast size on the Ollantaytambo Formation slopes | slopes-surface 15 | open | All measured scree data are granite |
 
 ## Cusco
 
