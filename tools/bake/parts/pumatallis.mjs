@@ -358,7 +358,7 @@ export function pumatallisParts() {
       // is littered with dead leaves and shaded.
       const jit = 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7);
       let a = isCut(L.w, u) ? scale3(mix3(LC.bareSoil, P.cover.stalk, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
-        : scale3(mix3(LC.bareSoil, P.cover.stalk, 0.32 + 0.15 * noise(x * 0.8, z * 0.8, 8)), 0.78 * jit);
+        : scale3(mix3(LC.bareSoil, P.cover.stalk, 0.45 + 0.15 * noise(x * 0.8, z * 0.8, 8)), 0.6 * jit);
       void st;
       // Cured grass along the foot of the wall above.
       let dv = Infinity;
@@ -720,8 +720,8 @@ export function pumatallisParts() {
               const at = (t) => [b[0] + lx * h * t * t, b[1] + h * t, b[2] + lz * h * t * t];
               stems.tube([at(0), at(0.5), at(1)], [0.014, 0.011, 0.004], 3);
               // Leaves, alternate, out and hanging.
-              for (let j = 0; j < 3; j++) {
-                const t = 0.3 + 0.2 * j + 0.05 * r(), p0 = at(t), a = a0 + j * Math.PI + (r() - 0.5) * 0.6;
+              for (let j = 0; j < 4; j++) {
+                const t = 0.22 + 0.16 * j + 0.05 * r(), p0 = at(t), a = a0 + j * Math.PI + (r() - 0.5) * 0.6;
                 const out = [Math.cos(a), 0, Math.sin(a)], len = 0.45 + 0.25 * r();
                 const pts = [[0, 0.02], [0.45, 0.06], [1, -0.55]].map(([o, dy]) => [p0[0] + out[0] * o * len, p0[1] + dy * len, p0[2] + out[2] * o * len]);
                 blades.ribbon(pts, [0.06, 0.05, 0.012], [-out[2], 0, out[0]]);
@@ -840,7 +840,7 @@ export function pumatallisParts() {
   const maizeC = collector();
   const addM = (bld, colour) => { const g2 = bld.geometry(); if (g2) maizeC.add(g2, colour, maizeKey); };
   addM(stems, (x, y, z) => scale3(stalk, 0.85 + 0.25 * noise(x * 13, z * 13 + y * 3, 59)));
-  addM(blades, (x, y, z) => scale3(stalk, 1.0 + 0.25 * noise(x * 7, z * 7 + y * 5, 61)));
+  addM(blades, (x, y, z) => scale3(stalk, 0.78 + 0.22 * noise(x * 7, z * 7 + y * 5, 61)));
   addM(ears, (x, y, z) => scale3(stalk, 1.2 + 0.15 * noise(x * 17, z * 17, 67)));
 
   const W = wallsC.build(), D = details.build(), C = crop.build(), K = rockC.build(), SB = stubbleC.build(), M = maizeC.build();
