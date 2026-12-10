@@ -133,39 +133,11 @@ of retainers of different origins.[^verano]
 
 ## In the model
 
-The reconstruction shows the town without Manco Inca and without the works,
-prisoners and levies of the months that followed. About 380 people are
-placed: in each kancha court four to nine, weaving at the staked looms,
-kneeling at the grinding stones, sorting the potato heaps, spinning, sitting
-with children or carrying loads, with children playing; in the streets
-women spinning as they walk, people carrying bundles and sacks, and girls
-driving llamas; in the plaza groups talking and seated, two officials, a few
-armed men and a small llama train with its drivers. In the courts of the
-kanchas graded highest, old lords sit on their stools at the morning meal,
-served by girls and women, and in one court the estate's accountants work
-with their knotted cords (see
-[Daily life in the kanchas](daily-life-in-the-kanchas.md)). Statures follow Verano,
-a fifth of adults have the bound head shape, and dress follows Cobo's
-measurements. Tunics and dresses are of undyed wool; dyed colour is
-confined to belts, headbands, head cloths and the stripes of shawls, with a
-few shawls and the officials' tunics dyed in the ground at muted colour.
-Some commoners' tunics carry a dyed band at the hem. The armed men and half
-the officials wear the checkerboard tunic with a red yoke that Guaman Poma
-draws for the soldier and for the noble at the ploughing; the other officials
-wear the design Rowe describes for fine tunics, an inverted triangle at the
-neck and a band of small squares (*tocapu*) at the waist.[^poma][^rowe-dress]
-Women wear the hair parted, loose down the back or in two braids, under the
-band or a folded head cloth; their dresses are pinned at the shoulders and
-their shawls at the chest with copper *tupu*. Men's hair is cut at the
-forehead and level below the ears under the *llautu*. Everyone wears sandals
-of rawhide shorter than the foot, tied with wool cord over the instep and
-round the ankle.[^cobo-2] Stature, build, skin tone and the set of each pose
-vary from person to person. Most old people have grey hair, and they stoop. Working women have put their shawls aside; most men wear the
-cloak in the morning cold. The shares of men, women and children, the counts
-and the activities are modelling choices, recorded with the other values in
-[Model parameters](../model/model-parameters.md). The figures' postures are worked
-from Guaman Poma's drawings. Animals are described in
-[Daily life in the kanchas](daily-life-in-the-kanchas.md).
+The reconstruction no longer shows the town in 1536. It is set on 20 May
+1520, in the maize harvest under Huayna Capac, sixteen years before Manco
+Inca's rebellion; its people are described in [People of Ollantaytambo in
+1520](people-of-ollantaytambo-in-1520.md). Their dress and stature follow the
+sources given above.
 
 ## References
 

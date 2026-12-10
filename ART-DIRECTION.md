@@ -2,9 +2,9 @@
 
 Two aims, in this order of authority: **faithful where there is evidence,
 alive where there is not.** The scene should look like a photograph taken at
-09:00 on 11 June 1536 of a town in use: built from the evidence, and filled
-where the evidence runs out with what Inca design, craft and daily life make
-likely, so that it does not read as an empty diagram. Every filled gap is
+09:00 on 20 May 1520 (Julian) of a town in use: built from the evidence, and
+filled where the evidence runs out with what Inca design, craft and daily
+life make likely, so that it does not read as an empty diagram. Every filled gap is
 labelled as such, so the two never blur.
 
 ## Light and colour
@@ -39,8 +39,8 @@ labelled as such, so the two never blur.
   culture as recorded at other sites, in museum collections, in the
   chronicles and in ethnography: trapezoidal openings, the kancha's
   inward-facing life, tocapu and banded textiles, aryballos jars, grinding
-  stones, looms tied to the stone rings, maize drying in June. Nothing
-  post-Conquest, non-Andean or generically "ancient".
+  stones, looms tied to the stone rings, maize husked and shelled in the May
+  harvest. Nothing post-Conquest, non-Andean or generically "ancient".
 - **Label every fill.** A filled gap is recorded with status `inferred`
   (comparative evidence: another site, a collection, a chronicle) or
   `choice` (no direct evidence, an informed design decision), with its

@@ -56,9 +56,10 @@ and the grading is a modelling choice. Buildings, stoves and cooking gear are
 those of every kancha (see [Daily life in the
 kanchas](daily-life-in-the-kanchas.md)).
 
-Before the largest house of each lord's kancha, in the morning sun, an old man
-sits at his meal on a *duho* 0.42 m long and 0.21 m high, the men of fighting
-age being with the levy. A mantle is laid before him with a painted plate and
+Before the largest house of each lord's kancha, in the morning sun, an elder
+of the household sits at his meal on a *duho* 0.42 m long and 0.21 m high,
+the younger men being at the harvest or with Huayna Capac's campaigns in the
+north. A mantle is laid before him with a painted plate and
 a cup; a girl kneels to serve him and one or two women bring the dishes, and
 in about half of these courts a khipu-keeper squats beside him. About half of
 the stored aryballoi and plates are painted, against a quarter in an

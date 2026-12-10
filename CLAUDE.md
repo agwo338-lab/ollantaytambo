@@ -1,10 +1,9 @@
 # Tawantinsuyu — notes for agents
 
 Browser reconstructions (three.js) of Inca sites, each its own baked scene,
-reached from one another through the map (M). Ollantaytambo is built and
-shown on the June solstice of 1536 (11 June 1536, Julian), 09:00 local
-apparent solar time; Machu Picchu is next. The project date is moving to
-20 May 1520 (Julian), 09:00, for every site. See README.md for commands and
+reached from one another through the map (M). The sites are shown at 09:00
+local apparent solar time on 20 May 1520 (Julian), in the maize harvest.
+Ollantaytambo is built; Machu Picchu is next. See README.md for commands and
 layout.
 
 ## Sites

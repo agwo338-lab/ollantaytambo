@@ -43,10 +43,10 @@ Every house had a low clay stove behind the door. Maize was ground on a flat
 stone with a rocking upper stone, food and clothing were stored in jars inside
 the house, and the household slept under one blanket on the floor.[^cobo-4]
 Women spun wherever their hands were free and set up their staked looms
-outside the doors or in the court.[^cobo-11] In Guaman Poma's calendar June is
-the month in which the harvest was stored and houses were cleaned, and in
-which officials took account of each household's stores on a knotted
-cord.[^poma] The household is described in [Daily life in the
+outside the doors or in the court.[^cobo-11] In Guaman Poma's calendar May is
+the month in which the maize was husked, shelled, sorted and stored, and
+June the month in which houses were cleaned and officials took account of
+each household's stores on a knotted cord.[^poma] The household is described in [Daily life in the
 kanchas](daily-life-in-the-kanchas.md).
 
 ## In the model
@@ -58,14 +58,16 @@ families and the outermost quarter retainers. The grading is a modelling
 choice. Block 7 is traced from Protzen's plan, and the other kanchas are
 scaled from it.
 
-The woman and children of a household are nearly always at home, an old person
-in about half and an adult man in few, since the men were levied to the siege
-of Cusco. At nine o'clock each household is at one stage of its morning before
-its door: a meal ending, spinning or weaving, grinding, shelling maize,
-brewing, minding an infant, repairing cord and thatch, or resting, with a few
-houses shut. A quarter of the stored aryballoi and plates are painted in the
+On the model's date, 20 May 1520, men and women reap together at the
+fields, so the woman of the house is at home in half the households, an old
+person in about two in three and an adult man in a quarter; some men are away
+with Huayna Capac's campaigns. Where nobody of working age is at home, the old
+person usually shells the harvest, or the house is shut. At nine o'clock each
+household is at one stage of its morning before its door: husking, shelling
+and sorting maize, the commonest, a meal ending, spinning or weaving,
+grinding, brewing, minding an infant, cord work, or resting. A quarter of the stored aryballoi and plates are painted in the
 officials' houses and one in twenty in the retainers'. In about one court in
-sixteen an official with a khipu counts a household's stores. Two kanchas of
+twenty-five an official with a khipu counts a household's stores. Two kanchas of
 the official tier are given to one kind of work: the [compound of the
 khipu-keepers](accountants-compound.md) and the [compound of the weavers and
 brewers](weavers-compound.md). The shares are choices, listed in [Model
@@ -79,4 +81,4 @@ parameters](../model/model-parameters.md).
 [^morris]: Morris, Craig (2013). *El palacio, la plaza y la fiesta en el Imperio inca*. Lima: Instituto de Estudios Peruanos / Fondo Editorial PUCP. Pp. 40–42.
 [^cobo-4]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada. Seville: Sociedad de Bibliófilos Andaluces. Bk. 14 ch. 4, vol. 4, pp. 168–171.
 [^cobo-11]: Cobo (1890–95), Bk. 14 ch. 11, vol. 4, pp. 203–205.
-[^poma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 245–249, 1156. https://poma.kb.dk/
+[^poma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 245–249, 1153, 1156. https://poma.kb.dk/

@@ -58,9 +58,10 @@ building stands on the north side of each hall block, since the sources
 describe the halls but not the rest of these blocks. The halls on the south
 side of the plaza are not modelled.
 
-Following Morris's reading, the halls are furnished as lodging lightly used
-with the levy away: in about three bays in ten, bedding, sacks and folded
-cloth lie along the back wall. The values are listed in [Model
+Following Morris's reading, the halls are furnished as lodging for people
+doing their turn of labour service in the harvest of 1520 and at the works on
+[Temple Hill](temple-hill.md): in about six bays in ten, bedding, sacks and
+folded cloth lie along the back wall, while their owners are out at work. The values are listed in [Model
 parameters](../model/model-parameters.md).
 
 ## References

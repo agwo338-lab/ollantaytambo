@@ -8,9 +8,9 @@ between them. The [encyclopedia](encyclopedia/README.md), published with the
 site at `/encyclopedia/`, documents the sites and the model; `ART-DIRECTION.md`
 states the visual rules.
 
-Ollantaytambo is shown on the June solstice of 1536 (11 June, Julian
-calendar), at 09:00 local solar time. The project is moving every site to one
-date, 20 May 1520 (Julian), during the maize harvest.
+Every site is shown at 09:00 local apparent solar time on 20 May 1520 (Julian
+calendar; 30 May proleptic Gregorian), in the maize harvest under Huayna
+Capac.
 
 ## Running
 
@@ -107,8 +107,8 @@ the source tile.
 
 ## Land-cover data
 
-Ground colours and vegetation follow modern land cover, corrected to 1536 by
-the bake. `npm run fetch-landcover` regenerates `data/sites/<site>/landcover/` from ESA
+Ground colours and vegetation follow modern land cover, corrected to the Inca
+period by the bake. `npm run fetch-landcover` regenerates `data/sites/<site>/landcover/` from ESA
 WorldCover 10 m 2021 v200 (© ESA WorldCover project 2021 / Contains modified
 Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; CC BY
 4.0) and six clear Sentinel-2 L2A scenes of June and July 2023 (contains

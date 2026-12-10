@@ -42,16 +42,23 @@ Protzen writes that if Garcilaso's account of Cusco applies to Ollantaytambo,
 its plaza was the place of ceremonies and festivals.[^protzen-town] Inca town
 plans are compared in [Inca town planning](../inca/inca-town-planning.md).
 
-## The plaza in June
+## The plaza in the harvest
 
-The Incas held Inti Raymi, the principal festival of the Sun, in Cusco after
-the June solstice.[^garcilaso] Cobo describes it as a rite of the Incas of
-royal blood, performed on the hills round Cusco, from which even their wives
-were excluded; Rowe notes that outside Cusco the festival was held differently
-and at other times of year.[^cobo-28][^rowe-cal] No festival at Ollantaytambo
-in June 1536 is recorded. In Guaman Poma's calendar June is the month in which
-plazas, streets and houses were cleaned before the officials' visit.[^poma]
-The day is described in [June solstice of 1536](june-solstice-of-1536.md).
+In Guaman Poma's festival calendar May, *Aimoray Quilla*, was the month in
+which the harvest was carried to the houses and the storehouses with feasting
+and drinking, and the stores and herds of the communities were
+inspected.[^poma] Cobo describes the festival of *Aymoray* at Cusco as a
+procession bringing the maize from the fields to the houses, with songs
+asking that it last until the next harvest.[^cobo-27] The Incas held Inti
+Raymi, the principal festival of the Sun, in Cusco after the June
+solstice.[^garcilaso] Cobo describes it as a rite of the Incas of royal
+blood, performed on the hills round Cusco, from which even their wives were
+excluded; Rowe notes that outside Cusco the festival was held differently and
+at other times of year.[^cobo-28][^rowe-cal] In Guaman Poma's calendar June
+is the month in which plazas, streets and houses were cleaned before the
+officials' visit.[^poma] No festival at Ollantaytambo is recorded. The day
+shown by the model is described in [The morning of 20 May
+1520](morning-of-20-may-1520.md).
 
 ## In the model
 
@@ -62,13 +69,13 @@ with the ground. Great halls face the plaza from the north; the halls of the
 south side and an *usnu* are not modelled.
 
 At nine in the morning 15 to 30 people are in the plaza, a number chosen for a
-working day with the men away: groups standing and talking, old people and
-women seated, people crossing with loads or spinning as they walk, two
-officials, and two to four armed men as sentries and runners. A train of eight
-to fourteen loaded llamas has halted there with its two drivers, some of the
-animals lying down with their loads on. There is no market, festival
-decoration or crowd. The counts are choices, listed in [Model
-parameters](../model/model-parameters.md).
+harvest morning with most working adults at the fields: groups standing and
+talking, old people and women seated, people crossing with loads or spinning
+as they walk, two officials, and one to three armed men of the estate. A
+train of eight to fourteen loaded llamas has halted there with its two
+drivers, some of the animals lying down with their loads on. There is no
+market, festival decoration or crowd. The counts are choices, listed in
+[Model parameters](../model/model-parameters.md).
 
 ## References
 
@@ -80,5 +87,6 @@ parameters](../model/model-parameters.md).
 [^gm-usnu]: Gasparini and Margolies (1980), pp. 267–279.
 [^garcilaso]: Garcilaso de la Vega (1609). *Comentarios reales de los Incas*. Book VI, chapter XX.
 [^cobo-28]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 28, vol. 4.
+[^cobo-27]: Cobo (1890–95), Bk. 13 ch. 27, vol. 4, pp. 108–110.
 [^rowe-cal]: Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2. Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330; here p. 400.
-[^poma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, p. 1156. https://poma.kb.dk/
+[^poma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 246–247, 1156. https://poma.kb.dk/

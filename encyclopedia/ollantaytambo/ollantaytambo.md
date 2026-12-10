@@ -86,10 +86,20 @@ Positions are from OpenStreetMap and Wikidata.[^osm]
 
 ## In the model
 
-The reconstruction shows Ollantaytambo on 11 June 1536 (Julian), the
-[June solstice](june-solstice-of-1536.md), about five weeks into the siege of
-Cusco and seven months before the battle. Only the
-[terrain](../model/terrain-model.md) is modelled so far.
+The reconstruction shows Ollantaytambo at 09:00 on
+[20 May 1520](morning-of-20-may-1520.md) (Julian), in the maize harvest of
+Huayna Capac's reign, sixteen years before Manco Inca's rebellion. It models
+the [terrain](../model/terrain-model.md) and
+[landscape](landscape-of-ollantaytambo.md), the
+[Inca town](inca-town-of-ollantaytambo.md) with its households at work,
+the Temple of the Sun and the Pumatallis terraces on
+[Temple Hill](temple-hill.md), the
+[water works](water-works-of-temple-hill.md) and part of the
+[storehouses of Pinkuylluna](storehouses-of-pinkuylluna.md). The works on
+Temple Hill are shown in progress and the terraces in the middle of their
+harvest; the [defences](defences-of-ollantaytambo.md) attributed to Manco Inca
+are not shown. Who was in the town is described in
+[People of Ollantaytambo in 1520](people-of-ollantaytambo-in-1520.md).
 
 ## References
 

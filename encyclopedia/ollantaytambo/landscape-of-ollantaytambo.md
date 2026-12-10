@@ -1,7 +1,7 @@
-# Landscape of Ollantaytambo in 1536
+# Landscape of Ollantaytambo
 
-The **landscape of Ollantaytambo in 1536** differed from the present one mainly
-in its plants, animals and watercourses. The valley lacked the eucalyptus,
+The **landscape of Ollantaytambo** in the Inca period differed from the
+present one mainly in its plants, animals and watercourses. The valley lacked the eucalyptus,
 Old World crops and livestock introduced after the Spanish conquest, and its
 rivers ran in channels built by the Incas.
 
@@ -13,7 +13,7 @@ Upstream of the town the Urubamba was led across its plain from one side of
 the valley to the other and back, a course that also served as a
 defence.[^protzen] The Patakancha passes between the Inca town and Temple
 Hill and joins the Urubamba south-west of the town.[^osm] Neither channel's
-1536 course has been mapped.
+course in the Inca period has been mapped.
 
 ## Vegetation
 
@@ -31,13 +31,17 @@ the Incas and have since been reduced by cutting, burning and grazing.[^ecoan]
 Pollen records from the valley show no sharp loss of tree cover between the
 Inca and colonial periods.[^antiquity]
 
-## Agriculture in June
+## Agriculture in May
 
-June falls in the dry season. In the agricultural year recorded by Guaman Poma,
-May (*Aymuray*) is the month of the maize harvest, and June (*Hawkay Kuski*)
-the month of rest after the harvest, when potatoes and other tubers are dug
-and dried into *chuño* and food is put into storage.[^guamanpoma] The irrigated
-fields of the valley floor around Ollantaytambo were maize lands.[^antiquity]
+In the agricultural year recorded by Guaman Poma, May (*Aymuray*) is the month
+of the maize harvest, when the maize was cut, heaped, husked and shelled and
+the seed set apart, and June (*Hawkay Kuski*) the month of rest after the
+harvest, when potatoes and other tubers are dug and dried into *chuño* and
+food is put into storage.[^guamanpoma] Cobo also places the cutting of the
+maize and its carrying to the houses in May.[^cobo-27] The irrigated fields of
+the valley floor around Ollantaytambo were maize lands.[^antiquity] The
+season of the model's date is described in [The morning of 20 May
+1520](morning-of-20-may-1520.md).
 
 ## Mountains and glaciers
 
@@ -55,16 +59,22 @@ Cordillera Urubamba lost 64% of their area between 1975 and 2020.[^frontiers]
 
 ## In the model
 
-The ground follows the [ground-cover model](../model/ground-cover-model.md), which
-starts from 2021 land cover and June 2023 Sentinel-2 imagery. The modern town
-and roads become irrigated fields, shown harvested or fallow; eucalyptus
+The landscape is shown on 20 May 1520, in the maize harvest. The ground
+follows the [ground-cover model](../model/ground-cover-model.md), which starts
+from 2021 land cover and June 2023 Sentinel-2 imagery. The modern town and
+roads become irrigated fields, shown harvested or fallow; eucalyptus
 plantations on the slopes become native scrub woodland; and wooded river
 margins are kept. Willows and alders line the Urubamba and Patakancha, molles
 stand among the fields and on the lower slopes, kiswar, chachacomo and
 *Polylepis* grow in gullies higher up, and columnar cacti on dry slopes facing
-the sun. Colours are the measured June reflectances of each kind of ground.
-Inca terraces are not yet modelled, and the elevation data still contain the
-heights of modern buildings and trees.
+the sun. Colours are the measured reflectances of each kind of ground in
+scenes taken between four days and five weeks after the date's place in the
+solar year (30 May in the Gregorian calendar), when the slope grass is curing.
+On the Pumatallis terraces below
+[Temple Hill](temple-hill.md) the harvest is in progress, from cut treads at
+the foot to standing ripe maize at the head. The other Inca terraces are not
+yet modelled, and the elevation data still contain the heights of modern
+buildings and trees.
 
 ## References
 
@@ -77,6 +87,7 @@ heights of modern buildings and trees.
 [^queuna]: *Q'EUÑA* (Universidad Nacional de San Antonio Abad del Cusco). https://revistas.unsaac.edu.pe/index.php/RQ/article/download/459/474
 [^polylepis]: Plazi treatment of *Polylepis sacra*. https://publication.plazi.org/GgServer/html/83766B617154295B5441BE256E13D606
 [^ecoan]: "Management of Biodiversity and Land Use in Southern Peru". *Mountain Research and Development* 25 (3): 287 (2005).
-[^guamanpoma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 1154–1158. https://poma.kb.dk/
+[^guamanpoma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 1153–1158. https://poma.kb.dk/
+[^cobo-27]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27, vol. 4, pp. 106–110.
 [^peaks]: Computed from coordinates in "Veronica (mountain)", "Nevado Chicón" and "Salkantay", *Wikipedia*.
 [^frontiers]: *Frontiers in Earth Science* (2022). https://www.frontiersin.org/articles/10.3389/feart.2022.863933

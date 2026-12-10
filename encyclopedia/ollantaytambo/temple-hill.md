@@ -97,6 +97,11 @@ temple was being remodelled with reused stone, block by block. Nothing at the
 site dates the stoppage: he names the revolt of the Qolla workers, the civil
 war between Waskhar and Atawallpa and the Spanish invasion as possible causes,
 and suggests that Manco Inka may have found the hill as it is now.[^protzen]
+Of these, only the flight of the Qolla workers falls before the 1520s:
+Sarmiento de Gamboa places it in Pachacuti's reign and writes that Pachacuti
+afterwards finished the buildings at Tambo.[^sarmiento] Gasparini and
+Margolies state that the whole complex of Ollantaytambo was under
+construction at the time of the Spanish conquest.[^gm77]
 Whether the finished temple was to be plastered or roofed is
 unknown.[^protzen]
 
@@ -124,12 +129,19 @@ quarries.[^protzen]
 
 ## In the model
 
-The model shows the Temple of the Sun as idle works on 11 June 1536: the wall
-unfinished, its beds empty, the loose blocks and spent hammerstones where
-they lie today, and no work gang. Since nothing dates the stoppage, this state
-is a choice; so is the bare stone, without roof or plaster.[^protzen] Of the
-rest of Temple Hill, the model builds the Pumatallis terraces; the other
-sectors are not yet modelled.
+The model shows the Temple of the Sun on 20 May 1520 as an unfinished site
+still being worked. The stone stands as it does today: the wall unfinished,
+its beds empty, the loose blocks where they lie. About 32 masons kneel or
+squat at the loose blocks and stand at the side walls of reused blocks,
+dressing them with quartzite hammerstones, with fresh rhyolite chips and dust
+at the foot of each piece of work; ten labourers carry water and chips, and
+three overseers stand on the forecourt. No block is being hauled up the
+ramp. Since nothing dates the stoppage, whether the works were active,
+paused or long abandoned in 1520 is not known; the working site is a choice,
+as are the size of the gang and the bare stone, without roof or
+plaster.[^protzen] Hammerstones and dressing follow Protzen's account of the
+work.[^protzen] Of the rest of Temple Hill, the model builds the Pumatallis
+terraces; the other sectors are not yet modelled.
 
 The wall stands where Protzen's plan of the hill (Fig. 3.8) places it when
 fitted to the traced terraces, within about 5 m, along the 53° axis of
@@ -145,12 +157,12 @@ colours of the stone are estimates from photographs, as no reflectance has
 been published.[^protzen] The evidence overlay separates the measured
 elements from the estimates.
 
-At 09:00 on the model's date the sun stands at an azimuth of 50.4° and an
-altitude of 32.7°, almost along the wall (see [June solstice of
-1536](june-solstice-of-1536.md)). With the axis at 53°, the battered face
-takes the sun at a grazing angle of about 2°, so that every boss and bump
+At 09:00 on the model's date the sun stands at an azimuth of 52.1° and an
+altitude of 33.6°, almost along the wall (see [The morning of 20 May
+1520](morning-of-20-may-1520.md)). With the axis at 53°, the battered face
+takes the sun at a grazing angle of about 3.5°, so that every boss and bump
 casts a long shadow across it; with an axis of 50° the angle would be about
-4°, and a vertical face at 53° would be in shade. How the face is lit at this
+6°, and a vertical face at 53° would be in shade. How the face is lit at this
 hour therefore depends on the orientation, which is known only to within a few
 degrees.
 
@@ -178,9 +190,15 @@ outcrops, into which the walls run; their shapes are a choice. Five small founta
 north of the central stair, their form modelled on the Baño de la Ñusta, and
 eleven blocks of green andesite lie in rows of three and four on the top
 terrace, after the "dozens" of finely worked blocks that Llanos found
-there.[^protzen] Whether the terraces were cropped is not established; the
-model shows them after the maize harvest, most treads in stubble with stooks,
-a few bare or turned.
+there.[^protzen] Whether the terraces were cropped is not established. The model
+shows them in the middle of the maize harvest, after Guaman Poma's drawing of
+the May reaping: up each flight from its foot, treads cut and cleared to
+stubble, then treads of tall stooks of cut stalks, then treads being cut,
+where reapers crouch at the standing maize, the cut stalks lie in handfuls
+behind them and people husk the ears from heaps on cloths, and at the head of
+the flight ripe maize standing dry on the stalk.[^poma] Carriers go down the
+stairs with back-loads and loaded llamas wait at the foot. The order of the
+states and the numbers of people are choices.
 
 At the head of the flight the stairs divide. At a fork beside the Andenes
 Bisagra the southern stair sends one branch to the Temple sector, while the
@@ -206,4 +224,7 @@ photographs put its buildings a few metres above the top walls.[^protzen]
 [^hanzalova]: Hanzalová, K.; Klokočník, J.; Kostelecký, J. (2014). "New knowledge in determining the astronomical orientation of Incas object in Ollantaytambo, Peru". *ISPRS Archives* XL-5: 273–278. https://isprs-archives.copernicus.org/articles/XL-5/273/2014/
 [^osm]: OpenStreetMap contributors. Ways 679960714–679960755 and 110079378 (the Pumatallis terraces and stairs), retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
 [^gm-terr]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press. pp. 303–308.
+[^sarmiento]: Sarmiento de Gamboa, Pedro (1907 [1572]). *History of the Incas*, trans. and ed. Clements R. Markham. Hakluyt Society, 2nd series 22. London. Chs. XL–XLI.
+[^gm77]: Gasparini, Graziano; Margolies, Luise (1977). *Arquitectura inka*. Caracas: Universidad Central de Venezuela, Facultad de Arquitectura y Urbanismo. P. 77.
+[^poma]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 1153–1154. https://poma.kb.dk/
 [^copdem]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model

@@ -93,7 +93,7 @@ he cannot evaluate.[^protzen] The name *Baño de la Ñusta* is modern.
 ## In the model
 
 The model shows the twelve finished fountains running and the four unfinished
-ones dry on 11 June 1536. The supply comes from rivers and streams, and
+ones dry on 20 May 1520. The supply comes from rivers and streams, and
 Doran's flows were measured during the dry season, but the Inca supply on the
 day is unknown.[^sollner][^doran] Positions come from OpenStreetMap points,
 good to about 10 to 20 m; the layout within each group follows Doran's

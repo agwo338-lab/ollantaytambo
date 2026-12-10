@@ -111,7 +111,11 @@ runs the contour across group P3 at up to 48°, so round each group the
 hillside is reshaped into a plane rising across the buildings at the 39° of
 Protzen's section and blended back into the model over about 15
 m.[^protzen][^copernicus] All buildings but P111 are shown roofed and in use
-in June 1536, a choice: nothing records their state at the time.
+on 20 May 1520, when Guaman Poma's calendar has the harvest carried to the
+storehouses, a choice: nothing records their state at the time.[^poma] At
+09:00 on that date the storehouses still lie in the shadow of the ridge; the
+sun reaches them at about 09:33 (see [The morning of 20 May
+1520](morning-of-20-may-1520.md)).
 
 No source names a route from the town to the storehouses, so the path in the
 model is a choice, built on the forms recorded for Inca roads.[^protzen] Inca
@@ -139,4 +143,5 @@ stairs.[^protzen]
 [^osm]: OpenStreetMap contributors. Ways 679964214–679964216 on Pinkuylluna, retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
 [^copernicus]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model
 [^wright1999]: Wright, Kenneth R.; Valencia Zegarra, Alfredo; Lorah, William L. (1999). "Ancient Machu Picchu Drainage Engineering". *Journal of Irrigation and Drainage Engineering*, American Society of Civil Engineers.
+[^poma]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 246–247. https://poma.kb.dk/
 [^wright2021]: Wright, Kenneth R. (2021). "The Masterful Water Engineers of Machu Picchu". *Water* 13 (21): 3049. https://doi.org/10.3390/w13213049
