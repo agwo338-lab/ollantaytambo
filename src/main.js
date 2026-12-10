@@ -26,7 +26,12 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 // Multisampling only on low-density screens: on high-density ones the pixels
 // are already small, and MSAA at twice the resolution costs the most fill.
 const DPR = Math.min(window.devicePixelRatio, 2);
-const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5, powerPreference: 'high-performance' });
+// A reversed depth buffer (where the browser has EXT_clip_control): depth
+// precision nearly even from the near plane to the horizon, where a standard
+// buffer resolves about 0.6 m at 1 km and 60 m at 10 km with a 0.1 m near plane.
+// ?depth=standard turns it off, for comparisons.
+const reversedDepthBuffer = new URLSearchParams(location.search).get('depth') !== 'standard';
+const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5, powerPreference: 'high-performance', reversedDepthBuffer });
 renderer.setPixelRatio(DPR);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // Lighting and tone mapping are baked into the vertex colours.
@@ -68,7 +73,7 @@ try {
   throw err;
 }
 const info = world.home.info;
-const sky = createSky(info.sky, info.sun.direction, info.lighting);
+const sky = createSky(info.sky, info.sun.direction, info.lighting, renderer.capabilities.reversedDepthBuffer);
 scene.add(sky);
 const { colliders, solids, pickables, tiles } = world;
 
@@ -485,7 +490,9 @@ renderer.setAnimationLoop(() => {
     });
   }
   updateTiles(performance.now());
+  stats?.begin();
   renderer.render(scene, camera);
+  stats?.end();
   adaptation?.update(dt);
   landmarks.update(camera, window.innerWidth, window.innerHeight);
   minimap.draw(renderer, player.position.x, player.position.z, player.yaw, player.flying);

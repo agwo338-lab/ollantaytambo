@@ -75,7 +75,9 @@ export function createMinimap(el) {
   disc.frustumCulled = false;
   const discScene = new THREE.Scene();
   discScene.add(disc);
-  const discCamera = new THREE.Camera();
+  // An orthographic camera, not a bare Camera: the renderer rebuilds the
+  // projection of every camera it draws with when the depth buffer is reversed.
+  const discCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const size = new THREE.Vector2();
 
   return {

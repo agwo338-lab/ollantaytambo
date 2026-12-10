@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { SKY_GLSL } from '../shared/sky.js';
 import { TONEMAP_GLSL } from './tonemap.js';
 
-export function createSky({ model, sunDisc }, sunDirection, { exposure, toe = 0.03 }) {
+export function createSky({ model, sunDisc }, sunDirection, { exposure, toe = 0.03 }, reversedDepth = false) {
   const uniforms = {
     exposure: { value: exposure },
     toe: { value: toe },
@@ -18,12 +18,18 @@ export function createSky({ model, sunDisc }, sunDirection, { exposure, toe = 0.
   }
   const material = new THREE.ShaderMaterial({
     uniforms,
+    defines: reversedDepth ? { REVERSED_DEPTH: 1 } : {},
     vertexShader: /* glsl */ `
       varying vec3 vDir;
       void main() {
         vDir = normalize(position);
         vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_Position = p.xyww; // at the far plane
+        // At the far plane: depth 1, or 0 with a reversed depth buffer.
+        #ifdef REVERSED_DEPTH
+        gl_Position = vec4(p.xy, 0.0, p.w);
+        #else
+        gl_Position = p.xyww;
+        #endif
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 sunDisc, sunDir;
