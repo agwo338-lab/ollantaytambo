@@ -42,7 +42,7 @@ group and moment, `baked/<site>/<moment>/<group>.glb`, plus
 `?site=<id>` in the URL picks the site (where you start, for a site in a
 region), `?moment=<id>` the moment.
 
-Append `#stats` to the URL for frame time, the scene pass's GPU time (median and minimum over half a second; Chrome and Edge, where the browser offers `EXT_disjoint_timer_query_webgl2`), its CPU submission time, draw calls, triangles and the drawing-buffer size. Compare builds by the GPU minimum at the same place and view, with other GPU work closed. `?depth=standard` switches the reversed depth buffer off for comparisons.
+Append `#stats` to the URL for frame time, the scene pass's GPU time (median and minimum over half a second; Chrome and Edge, where the browser offers `EXT_disjoint_timer_query_webgl2`), its CPU submission time, draw calls, triangles and the drawing-buffer size. Compare builds by the GPU minimum at the same place and view, with other GPU work closed. `?depth=standard` switches the reversed depth buffer off for comparisons; `?noise=tex` takes the surface patterns' noise from a texture instead of a sine hash (on trial).
 
 ## Controls
 

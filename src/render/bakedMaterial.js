@@ -41,8 +41,10 @@ NO_SUN_MAP.needsUpdate = true;
 // texture fetch replaces a sine hash per lattice point (vnoise took four,
 // eight sines in all). Bilinear filtering at (cell + smoothstep(fract) + 0.5)
 // gives the smoothed value noise in a single fetch; texel centres give the
-// per-cell hash. Seeded, so every load draws the same pattern. ?noise=hash
-// restores the sine hash, for comparisons.
+// per-cell hash. Seeded, so every load draws the same pattern. Opt-in with
+// ?noise=tex until it is measured on real GPUs: in software rendering
+// (SwiftShader) it was 15–30 % slower than the sine hash, where texture
+// fetches are dear and sines cheap; on GPUs it should be the other way round.
 const NOISE_SIZE = 256;
 const NOISE_MAP = (() => {
   let a = 0x9e3779b9;
@@ -62,7 +64,7 @@ const NOISE_MAP = (() => {
   t.needsUpdate = true;
   return t;
 })();
-const NOISE_HASH = typeof location !== 'undefined' && new URLSearchParams(location.search).get('noise') === 'hash';
+const NOISE_HASH = typeof location === 'undefined' || new URLSearchParams(location.search).get('noise') !== 'tex';
 
 /**
  * The overlay colours of a feature table (manifest.features), as a texture
