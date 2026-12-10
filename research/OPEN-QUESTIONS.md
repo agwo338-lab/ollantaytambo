@@ -236,7 +236,7 @@ history), **dropped**.
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| MP1 | Date window: Burger 2021 (1420–1532) against Lane & Marsh 2024 (end c. 1495); read both in full | mp-sources 1 | partial | mp-dating: defensible, not safe; Lane & Marsh body unread (MP16) |
+| MP1 | Date window: Burger 2021 (1420–1532) against Lane & Marsh 2024 (end c. 1495); read both in full | mp-sources 1 | partial | mp-dating: defensible, not safe; Lane & Marsh body unread (MP15) |
 | MP2 | Who owned and visited Machu Picchu in the 1520s (Rowe 1990: Pachacuti's lineage; the sitting Inca a visitor) | mp-sources 2 | open | |
 | MP3 | Gasparini & Margolies, Wright's guidebook and *Machu Picchu Revealed*: plans to trace (borrow-only) | mp-sources 3–4 | open | |
 | MP4 | PIAISHM plates in Tomo I: conjunto names against OSM, the ~80 buildings missing from OSM, kancha count | mp-sources 5 | open | |
