@@ -71,6 +71,7 @@ corrects or replaces in part.
 |---|---|---|---|---|
 | 2026-12-10 | [machu-picchu-sources](machu-picchu/2026-12-10-machu-picchu-sources.md) | Sources for Machu Picchu: Ministerio de Cultura *Investigaciones interdisciplinarias* (2020, free PDF: Wright & Valencia, Puelles, Astete, Gibaja, Burger), OSM (93 ruins polygons, 171 retaining walls), 22 landmark coordinates, construction state, dating (1420–1532 vs. Lane & Marsh's c. 1495 end), first build scope | current |  |
 | 2026-12-10 | [machu-picchu-dating](machu-picchu/2026-12-10-machu-picchu-dating.md) | Is 1525 defensible for Machu Picchu? Burger 2021 (1420–1532, 26 burials; 1532 not a modelled end), Salazar 2023 Bayesian end 1470–1520, Lane & Marsh 2024 end c. 1495 (1480–1515); burial ends do not bound residence; Rowe 1990's 1568 document; 1912 iron, glass and peach finds. Verdict: defensible, not safe (p ≈ 0.7 of resident staff) | current | machu-picchu-sources (dating) |
+| 2026-12-10 | [build-scope](machu-picchu/2026-12-10-build-scope.md) | Build plan after the site setup: frame and 16 km extent (horizon trace), DEM summit deficits and their correction, WorldCover counts and the cloud-forest reading, Sentinel-2 orbit coverage, the OSM extract's contents, what bake code carries over, new work (terraces at scale, carved bedrock, cloud forest), tracing methods, stages, risks; first step a generic terrace builder from the OSM retaining walls | current |  |
 
 ### Cusco
 

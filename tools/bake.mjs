@@ -744,6 +744,7 @@ async function bakeMoment(MOMENT) {
   for (const group of GROUPS) {
     const file = `${SITE.id}/${MOMENT.id}/${group.name}.glb`;
     const members = parts.map((p, pi) => ({ p, pi })).filter(({ p }) => p.group === group.name);
+    if (!members.length) continue; // a site without this group (Machu Picchu has no town yet)
     const stats = await writeScene(`baked/${file}`, members.map(({ p, pi }) => ({
       ...p,
       attributes: {

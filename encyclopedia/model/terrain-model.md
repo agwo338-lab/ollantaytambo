@@ -1,7 +1,7 @@
 # Terrain model
 
-The **terrain model** is the ground surface of the Ollantaytambo
-reconstruction: a 10,020 m square heightfield centred on the town, sampled
+The **terrain model** is the ground surface of the reconstructions. For
+Ollantaytambo it is a 10,020 m square heightfield centred on the town, sampled
 every 30 m from the Copernicus GLO-30 digital elevation model,[^copdem] with
 the crowns of trees on the valley floor removed.
 
@@ -93,6 +93,25 @@ is left as the data give it.
 The scene uses x for east, y for height above sea level in metres and z for
 south, so that north is the camera's default forward direction (−z).
 
+## Machu Picchu
+
+The Machu Picchu scene uses the same tile, resampled onto a 16,020 m square
+of 535 × 535 points about its own origin at 13.1633° S, 72.5456° W. The
+square is wider than Ollantaytambo's because the peaks that close the view to
+the west-south-west from the upper part of the site stand 14 to 18 km away.
+Heights range from 1,333 m in the Urubamba gorge to 4,593 m. The site's core
+reads 2,437 to 2,444 m, close to the 2,437 m surveyed at its first
+fountain.[^wright2021]
+
+The 30 m cells average narrow summits with the slopes round them. The highest
+grid points near Huayna Picchu, Machu Picchu mountain and Putucusi lie 144, 61
+and 101 m below the heights OpenStreetMap records for the summits (2,693,
+3,061 and 2,620 m).[^osmpeaks] The model raises each summit point to its
+recorded height and adds the same correction, falling off with the square of
+the distance, out to 250 m, so the ridges and saddles further out keep their
+measured heights. Tree crowns are not removed here: the slopes are forested
+and no trees are modelled yet, so the canopy surface stands for the forest.
+
 ## Limitations
 
 - At 30 m the grid does not resolve Inca terraces, walls or streets, which
@@ -110,3 +129,5 @@ south, so that north is the camera's default forward direction (−z).
 [^worldcover]: Zanaga, D. et al. (2022). *ESA WorldCover 10 m 2021 v200*. Zenodo. https://doi.org/10.5281/zenodo.7254221. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
 [^osm]: OpenStreetMap contributors, ways 5404247, 520915783 and 46162876 (Ferrocarril Santa Ana) and node 7179907919 (Ollantaytambo station), data retrieved 2026 (ODbL). https://www.openstreetmap.org/way/520915783
 [^antiquity]: "Structural transformation of Ollantaytambo's Inka ecology under Spanish rule". *Antiquity* (2024). https://www.cambridge.org/core/journals/antiquity/article/structural-transformation-of-ollantaytambos-inka-ecology-under-spanish-rule/2C16EA948CFE43A89AF6679CE0F4C5ED
+[^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
+[^osmpeaks]: OpenStreetMap contributors, nodes 1696000048 (Huayna Picchu), 1337820969 (Machu Picchu mountain) and 966961221 (Putucusi), data retrieved 2026 (ODbL). https://www.openstreetmap.org/node/1696000048

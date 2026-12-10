@@ -1,6 +1,6 @@
 // Terrain parts: the 30 m heightfield from data/sites/<site>/terrain/heightmap.* (with
 // tree crowns on the valley floor removed, ../crowns.mjs), and a
-// 10 m mesh over the same surface around the town, where the ground cover
+// 7.5 m mesh over the same surface around the site, where the ground cover
 // and its shadows need finer vertices. Albedo comes from the land-cover model
 // (../landcover.mjs) with fractal noise below the data's resolution.
 
@@ -12,24 +12,33 @@ import { TERRAIN, values } from '../../../src/shared/params/index.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../../../src/shared/sun.js';
 import { loadFeatures } from '../features.mjs';
 import { editGround } from '../ground.mjs';
-import { esplanade } from '../esplanade.mjs';
 import { removeCrowns } from '../crowns.mjs';
 import { relief } from '../relief.mjs';
-import { loadGrid } from '../town/grid.mjs';
-import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover } from '../landcover.mjs';
+import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover, RULES } from '../landcover.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
 
-// The near region, in scene metres, with its mesh spacing. Its edges lie on
-// the 30 m grid lines.
-export const NEAR = { x0: -2010, x1: 2010, z0: -1500, z1: 1500, step: 7.5 };
+// The near region, in scene metres, with its mesh spacing (the site's
+// `near`, src/shared/config.js). Its edges lie on the 30 m grid lines.
+export const NEAR = SITE.near;
 
 let cached = null;
 
-/** The street grid's x/z bounds, widened by `margin` m. */
-function townBounds(margin) {
-  const pts = loadGrid().blocks.flatMap((b) => b.corners);
-  return { x0: Math.min(...pts.map((p) => p.x)) - margin, x1: Math.max(...pts.map((p) => p.x)) + margin,
-    z0: Math.min(...pts.map((p) => p.z)) - margin, z1: Math.max(...pts.map((p) => p.z)) + margin };
+// What a site does to its ground beyond the feature layers' edits, set by its
+// module (tools/bake/sites/<id>.mjs) before anything loads the terrain:
+// - heights(grid, meta): corrections to the elevation grid itself, which every
+//   mesh and part then stands on (Machu Picchu's summits)
+// - shape(ground): further edits (Ollantaytambo's esplanade, ../esplanade.mjs)
+// - keep(): areas the sub-grid relief leaves as measured (../relief.mjs)
+// - clear(x, z): ground kept free of trees and shrubs (a town)
+// - estate(x, z): the ground the site's builders worked, which the land-cover
+//   rules may read differently (../landcover.mjs)
+// Whether tree crowns on the valley floor are lowered (../crowns.mjs) and
+// plants placed at all (../vegetation/place.mjs) are parameters of the site's
+// land-cover rules (lowerCrowns, plants).
+let site = { heights: (h) => h, shape: (g) => g, keep: () => [], clear: () => false, estate: () => false };
+export function configureTerrain(options) {
+  if (cached) throw new Error('configureTerrain: the terrain is already loaded');
+  site = { ...site, ...options };
 }
 
 /**
@@ -51,7 +60,8 @@ export function loadTerrain() {
   // Tree crowns on the valley floor are lowered to the ground (../crowns.mjs)
   // before anything reads the heights, so every mesh and part agrees.
   const raw = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
-  const { heights, patches: crowns } = removeCrowns(raw, meta, loadWorldCover(), values(TERRAIN.crowns));
+  const { heights: lowered, patches: crowns } = RULES.lowerCrowns ? removeCrowns(raw, meta, loadWorldCover(), values(TERRAIN.crowns)) : { heights: raw, patches: [] };
+  const heights = site.heights(lowered, meta);
   if (crowns.length) {
     const nodes = crowns.reduce((s, p) => s + p.lowered, 0), max = Math.max(...crowns.map((p) => p.max));
     console.log(`Terrain: tree crowns lowered on ${crowns.length} valley-floor patches (${nodes} nodes, up to ${max.toFixed(1)} m)`);
@@ -60,13 +70,14 @@ export function loadTerrain() {
   const hf = new HeightField(heights, meta);
   // Edits keep 60 m clear of the near region's border, where it meets the
   // unedited coarse mesh.
-  // Then the esplanade's western levels and terraces (../esplanade.mjs).
-  // Last, relief finer than the grid on the slopes, clear of the town
-  // (../relief.mjs).
+  // Then the site's own shaping (Ollantaytambo: the esplanade's western
+  // levels and terraces, ../esplanade.mjs).
+  // Last, relief finer than the grid on the slopes, clear of the areas the
+  // site keeps (the town; ../relief.mjs).
   // Levelled ground (surface edits that set a level) keeps no relief.
   const edited = editGround(hf, loadFeatures().surfaceEdits,
     { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 });
-  const ground = relief(esplanade(edited), hf, NEAR, [townBounds(30)], edited.levelWeight);
+  const ground = relief(site.shape(edited), hf, NEAR, site.keep(), edited.levelWeight);
 
   const positions = new Float32Array(n * n * 3);
   for (let row = 0; row < n; row++) {
@@ -99,11 +110,11 @@ export function loadTerrain() {
   };
 
   // --- Albedo ------------------------------------------------------------
-  const lc = loadLandcover(hf);
+  const lc = loadLandcover(hf, site.estate);
   const sun = sunAtApparentSolarTime({
     jd0: jdFromJulianCalendar(MOMENT.year, MOMENT.month, MOMENT.day), solarHours: MOMENT.solarHours, ...SITE.origin,
   }).direction;
-  const vegetation = placeVegetation(ground, lc, sun);
+  const vegetation = RULES.plants ? placeVegetation(ground, lc, sun, site.clear) : { plants: [], canopyAt: () => 0 };
   const canopy = vegetation.canopyAt;
   const ln = lc.n, lsp = lc.spacing;
   // A copy smoothed with a 30 m tent filter, for the coarse mesh.
@@ -208,9 +219,10 @@ function cellIndices(nx, nz, isHole) {
  *   on the near mesh's grid lines (NEAR.step), that other parts cover with
  *   their own ground; that ground must meet the near mesh's edges round them
  *   (nearHeightAt).
+ * @param label, article: the near terrain's name and encyclopedia article.
  * @returns [coarse terrain, near terrain]
  */
-export function terrainParts({ hole = null, holes = [] } = {}) {
+export function terrainParts({ hole = null, holes = [], label = 'Valley floor and slopes', article = 'terrain-model' } = {}) {
   const t = loadTerrain();
   const { meta } = t;
   const sp = meta.spacing;
@@ -257,7 +269,7 @@ export function terrainParts({ hole = null, holes = [] } = {}) {
   // footprint: radius (m) of surface each vertex stands for, for shadow sampling.
   return [
     { name: 'terrain', label: 'Valley terrain', article: 'terrain-model', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
-    { name: 'terrain-near', label: 'Valley floor and slopes', article: 'landscape-of-ollantaytambo', evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4,
+    { name: 'terrain-near', label, article, evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4,
       bias: 0.2, sunTexture: { texel: 2, k: 2 }, surface: 'soil' },
   ];
 }

@@ -1,11 +1,15 @@
-// Ground cover of the Inca period and its albedo, derived from modern land cover.
+// Ground cover of the model's date and its albedo, derived from modern land
+// cover.
 //
-// Inputs (data/sites/ollantaytambo/landcover/, from tools/fetch-landcover.mjs): ESA WorldCover
-// 2021 classes and a June 2023 Sentinel-2 reflectance composite on a 10 m grid,
-// plus OpenStreetMap waterways (data/sites/ollantaytambo/osm/waterways.json). The modern classes
-// are mapped to what grew in the Inca period (classifyInca), each Inca-period class has a
-// calibrated albedo (ALBEDO), and the imagery supplies the variation within a
-// class where the modern surface still stands for the old one.
+// Inputs (data/sites/<site>/landcover/, from tools/fetch-landcover.mjs): ESA
+// WorldCover 2021 classes and a dry-season 2023 Sentinel-2 reflectance
+// composite on a 10 m grid, plus OpenStreetMap waterways
+// (data/sites/<site>/osm/waterways.json). The modern classes are mapped to
+// what grew then (classifyInca) by the site's rules (COVER_RULES,
+// src/shared/params/sites/<site>/landcover.js: a dry valley at Ollantaytambo,
+// cloud forest at Machu Picchu), each class has a calibrated albedo (ALBEDO),
+// and the imagery supplies the variation within a class where the modern
+// surface still stands for the old one.
 //
 // Albedo values are linear surface reflectance, mostly the Sentinel-2 class
 // medians measured in research/ollantaytambo/2026-12-07-ground-and-vegetation-appearance.md
@@ -14,8 +18,8 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { lonLatToScene, SITE_DATA } from '../../src/shared/config.js';
-import { LANDCOVER, values } from '../../src/shared/params/index.js';
+import { lonLatToScene, SITE, SITE_DATA } from '../../src/shared/config.js';
+import { COVER_RULES, LANDCOVER, values } from '../../src/shared/params/index.js';
 
 export const COVER = {
   WATER: 1, // river channel
@@ -27,7 +31,11 @@ export const COVER = {
   ROCK: 7, // bare rock, scree
   RIPARIAN: 8, // wooded river margins
   WETLAND: 9, // high-altitude bog (bofedal)
+  FOREST: 10, // montane cloud forest
 };
+
+/** The active site's rules for reading modern land cover. */
+export const RULES = values(COVER_RULES[SITE.id]);
 
 // Linear RGB albedo per Inca-period class, with evidence: src/shared/params/landcover.js.
 export const ALBEDO = values(LANDCOVER.albedo);
@@ -39,27 +47,49 @@ const smooth = (e0, e1, x) => {
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /**
- * The Inca-period cover of a cell from its modern WorldCover class, height (m),
- * slope (degrees) and distance to the nearest river or stream (m).
- * Modern built-up land and floor plantations become fields, slope plantations
- * (mostly eucalyptus) become native scrub woodland, and woody growth along
- * watercourses stays as a riparian strip.
+ * The cover of a cell at the model's date from its modern WorldCover class,
+ * height (m), slope (degrees), distance to the nearest river or stream (m)
+ * and whether it lies inside the site's estate (the ground its builders
+ * worked; Machu Picchu only), by the site's rules R.
+ *
+ * Dry valley (Ollantaytambo): modern built-up land and floor plantations
+ * become fields, slope plantations (mostly eucalyptus) become native scrub
+ * woodland, and woody growth along watercourses stays as a riparian strip.
+ *
+ * Cloud forest (Machu Picchu): trees stay forest and built-up land returns to
+ * forest, or to riparian growth by the river; inside the estate all but water
+ * and bare rock becomes terraces.
  */
-export function classifyInca(wc, height, slope, waterDist) {
-  const floor = slope < 10;
-  const nearWater = waterDist < 30;
+export function classifyInca(wc, height, slope, waterDist, estate = false, R = RULES) {
+  const floor = slope < R.floorSlope;
+  if (R.scheme === 'cloud forest') {
+    const nearWater = waterDist < R.riparian;
+    // Inside the estate everything but water and bare rock was worked ground.
+    if (estate && wc !== 80 && wc !== 60 && wc !== 70) return COVER.TERRACE;
+    switch (wc) {
+      case 80: return COVER.WATER;
+      case 40: return floor ? COVER.FIELD : COVER.TERRACE;
+      case 50: return nearWater && floor ? COVER.RIPARIAN : COVER.FOREST;
+      case 10: return nearWater ? COVER.RIPARIAN : COVER.FOREST;
+      case 20: return nearWater ? COVER.RIPARIAN : COVER.SHRUB;
+      case 60: case 70: return COVER.ROCK;
+      case 90: return COVER.WETLAND;
+      default: return COVER.GRASS;
+    }
+  }
+  const nearWater = waterDist < R.riparian[1];
   switch (wc) {
     case 80: return COVER.WATER;
     case 40: return floor ? COVER.FIELD : COVER.TERRACE;
-    case 50: return slope < 12 ? COVER.FIELD : COVER.GRASS;
+    case 50: return slope < R.builtFieldSlope ? COVER.FIELD : COVER.GRASS;
     case 10:
-      if (waterDist < (floor ? 50 : 30)) return COVER.RIPARIAN;
-      return floor && height < 3300 ? COVER.FIELD : COVER.WOOD;
+      if (waterDist < (floor ? R.riparian[0] : R.riparian[1])) return COVER.RIPARIAN;
+      return floor && height < R.fieldCeiling ? COVER.FIELD : COVER.WOOD;
     case 20: return nearWater ? COVER.RIPARIAN : COVER.SHRUB;
     case 60: case 70: return COVER.ROCK;
     case 90: return COVER.WETLAND;
     default: // 30 grass, 100 moss and lichen
-      return slope < 6 && height < 3300 ? COVER.FIELD : COVER.GRASS;
+      return slope < R.openFieldSlope && height < R.fieldCeiling ? COVER.FIELD : COVER.GRASS;
   }
 }
 
@@ -83,13 +113,14 @@ export function classAlbedo(cls, height, ndvi) {
     case COVER.ROCK: return ALBEDO.rock;
     case COVER.RIPARIAN: return ALBEDO.riparian;
     case COVER.WETLAND: return ALBEDO.wetland;
-    default: return lerp3(ALBEDO.grass, ALBEDO.puna, smooth(3900, 4300, height));
+    case COVER.FOREST: return ALBEDO.forest;
+    default: return lerp3(ALBEDO.grass, ALBEDO.puna, smooth(RULES.puna[0], RULES.puna[1], height));
   }
 }
 
 // Classes whose modern imagery stands for the Inca-period surface. Fields (modern
 // crops), plantations and water take no imagery.
-const TINTED = new Set([COVER.GRASS, COVER.SHRUB, COVER.ROCK, COVER.TERRACE, COVER.RIPARIAN, COVER.WETLAND]);
+const TINTED = new Set([COVER.GRASS, COVER.SHRUB, COVER.ROCK, COVER.TERRACE, COVER.RIPARIAN, COVER.WETLAND, COVER.FOREST]);
 
 /**
  * Relative colour of an observed pixel against its class median: a luminance
@@ -153,9 +184,9 @@ const fromSrgbByte = (b) => {
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
 };
 
-/** River widths (m) by OSM waterway type; streams count for distance only. */
-const RIVER_WIDTH = { 'Río Urubamba': 18, 'Río Patacancha': 6 };
-const widthOf = (tags) => RIVER_WIDTH[tags.name] ?? (tags.waterway === 'river' ? 4 : 0);
+/** River widths (m) by OSM name, from the site's rules; streams count for distance only. */
+const RIVER_WIDTH = Object.fromEntries(RULES.rivers);
+const widthOf = (tags) => RIVER_WIDTH[tags.name] ?? (tags.waterway === 'river' ? RIVER_WIDTH.other : 0);
 
 /** Polylines of waterways in scene coordinates, with a coarse spatial index. */
 function loadWaterways() {
@@ -303,11 +334,13 @@ export function loadWorldCover() {
 let cached = null;
 
 /**
- * Loads the land-cover rasters and derives, on their 10 m grid: the Inca-period
- * class, the distance to water, and the base albedo (class colour times the
- * imagery's relative tint). `hf` is the terrain HeightField.
+ * Loads the land-cover rasters and derives, on their 10 m grid: the class of
+ * the model's date, the distance to water, and the base albedo (class colour
+ * times the imagery's relative tint). `hf` is the terrain HeightField;
+ * `estate(x, z)` is true on the site's worked ground (classifyInca), whose
+ * modern surface does not tint it.
  */
-export function loadLandcover(hf) {
+export function loadLandcover(hf, estate = () => false) {
   if (cached) return cached;
   const { meta, wc } = loadWorldCover();
   const n = meta.size, sp = meta.spacing;
@@ -345,8 +378,10 @@ export function loadLandcover(hf) {
   const waterDist = distanceField(Uint8Array.from(channel, (v, i) => (v > 0.3 || nearWay[i] ? 1 : 0)), n, sp);
 
   const cls = new Uint8Array(n * n);
+  const owned = new Uint8Array(n * n);
   for (let i = 0; i < n * n; i++) {
-    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classifyInca(wc[i], height[i], slope[i], waterDist[i]);
+    owned[i] = estate(xOf(i % n), zOf(Math.floor(i / n))) ? 1 : 0;
+    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classifyInca(wc[i], height[i], slope[i], waterDist[i], owned[i] === 1);
   }
 
   // Imagery: per-class median colour, then each pixel's tint relative to it.
@@ -373,7 +408,7 @@ export function loadLandcover(hf) {
   const tintValid = new Uint8Array(n * n);
   for (let i = 0; i < n * n; i++) {
     const m = medians[cls[i]];
-    if (!m || !hasObs(i)) continue;
+    if (!m || !hasObs(i) || owned[i]) continue;
     tint.set(tintRatio([obs[i * 3], obs[i * 3 + 1], obs[i * 3 + 2]], m), i * 3);
     tintValid[i] = 1;
   }
@@ -407,8 +442,9 @@ export function loadLandcover(hf) {
     // Imagery tint on everything but fields and water. Classes the imagery
     // does not represent (WOOD) carry the filled tint of their surroundings.
     if (cls[i] !== COVER.FIELD && cls[i] !== COVER.WATER) a = a.map((v, k) => v * tint[i * 3 + k]);
-    // Steep ground shows more bare rock than its class suggests.
-    const rock = cls[i] === COVER.ROCK || cls[i] === COVER.WATER ? 0 : smooth(38, 58, slope[i]) * 0.5;
+    // Steep ground shows more bare rock than its class suggests (but the
+    // forest's canopy covers it: its imagery shows where rock breaks through).
+    const rock = cls[i] === COVER.ROCK || cls[i] === COVER.WATER || cls[i] === COVER.FOREST ? 0 : smooth(38, 58, slope[i]) * 0.5;
     if (rock > 0) a = lerp3(a, ALBEDO.rock.map((v, k) => v * tint[i * 3 + k]), rock);
     albedo.set(a, i * 3);
   }

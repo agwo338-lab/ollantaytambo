@@ -5,9 +5,10 @@
 // way the player faces is up. The compass letters, the rim and the player's
 // arrow are drawn over it on a small 2D canvas.
 import * as THREE from 'three';
+import { SITE } from './shared/config.js';
 
-const SPAN = 1536; // m of ground in the map texture, centred on the town
-const PIXELS = 2048; // its size in pixels (0.75 m a pixel)
+const SPAN = SITE.minimap; // m of ground in the map texture, centred on the site's origin
+const PIXELS = 2048; // its size in pixels (0.75 m a pixel at Ollantaytambo, 1 m at Machu Picchu)
 const VIEW = 180; // m across the shown disc while walking
 const FLYING_VIEW = 420; // and while flying
 const LETTERS = [['N', 0], ['E', 90], ['S', 180], ['W', 270]];
@@ -29,8 +30,9 @@ export function createMinimap(el) {
     depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
   });
   target.texture.colorSpace = THREE.SRGBColorSpace;
-  const top = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 10, 6000);
-  top.position.set(0, 5000, 0);
+  // From above the highest peak of any site's tile, down to below its lowest ground.
+  const top = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 10, 8000);
+  top.position.set(0, 7000, 0);
   top.up.set(0, 0, -1); // north up, east right
   top.lookAt(0, 0, 0);
   top.updateMatrixWorld();

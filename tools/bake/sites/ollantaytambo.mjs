@@ -3,7 +3,10 @@
 // ground (data/sites/ollantaytambo/features/README.md); the surveyed
 // structures and the claims-aware typology stand on it.
 
-import { loadTerrain, terrainParts } from '../parts/terrain.mjs';
+import { configureTerrain, loadTerrain, terrainParts } from '../parts/terrain.mjs';
+import { esplanade } from '../esplanade.mjs';
+import { loadGrid } from '../town/grid.mjs';
+import { quadDistance } from '../vegetation/place.mjs';
 import { surveyedParts } from '../parts/surveyed.mjs';
 import { townParts } from '../parts/town.mjs';
 import { templeParts } from '../parts/temple.mjs';
@@ -13,8 +16,30 @@ import { storehouseParts } from '../parts/storehouses.mjs';
 import { lifePart } from '../parts/life.mjs';
 import { vegetationPart } from '../parts/vegetation.mjs';
 
+/** The street grid's x/z bounds, widened by `margin` m. */
+function townBounds(margin) {
+  const pts = loadGrid().blocks.flatMap((b) => b.corners);
+  return { x0: Math.min(...pts.map((p) => p.x)) - margin, x1: Math.max(...pts.map((p) => p.x)) + margin,
+    z0: Math.min(...pts.map((p) => p.z)) - margin, z1: Math.max(...pts.map((p) => p.z)) + margin };
+}
+
+/** Within 12 m of the street grid's outline, where no tree or shrub stands. */
+function inTown() {
+  const grid = loadGrid();
+  const outline = [
+    grid.blocks.find((b) => b.row === 0 && b.col === 0).corners[0],
+    grid.blocks.find((b) => b.row === 0 && b.col === 2).corners[1],
+    grid.blocks.find((b) => b.row === 5 && b.col === 2).corners[2],
+    grid.blocks.find((b) => b.row === 5 && b.col === 0).corners[3],
+  ];
+  return (x, z) => quadDistance(outline, { x, z }) < 12;
+}
+
 /** { parts, spawn }: the site's parts with their groups and levels of detail. */
 export function siteParts({ LOD }) {
+  // The ground: the esplanade's levels and terraces, no sub-grid relief
+  // within 30 m of the street grid, no plants in the town.
+  configureTerrain({ shape: esplanade, keep: () => [townBounds(30)], clear: inTown() });
   const anchors = [];
   const surveyed = surveyedParts({ anchors });
   const town = townParts({ anchors });
@@ -35,7 +60,8 @@ export function siteParts({ LOD }) {
   const crews = [...temple.crew, ...(pumatallis.crew ?? [])];
   const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry), crews);
   const parts = [
-    ...terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes] }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
+    ...terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes],
+      article: 'landscape-of-ollantaytambo' }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
     ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...temple.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),

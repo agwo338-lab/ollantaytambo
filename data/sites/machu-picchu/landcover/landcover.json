@@ -1,0 +1,92 @@
+{
+  "size": 1603,
+  "spacing": 10,
+  "originX": -8010,
+  "originZ": -8010,
+  "rowOrder": "north-to-south",
+  "layers": {
+    "worldcover": {
+      "file": "worldcover.u8.gz",
+      "type": "uint8",
+      "bands": 1,
+      "encoding": "ESA WorldCover class code (10 tree, 20 shrub, 30 grass, 40 crop, 50 built-up, 60 bare/sparse, 70 snow/ice, 80 water, 90 herbaceous wetland, 95 mangrove, 100 moss/lichen); nearest pixel"
+    },
+    "s2rgb": {
+      "file": "s2-rgb.u8.gz",
+      "type": "uint8",
+      "bands": 3,
+      "encoding": "median surface reflectance of B04, B03, B02 over clear, sunlit observations, sRGB transfer function, 0 = none; bilinear"
+    },
+    "s2ndvi": {
+      "file": "s2-ndvi.u8.gz",
+      "type": "uint8",
+      "bands": 1,
+      "encoding": "round((NDVI + 1) * 127) from the median B08 and B04, 255 = no clear observation"
+    }
+  },
+  "sources": [
+    {
+      "name": "ESA WorldCover 10 m 2021 v200",
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S15W075_Map.tif",
+      "licence": "CC BY 4.0",
+      "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium"
+    },
+    {
+      "name": "Sentinel-2 L2A (Earth Search, Element 84)",
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items",
+      "licence": "Copernicus Sentinel data terms (free, full and open access)",
+      "attribution": "Contains modified Copernicus Sentinel data (2023)",
+      "scenes": [
+        {
+          "id": "S2B_18LYL_20230601_0_L2A",
+          "datetime": "2023-06-01T15:16:41.814000Z",
+          "cloudCover": 7.417963,
+          "sunAzimuth": 32.8,
+          "sunElevation": 48.21,
+          "validFraction": 0.841
+        },
+        {
+          "id": "S2B_18LYL_20230621_0_L2A",
+          "datetime": "2023-06-21T15:16:42.195000Z",
+          "cloudCover": 0.279804,
+          "sunAzimuth": 32.76,
+          "sunElevation": 46.57,
+          "validFraction": 0.82
+        },
+        {
+          "id": "S2A_18LYL_20230626_0_L2A",
+          "datetime": "2023-06-26T15:16:41.732000Z",
+          "cloudCover": 9.782932,
+          "sunAzimuth": 33.12,
+          "sunElevation": 46.5,
+          "validFraction": 0.789
+        },
+        {
+          "id": "S2B_18LYL_20230711_0_L2A",
+          "datetime": "2023-07-11T15:16:43.134000Z",
+          "cloudCover": 10.62528,
+          "sunAzimuth": 34.94,
+          "sunElevation": 47.16,
+          "validFraction": 0.819
+        },
+        {
+          "id": "S2B_18LYL_20230721_0_L2A",
+          "datetime": "2023-07-21T15:16:44.163000Z",
+          "cloudCover": 8.467306,
+          "sunAzimuth": 36.68,
+          "sunElevation": 48.34,
+          "validFraction": 0.832
+        },
+        {
+          "id": "S2B_18LYL_20230731_0_L2A",
+          "datetime": "2023-07-31T15:16:43.439000Z",
+          "cloudCover": 2.099723,
+          "sunAzimuth": 38.82,
+          "sunElevation": 50.06,
+          "validFraction": 0.861
+        }
+      ]
+    }
+  ],
+  "attribution": "© ESA WorldCover project 2021, CC BY 4.0. Contains modified Copernicus Sentinel data (2021, 2023)."
+}

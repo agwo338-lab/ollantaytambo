@@ -59,7 +59,7 @@ export const SOURCES = {
   },
   sentinel2: {
     kind: 'dataset',
-    cite: 'Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023, via Earth Search (Element 84).',
+    cite: 'Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023 (six scenes per site), via Earth Search (Element 84).',
     licence: 'Copernicus open data licence',
     attribution: 'Contains modified Copernicus Sentinel data (2021, 2023).',
   },
@@ -220,7 +220,7 @@ export const SOURCES = {
   },
   osm: {
     kind: 'dataset',
-    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.',
+    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, walls and the site outline of Machu Picchu; retrieved 2026.',
     licence: 'ODbL 1.0',
     attribution: 'Streets and waterways: © OpenStreetMap contributors (ODbL).',
   },

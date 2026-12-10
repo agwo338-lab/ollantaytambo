@@ -17,6 +17,33 @@ export const SITES = {
     spacing: 30,
     // The article the side panel (Q) falls back to.
     article: 'inca-town-of-ollantaytambo',
+    // Bake regions, in scene metres: the 7.5 m terrain mesh (edges on the
+    // terrain grid's lines) and where trees are placed (shrubs and cacti
+    // only within the near region).
+    near: { x0: -2010, x1: 2010, z0: -1500, z1: 1500, step: 7.5 },
+    trees: { x0: -3500, x1: 3500, z0: -2500, z1: 2500 },
+    // Side of the ground the minimap shows, in metres, centred on the origin.
+    minimap: 1536,
+  },
+  'machu-picchu': {
+    id: 'machu-picchu',
+    name: 'Machu Picchu',
+    // The site's point in Wikidata (Q676203), between the Sacred Plaza and
+    // the Main Plaza on the saddle between Huayna Picchu and Machu Picchu
+    // mountain.
+    origin: { lat: -13.16333, lon: -72.54556 },
+    // The Urubamba gorge loops round the ridge within 1.5 km; the skyline
+    // from the plazas lies within about 8 km in every direction (from the
+    // Copernicus tile, the horizon rises less than 2.3° beyond 8 km; log
+    // 2026-12-10).
+    extent: 16000,
+    spacing: 30,
+    article: 'machu-picchu',
+    // The near mesh takes in the ridge from Huayna Picchu to the slopes of
+    // Machu Picchu mountain, the Sun Gate and the river loop below.
+    near: { x0: -1800, x1: 2100, z0: -1500, z1: 1800, step: 7.5 },
+    trees: { x0: -1800, x1: 2100, z0: -1500, z1: 1800 },
+    minimap: 2048,
   },
 };
 export const SITE_IDS = Object.keys(SITES);
@@ -59,7 +86,7 @@ export const MOMENT = MOMENTS[0];
 const M_PER_DEG_LAT = 110574;
 const mPerDegLon = (lat) => 111320 * Math.cos((lat * Math.PI) / 180);
 
-/** WGS84 lat/lon to scene x/z (equirectangular about the origin; fine over 10 km). */
+/** WGS84 lat/lon to scene x/z (equirectangular about the origin; fine over a site's tile). */
 export function lonLatToScene(lon, lat) {
   return {
     x: (lon - SITE.origin.lon) * mPerDegLon(SITE.origin.lat),

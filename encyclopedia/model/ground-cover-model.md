@@ -1,13 +1,13 @@
 # Ground-cover model
 
-The **ground-cover model** of the Ollantaytambo reconstruction decides what
-covers each part of the terrain in the Inca period, what colour it is, and
-where trees, shrubs and cacti stand. It starts from modern satellite land
-cover and imagery and replaces the features that did not exist before the
-Spanish conquest. The model's date is
+The **ground-cover model** of the reconstruction decides what covers each
+part of the terrain at the model's date,
 [20 May 1520](../ollantaytambo/morning-of-20-may-1520.md) (Julian; 30 May
-in the Gregorian calendar), a few days before the earliest of the satellite
-scenes it uses.
+in the Gregorian calendar), what colour it is, and where trees, shrubs and
+cacti stand. It starts from modern satellite land cover and imagery and
+replaces the features that did not exist then. The sections below describe
+it for Ollantaytambo; Machu Picchu, in the cloud forest, follows its own
+rules (see [Machu Picchu](#machu-picchu)).
 
 ## Source data
 
@@ -126,6 +126,29 @@ by the same bake as the terrain. Because the 10 m terrain mesh cannot hold a
 crown's shadow, the ground's albedo is darkened by up to half under each crown
 and the shadow it casts.
 
+## Machu Picchu
+
+At [Machu Picchu](../machu-picchu/machu-picchu.md) the same data cover a
+16 km square, from six scenes of the same tile taken between 1 June and
+31 July 2023 on the orbit whose swath covers the whole site.[^earthsearch]
+WorldCover marks about 69% of that square as trees, most of them montane
+forest on the slopes of the Urubamba gorge between 2,200 and 3,700 m; grass
+takes over above about 3,700 m.[^worldcover] The dry-valley rules do not
+apply there, and the mapping is different:
+
+| Modern class | Cover at the model's date |
+|---|---|
+| Trees | Montane forest; riparian woodland within 30 m of water |
+| Built-up land | Montane forest, or riparian woodland on the floor beside the river |
+| Anything but water and bare rock inside the outline of the archaeological site | Worked terraces |
+| Grassland, shrubland, cropland outside the site | As today |
+
+The forest takes its albedo, about (0.024, 0.034, 0.019), from the median of
+the tree cells in the imagery. Because the elevation model records the top of
+the canopy, the forest's surface is its crowns; no individual trees are
+placed at Machu Picchu, and the crown correction of the valley floor is not
+applied. Inside the site the colour of today's lawns is not used.
+
 ## Limitations
 
 - The imagery records the modern valley. Field shades follow modern crops,
@@ -142,7 +165,7 @@ and the shadow it casts.
 
 [^worldcover]: Zanaga, D. et al. (2022). *ESA WorldCover 10 m 2021 v200*. Zenodo. https://doi.org/10.5281/zenodo.7254221. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
 [^earthsearch]: Element 84. Earth Search STAC catalogue, collection `sentinel-2-l2a`. https://earth-search.aws.element84.com/v1. Contains modified Copernicus Sentinel data (2023).
-[^osm]: OpenStreetMap contributors. Waterways in the 10 km square around Ollantaytambo, retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
+[^osm]: OpenStreetMap contributors. Waterways in the 10 km square around Ollantaytambo and the 16 km square around Machu Picchu, retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
 [^eucalyptus]: "Eucalyptus globulus". *Wikipedia*. https://en.wikipedia.org/wiki/Eucalyptus_globulus; Cal Poly Summer Undergraduate Research Program, report on eucalyptus in Peru. https://surp.calpoly.edu/?p=9405
 [^salix]: "Salix humboldtiana". *Wikipedia*. https://en.wikipedia.org/wiki/Salix_humboldtiana
 [^alnus]: "Alnus acuminata". *Wikipedia*. https://en.wikipedia.org/wiki/Alnus_acuminata

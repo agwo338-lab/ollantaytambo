@@ -14,14 +14,12 @@ import { values, VEGETATION } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
 import { COVER } from '../landcover.mjs';
 import { trailPlan } from '../trail.mjs';
-import { loadGrid } from '../town/grid.mjs';
+import { SITE } from '../../../src/shared/config.js';
 
-// The area vegetation is placed in (scene metres). Trees reach further out
-// than shrubs and cacti, which are only worth their vertices near the town.
-export const VEG_AREA = {
-  trees: { x0: -3500, x1: 3500, z0: -2500, z1: 2500 },
-  small: { x0: -2010, x1: 2010, z0: -1500, z1: 1500 },
-};
+// The area vegetation is placed in (scene metres; the site's `trees` and
+// `near`, src/shared/config.js). Trees reach further out than shrubs and
+// cacti, which are only worth their vertices near the town.
+export const VEG_AREA = { trees: SITE.trees, small: SITE.near };
 
 const smooth = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
@@ -86,7 +84,7 @@ export function poissonCount(mean, u) {
 }
 
 /** Convex quad as [{x, z} x4]: signed distance, negative inside. */
-function quadDistance(q, p) {
+export function quadDistance(q, p) {
   let worst = -Infinity;
   const area = q.reduce((acc, a, i) => { const b = q[(i + 1) % 4]; return acc + a.x * b.z - b.x * a.z; }, 0);
   const sign = area > 0 ? 1 : -1;
@@ -106,16 +104,10 @@ let cached = null;
  * `scale` that lies under crowns or their shadows.
  * @param hf the edited ground (heightAt, normalAt); @param lc land cover from loadLandcover().
  * @param sun unit vector towards the sun, for placing crown shadows.
+ * @param clear (x, z) => true where the site keeps plants out (a town).
  */
-export function placeVegetation(hf, lc, sun) {
+export function placeVegetation(hf, lc, sun, clear = () => false) {
   if (cached) return cached;
-  const grid = loadGrid();
-  const outline = [
-    grid.blocks.find((b) => b.row === 0 && b.col === 0).corners[0],
-    grid.blocks.find((b) => b.row === 0 && b.col === 2).corners[1],
-    grid.blocks.find((b) => b.row === 5 && b.col === 2).corners[2],
-    grid.blocks.find((b) => b.row === 5 && b.col === 0).corners[3],
-  ];
   const inArea = (a, x, z) => x >= a.x0 && x < a.x1 && z >= a.z0 && z < a.z1;
   const { claimed } = loadFeatures(); // buildings, compounds, platforms, claims
   const { n, spacing: sp } = lc;
@@ -129,7 +121,7 @@ export function placeVegetation(hf, lc, sun) {
       if (x < A.x0 || x >= A.x1) continue;
       const i = r * n + c;
       if (lc.channel[i] > 0.05) continue;
-      if (quadDistance(outline, { x, z }) < 12) continue;
+      if (clear(x, z)) continue;
       const nrm = hf.normalAt(x, z);
       const horiz = Math.hypot(nrm[0], nrm[2]);
       const sunward = horiz > 1e-3 ? -nrm[2] / horiz : 0; // downhill towards north (-z)
