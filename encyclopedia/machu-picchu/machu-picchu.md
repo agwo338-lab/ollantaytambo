@@ -118,11 +118,20 @@ Burger gives for the terraces beside the canal, and at most 4 m on the
 agricultural terraces, after Wright.[^burger2020][^wright2021] Platforms in
 the urban sector step by at least 0.8 m, a choice for the flat crown of the
 ridge. Where walls bound one another's treads round a loop the ranges
-cannot all hold, and four risers in the urban sector come out at 6.1 to 6.9 m. The traced walls of the agricultural flight below the main gate stand
-2.2 to 2.8 m apart; those on the western flank 1.2 to 1.5 m. The walls are
-battered 4° from the vertical, as Puelles measured on the site's
-buildings, and built of fieldstone in the grey of the granite of the gorge,
-measured on satellite imagery.[^puelles]
+cannot all hold: there the wall takes the level that best fits the treads
+along most of its length; four risers in the urban sector come out at
+6.1 to 6.9 m and one at 0.2 m. The traced walls of the agricultural flight east of the main
+gate stand 2 to 4 m apart, mostly about 3 m; those on the western flank 1.2
+to 1.5 m. The elevation model falls only 1 to 1.6 m from one of these walls
+to the next, so the flight's risers sit at the least height of Burger's
+range, 1.8 m, and its upper treads stand a few metres above the model. The
+lowest wall of a flight shows a face of at most 2.5 m, below which the
+ground banks down to the hillside. The walls are battered 4° from the
+vertical, as Puelles measured on the site's buildings, and built of rough
+granite blocks laid in courses, with small stones in the gaps, in the grey
+of the granite of the gorge measured on satellite imagery.[^puelles] Banks
+cut steeply into the hill show the granite of the boulder field on which
+the llaqta was built.[^astete]
 
 The Main Plaza, the Plaza del Pisonay and the platform before the
 Guardhouse are levelled where no traced wall bounds them, with the sizes
@@ -133,7 +142,8 @@ Inka.[^astete][^bastante2] On the
 agricultural terraces the maize harvest of 20 May 1520 is under way: a
 little over half the treads are cut to stubble, the rest still carry the
 dry crop, after the pollen of potato, a legume and maize recovered from the
-terraces.[^burger2020] Platforms and plazas are short grass worn to earth.
+terraces.[^burger2020] Platforms and plazas are short grass worn to earth,
+the grass in the colour satellite imagery gives for today's lawns of the site.
 The elevation model reads the canopy outside the cleared ruin, so walls
 under the forest, and the terraces of Huayna Picchu, are not built; the
 buildings, canal and fountains are later stages.

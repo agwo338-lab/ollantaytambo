@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, granite: 6, sward: 7 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -412,6 +412,55 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = faceTilt(g * inStone * (1.0 - 0.6 * round_) * (1.0 - smoothstep(0.05, 0.15, px)), T, B);
         return mix(col, albedo, smoothstep(0.05, 0.15, px));
       }
+      // Coursed granite fieldstone (the terraces of Machu Picchu): rough
+      // blocks of the white granite, squarish and larger than the Pumatallis
+      // rubble, laid dry in courses of uneven height, with small stones
+      // wedged in the gaps; the faces split and weathered, grey with crystals
+      // of feldspar and mica, patched with lichen. (s, y) metres.
+      vec3 granite(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
+        vec2 cs = vec2(0.56, 0.36);
+        vec2 p = q / cs;
+        p.y += 0.3 * (vnoise(vec2(p.x * 0.22, 7.3)) - 0.5);
+        vec2 c = floor(p);
+        float d1 = 8.0, d2 = 8.0; vec2 id = c;
+        for (int j = -1; j <= 1; j++) for (int i = -2; i <= 2; i++) {
+          vec2 g = c + vec2(float(i), float(j));
+          vec2 h = hash2(g + 3.0);
+          vec2 o = g + vec2(0.1 + 0.8 * h.x + 0.5 * hash2(vec2(g.y, 9.0)).x, 0.45 + 0.1 * h.y);
+          vec2 dd = abs((p - o) * cs) * vec2(0.8, 1.25);
+          // Between round and square: split blocks with blunt corners.
+          // Weighted by a size per stone: large blocks among small ones.
+          float d = mix(length(dd), max(dd.x, dd.y), 0.65) - 0.07 * hash2(g + 11.0).x;
+          if (d < d1) { d2 = d1; d1 = d; id = g; } else if (d < d2) d2 = d;
+        }
+        float e = 0.5 * (d2 - d1); // metres to the gap, roughly
+        float px = length(fwidth(q));
+        vec2 h = hash2(id + 41.0), h2 = hash2(id + 59.0);
+        float jw = 0.006 + 0.01 * h2.x;
+        float inStone = smoothstep(jw - px * 0.5, jw + px * 0.5 + 0.004, e);
+        // The stone: grey, a little warmer or cooler block to block.
+        vec3 stone = albedo * (0.72 + 0.56 * h.x) * vec3(1.0 + 0.04 * (h.y - 0.5), 1.0, 1.0 - 0.05 * (h.y - 0.5));
+        stone *= 1.0 + 0.12 * (vnoise(q * 6.0 + h * 13.0) - 0.5);
+        // Crystals of a few millimetres: pale feldspar, dark mica.
+        float g = vnoise(q * 140.0 + h * 3.0);
+        float fleck = smoothstep(0.72, 0.82, g) - 1.4 * smoothstep(0.3, 0.18, g);
+        stone *= fade(1.0 + 0.18 * fleck, px * 140.0);
+        // Lichen: grey-green crusts in patches, thicker on the upper faces.
+        float lich = smoothstep(0.52, 0.68, vnoise(q * 2.3 + h * 17.0) + 0.2 * vnoise(q * 11.0));
+        stone = mix(stone, albedo * vec3(0.6, 0.66, 0.58), lich * 0.75 * (1.0 - smoothstep(0.4, 1.2, px * 2.3)));
+        // The gaps: in shadow, with spalls wedged in.
+        vec2 sp = q / 0.05;
+        vec2 hs = hash2(floor(sp) + 23.0);
+        float spall = step(0.8, hs.x) * smoothstep(0.45, 0.25, length(fract(sp) - 0.5 - (hs - 0.5) * 0.3));
+        vec3 gap = mix(albedo * 0.22, albedo * (0.6 + 0.3 * hs.y), spall);
+        vec3 col = mix(gap, stone, inStone);
+        // Each face split on its own plane, rounding into the gaps.
+        float round_ = 1.0 - smoothstep(jw, jw + 0.05, e);
+        vec2 gr = (h2 - 0.5) * 0.36 + (vnoise(q * 3.0 + h * 7.0) - 0.5) * 0.14 * vec2(1.0, -1.0);
+        tilt = faceTilt(gr * inStone * (1.0 - 0.6 * round_) * (1.0 - smoothstep(0.05, 0.15, px)), T, B);
+        // The mean stays the stored albedo (gaps and lichen are part of the measured rock).
+        return mix(col * 1.08, albedo, smoothstep(0.05, 0.15, px));
+      }
       // A scatter of stones on trodden earth: one cell in every (count) of
       // size metres holds a stone of radius rmin..rmax (share of the cell),
       // half buried and irregular, domed (it tilts the sun's n·S across its
@@ -445,8 +494,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       }
       // Trodden earth of courtyards and the plaza: broad patches more and
       // less trodden, greyer and redder, a grit of sand, the floor uneven by
-      // a centimetre or two, and scattered pebbles and stones. xz metres.
-      vec3 earth(vec3 albedo, vec2 xz, out float tilt) {
+      // a centimetre or two, and scattered pebbles and stones (none where
+      // sward is 0: grass hides them). xz metres.
+      vec3 earth(vec3 albedo, vec2 xz, float stony, out float tilt) {
         float px = length(fwidth(xz)); // metres per pixel
         float broad = 1.0 + 0.2 * (vnoise(xz * 0.3) + 0.5 * vnoise(xz * 1.1 + 3.0) + 0.25 * vnoise(xz * 0.07 + 8.0) - 0.875);
         vec3 hue = mix(vec3(1.0), vec3(1.05, 0.98, 0.9), smoothstep(0.35, 0.75, vnoise(xz * 0.18 + 21.0)));
@@ -463,10 +513,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec3 tone;
         // Pebbles of 1-3 cm, one cell in six of 0.13 m; stones of 3-8 cm,
         // one cell in eighteen of 0.45 m.
-        float s1 = stones(xz, 0.13, 6.0, 0.08, 0.26, 0.0, px, tone, tilt, shade);
-        c = mix(c, albedo * tone, s1);
-        float s2 = stones(xz, 0.45, 18.0, 0.07, 0.18, 50.0, px, tone, tilt, shade);
-        c = mix(c, albedo * tone * 0.95, s2);
+        if (stony > 0.5) {
+          float s1 = stones(xz, 0.13, 6.0, 0.08, 0.26, 0.0, px, tone, tilt, shade);
+          c = mix(c, albedo * tone, s1);
+          float s2 = stones(xz, 0.45, 18.0, 0.07, 0.18, 50.0, px, tone, tilt, shade);
+          c = mix(c, albedo * tone * 0.95, s2);
+        }
         // Cast shadows of the stones take the sun (n·S + tilt clamps at 0).
         tilt = mix(-2.0, tilt, shade);
         return c;
@@ -529,7 +581,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         if (pattern == 1) albedo = paving(albedo, vWorldXZ);
         float tilt = 0.0; // added to n·S by relief finer than the mesh
         #if SURFACE == 3
-        if (pattern != 1) albedo = earth(albedo, vWorldXZ, tilt);
+        if (pattern != 1) albedo = earth(albedo, vWorldXZ, pattern == 7 ? 0.0 : 1.0, tilt);
         #elif SURFACE == 4
         albedo = soil(albedo, vWorldXZ, vUp, tilt);
         #elif SURFACE > 0
@@ -557,9 +609,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 B = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
           if (level) q = P.xz;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 ? granite(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
           #else
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 ? granite(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
           #endif
           #else
           // Thatch takes its pattern frame from the slope's unbent fall line,

@@ -45,18 +45,26 @@ export function llaqtaParts({ area }) {
   const id = (k) => { const s = k.key; if (!idOf.has(s)) { idOf.set(s, keys.length); keys.push(k); } return idOf.get(s); };
   const fieldKey = entry('fields', 'Agricultural terraces in the maize harvest', 'choice', 'burger2020',
     'Treads levelled on the traced walls (levels fitted to the elevation model); maize after the pollen record (Burger, Tomo I p. 95); stubble or the dry crop standing per tread a choice');
+  // Grass (platforms, plazas, banks, the open hillside) takes the sward: the
+  // earth shader's scattered stones would read as pits in it.
+  const SWARD = { pattern: 'sward' };
   const platformKey = entry('platforms', 'Platform of the urban sector', 'inferred', 'osm',
-    'Treads levelled on the walls OpenStreetMap traces; levels fitted to the elevation model');
-  const bankKey = entry('banks', 'Bank of a terrace', 'inferred', 'copernicusDem', 'Where a wall ends, its step is let down into a grassed bank to the hillside or the next tread');
+    'Treads levelled on the walls OpenStreetMap traces; levels fitted to the elevation model', SWARD);
+  const bankKey = entry('banks', 'Bank of a terrace', 'inferred', 'copernicusDem', 'Where a wall ends, its step is let down into a grassed bank to the hillside or the next tread', SWARD);
+  const hillKey = entry('hillside', 'Hillside between the works', 'choice', 'copernicusDem', 'The ground of the elevation model where no tread or platform is traced, grassed as the platforms are', SWARD);
+  const rockKey = entry('rock', 'Bank cut into the granite', 'inferred', 'astete2020', 'The llaqta stands on a granite boulder field cleared by burning (Astete, Tomo I pp. 315–316); banks cut steeply into it show the rock', SWARD);
 
   // Crop state per agricultural tread (the wall below it): cut, or standing.
   const cutShare = P.cover.shares[0];
   const isCut = (run) => hash(`${run.key}#crop`) < cutShare;
   const padOf = (x, z) => plazas.find((p) => inPoly(p.ring, x, z)) ?? null;
-  const grassy = (x, z, k) => mix3(LC.bareSoil, LC.grass, k + 0.25 * (noise(x * 0.35, z * 0.35, 21) - 0.5));
+  const LAWN = P.albedo.lawn;
+  const grassy = (x, z, k) => mix3(LC.bareSoil, LAWN, k + 0.25 * (noise(x * 0.35, z * 0.35, 21) - 0.5));
   const colour = (x, z, L, blend) => {
     const base = terrain.albedoAt(x, z, NEAR.step, true);
-    if (!L) return { albedo: base, id: 0 };
+    // The open hillside inside the works: grass, as the platforms (the near
+    // terrain's colour here is today's ruin and lawn from imagery).
+    if (!L) return { albedo: mix3(base, scale3(grassy(x, z, 0.65), 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7)), blend), id: id(hillKey) };
     const jit = 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7);
     let a, fid;
     const run = L.wall;
@@ -69,21 +77,21 @@ export function llaqtaParts({ area }) {
     } else if (L.kind === KIND.PAD) {
       const plaza = padOf(x, z);
       a = scale3(grassy(x, z, 0.75), jit);
-      fid = plaza ? id(entryOf(plaza)) : id(platformKey);
+      fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
     } else if (run?.use === 'field' && (L.kind === KIND.TREAD || L.kind === KIND.WALL)) {
       // Stubble: earth flecked with straw; under standing maize the earth is
       // littered with dead leaves and shaded.
       a = isCut(run) ? scale3(mix3(LC.bareSoil, STALK, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
         : scale3(mix3(LC.bareSoil, STALK, 0.45 + 0.15 * noise(x * 0.8, z * 0.8, 8)), 0.6 * jit);
       // Cured grass along the walls.
-      if (L.masonry < 1.2) a = mix3(a, LC.grass, 0.6 * (1 - L.masonry / 1.2));
+      if (L.masonry < 1.2) a = mix3(a, LAWN, 0.6 * (1 - L.masonry / 1.2));
       fid = id(fieldKey);
     } else {
       // Platforms, aprons and the plazas: trodden earth and short grass.
       const plaza = padOf(x, z);
       a = scale3(grassy(x, z, plaza ? 0.75 : 0.7), jit);
-      if (L.masonry < 1) a = mix3(a, LC.grass, 0.4 * (1 - L.masonry));
-      fid = plaza ? id(entryOf(plaza)) : id(platformKey);
+      if (L.masonry < 1) a = mix3(a, LAWN, 0.4 * (1 - L.masonry));
+      fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
     }
     return { albedo: mix3(base, a, blend), id: fid };
   };
@@ -98,9 +106,30 @@ export function llaqtaParts({ area }) {
     P: {
       step: P.ground.step, head: P.walls.top[0], body: P.walls.top[1], batter: P.walls.batter, riser: P.walls.riser,
       fieldRiserMax: P.walls.fieldRiserMax, platformRiserMin: P.walls.platformRiserMin, cut: P.ground.cut, side: P.walls.side,
+      apron: P.walls.apron, relax: P.ground.relax,
       stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
     },
   });
+
+  // --- Banks cut into the hill: the granite ------------------------------------
+  {
+    const g = T.ground.geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array, alb = T.ground.albedo;
+    const ids = T.ground.ids, rock = id(rockKey);
+    for (let i = 0; i < pos.length / 3; i++) {
+      const ny = nor[i * 3 + 1];
+      if (ny > 0.85) continue;
+      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+      const L = T.designed(x, z);
+      if (L && L.kind !== KIND.BANK && Math.abs(L.y - y) < 0.4) continue; // a tread, a stair or under a wall
+      const cut = terrain.ground.heightAt(x, z) - y;
+      if (cut < 0.3) continue; // fill: grass
+      // Rock only on the steep cuts (over about 45°, a metre deep); gentler banks stay grass.
+      const t = smooth((0.72 - ny) / 0.2) * smooth((cut - 0.5) / 1.5) * (0.7 + 0.3 * noise(x * 0.6, z * 0.6, 11));
+      const tint = 0.8 + 0.35 * noise(x * 0.3 + y * 0.2, z * 0.3, 12);
+      for (let k = 0; k < 3; k++) alb[i * 3 + k] += (P.albedo.granite[k] * tint - alb[i * 3 + k]) * t;
+      if (t > 0.5) ids[i] = rock;
+    }
+  }
 
   // --- Masonry ---------------------------------------------------------------
   const granite = P.albedo.granite;
@@ -112,13 +141,13 @@ export function llaqtaParts({ area }) {
   const masonry = collector();
   for (const w of T.walls) {
     const f = byKey.get(w.key);
-    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), entryOf(f, { pattern: 'rubble' }));
+    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), entryOf(f, { pattern: 'granite' }));
     // The fill behind the head: the tread's soil.
     masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.run.use === 'field' ? fieldKey : platformKey);
   }
   for (const w of T.sides) {
     const f = byKey.get(w.key);
-    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), entryOf(f, { pattern: f.kind === 'path' ? 'fieldstone' : 'rubble' }));
+    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), entryOf(f, { pattern: 'granite' }));
   }
   for (const s of T.steps) masonry.add(s.geometry, (x, y, z) => scale3(stone(x, y, z, -Infinity), 0.95), entryOf(byKey.get(s.key), { pattern: 'pecked' }));
   const M = masonry.build();

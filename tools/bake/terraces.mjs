@@ -447,12 +447,14 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], area, P,
     // The penalties hold the risers as equalities once active, which cannot all
     // hold where walls see each other's treads round a loop: a last pass up
     // the walls, from those with no tread below them, sets each within its
-    // range of the walls below it (the least riser first).
+    // range of the walls below it. Where those ranges disagree (a long wall
+    // over treads at different levels), the wall takes the level nearest to
+    // all of them, weighted by the length of wall over each tread.
     const belowOf = new Map(), aboveOf = new Map();
     for (const p of pairs.values()) {
       if (p.kind !== 'riser' || p.w < 2) continue;
       if (!belowOf.has(p.a)) belowOf.set(p.a, []);
-      belowOf.get(p.a).push(p.b);
+      belowOf.get(p.a).push({ b: p.b, w: p.w });
       if (!aboveOf.has(p.b)) aboveOf.set(p.b, []);
       aboveOf.get(p.b).push(p.a);
     }
@@ -462,8 +464,13 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], area, P,
       const a = queue.shift();
       const bs = belowOf.get(a) ?? [];
       if (bs.length) {
-        const least = Math.max(...bs.map((b) => x[b] + loOf(a))), most = Math.min(...bs.map((b) => x[b] + hiOf(a)));
-        x[a] = Math.max(least, Math.min(x[a], most));
+        const least = Math.max(...bs.map(({ b }) => x[b] + loOf(a))), most = Math.min(...bs.map(({ b }) => x[b] + hiOf(a)));
+        if (least <= most) x[a] = Math.max(least, Math.min(x[a], most));
+        else {
+          const cost = (y) => bs.reduce((c, { b, w }) => c + w * Math.max(0, x[b] + loOf(a) - y, y - x[b] - hiOf(a)), 0);
+          const ends = bs.flatMap(({ b }) => [x[b] + loOf(a), x[b] + hiOf(a)]);
+          x[a] = ends.reduce((best, y) => (cost(y) < cost(best) - 1e-9 ? y : best), ends[0]);
+        }
       }
       for (const u of aboveOf.get(a) ?? []) { const c = waiting.get(u) - 1; waiting.set(u, c); if (!c) queue.push(u); }
     }
@@ -490,9 +497,11 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], area, P,
       if (upO[k] > MIN_TREAD && !below[k] && Math.abs(nat[k] - y) > P.cut) continue;
       lev[k] = y; kind[k] = KIND.TREAD; owner[k] = r;
     } else if (low[k] >= 0) {
-      // In front of a wall with no tread below it: the hillside, no deeper than the wall's greatest riser.
+      // In front of a wall with no tread below it: the hillside, no deeper
+      // than the wall's greatest face (P.apron, else its greatest riser);
+      // below that the ground banks down to the hillside.
       const r = low[k];
-      lev[k] = Math.max(Math.min(nat[k], T[r] - 1), T[r] - riserMax(r)); kind[k] = KIND.APRON; owner[k] = r;
+      lev[k] = Math.max(Math.min(nat[k], T[r] - 1), T[r] - Math.min(P.apron ?? Infinity, riserMax(r))); kind[k] = KIND.APRON; owner[k] = r;
     }
   }
   // Pads: claimed outlines level where no tread or apron lies.
@@ -711,7 +720,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], area, P,
   }
   const skip = (x, z) => !cells.has(`${Math.floor((x - NEAR.x0) / NEAR.step)},${Math.floor((z - NEAR.z0) / NEAR.step)}`);
   const patch = groundPatch({ terrain, rings: [area], margin: 8, step: S, edge: 6, designed, skip,
-    rough: (x, z, L) => (L.kind === KIND.TREAD || L.kind === KIND.PAD ? 0.03 * (noise(x * 0.9, z * 0.9, 3) - 0.5) : 0), colour });
+    rough: (x, z, L) => (L.kind === KIND.TREAD || L.kind === KIND.PAD ? 0.03 * (noise(x * 0.9, z * 0.9, 3) - 0.5) : 0), colour, relax: P.relax ?? 4 });
   const t3 = Date.now();
 
   // --- 6. Masonry --------------------------------------------------------------------

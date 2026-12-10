@@ -28,9 +28,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
  *   that is not the near terrain (default: the near terrain everywhere).
  * reach(x, z, cut): how far a bank runs out from the designed ground, or
  *   null for the default (about 40°, at most 10 m).
+ * relax: smoothing passes over the banks (default 4).
  * Returns { holes, geometry, albedo, ids }.
  */
-export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, designed, natural = null, rough = () => 0, colour, skip = null, rim = null, reach: reachAt = null }) {
+export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, designed, natural = null, rough = () => 0, colour, skip = null, rim = null, reach: reachAt = null, relax = 4 }) {
   const N = natural ?? ((x, z) => terrain.ground.heightAt(x, z));
   // skip(x, z): cells left to another mesh. rim(x, z): where the patch's
   // border meets a mesh other than the near terrain, { height, normal } of
@@ -122,7 +123,7 @@ export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, 
   // The chamfer distance steps from cell to cell, which on a steep bank shows
   // as stripes down it: the banks are relaxed a few times (designed ground and
   // the open hillside stay as they are).
-  for (let it = 0; it < 4; it++) {
+  for (let it = 0; it < relax; it++) {
     const prev = H.slice();
     for (let j = 1; j < nz - 1; j++) {
       for (let i = 1; i < nx - 1; i++) {
