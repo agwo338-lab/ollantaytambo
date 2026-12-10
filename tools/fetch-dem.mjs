@@ -1,21 +1,21 @@
 // Downloads the Copernicus GLO-30 DEM tile covering the site and resamples it
 // onto the scene's metric grid. Output (committed to the repo):
-//   data/terrain/heightmap.f32   Float32 heights, row-major, row 0 = north edge
-//   data/terrain/heightmap.json  grid metadata and attribution
+//   data/sites/ollantaytambo/terrain/heightmap.f32   Float32 heights, row-major, row 0 = north edge
+//   data/sites/ollantaytambo/terrain/heightmap.json  grid metadata and attribution
 //
 // The raw tile (~40 MB) is cached in data/raw/, which is not committed.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fromFile } from 'geotiff';
-import { SITE, sceneToLonLat } from '../src/shared/config.js';
+import { SITE, sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
 
 const TILE = 'Copernicus_DSM_COG_10_S14_00_W073_00_DEM';
 const URL = `https://copernicus-dem-30m.s3.amazonaws.com/${TILE}/${TILE}.tif`;
 const RAW = `data/raw/${TILE}.tif`;
 
 mkdirSync('data/raw', { recursive: true });
-mkdirSync('data/terrain', { recursive: true });
+mkdirSync(`${SITE_DATA}/terrain`, { recursive: true });
 
 if (!existsSync(RAW)) {
   console.log(`Downloading ${URL}`);
@@ -66,9 +66,9 @@ for (let row = 0; row < n; row++) {
   }
 }
 
-writeFileSync('data/terrain/heightmap.f32', Buffer.from(heights.buffer));
+writeFileSync(`${SITE_DATA}/terrain/heightmap.f32`, Buffer.from(heights.buffer));
 writeFileSync(
-  'data/terrain/heightmap.json',
+  `${SITE_DATA}/terrain/heightmap.json`,
   JSON.stringify(
     {
       size: n,

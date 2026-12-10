@@ -1,10 +1,11 @@
-// Fetches OpenStreetMap features around the town into data/osm/town.json:
+// Fetches OpenStreetMap features around the town into data/sites/ollantaytambo/osm/town.json:
 // streets, waterways, barriers and historic features, with node coordinates
 // inlined. Uses the main OSM API's map call, which suits a small area.
 // OSM data © OpenStreetMap contributors, ODbL 1.0.
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { SITE_DATA } from '../src/shared/config.js';
 
 // West, south, east, north: the town, Temple Hill and the river confluence.
 const BBOX = [-72.2730, -13.2660, -72.2560, -13.2520];
@@ -38,8 +39,8 @@ const points = data.elements
   .map((n) => ({ id: n.id, tags: n.tags, coord: [round(n.lat), round(n.lon)] }))
   .sort((a, b) => a.id - b.id);
 
-mkdirSync('data/osm', { recursive: true });
-writeFileSync('data/osm/town.json', JSON.stringify({
+mkdirSync(`${SITE_DATA}/osm`, { recursive: true });
+writeFileSync(`${SITE_DATA}/osm/town.json`, JSON.stringify({
   attribution: '© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright',
   retrieved: new Date().toISOString().slice(0, 10),
   bbox: BBOX,

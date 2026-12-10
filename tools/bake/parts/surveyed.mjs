@@ -1,4 +1,4 @@
-// Structures from the feature layers (data/features/, stage 3 of the order
+// Structures from the feature layers (data/sites/<site>/features/, stage 3 of the order
 // in its README): walls, buildings and their openings, built on the edited
 // ground. Dimensions a feature gives are used as given; the rest come from
 // the parameter registry (src/shared/params/town.js), as in the typological

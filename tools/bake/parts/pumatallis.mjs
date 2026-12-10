@@ -2,8 +2,8 @@
 // town across Manyaraki (encyclopedia/temple-hill.md), with its two stairs,
 // the side walls that hold them, five small fountains in the lowest walls,
 // unfinished andesite blocks on the top terrace, and the maize stubble and
-// stooks of June on the treads (src/shared/params/storehouses.js, PUMATALLIS).
-// Walls and stairs come from the feature layer data/features/pumatallis.geojson
+// stooks of June on the treads (src/shared/params/sites/ollantaytambo/storehouses.js, PUMATALLIS).
+// Walls and stairs come from the feature layer data/sites/ollantaytambo/features/pumatallis.geojson
 // (traced by OpenStreetMap); tread levels are fitted to the elevation model.
 //
 // Frame: u metres along the walls (bearing 39°, towards the north-east), v

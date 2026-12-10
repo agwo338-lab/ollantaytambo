@@ -19,11 +19,15 @@ import { createMinimap } from './minimap.js';
 import { createLandmarks } from './landmarks.js';
 import { createAndesMap } from './map/andesMap.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
-// The bake's manifest, and its scene files imported as URLs so the build
-// content-hashes them and they can be cached forever.
-import manifest from '../baked/manifest.json';
+// Each site's bake manifest (loaded only for the site being visited), and the
+// scene files imported as URLs so the build content-hashes them and they can
+// be cached forever.
+const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
+const manifestLoader = manifests[`../baked/${SITE.id}/manifest.json`];
+if (!manifestLoader) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
+const manifest = await manifestLoader();
 
-const sceneUrls = import.meta.glob('../baked/*/*.glb', { query: '?url', import: 'default', eager: true });
+const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -287,6 +291,8 @@ controls.onActiveChange = (active, dragMode) => {
   if (!active && dragMode) status.textContent = 'Click to continue (drag to look)';
 };
 document.getElementById('moment').textContent = formatMoment(info.moment);
+document.getElementById('site-name').textContent = SITE.name;
+document.title = `${SITE.name} — Tawantinsuyu`;
 status.textContent = 'Click to explore';
 overlay.classList.add('ready');
 const hud = document.getElementById('hud');
@@ -347,7 +353,7 @@ function updateLookAt(now) {
 // place around them (a surveyed kancha, building or platform, or a court,
 // house, hall, plaza or street the bake marked out), else the article of the
 // feature or part under their feet, else the town's. The panel follows the player while open.
-const TOWN_ARTICLE = 'inca-town-of-ollantaytambo';
+const TOWN_ARTICLE = SITE.article;
 const places = featureTable.filter((e) => e.ring && e.article).map((e) => {
   const r = e.ring;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, area = 0;

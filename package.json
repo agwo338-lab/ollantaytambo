@@ -1,21 +1,21 @@
 {
-  "name": "ollantaytambo-1536",
+  "name": "tawantinsuyu",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Walkable reconstruction of Ollantaytambo on the June solstice of 1536",
+  "description": "Walkable reconstructions of Inca sites, with baked sunlight",
   "scripts": {
     "fetch-dem": "node tools/fetch-dem.mjs",
     "fetch-landcover": "node tools/fetch-landcover.mjs",
     "fetch-waterways": "node tools/fetch-waterways.mjs",
-    "bake": "node tools/bake.mjs",
-    "predev": "node tools/bake.mjs --if-stale",
+    "bake": "node tools/bake-sites.mjs",
+    "predev": "node tools/bake-sites.mjs --if-stale",
     "dev": "vite",
-    "prebuild": "node tools/bake.mjs --if-stale --strict",
+    "prebuild": "node tools/bake-sites.mjs --if-stale --strict",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test \"tests/**/*.test.js\"",
-    "bake:quick": "node tools/bake.mjs --quick",
+    "bake:quick": "node tools/bake-sites.mjs --quick",
     "params": "node tools/params-report.mjs"
   },
   "dependencies": {

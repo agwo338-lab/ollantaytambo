@@ -4,30 +4,32 @@
 // ground or a wall stands between it and the eye, and gives way to labels of
 // higher rank when two would overlap on screen. L toggles them.
 //
-// Positions are WGS84 (research/2026-12-07-landmark-coordinates.md and the
-// traced layers in data/features/); the main plaza is the model's plaza.
+// Positions are WGS84 (research/ollantaytambo/2026-12-07-landmark-coordinates.md and the
+// traced layers in data/sites/ollantaytambo/features/); the main plaza is the model's plaza.
 
 import * as THREE from 'three';
-import { lonLatToScene } from './shared/config.js';
+import { SITE, lonLatToScene } from './shared/config.js';
 
-// rank: lower wins when labels overlap. near: closer than this (m) the label
-// is hidden; lift: height over the ground (m).
-const SITES = [
-  { name: 'Inca town', lat: -13.2581, lon: -72.2633, rank: 0, near: 90, lift: 22 },
-  { name: 'Temple of the Sun', lat: -13.25735, lon: -72.26715, rank: 0, near: 25, lift: 10 },
-  { name: 'Main plaza', lat: -13.25731, lon: -72.26277, rank: 1, near: 35, lift: 8 },
-  { name: 'Mañaraki plaza', lat: -13.25743, lon: -72.26555, rank: 1, near: 30, lift: 8 },
-  { name: 'Pumatallis terraces', lat: -13.25616, lon: -72.26566, rank: 1, near: 40, lift: 14 },
-  { name: 'Baño de la Ñusta', lat: -13.2569, lon: -72.26526, rank: 2, near: 12, lift: 5 },
-  { name: 'Inkamisana', lat: -13.255895, lon: -72.264851, rank: 2, near: 20, lift: 6 },
-  { name: 'Inkawatana', lat: -13.2553, lon: -72.26705, rank: 2, near: 20, lift: 6 },
-  { name: 'Pinkuylluna storehouses', lat: -13.25625, lon: -72.26107, rank: 1, near: 30, lift: 10 },
-  { name: 'Kachiqhata quarries', lat: -13.26603, lon: -72.29355, rank: 1, near: 80, lift: 30 },
-];
+// Per site. rank: lower wins when labels overlap. near: closer than this (m)
+// the label is hidden; lift: height over the ground (m).
+const LANDMARKS = {
+  ollantaytambo: [
+    { name: 'Inca town', lat: -13.2581, lon: -72.2633, rank: 0, near: 90, lift: 22 },
+    { name: 'Temple of the Sun', lat: -13.25735, lon: -72.26715, rank: 0, near: 25, lift: 10 },
+    { name: 'Main plaza', lat: -13.25731, lon: -72.26277, rank: 1, near: 35, lift: 8 },
+    { name: 'Mañaraki plaza', lat: -13.25743, lon: -72.26555, rank: 1, near: 30, lift: 8 },
+    { name: 'Pumatallis terraces', lat: -13.25616, lon: -72.26566, rank: 1, near: 40, lift: 14 },
+    { name: 'Baño de la Ñusta', lat: -13.2569, lon: -72.26526, rank: 2, near: 12, lift: 5 },
+    { name: 'Inkamisana', lat: -13.255895, lon: -72.264851, rank: 2, near: 20, lift: 6 },
+    { name: 'Inkawatana', lat: -13.2553, lon: -72.26705, rank: 2, near: 20, lift: 6 },
+    { name: 'Pinkuylluna storehouses', lat: -13.25625, lon: -72.26107, rank: 1, near: 30, lift: 10 },
+    { name: 'Kachiqhata quarries', lat: -13.26603, lon: -72.29355, rank: 1, near: 80, lift: 30 },
+  ],
+};
 const FAR = 3500; // labels fade out towards this distance (m)
 
 export function createLandmarks(container, groundAt, colliders) {
-  const items = SITES.map((s) => {
+  const items = (LANDMARKS[SITE.id] ?? []).map((s) => {
     const { x, z } = lonLatToScene(s.lon, s.lat);
     const el = document.createElement('div');
     el.className = 'landmark';

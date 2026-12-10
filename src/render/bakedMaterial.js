@@ -227,7 +227,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = faceTilt(g, T, B);
         return albedo * v;
       }
-      // Ichu thatch (research/2026-12-08-thatch-appearance.md): stalks
+      // Ichu thatch (research/empire/2026-12-08-thatch-appearance.md): stalks
       // running down the slope with dark gaps between bunches, combed on new
       // roofs and wandering on old ones; run-off streaks a hand to a forearm
       // wide and a metre or two long; greyer patches where the straw has

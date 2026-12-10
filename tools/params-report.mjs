@@ -1,4 +1,4 @@
-// Writes encyclopedia/model-parameters.md from the parameter registry
+// Writes encyclopedia/model/model-parameters.md from the parameter registry
 // (src/shared/params/). Run `npm run params` after changing a parameter;
 // tests/params.test.js fails while the article is out of date.
 
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { entries, GROUPS, STATUS } from '../src/shared/params/index.js';
 import { SOURCES } from '../src/shared/sources.js';
 
-export const ARTICLE = 'encyclopedia/model-parameters.md';
+export const ARTICLE = 'encyclopedia/model/model-parameters.md';
 
 const fmt = (v, unit) => {
   const num = (x) => String(x);

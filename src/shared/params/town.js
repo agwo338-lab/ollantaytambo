@@ -48,7 +48,7 @@ export const TOWN = {
       'Each building stands on a level platform at its floor, with an apron of the same level before its doors; the court keeps the gentle fall of the artificial terrace the town stands on (Protzen ch. 1) between them. Inca builders cut level seats for walls and stepped buildings with the slope (ch. 3, 4, 13); how the kancha courts of Ollantaytambo met their buildings is not recorded.'),
     blend: p('Distance over which a platform meets the court\'s natural fall', 2.0, 'm', 'choice'),
   },
-  // The levels of the esplanade (research/2026-12-08-esplanade-levels.md):
+  // The levels of the esplanade (research/ollantaytambo/2026-12-08-esplanade-levels.md):
   // the 30 m elevation model smears the Patakancha's bank into the western
   // block column (12–13 % across the streets); Protzen calls the site
   // "casi plano" and has terraces falling from Pata Calle to the river.
@@ -126,14 +126,14 @@ export const TOWN = {
     eave: p('Great hall eave height', 4.5, 'm', 'choice'),
     setback: p('Great hall setback from the street', 2.0, 'm', 'choice'),
   },
-  // The deep northern row (research/2026-12-08-kancha-entrances-and-northern-blocks.md).
+  // The deep northern row (research/ollantaytambo/2026-12-08-kancha-entrances-and-northern-blocks.md).
   north: {
     alley: p('Width of the north–south alley dividing a northern block', 1.8, 'm', 'inferred', 'protzen2014',
       'Protzen (Epilogue) found an alley with a channel running north–south through blocks 18 and 20, its ends aligned; width not given, taken as the street module. It replaces the earlier north–south split into two kanchas, for which there is no source.'),
     built: p('Depth of the built, northern part of a northern compound', 34, 'm', 'choice', 'protzen2014',
       'The remains of blocks 17–19 lie in their northern parts (ch. 2); depth taken as that of the first row of kanchas (33–35 m). South of it an open walled yard.'),
   },
-  // Wall finish (research/2026-12-08-walls-masonry-and-plaster.md): clay
+  // Wall finish (research/ollantaytambo/2026-12-08-walls-masonry-and-plaster.md): clay
   // plaster to full height on both faces, dressed base included (Protzen
   // ch. 12); no paint is recorded in the town.
   wall: {
@@ -148,7 +148,7 @@ export const TOWN = {
     paintedBands: p('Painted bands on the town plaster', 0, 'flag', 'inferred', 'protzen2014',
       'None recorded in the town; a black band at Choqana and the Qorikancha, red paint at Soq\'amarka and Raqchi (ch. 6, 13).'),
   },
-  // Roof frame and thatch (research/2026-12-08-roof-structure-and-thatch.md).
+  // Roof frame and thatch (research/empire/2026-12-08-roof-structure-and-thatch.md).
   // No Inca roof survives; the frame follows Lee's reconstruction of the
   // Inkawasi gables as Protzen relays it (ch. 13): rafters on a ledge in the
   // long-wall heads, a ridge pole in the gable notches, a woven cane mat
@@ -160,7 +160,7 @@ export const TOWN = {
       'From the 65 cm spacing of the outer gable pegs at P31–P33 (ch. 13); the 90 cm tie-loop spacing is the alternative. Low confidence.'),
     ridgePole: p('Ridge pole diameter', 0.15, 'm', 'choice', 'lee1988', 'A ridge beam lies in the gable-tip notches at Inkawasi (Protzen ch. 13); no size given.'),
     // The eave: how the frame meets the long-wall heads (Protzen ch. 13 after
-    // Lee 1988a; research/2026-12-08-roof-structure-and-thatch.md, 1.1).
+    // Lee 1988a; research/empire/2026-12-08-roof-structure-and-thatch.md, 1.1).
     ledge: p('Rebate of the long-wall heads: height of the outer half above the inner ledge', 0.15, 'm', 'choice', 'protzen2014',
       'At Inkawasi the long-wall heads are rebated along their length, the inner halves lower than the outer, forming ledges (repisas) that receive the roof frame, and a vigueta in notches at the gable bases rests on the outer head (Lee, via Protzen ch. 13, Figs. 13.15, 13.16). Documented there; applied to every long wall of the town (inferred), since no wall head in the town survives to roof level. The depth is not given: 15 cm, within the 10–20 cm of the floor-beam ledges (ch. 13). The rebate takes half the head\'s width.'),
     plate: p('Wall plate (vigueta) on the outer half of the long-wall heads: diameter', 0.14, 'm', 'choice', 'protzen2014',

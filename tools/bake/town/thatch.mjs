@@ -1,4 +1,4 @@
-// Thatched roofs of ichu (research/2026-12-08-roof-structure-and-thatch.md
+// Thatched roofs of ichu (research/empire/2026-12-08-roof-structure-and-thatch.md
 // and 2026-12-08-thatch-appearance.md). A roof is built from its slopes:
 // each slope's top is a grid of courses running along the eave, mounded
 // between the cord rows and lumpy along them, slightly full in the middle

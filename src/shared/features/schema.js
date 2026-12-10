@@ -1,7 +1,7 @@
 // Feature layers: surveyed or traced things in the landscape, each carrying
 // its own evidence. A layer is a GeoJSON FeatureCollection in
-// data/features/<layer>.geojson (WGS84 lon/lat; heights in metres above sea
-// level, EGM2008, as the scene uses). See data/features/README.md.
+// data/sites/<site>/features/<layer>.geojson (WGS84 lon/lat; heights in metres above sea
+// level, EGM2008, as the scene uses). See data/sites/<site>/features/README.md.
 //
 // Every feature names a `kind` from KINDS, a `source` (key in
 // src/shared/sources.js) with `ref` (figure, page, map sheet) and an

@@ -4,8 +4,8 @@
 // House (Templo del Agua) with the King's Bath, the Rock Fountain, the
 // Manyaraki canal along the foot of the hill, and the Inkamisana with its
 // carved rock face and the Upper and Lower Misana fountains
-// (../water/inkamisana.mjs). Values from src/shared/params/water.js, places
-// from the traced layer data/features/waterworks.geojson.
+// (../water/inkamisana.mjs). Values from src/shared/params/sites/ollantaytambo/water.js, places
+// from the traced layer data/sites/ollantaytambo/features/waterworks.geojson.
 //
 // The Princess complex is laid out in the frame of its fountain wall: u
 // metres along the wall to the north-east, v metres out of the fountains'

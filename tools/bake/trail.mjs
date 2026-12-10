@@ -1,6 +1,6 @@
 // The path from the town up to the storehouses on Pinkuylluna
-// (src/shared/params/storehouses.js, STOREHOUSES.trail; the route is a
-// choice, research/2026-12-09-storehouses-and-pumatallis.md §1.7).
+// (src/shared/params/sites/ollantaytambo/storehouses.js, STOREHOUSES.trail; the route is a
+// choice, research/ollantaytambo/2026-12-09-storehouses-and-pumatallis.md §1.7).
 //
 // It leaves the town at the corner of Laris Calle and Sipas K'iklla, crosses
 // the field to the foot of the slope, climbs it in a zigzag of stepped legs

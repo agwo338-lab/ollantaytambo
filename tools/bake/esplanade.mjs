@@ -1,6 +1,6 @@
 // The levels of the town's esplanade on its western side, and the retaining
 // walls that take the drop to the Patakancha (src/shared/params/town.js,
-// esplanade; research/2026-12-08-esplanade-levels.md).
+// esplanade; research/ollantaytambo/2026-12-08-esplanade-levels.md).
 //
 // The 30 m elevation model is good along the streets but smears the river's
 // bank across the western block column, which it tilts by 12–13 % towards

@@ -1,20 +1,20 @@
 // Ground cover of 1536 and its albedo, derived from modern land cover.
 //
-// Inputs (data/landcover/, from tools/fetch-landcover.mjs): ESA WorldCover
+// Inputs (data/sites/ollantaytambo/landcover/, from tools/fetch-landcover.mjs): ESA WorldCover
 // 2021 classes and a June 2023 Sentinel-2 reflectance composite on a 10 m grid,
-// plus OpenStreetMap waterways (data/osm/waterways.json). The modern classes
+// plus OpenStreetMap waterways (data/sites/ollantaytambo/osm/waterways.json). The modern classes
 // are mapped to what grew in 1536 (classify1536), each 1536 class has a
 // calibrated albedo (ALBEDO), and the imagery supplies the variation within a
 // class where the modern surface still stands for the old one.
 //
 // Albedo values are linear surface reflectance, mostly the Sentinel-2 class
-// medians measured in research/2026-12-07-ground-and-vegetation-appearance.md
+// medians measured in research/ollantaytambo/2026-12-07-ground-and-vegetation-appearance.md
 // (section 2.4). They are 10 m pixel means and so already include the shadows
 // of tussocks, shrubs and stones that the bake cannot resolve.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { lonLatToScene } from '../../src/shared/config.js';
+import { lonLatToScene, SITE_DATA } from '../../src/shared/config.js';
 import { LANDCOVER, values } from '../../src/shared/params/index.js';
 
 export const COVER = {
@@ -159,7 +159,7 @@ const widthOf = (tags) => RIVER_WIDTH[tags.name] ?? (tags.waterway === 'river' ?
 
 /** Polylines of waterways in scene coordinates, with a coarse spatial index. */
 function loadWaterways() {
-  const path = 'data/osm/waterways.json';
+  const path = `${SITE_DATA}/osm/waterways.json`;
   const lines = [];
   if (existsSync(path)) {
     const osm = JSON.parse(readFileSync(path, 'utf8'));
@@ -294,8 +294,8 @@ let worldCover = null;
 /** The ESA WorldCover classes on the land-cover grid: { meta, wc }. */
 export function loadWorldCover() {
   if (!worldCover) {
-    const meta = JSON.parse(readFileSync('data/landcover/landcover.json', 'utf8'));
-    worldCover = { meta, wc: readU8(`data/landcover/${meta.layers.worldcover.file}`) };
+    const meta = JSON.parse(readFileSync(`${SITE_DATA}/landcover/landcover.json`, 'utf8'));
+    worldCover = { meta, wc: readU8(`${SITE_DATA}/landcover/${meta.layers.worldcover.file}`) };
   }
   return worldCover;
 }
@@ -311,8 +311,8 @@ export function loadLandcover(hf) {
   if (cached) return cached;
   const { meta, wc } = loadWorldCover();
   const n = meta.size, sp = meta.spacing;
-  const rgb8 = readU8(`data/landcover/${meta.layers.s2rgb.file}`);
-  const ndvi8 = readU8(`data/landcover/${meta.layers.s2ndvi.file}`);
+  const rgb8 = readU8(`${SITE_DATA}/landcover/${meta.layers.s2rgb.file}`);
+  const ndvi8 = readU8(`${SITE_DATA}/landcover/${meta.layers.s2ndvi.file}`);
   const xOf = (c) => meta.originX + c * sp, zOf = (r) => meta.originZ + r * sp;
 
   // Height and slope from the terrain surface.

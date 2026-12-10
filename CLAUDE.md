@@ -1,8 +1,32 @@
-# Ollantaytambo 1536 — notes for agents
+# Tawantinsuyu — notes for agents
 
-Browser reconstruction (three.js) of Ollantaytambo on the June solstice of
-1536 (11 June 1536, Julian), 09:00 local apparent solar time. See README.md
-for commands and layout.
+Browser reconstructions (three.js) of Inca sites, each its own baked scene,
+reached from one another through the map (M). Ollantaytambo is built and
+shown on the June solstice of 1536 (11 June 1536, Julian), 09:00 local
+apparent solar time; Machu Picchu is next. The project date is moving to
+20 May 1520 (Julian), 09:00, for every site. See README.md for commands and
+layout.
+
+## Sites
+
+- A site is an entry in `SITES` (`src/shared/config.js`: id, name, scene
+  origin, terrain extent and spacing, fallback article). The active site
+  comes from `?site=<id>` in the browser and `BAKE_SITE` in the bake
+  (default: the first); `SITE` and `SITE_DATA` (`data/sites/<id>`) follow it.
+  Every site has its own scene frame, so coordinates never cross sites.
+- Per site: data in `data/sites/<id>/` (terrain, osm, landcover, features),
+  the part list and spawn in `tools/bake/sites/<id>.mjs` (`siteParts`),
+  site-specific parameters in `src/shared/params/sites/<id>/` (key prefix for
+  new sites, e.g. `mp.`), research in `research/<id>/`, articles in
+  `encyclopedia/<id>/`, labels in `src/landmarks.js`, and its bake in
+  `baked/<id>/`. Shared code (parts, kernels, the town typology, figures)
+  stays shared; a part used by one site only still lives in
+  `tools/bake/parts/`.
+- `npm run bake` runs `tools/bake-sites.mjs`, which bakes each site in its
+  own process; the input hash is per site, so a change to one site's data
+  or module does not rebake the others. CI keys its cache on all sites'
+  hashes together. The map (`src/map/places.js`) shows a site as built when
+  it is in `SITES`, and travels there by loading `?site=<id>`.
 
 ## Architecture
 
@@ -20,7 +44,7 @@ for commands and layout.
   chart in a per-part sun atlas (`tools/bake/atlas.mjs`, vertices carry
   `_SUNUV`), which also holds the top-down texture. `smooth` averages sky and
   bounce over coplanar vertices (`tools/bake/smooth.mjs`). Traced light is cached
-  per part (`baked/<moment>/light.bin`): a part with unchanged geometry keeps
+  per part (`baked/<site>/<moment>/light.bin`): a part with unchanged geometry keeps
   its light except where changed geometry could shade it or alter its sky
   (`tools/bake/dirty.mjs`, by 4 m cells), so a local edit retraces a few per
   cent and albedo/exposure changes re-export in about a minute; `--relight`
@@ -39,7 +63,7 @@ for commands and layout.
   blocks sideways movement) or `false`. Vertex baking needs vertices dense
   enough to carry shadows; upward surfaces that receive sharp shadows should
   use a `sunTexture` rather than finer meshes.
-- Surveyed and traced features live in `data/features/*.geojson` (format and
+- Surveyed and traced features live in `data/sites/<site>/features/*.geojson` (format and
   build order in its README; kinds and attributes in
   `src/shared/features/schema.js`; loader `tools/bake/features.mjs`). Each
   feature carries kind, source, ref and evidence, and attributes override
@@ -59,10 +83,10 @@ for commands and layout.
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.
 - The bake lights every moment in `MOMENTS` (`src/shared/config.js`) and
-  writes `baked/<moment>/<group>.glb` per part group (terrain, town,
+  writes `baked/<site>/<moment>/<group>.glb` per part group (terrain, town,
   vegetation, life; set by `GROUPS` in `tools/bake.mjs`) plus
-  `baked/manifest.json` with each moment's lighting, sky and files in load
-  order. The browser imports the manifest and the GLBs as hashed assets
+  `baked/<site>/manifest.json` with each moment's lighting, sky and files in
+  load order. The browser imports the site's manifest and the GLBs as hashed assets
   (`import.meta.glob`); `/assets/*` is served immutable. A new time of day is
   one more `MOMENTS` entry, a new region one more group. `predev`/`prebuild` rebake only when the
   input hash in `tools/bake/cache.mjs` changes; add new bake inputs to its
@@ -107,7 +131,7 @@ duplicate coverage; prefer extending an existing test file to adding one.
 ## Research runs
 
 - Run research as subagents on **Sonnet** (`model: "sonnet"`).
-- Each run writes one file: `research/YYYY-MM-DD-topic.md`. Style is up to the
+- Each run writes one file: `research/<folder>/YYYY-MM-DD-topic.md`, in the site's folder or `empire/` for shared and empire-wide topics. Style is up to the
   agent. Every claim needs a source (URL or bibliographic reference) or must
   be marked as unsourced recollection; mark confidence where it matters; end
   with open questions.
@@ -137,7 +161,10 @@ duplicate coverage; prefer extending an existing test file to adding one.
 hedging or filler, no reference to agents, prompts or research runs as such.
 Only promote material into the encyclopedia once it is sourced; unresolved
 questions are stated as open or disputed, with who holds which view. Update
-the index in `encyclopedia/README.md` when adding an article. The build
+the index in `encyclopedia/README.md` when adding an article. Articles sit in
+folders by subject (one per site, `inca/`, `model/`) but publish flat, so
+their file names must be unique; link between them with relative paths
+(`../inca/inca-architecture.md`). The build
 publishes the articles as HTML (`tools/encyclopedia.mjs`); parts link to
 them through their `article` field, which the viewer shows in its side panel (Q) for the place the player stands in.
 

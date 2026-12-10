@@ -1,7 +1,7 @@
 // The storehouses (qollqa) on Pinkuylluna, the slope above the east side of
 // the town (encyclopedia/storehouses-of-pinkuylluna.md;
-// src/shared/params/storehouses.js, STOREHOUSES). Outlines and groups come
-// from the feature layer data/features/pinkuylluna-storehouses.geojson.
+// src/shared/params/sites/ollantaytambo/storehouses.js, STOREHOUSES). Outlines and groups come
+// from the feature layer data/sites/ollantaytambo/features/pinkuylluna-storehouses.geojson.
 //
 // Type 2 (P31–P33): a long hall along the contour, its downhill
 // front wall low and its uphill rear wall high, under an asymmetric gable

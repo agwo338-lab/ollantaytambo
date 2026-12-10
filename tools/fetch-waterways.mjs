@@ -1,12 +1,12 @@
 // Fetches OpenStreetMap waterways (rivers, streams, canals, drains) over the
-// whole terrain tile into data/osm/waterways.json, in the format of
-// data/osm/town.json. Uses the main OSM API's map call (the tile is within its
+// whole terrain tile into data/sites/ollantaytambo/osm/waterways.json, in the format of
+// data/sites/ollantaytambo/osm/town.json. Uses the main OSM API's map call (the tile is within its
 // area and node limits); the raw response (~8 MB) is cached in data/raw/.
 // OSM data © OpenStreetMap contributors, ODbL 1.0.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { SITE, sceneToLonLat } from '../src/shared/config.js';
+import { SITE, sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
 
 const half = SITE.extent / 2 + 100;
 const sw = sceneToLonLat(-half, half), ne = sceneToLonLat(half, -half);
@@ -36,8 +36,8 @@ const ways = data.elements
   }))
   .sort((a, b) => a.id - b.id);
 
-mkdirSync('data/osm', { recursive: true });
-writeFileSync('data/osm/waterways.json', JSON.stringify({
+mkdirSync(`${SITE_DATA}/osm`, { recursive: true });
+writeFileSync(`${SITE_DATA}/osm/waterways.json`, JSON.stringify({
   attribution: '© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright',
   retrieved: new Date().toISOString().slice(0, 10),
   bbox: BBOX,

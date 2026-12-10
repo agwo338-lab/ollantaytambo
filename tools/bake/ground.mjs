@@ -1,5 +1,5 @@
 // The edited ground: the elevation model with the feature layers' `surface`
-// edits applied (data/features/README.md, stage 1). Every part that stands on
+// edits applied (data/sites/<site>/features/README.md, stage 1). Every part that stands on
 // the ground near the town samples this, never the raw HeightField, so
 // walls, plants and the ground meshes agree. The coarse terrain mesh keeps
 // the raw model; edits must therefore lie inside the near-terrain region,

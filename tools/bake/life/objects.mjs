@@ -47,7 +47,7 @@ export function cob(l, d, color) {
 export const rod = (r, length, color, seg = 5) => paint(new THREE.CylinderGeometry(r, r, length, seg).rotateZ(Math.PI / 2), color);
 
 // --- Painted wares ------------------------------------------------------------
-// Cuzco-Inca polychrome after research/2026-12-09-painted-wares-and-kancha-details.md
+// Cuzco-Inca polychrome after research/empire/2026-12-09-painted-wares-and-kancha-details.md
 // §1.4: four layouts read off measured Met vessels (fern panel 1978.412.68,
 // rhomb band 1979.206.1094, zigzag in a frame 1970.246.7, roundels 66.30.6),
 // the design on the front (the nubbin side) only. Heights here run from the

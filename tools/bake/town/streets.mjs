@@ -11,7 +11,7 @@
 // Each street is a strip along chords between grid nodes. Long streets run
 // continuously through the junctions; cross streets stop at the long
 // streets' edges and pass just under their paving. A strip side follows a
-// traced wall (data/features) where one runs along it, else the grid's street
+// traced wall (data/sites/ollantaytambo/features) where one runs along it, else the grid's street
 // edge. The strip lies a few centimetres above the ground mesh. Ground cells
 // that would show inside an open channel are cut away (`cutsGround`); the
 // strip carries lips beyond its edges, mostly under the walls, that cover the

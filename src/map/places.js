@@ -8,7 +8,7 @@
 // to Q'anabamba and then along the Inca Trail as OpenStreetMap maps it
 // (inca-trail.json). Coordinates of places: Wikipedia, OpenStreetMap
 // (Nominatim) and the model's own frame; the sites' from config.js and the
-// Machu Picchu research run (research/2026-12-10-machu-picchu-sources.md).
+// Machu Picchu research run (research/machu-picchu/2026-12-10-machu-picchu-sources.md).
 
 import trail from './inca-trail.json';
 
@@ -18,12 +18,13 @@ export const MAP_IMAGES = [
   { id: 'urubamba', bounds: [-72.72, -13.02, -72.08, -13.40], fadeIn: [500, 900] },
 ];
 
-// state: 'built' (in the model) or 'planned'.
+// Sites in the model are those with an entry in SITES of src/shared/config.js;
+// the rest are drawn as planned.
 export const SITES = [
-  { id: 'ollantaytambo', name: 'Ollantaytambo', lat: -13.2581, lon: -72.2633, state: 'built',
-    text: 'Royal estate of Pachacuti on the Urubamba: the town of kanchas, Temple Hill and the terraces. You are here.' },
-  { id: 'machu-picchu', name: 'Machu Picchu', lat: -13.1633, lon: -72.5456, state: 'planned',
-    text: 'Royal estate of Pachacuti on a ridge above the Urubamba, two days from Ollantaytambo by the Inca road. Not built yet.' },
+  { id: 'ollantaytambo', name: 'Ollantaytambo', lat: -13.2581, lon: -72.2633,
+    text: 'Royal estate of Pachacuti on the Urubamba: the town of kanchas, Temple Hill and the terraces.' },
+  { id: 'machu-picchu', name: 'Machu Picchu', lat: -13.1633, lon: -72.5456,
+    text: 'Royal estate of Pachacuti on a ridge above the Urubamba, two days from Ollantaytambo by the Inca road.' },
 ];
 
 // Orientation only. minScale/maxScale: px per degree between which the

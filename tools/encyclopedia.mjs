@@ -1,8 +1,11 @@
-// Publishes encyclopedia/*.md as static HTML with the site, at
-// /encyclopedia/<article>.html (README.md becomes index.html). A Vite plugin:
-// the dev server renders articles on request; the build emits them as files.
+// Publishes encyclopedia/**/*.md as static HTML with the site, at
+// /encyclopedia/<article>.html (README.md becomes index.html). Articles sit in
+// subfolders by subject (a site, the Inca, the model) but publish flat, so
+// their names must be unique; links between them are rewritten to match. A
+// Vite plugin: the dev server renders articles on request; the build emits
+// them as files.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 
@@ -14,7 +17,9 @@ const defaultLink = md.renderer.rules.link_open ?? ((tokens, i, options, env, se
 md.renderer.rules.link_open = (tokens, i, options, env, self) => {
   const href = tokens[i].attrGet('href');
   if (href && !/^[a-z]+:/i.test(href)) {
-    tokens[i].attrSet('href', href.replace(/^README\.md/, 'index.html').replace(/^([\w-]+)\.md(?=#|$)/, '$1.html'));
+    tokens[i].attrSet('href', href
+      .replace(/^(?:\.\.\/)?(?:[\w-]+\/)?README\.md/, 'index.html')
+      .replace(/^(?:\.\.\/)?(?:[\w-]+\/)?([\w-]+)\.md(?=#|$)/, '$1.html'));
   } else if (href) {
     tokens[i].attrSet('rel', 'noopener');
   }
@@ -38,14 +43,31 @@ const STYLE = `
   .footnotes { font-size: .9rem; }
 `;
 
+/** Article slug → path under encyclopedia/, README included. */
+function index() {
+  const out = new Map();
+  const walk = (rel) => {
+    for (const f of readdirSync(new URL(rel, DIR))) {
+      if (statSync(new URL(rel + f, DIR)).isDirectory()) walk(`${rel}${f}/`);
+      else if (f.endsWith('.md')) {
+        const slug = f.slice(0, -3);
+        if (out.has(slug)) throw new Error(`encyclopedia: two articles named ${slug}`);
+        out.set(slug, rel + f);
+      }
+    }
+  };
+  walk('');
+  return out;
+}
+
 /** Slugs of the articles, without extension, README included. */
 export function articles() {
-  return readdirSync(DIR).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  return [...index().keys()];
 }
 
 /** One article as a standalone HTML page. */
 export function renderArticle(slug) {
-  let source = readFileSync(new URL(`${slug}.md`, DIR), 'utf8');
+  let source = readFileSync(new URL(index().get(slug), DIR), 'utf8');
   // The index's style guide is for contributors, not readers.
   if (slug === 'README') source = source.split(/^## Style guide$/m)[0];
   const title = (source.match(/^#\s+(.+)$/m)?.[1] ?? slug).trim();
@@ -54,7 +76,7 @@ export function renderArticle(slug) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${md.utils.escapeHtml(title)} — Ollantaytambo 1536</title>
+<title>${md.utils.escapeHtml(title)} — Tawantinsuyu</title>
 <style>${STYLE}</style>
 </head>
 <body>

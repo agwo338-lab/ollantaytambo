@@ -1,11 +1,11 @@
 // Fetches modern land cover and dry-season surface reflectance for the terrain
 // tile and resamples both onto a 10 m scene grid aligned with the terrain
 // grid. Output (committed to the repo, gzip-compressed):
-//   data/landcover/worldcover.u8.gz  ESA WorldCover 2021 class codes
-//   data/landcover/s2-rgb.u8.gz      Sentinel-2 June 2023 median reflectance,
+//   data/sites/ollantaytambo/landcover/worldcover.u8.gz  ESA WorldCover 2021 class codes
+//   data/sites/ollantaytambo/landcover/s2-rgb.u8.gz      Sentinel-2 June 2023 median reflectance,
 //                                    B04/B03/B02 as sRGB-encoded bytes (0 = none)
-//   data/landcover/s2-ndvi.u8.gz     NDVI of the same composite, (ndvi+1)*127 (255 = none)
-//   data/landcover/landcover.json    grid, sources, scenes, attribution
+//   data/sites/ollantaytambo/landcover/s2-ndvi.u8.gz     NDVI of the same composite, (ndvi+1)*127 (255 = none)
+//   data/sites/ollantaytambo/landcover/landcover.json    grid, sources, scenes, attribution
 //
 // This is the modern landscape. The bake (tools/bake/landcover.mjs) turns it
 // into the landscape of 1536. Raster windows are cached in data/raw/landcover/,
@@ -13,18 +13,18 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { sceneToLonLat } from '../src/shared/config.js';
+import { sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
 import { HeightField } from '../src/shared/heightfield.js';
 import { curl, openRemoteTiff } from './lib/curl-geotiff.mjs';
 import { lonLatToUtm } from './lib/utm.mjs';
 
 const RAW = 'data/raw/landcover';
-const OUT = 'data/landcover';
+const OUT = `${SITE_DATA}/landcover`;
 mkdirSync(RAW, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 
 // The output grid: the terrain grid subdivided by 3 (30 m -> 10 m).
-const terrain = JSON.parse(readFileSync('data/terrain/heightmap.json', 'utf8'));
+const terrain = JSON.parse(readFileSync(`${SITE_DATA}/terrain/heightmap.json`, 'utf8'));
 const SUB = 3;
 const grid = {
   size: (terrain.size - 1) * SUB + 1,
@@ -34,7 +34,7 @@ const grid = {
   rowOrder: 'north-to-south',
 };
 const N = grid.size;
-const hbuf = readFileSync('data/terrain/heightmap.f32');
+const hbuf = readFileSync(`${SITE_DATA}/terrain/heightmap.f32`);
 const hf = new HeightField(new Float32Array(hbuf.buffer.slice(hbuf.byteOffset, hbuf.byteOffset + hbuf.length)), terrain);
 const cellXZ = (i) => ({ x: grid.originX + (i % N) * grid.spacing, z: grid.originZ + Math.floor(i / N) * grid.spacing });
 

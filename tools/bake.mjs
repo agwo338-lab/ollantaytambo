@@ -1,8 +1,10 @@
-// Bakes the scene's lighting for each configured moment (MOMENTS in
-// src/shared/config.js). Writes baked/<moment>/<group>.glb, meshes carrying
-// albedo, traced light and shadow textures for the runtime shader
-// (src/render/bakedMaterial.js), and baked/manifest.json, which lists the
-// moments, their files in load order and their lighting and sky.
+// Bakes one site's lighting (the active site: BAKE_SITE=<id>, else the
+// first in SITES, src/shared/config.js) for each configured moment (MOMENTS).
+// Writes baked/<site>/<moment>/<group>.glb, meshes carrying albedo, traced
+// light and shadow textures for the runtime shader
+// (src/render/bakedMaterial.js), and baked/<site>/manifest.json, which lists
+// the moments, their files in load order and their lighting and sky.
+// `npm run bake` (tools/bake-sites.mjs) bakes every site in turn.
 //
 //   node tools/bake.mjs                       full bake
 //   node tools/bake.mjs --quick               fewer sky samples, for iteration (or BAKE_QUICK=1)
@@ -12,7 +14,7 @@
 //   node tools/bake.mjs --threads=N           worker threads (default: all cores the CPU quota allows)
 //
 // Rays are traced only where geometry or lighting change. Traced light is
-// cached in baked/<moment>/light.bin per part: a part whose geometry is
+// cached in baked/<site>/<moment>/light.bin per part: a part whose geometry is
 // unchanged keeps its light except where changed geometry could shade it or
 // change its sky (./bake/dirty.mjs), and only that is traced again. An
 // albedo or exposure change reuses it and only re-exports (the bounce term
@@ -26,7 +28,7 @@ import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { MOMENTS, SITE } from '../src/shared/config.js';
+import { MOMENTS, SITE, SITE_IDS } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { inputHash } from './bake/cache.mjs';
 import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
@@ -37,18 +39,11 @@ import { smoothIndirect, smoothSoft } from './bake/smooth.mjs';
 import { CELL as CELL_M, CELLS_VERSION, cellTable, diffCells, dirtyTester, packCells, partId as partIdOf, unpackCells } from './bake/dirty.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
-import { loadTerrain, terrainParts } from './bake/parts/terrain.mjs';
 import { loadFeatures } from './bake/features.mjs';
-import { surveyedParts } from './bake/parts/surveyed.mjs';
-import { townParts } from './bake/parts/town.mjs';
-import { templeParts } from './bake/parts/temple.mjs';
-import { waterParts } from './bake/parts/water.mjs';
-import { pumatallisParts } from './bake/parts/pumatallis.mjs';
-import { storehouseParts } from './bake/parts/storehouses.mjs';
-import { lifePart } from './bake/parts/life.mjs';
-import { vegetationPart } from './bake/parts/vegetation.mjs';
 
-const MANIFEST = 'baked/manifest.json';
+// Each site bakes to its own folder; tools/bake-sites.mjs runs this once per site.
+const OUT = `baked/${SITE.id}`;
+const MANIFEST = `${OUT}/manifest.json`;
 const argv = process.argv.slice(2);
 const args = new Set(argv);
 // BAKE_QUICK=1 does the same as --quick (CI's preview builds, through `npm run build`).
@@ -158,36 +153,9 @@ const LOD = {
   // 25 m tiles of small things, all hidden beyond 90 m (src/main.js).
   life: [{ far: 20, error: 0.015 }, { far: 45, error: 0.035 }],
 };
-// Build order follows data/features/README.md: the terrain loads the edited
-// ground; the surveyed structures and the claims-aware typology stand on it.
-const anchors = [];
-const surveyed = surveyedParts({ anchors });
-const town = townParts({ anchors });
-const temple = templeParts();
-const water = waterParts();
-const pumatallis = pumatallisParts();
-// The town ground's extent (its hole in the near terrain), which the
-// storehouse patch must not overlap except where the path takes it over.
-const townHole = (() => {
-  const m = loadTerrain().meta, h = town.hole;
-  return { x0: m.originX + h.col0 * m.spacing, x1: m.originX + h.col1 * m.spacing, z0: m.originZ + h.row0 * m.spacing, z1: m.originZ + h.row1 * m.spacing };
-})();
-const storehouses = storehouseParts({ townHole });
-anchors.push(...town.anchors);
-// The life layer seats people in the 09:00 sun: it tests the town's walls and roofs for shade.
-const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry));
-const parts = [
-  ...terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes] }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
-  ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-  ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-  ...temple.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-  ...water.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-  // The stubble is near detail, with the life layer.
-  ...pumatallis.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
-  ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-  { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
-  ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
-];
+// The active site's parts (tools/bake/sites/<site>.mjs).
+const { siteParts } = await import(`./bake/sites/${SITE.id}.mjs`);
+const { parts, spawn } = siteParts({ LOD });
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;
   console.log(`${p.name}: ${p.geometry.attributes.position.count} vertices, ${p.geometry.index.count / 3} triangles`);
@@ -274,7 +242,14 @@ async function bakeMoment(MOMENT) {
   // --- Light cache -------------------------------------------------------------
   // Traced light (per-vertex sky, bounce and sun terms, and shadow textures) is
   // cached, keyed on geometry and lighting but not albedo, exposure or tone.
-  const DIR = `baked/${MOMENT.id}`;
+  const DIR = `${OUT}/${MOMENT.id}`;
+  // Light cached before sites had folders (baked/<moment>/) was the first site's.
+  const OLD = `baked/${MOMENT.id}`;
+  if (SITE.id === SITE_IDS[0] && !existsSync(DIR) && existsSync(`${OLD}/light.bin`)) {
+    mkdirSync(OUT, { recursive: true });
+    renameSync(OLD, DIR);
+    console.log(`Moved the light cache from ${OLD}/ to ${DIR}/`);
+  }
   mkdirSync(DIR, { recursive: true });
   const CACHE = `${DIR}/light.bin`;
   const CACHE_META = `${DIR}/light.json`;
@@ -767,7 +742,7 @@ async function bakeMoment(MOMENT) {
 
   const files = [];
   for (const group of GROUPS) {
-    const file = `${MOMENT.id}/${group.name}.glb`;
+    const file = `${SITE.id}/${MOMENT.id}/${group.name}.glb`;
     const members = parts.map((p, pi) => ({ p, pi })).filter(({ p }) => p.group === group.name);
     const stats = await writeScene(`baked/${file}`, members.map(({ p, pi }) => ({
       ...p,
@@ -802,7 +777,7 @@ async function bakeMoment(MOMENT) {
     lighting: { exposure: LIGHTING.exposure, toe: LIGHTING.toe, irradianceScale, sunRadiance },
     sky,
     origin: SITE.origin,
-    spawn: town.spawn,
+    spawn,
     groups: files,
     samples: tracedSamples,
   };
@@ -812,9 +787,11 @@ const moments = [];
 for (const m of MOMENTS) moments.push(await bakeMoment(m));
 const quickBake = moments.some((m) => m.samples < LIGHTING.skySamples);
 writeFileSync(`${MANIFEST}.tmp`, `${JSON.stringify({
+  site: { id: SITE.id, name: SITE.name, origin: SITE.origin, extent: SITE.extent },
   hash, quick: quickBake, builtAt: new Date().toISOString(), moments, features: featureTable,
 }, null, 2)}\n`);
 renameSync(`${MANIFEST}.tmp`, MANIFEST);
 // Outputs of earlier layouts.
-for (const f of ['baked/scene.glb', 'baked/scene.json', 'baked/light.bin', 'baked/light.json']) rmSync(f, { force: true });
+for (const f of ['baked/scene.glb', 'baked/scene.json', 'baked/light.bin', 'baked/light.json', 'baked/manifest.json']) rmSync(f, { force: true });
+for (const m of MOMENTS) if (SITE.id === SITE_IDS[0]) rmSync(`baked/${m.id}`, { recursive: true, force: true });
 console.log(`Wrote ${MANIFEST}, total ${((Date.now() - t0) / 1000).toFixed(1)} s`);

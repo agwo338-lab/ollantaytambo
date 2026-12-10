@@ -6,6 +6,7 @@
 // cos(13.5°) so the Cusco region is undistorted.
 
 import { MAP_IMAGES, PLACES, ROADS, SITES } from './places.js';
+import { SITE, SITE_IDS } from '../shared/config.js';
 import andesUrl from './andes.jpg';
 import urubambaUrl from './urubamba.jpg';
 
@@ -130,7 +131,7 @@ export function createAndesMap(root, { where, onClose }) {
     // The model's sites first, so they win any overlap.
     for (const s of SITES) {
       const x = toX(s.lon), y = toY(s.lat);
-      const here = s.state === 'built';
+      const here = SITE_IDS.includes(s.id);
       ctx.beginPath();
       ctx.arc(x, y, 6 * dpr, 0, Math.PI * 2);
       ctx.fillStyle = here ? '#e8c88a' : '#f3eee6';
@@ -242,7 +243,11 @@ export function createAndesMap(root, { where, onClose }) {
   function showCard(s, px, py) {
     selected = s;
     if (!s) { card.hidden = true; return; }
-    card.innerHTML = `<b>${s.name}</b><p>${s.text}</p>`;
+    // Built sites are each their own scene: travelling loads the page for it.
+    const travel = s.id === SITE.id ? '<p class="map-here">You are here.</p>'
+      : SITE_IDS.includes(s.id) ? `<p><a href="?site=${s.id}">Travel to ${s.name}</a></p>`
+      : '<p class="map-here">Not built yet.</p>';
+    card.innerHTML = `<b>${s.name}</b><p>${s.text}</p>${travel}`;
     card.hidden = false;
     card.style.left = `${Math.min(px + 14, root.clientWidth - 280)}px`;
     card.style.top = `${Math.min(py + 14, root.clientHeight - 140)}px`;

@@ -2,7 +2,7 @@
 // and a detailed ground patch under them.
 //
 // Layout follows Protzen (2014, ch. 2) as summarised in
-// research/2026-12-07-town-plan-and-architecture.md: each block holds two
+// research/ollantaytambo/2026-12-07-town-plan-and-architecture.md: each block holds two
 // kanchas side by side, each kancha entered from its long street through a
 // double-jambed gate in the back wall of an open hall (A); gabled houses (B,
 // D) stand along the north and south walls, and a two-storey house (C)

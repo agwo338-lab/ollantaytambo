@@ -1,7 +1,7 @@
 // Households at 09:00 on 11 June 1536: who is at home, what each household is
 // doing, and the things each task puts on the ground. The courts are built
 // from these, so that every person and object there belongs to a task in
-// progress or just done. Research: research/2026-12-08-daily-round.md (the
+// progress or just done. Research: research/empire/2026-12-08-daily-round.md (the
 // day and the scene cards), 2026-12-08-activity-traces.md (the steps of each
 // task and what they leave) and 2026-12-08-household-activity-areas.md
 // (where work and refuse sat in excavated courts).
@@ -20,7 +20,7 @@ export const HOUSEHOLDS = {
     infantPlace: p('Infant placement: cradle on the ground, on the back, toddler in the pit', [0.5, 0.35, 0.15], '', 'inferred', 'cobo1895',
       'Cobo Bk. 14 ch. 6: the cradle carried on the back and set on its feet by the mother at work; Garcilaso Bk. IV ch. 12: never in arms; the crawling child put in a rag-lined pit with toys.'),
   },
-  // Rank across the grid (research/2026-12-09-rank-and-specialist-kanchas.md).
+  // Rank across the grid (research/ollantaytambo/2026-12-09-rank-and-specialist-kanchas.md).
   // Protzen (p. 118, after Niles) reads the kanchas' size, fitted street walls
   // and double-jambed gates as marks of a class of high status, but does not
   // say who lived in any one; the northern blocks are fieldstone and looser.
@@ -47,7 +47,7 @@ export const HOUSEHOLDS = {
     painted: p('Share of stored and serving vessels that are painted, by tier: lord, official, retainer and north', [0.5, 0.25, 0.05], '', 'choice', 'morris2013',
       'Morris 2013 pp. 40–42: in ordinary Huánuco Pampa houses large jars, sooted cooking pots and serving bowls with little paint; offering and elite contexts far more painted. Shares are choices.'),
   },
-  // Kanchas given over to one work (research/2026-12-09-rank-and-specialist-kanchas.md
+  // Kanchas given over to one work (research/ollantaytambo/2026-12-09-rank-and-specialist-kanchas.md
   // §5.2). None is attested at Ollantaytambo; the kinds are attested in Inca centres.
   special: {
     weaving: p('One kancha of women weaving and brewing for the estate (aqllawasi type)', 1, 'count', 'inferred', 'morris2013',

@@ -1,4 +1,4 @@
-// Loads the feature layers in data/features/ (format: data/features/README.md,
+// Loads the feature layers in data/sites/<site>/features/ (format: data/sites/<site>/features/README.md,
 // schema: src/shared/features/schema.js) for the bake: validates them, drops
 // superseded features, converts coordinates to the scene frame and answers
 // the questions the bake's stages ask of them: which kinds are where, which
@@ -6,10 +6,10 @@
 // edited.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { lonLatToScene } from '../../src/shared/config.js';
+import { lonLatToScene, SITE_DATA } from '../../src/shared/config.js';
 import { attrValue, KINDS, validateLayer } from '../../src/shared/features/schema.js';
 
-const DIR = 'data/features';
+const DIR = `${SITE_DATA}/features`;
 
 // Kinds whose areas keep each generator out, besides explicit claims.
 const CLAIMS = {

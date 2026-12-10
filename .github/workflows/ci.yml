@@ -50,7 +50,7 @@ jobs:
       - run: npm test
       - name: Hash the bake's inputs
         id: inputs
-        run: echo "hash=$(node -e "import('./tools/bake/cache.mjs').then((m) => console.log(m.inputHash()))")" >> "$GITHUB_OUTPUT"
+        run: echo "hash=$(node -e "import('./tools/bake/cache.mjs').then((m) => console.log(m.allSitesHash()))")" >> "$GITHUB_OUTPUT"
       - name: Restore the bake
         id: restore
         uses: actions/cache/restore@v4

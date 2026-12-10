@@ -1,17 +1,41 @@
 // Scene-wide constants, shared by the bake and the browser.
 
-export const SITE = {
-  name: 'Ollantaytambo',
-  // Scene origin: the town centre (Wikipedia/Wikidata). The scene frame is
-  // local and metric: x east, y metres above sea level (EGM2008), z south.
-  origin: { lat: -13.2581, lon: -72.2633 },
-  // Side of the square terrain tile, in metres.
-  extent: 10000,
-  // Terrain grid spacing, in metres (source DEM is ~30 m).
-  spacing: 30,
+// Sites: each is its own scene, with its own local frame, terrain, parts,
+// data (data/sites/<id>/) and bake (baked/<id>/). The active site is the
+// one the page asks for (?site=<id>) or the bake was started for
+// (BAKE_SITE=<id>, see tools/bake-sites.mjs), else the first.
+export const SITES = {
+  ollantaytambo: {
+    id: 'ollantaytambo',
+    name: 'Ollantaytambo',
+    // Scene origin: the town centre (Wikipedia/Wikidata). The scene frame is
+    // local and metric: x east, y metres above sea level (EGM2008), z south.
+    origin: { lat: -13.2581, lon: -72.2633 },
+    // Side of the square terrain tile, in metres.
+    extent: 10000,
+    // Terrain grid spacing, in metres (source DEM is ~30 m).
+    spacing: 30,
+    // The article the side panel (Q) falls back to.
+    article: 'inca-town-of-ollantaytambo',
+  },
 };
+export const SITE_IDS = Object.keys(SITES);
 
-// The moments the bake lights, each written to baked/<id>/; the viewer opens
+function activeSite() {
+  const asked = typeof location !== 'undefined'
+    ? new URLSearchParams(location.search).get('site')
+    : typeof process !== 'undefined' ? process.env.BAKE_SITE : null;
+  if (asked && !SITES[asked]) {
+    if (typeof location === 'undefined') throw new Error(`Unknown site ${asked}; known: ${SITE_IDS.join(', ')}`);
+    console.warn(`Unknown site ${asked}; showing ${SITE_IDS[0]}`);
+  }
+  return SITES[asked] ?? SITES[SITE_IDS[0]];
+}
+export const SITE = activeSite();
+/** The active site's data folder (bake inputs). */
+export const SITE_DATA = `data/sites/${SITE.id}`;
+
+// The moments the bake lights, each written to baked/<site>/<id>/; the viewer opens
 // the first unless the URL asks for another (?moment=<id>). One for now.
 // 1536 predates the Gregorian reform, so dates are Julian, as contemporary
 // Spanish sources would give them. The June solstice of 1536 fell at about

@@ -1,40 +1,40 @@
 # Encyclopedia
 
-Reference articles on Ollantaytambo, its history and this reconstruction.
+Reference articles on the Inca sites of this reconstruction, their history and the model.
 
 ## Articles
 
-### The site and its history
-- [Ollantaytambo](ollantaytambo.md)
-- [Inca town of Ollantaytambo](inca-town-of-ollantaytambo.md)
-- [Temple Hill](temple-hill.md)
-- [Water works of Temple Hill](water-works-of-temple-hill.md)
-- [Storehouses of Pinkuylluna](storehouses-of-pinkuylluna.md)
-- [Defences of Ollantaytambo](defences-of-ollantaytambo.md)
-- [Landscape of Ollantaytambo in 1536](landscape-of-ollantaytambo-in-1536.md)
-- [June solstice of 1536](june-solstice-of-1536.md)
-- [People of Ollantaytambo in 1536](people-of-ollantaytambo-in-1536.md)
+### Ollantaytambo
+- [Ollantaytambo](ollantaytambo/ollantaytambo.md)
+- [Inca town of Ollantaytambo](ollantaytambo/inca-town-of-ollantaytambo.md)
+- [Temple Hill](ollantaytambo/temple-hill.md)
+- [Water works of Temple Hill](ollantaytambo/water-works-of-temple-hill.md)
+- [Storehouses of Pinkuylluna](ollantaytambo/storehouses-of-pinkuylluna.md)
+- [Defences of Ollantaytambo](ollantaytambo/defences-of-ollantaytambo.md)
+- [Landscape of Ollantaytambo in 1536](ollantaytambo/landscape-of-ollantaytambo-in-1536.md)
+- [June solstice of 1536](ollantaytambo/june-solstice-of-1536.md)
+- [People of Ollantaytambo in 1536](ollantaytambo/people-of-ollantaytambo-in-1536.md)
 
 ### Inca towns and building
-- [Inca town planning](inca-town-planning.md)
-- [Inca architecture](inca-architecture.md)
-- [Daily life in the kanchas](daily-life-in-the-kanchas.md)
+- [Inca town planning](inca/inca-town-planning.md)
+- [Inca architecture](inca/inca-architecture.md)
+- [Daily life in the kanchas](ollantaytambo/daily-life-in-the-kanchas.md)
 
-### Places in the town
-- [Inca plaza of Ollantaytambo](main-plaza.md)
-- [Great halls of Ollantaytambo](great-halls.md)
-- [Streets and channels of Ollantaytambo](streets-and-channels.md)
-- [Kanchas of the lords](lords-compounds.md)
-- [Compounds of officials and retainers](officials-compounds.md)
-- [Compound of the khipu-keepers](accountants-compound.md)
-- [Compound of the weavers and brewers](weavers-compound.md)
-- [Northern blocks of Ollantaytambo](northern-compounds.md)
+### Ollantaytambo: places in the town
+- [Inca plaza of Ollantaytambo](ollantaytambo/main-plaza.md)
+- [Great halls of Ollantaytambo](ollantaytambo/great-halls.md)
+- [Streets and channels of Ollantaytambo](ollantaytambo/streets-and-channels.md)
+- [Kanchas of the lords](ollantaytambo/lords-compounds.md)
+- [Compounds of officials and retainers](ollantaytambo/officials-compounds.md)
+- [Compound of the khipu-keepers](ollantaytambo/accountants-compound.md)
+- [Compound of the weavers and brewers](ollantaytambo/weavers-compound.md)
+- [Northern blocks of Ollantaytambo](ollantaytambo/northern-compounds.md)
 
 ### The model
-- [Terrain model](terrain-model.md)
-- [Baked lighting](baked-lighting.md)
-- [Ground-cover model](ground-cover-model.md)
-- [Model parameters](model-parameters.md)
+- [Terrain model](model/terrain-model.md)
+- [Baked lighting](model/baked-lighting.md)
+- [Ground-cover model](model/ground-cover-model.md)
+- [Model parameters](model/model-parameters.md)
 
 ## Style guide
 
@@ -52,7 +52,7 @@ Articles follow the conventions of Wikipedia.
   argument. Do not end sections with summaries or restate the lead.
 - **Scope.** One subject per article. Explain only what the subject needs;
   link to other articles for the rest, with relative links such as
-  `[Ollantaytambo](ollantaytambo.md)`.
+  `[Ollantaytambo](ollantaytambo/ollantaytambo.md)`.
 - **Model content.** Articles about the reconstruction describe what it does
   and how, as documentation would. Articles about history may end with a
   short "In the model" section.

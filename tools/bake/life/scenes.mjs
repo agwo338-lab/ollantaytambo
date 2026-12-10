@@ -1,7 +1,7 @@
 // Households and what each is doing at 09:00 on 11 June 1536 (the life
 // layer's courts). Every person and object in a court belongs to a household
 // and to a task in progress or just done, after the scene cards of
-// research/2026-12-08-daily-round.md and the steps and traces of
+// research/empire/2026-12-08-daily-round.md and the steps and traces of
 // 2026-12-08-activity-traces.md; where things stand follows
 // 2026-12-08-household-activity-areas.md: work before the door of its house,
 // the court's middle left for passage, refuse at wall feet and in corners,

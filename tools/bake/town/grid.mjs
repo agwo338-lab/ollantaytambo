@@ -1,12 +1,12 @@
 // Derives the Inca street grid of Ollantaytambo from OpenStreetMap street
-// centrelines (data/osm/town.json). The town's present streets follow the
+// centrelines (data/sites/ollantaytambo/osm/town.json). The town's present streets follow the
 // Inca ones (Protzen 2014, ch. 2), so they fix the block outlines.
 //
 // Frame: scene metres (x east, z south). `u` runs along the long streets
 // (bearing ~20°, uphill to the north), `v` across them (bearing ~110°).
 
 import { readFileSync } from 'node:fs';
-import { lonLatToScene } from '../../../src/shared/config.js';
+import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
 import { TOWN } from '../../../src/shared/params/index.js';
 
 // Long streets, west to east, by Protzen's names, with OSM way ids.
@@ -47,11 +47,11 @@ const len = (a) => Math.hypot(a.x, a.z);
 const norm = (a) => mul(a, 1 / len(a));
 
 function loadWays() {
-  const osm = JSON.parse(readFileSync('data/osm/town.json', 'utf8'));
+  const osm = JSON.parse(readFileSync(`${SITE_DATA}/osm/town.json`, 'utf8'));
   const byId = new Map(osm.ways.map((w) => [w.id, w]));
   return (ids) => ids.map((id) => {
     const w = byId.get(id);
-    if (!w) throw new Error(`OSM way ${id} missing from data/osm/town.json`);
+    if (!w) throw new Error(`OSM way ${id} missing from data/sites/ollantaytambo/osm/town.json`);
     return w.coords.map(([lat, lon]) => lonLatToScene(lon, lat));
   });
 }

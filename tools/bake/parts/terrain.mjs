@@ -1,4 +1,4 @@
-// Terrain parts: the 30 m heightfield from data/terrain/heightmap.* (with
+// Terrain parts: the 30 m heightfield from data/sites/<site>/terrain/heightmap.* (with
 // tree crowns on the valley floor removed, ../crowns.mjs), and a
 // 10 m mesh over the same surface around the town, where the ground cover
 // and its shadows need finer vertices. Albedo comes from the land-cover model
@@ -6,7 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { MOMENT, SITE } from '../../../src/shared/config.js';
+import { MOMENT, SITE, SITE_DATA } from '../../../src/shared/config.js';
 import { HeightField } from '../../../src/shared/heightfield.js';
 import { TERRAIN, values } from '../../../src/shared/params/index.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../../../src/shared/sun.js';
@@ -46,8 +46,8 @@ function townBounds(margin) {
  */
 export function loadTerrain() {
   if (cached) return cached;
-  const meta = JSON.parse(readFileSync('data/terrain/heightmap.json', 'utf8'));
-  const buf = readFileSync('data/terrain/heightmap.f32');
+  const meta = JSON.parse(readFileSync(`${SITE_DATA}/terrain/heightmap.json`, 'utf8'));
+  const buf = readFileSync(`${SITE_DATA}/terrain/heightmap.f32`);
   // Tree crowns on the valley floor are lowered to the ground (../crowns.mjs)
   // before anything reads the heights, so every mesh and part agrees.
   const raw = new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));

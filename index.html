@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ollantaytambo, 1536</title>
+  <title>Tawantinsuyu</title>
   <style>
     :root { --reader: clamp(min(20rem, 100vw), 36vw, 34rem); }
     html, body { margin: 0; height: 100%; overflow: hidden; background: #8aa4c4; }
@@ -20,6 +20,7 @@
     #overlay.hidden { display: none; }
     .card { max-width: 30rem; padding: 1.5rem 2rem; background: #1b1712e6; border-radius: 8px; }
     .card h1 { margin: 0 0 .25rem; font-size: 1.5rem; font-weight: 600; }
+    .card .project { margin: 0; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
     .card p { margin: .25rem 0 1rem; color: #d9cfc2; }
     .card dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: 0 0 1rem; }
     .card dt { color: #e8c88a; }
@@ -56,6 +57,7 @@
     #map .map-close { position: absolute; right: 12px; top: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #1b1712cc; color: #e8c88a; font: 20px/1 system-ui, sans-serif; cursor: pointer; }
     #map .map-card { position: absolute; max-width: 260px; padding: .55rem .75rem; background: #1b1712ee; border-radius: 6px; box-shadow: 0 1px 6px #0008; }
     #map .map-card p { margin: .25rem 0 0; color: #d9cfc2; }
+    #map .map-card a { color: #e8c88a; } #map .map-card .map-here { color: #a89c8c; font-style: italic; }
     body.mapping #overlay, body.mapping #hud, body.mapping #keyhint, body.mapping #minimap { display: none; }
     .chip { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .45em; vertical-align: -0.05em; }
   </style>
@@ -76,7 +78,8 @@
   </aside>
   <div id="overlay">
     <div class="card">
-      <h1>Ollantaytambo</h1>
+      <p class="project">Tawantinsuyu</p>
+      <h1 id="site-name"></h1>
       <p id="moment"></p>
       <dl>
         <dt>WASD</dt><dd>Move</dd>

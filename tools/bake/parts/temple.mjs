@@ -1,8 +1,8 @@
 // The Temple of the Sun on Temple Hill (encyclopedia/temple-hill.md): the
 // Wall of the Six Monoliths, the trench behind it, the platform with its two
 // side walls of reused blocks, and the loose blocks lying round it, as the
-// works stood idle in 1536 (src/shared/params/temple.js). Placed from the
-// traced feature layer data/features/temple-sector.geojson; the forms are
+// works stood idle in 1536 (src/shared/params/sites/ollantaytambo/temple.js). Placed from the
+// traced feature layer data/sites/ollantaytambo/features/temple-sector.geojson; the forms are
 // worked from Protzen's plan, section and elevations (Figs. 3.8, 14.2,
 // 14.5).
 //
