@@ -182,7 +182,8 @@ const parts = [
   ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   ...temple.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   ...water.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-  ...pumatallis.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+  // The stubble is near detail, with the life layer.
+  ...pumatallis.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
   ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
   ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),

@@ -346,10 +346,12 @@ export function pumatallisParts() {
     if (L?.w) {
       const st = stateOf(L.w);
       const { u, v } = uvOf(x, z);
-      // Rows of cut stalks along the tread, 0.8 m apart.
-      const row = 0.5 + 0.5 * Math.cos(((v - L.w.vAt(u)) / 0.8) * 2 * Math.PI);
+      // Stubble: earth flecked with straw (the stalk ends and fallen leaves,
+      // modelled near by in the life layer); turned earth dark; bare earth swept.
       const jit = 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7);
-      let a = st === 'bare' ? scale3(LC.bareSoil, jit) : st === 'turned' ? scale3(LC.bareSoil, 0.72 * jit) : scale3(mix3(LC.bareSoil, LC.stubble, 0.55 + 0.35 * row), jit);
+      let a = st === 'bare' ? scale3(LC.bareSoil, 1.05 * jit) : st === 'turned' ? scale3(LC.bareSoil, 0.66 * jit)
+        : scale3(mix3(LC.bareSoil, P.cover.stalk, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit);
+      void u;
       // Cured grass along the foot of the wall above.
       let dv = Infinity;
       for (const fl of flights) for (const o of fl.walls) if (covers(o, u)) { const d = o.vAt(u) - v; if (d > 0) dv = Math.min(dv, d); }
@@ -627,9 +629,13 @@ export function pumatallisParts() {
   }
 
   // --- Stooks on the stubble treads --------------------------------------------
+  // Whole stalks stood on end in a cone, tied below the tassels, flaring above,
+  // their dry leaves hanging; a dense core of stalks inside.
   const crop = collector();
   const [spacing, radius, height] = P.cover.stook;
+  const stalk = P.cover.stalk;
   const stookKey = entry('stooks', 'Maize stooks', 'choice', 'Guaman Poma, May page (reaping and stooks)');
+  const stooks = []; // { u, v } for the stubble to keep clear of
   for (const fl of flights) {
     fl.walls.forEach((w, k) => {
       const next = fl.walls.slice(k + 1).find((o) => o.uFrom < w.uTo && o.uTo > w.uFrom);
@@ -641,22 +647,100 @@ export function pumatallisParts() {
         if (blocked(u, v)) continue;
         const L = designed(u, v);
         if (!L || L.stair || L.w !== w) continue;
-        const g2 = stook(radius * (0.85 + 0.3 * r()), height * (0.85 + 0.3 * r()), r);
-        crop.add(g2, scale3(P.cover.stalk, 0.85 + 0.25 * r()), stookKey);
-        const c = S3(u, L.y - 0.05, v);
-        const ang = r() * Math.PI * 2, tilt = (r() - 0.5) * 0.12;
-        const p = g2.attributes.position.array;
-        for (let q = 0; q < p.length; q += 3) {
-          const x0 = p[q], y0 = p[q + 1], z0 = p[q + 2];
-          const xr = x0 * Math.cos(ang) - z0 * Math.sin(ang) + tilt * y0, zr = x0 * Math.sin(ang) + z0 * Math.cos(ang);
-          p[q] = c[0] + xr; p[q + 1] = c[1] + y0; p[q + 2] = c[2] + zr;
+        stooks.push({ u, v });
+        const S = stook(radius * (0.85 + 0.3 * r()), height * (0.85 + 0.3 * r()), r);
+        const c = S3(u, L.y - 0.04, v);
+        const ang = r() * Math.PI * 2, tilt = (r() - 0.5) * 0.1;
+        const tone = 0.88 + 0.24 * r();
+        for (const [g2, shade] of [[S.core, 0.5], [S.straw, 1], [S.leaves, 1.12]]) {
+          const p = g2.attributes.position.array;
+          for (let q = 0; q < p.length; q += 3) {
+            const x0 = p[q], y0 = p[q + 1], z0 = p[q + 2];
+            const xr = x0 * Math.cos(ang) - z0 * Math.sin(ang) + tilt * y0, zr = x0 * Math.sin(ang) + z0 * Math.cos(ang);
+            p[q] = c[0] + xr; p[q + 1] = c[1] + y0; p[q + 2] = c[2] + zr;
+          }
+          g2.computeVertexNormals();
+          crop.add(g2, (x, y, z) => scale3(stalk, tone * shade * (0.85 + 0.3 * noise(x * 9 + y * 5, z * 9, 23))), stookKey);
         }
-        g2.computeVertexNormals();
       }
     });
   }
 
-  const W = wallsC.build(), D = details.build(), C = crop.build(), K = rockC.build();
+  // --- Stubble and furrows (near detail, in the life layer) -------------------
+  // On a stubble tread, rows of hills along the wall, each with the cut ends
+  // of its stalks standing and dry leaves fallen between; a turned tread lies
+  // in ridges; a bare one is swept.
+  const [hillStep, rowStep, perHill, stumpH] = P.cover.stubble;
+  const stubbleKey = entry('stubble', 'Maize stubble', 'choice', 'Cobo 1653, Bk. 14 ch. 8: maize sown in hills in rows; Guaman Poma, May page');
+  const furrowKey = entry('furrows', 'Turned earth of a Pumatallis tread', 'choice', 'Cobo 1653, Bk. 14 ch. 8: the fallow is turned once the rains end');
+  const hills = builder(), stumps = builder(), litter = builder(), ridges = builder();
+  const soil = LC.bareSoil;
+  for (const fl of flights) {
+    fl.walls.forEach((w, k) => {
+      const st = stateOf(w);
+      if (st === 'bare') return;
+      const next = fl.walls.slice(k + 1).find((o) => o.uFrom < w.uTo && o.uTo > w.uFrom);
+      const r = random(Math.floor(hash(w.key + '#stubble') * 1e9));
+      const deep = next ? Math.min(MAX_TREAD, next.vAt((w.uFrom + w.uTo) / 2) - w.vAt((w.uFrom + w.uTo) / 2)) : TOP_TREAD;
+      const onTread = (u, v) => { const L = designed(u, v); return L && !L.stair && L.w === w && !blocked(u, v) ? L : null; };
+      for (let o = BODY + 0.55; o < deep - 0.45; o += rowStep * (0.92 + 0.16 * r())) {
+        if (st === 'turned') {
+          // A ridge along the row, in pieces where the tread runs.
+          let row = [];
+          const flush = () => { if (row.length > 1) ridges.ridge(row); row = []; };
+          for (let u = w.uFrom + 0.4; u <= w.uTo - 0.4; u += 0.45) {
+            const v = w.vAt(u) + o, L = onTread(u, v);
+            if (!L) { flush(); continue; }
+            const h = 0.1 + 0.05 * noise(u * 0.9, o * 3, 29);
+            row.push([S3(u, L.y - 0.03, v - 0.2), S3(u, L.y + h, v), S3(u, L.y - 0.03, v + 0.2)]);
+          }
+          flush();
+          continue;
+        }
+        const shift = r() * hillStep;
+        for (let u = w.uFrom + 0.5 + shift; u <= w.uTo - 0.5; u += hillStep * (0.85 + 0.3 * r())) {
+          const v = w.vAt(u) + o + (r() - 0.5) * 0.12;
+          const L = onTread(u, v);
+          if (!L || stooks.some((q) => Math.hypot(q.u - u, q.v - v) < radius + 0.35)) continue;
+          const c = S3(u, L.y, v);
+          // The hill: a low mound of earth heaped round the stalks.
+          const hr = 0.16 + 0.07 * r(), hh = 0.05 + 0.05 * r();
+          hills.mound(c, hr, hh, r);
+          // Its stalk ends: cut, some broken over.
+          const n = 1 + Math.floor(r() * perHill + 0.5);
+          for (let i = 0; i < n; i++) {
+            const a = r() * Math.PI * 2, d = 0.03 + 0.05 * r();
+            const bx = c[0] + Math.cos(a) * d, bz = c[2] + Math.sin(a) * d, by = c[1] + hh * 0.6;
+            const sh = stumpH * (0.35 + 0.65 * r());
+            const lean = 0.05 + 0.12 * r(), la = r() * Math.PI * 2;
+            const top = [bx + Math.cos(la) * lean * sh, by + sh, bz + Math.sin(la) * lean * sh];
+            if (r() < 0.2) {
+              // Broken: the upper part lies over.
+              const mid = [bx + Math.cos(la) * lean * sh * 0.5, by + sh * 0.5, bz + Math.sin(la) * lean * sh * 0.5];
+              const fa = r() * Math.PI * 2;
+              stumps.tube([[bx, by - 0.04, bz], mid, [mid[0] + Math.cos(fa) * 0.3, c[1] + 0.03, mid[2] + Math.sin(fa) * 0.3]], [0.014, 0.012, 0.008], 3, true);
+            } else stumps.tube([[bx, by - 0.04, bz], top], [0.015, 0.012], 3, true);
+          }
+          // Dry leaves on the ground.
+          for (let j = r() < 0.4 ? 2 : 1; j > 0; j--) {
+            const a = r() * Math.PI * 2, len = 0.3 + 0.35 * r();
+            const p0 = [c[0] + (r() - 0.5) * 0.6, c[1] + 0.015, c[2] + (r() - 0.5) * 0.6];
+            const dir = [Math.cos(a), 0, Math.sin(a)];
+            const pts = [0, 0.5, 1].map((t) => [p0[0] + dir[0] * len * t, p0[1] + 0.02 * Math.sin(t * Math.PI), p0[2] + dir[2] * len * t]);
+            litter.ribbon(pts, [0.045, 0.04, 0.01], [-dir[2], 0, dir[0]]);
+          }
+        }
+      }
+    });
+  }
+  const stubbleC = collector();
+  const add = (bld, colour, key) => { const g2 = bld.geometry(); if (g2) stubbleC.add(g2, colour, key); };
+  add(hills, (x, y, z) => scale3(soil, 0.8 + 0.2 * noise(x * 3, z * 3, 31)), stubbleKey);
+  add(stumps, (x, y, z) => scale3(stalk, 0.9 + 0.3 * noise(x * 13, z * 13 + y * 7, 37)), stubbleKey);
+  add(litter, (x, y, z) => scale3(stalk, 1.0 + 0.25 * noise(x * 7, z * 7, 41)), stubbleKey);
+  add(ridges, (x, y, z) => scale3(soil, 0.62 + 0.12 * noise(x * 2, z * 2, 43)), furrowKey);
+
+  const W = wallsC.build(), D = details.build(), C = crop.build(), K = rockC.build(), SB = stubbleC.build();
   const NW = colN.build('walls'), NR = colN.build('roofs'), NF = colN.build('fringe'), NT = colN.build('timber');
   return {
     holes,
@@ -669,7 +753,9 @@ export function pumatallisParts() {
         footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       { name: 'pumatallis-rock', label: 'Rock flanks of the Pumatallis', article: ARTICLE, evidence: 'sourced', ...K, surface: 'stone', collide: 'solid',
         footprint: 0.2, bias: 0.02, sky: 1 / 3, atlas: { texel: 0.15, k: 2 } },
-      { name: 'pumatallis-stooks', label: 'Maize stooks', article: ARTICLE, evidence: 'choice', ...C, collide: false, footprint: 0.1, bias: 0.01, sky: 1 / 4 },
+      { name: 'pumatallis-stooks', label: 'Maize stooks', article: ARTICLE, evidence: 'choice', ...C, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 4 },
+      { name: 'pumatallis-stubble', label: 'Maize stubble', article: ARTICLE, evidence: 'choice', ...SB, collide: false, footprint: 0.04, bias: 0.01, sky: 1 / 4,
+        group: 'life', tile: 25, step: [0.002, 0.002, 0.002], minor: true },
       { name: 'pumatallis-n-walls', label: 'Building N', article: ARTICLE, evidence: 'sourced', ...NW, surface: 'plaster', collide: 'solid',
         footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       { name: 'pumatallis-n-roof', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NR, surface: 'thatch', collide: 'solid',
@@ -721,27 +807,126 @@ function outcrop(l, h, d, r) {
   return g;
 }
 
-/** A maize stook: stalks stood in a cone, tied below the tassels, flaring above. */
+/**
+ * A maize stook: { core, straw, leaves }, in its own frame (base at y = 0).
+ * About thirty stalks run from a ring on the ground in to the tie, cross and
+ * flare to their tassels; leaves hang from them; a cone inside stands for the
+ * stalks hidden behind.
+ */
 function stook(radius, height, r) {
-  const rings = [[radius, 0], [radius * 0.82, height * 0.35], [radius * 0.38, height * 0.72], [radius * 0.22, height * 0.78], [radius * 0.4, height * 0.92], [0.05, height]];
-  const sides = 7;
+  const straw = builder(), leaves = builder();
+  const n = 42, tieY = height * (0.58 + 0.08 * r()), tieR = radius * 0.2, twist = (r() - 0.5) * 0.6;
+  const at = (a, rr, y) => [Math.cos(a) * rr, y, Math.sin(a) * rr];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + (r() - 0.5) * 0.25;
+    const rb = radius * (0.7 + 0.35 * r());
+    const ta = a + twist, tr = tieR * (0.6 + 0.5 * r());
+    const fa = a + 2 * twist + (r() - 0.5) * 0.5, fr = radius * (0.3 + 0.5 * r()), topY = height * (0.86 + 0.18 * r());
+    const base = at(a, rb, -0.03), mid = at(a + twist / 2, (rb + tr) / 2 + 0.04, tieY * 0.5), tie = at(ta, tr, tieY);
+    const top = at(fa, fr, topY), tip = at(fa, fr + 0.1, topY - 0.06 - 0.1 * r());
+    straw.tube([base, mid, tie, top, tip], [0.017, 0.015, 0.012, 0.008, 0.004], 3);
+  }
+  // Leaves: ribbons hanging out and down from the stalks.
+  for (let k = 0; k < 26; k++) {
+    const a = r() * Math.PI * 2, y0 = height * (0.12 + 0.45 * r());
+    const rr = radius * (1 - (y0 / tieY) * 0.75) + 0.02;
+    const out = [Math.cos(a), 0, Math.sin(a)], side = [-Math.sin(a), 0, Math.cos(a)];
+    const p0 = at(a, rr, y0), len = 0.45 + 0.35 * r();
+    const pts = [[0, 0], [0.12, 0.04], [0.24, -0.2 * len], [0.3, -0.7 * len]].map(([o, dy]) => [p0[0] + out[0] * o, y0 + dy, p0[2] + out[2] * o]);
+    leaves.ribbon(pts, [0.06, 0.065, 0.045, 0.01], side);
+  }
+  // The tie: a twisted band of leaf round the waist.
+  const ring = [];
+  for (let i = 0; i <= 10; i++) ring.push(at((i / 10) * Math.PI * 2, tieR + 0.035, tieY + 0.02 * Math.sin(i * 1.7)));
+  straw.tube(ring, ring.map(() => 0.02), 4);
+  // The core.
+  const rings = [[radius * 0.75, 0], [radius * 0.6, height * 0.3], [tieR * 0.9, tieY], [radius * 0.3, height * 0.85], [0.03, height * 0.92]];
+  const sides = 8;
   const pos = [], idx = [];
-  rings.forEach(([rr, y], j) => {
-    for (let i = 0; i < sides; i++) {
-      const a = (i / sides) * Math.PI * 2 + j * 0.3;
-      const k = rr * (0.85 + 0.3 * r());
-      pos.push(Math.cos(a) * k, y + (j ? 0.05 * (r() - 0.5) : 0), Math.sin(a) * k);
-    }
-  });
+  rings.forEach(([rr, y]) => { for (let i = 0; i < sides; i++) { const a = (i / sides) * Math.PI * 2; pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr); } });
   for (let j = 0; j + 1 < rings.length; j++) {
     for (let i = 0; i < sides; i++) {
       const a = j * sides + i, b = j * sides + (i + 1) % sides, c = (j + 1) * sides + i, d = (j + 1) * sides + (i + 1) % sides;
       idx.push(a, c, b, b, c, d);
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
+  const core = new THREE.BufferGeometry();
+  core.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  core.setIndex(idx);
+  core.computeVertexNormals();
+  return { core, straw: straw.geometry(), leaves: leaves.geometry() };
+}
+
+/**
+ * Accumulates small indexed meshes: tubes along polylines, two-sided
+ * ribbons, mounds and ridges. geometry() returns one BufferGeometry with
+ * smooth normals (null if empty).
+ */
+function builder() {
+  const pos = [], idx = [];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((c) => c / l); };
+  const vert = (p) => { pos.push(p[0], p[1], p[2]); return pos.length / 3 - 1; };
+  /** A triangle facing upwards (its winding is turned if not). */
+  const up = (a, b, c) => {
+    const n = cross(sub(pos.slice(b * 3, b * 3 + 3), pos.slice(a * 3, a * 3 + 3)), sub(pos.slice(c * 3, c * 3 + 3), pos.slice(a * 3, a * 3 + 3)));
+    if (n[1] >= 0) idx.push(a, b, c); else idx.push(a, c, b);
+  };
+  return {
+    /** A tube of `sides` round a polyline, radius per point; `cap` closes its end. */
+    tube(pts, rad, sides = 3, cap = false) {
+      const base = pos.length / 3;
+      pts.forEach((p, i) => {
+        const t = norm(sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]));
+        const n1 = norm(cross(t, Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), n2 = cross(t, n1);
+        for (let s = 0; s < sides; s++) {
+          const a = (s / sides) * Math.PI * 2;
+          vert([0, 1, 2].map((c) => p[c] + (n1[c] * Math.cos(a) + n2[c] * Math.sin(a)) * rad[i]));
+        }
+      });
+      for (let i = 0; i + 1 < pts.length; i++) {
+        for (let s = 0; s < sides; s++) {
+          const a = base + i * sides + s, b = base + i * sides + (s + 1) % sides, c = a + sides, d = b + sides;
+          idx.push(a, b, c, b, d, c);
+        }
+      }
+      if (cap) { const e = base + (pts.length - 1) * sides; for (let s = 1; s + 1 < sides; s++) idx.push(e, e + s, e + s + 1); }
+    },
+    /** A ribbon through pts, width per point across `side`; both faces. */
+    ribbon(pts, widths, side) {
+      for (const flip of [false, true]) {
+        const base = pos.length / 3;
+        pts.forEach((p, i) => { for (const sg of [-1, 1]) vert([0, 1, 2].map((c) => p[c] + side[c] * sg * widths[i] / 2)); });
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const a = base + i * 2, b = a + 1, c = a + 2, d = a + 3;
+          if (flip) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+        }
+      }
+    },
+    /** A low mound: a hexagonal cone of radius r and height h at c. */
+    mound(c, r0, h, rnd) {
+      const top = vert([c[0], c[1] + h, c[2]]), ring = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + rnd() * 0.4, rr = r0 * (0.8 + 0.35 * rnd());
+        ring.push(vert([c[0] + Math.cos(a) * rr, c[1] - 0.02, c[2] + Math.sin(a) * rr]));
+      }
+      for (let i = 0; i < 6; i++) up(top, ring[i], ring[(i + 1) % 6]);
+    },
+    /** A ridge from cross-sections [left, crest, right] along a row. */
+    ridge(rows) {
+      const ids = rows.map((q) => q.map(vert));
+      for (let i = 0; i + 1 < ids.length; i++) {
+        for (let j = 0; j < 2; j++) { up(ids[i][j], ids[i][j + 1], ids[i + 1][j]); up(ids[i][j + 1], ids[i + 1][j + 1], ids[i + 1][j]); }
+      }
+    },
+    geometry() {
+      if (!idx.length) return null;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return g;
+    },
+  };
 }

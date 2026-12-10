@@ -114,8 +114,11 @@ export const PUMATALLIS = {
     state: p('Pumatallis treads on 11 June 1536', 'maize stubble with stooks on most treads, a few swept bare or turned, cured grass along the walls', '', 'choice', 'guamanPoma1615',
       'Maize at 2,850–2,920 m is cut in May–June (Guaman Poma\'s May page shows reaping and stooks; his June page potato digging); whether the flight was cropped at all is not recorded (open question D24).'),
     shares: p('Treads swept bare and turned for the next sowing', [0.15, 0.1], 'share', 'choice', 'cobo1895', 'Cobo (Bk. 14 ch. 8): fallow ploughing begins once the rains end.'),
-    stook: p('Maize stooks: spacing along a tread, base radius, height', [5.5, 0.45, 1.7], 'm', 'choice', 'guamanPoma1615', 'Shocks of cut stalks tied below the tassels, as on the May page; sizes a choice.'),
-    stalk: p('Dry maize stalk albedo', [0.2, 0.17, 0.09], 'linear RGB', 'choice', null, 'As the stalks in the town (life.maize.stalk).'),
+    stook: p('Maize stooks: spacing along a tread, base radius, height', [5.5, 0.55, 2.1], 'm', 'choice', 'guamanPoma1615',
+      'Shocks of whole cut stalks stood on end in a cone, tied below the tassels and flaring above, leaves hanging, as on the May page; about thirty stalks each; sizes a choice.'),
+    stubble: p('Maize stubble: spacing of the hills and of the rows, stalk ends left per hill, their greatest height', [0.85, 0.85, 3, 0.35], 'm', 'choice', 'cobo1895',
+      'Maize was sown in hills, several grains to a hole opened with the foot plough, in rows along the terrace (Cobo, Bk. 14 ch. 8); cutting the stalks leaves their ends standing in each hill. Spacing a choice.'),
+    stalk: p('Dry maize stalk albedo', [0.25, 0.215, 0.15], 'linear RGB', 'choice', null, 'Weathered stalks and leaves after weeks in the field, paler and greyer than the stalks brought into the town (life.maize.stalk).'),
   },
   albedo: {
     stone: p('Terrace wall stone albedo', [0.13, 0.115, 0.1], 'linear RGB', 'choice', 'protzen2014',
