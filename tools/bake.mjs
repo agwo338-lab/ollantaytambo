@@ -116,7 +116,7 @@ const t0 = Date.now();
 //   around each vertex (where open to it) rather than the vertex itself, so
 //   coarse walls do not spread a crease's darkness over their triangles.
 //   Costs one short extra ray per sky sample.
-// - sunTexture { texel (m), k (k×k samples per texel) }: direct sun on the
+// - sunTexture { texel (m), k (k×k samples per texel), up? (least n.y, default 0.3) }: direct sun on the
 //   part's upward faces comes from a top-down shadow texture at this
 //   resolution instead of from the vertices, for sharp shadows. The texture
 //   stores a signed distance to the shadow edge (bake/shadowfield.mjs).
@@ -321,7 +321,8 @@ async function bakeMoment(MOMENT) {
     if (!p.sunTexture && !p.atlas) return null;
     const n = p.geometry.attributes.normal.array;
     const flags = new Uint8Array(n.length / 3);
-    if (p.sunTexture) for (let i = 0; i < flags.length; i++) flags[i] = n[i * 3 + 1] > UP ? 1 : 0;
+    // `sunTexture.up`: a part may keep steeper faces off the texture (its sun is then traced per vertex).
+    if (p.sunTexture) for (let i = 0; i < flags.length; i++) flags[i] = n[i * 3 + 1] > (p.sunTexture.up ?? UP) ? 1 : 0;
     if (atlases[pi]) for (let i = 0; i < flags.length; i++) if (atlases[pi].flags[i]) flags[i] = 2;
     return flags;
   });

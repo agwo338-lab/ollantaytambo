@@ -76,7 +76,7 @@ history), **dropped**.
 | D30 | Access to Cusco-region qollqa groups (Snead); controlled single entrances (Huánuco Pampa, Morris & Thompson 1985; Raqchi) | paths 3 | open | |
 | D31 | Pumatallis: the foot spot height on Fig. 3.2 and the level of the fork landing; a photogrammetric or surveyed section of the flight to settle the 40 m against 67 m rise | pumatallis-flanks 1, 6 | open | Model follows the 30 m surface model |
 | D32 | Pumatallis flanks: rock (welded tuff, altered andesite, breccia or schist?) and its colour; whether the north-end walls end in rock or short return walls; cover of the flanks in 1536 | pumatallis-flanks 3, 4 | open | Model: bare jointed rock outcrops, colour a choice |
-| D33 | What the head of the flight meets: height of the Sector Medio apex above the top tread; Building N; the two short stairs at the head; whether projecting steps reached the treads | pumatallis-flanks 5, 6 | open | Model: hillside rock above the top terrace; no building N |
+| D33 | What the head of the flight meets: height of the Sector Medio apex above the top tread; Building N; the two short stairs at the head; whether projecting steps reached the treads | pumatallis-flanks 5, 6 | partial | Model: Building N (53 m², hipped) on a platform 7.5 m above the top south tread at the head of the main stair, which runs on up the outer face of the southern flight from a 2 m landing at the fork; a 9 m stair at the north end of the last wall towards the Sector Funerario. Height above the top tread, N's place (Fig. 3.2 and the traced flight agree only to about 10 m) and the rest of the Sector Medio open |
 
 ## Construction details
 

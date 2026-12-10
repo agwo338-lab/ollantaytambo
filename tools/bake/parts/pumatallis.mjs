@@ -21,11 +21,12 @@
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LANDCOVER, PUMATALLIS, values } from '../../../src/shared/params/index.js';
+import { LANDCOVER, PUMATALLIS, TOWN, values } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
 import { groundPatch } from '../patch.mjs';
 import { orientOutward, place, prism, roundedBox } from '../temple/stone.mjs';
 import { collector } from './temple.mjs';
+import { addBuilding, Collector, SCENE_FRAME } from './town.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
 
 /** The feature layer this part builds (the surveyed structures leave it alone). */
@@ -219,19 +220,93 @@ export function pumatallisParts() {
     console.log(`pumatallis stair ${st.key}: ${(st.v1 - st.v0).toFixed(0)} m, ${st.y0.toFixed(1)} to ${st.y1.toFixed(1)} m`);
   }
 
+  // --- The head (P.head): the stair into the Sector Medio, Building N on its
+  // platform, the short stair to the Sector Funerario --------------------------
+  const H = P.head;
+  const FLOOR = flights[1].walls.at(-1).T + H.floorAbove;
+  // The main stair runs on from the fork up the outer face of the flight's
+  // south side wall, after a landing, at the gradient of the stair below.
+  const grad = (southern.y1 - southern.y0) / (southern.v1 - southern.v0);
+  const medio = {
+    key: entry('stair-medio', 'Stair to the Sector Medio', 'inferred', 'Protzen 2014, ch. 3 and Fig. 3.12: at the fork the main stair turns up into the Sector Medio and ends at Building N'),
+    width: wSouth, hi: (v) => s749.u(v) - SIDE, lo: (v) => s749.u(v) - SIDE - wSouth, knots: s749.u.knots,
+    v0: southern.v1 + H.landing, y0: southern.y1, y1: FLOOR, from: southern.v1, top: 1.5,
+  };
+  medio.v1 = medio.v0 + (FLOOR - medio.y0) / grad;
+  // Building N: its frame in the flight frame, e along its length, d out of
+  // its front; the forecourt's edge meets the head of the stair.
+  const [NL, ND] = H.building;
+  const [PM, PB, APRON] = H.platform;
+  const tr = H.turn * RAD;
+  const eN = { u: Math.cos(tr), v: -Math.sin(tr) }, dN = { u: -Math.sin(tr), v: -Math.cos(tr) };
+  const S0 = { u: (medio.lo(medio.v1) + medio.hi(medio.v1)) / 2, v: medio.v1 };
+  // The stair comes up at the south-west end of the forecourt, and the way
+  // turns along it to the door in the middle of the front.
+  const ARRIVE = wSouth / 2 - PM + 0.6;
+  const O = { u: S0.u - eN.u * ARRIVE - dN.u * (ND + APRON), v: S0.v - eN.v * ARRIVE - dN.v * (ND + APRON) };
+  const nFrame = (u, v) => ({ x: (u - O.u) * eN.u + (v - O.v) * eN.v, z: (u - O.u) * dN.u + (v - O.v) * dN.v });
+  const nPoint = (x, z) => ({ u: O.u + eN.u * x + dN.u * z, v: O.v + eN.v * x + dN.v * z });
+  const PLAT = { x0: -PM, x1: NL + PM, z0: -PB, z1: ND + APRON };
+  const onPlatform = (u, v) => { const q = nFrame(u, v); return q.x >= PLAT.x0 && q.x <= PLAT.x1 && q.z >= PLAT.z0 && q.z <= PLAT.z1; };
+  // The stair ends where its band meets the forecourt.
+  medio.inside = (u, v) => v >= medio.from - 0.2 && v <= medio.v1 + medio.top && u >= medio.lo(v) && u <= medio.hi(v);
+  // The short stair at the north end of the last wall, up to the Sector Funerario.
+  const topN = flights[0].walls.at(-1);
+  const [wF, lenF] = H.funerario;
+  const uF = Math.min(topN.uTo, 80) - 2.5 - wF / 2;
+  const fun = {
+    key: entry('stair-funerario', 'Stair to the Sector Funerario', 'inferred', 'Protzen 2014, Fig. 3.2: a short stair at the north end of the last wall of the flight'),
+    width: wF, lo: () => uF - wF / 2, hi: () => uF + wF / 2, knots: [],
+    v0: topN.vAt(uF) + TOP_TREAD - 0.6, y0: topN.T, top: 2,
+  };
+  fun.from = fun.v0;
+  fun.v1 = fun.v0 + lenF;
+  // Rise to the hillside at its head, but no steeper than the main stair.
+  fun.y1 = fun.y0 + Math.min(Math.max(1, NUV(uF, fun.v1 + fun.top) - fun.y0), grad * lenF);
+  fun.inside = (u, v) => v >= fun.from - 0.2 && v <= fun.v1 + fun.top && u >= fun.lo(v) && u <= fun.hi(v);
+  for (const st of [medio, fun]) {
+    st.ramp = (v) => st.y0 + (st.y1 - st.y0) * Math.min(1, Math.max(0, (v - st.v0) / (st.v1 - st.v0)));
+    st.flat = (v) => v < st.v0 || v > st.v1;
+    stairs.push(st);
+    console.log(`pumatallis stair ${st.key.key}: ${(st.v1 - st.v0).toFixed(0)} m, ${st.y0.toFixed(1)} to ${st.y1.toFixed(1)} m`);
+  }
+  console.log(`pumatallis Building N: floor ${FLOOR.toFixed(1)} m, hillside ${NUV(nPoint(NL / 2, ND / 2).u, nPoint(NL / 2, ND / 2).v).toFixed(1)} m at its middle`);
+  // Round the platform, stone walls: below its edges where it stands on fill
+  // (the hillside runs to the wall's foot), and above them where it is cut
+  // into the hill, up to H.cutWall (the hill's slope goes on above the wall's head).
+  const CUT_WALL = H.cutWall;
+  const platformFoot = (u, v) => {
+    const q = nFrame(u, v);
+    const dx = Math.max(PLAT.x0 - q.x, q.x - PLAT.x1, 0), dz = Math.max(PLAT.z0 - q.z, q.z - PLAT.z1, 0);
+    if (Math.max(dx, dz) > 1.2 || (dx === 0 && dz === 0)) return null;
+    const n = NUV(u, v);
+    if (n < FLOOR - 0.3) return { y: n - 0.05, foot: true };
+    if (n > FLOOR + 0.3) return { y: Math.min(n, FLOOR + CUT_WALL), foot: true };
+    return null;
+  };
+
   /** The designed level at (u, v), or null where the hillside is left as it is. */
   const levelAt = (u, v) => {
-    for (const st of stairs) if (st.inside(u, v)) return { y: st.ramp(v) - 0.45, stair: st };
+    if (onPlatform(u, v)) return { y: FLOOR - 0.02, platform: true };
+    for (const st of stairs) if (st.inside(u, v)) return st.flat?.(v) ? { y: st.ramp(v), stair: st } : { y: st.ramp(v) - 0.45, stair: st };
+    const foot = platformFoot(u, v);
+    if (foot) return foot;
     for (const fl of flights) { const t = treadAt(fl, u, v); if (t) return t; }
     return null;
   };
 
   // Footprints: a point inside a wall takes the level on its nearer side.
   const sideWalls = [];
-  for (const st of stairs) {
+  for (const st of [southern, central]) {
     sideWalls.push({ line: (v) => st.lo(v) - SIDE, v0: st.v0, v1: st.v1, key: st === southern ? s755.key : null, stair: st, knots: st.knots });
     sideWalls.push({ line: (v) => st.hi(v) + SIDE, v0: st.v0, v1: st.v1, key: st === southern ? s749.key : s730.key, stair: st, knots: st.knots });
   }
+  // The new stairs: the main stair has the flight's side wall on its inner
+  // side as far as it runs; both are walled against the hill.
+  const headWall = entry('head-wall', 'Wall along a stair at the head of the Pumatallis', 'inferred', 'Protzen 2014, Fig. 3.2 draws the stairs walled on both sides', { pattern: 'rubble' });
+  sideWalls.push({ line: (v) => medio.lo(v) - SIDE, v0: medio.from, v1: medio.v1 + medio.top, key: headWall, stair: medio, knots: medio.knots });
+  sideWalls.push({ line: (v) => medio.hi(v) + SIDE, v0: s749.v1, v1: medio.v1 + medio.top, key: headWall, stair: medio, knots: medio.knots });
+  for (const sgn of [-1, 1]) sideWalls.push({ line: () => uF + sgn * (wF / 2 + SIDE), v0: fun.from, v1: fun.v1 + fun.top, key: headWall, stair: fun, knots: [] });
   // The rest of the traced side walls, where no stair runs beside them.
   sideWalls.push({ line: s730.u, v0: central.v1, v1: s730.v1, key: s730.key, knots: s730.u.knots });
   sideWalls.push({ line: s749.u, v0: southern.v1, v1: s749.v1, key: s749.key, knots: s749.u.knots });
@@ -253,7 +328,8 @@ export function pumatallisParts() {
   };
 
   // --- Ground patch (../patch.mjs) ------------------------------------------
-  const groundKeys = [null, entry('treads', 'Pumatallis treads', 'choice', 'Maize stubble and stooks after the May–June harvest (Guaman Poma, May page); open question D24'), ...stairs.map((s) => s.key)];
+  const platformKey = entry('platform-n', 'Platform of Building N', 'inferred', 'Protzen 2014, ch. 3: the buildings of the Sector Medio stand on platforms adapted to the slope');
+  const groundKeys = [null, entry('treads', 'Pumatallis treads', 'choice', 'Maize stubble and stooks after the May–June harvest (Guaman Poma, May page)'), platformKey, ...stairs.map((s) => s.key)];
   const treadState = new Map();
   const stateOf = (w) => {
     if (!treadState.has(w.key)) {
@@ -280,16 +356,30 @@ export function pumatallisParts() {
       if (dv < 1.2) a = mix3(a, LC.grass, 0.6 * (1 - dv / 1.2));
       return { albedo: mix3(base, a, blend), id: 1 };
     }
-    return { albedo: base, id: L?.stair ? 2 + stairs.indexOf(L.stair) : 0 };
+    if (L?.platform) {
+      // Trodden earth, swept before the door.
+      const a = scale3(LC.bareSoil, 0.85 + 0.2 * noise(x * 1.3, z * 1.3, 17));
+      return { albedo: mix3(base, a, blend), id: 2 };
+    }
+    return { albedo: base, id: L?.stair ? 3 + stairs.indexOf(L.stair) : 0 };
   };
-  const patch = groundPatch({ terrain, rings: [feat('flight').ring], margin: MARGIN, step: STEP, edge: EDGE,
+  const ringUV = (pts) => pts.map(([u, v]) => xzOf(u, v));
+  const headRings = [
+    // The open space, and the hillside above it that comes down to it.
+    ringUV([[PLAT.x0 - 6, PLAT.z0 - 10], [PLAT.x1 + 6, PLAT.z0 - 10], [PLAT.x1 + 6, PLAT.z1], [PLAT.x0 - 6, PLAT.z1]].map(([x, z]) => { const p = nPoint(x, z); return [p.u, p.v]; })),
+    ringUV([[medio.lo(medio.from) - 2, medio.from], [medio.hi(medio.from) + 2, medio.from], [medio.hi(medio.v1) + 2, medio.v1 + 2], [medio.lo(medio.v1) - 2, medio.v1 + 2]]),
+    ringUV([[uF - 3, fun.from], [uF + 3, fun.from], [uF + 3, fun.v1 + fun.top + 1], [uF - 3, fun.v1 + fun.top + 1]]),
+  ];
+  const patch = groundPatch({ terrain, rings: [feat('flight').ring, ...headRings], margin: MARGIN, step: STEP, edge: EDGE,
     designed: (x, z) => { const { u, v } = uvOf(x, z); return designed(u, v); },
     rough: (x, z, L) => (L.stair ? 0 : 0.04 * (noise(x * 0.9, z * 0.9, 3) - 0.5)), colour });
   const holes = patch.holes;
   const rand = random(679960713);
   const groundPart = { name: 'pumatallis-ground', label: 'Pumatallis terraces', article: ARTICLE, evidence: 'inferred',
     geometry: patch.geometry, albedo: patch.albedo, features: { keys: groundKeys, ids: patch.ids },
-    collide: 'ground', footprint: STEP * 0.4, bias: 0.05, sunTexture: { texel: 0.2, k: 2 }, surface: 'earth' };
+    collide: 'ground', footprint: STEP * 0.4, bias: 0.05, surface: 'earth',
+    // The cut banks are steep: a top-down texture stretched down them reads as streaks, so they take their sun per vertex.
+    sunTexture: { texel: 0.2, k: 2, up: 0.75 } };
 
   // --- Rock flanks and head (P.rock) -----------------------------------------
   // Where the hillside stands above the treads (the flanks, the back of the
@@ -298,7 +388,7 @@ export function pumatallisParts() {
   // into it, half buried, so the walls end in rock rather than in a smooth cut.
   const rockC = collector();
   const RK = P.rock;
-  const rockKey = entry('rock', 'Rock flank of the Pumatallis', 'sourced', 'Protzen 2014, ch. 3: "encerrados por flancos rocosos al norte y sur"; Fig. 3.2; outcrop shapes a choice', { pattern: 'pecked' });
+  const rockKey = entry('rock', 'Rock flank of the Pumatallis', 'sourced', 'Protzen 2014, ch. 3: "encerrados por flancos rocosos al norte y sur"; Fig. 3.2', { pattern: 'pecked' });
   {
     const g = patch.geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array, alb = patch.albedo;
     const n = pos.length / 3;
@@ -314,11 +404,16 @@ export function pumatallisParts() {
       // it keeps its cover.
       const cut = N(x, z) - y;
       if (cut < (ny < 0.55 ? 0.05 : 0.3)) continue;
+      // The cuttings of the stairs at the head and the slope round the open space stay earth.
+      if ([medio, fun].some((st) => [-10, -6, -3, 3, 6, 10].some((du) => st.inside(u + du, v)))) continue;
+      // Above Building N's platform the bank is rock in colour only: outcrops
+      // over the building read as a cave mouth.
+      const overN = (() => { const q = nFrame(u, v); return q.x > PLAT.x0 - 12 && q.x < PLAT.x1 + 12 && q.z > PLAT.z0 - 14 && q.z < PLAT.z1; })();
       // Steep bank: rock colour, mottled.
       const t = smooth((0.85 - ny) / 0.25) * Math.max(smooth(cut / 1.2), smooth((0.6 - ny) / 0.15)) * (0.75 + 0.25 * noise(x * 0.6, z * 0.6, 11));
       const tint = 0.85 + 0.3 * noise(x * 0.25, z * 0.25, 12);
       for (let k = 0; k < 3; k++) alb[i * 3 + k] = lerp(alb[i * 3 + k], RK.albedo[k] * tint, t);
-      if (ny > 0.8 || cut < (ny < 0.55 ? 0.1 : 0.6)) continue;
+      if (overN || ny > 0.8 || cut < (ny < 0.55 ? 0.1 : 0.6)) continue;
       const key = `${Math.floor(x / 1.7)}|${Math.floor(y / 1.7)}|${Math.floor(z / 1.7)}`;
       cutOf.set(i, cut);
       const c = cells.get(key);
@@ -382,9 +477,9 @@ export function pumatallisParts() {
         const top = () => w.T + 0.03;
         const frame = (s, o, y) => S3(s, y, w.vAt(s) - o);
         const head = prism(s0, s1, { frame, foot, top, outer: (s, y) => (w.T - y) * TAN_B, inner: () => -HEAD, step: 0.6, rise: 0.8, breaks: w.vAt.knots });
-        wallsC.add(head, dirt(scale3(stone, shade), lower((s0 + s1) / 2)), { ...entryOf(w.f), pattern: k === 0 ? 'ashlar' : 'fieldstone' });
+        wallsC.add(head, dirt(scale3(stone, shade), lower((s0 + s1) / 2)), { ...entryOf(w.f), pattern: k === 0 ? 'ashlar' : 'rubble' });
         const body = prism(s0, s1, { frame, foot, top: () => w.T - 0.06, outer: () => -HEAD + 0.05, inner: () => -BODY, step: 1.5, rise: 1.5, breaks: w.vAt.knots });
-        wallsC.add(body, scale3(stone, 0.8), { ...entryOf(w.f), pattern: k === 0 ? 'ashlar' : 'fieldstone' });
+        wallsC.add(body, scale3(stone, 0.8), { ...entryOf(w.f), pattern: k === 0 ? 'ashlar' : 'rubble' });
       }
     }
   }
@@ -392,21 +487,78 @@ export function pumatallisParts() {
   for (const sw of sideWalls) {
     const runs = [[sw.v0 - 0.3, sw.v1 + 0.3]];
     for (const [v0, v1] of runs) {
-      const side = (v, sgn) => { const L = levelAt(sw.line(v) + sgn * (SIDE + 0.1), v); return L ? L.y + (L.stair ? 0.45 : 0) : NUV(sw.line(v) + sgn * (SIDE + 0.5), v); };
+      const side = (v, sgn) => { const L = levelAt(sw.line(v) + sgn * (SIDE + 0.1), v); return L ? L.y + (L.stair && !L.stair.flat?.(v) ? 0.45 : 0) : NUV(sw.line(v) + sgn * (SIDE + 0.5), v); };
       const top = (v) => Math.max(side(v, 1), side(v, -1)) + 0.08;
       const foot = (v) => Math.min(side(v, 1), side(v, -1)) - 0.6;
       // s runs along v; o across, positive towards +u.
       const frame = (s, o, y) => S3(sw.line(s) + o, y, s);
       const g2 = prism(v0, v1, { frame, foot, top, outer: () => SIDE, inner: () => -SIDE, step: 0.35, rise: 0.5, breaks: sw.knots ?? [] });
       const key = sw.key ?? entry('stair-wall', 'Wall along the south side of the central stair', 'inferred', 'Fig. 3.2 draws the stairs walled on both sides; not traced', { pattern: 'ashlar' });
-      wallsC.add(g2, scale3(stone, 0.95), typeof key === 'string' ? { ...entryOf(mine.find((f) => f.key === key)), pattern: 'fieldstone' } : key);
+      wallsC.add(g2, scale3(stone, 0.95), typeof key === 'string' ? { ...entryOf(mine.find((f) => f.key === key)), pattern: 'rubble' } : key);
     }
   }
+  // --- Building N on its platform ----------------------------------------------
+  // Retaining walls where the platform stands on fill; the stair comes up
+  // through the forecourt's edge.
+  const platformWall = entry('platform-n-wall', 'Retaining wall of the platform of Building N', 'inferred',
+    'Protzen 2014, ch. 3: the buildings of the Sector Medio stand on platforms adapted to the slope', { pattern: 'rubble' });
+  for (const E of [
+    { a: [PLAT.x0, PLAT.z1], dir: [1, 0], out: [0, 1], len: PLAT.x1 - PLAT.x0 },
+    { a: [PLAT.x1, PLAT.z0], dir: [-1, 0], out: [0, -1], len: PLAT.x1 - PLAT.x0 },
+    { a: [PLAT.x0, PLAT.z0], dir: [0, 1], out: [-1, 0], len: PLAT.z1 - PLAT.z0 },
+    { a: [PLAT.x1, PLAT.z1], dir: [0, -1], out: [1, 0], len: PLAT.z1 - PLAT.z0 },
+  ]) {
+    const at = (s0, o) => nPoint(E.a[0] + E.dir[0] * s0 + E.out[0] * o, E.a[1] + E.dir[1] * s0 + E.out[1] * o);
+    const outside = (s0, o) => { const p = at(s0, o); return NUV(p.u, p.v); };
+    const inStair = (s0) => [0.1, 1].some((o) => { const p = at(s0, o); return stairs.some((st) => st.inside(p.u, p.v)); });
+    // Runs of fill (wall below the edge) and of cut (wall above it).
+    const kindAt = (s0) => (inStair(s0) ? null : outside(s0, 1) < FLOOR - 0.3 ? 'fill' : outside(s0, 1) > FLOOR + 0.3 ? 'cut' : null);
+    const runs = [];
+    let run = null;
+    for (let s0 = 0; s0 <= E.len + 1e-6; s0 += 0.25) {
+      const k = kindAt(s0);
+      if (!k) { run = null; continue; }
+      if (!run || run.k !== k) runs.push((run = { k, s0, s1: s0 }));
+      run.s1 = s0;
+    }
+    const frame = (s1_, o, y) => { const p = at(s1_, o); return S3(p.u, y, p.v); };
+    for (const { k, s0, s1 } of runs) {
+      if (s1 - s0 < 0.6) continue;
+      const a = Math.max(0, s0 - 0.25), b = Math.min(E.len, s1 + 0.25);
+      const g2 = k === 'fill'
+        ? prism(a, b, { frame, foot: (q) => Math.min(outside(q, 0.5), FLOOR) - 0.5, top: () => FLOOR + 0.06,
+          outer: (q, y) => (FLOOR - y) * TAN_B, inner: () => -0.9, step: 0.6, rise: 0.8 })
+        // Its face towards the platform, leaning back into the hill.
+        : prism(a, b, { frame, foot: () => FLOOR - 0.4, top: (q) => Math.min(outside(q, 1), FLOOR + CUT_WALL) + 0.06,
+          outer: () => 0.9, inner: (q, y) => Math.max(0, y - FLOOR) * TAN_B, step: 0.6, rise: 0.8 });
+      wallsC.add(g2, dirt(scale3(stone, 0.95), FLOOR - 1), platformWall);
+    }
+  }
+  const colN = new Collector(terrain.ground);
+  {
+    const TW = values(TOWN);
+    const nKey = entry('building-n', 'Building N', 'sourced',
+      'Protzen 2014, ch. 3: nearly square, 53 m² inside, the largest building on the hill, at the head of the stair; a single entrance and a hipped roof; uncut stone laid in clay');
+    const toScene = (a) => ({ x: a.u * U.x + a.v * V.x, z: a.u * U.z + a.v * V.z });
+    let eS = toScene(eN), origin = nPoint(0, 0);
+    const dS = toScene(dN);
+    // The building frame's z' runs along (-e.z, e.x): turn the frame round if that points to the back.
+    if (-eS.z * dS.x + eS.x * dS.z < 0) { eS = { x: -eS.x, z: -eS.z }; origin = nPoint(NL, 0); }
+    const o = xzOf(origin.u, origin.v);
+    const t = 0.85;
+    const spec = {
+      L: NL, depth: ND, thickness: t, eave: H.eave, roof: 'hip', pitch: TW.roofPitch * RAD,
+      front: [{ at: (NL - 2 * t) / 2, width: TW.door.width, topWidth: TW.door.topWidth, height: TW.door.height }],
+      back: { doors: [] }, fit: { backNiches: 6, endNiches: 3, frontNiches: true, vents: true }, use: 'house',
+    };
+    addBuilding(colN, SCENE_FRAME, { theta: Math.atan2(-eS.z, eS.x), x: o.x, z: o.z }, spec, TW.albedo.plaster[0], nKey, FLOOR);
+  }
+
   // Stairs: steps of P.stairs.riser on the ramp.
   for (const st of stairs) {
     const n = Math.max(2, Math.round((st.y1 - st.y0) / P.stairs.riser));
     const run = (st.v1 - st.v0) / n;
-    const key = { ...entryOf(mine.find((f) => f.key === st.key)), pattern: 'pecked' };
+    const key = { ...(typeof st.key === 'string' ? entryOf(mine.find((f) => f.key === st.key)) : st.key), pattern: 'pecked' };
     for (let i = 0; i < n; i++) {
       const v0 = st.v0 + i * run, v1 = v0 + run + 0.02;
       const y = st.y0 + ((i + 1) * (st.y1 - st.y0)) / n;
@@ -456,7 +608,7 @@ export function pumatallisParts() {
   {
     const top = flights[0].walls.at(-1);
     const key = entry('andesite', 'Unfinished green andesite blocks', 'inferred',
-      'Protzen ch. 3, after Llanos (1936: 131): dozens of finely worked blocks in rows of three and four on the upper terrace; places a choice', { pattern: 'pecked' });
+      'Protzen ch. 3, after Llanos (1936: 131): dozens of finely worked blocks in rows of three and four on the upper terrace', { pattern: 'pecked' });
     const [L, W, H] = P.andesite.size;
     const rows = [3, 4, 4];
     const r = random(1936);
@@ -477,7 +629,7 @@ export function pumatallisParts() {
   // --- Stooks on the stubble treads --------------------------------------------
   const crop = collector();
   const [spacing, radius, height] = P.cover.stook;
-  const stookKey = entry('stooks', 'Maize stooks', 'choice', 'Guaman Poma, May page (reaping and stooks); places a choice');
+  const stookKey = entry('stooks', 'Maize stooks', 'choice', 'Guaman Poma, May page (reaping and stooks)');
   for (const fl of flights) {
     fl.walls.forEach((w, k) => {
       const next = fl.walls.slice(k + 1).find((o) => o.uFrom < w.uTo && o.uTo > w.uFrom);
@@ -505,6 +657,7 @@ export function pumatallisParts() {
   }
 
   const W = wallsC.build(), D = details.build(), C = crop.build(), K = rockC.build();
+  const NW = colN.build('walls'), NR = colN.build('roofs'), NF = colN.build('fringe'), NT = colN.build('timber');
   return {
     holes,
     groundAt: (x, z) => { const { u, v } = uvOf(x, z); return groundUV(u, v); },
@@ -517,7 +670,14 @@ export function pumatallisParts() {
       { name: 'pumatallis-rock', label: 'Rock flanks of the Pumatallis', article: ARTICLE, evidence: 'sourced', ...K, surface: 'stone', collide: 'solid',
         footprint: 0.2, bias: 0.02, sky: 1 / 3, atlas: { texel: 0.15, k: 2 } },
       { name: 'pumatallis-stooks', label: 'Maize stooks', article: ARTICLE, evidence: 'choice', ...C, collide: false, footprint: 0.1, bias: 0.01, sky: 1 / 4 },
-    ],
+      { name: 'pumatallis-n-walls', label: 'Building N', article: ARTICLE, evidence: 'sourced', ...NW, surface: 'plaster', collide: 'solid',
+        footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
+      { name: 'pumatallis-n-roof', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NR, surface: 'thatch', collide: 'solid',
+        footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
+      NF && { name: 'pumatallis-n-fringe', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NF, surface: 'thatch', collide: false,
+        footprint: 0.05, bias: 0.01, sky: 1 / 4 },
+      { name: 'pumatallis-n-timber', label: 'Building N: roof frame', article: ARTICLE, evidence: 'choice', ...NT, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 4 },
+    ].filter(Boolean),
   };
 
   function entryOf(f) {

@@ -26,9 +26,11 @@ const lerp = (a, b, t) => a + (b - a) * t;
  * skip(x, z): true for cells another mesh covers (left out of the patch).
  * rim(x, z): { height, normal } of the mesh the border meets there, where
  *   that is not the near terrain (default: the near terrain everywhere).
+ * reach(x, z, cut): how far a bank runs out from the designed ground, or
+ *   null for the default (about 40°, at most 10 m).
  * Returns { holes, geometry, albedo, ids }.
  */
-export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, designed, natural = null, rough = () => 0, colour, skip = null, rim = null }) {
+export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, designed, natural = null, rough = () => 0, colour, skip = null, rim = null, reach: reachAt = null }) {
   const N = natural ?? ((x, z) => terrain.ground.heightAt(x, z));
   // skip(x, z): cells left to another mesh. rim(x, z): where the patch's
   // border meets a mesh other than the near terrain, { height, normal } of
@@ -103,20 +105,42 @@ export function groundPatch({ terrain, rings, margin = 8, step = 0.5, edge = 6, 
   // designed level over a distance that keeps the bank at about 40°.
   const near = new Float32Array(lv);
   const bankD = chamfer((k) => !Number.isNaN(lv[k]), near);
-  const pos = [], alb = [], ids = [], index = new Int32Array(nx * nz).fill(-1);
+  const H = new Float32Array(nx * nz), bank = new Uint8Array(nx * nz);
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
       const k = j * nx + i;
       if (!used[k]) continue;
       const x = X(i), z = Z(j);
       const nat = N(x, z);
-      let h;
-      if (!Number.isNaN(lv[k])) h = lv[k] + rough(x, z, info[k]);
-      else {
-        const t = near[k], dist = bankD[k];
-        const reach = Math.min(10, Math.max(2, Math.abs(t - nat) * 1.2));
-        h = Number.isNaN(t) ? nat : lerp(t, nat, smooth(dist / reach));
+      if (!Number.isNaN(lv[k])) { H[k] = lv[k] + rough(x, z, info[k]); continue; }
+      const t = near[k], dist = bankD[k];
+      const reach = reachAt?.(x, z, t - nat) ?? Math.min(10, Math.max(2, Math.abs(t - nat) * 1.2));
+      H[k] = Number.isNaN(t) ? nat : lerp(t, nat, smooth(dist / reach));
+      bank[k] = !Number.isNaN(t) && dist < reach + step ? 1 : 0;
+    }
+  }
+  // The chamfer distance steps from cell to cell, which on a steep bank shows
+  // as stripes down it: the banks are relaxed a few times (designed ground and
+  // the open hillside stay as they are).
+  for (let it = 0; it < 4; it++) {
+    const prev = H.slice();
+    for (let j = 1; j < nz - 1; j++) {
+      for (let i = 1; i < nx - 1; i++) {
+        const k = j * nx + i;
+        if (!bank[k]) continue;
+        let s = 0, n = 0;
+        for (const q of [k - 1, k + 1, k - nx, k + nx]) if (used[q]) { s += prev[q]; n++; }
+        if (n) H[k] = 0.5 * prev[k] + (0.5 * s) / n;
       }
+    }
+  }
+  const pos = [], alb = [], ids = [], index = new Int32Array(nx * nz).fill(-1);
+  for (let j = 0; j < nz; j++) {
+    for (let i = 0; i < nx; i++) {
+      const k = j * nx + i;
+      if (!used[k]) continue;
+      const x = X(i), z = Z(j);
+      let h = H[k];
       const w = smooth(edgeD[k] / edge);
       if (w < 1) h = lerp(rim?.(x, z)?.height ?? nearHeightAt(x, z), h, w);
       index[k] = pos.length / 3;

@@ -22,7 +22,7 @@
 // was traced with it, and fades to it where its detail shrinks below a pixel.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -360,6 +360,44 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = faceTilt((h - 0.5) * 0.3 * (1.0 - smoothstep(0.05, 0.15, px)), T, B);
         return mix(col, albedo, smoothstep(0.05, 0.15, px));
       }
+      // Coursed rubble (the Pumatallis risers): uncut fieldstones of uneven
+      // length laid in rough courses whose beds wander, rounded at the ends,
+      // in wide joints of clay packed with small spalls.
+      vec3 rubble(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
+        // Cells of a Voronoi pattern seeded in courses: each row of seeds
+        // keeps to its course (beds that wander), spaced irregularly along
+        // it, so the stones come out angular, of uneven length and roughly coursed.
+        vec2 cs = vec2(0.42, 0.27);
+        vec2 p = q / cs;
+        p.y += 0.35 * (vnoise(vec2(p.x * 0.35, 3.1)) - 0.5);
+        vec2 c = floor(p);
+        float d1 = 8.0, d2 = 8.0; vec2 id = c;
+        for (int j = -1; j <= 1; j++) for (int i = -2; i <= 2; i++) {
+          vec2 g = c + vec2(float(i), float(j));
+          vec2 h = hash2(g);
+          vec2 o = g + vec2(0.1 + 0.8 * h.x + 0.5 * hash2(vec2(g.y, 5.0)).x, 0.42 + 0.16 * h.y);
+          float d = length((p - o) * cs * vec2(0.8, 1.15));
+          if (d < d1) { d2 = d1; d1 = d; id = g; } else if (d < d2) d2 = d;
+        }
+        float e = 0.5 * (d2 - d1); // metres to the joint, roughly
+        float px = length(fwidth(q));
+        vec2 h = hash2(id + 17.0), h2 = hash2(id + 29.0);
+        float jw = 0.014 + 0.012 * h2.x;
+        float inStone = smoothstep(jw - px * 0.5, jw + px * 0.5 + 0.004, e);
+        vec3 stone = albedo * (0.74 + 0.5 * h.x) * vec3(1.0 + 0.08 * (h.y - 0.5), 1.0, 1.0 - 0.09 * (h.y - 0.5));
+        stone *= mix(0.84, 1.0, smoothstep(jw, jw + 0.04, e)) * (1.0 + 0.14 * (vnoise(q * 9.0 + h * 13.0) - 0.5));
+        // The joints: clay, with spalls wedged in.
+        vec2 sp = q / 0.06;
+        vec2 hs = hash2(floor(sp) + 21.0);
+        float spall = step(0.75, hs.x) * smoothstep(0.45, 0.25, length(fract(sp) - 0.5 - (hs - 0.5) * 0.3));
+        vec3 joint = mix(albedo * vec3(0.55, 0.5, 0.45), albedo * (0.7 + 0.2 * hs.y), spall);
+        vec3 col = mix(joint, stone, inStone);
+        // Each stone's face is flat, at its own angle, rounding off at its edges.
+        float round_ = 1.0 - smoothstep(jw, jw + 0.035, e);
+        vec2 g = (h2 - 0.5) * 0.32 + (vnoise(q * 4.0 + h * 7.0) - 0.5) * 0.12 * vec2(1.0, -1.0);
+        tilt = faceTilt(g * inStone * (1.0 - 0.6 * round_) * (1.0 - smoothstep(0.05, 0.15, px)), T, B);
+        return mix(col, albedo, smoothstep(0.05, 0.15, px));
+      }
       // A scatter of stones on trodden earth: one cell in every (count) of
       // size metres holds a stone of radius rmin..rmax (share of the cell),
       // half buried and irregular, domed (it tilts the sun's n·S across its
@@ -505,9 +543,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 B = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
           if (level) q = P.xz;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
           #else
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
           #endif
           #else
           // Thatch takes its pattern frame from the slope's unbent fall line,

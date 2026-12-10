@@ -182,6 +182,23 @@ there.[^protzen] Whether the terraces were cropped is not established; the
 model shows them after the maize harvest, most treads in stubble with stooks,
 a few bare or turned.
 
+At the head of the flight the stairs divide. At a fork beside the Andenes
+Bisagra the southern stair sends one branch to the Temple sector, while the
+main stair turns up into the Sector Medio, passes the entrances of its
+buildings and ends in a small open space in the middle of the sector; a
+second short stair at the north end of the last wall leads to the Sector
+Funerario.[^protzen] Building N, nearly square with 53 m² inside, is the
+largest building on the hill and stands "clearly at the end of the stair"; seen
+from the east it stands out on the hill's profile.[^protzen] It has lost only
+its roof and the lintels of its entrance and high windows: it had a single
+entrance and a hipped roof, and boxes in its four inside corners, about 2 m
+above the floor, held wooden stakes 8–12 cm thick.[^protzen] The model builds
+it on a platform cut into the hillside at the head of the main stair, about
+7.5 m above the top terrace and held by fieldstone walls, with the stair
+running up the outer face of the southern flight from a landing at the fork.
+Protzen gives no height for the Sector Medio above the flight; his
+photographs put its buildings a few metres above the top walls.[^protzen]
+
 ## References
 
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 3, 6, 8–12, 14 and 15; Figs. 3.8, 3.11, 3.17, 11.5, 14.2 and 14.5.
