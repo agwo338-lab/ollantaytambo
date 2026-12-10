@@ -20,6 +20,13 @@
 // vertex's steepness, the `up` attribute).
 // Every pattern keeps the stored albedo as its mean, since the bounce light
 // was traced with it, and fades to it where its detail shrinks below a pixel.
+//
+// A site's scene may stand in a region's frame, offset and stretched by its
+// `frame` (siteFrame, src/shared/config.js): patterns and the top-down sun
+// texture use the site's own coordinates. The Earth's curvature lowers every
+// vertex by its squared horizontal distance from the camera times
+// `curvature` ((1 − k) / 2R, src/shared/params/earth.js), after the patterns
+// and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
 export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5 };
@@ -51,13 +58,13 @@ export function featureColorTexture(table, colorOf, patternOf = () => 0) {
 
 /**
  * @param lighting scene extras: { exposure, toe, irradianceScale, sunRadiance }
- * @param fog { color (radiance), near, far }
+ * @param fog { color (radiance), range (m): the visual range, over which the contrast of a dark object against the horizon falls to 2% }
  * @param sunMap optional { texture, bounds: [x0, z0, width, height] | null (atlas), texel?: atlas texel size, m }
  * @param featureColors texture of the feature table's overlay colours
  *   (linear RGB, entry i at texel (i % width, i / width)), shown when the
  *   `evidenceMix` uniform is above 0 (src/render/evidence.js).
  */
-export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0) {
   if (sunMap) {
     sunMap.texture.colorSpace = THREE.NoColorSpace; // visibility, not colour
     sunMap.texture.needsUpdate = true;
@@ -79,8 +86,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
       sunTexel: { value: sunMap?.texel ?? 0.1 }, // atlas texel size, m
       fogColor: { value: new THREE.Color().setRGB(...fog.color) },
-      fogNear: { value: fog.near },
-      fogFar: { value: fog.far },
+      fogDensity: { value: 3.912 / fog.range }, // extinction, 1/m (Koschmieder: ln 50 / visual range)
+      siteFrame: { value: new THREE.Vector4(frame.x, frame.z, 1 / frame.scaleX, 0) }, // x, z offset, 1 / x stretch
+      curvature: { value: curvature }, // m of drop per m² of horizontal distance
     },
     vertexShader: /* glsl */ `
       attribute vec4 color;      // rgb: albedo, sRGB; a = n·S for shadow-mapped faces
@@ -102,6 +110,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec2 vFacing;
       #endif
       uniform vec4 sunBounds;    // x0, z0, 1/width, 1/height
+      uniform vec4 siteFrame;
+      uniform float curvature;
       flat varying int vFeature;
       varying vec3 vAlbedo;
       varying vec4 vIrradiance;
@@ -126,20 +136,24 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         vFeature = int(feature + 0.5);
         vec4 world = modelMatrix * vec4(position, 1.0);
+        // The site's own coordinates, for its patterns and sun texture.
+        vec3 local = vec3((world.x - siteFrame.x) * siteFrame.z, world.y, world.z - siteFrame.y);
         #ifdef SUN_UV
         vSunUv = sunUv;
         #else
-        vSunUv = (world.xz - sunBounds.xy) * sunBounds.zw;
+        vSunUv = (local.xz - sunBounds.xy) * sunBounds.zw;
         #endif
-        vWorldXZ = world.xz;
-        vWorld = world.xyz;
+        vWorldXZ = local.xz;
+        vWorld = local;
         vRel = world.xyz - cameraPosition; // small, so its screen derivatives are precise
+        vec2 d = world.xz - cameraPosition.xz;
+        world.y -= dot(d, d) * curvature;
         vec4 mv = viewMatrix * world;
         vDepth = -mv.z;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float exposure, toe, irradianceScale, fogNear, fogFar, evidenceMix, pavingSize;
+      uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize;
       uniform vec3 fogColor, sunRadiance, sunDir;
       #if SURFACE == 4
       varying float vUp;
@@ -563,7 +577,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         vec3 E = vIrradiance.rgb * irradianceScale;
         if (vIrradiance.a > 0.0) E += sunRadiance * max(0.0, vIrradiance.a + tilt) * sunVisibility(vSunUv);
-        vec3 radiance = mix(albedo * E, fogColor, smoothstep(fogNear, fogFar, vDepth));
+        // Haze: the light of the ground dims and the horizon sky's takes its place along the line of sight (Beer-Lambert).
+        vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
         vec3 color = tonemap(radiance, exposure, toe);
         // Evidence overlay: the feature's class colour, shaded by the scene's brightness.
         if (evidenceMix > 0.0) {

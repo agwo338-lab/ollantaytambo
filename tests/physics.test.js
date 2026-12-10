@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlayer, pressJump, stepPlayer } from '../src/player/physics.js';
+import { createPlayer, flightBoost, PLAYER, pressJump, stepPlayer } from '../src/player/physics.js';
 
 const flat = (h) => () => h;
 const bounds = { minX: -1e4, maxX: 1e4, minZ: -1e4, maxZ: 1e4, maxY: 1e4 };
@@ -101,4 +101,16 @@ test('flight speed returns to 1 when the player comes to rest after moving, not 
   run(p, none, 4);
   assert.equal(p.flyScale, 1);
   assert.equal(p.position.y, 50);
+});
+
+test('boosted flight away from the sites is faster and still holds altitude exactly', () => {
+  assert.equal(flightBoost(400, 0), 1, 'no boost inside a near region');
+  assert.equal(flightBoost(10, 5000), 1, 'none close to the ground');
+  const boost = flightBoost(400, 5000);
+  assert.ok(boost > 5 && boost <= PLAYER.maxBoost);
+  const p = createPlayer({ y: 500 });
+  p.flying = true;
+  for (let t = 0; t < 2; t += 1 / 60) stepPlayer(p, { ...none, forward: true }, 1 / 60, flat(100), bounds, null, boost);
+  assert.equal(p.position.y, 500);
+  assert.ok(-p.position.z > PLAYER.flySpeed * boost * 1.2, 'covers the boosted distance');
 });

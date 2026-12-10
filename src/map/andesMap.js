@@ -16,7 +16,10 @@ const KM_PER_DEG = 111.32;
 const MIN_SCALE = 14, MAX_SCALE = 9000; // px per degree of latitude
 const START_SCALE = 1500; // Ollantaytambo and Machu Picchu both on screen
 
-export function createAndesMap(root, { where, onClose }) {
+// where(): the player's { lon, lat, yaw }; here(): the id of the site the
+// player is at; nearby(id): whether a site is in the scene already (the same
+// region), so that travel(id) can move the player there without a reload.
+export function createAndesMap(root, { where, onClose, here = () => SITE.id, nearby = () => false, travel = null }) {
   root.innerHTML = `
     <canvas></canvas>
     <div class="map-title">Tawantinsuyu <span>the Inca roads and the sites of the model</span></div>
@@ -243,11 +246,14 @@ export function createAndesMap(root, { where, onClose }) {
   function showCard(s, px, py) {
     selected = s;
     if (!s) { card.hidden = true; return; }
-    // Built sites are each their own scene: travelling loads the page for it.
-    const travel = s.id === SITE.id ? '<p class="map-here">You are here.</p>'
+    // A site in the same region is reached by flying, or at once from here,
+    // without a reload; another built site is its own scene, loaded anew.
+    const go = s.id === here() ? '<p class="map-here">You are here.</p>'
+      : nearby(s.id) && travel ? `<p><a href="#" data-travel="${s.id}">Travel to ${s.name}</a></p><p class="map-here">Same valley: no reload; or fly there.</p>`
       : SITE_IDS.includes(s.id) ? `<p><a href="?site=${s.id}">Travel to ${s.name}</a></p>`
       : '<p class="map-here">Not built yet.</p>';
-    card.innerHTML = `<b>${s.name}</b><p>${s.text}</p>${travel}`;
+    card.innerHTML = `<b>${s.name}</b><p>${s.text}</p>${go}`;
+    card.querySelector('[data-travel]')?.addEventListener('click', (e) => { e.preventDefault(); travel(s.id); });
     card.hidden = false;
     card.style.left = `${Math.min(px + 14, root.clientWidth - 280)}px`;
     card.style.top = `${Math.min(py + 14, root.clientHeight - 140)}px`;

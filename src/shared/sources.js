@@ -31,6 +31,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Stevage (2009). "Ollantaytambo bath of the princess Stevage.jpg", photograph, 12 January 2009. Wikimedia Commons, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Ollantaytambo_bath_of_the_princess_Stevage.jpg',
   },
+  moritz2000: {
+    kind: 'work',
+    cite: 'Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.',
+  },
+  hirt2010: {
+    kind: 'work',
+    cite: 'Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.',
+  },
   copernicusDem: {
     kind: 'dataset',
     cite: 'Copernicus GLO-30 Digital Elevation Model, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM.',

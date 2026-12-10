@@ -48,19 +48,53 @@ export const SITES = {
 };
 export const SITE_IDS = Object.keys(SITES);
 
+// Regions: sites close enough to travel between without a reload. A region
+// has its own frame (the same projection about its origin), in which each
+// member's scene stands at its origin's offset (siteFrame), and a corridor
+// terrain of its own (data/regions/<id>/, tools/bake/corridor.mjs, baked to
+// baked/<id>/): the ground round and between the members' tiles, with holes
+// where they lie. The viewer loads the corridor and every member's terrain
+// at once and the rest of a member's scene as the camera nears it
+// (src/world.js).
+export const REGIONS = {
+  urubamba: {
+    id: 'urubamba',
+    name: 'Urubamba valley',
+    // Ollantaytambo's origin, so its scene keeps its own coordinates.
+    origin: SITES.ollantaytambo.origin,
+    members: ['ollantaytambo', 'machu-picchu'],
+    // The corridor terrain: the box holding the members' tiles, widened by
+    // `margin` m (the skyline beyond the tiles' edges; Salkantay's summit,
+    // 10.8 km south of Machu Picchu's tile, falls 720 m inside the box's
+    // south edge), on a grid of `spacing` m.
+    margin: 4000,
+    spacing: 45,
+    article: 'terrain-model',
+  },
+};
+export const REGION_IDS = Object.keys(REGIONS);
+
+/** The region a site belongs to, or null. */
+export const regionOf = (id) => Object.values(REGIONS).find((r) => r.members.includes(id)) ?? null;
+
 function activeSite() {
   const asked = typeof location !== 'undefined'
     ? new URLSearchParams(location.search).get('site')
     : typeof process !== 'undefined' ? process.env.BAKE_SITE : null;
+  // The bake is also run for a region's corridor (BAKE_SITE=<region>).
+  if (typeof location === 'undefined' && REGIONS[asked]) return REGIONS[asked];
   if (asked && !SITES[asked]) {
-    if (typeof location === 'undefined') throw new Error(`Unknown site ${asked}; known: ${SITE_IDS.join(', ')}`);
+    if (typeof location === 'undefined') throw new Error(`Unknown site ${asked}; known: ${[...SITE_IDS, ...REGION_IDS].join(', ')}`);
     console.warn(`Unknown site ${asked}; showing ${SITE_IDS[0]}`);
   }
   return SITES[asked] ?? SITES[SITE_IDS[0]];
 }
+/** The site the page shows or the bake was started for (in the bake, possibly a region). */
 export const SITE = activeSite();
-/** The active site's data folder (bake inputs). */
-export const SITE_DATA = `data/sites/${SITE.id}`;
+/** True when the bake runs for a region's corridor rather than a site. */
+export const IS_REGION = !!REGIONS[SITE.id];
+/** The active site's (or region's) data folder (bake inputs). */
+export const SITE_DATA = IS_REGION ? `data/regions/${SITE.id}` : `data/sites/${SITE.id}`;
 
 // The moments the bake lights, each written to baked/<site>/<id>/; the viewer opens
 // the first unless the URL asks for another (?moment=<id>). One for now: the
@@ -86,18 +120,56 @@ export const MOMENT = MOMENTS[0];
 const M_PER_DEG_LAT = 110574;
 const mPerDegLon = (lat) => 111320 * Math.cos((lat * Math.PI) / 180);
 
-/** WGS84 lat/lon to scene x/z (equirectangular about the origin; fine over a site's tile). */
-export function lonLatToScene(lon, lat) {
-  return {
-    x: (lon - SITE.origin.lon) * mPerDegLon(SITE.origin.lat),
-    z: -(lat - SITE.origin.lat) * M_PER_DEG_LAT,
-  };
+/** WGS84 lat/lon to x/z in the frame about `origin` (equirectangular; fine over a region). */
+export function lonLatToFrame(origin, lon, lat) {
+  return { x: (lon - origin.lon) * mPerDegLon(origin.lat), z: -(lat - origin.lat) * M_PER_DEG_LAT };
 }
 
+/** x/z in the frame about `origin` to WGS84 lat/lon. */
+export function frameToLonLat(origin, x, z) {
+  return { lon: origin.lon + x / mPerDegLon(origin.lat), lat: origin.lat - z / M_PER_DEG_LAT };
+}
+
+/** WGS84 lat/lon to scene x/z (equirectangular about the origin; fine over a site's tile). */
+export const lonLatToScene = (lon, lat) => lonLatToFrame(SITE.origin, lon, lat);
+
 /** Scene x/z to WGS84 lat/lon. */
-export function sceneToLonLat(x, z) {
+export const sceneToLonLat = (x, z) => frameToLonLat(SITE.origin, x, z);
+
+/**
+ * Where a site's scene stands in its region's frame: region x = x + scaleX ·
+ * site x, region z = z + site z. Both frames are the same projection about
+ * their own origins, so they differ by this offset and a stretch of x by the
+ * ratio of the metres per degree of longitude at the two origins' latitudes
+ * (1.0004 between Ollantaytambo and Machu Picchu).
+ */
+export function siteFrame(id, region = regionOf(id)) {
+  const site = SITES[id];
+  if (!region) return { x: 0, z: 0, scaleX: 1 };
+  const { x, z } = lonLatToFrame(region.origin, site.origin.lon, site.origin.lat);
+  return { x, z, scaleX: mPerDegLon(region.origin.lat) / mPerDegLon(site.origin.lat) };
+}
+
+/** Half the side of a site's terrain tile as tools/fetch-dem.mjs lays out its grid, m. */
+export function tileHalf(site) {
+  const n = 2 * Math.round(site.extent / site.spacing / 2) + 1;
+  return (site.spacing * (n - 1)) / 2;
+}
+
+/** A member's terrain tile in its region's frame: { x0, x1, z0, z1 }. */
+export function memberTile(id, region = regionOf(id)) {
+  const f = siteFrame(id, region), h = tileHalf(SITES[id]);
+  return { x0: f.x - h * f.scaleX, x1: f.x + h * f.scaleX, z0: f.z - h, z1: f.z + h };
+}
+
+/** A region's corridor box: its members' tiles widened by its margin, snapped outwards to its grid. */
+export function regionBox(region) {
+  const tiles = region.members.map((id) => memberTile(id, region));
+  const s = region.spacing, m = region.margin;
   return {
-    lon: SITE.origin.lon + x / mPerDegLon(SITE.origin.lat),
-    lat: SITE.origin.lat - z / M_PER_DEG_LAT,
+    x0: Math.floor((Math.min(...tiles.map((t) => t.x0)) - m) / s) * s,
+    x1: Math.ceil((Math.max(...tiles.map((t) => t.x1)) + m) / s) * s,
+    z0: Math.floor((Math.min(...tiles.map((t) => t.z0)) - m) / s) * s,
+    z1: Math.ceil((Math.max(...tiles.map((t) => t.z1)) + m) / s) * s,
   };
 }

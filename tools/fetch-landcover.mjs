@@ -10,10 +10,16 @@
 // This is the modern landscape. The bake (tools/bake/landcover.mjs) turns it
 // into the landscape the model shows. Raster windows are cached in
 // data/raw/<site>/landcover/, which is not committed.
+//
+// For a region (BAKE_SITE=<region>) the grid is its corridor's terrain grid
+// itself (45 m), written to data/regions/<region>/landcover/: each cell takes
+// the majority WorldCover class of 5×5 samples within it, and the imagery is
+// read from the Sentinel-2 overview nearest the grid's spacing; the scenes
+// are both sites' together (the corridor spans both orbits' swaths).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { SITE, sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
+import { IS_REGION, REGIONS, SITE, sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
 import { HeightField } from '../src/shared/heightfield.js';
 import { curl, openRemoteTiff } from './lib/curl-geotiff.mjs';
 import { lonLatToUtm } from './lib/utm.mjs';
@@ -23,33 +29,39 @@ const OUT = `${SITE_DATA}/landcover`;
 mkdirSync(RAW, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 
-// The output grid: the terrain grid subdivided by 3 (30 m -> 10 m).
+// The output grid: a site's terrain grid subdivided by 3 (30 m -> 10 m); a
+// region's corridor grid as it is.
 const terrain = JSON.parse(readFileSync(`${SITE_DATA}/terrain/heightmap.json`, 'utf8'));
-const SUB = 3;
+const SUB = IS_REGION ? 1 : 3;
+const TW = terrain.width ?? terrain.size, TH = terrain.height ?? terrain.size;
 const grid = {
-  size: (terrain.size - 1) * SUB + 1,
+  ...(IS_REGION ? { width: (TW - 1) * SUB + 1, height: (TH - 1) * SUB + 1 } : { size: (TW - 1) * SUB + 1 }),
   spacing: terrain.spacing / SUB,
   originX: terrain.originX,
   originZ: terrain.originZ,
   rowOrder: 'north-to-south',
 };
-const N = grid.size;
+// Cells per row (N) and rows (M); square for a site.
+const N = grid.width ?? grid.size, M = grid.height ?? grid.size;
 const hbuf = readFileSync(`${SITE_DATA}/terrain/heightmap.f32`);
 const hf = new HeightField(new Float32Array(hbuf.buffer.slice(hbuf.byteOffset, hbuf.byteOffset + hbuf.length)), terrain);
 const cellXZ = (i) => ({ x: grid.originX + (i % N) * grid.spacing, z: grid.originZ + Math.floor(i / N) * grid.spacing });
+const CELLS = N * M;
 
 // --- ESA WorldCover --------------------------------------------------------
 const WORLDCOVER = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S15W075_Map.tif';
 
 // Corner coordinates of the grid, for sizing windows.
-const corners = [[0, 0], [N - 1, 0], [0, N - 1], [N - 1, N - 1]].map(([c, r]) =>
+const corners = [[0, 0], [N - 1, 0], [0, M - 1], [N - 1, M - 1]].map(([c, r]) =>
   sceneToLonLat(grid.originX + c * grid.spacing, grid.originZ + r * grid.spacing));
 
 /**
  * Reads (and caches) a window of band 0 of a remote GeoTIFF that covers the
- * grid plus a margin. Returns { data, x0, y0, w, h, origin, res }.
+ * grid plus a margin. Returns { data, x0, y0, w, h, origin, res }. With
+ * `maxRes`, from the coarsest overview whose pixels are no larger (m or °,
+ * as the image's units).
  */
-async function readWindow(url, key, toPixel, margin = 3) {
+async function readWindow(url, key, toPixel, margin = 3, maxRes = 0) {
   const binPath = `${RAW}/${key}.bin`, metaPath = `${RAW}/${key}.json`;
   if (existsSync(binPath) && existsSync(metaPath)) {
     const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
@@ -58,8 +70,16 @@ async function readWindow(url, key, toPixel, margin = 3) {
     return { ...meta, data: new Ctor(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length)) };
   }
   const tiff = await openRemoteTiff(url);
-  const image = await tiff.getImage();
-  const px = corners.map((c) => toPixel(image, c.lon, c.lat));
+  const main = await tiff.getImage();
+  let image = main;
+  if (maxRes > 0) {
+    for (let k = 1, count = await tiff.getImageCount(); k < count; k++) {
+      const o = await tiff.getImage(k);
+      if (Math.abs(o.getResolution(main)[0]) <= maxRes) image = o;
+    }
+  }
+  const view = { getOrigin: () => main.getOrigin(), getResolution: () => image.getResolution(main) };
+  const px = corners.map((c) => toPixel(view, c.lon, c.lat));
   const x0 = Math.max(0, Math.floor(Math.min(...px.map((p) => p[0]))) - margin);
   const y0 = Math.max(0, Math.floor(Math.min(...px.map((p) => p[1]))) - margin);
   const x1 = Math.min(image.getWidth(), Math.ceil(Math.max(...px.map((p) => p[0]))) + margin);
@@ -67,7 +87,7 @@ async function readWindow(url, key, toPixel, margin = 3) {
   const [data] = await image.readRasters({ window: [x0, y0, x1, y1] });
   const meta = {
     x0, y0, w: x1 - x0, h: y1 - y0, type: data instanceof Uint8Array ? 'uint8' : 'uint16',
-    origin: image.getOrigin(), res: image.getResolution(),
+    origin: main.getOrigin(), res: image.getResolution(main),
   };
   writeFileSync(binPath, Buffer.from(data.buffer, data.byteOffset, data.byteLength));
   writeFileSync(metaPath, JSON.stringify(meta));
@@ -83,20 +103,36 @@ const geoPixel = (image, lon, lat) => {
 
 console.log('ESA WorldCover 2021');
 const wc = await readWindow(WORLDCOVER, 'worldcover-v200-2021', geoPixel);
-const worldcover = new Uint8Array(N * N);
-for (let i = 0; i < N * N; i++) {
-  const { x, z } = cellXZ(i);
+const worldcover = new Uint8Array(CELLS);
+// Nearest pixel (pixel-is-area: centres at +0.5).
+const wcAt = (x, z) => {
   const { lon, lat } = sceneToLonLat(x, z);
-  // Nearest pixel (pixel-is-area: centres at +0.5).
   const px = Math.floor((lon - wc.origin[0]) / wc.res[0]) - wc.x0;
   const py = Math.floor((lat - wc.origin[1]) / wc.res[1]) - wc.y0;
-  worldcover[i] = wc.data[py * wc.w + px];
+  return wc.data[py * wc.w + px];
+};
+// A region's coarse cells: the most frequent class of 5×5 samples (ties to the first found).
+const K = IS_REGION ? 5 : 1;
+for (let i = 0; i < CELLS; i++) {
+  const { x, z } = cellXZ(i);
+  if (K === 1) { worldcover[i] = wcAt(x, z); continue; }
+  const count = new Map();
+  let best = 0, bestN = 0;
+  for (let a = 0; a < K; a++) {
+    for (let b = 0; b < K; b++) {
+      const v = wcAt(x + ((a + 0.5) / K - 0.5) * grid.spacing, z + ((b + 0.5) / K - 0.5) * grid.spacing);
+      const c = (count.get(v) ?? 0) + 1;
+      count.set(v, c);
+      if (c > bestN) { best = v; bestN = c; }
+    }
+  }
+  worldcover[i] = best;
 }
 
 // --- Sentinel-2 L2A ----------------------------------------------------------
 // Clear dry-season 2023 scenes of MGRS tile 18LYL, from the Earth Search
 // STAC catalogue (Element 84), per site.
-const SCENES = {
+const SITE_SCENES = {
   // June and early July, scene cloud cover below 3%.
   ollantaytambo: [
     'S2A_18LYL_20230603_0_L2A',
@@ -119,8 +155,11 @@ const SCENES = {
     'S2B_18LYL_20230721_0_L2A',
     'S2B_18LYL_20230731_0_L2A',
   ],
-}[SITE.id];
-if (!SCENES) throw new Error(`No Sentinel-2 scenes chosen for ${SITE.id}`);
+};
+const SCENES = IS_REGION ? [...new Set(REGIONS[SITE.id].members.flatMap((id) => SITE_SCENES[id] ?? []))].sort() : SITE_SCENES[SITE.id];
+if (!SCENES?.length) throw new Error(`No Sentinel-2 scenes chosen for ${SITE.id}`);
+// Imagery at about the grid's spacing: a region's coarse grid reads an overview.
+const S2_RES = IS_REGION ? grid.spacing : 0;
 const STAC = 'https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items';
 const BANDS = { red: 'B04', green: 'B03', blue: 'B02', nir: 'B08', scl: 'SCL' };
 // Scene classification values kept: vegetation, not vegetated, water,
@@ -129,8 +168,8 @@ const BANDS = { red: 'B04', green: 'B03', blue: 'B02', nir: 'B08', scl: 'SCL' };
 const SCL_OK = new Set([4, 5, 6, 7]);
 
 const utmCells = (() => {
-  const e = new Float64Array(N * N), n = new Float64Array(N * N);
-  for (let i = 0; i < N * N; i++) {
+  const e = new Float64Array(CELLS), n = new Float64Array(CELLS);
+  for (let i = 0; i < CELLS; i++) {
     const { x, z } = cellXZ(i);
     const { lon, lat } = sceneToLonLat(x, z);
     const u = lonLatToUtm(lon, lat, 18, true);
@@ -149,39 +188,39 @@ const utmPixel = (image, lon, lat) => {
 // are dropped where the slope faced away from the sun (cos i < 0.22) or lay in
 // a cast shadow of the terrain, widened by one cell.
 const HALF = grid.spacing * 2;
-const HALF_TILE = -terrain.originX;
-const slopeNormal = new Float32Array(N * N * 3);
-for (let i = 0; i < N * N; i++) {
+const EDGE = { x0: grid.originX, x1: grid.originX + (N - 1) * grid.spacing, z0: grid.originZ, z1: grid.originZ + (M - 1) * grid.spacing };
+const slopeNormal = new Float32Array(CELLS * 3);
+for (let i = 0; i < CELLS; i++) {
   const { x, z } = cellXZ(i);
   const dx = (hf.heightAt(x + HALF, z) - hf.heightAt(x - HALF, z)) / (2 * HALF);
   const dz = (hf.heightAt(x, z + HALF) - hf.heightAt(x, z - HALF)) / (2 * HALF);
   const l = Math.hypot(dx, 1, dz);
   slopeNormal.set([-dx / l, 1 / l, -dz / l], i * 3);
 }
-const groundAt = new Float32Array(N * N);
-for (let i = 0; i < N * N; i++) { const { x, z } = cellXZ(i); groundAt[i] = hf.heightAt(x, z); }
+const groundAt = new Float32Array(CELLS);
+for (let i = 0; i < CELLS; i++) { const { x, z } = cellXZ(i); groundAt[i] = hf.heightAt(x, z); }
 
 function illuminationMask(azimuthDeg, elevationDeg) {
   const az = (azimuthDeg * Math.PI) / 180, el = (elevationDeg * Math.PI) / 180;
   const sun = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)];
-  const lit = new Uint8Array(N * N);
+  const lit = new Uint8Array(CELLS);
   const step = grid.spacing * 1.5, rise = step * Math.tan(el);
   const maxH = terrain.maxHeight;
-  for (let i = 0; i < N * N; i++) {
+  for (let i = 0; i < CELLS; i++) {
     const cosI = slopeNormal[i * 3] * sun[0] + slopeNormal[i * 3 + 1] * sun[1] + slopeNormal[i * 3 + 2] * sun[2];
     if (cosI < 0.22) continue;
     let { x, z } = cellXZ(i), y = groundAt[i] + 2;
     let shadow = false;
     while (y < maxH) {
       x += sun[0] / Math.cos(el) * step; z += sun[2] / Math.cos(el) * step; y += rise;
-      if (Math.abs(x) > HALF_TILE || Math.abs(z) > HALF_TILE) break;
+      if (x < EDGE.x0 || x > EDGE.x1 || z < EDGE.z0 || z > EDGE.z1) break;
       if (hf.heightAt(x, z) > y) { shadow = true; break; }
     }
     if (!shadow) lit[i] = 1;
   }
   // Widen shadows by one cell.
   const out = new Uint8Array(lit);
-  for (let r = 1; r < N - 1; r++) {
+  for (let r = 1; r < M - 1; r++) {
     for (let c = 1; c < N - 1; c++) {
       const i = r * N + c;
       if (!lit[i - 1] || !lit[i + 1] || !lit[i - N] || !lit[i + N]) out[i] = 0;
@@ -203,7 +242,7 @@ for (const id of SCENES) {
   const item = JSON.parse(readFileSync(itemPath, 'utf8'));
   const win = {};
   for (const [asset, band] of Object.entries(BANDS)) {
-    win[asset] = await readWindow(item.assets[asset].href, `${id}-${band}`, utmPixel);
+    win[asset] = await readWindow(item.assets[asset].href, `${id}-${band}`, utmPixel, 3, S2_RES);
   }
   // Earth Search's metadata gives offset -0.1, but these files store
   // reflectance x 10,000 without the +1000 offset (dark water reads ~200), so
@@ -223,9 +262,9 @@ for (const id of SCENES) {
       + at(x0, y0 + 1) * (1 - tx) * ty + at(x0 + 1, y0 + 1) * tx * ty;
   };
   const lit = illuminationMask(item.properties['view:sun_azimuth'], item.properties['view:sun_elevation']);
-  const layers = { red: new Float32Array(N * N), green: new Float32Array(N * N), blue: new Float32Array(N * N), nir: new Float32Array(N * N) };
+  const layers = { red: new Float32Array(CELLS), green: new Float32Array(CELLS), blue: new Float32Array(CELLS), nir: new Float32Array(CELLS) };
   let kept = 0;
-  for (let i = 0; i < N * N; i++) {
+  for (let i = 0; i < CELLS; i++) {
     const ok = lit[i] && SCL_OK.has(sample('scl', i, true));
     for (const k of Object.keys(layers)) {
       const v = ok ? sample(k, i, false) : 0;
@@ -237,9 +276,9 @@ for (const id of SCENES) {
   scenesUsed.push({
     id, datetime: item.properties.datetime, cloudCover: item.properties['eo:cloud_cover'],
     sunAzimuth: +item.properties['view:sun_azimuth'].toFixed(2), sunElevation: +item.properties['view:sun_elevation'].toFixed(2),
-    validFraction: +(kept / (N * N)).toFixed(3),
+    validFraction: +(kept / CELLS).toFixed(3),
   });
-  console.log(`  ${((kept / (N * N)) * 100).toFixed(1)}% of cells clear`);
+  console.log(`  ${((kept / CELLS) * 100).toFixed(1)}% of cells clear`);
 }
 
 function median(values) {
@@ -253,17 +292,17 @@ const srgbByte = (c) => {
   return Math.max(1, Math.min(255, Math.round(s * 255)));
 };
 
-const rgb = new Uint8Array(N * N * 3);
-const ndvi = new Uint8Array(N * N).fill(255);
+const rgb = new Uint8Array(CELLS * 3);
+const ndvi = new Uint8Array(CELLS).fill(255);
 let filled = 0;
-for (let i = 0; i < N * N; i++) {
+for (let i = 0; i < CELLS; i++) {
   const m = Object.fromEntries(Object.keys(stacks).map((k) => [k, median(stacks[k].map((s) => s[i]))]));
   if (Number.isNaN(m.red) || Number.isNaN(m.green) || Number.isNaN(m.blue)) continue;
   rgb[i * 3] = srgbByte(m.red); rgb[i * 3 + 1] = srgbByte(m.green); rgb[i * 3 + 2] = srgbByte(m.blue);
   if (!Number.isNaN(m.nir)) ndvi[i] = Math.round(((m.nir - m.red) / (m.nir + m.red) + 1) * 127);
   filled++;
 }
-console.log(`Composite covers ${((filled / (N * N)) * 100).toFixed(1)}% of cells`);
+console.log(`Composite covers ${((filled / CELLS) * 100).toFixed(1)}% of cells`);
 
 writeFileSync(`${OUT}/worldcover.u8.gz`, gzipSync(worldcover, { level: 9 }));
 writeFileSync(`${OUT}/s2-rgb.u8.gz`, gzipSync(rgb, { level: 9 }));
@@ -271,7 +310,7 @@ writeFileSync(`${OUT}/s2-ndvi.u8.gz`, gzipSync(ndvi, { level: 9 }));
 writeFileSync(`${OUT}/landcover.json`, JSON.stringify({
   ...grid,
   layers: {
-    worldcover: { file: 'worldcover.u8.gz', type: 'uint8', bands: 1, encoding: 'ESA WorldCover class code (10 tree, 20 shrub, 30 grass, 40 crop, 50 built-up, 60 bare/sparse, 70 snow/ice, 80 water, 90 herbaceous wetland, 95 mangrove, 100 moss/lichen); nearest pixel' },
+    worldcover: { file: 'worldcover.u8.gz', type: 'uint8', bands: 1, encoding: `ESA WorldCover class code (10 tree, 20 shrub, 30 grass, 40 crop, 50 built-up, 60 bare/sparse, 70 snow/ice, 80 water, 90 herbaceous wetland, 95 mangrove, 100 moss/lichen); ${K > 1 ? 'majority of 5×5 samples per cell' : 'nearest pixel'}` },
     s2rgb: { file: 's2-rgb.u8.gz', type: 'uint8', bands: 3, encoding: 'median surface reflectance of B04, B03, B02 over clear, sunlit observations, sRGB transfer function, 0 = none; bilinear' },
     s2ndvi: { file: 's2-ndvi.u8.gz', type: 'uint8', bands: 1, encoding: 'round((NDVI + 1) * 127) from the median B08 and B04, 255 = no clear observation' },
   },
@@ -292,4 +331,4 @@ writeFileSync(`${OUT}/landcover.json`, JSON.stringify({
   ],
   attribution: '© ESA WorldCover project 2021, CC BY 4.0. Contains modified Copernicus Sentinel data (2021, 2023).',
 }, null, 2) + '\n');
-console.log(`Wrote ${OUT}/ (${N}x${N} cells at ${grid.spacing} m)`);
+console.log(`Wrote ${OUT}/ (${N}x${M} cells at ${grid.spacing} m)`);

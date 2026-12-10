@@ -2,10 +2,14 @@
 // so that anything placed with heightAt() sits on the rendered surface.
 
 export class HeightField {
-  /** @param heights Float32Array, row-major, row 0 = north. @param meta heightmap.json */
+  /**
+   * @param heights Float32Array, row-major, row 0 = north.
+   * @param meta heightmap.json: `size` vertices a side, or `width` by `height` (a region's corridor)
+   */
   constructor(heights, meta) {
     this.h = heights;
-    this.n = meta.size;
+    this.n = meta.width ?? meta.size; // vertices per row
+    this.rows = meta.height ?? meta.size;
     this.spacing = meta.spacing;
     this.x0 = meta.originX;
     this.z0 = meta.originZ;
@@ -20,7 +24,7 @@ export class HeightField {
     const fx = (x - this.x0) / this.spacing;
     const fz = (z - this.z0) / this.spacing;
     const col = Math.min(this.n - 2, Math.max(0, Math.floor(fx)));
-    const row = Math.min(this.n - 2, Math.max(0, Math.floor(fz)));
+    const row = Math.min(this.rows - 2, Math.max(0, Math.floor(fz)));
     return { col, row, u: fx - col, v: fz - row };
   }
 

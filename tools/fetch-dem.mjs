@@ -3,6 +3,9 @@
 // (committed to the repo):
 //   data/sites/<site>/terrain/heightmap.f32   Float32 heights, row-major, row 0 = north edge
 //   data/sites/<site>/terrain/heightmap.json  grid metadata and attribution
+// For a region (BAKE_SITE=<region>, REGIONS in src/shared/config.js) the grid
+// is its corridor's box (regionBox) at its spacing, written to
+// data/regions/<region>/terrain/ with `width` and `height` in place of `size`.
 //
 // The raw tile (~40 MB) is cached in data/raw/, which is not committed; one
 // tile (1° square) serves every site inside it.
@@ -10,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fromFile } from 'geotiff';
-import { SITE, sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
+import { IS_REGION, regionBox, SITE, sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
 
 // Tiles are named by their south-west corner: S14_00_W073_00 covers 14°S–13°S, 73°W–72°W.
 const corner = (v, pos, neg) => `${v < 0 ? neg : pos}${String(Math.abs(v)).padStart(pos === 'N' ? 2 : 3, '0')}_00`;
@@ -50,21 +53,30 @@ function sample(lon, lat) {
   );
 }
 
-// Odd vertex count, so the scene origin falls on a vertex.
-const n = 2 * Math.round(SITE.extent / SITE.spacing / 2) + 1;
-const half = (SITE.spacing * (n - 1)) / 2;
-const heights = new Float32Array(n * n);
+// A site: a square of odd vertex count, so the scene origin falls on a
+// vertex. A region: its corridor's box.
+const sp = SITE.spacing;
+let nx, nz, x0, z0;
+if (IS_REGION) {
+  const box = regionBox(SITE);
+  nx = Math.round((box.x1 - box.x0) / sp) + 1; nz = Math.round((box.z1 - box.z0) / sp) + 1;
+  x0 = box.x0; z0 = box.z0;
+} else {
+  nx = nz = 2 * Math.round(SITE.extent / sp / 2) + 1;
+  x0 = z0 = -(sp * (nx - 1)) / 2;
+}
+const heights = new Float32Array(nx * nz);
 let min = Infinity, max = -Infinity;
-for (let row = 0; row < n; row++) {
-  const z = -half + row * SITE.spacing; // row 0 = north (z negative)
-  for (let col = 0; col < n; col++) {
-    const x = -half + col * SITE.spacing;
+for (let row = 0; row < nz; row++) {
+  const z = z0 + row * sp; // row 0 = north (z negative)
+  for (let col = 0; col < nx; col++) {
+    const x = x0 + col * sp;
     const { lon, lat } = sceneToLonLat(x, z);
     if (lon < west || lon > east || lat < south || lat > north) {
       throw new Error('Terrain extent crosses the DEM tile edge; a second tile is needed');
     }
     const h = sample(lon, lat);
-    heights[row * n + col] = h;
+    heights[row * nx + col] = h;
     if (h < min) min = h;
     if (h > max) max = h;
   }
@@ -75,10 +87,10 @@ writeFileSync(
   `${SITE_DATA}/terrain/heightmap.json`,
   JSON.stringify(
     {
-      size: n,
-      spacing: SITE.spacing,
-      originX: -half,
-      originZ: -half,
+      ...(IS_REGION ? { width: nx, height: nz } : { size: nx }),
+      spacing: sp,
+      originX: x0,
+      originZ: z0,
       rowOrder: 'north-to-south',
       minHeight: Math.round(min * 10) / 10,
       maxHeight: Math.round(max * 10) / 10,
@@ -91,4 +103,4 @@ writeFileSync(
     2,
   ) + '\n',
 );
-console.log(`Wrote ${n}x${n} heightmap, ${min.toFixed(0)}–${max.toFixed(0)} m`);
+console.log(`Wrote ${nx}x${nz} heightmap, ${min.toFixed(0)}–${max.toFixed(0)} m`);

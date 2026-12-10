@@ -2,11 +2,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
-import { SITE, sceneToLonLat } from './shared/config.js';
-import { createPlayer, PLAYER, stepPlayer } from './player/physics.js';
+import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITES } from './shared/config.js';
+import { createPlayer, flightBoost, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
-import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
-import { TOWN } from './shared/params/index.js';
+import { HAZE } from './shared/params/index.js';
 import { createSky } from './render/sky.js';
 import { createAdaptation } from './render/adaptation.js';
 import { createBVHPool } from './render/bvhPool.js';
@@ -19,15 +18,7 @@ import { createMinimap } from './minimap.js';
 import { createLandmarks } from './landmarks.js';
 import { createAndesMap } from './map/andesMap.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
-// Each site's bake manifest (loaded only for the site being visited), and the
-// scene files imported as URLs so the build content-hashes them and they can
-// be cached forever.
-const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
-const manifestLoader = manifests[`../baked/${SITE.id}/manifest.json`];
-if (!manifestLoader) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
-const manifest = await manifestLoader();
-
-const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
+import { createWorld, FRAME, REGION } from './world.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -46,7 +37,11 @@ const scene = new THREE.Scene();
 // The scene is static: matrices are computed once on load, and the sky,
 // the only thing that moves, is updated by hand each frame.
 scene.matrixWorldAutoUpdate = false;
-const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 40000);
+// The far plane takes in a region's corridor end to end (about 55 km). The
+// near plane follows the height above the ground in flight (updateNear), so
+// the depth buffer keeps its precision at range.
+const NEAR = 0.1, FAR = 90000;
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, NEAR, FAR);
 camera.rotation.order = 'YXZ';
 
 const status = document.getElementById('status');
@@ -56,124 +51,43 @@ for (const line of attributions()) {
   el.textContent = line;
   document.getElementById('attribution').append(el);
 }
-// The moment to show: ?moment=<id>, else the first the bake wrote.
+// The scenes: the site, or its whole region (src/world.js). The moment to
+// show: ?moment=<id>, else the first the bake wrote.
 const wanted = new URLSearchParams(location.search).get('moment');
-const info = manifest.moments.find((m) => m.id === wanted) ?? manifest.moments[0];
-const sky = createSky(info.sky, info.sun.direction, info.lighting);
-scene.add(sky);
-// Fog fades to the horizon sky's radiance, before tone mapping. Parts with a
-// shadow texture get their own material carrying it. Every vertex names its
-// entry in the feature table (a part, or a surveyed feature), which gives
-// the readout its text and the evidence overlay its colour.
-const fog = { color: info.sky.horizon, near: 4000, far: 30000 };
-const featureTable = manifest.features ?? [];
-const featureColors = featureColorTexture(featureTable, (e) => EVIDENCE_COLORS[e.evidence] ?? [1, 1, 1], (e) => PATTERNS[e.pattern] ?? 0);
-const materials = new Map();
-let currentExposure = info.lighting.exposure; // follows the eye's adaptation
-let evidenceMix = 0; // the evidence overlay's strength, 0 when off
-const materialFor = (o) => {
-  const { sunMap, sunTexel = null, part, surface = null } = o.userData;
-  const key = `${sunMap ? part : ''}|${surface ?? ''}`;
-  if (!materials.has(key)) {
-    // sunMap: the top-down texture's bounds, or 'uv' for a sun atlas whose
-    // vertices carry their texture coordinates.
-    const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
-    const material = createBakedMaterial({ ...info.lighting, sunDirection: info.sun.direction }, fog, map, featureColors, TOWN.street.stoneSize.value, surface);
-    material.uniforms.evidenceMix.value = evidenceMix;
-    material.uniforms.exposure.value = currentExposure;
-    materials.set(key, material);
-  }
-  return materials.get(key);
-};
-
-// collide: 'ground' meshes carry the player; 'solid' ones also block
-// sideways movement. Every full-detail tile gets a bounds tree, built in
-// workers; ground and buildings join collision once theirs is ready, and the
-// required groups wait for them before exploring starts.
-const colliders = [];
-const solids = [];
-const pickables = [];
-const buildBVH = createBVHPool(Math.max(1, Math.min(3, (navigator.hardwareConcurrency ?? 2) - 1)));
-// Small objects (the life layer) are drawn only near the camera: beyond this
-// they cover a pixel or two. Tiles are hidden by the distance to their bounds.
-// Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
-// carries the woods' colour there.
-const CULL_DISTANCE = { life: 90, vegetation: 4000 };
-// Each tile: its full mesh and simplified levels (written by the bake with
-// the distance from which each is drawn), the distance it is hidden beyond.
-const tiles = new Map();
-function releaseArray() { this.array = null; }
-function addGroup(gltf, group) {
-  const root = gltf.scene;
-  root.name = group;
-  // The scene is static: compute its matrices once.
-  root.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
-  root.updateMatrixWorld(true);
-  const ready = [];
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up'], ['slope', 'slope'], ['facing', 'facing']]) {
-      // Simplified levels share the tile's attributes, already renamed.
-      if (!o.geometry.getAttribute(`_${stored}`)) continue;
-      o.geometry.setAttribute(name, o.geometry.getAttribute(`_${stored}`));
-      o.geometry.deleteAttribute(`_${stored}`);
-    }
-    // Only the GPU needs the shading attributes: their arrays are let go
-    // once uploaded (position, index and feature stay, for collision and
-    // picking).
-    for (const name of ['color', 'irradiance', 'sunUv', 'up', 'slope', 'facing']) {
-      const a = o.geometry.getAttribute(name);
-      if (a && !a.isInterleavedBufferAttribute) a.onUpload(releaseArray);
-    }
-    const material = materialFor(o);
-    o.material.dispose();
-    o.material = material;
-    const { part, tile: key, lod = 0, far = 0 } = o.userData;
-    const id = `${group}/${part}/${key}`;
-    let t = tiles.get(id);
-    if (!t) {
-      o.geometry.computeBoundingSphere();
-      const s = o.geometry.boundingSphere;
-      tiles.set(id, (t = { levels: [], centre: s.center.clone().applyMatrix4(o.matrixWorld), radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity }));
-    }
-    t.levels[lod] = { o, far };
-    // Simplified levels are only drawn; collision and picking use the tile.
-    if (lod > 0) return;
-    const collide = o.userData.collide;
-    ready.push(buildBVH(o.geometry).then(() => {
-      pickables.push(o);
-      if (collide) colliders.push(o);
-      if (collide === 'solid') solids.push({ o, centre: t.centre, radius: t.radius });
-    }));
-  });
-  for (const t of tiles.values()) t.levels = t.levels.filter(Boolean);
-  scene.add(root);
-  return Promise.all(ready);
-}
-
-// Groups load in the manifest's order; exploring starts once the required
-// ones are in, and the rest stream in afterwards.
+// Fog fades to the horizon sky's radiance, before tone mapping, over the
+// visual range (src/shared/params/earth.js). Sky and exposure come from the
+// site asked for; every site shows the same moment, so they agree.
 MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1)));
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const required = info.groups.filter((g) => g.required);
-const requiredBytes = required.reduce((s, g) => s + g.bytes, 0);
-let loadedBytes = 0;
-const loadGroup = (g, report) => loader.loadAsync(sceneUrls[`../baked/${g.file}`], (e) => {
-  if (report) status.textContent = `Loading ${Math.round(((loadedBytes + e.loaded) / requiredBytes) * 100)}%`;
-}).then((gltf) => { if (report) loadedBytes += g.bytes; return addGroup(gltf, g.name); });
+const buildBVH = createBVHPool(Math.max(1, Math.min(3, (navigator.hardwareConcurrency ?? 2) - 1)));
+let world;
 try {
-  for (const g of required) await loadGroup(g, true);
+  world = await createWorld({ scene, loader, buildBVH, fogRange: HAZE.visualRange.value, wanted });
+} catch (err) {
+  status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
+  throw err;
+}
+const info = world.home.info;
+const sky = createSky(info.sky, info.sun.direction, info.lighting);
+scene.add(sky);
+const { colliders, solids, pickables, tiles } = world;
+
+// Groups load in the manifest's order (src/world.js); exploring starts once
+// the home site's required ones and the corridor are in, and the rest stream
+// in afterwards, by distance.
+const half = SITE.extent / 2 - 10;
+const box = REGION ? regionBox(REGION) : { x0: -half, x1: half, z0: -half, z1: half };
+const bounds = { minX: box.x0 + 10, maxX: box.x1 - 10, minZ: box.z0 + 10, maxZ: box.z1 - 10, maxY: 9000 };
+const spawn = world.spawnOf(SITE.id);
+try {
+  await world.start((f) => { status.textContent = `Loading ${Math.round(f * 100)}%`; }, spawn);
 } catch (err) {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
 }
 // The minimap is drawn from above once the required groups are in, and again
-// when the rest have streamed in (in the frame loop, which owns the culling).
+// when groups come and go (in the frame loop, which owns the culling).
 let mapDirty = true;
-(async () => {
-  for (const g of info.groups.filter((x) => !x.required)) await loadGroup(g, false);
-  mapDirty = true;
-})();
 
 const raycaster = new THREE.Raycaster();
 raycaster.firstHitOnly = true;
@@ -275,12 +189,9 @@ function clearOut(x, z) {
   }
 }
 
-const half = SITE.extent / 2 - 10;
-const bounds = { minX: -half, maxX: half, minZ: -half, maxZ: half, maxY: 7000 };
-
-const spawn = info.spawn ?? { x: 0, z: 0, yaw: Math.PI * 0.75 };
 const player = createPlayer({ x: spawn.x, z: spawn.z, yaw: spawn.yaw });
 player.position.y = groundAt(spawn.x, spawn.z, 10000) ?? 2850;
+const toLonLat = (x, z) => frameToLonLat(FRAME.origin, x, z);
 
 const controls = new PlayerControls(player, renderer.domElement);
 const overlay = document.getElementById('overlay');
@@ -291,8 +202,15 @@ controls.onActiveChange = (active, dragMode) => {
   if (!active && dragMode) status.textContent = 'Click to continue (drag to look)';
 };
 document.getElementById('moment').textContent = formatMoment(info.moment);
-document.getElementById('site-name').textContent = SITE.name;
-document.title = `${SITE.name} — Tawantinsuyu`;
+// The site's name follows the active site (the one whose tile holds the camera).
+let shownSite = null;
+function showSite(rec) {
+  if (rec.site === shownSite) return;
+  shownSite = rec.site;
+  document.getElementById('site-name').textContent = rec.site.name;
+  document.title = `${rec.site.name} — Tawantinsuyu`;
+}
+showSite(world.active);
 status.textContent = 'Click to explore';
 overlay.classList.add('ready');
 const hud = document.getElementById('hud');
@@ -318,8 +236,7 @@ window.addEventListener('beforeunload', (e) => { if (controls.active) e.preventD
 const legend = document.getElementById('legend');
 fillLegend(legend);
 function toggleEvidence() {
-  evidenceMix = legend.classList.toggle('shown') ? 0.75 : 0;
-  for (const m of materials.values()) m.uniforms.evidenceMix.value = evidenceMix;
+  world.setEvidence(legend.classList.toggle('shown') ? 0.75 : 0);
 }
 
 // What the crosshair rests on, named in the readout.
@@ -334,8 +251,7 @@ function updateLookAt(now) {
   lastPick = now;
   picker.setFromCamera(centre, camera);
   const hit = picker.intersectObjects(pickables, false)[0];
-  const id = hit?.face ? hit.object.geometry.getAttribute('feature')?.getX(hit.face.a) : undefined;
-  const d = id === undefined ? null : featureTable[id] ?? null;
+  const d = hit ? featureOf(hit) : null;
   if (d === lookedAt) return;
   lookedAt = d;
   lookAt.replaceChildren();
@@ -352,17 +268,13 @@ function updateLookAt(now) {
 // Q opens a panel with the article for where the player stands: the smallest
 // place around them (a surveyed kancha, building or platform, or a court,
 // house, hall, plaza or street the bake marked out), else the article of the
-// feature or part under their feet, else the town's. The panel follows the player while open.
-const TOWN_ARTICLE = SITE.article;
-const places = featureTable.filter((e) => e.ring && e.article).map((e) => {
-  const r = e.ring;
-  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, area = 0;
-  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-    x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]);
-    area += (r[j] - r[i]) * (r[j + 1] + r[i + 1]);
-  }
-  return { entry: e, ring: r, x0, x1, z0, z1, area: Math.abs(area / 2) };
-}).sort((a, b) => a.area - b.area);
+// feature or part under their feet, else the active site's. The panel follows
+// the player while open. Each scene names its features in its own table, in
+// its own coordinates.
+function featureOf(hit) {
+  const id = hit.face ? hit.object.geometry.getAttribute('feature')?.getX(hit.face.a) : undefined;
+  return id === undefined ? null : world.sceneOf(hit.object)?.table[id] ?? null;
+}
 const inRing = (r, x, z) => {
   let inside = false;
   for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
@@ -373,11 +285,12 @@ const inRing = (r, x, z) => {
 function articleAt({ x, y, z }) {
   raycaster.set(origin.set(x, y + 0.5, z), down);
   const hit = raycaster.intersectObjects(colliders, false)[0];
-  const id = hit?.face ? hit.object.geometry.getAttribute('feature')?.getX(hit.face.a) : undefined;
-  const below = id === undefined ? null : featureTable[id];
-  const place = places.find((p) => x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1 && inRing(p.ring, x, z));
+  const below = hit ? featureOf(hit) : null;
+  const rec = world.active;
+  const p = world.toLocal(rec, x, z);
+  const place = rec.places.find((q) => p.x >= q.x0 && p.x <= q.x1 && p.z >= q.z0 && p.z <= q.z1 && inRing(q.ring, p.x, p.z));
   if (place) return place.entry.article;
-  return below?.article ?? TOWN_ARTICLE;
+  return below?.article ?? rec.site.article;
 }
 const keyHint = document.getElementById('keyhint');
 const reader = createReader(document.getElementById('reader'), document.getElementById('reader-frame'), onKey);
@@ -446,24 +359,55 @@ function updateTiles(now) {
 }
 
 const minimap = createMinimap(document.getElementById('minimap'));
+// The minimap covers the active site's mapped ground (its `minimap` square
+// about its origin) while the player is over it; elsewhere (the corridor, or
+// a site's outer tile) a ROAM m square about the player, drawn again when
+// they leave its middle. Redrawn too when groups come or go.
+const ROAM = 6000;
+let mapArea = null, roam = null;
+function mapAreaAt(p) {
+  const rec = world.active, s = rec.site.minimap / 2 - 200;
+  if (Math.abs(p.x - rec.frame.x) < s && Math.abs(p.z - rec.frame.z) < s) return { key: rec.id, x: rec.frame.x, z: rec.frame.z, span: rec.site.minimap };
+  if (!roam || Math.abs(p.x - roam.x) > ROAM / 4 || Math.abs(p.z - roam.z) > ROAM / 4) {
+    roam = { key: `roam ${Math.round(p.x)} ${Math.round(p.z)}`, x: p.x, z: p.z, span: ROAM };
+  }
+  return roam;
+}
 // The eye adapts to the dark (src/render/adaptation.js); ?adapt=0 keeps the
 // scene's exposure fixed.
 const adaptation = new URLSearchParams(location.search).get('adapt') === '0' ? null
   : createAdaptation(renderer, info.lighting, (e) => {
-    currentExposure = e;
-    for (const m of materials.values()) m.uniforms.exposure.value = e;
+    world.setExposure(e);
     sky.material.uniforms.exposure.value = e;
   });
-const landmarks = createLandmarks(document.getElementById('landmarks'), groundAt, colliders);
+// Labels of every site in view, placed in the drawn frame.
+const landmarks = createLandmarks(document.getElementById('landmarks'), groundAt, colliders,
+  REGION ? REGION.members.filter((id) => world.records.has(id)) : [SITE.id],
+  (id, lon, lat) => { const p = lonLatToFrame(SITES[id].origin, lon, lat); return world.toFrame(world.records.get(id), p.x, p.z); });
 
 // The map (M) frees the mouse while it is open and takes it back on closing.
+// Sites in the same region are reached from the map without a reload: the
+// player is put down at the site's starting point.
 const andesMap = createAndesMap(document.getElementById('map'), {
   where: () => {
-    const { lon, lat } = sceneToLonLat(player.position.x, player.position.z);
+    const { lon, lat } = toLonLat(player.position.x, player.position.z);
     return { lon, lat, yaw: player.yaw };
   },
+  here: () => world.active.id,
+  nearby: (id) => !!REGION && REGION.members.includes(id) && world.records.has(id),
+  travel: (id) => { toggleMap(); travelTo(id); },
   onClose: () => toggleMap(),
 });
+function travelTo(id) {
+  const s = world.spawnOf(id);
+  world.update(s);
+  player.position.x = s.x; player.position.z = s.z;
+  player.position.y = groundAt(s.x, s.z, 10000) ?? player.position.y;
+  player.velocity.x = player.velocity.y = player.velocity.z = 0;
+  player.yaw = s.yaw; player.pitch = 0;
+  player.flying = false; player.flyScale = 1;
+  lastCull = 0;
+}
 function toggleMap() {
   if (andesMap.open) {
     andesMap.hide();
@@ -473,6 +417,31 @@ function toggleMap() {
     andesMap.show();
     document.body.classList.add('mapping');
     controls.disengage();
+  }
+}
+
+// Twice a second: which site the camera is at, and what to load or let go.
+// Every frame: the flight speed's boost away from the sites, and the near
+// plane, which follows the height above the ground in flight so the depth
+// buffer keeps its precision over the far ridges.
+let boost = 1, lastTravel = 0, clearance = 0, lastClearance = 0;
+function updateTravel(now) {
+  const p = camera.position;
+  if (now - lastTravel > 500) {
+    lastTravel = now;
+    world.update(p);
+    showSite(world.active);
+  }
+  if (player.flying && now - lastClearance > 100) {
+    lastClearance = now;
+    const g = groundAt(p.x, p.z, p.y);
+    clearance = g === null ? 1000 : p.y - g;
+  }
+  boost = player.flying ? flightBoost(clearance, world.nearestNear(p.x, p.z)) : 1;
+  const near = player.flying ? THREE.MathUtils.clamp(clearance / 10, NEAR, 10) : NEAR;
+  if (Math.abs(near - camera.near) > camera.near * 0.2 || (near === NEAR && camera.near !== NEAR)) {
+    camera.near = near;
+    camera.updateProjectionMatrix();
   }
 }
 
@@ -487,22 +456,31 @@ renderer.setAnimationLoop(() => {
   adaptResolution(raw);
   // Flight ends on landing (in stepPlayer) or by a double-tap of Space
   // between frames: compare with the last frame's state.
-  stepPlayer(player, controls.input, dt, groundAt, bounds, collide);
+  stepPlayer(player, controls.input, dt, groundAt, bounds, collide, boost);
   if (wasFlying && !player.flying) leaveWalls();
   wasFlying = player.flying;
   if (player.flyScale !== shownScale) showFlySpeed(player.flyScale);
   camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight - PLAYER.crouchDrop * player.crouch, player.position.z);
+  updateTravel(performance.now());
   camera.rotation.set(player.pitch, player.yaw, 0);
   sky.position.copy(camera.position);
   sky.updateMatrixWorld();
-  updateHud(hud, player);
+  updateHud(hud, player, toLonLat, boost);
   updateLookAt(performance.now());
   updateReader(performance.now());
+  const wantArea = mapAreaAt(player.position);
+  if (world.changed || wantArea.key !== mapArea?.key) { world.changed = false; mapDirty = true; }
   if (mapDirty) {
     mapDirty = false;
+    mapArea = wantArea;
+    const area = minimap.setArea(mapArea.x, mapArea.z, mapArea.span);
     minimap.snapshot(renderer, scene, (all) => {
       sky.visible = !all;
-      for (const t of tiles.values()) t.levels.forEach((l, i) => { l.o.visible = all && i === 0; });
+      // Only the tiles over the map's ground, at full detail.
+      for (const t of tiles.values()) {
+        const over = all && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius;
+        t.levels.forEach((l, i) => { l.o.visible = over && i === 0; });
+      }
       if (!all) lastCull = 0;
     });
   }
@@ -515,4 +493,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation };
+window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation, world, travelTo, andesMap, toggleMap };

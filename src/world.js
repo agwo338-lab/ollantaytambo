@@ -1,0 +1,312 @@
+// The baked scenes the viewer draws, and their streaming.
+//
+// A site outside any region is one scene, as the bake wrote it. A site in a
+// region (REGIONS, src/shared/config.js) brings the whole region: every
+// member's scene, placed at its offset in the region's frame (siteFrame),
+// and the region's corridor terrain round and between them. The corridor
+// and every member's terrain load at the start; a member's other groups
+// (town, vegetation, life) load, one group at a time, when the camera comes
+// within LOAD_WITHIN of the member's near region, and are disposed of when
+// it is beyond UNLOAD_BEYOND. Each scene keeps its own feature table,
+// lighting and materials; vertices stay in their scene's own coordinates and
+// three.js places them.
+import * as THREE from 'three';
+import { memberTile, regionOf, SITE, SITES, siteFrame } from './shared/config.js';
+import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
+import { EVIDENCE_COLORS } from './render/evidence.js';
+import { EARTH, TOWN, values } from './shared/params/index.js';
+
+const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
+const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
+
+/** The region the page shows, or null; and the frame everything is drawn in. */
+export const REGION = regionOf(SITE.id);
+export const FRAME = REGION ?? SITE;
+const earth = values(EARTH);
+/** Drop below the camera's horizontal plane per m² of horizontal distance (refraction included). */
+export const CURVATURE = (1 - earth.refraction) / (2 * earth.radius);
+
+const LOAD_WITHIN = 3000; // m from a site's near region
+const UNLOAD_BEYOND = 6000;
+// Small objects (the life layer) are drawn only near the camera: beyond this
+// they cover a pixel or two. Tiles are hidden by the distance to their bounds.
+// Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
+// carries the woods' colour there.
+const CULL_DISTANCE = { life: 90, vegetation: 4000 };
+function releaseArray() { this.array = null; }
+
+/**
+ * @param scene the THREE.Scene to add to
+ * @param loader a GLTFLoader with the meshopt decoder
+ * @param buildBVH (geometry) => Promise, bounds trees built off the main thread
+ * @param fogRange the haze's visual range, m (the colour is the home site's horizon)
+ * @param wanted the moment asked for (?moment=), else each scene's first
+ */
+export async function createWorld({ scene, loader, buildBVH, fogRange, wanted }) {
+  const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
+  const loaded = await Promise.all(ids.map((id) => manifests[`../baked/${id}/manifest.json`]?.() ?? null));
+  if (!loaded[ids.indexOf(SITE.id)]) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
+  const records = new Map();
+  const tiles = new Map(); // `${scene}/${group}/${part}/${tile}` -> { levels, centre, radius, cull }
+  const colliders = [], solids = [], pickables = [];
+  let exposure = null, evidenceMix = 0;
+
+  ids.forEach((id, k) => {
+    const manifest = loaded[k];
+    if (!manifest) { console.warn(`No bake for ${id}: run npm run bake`); return; }
+    const info = manifest.moments.find((m) => m.id === wanted) ?? manifest.moments[0];
+    const site = SITES[id] ?? null;
+    const frame = site ? siteFrame(id, REGION) : { x: 0, z: 0, scaleX: 1 };
+    const root = new THREE.Group();
+    root.name = id;
+    root.position.set(frame.x, 0, frame.z);
+    root.scale.set(frame.scaleX, 1, 1);
+    root.matrixAutoUpdate = false;
+    root.updateMatrix();
+    root.updateMatrixWorld(true);
+    scene.add(root);
+    const table = manifest.features ?? [];
+    // The near region and the tile in the drawn frame (a site's), for streaming and the active site.
+    const box = (b) => b && { x0: frame.x + frame.scaleX * b.x0, x1: frame.x + frame.scaleX * b.x1, z0: frame.z + b.z0, z1: frame.z + b.z1 };
+    records.set(id, {
+      id, site, manifest, info, frame, root, table,
+      featureColors: featureColorTexture(table, (e) => EVIDENCE_COLORS[e.evidence] ?? [1, 1, 1], (e) => PATTERNS[e.pattern] ?? 0),
+      places: placesOf(table),
+      materials: new Map(),
+      groups: new Map(info.groups.map((g) => [g.name, { def: g, state: 'idle', root: null, meshes: [], tiles: [], own: [] }])),
+      near: site ? box(site.near) : null,
+      tile: site ? (REGION ? memberTile(id, REGION) : box({ x0: -site.extent / 2, x1: site.extent / 2, z0: -site.extent / 2, z1: site.extent / 2 })) : null,
+      distance: 0,
+    });
+  });
+  const home = records.get(SITE.id);
+  exposure = home.info.lighting.exposure;
+  const fog = { color: home.info.sky.horizon, range: fogRange };
+
+  // Parts with a shadow texture get their own material carrying it.
+  function materialFor(rec, o, own) {
+    const { sunMap, sunTexel = null, part, surface = null } = o.userData;
+    const key = `${sunMap ? part : ''}|${surface ?? ''}`;
+    if (!rec.materials.has(key)) {
+      // sunMap: the top-down texture's bounds, or 'uv' for a sun atlas whose
+      // vertices carry their texture coordinates.
+      const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
+      const material = createBakedMaterial({ ...rec.info.lighting, sunDirection: rec.info.sun.direction }, fog, map, rec.featureColors,
+        TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE);
+      material.uniforms.evidenceMix.value = evidenceMix;
+      material.uniforms.exposure.value = exposure;
+      rec.materials.set(key, material);
+      if (sunMap) own.push(key);
+    }
+    return rec.materials.get(key);
+  }
+
+  // collide: 'ground' meshes carry the player; 'solid' ones also block
+  // sideways movement. Every full-detail tile gets a bounds tree, built in
+  // workers; ground and buildings join collision once theirs is ready.
+  function addGroup(rec, gltf, entry) {
+    const group = entry.def.name;
+    const root = gltf.scene;
+    root.name = `${rec.id}/${group}`;
+    // The scene is static: compute its matrices once.
+    root.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
+    rec.root.add(root);
+    root.updateMatrixWorld(true);
+    entry.root = root;
+    const ready = [];
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up'], ['slope', 'slope'], ['facing', 'facing']]) {
+        // Simplified levels share the tile's attributes, already renamed.
+        if (!o.geometry.getAttribute(`_${stored}`)) continue;
+        o.geometry.setAttribute(name, o.geometry.getAttribute(`_${stored}`));
+        o.geometry.deleteAttribute(`_${stored}`);
+      }
+      // Only the GPU needs the shading attributes: their arrays are let go
+      // once uploaded (position, index and feature stay, for collision and
+      // picking).
+      for (const name of ['color', 'irradiance', 'sunUv', 'up', 'slope', 'facing']) {
+        const a = o.geometry.getAttribute(name);
+        if (a && !a.isInterleavedBufferAttribute) a.onUpload(releaseArray);
+      }
+      const material = materialFor(rec, o, entry.own);
+      o.material.dispose();
+      o.material = material;
+      o.userData.scene = rec.id;
+      entry.meshes.push(o);
+      const { part, tile: key, lod = 0, far = 0 } = o.userData;
+      const id = `${rec.id}/${group}/${part}/${key}`;
+      let t = tiles.get(id);
+      if (!t) {
+        o.geometry.computeBoundingSphere();
+        const s = o.geometry.boundingSphere;
+        tiles.set(id, (t = { levels: [], centre: s.center.clone().applyMatrix4(o.matrixWorld), radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity }));
+        entry.tiles.push(id);
+      }
+      t.levels[lod] = { o, far };
+      // Simplified levels are only drawn; collision and picking use the tile.
+      if (lod > 0) return;
+      const collide = o.userData.collide;
+      ready.push(buildBVH(o.geometry).then(() => {
+        if (entry.state !== 'loaded') return; // unloaded meanwhile
+        pickables.push(o);
+        if (collide) colliders.push(o);
+        if (collide === 'solid') solids.push({ o, centre: t.centre, radius: t.radius });
+      }));
+    });
+    for (const id of entry.tiles) { const t = tiles.get(id); t.levels = t.levels.filter(Boolean); }
+    return Promise.all(ready);
+  }
+
+  async function loadGroup(rec, name, progress) {
+    const entry = rec.groups.get(name);
+    if (!entry || entry.state !== 'idle') return;
+    entry.state = 'loading';
+    const gltf = await loader.loadAsync(sceneUrls[`../baked/${entry.def.file}`], progress);
+    entry.state = 'loaded';
+    await addGroup(rec, gltf, entry);
+    world.changed = true;
+  }
+
+  function unloadGroup(rec, name) {
+    const entry = rec.groups.get(name);
+    if (!entry || entry.state !== 'loaded') return;
+    entry.state = 'idle';
+    rec.root.remove(entry.root);
+    const gone = new Set(entry.meshes);
+    for (const list of [colliders, pickables]) {
+      for (let i = list.length - 1; i >= 0; i--) if (gone.has(list[i])) list.splice(i, 1);
+    }
+    for (let i = solids.length - 1; i >= 0; i--) if (gone.has(solids[i].o)) solids.splice(i, 1);
+    for (const id of entry.tiles) tiles.delete(id);
+    for (const o of entry.meshes) { o.geometry.boundsTree = null; o.geometry.dispose(); }
+    // Materials made for this group's parts, with their shadow textures.
+    for (const key of entry.own) {
+      const m = rec.materials.get(key);
+      m.uniforms.sunMap.value.dispose();
+      m.dispose();
+      rec.materials.delete(key);
+    }
+    Object.assign(entry, { root: null, meshes: [], tiles: [], own: [] });
+    world.changed = true;
+  }
+
+  // Streaming: one group at a time, nearest site first.
+  const queue = [];
+  let pumping = false;
+  async function pump() {
+    if (pumping) return;
+    pumping = true;
+    try {
+      while (queue.length) {
+        queue.sort((a, b) => a.rec.distance - b.rec.distance);
+        const { rec, name } = queue.shift();
+        if (name !== 'terrain' && rec.distance > UNLOAD_BEYOND && rec !== home) continue;
+        await loadGroup(rec, name);
+      }
+    } finally { pumping = false; }
+  }
+  const enqueue = (rec, name) => {
+    if (rec.groups.get(name)?.state === 'idle' && !queue.some((q) => q.rec === rec && q.name === name)) queue.push({ rec, name });
+    pump();
+  };
+
+  const distanceTo = (b, x, z) => (b ? Math.hypot(Math.max(0, b.x0 - x, x - b.x1), Math.max(0, b.z0 - z, z - b.z1)) : Infinity);
+  const sites = [...records.values()].filter((r) => r.site);
+  const corridor = REGION ? records.get(REGION.id) ?? null : null;
+
+  const world = {
+    records, tiles, colliders, solids, pickables, home, corridor,
+    /** Set when groups come or go (the minimap redraws). */
+    changed: false,
+    /** The site whose tile holds (x, z), else the nearest. */
+    active: home,
+
+    /**
+     * The first load: the home site's required groups and the corridor
+     * (progress: (fraction) => void), then in the background the other
+     * members' terrain and whatever is near `p` (the spawn point).
+     */
+    async start(progress, p) {
+      const first = [...home.info.groups.filter((g) => g.required).map((g) => [home, g]),
+        ...(corridor ? corridor.info.groups.map((g) => [corridor, g]) : [])];
+      const total = first.reduce((s, [, g]) => s + g.bytes, 0);
+      let done = 0;
+      for (const [rec, g] of first) {
+        await loadGroup(rec, g.name, (e) => progress((done + e.loaded) / total));
+        done += g.bytes;
+      }
+      // Near things first (the queue goes by distance), and every member's terrain.
+      world.update(p);
+      for (const rec of sites) if (rec.groups.has('terrain')) enqueue(rec, 'terrain');
+    },
+
+    /** Streaming and the active site, for the camera at `p` (null: as last time). */
+    update(p) {
+      if (p) {
+        for (const rec of sites) rec.distance = distanceTo(rec.near, p.x, p.z);
+        let best = null, bestD = Infinity;
+        for (const rec of sites) {
+          const d = distanceTo(rec.tile, p.x, p.z);
+          if (d < bestD) { best = rec; bestD = d; }
+        }
+        if (best) world.active = best;
+      }
+      for (const rec of sites) {
+        for (const [name, entry] of rec.groups) {
+          if (!REGION) { enqueue(rec, name); continue; } // a lone site: everything, once
+          if (name === 'terrain') continue; // members' terrain stays
+          if (rec.distance < LOAD_WITHIN) enqueue(rec, name);
+          else if (rec.distance > UNLOAD_BEYOND && entry.state === 'loaded') unloadGroup(rec, name);
+        }
+      }
+    },
+
+    /** Distance from (x, z) to the nearest site's near region, m (0 inside one). */
+    nearestNear(x, z) {
+      return Math.min(...sites.map((r) => distanceTo(r.near, x, z)));
+    },
+
+    /** The scene record a mesh belongs to. */
+    sceneOf(o) { return records.get(o.userData.scene); },
+
+    /** A site-local point (x, z) of record `rec` in the drawn frame, and back. */
+    toFrame(rec, x, z) { return { x: rec.frame.x + rec.frame.scaleX * x, z: rec.frame.z + z }; },
+    toLocal(rec, x, z) { return { x: (x - rec.frame.x) / rec.frame.scaleX, z: z - rec.frame.z }; },
+
+    /** Where a site's visitors start: { x, z, yaw } in the drawn frame. */
+    spawnOf(id) {
+      const rec = records.get(id);
+      const s = rec.info.spawn ?? { x: 0, z: 0, yaw: Math.PI * 0.75 };
+      return { ...world.toFrame(rec, s.x, s.z), yaw: s.yaw };
+    },
+
+    /** Every material of every scene. */
+    *materials() { for (const rec of records.values()) yield* rec.materials.values(); },
+    setExposure(e) { exposure = e; for (const m of world.materials()) m.uniforms.exposure.value = e; },
+    setEvidence(mix) { evidenceMix = mix; for (const m of world.materials()) m.uniforms.evidenceMix.value = mix; },
+
+    /** Groups loaded, by scene, for checks: { id: [names] }. */
+    loadedGroups() {
+      return Object.fromEntries([...records.values()].map((r) => [r.id, [...r.groups].filter(([, e]) => e.state === 'loaded').map(([n]) => n)]));
+    },
+  };
+  return world;
+}
+
+/**
+ * Areas of a feature table with an article (surveyed kanchas, buildings and
+ * platforms, and places a part marked out), smallest first, with their
+ * bounds, in the scene's own coordinates.
+ */
+function placesOf(table) {
+  return table.filter((e) => e.ring && e.article).map((e) => {
+    const r = e.ring;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, area = 0;
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]);
+      area += (r[j] - r[i]) * (r[j + 1] + r[i + 1]);
+    }
+    return { entry: e, ring: r, x0, x1, z0, z1, area: Math.abs(area / 2) };
+  }).sort((a, b) => a.area - b.area);
+}

@@ -112,6 +112,71 @@ the distance, out to 250 m, so the ridges and saddles further out keep their
 measured heights. Tree crowns are not removed here: the slopes are forested
 and no trees are modelled yet, so the canopy surface stands for the forest.
 
+## Urubamba corridor
+
+Ollantaytambo and Machu Picchu lie 32 km apart in a straight line, joined by
+the gorge of the Urubamba. The two scenes form one region, and the ground
+between and around them is a third terrain, the corridor, which covers a
+rectangle of 51.7 by 31.5 km from 4 km beyond the east edge of
+Ollantaytambo's square to 4 km beyond the west edge of Machu Picchu's, and
+4 km beyond both squares to the north and south. The margin takes in the
+skyline beyond the squares; the Salkantay massif, which closes the view south
+of the gorge, lies inside it. The corridor is resampled from the same GLO-30
+tile[^copdem] onto a 45 m grid of 1,149 by 702 points about Ollantaytambo's
+origin, with heights from 1,271 m in the gorge below Machu Picchu to 6,225 m
+on the summit of Salkantay.
+
+Each site keeps its own frame, an equirectangular projection about its own
+origin, and its own mesh. In the region's frame Machu Picchu's scene is moved
+30.58 km west and 10.48 km north, and stretched east–west by a factor of
+0.99961, the ratio of the cosines of the two origins' latitudes. Both
+projections are linear in longitude and latitude, so this reproduces the
+region's projection exactly. The
+corridor leaves a hole where each site's square lies. Between the corridor's
+grid and the edge of the square, a band of triangles joins the corridor's
+vertices to the square's own edge vertices, which therefore belong to both
+meshes and leave no gap; a 20 m vertical strip hangs below that edge to hide
+any crack the depth buffer might open at distance.
+
+Ground colour in the corridor follows the [ground-cover
+model](ground-cover-model.md), read from ESA WorldCover[^worldcover] and the
+same Sentinel-2 composite on the corridor's grid. The gorge passes from the
+dry inter-Andean valley around Ollantaytambo into montane cloud forest. In
+WorldCover, trees cover 17 to 28% of the ground below 2,800 m from
+Ollantaytambo to 72.38° W and 50 to 89% west of it, while cropland falls from
+38–72% to 0–2% over the same step; the corridor applies Ollantaytambo's rules
+east of 72.37° W, Machu Picchu's west of 72.40° W, and between them one or the
+other in irregular patches. No trees or shrubs stand in the corridor; its
+woods show only as the colour of the ground.
+
+The corridor is lit for the same moment as the sites, with the same sun and
+sky, but with a quarter of their sky rays per vertex. The sites were lit
+without it: shadows that ridges outside a site's square would cast into it,
+and light the corridor would reflect into it, are absent from the site, and
+the corridor's lighting stops at the hole. The difference shows as a change
+of shading along the seam where low sun crosses it.
+
+## Earth curvature
+
+The scenes are built flat. Over a site the Earth's curvature lowers the
+ground by at most a metre or two below a plane through the observer, but over
+the corridor the drop reaches tens of metres. A ray of light bends towards
+the ground in the lower atmosphere, which makes the Earth appear flatter: with
+a refraction coefficient *k*, the apparent drop at a horizontal distance *d*
+is *d*²(1 − *k*)/2*R*. The model takes *R* as 6,371,008.8 m, the mean radius
+of the GRS 80 ellipsoid,[^moritz2000] and *k* as 0.13, the standard value of
+geodetic levelling; measured values range from below zero over sun-heated
+ground to above 0.2 under inversions.[^hirt2010] The drop is then 1.7 m at
+5 km, 61 m at 30 km and 110 m at 40 km. The viewer applies it to every vertex
+it draws, relative to the camera, so that the far ridges sink as they do for
+an observer; walking, collision and the readouts use the flat scene.
+
+Distant ground fades into the colour of the horizon sky as the line of sight
+lengthens, by Koschmieder's law of visual range,[^koschmieder1924] with a
+visual range of 80 km chosen for a clear dry-season morning: a dark ridge
+10 km away keeps about 60% of its contrast against the sky, the mountains
+round Machu Picchu seen from Ollantaytambo about 23%.
+
 ## Limitations
 
 - At 30 m the grid does not resolve Inca terraces, walls or streets, which
@@ -120,8 +185,11 @@ and no trees are modelled yet, so the canopy surface stands for the forest.
   patches on level valley-floor ground; crowns on slopes, at the foot of
   slopes and beside the river remain, as do the edges of crowns that reach
   beyond the pixels WorldCover maps as trees.
-- Mountains beyond the 10 km square are absent, so the far horizon and its
-  shading are incomplete.
+- Beyond the corridor's rectangle no ground is drawn, so the horizon is
+  incomplete to the north-east, the south and the north-west. The sites'
+  lighting ignores the corridor's terrain (see above).
+- At 45 m the corridor's grid shows the gorge's walls in facets when flying
+  low, and the river and the railway cannot be seen in it.
 
 ## References
 
@@ -131,3 +199,6 @@ and no trees are modelled yet, so the canopy surface stands for the forest.
 [^antiquity]: "Structural transformation of Ollantaytambo's Inka ecology under Spanish rule". *Antiquity* (2024). https://www.cambridge.org/core/journals/antiquity/article/structural-transformation-of-ollantaytambos-inka-ecology-under-spanish-rule/2C16EA948CFE43A89AF6679CE0F4C5ED
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
 [^osmpeaks]: OpenStreetMap contributors, nodes 1696000048 (Huayna Picchu), 1337820969 (Machu Picchu mountain) and 966961221 (Putucusi), data retrieved 2026 (ODbL). https://www.openstreetmap.org/node/1696000048
+[^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
+[^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
+[^koschmieder1924]: Koschmieder, H. (1924). "Theorie der horizontalen Sichtweite". *Beiträge zur Physik der freien Atmosphäre* 12.

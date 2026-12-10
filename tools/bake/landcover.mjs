@@ -34,7 +34,11 @@ export const COVER = {
   FOREST: 10, // montane cloud forest
 };
 
-/** The active site's rules for reading modern land cover. */
+/**
+ * The active site's rules for reading modern land cover (for a region's
+ * corridor, its own: which of its members' rules hold where; see
+ * regionRules).
+ */
 export const RULES = values(COVER_RULES[SITE.id]);
 
 // Linear RGB albedo per Inca-period class, with evidence: src/shared/params/landcover.js.
@@ -103,7 +107,7 @@ export function fieldAlbedo(ndvi) {
 }
 
 /** Base albedo of a class, before imagery and noise. */
-export function classAlbedo(cls, height, ndvi) {
+export function classAlbedo(cls, height, ndvi, R = RULES) {
   switch (cls) {
     case COVER.WATER: return ALBEDO.water;
     case COVER.FIELD: return fieldAlbedo(ndvi);
@@ -114,7 +118,7 @@ export function classAlbedo(cls, height, ndvi) {
     case COVER.RIPARIAN: return ALBEDO.riparian;
     case COVER.WETLAND: return ALBEDO.wetland;
     case COVER.FOREST: return ALBEDO.forest;
-    default: return lerp3(ALBEDO.grass, ALBEDO.puna, smooth(RULES.puna[0], RULES.puna[1], height));
+    default: return lerp3(ALBEDO.grass, ALBEDO.puna, smooth(R.puna[0], R.puna[1], height));
   }
 }
 
@@ -233,12 +237,12 @@ function loadWaterways() {
   return { lines, nearest };
 }
 
-/** Euclidean-ish (chamfer 3-4) distance in metres to cells where `seed` is set. */
-function distanceField(seed, n, spacing) {
-  const d = new Float32Array(n * n).fill(1e9);
-  for (let i = 0; i < n * n; i++) if (seed[i]) d[i] = 0;
+/** Euclidean-ish (chamfer 3-4) distance in metres to cells where `seed` is set (n cells a row, `rows` rows). */
+function distanceField(seed, n, spacing, rows = n) {
+  const d = new Float32Array(n * rows).fill(1e9);
+  for (let i = 0; i < n * rows; i++) if (seed[i]) d[i] = 0;
   const a = spacing, b = spacing * Math.SQRT2;
-  for (let r = 0; r < n; r++) {
+  for (let r = 0; r < rows; r++) {
     for (let c = 0; c < n; c++) {
       const i = r * n + c;
       if (c > 0) d[i] = Math.min(d[i], d[i - 1] + a);
@@ -249,11 +253,11 @@ function distanceField(seed, n, spacing) {
       }
     }
   }
-  for (let r = n - 1; r >= 0; r--) {
+  for (let r = rows - 1; r >= 0; r--) {
     for (let c = n - 1; c >= 0; c--) {
       const i = r * n + c;
       if (c < n - 1) d[i] = Math.min(d[i], d[i + 1] + a);
-      if (r < n - 1) {
+      if (r < rows - 1) {
         d[i] = Math.min(d[i], d[i + n] + a);
         if (c < n - 1) d[i] = Math.min(d[i], d[i + n + 1] + b);
         if (c > 0) d[i] = Math.min(d[i], d[i + n - 1] + b);
@@ -265,13 +269,14 @@ function distanceField(seed, n, spacing) {
 
 /**
  * Fills cells where `valid` is 0 with a smooth average of their valid
- * neighbourhood (push-pull over a box pyramid). `values` has `ch` channels.
+ * neighbourhood (push-pull over a box pyramid). `values` has `ch` channels;
+ * the raster is n cells a row, `rows` rows.
  */
-export function fillHoles(values, valid, n, ch) {
-  if (n <= 1) return;
-  const m = Math.ceil(n / 2);
-  const sv = new Float32Array(m * m * ch), sw = new Float32Array(m * m);
-  for (let r = 0; r < n; r++) {
+export function fillHoles(values, valid, n, ch, rows = n) {
+  if (n <= 1 && rows <= 1) return;
+  const m = Math.ceil(n / 2), mr = Math.ceil(rows / 2);
+  const sv = new Float32Array(m * mr * ch), sw = new Float32Array(m * mr);
+  for (let r = 0; r < rows; r++) {
     for (let c = 0; c < n; c++) {
       const i = r * n + c;
       if (!valid[i]) continue;
@@ -280,18 +285,18 @@ export function fillHoles(values, valid, n, ch) {
       for (let k = 0; k < ch; k++) sv[j * ch + k] += values[i * ch + k];
     }
   }
-  const coarseValid = new Uint8Array(m * m);
-  for (let j = 0; j < m * m; j++) {
+  const coarseValid = new Uint8Array(m * mr);
+  for (let j = 0; j < m * mr; j++) {
     if (sw[j] > 0) { coarseValid[j] = 1; for (let k = 0; k < ch; k++) sv[j * ch + k] /= sw[j]; }
   }
-  if (coarseValid.some((v) => !v)) fillHoles(sv, coarseValid, m, ch);
-  for (let r = 0; r < n; r++) {
+  if (coarseValid.some((v) => !v)) fillHoles(sv, coarseValid, m, ch, mr);
+  for (let r = 0; r < rows; r++) {
     for (let c = 0; c < n; c++) {
       const i = r * n + c;
       if (valid[i]) continue;
       // Bilinear from the coarse level (cell centres at 2j + 0.5).
-      const fr = Math.min(m - 1, Math.max(0, (r - 0.5) / 2)), fc = Math.min(m - 1, Math.max(0, (c - 0.5) / 2));
-      const r0 = Math.floor(fr), c0 = Math.floor(fc), r1 = Math.min(m - 1, r0 + 1), c1 = Math.min(m - 1, c0 + 1);
+      const fr = Math.min(mr - 1, Math.max(0, (r - 0.5) / 2)), fc = Math.min(m - 1, Math.max(0, (c - 0.5) / 2));
+      const r0 = Math.floor(fr), c0 = Math.floor(fc), r1 = Math.min(mr - 1, r0 + 1), c1 = Math.min(m - 1, c0 + 1);
       const tr = fr - r0, tc = fc - c0;
       for (let k = 0; k < ch; k++) {
         const at = (rr, cc) => sv[(rr * m + cc) * ch + k];
@@ -301,18 +306,19 @@ export function fillHoles(values, valid, n, ch) {
   }
 }
 
-/** Separable box blur of radius `r` cells over an n x n raster with `ch` channels. */
-export function boxBlur(src, n, ch, r) {
+/** Separable box blur of radius `r` cells over a raster of n cells a row and `rows` rows with `ch` channels. */
+export function boxBlur(src, n, ch, r, rows = n) {
   const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
   for (const [from, to, horizontal] of [[src, tmp, true], [tmp, out, false]]) {
-    for (let line = 0; line < n; line++) {
+    const lines = horizontal ? rows : n, len = horizontal ? n : rows;
+    for (let line = 0; line < lines; line++) {
       for (let k = 0; k < ch; k++) {
         const at = (p) => from[(horizontal ? line * n + p : p * n + line) * ch + k];
         let s = 0;
-        for (let p = -r; p <= r; p++) s += at(Math.min(n - 1, Math.max(0, p)));
-        for (let p = 0; p < n; p++) {
+        for (let p = -r; p <= r; p++) s += at(Math.min(len - 1, Math.max(0, p)));
+        for (let p = 0; p < len; p++) {
           to[(horizontal ? line * n + p : p * n + line) * ch + k] = s / (2 * r + 1);
-          s += at(Math.min(n - 1, p + r + 1)) - at(Math.max(0, p - r));
+          s += at(Math.min(len - 1, p + r + 1)) - at(Math.max(0, p - r));
         }
       }
     }
@@ -338,19 +344,22 @@ let cached = null;
  * the model's date, the distance to water, and the base albedo (class colour
  * times the imagery's relative tint). `hf` is the terrain HeightField;
  * `estate(x, z)` is true on the site's worked ground (classifyInca), whose
- * modern surface does not tint it.
+ * modern surface does not tint it. `rulesAt(x, z)`, where given, names the
+ * rules that hold at a cell (a region's corridor, regionRules); else the
+ * active site's hold everywhere. The grid may be rectangular (a region's:
+ * `width` by `height` cells).
  */
-export function loadLandcover(hf, estate = () => false) {
+export function loadLandcover(hf, estate = () => false, rulesAt = null) {
   if (cached) return cached;
   const { meta, wc } = loadWorldCover();
-  const n = meta.size, sp = meta.spacing;
+  const n = meta.width ?? meta.size, rows = meta.height ?? meta.size, sp = meta.spacing, cells = n * rows;
   const rgb8 = readU8(`${SITE_DATA}/landcover/${meta.layers.s2rgb.file}`);
   const ndvi8 = readU8(`${SITE_DATA}/landcover/${meta.layers.s2ndvi.file}`);
   const xOf = (c) => meta.originX + c * sp, zOf = (r) => meta.originZ + r * sp;
 
   // Height and slope from the terrain surface.
-  const height = new Float32Array(n * n), slope = new Float32Array(n * n);
-  for (let r = 0; r < n; r++) {
+  const height = new Float32Array(cells), slope = new Float32Array(cells);
+  for (let r = 0; r < rows; r++) {
     for (let c = 0; c < n; c++) {
       const x = xOf(c), z = zOf(r), i = r * n + c;
       height[i] = hf.heightAt(x, z);
@@ -363,9 +372,9 @@ export function loadLandcover(hf, estate = () => false) {
   // Water: WorldCover water cells and river channels from OSM; distance to
   // any watercourse, streams included.
   const ways = loadWaterways();
-  const channel = new Float32Array(n * n); // fraction of the cell that is river
-  const nearWay = new Uint8Array(n * n);
-  for (let r = 0; r < n; r++) {
+  const channel = new Float32Array(cells); // fraction of the cell that is river
+  const nearWay = new Uint8Array(cells);
+  for (let r = 0; r < rows; r++) {
     for (let c = 0; c < n; c++) {
       const i = r * n + c;
       const near = ways.nearest(xOf(c), zOf(r), false);
@@ -375,24 +384,33 @@ export function loadLandcover(hf, estate = () => false) {
       if (wc[i] === 80) channel[i] = 1;
     }
   }
-  const waterDist = distanceField(Uint8Array.from(channel, (v, i) => (v > 0.3 || nearWay[i] ? 1 : 0)), n, sp);
+  const waterDist = distanceField(Uint8Array.from(channel, (v, i) => (v > 0.3 || nearWay[i] ? 1 : 0)), n, sp, rows);
 
-  const cls = new Uint8Array(n * n);
-  const owned = new Uint8Array(n * n);
-  for (let i = 0; i < n * n; i++) {
-    owned[i] = estate(xOf(i % n), zOf(Math.floor(i / n))) ? 1 : 0;
-    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classifyInca(wc[i], height[i], slope[i], waterDist[i], owned[i] === 1);
+  const cls = new Uint8Array(cells);
+  const owned = new Uint8Array(cells);
+  // The rules of each cell, by index into `rulesList` (one entry unless `rulesAt` varies them).
+  const rulesList = [RULES], ruleOf = new Uint8Array(cells);
+  for (let i = 0; i < cells; i++) {
+    const x = xOf(i % n), z = zOf(Math.floor(i / n));
+    owned[i] = estate(x, z) ? 1 : 0;
+    if (rulesAt) {
+      const R = rulesAt(x, z);
+      let k = rulesList.indexOf(R);
+      if (k < 0) k = rulesList.push(R) - 1;
+      ruleOf[i] = k;
+    }
+    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classifyInca(wc[i], height[i], slope[i], waterDist[i], owned[i] === 1, rulesList[ruleOf[i]]);
   }
 
   // Imagery: per-class median colour, then each pixel's tint relative to it.
-  const obs = new Float32Array(n * n * 3);
+  const obs = new Float32Array(cells * 3);
   const hasObs = (i) => rgb8[i * 3] > 0;
-  for (let i = 0; i < n * n; i++) for (let k = 0; k < 3; k++) obs[i * 3 + k] = fromSrgbByte(rgb8[i * 3 + k]);
+  for (let i = 0; i < cells; i++) for (let k = 0; k < 3; k++) obs[i * 3 + k] = fromSrgbByte(rgb8[i * 3 + k]);
   const medians = {};
   for (const c of TINTED) {
     const hist = [0, 1, 2].map(() => new Uint32Array(256));
     let count = 0;
-    for (let i = 0; i < n * n; i++) {
+    for (let i = 0; i < cells; i++) {
       if (cls[i] !== c || !hasObs(i)) continue;
       for (let k = 0; k < 3; k++) hist[k][rgb8[i * 3 + k]]++;
       count++;
@@ -404,9 +422,9 @@ export function loadLandcover(hf, estate = () => false) {
       return 0;
     });
   }
-  const tint = new Float32Array(n * n * 3).fill(1);
-  const tintValid = new Uint8Array(n * n);
-  for (let i = 0; i < n * n; i++) {
+  const tint = new Float32Array(cells * 3).fill(1);
+  const tintValid = new Uint8Array(cells);
+  for (let i = 0; i < cells; i++) {
     const m = medians[cls[i]];
     if (!m || !hasObs(i) || owned[i]) continue;
     tint.set(tintRatio([obs[i * 3], obs[i * 3 + 1], obs[i * 3 + 2]], m), i * 3);
@@ -417,17 +435,17 @@ export function loadLandcover(hf, estate = () => false) {
   // fine detail borrowed from observed ground a few hundred metres away, so
   // that they keep the texture of their surroundings.
   const low = Float32Array.from(tint);
-  fillHoles(low, tintValid, n, 3);
-  const lowBlur = boxBlur(low, n, 3, 4);
+  fillHoles(low, tintValid, n, 3, rows);
+  const lowBlur = boxBlur(low, n, 3, 4, rows);
   const OFFSETS = [[37, 11], [-29, 23], [13, -41], [-43, -17], [61, -7]];
-  for (let r = 0; r < n; r++) {
+  for (let r = 0; r < rows; r++) {
     for (let c = 0; c < n; c++) {
       const i = r * n + c;
       if (tintValid[i]) continue;
       let j = -1;
       for (const [dc, dr] of OFFSETS) {
         const rr = r + dr, cc = c + dc;
-        if (rr >= 0 && rr < n && cc >= 0 && cc < n && tintValid[rr * n + cc]) { j = rr * n + cc; break; }
+        if (rr >= 0 && rr < rows && cc >= 0 && cc < n && tintValid[rr * n + cc]) { j = rr * n + cc; break; }
       }
       for (let k = 0; k < 3; k++) {
         tint[i * 3 + k] = lowBlur[i * 3 + k] + (j >= 0 ? tint[j * 3 + k] - lowBlur[j * 3 + k] : 0);
@@ -435,10 +453,10 @@ export function loadLandcover(hf, estate = () => false) {
     }
   }
 
-  const albedo = new Float32Array(n * n * 3);
-  for (let i = 0; i < n * n; i++) {
+  const albedo = new Float32Array(cells * 3);
+  for (let i = 0; i < cells; i++) {
     const ndvi = ndvi8[i] === 255 ? NaN : ndvi8[i] / 127 - 1;
-    let a = classAlbedo(cls[i], height[i], ndvi);
+    let a = classAlbedo(cls[i], height[i], ndvi, rulesList[ruleOf[i]]);
     // Imagery tint on everything but fields and water. Classes the imagery
     // does not represent (WOOD) carry the filled tint of their surroundings.
     if (cls[i] !== COVER.FIELD && cls[i] !== COVER.WATER) a = a.map((v, k) => v * tint[i * 3 + k]);
@@ -449,7 +467,7 @@ export function loadLandcover(hf, estate = () => false) {
     albedo.set(a, i * 3);
   }
 
-  cached = { meta, n, spacing: sp, xOf, zOf, wc, cls, height, slope, waterDist, channel, albedo, ways };
+  cached = { meta, n, rows, spacing: sp, xOf, zOf, wc, cls, height, slope, waterDist, channel, albedo, ways };
   return cached;
 }
 

@@ -3,8 +3,10 @@
 Walkable, flyable reconstructions of Inca sites in the browser, with lighting
 baked ahead of time (three.js); the browser only combines stored light with
 surface colour. The first site is Ollantaytambo in Peru's Sacred Valley;
-Machu Picchu, the second, shows so far its ridge, peaks and gorge. Each site is its own scene, and the map (M) travels
-between them. The [encyclopedia](encyclopedia/README.md), published with the
+Machu Picchu, the second, shows so far its ridge, peaks and gorge. Each site is its own scene; the two
+share the Urubamba valley region, so one can fly from one to the other down
+the gorge (about 35 km) without a reload, over a coarser corridor terrain
+between them, and the map (M) travels between them. The [encyclopedia](encyclopedia/README.md), published with the
 site at `/encyclopedia/`, documents the sites and the model; `ART-DIRECTION.md`
 states the visual rules.
 
@@ -33,10 +35,12 @@ npm run bake
 `npm run bake:quick` uses fewer sky samples for faster iteration; `npm run
 build` always replaces a quick bake with a full one. The bake runs on all
 cores (`-- --threads=N` to limit it) and bakes each site in turn
-(`BAKE_SITE=<id>` limits it to one). Per site it writes one file per part
+(`BAKE_SITE=<id>` limits it to one), then each region's corridor terrain
+(`BAKE_SITE=urubamba`, written to `baked/urubamba/`). Per site it writes one file per part
 group and moment, `baked/<site>/<moment>/<group>.glb`, plus
 `baked/<site>/manifest.json` (moments, files, lighting, input hash).
-`?site=<id>` in the URL picks the site, `?moment=<id>` the moment.
+`?site=<id>` in the URL picks the site (where you start, for a site in a
+region), `?moment=<id>` the moment.
 
 Append `#stats` to the URL for frame time, draw calls and triangle counts.
 
@@ -51,11 +55,11 @@ Append `#stats` to the URL for frame time, draw calls and triangle counts.
 | Double-tap Space | Toggle flight |
 | Space / Ctrl or Shift (flying) | Rise / sink; altitude holds when released |
 | Ctrl or Shift (walking) | Crouch: slower, eye 0.35 m lower |
-| Mouse wheel | Flight speed (25% to 3200%, shown under the crosshair); back to 100% when you come to rest |
+| Mouse wheel | Flight speed (25% to 3200%, shown under the crosshair); back to 100% when you come to rest. Away from the sites flight is up to 12× faster again, the higher above the ground the faster (shown in the readout) |
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
 | L | Show or hide the floating names over the sites (town, plazas, Temple of the Sun, fountains, storehouses) |
-| M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo; Machu Picchu, so far its ground) and where you stand; drag to pan, wheel to zoom, M or Esc to close |
+| M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo; Machu Picchu, so far its ground) and where you stand; drag to pan, wheel to zoom, M or Esc to close. Travel to a site in the same valley puts you at its start without a reload |
 | Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |
 
 Flight is close to Minecraft's creative mode: horizontal movement ignores the
@@ -74,9 +78,10 @@ drawn from above, and widens while you fly.
 |---|---|
 | `src/shared/` | Code used by both the bake and the browser: the site registry and scene frames (`config.js`), solar position, sky, parameter and source registries (site-specific parameters in `params/sites/<site>/`), feature schema |
 | `src/player/` | Player physics (pure, tested) and DOM input |
+| `src/world.js` | The scenes the viewer draws: a site, or a region's members placed in its frame with the corridor terrain; streaming of groups by distance |
 | `src/render/` | Baked-scene shader, sky dome, evidence overlay, `#stats` readout |
 | `src/map/` | The map (M): base images, places, roads and sites |
-| `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/sites/<site>/terrain/` |
+| `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/sites/<site>/terrain/` (or a region's corridor grid to `data/regions/<region>/terrain/`) |
 | `tools/make-map.py` | Makes the map's base images in `src/map/` (Natural Earth relief, and the Urubamba valley from the DEM); run by hand, output committed |
 | `tools/fetch-osm.mjs` | Downloads OpenStreetMap features of the site's core (streets, walls, ruins, land use) to `data/sites/<site>/osm/` |
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/sites/<site>/osm/waterways.json` |
@@ -84,6 +89,7 @@ drawn from above, and widens while you fly.
 | `tools/bake-sites.mjs` | Runs the bake for each site (what `npm run bake` calls) |
 | `tools/bake.mjs` | Ray-traced light bake of one site (`BAKE_SITE`); writes `baked/<site>/` |
 | `tools/bake/sites/` | One module per site that assembles its parts and spawn point |
+| `tools/bake/corridor.mjs` | A region's corridor terrain: the grid between its sites, with holes and seams at their tiles |
 | `tools/bake/` | Lighting kernel and worker, exporter, input hash, ground cover (`landcover.mjs`), feature layers and the edited ground (`features.mjs`, `ground.mjs`) |
 | `tools/bake/parts/` | Scene parts the sites assemble: terrain, typological town, surveyed structures, vegetation, life |
 | `tools/bake/vegetation/` | Where trees, shrubs and cacti stand |
@@ -92,6 +98,7 @@ drawn from above, and widens while you fly.
 | `data/sites/<site>/osm/` | OpenStreetMap extracts: the town or llaqta, and waterways over the tile (committed; ODbL) |
 | `data/sites/<site>/landcover/` | Land cover and surface reflectance on a 10 m grid (committed) |
 | `data/sites/<site>/features/` | Surveyed and traced features (GeoJSON), each with source and evidence; see its README |
+| `data/regions/<region>/` | A region's corridor: heightmap (45 m), waterways and land cover on the same grid (committed) |
 | `research/` | Working notes from research runs, in folders: `empire/` (shared and empire-wide), one per site |
 | `log/` | Running project log, one file per day |
 | `encyclopedia/` | Articles, in folders by subject: one per site, `inca/`, `model/`; rendered to HTML by `tools/encyclopedia.mjs` |
@@ -116,5 +123,5 @@ modified Copernicus Sentinel data 2023), read from the Earth Search catalogue.
 `npm run fetch-waterways` regenerates `data/sites/<site>/osm/waterways.json` (© OpenStreetMap
 contributors, ODbL 1.0). Raw downloads are cached in `data/raw/` (per site
 under `data/raw/<site>/`; the DEM tile is shared). Each fetch works on the
-site `BAKE_SITE` names (default: the first). At Machu Picchu the land cover
+site or region `BAKE_SITE` names (default: the first site). At Machu Picchu the land cover
 is read by cloud-forest rules (`src/shared/params/sites/machu-picchu/landcover.js`).

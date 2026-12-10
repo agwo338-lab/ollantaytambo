@@ -4,7 +4,8 @@
 // light and shadow textures for the runtime shader
 // (src/render/bakedMaterial.js), and baked/<site>/manifest.json, which lists
 // the moments, their files in load order and their lighting and sky.
-// `npm run bake` (tools/bake-sites.mjs) bakes every site in turn.
+// `npm run bake` (tools/bake-sites.mjs) bakes every site in turn, then each
+// region's corridor terrain (BAKE_SITE=<region>: tools/bake/corridor.mjs).
 //
 //   node tools/bake.mjs                       full bake
 //   node tools/bake.mjs --quick               fewer sky samples, for iteration (or BAKE_QUICK=1)
@@ -28,7 +29,7 @@ import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { MOMENTS, SITE, SITE_IDS } from '../src/shared/config.js';
+import { IS_REGION, MOMENTS, regionBox, SITE, SITE_IDS } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { inputHash } from './bake/cache.mjs';
 import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
@@ -133,6 +134,10 @@ const t0 = Date.now();
 //   (bake/town/thatch.mjs), exported as _SLOPE for the thatch shading.
 // - tile, step: export (see bake/export.mjs); parts that meet at a seam
 //   must share a step.
+// - occluder: traced against but neither traced nor written (a region's
+//   corridor stands the members' ground in its holes this way).
+// - copyLight { part, index }: not traced; vertex i takes the traced light
+//   of vertex index[i] of the named part (the corridor's skirts).
 // Add structures here as they are built.
 // Parts are written in groups, one file each, which the viewer loads in this
 // order: it starts once the groups marked `required` are in.
@@ -153,8 +158,8 @@ const LOD = {
   // 25 m tiles of small things, all hidden beyond 90 m (src/main.js).
   life: [{ far: 20, error: 0.015 }, { far: 45, error: 0.035 }],
 };
-// The active site's parts (tools/bake/sites/<site>.mjs).
-const { siteParts } = await import(`./bake/sites/${SITE.id}.mjs`);
+// The active site's parts (tools/bake/sites/<site>.mjs), or a region's corridor.
+const { siteParts } = await import(IS_REGION ? './bake/corridor.mjs' : `./bake/sites/${SITE.id}.mjs`);
 const { parts, spawn } = siteParts({ LOD });
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;
@@ -451,6 +456,10 @@ async function bakeMoment(MOMENT) {
       L.set([NaN, NaN, NaN, 0, Math.max(0, nor[i * 3] * S[0] + nor[i * 3 + 1] * S[1] + nor[i * 3 + 2] * S[2])], i * 5);
     };
     let todo = null;
+    if (p.occluder || p.copyLight) {
+      return { positions: p.geometry.attributes.position.array, normals: p.geometry.attributes.normal.array, footprint: 0, skyFootprint: 0,
+        bias: LIGHTING.bias, seedBase: pi * 1e7, samples: skyCount(p), textured: null, out, todo: new Uint32Array(0), reuse: false };
+    }
     // A changed part with the same settings keeps the light of each vertex
     // found unchanged (by fingerprint) in the last bake and not near a change.
     let matched = null;
@@ -635,7 +644,14 @@ async function bakeMoment(MOMENT) {
   }
   const fieldStart = Date.now();
   const light = {
-    vertices: jobs.map((j) => new Float32Array(j.out)),
+    vertices: jobs.map((j, pi) => {
+      const L = new Float32Array(j.out), c = parts[pi].copyLight;
+      if (c) {
+        const src = new Float32Array(jobs[parts.findIndex((q) => q.name === c.part)].out);
+        for (let i = 0; i < c.index.length; i++) L.set(src.subarray(c.index[i] * 5, c.index[i] * 5 + 5), i * 5);
+      }
+      return L;
+    }),
     // A texture nothing was traced in keeps its distance field.
     maps: texJobs.map((t) => (t.todo?.length === 0 && t.atlasTodo?.length === 0 && cached?.get(parts[t.pi].name)?.map)
       || shadowField(new Uint8Array(t.out), t.width, t.height, t.k)),
@@ -788,7 +804,8 @@ const moments = [];
 for (const m of MOMENTS) moments.push(await bakeMoment(m));
 const quickBake = moments.some((m) => m.samples < LIGHTING.skySamples);
 writeFileSync(`${MANIFEST}.tmp`, `${JSON.stringify({
-  site: { id: SITE.id, name: SITE.name, origin: SITE.origin, extent: SITE.extent },
+  site: IS_REGION ? { id: SITE.id, name: SITE.name, origin: SITE.origin, region: true, members: SITE.members, box: regionBox(SITE) }
+    : { id: SITE.id, name: SITE.name, origin: SITE.origin, extent: SITE.extent },
   hash, quick: quickBake, builtAt: new Date().toISOString(), moments, features: featureTable,
 }, null, 2)}\n`);
 renameSync(`${MANIFEST}.tmp`, MANIFEST);

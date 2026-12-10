@@ -54,9 +54,14 @@ const LANDMARKS = {
 };
 const FAR = 3500; // labels fade out towards this distance (m)
 
-export function createLandmarks(container, groundAt, colliders) {
-  const items = (LANDMARKS[SITE.id] ?? []).map((s) => {
-    const { x, z } = lonLatToScene(s.lon, s.lat);
+/**
+ * siteIds: the sites whose labels to show (a region's members, or the site);
+ * toScene(id, lon, lat): a site's point in the drawn frame.
+ */
+export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.id],
+  toScene = (id, lon, lat) => lonLatToScene(lon, lat)) {
+  const items = siteIds.flatMap((id) => (LANDMARKS[id] ?? []).map((s) => ({ ...s, id }))).map((s) => {
+    const { x, z } = toScene(s.id, s.lon, s.lat);
     const el = document.createElement('div');
     el.className = 'landmark';
     el.textContent = s.name;

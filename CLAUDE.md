@@ -26,6 +26,27 @@ layout.
   or module does not rebake the others. CI keys its cache on all sites'
   hashes together. The map (`src/map/places.js`) shows a site as built when
   it is in `SITES`, and travels there by loading `?site=<id>`.
+- Regions (`REGIONS` in `src/shared/config.js`; `urubamba` holds
+  Ollantaytambo and Machu Picchu) join neighbouring sites into one flight
+  without a reload. A region's frame is the same projection about its
+  origin (Ollantaytambo's); each member's baked scene is placed in it by
+  `siteFrame(id, region)` (an offset and a 0.04 % x scale) and keeps its own
+  coordinates, bake and feature table, so no site is relit for the region.
+  The region bakes as its own target (`baked/urubamba/`, `BAKE_SITE=urubamba`,
+  its own input hash, in `allSitesHash()`): the corridor terrain
+  (`tools/bake/corridor.mjs`, 45 m grid from `data/regions/<id>/`, made by the
+  fetch tools with `BAKE_SITE=<region>`) with holes where the members' tiles
+  lie, zipped to their edge vertices, a skirt below the seam, and an occluder
+  under the holes that only shades. It does not rebake when a site changes,
+  except a member's heightmap or land-cover rules. The viewer
+  (`src/world.js`) loads the corridor and every member's terrain at the
+  start, streams a member's other groups within 3 km of its near region (one
+  group at a time) and disposes of them beyond 6 km; the active site (the
+  tile under the camera) drives the name, labels, Q fallback, minimap and
+  readout. The baked material lowers every vertex by the Earth's curvature
+  (with refraction, `src/shared/params/earth.js`) relative to the camera;
+  physics and raycasts stay flat. Flight goes up to 12× faster high and far
+  from the sites (`flightBoost`). A site outside any region loads as before.
 
 ## Architecture
 

@@ -1,13 +1,12 @@
 // Compass and minimap, top right. The map is the scene itself, drawn from
 // straight above with the baked lighting into a texture (after the required
-// groups load, and again when the rest are in). It stays on the GPU: each
+// groups load, again when groups come or go, and when the area it covers
+// moves: setArea). It stays on the GPU: each
 // frame a disc in the corner of the screen samples it, turned so that the
 // way the player faces is up. The compass letters, the rim and the player's
 // arrow are drawn over it on a small 2D canvas.
 import * as THREE from 'three';
-import { SITE } from './shared/config.js';
 
-const SPAN = SITE.minimap; // m of ground in the map texture, centred on the site's origin
 const PIXELS = 2048; // its size in pixels (0.75 m a pixel at Ollantaytambo, 1 m at Machu Picchu)
 const VIEW = 180; // m across the shown disc while walking
 const FLYING_VIEW = 420; // and while flying
@@ -22,6 +21,9 @@ export function createMinimap(el) {
   el.append(heading);
   const ctx = canvas.getContext('2d');
   let view = VIEW;
+  // The ground in the map texture: SPAN m square about (cx, cz), the active
+  // site's origin in the drawn frame (setArea).
+  let SPAN = 1536, cx = 0, cz = 0;
   let lastText = '';
   let drawn = '';
 
@@ -32,10 +34,7 @@ export function createMinimap(el) {
   target.texture.colorSpace = THREE.SRGBColorSpace;
   // From above the highest peak of any site's tile, down to below its lowest ground.
   const top = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 10, 8000);
-  top.position.set(0, 7000, 0);
   top.up.set(0, 0, -1); // north up, east right
-  top.lookAt(0, 0, 0);
-  top.updateMatrixWorld();
 
   // The disc: a quad whose fragments look up the map around the player.
   const uniforms = {
@@ -80,6 +79,17 @@ export function createMinimap(el) {
   const size = new THREE.Vector2();
 
   return {
+    /** Centres the map on (x, z) with `span` m of ground; returns the area. */
+    setArea(x, z, span) {
+      SPAN = span; cx = x; cz = z;
+      Object.assign(top, { left: -span / 2, right: span / 2, top: span / 2, bottom: -span / 2 });
+      top.updateProjectionMatrix();
+      top.position.set(x, 7000, z);
+      top.lookAt(x, 0, z);
+      top.updateMatrixWorld();
+      return { x, z, span };
+    },
+
     /**
      * Draws the scene from above into the map texture. `show(true)` makes
      * every tile draw its full mesh, `show(false)` restores the culling.
@@ -100,7 +110,7 @@ export function createMinimap(el) {
       const bearing = ((-yaw * 180) / Math.PI % 360 + 360) % 360;
       view += ((flying ? FLYING_VIEW : VIEW) - view) * 0.08;
       const b = (bearing * Math.PI) / 180;
-      uniforms.centre.value.set(0.5 + x / SPAN, 0.5 - z / SPAN);
+      uniforms.centre.value.set(0.5 + (x - cx) / SPAN, 0.5 - (z - cz) / SPAN);
       uniforms.turn.value.set(Math.cos(b), Math.sin(b));
       uniforms.radius.value = view / 2 / SPAN;
       uniforms.edge.value = 2 / px;

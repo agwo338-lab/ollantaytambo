@@ -11,6 +11,11 @@
 // comes to rest after moving, or flight ends, then returns to 1.
 //
 // Crouching (Ctrl or Shift on the ground) slows the walk and lowers the eye.
+//
+// Travel: away from the sites (in a region's corridor) flight speeds up with
+// the height above the ground (flightBoost), so that the 30 km between two
+// sites take a minute or two rather than an hour; the caller passes the
+// factor to stepPlayer.
 
 export const PLAYER = {
   eyeHeight: 1.6,
@@ -35,7 +40,29 @@ export const PLAYER = {
   flyVerticalResponse: 20,
   minFlyScale: 0.25,
   maxFlyScale: 32,
+  // Flight boost away from the sites: one more times the flight speed for
+  // every `boostHeight` m above the ground, up to `maxBoost`, reached over
+  // `boostRamp` m beyond a site's near region (none within it).
+  boostHeight: 40,
+  maxBoost: 12,
+  boostRamp: 1500,
 };
+
+/** The flight speed's factor: the wheel's scale times the boost, up to the wheel's own maximum. */
+export function flightScale(flyScale, boost) {
+  return Math.max(flyScale, Math.min(flyScale * boost, PLAYER.maxFlyScale));
+}
+
+/**
+ * The flight speed factor at `clearance` m above the ground and `away` m
+ * from the nearest site's near region (0 inside it): 1 near the sites and
+ * close to the ground, growing with the height above it out in the open.
+ */
+export function flightBoost(clearance, away) {
+  const ramp = Math.min(1, Math.max(0, away / PLAYER.boostRamp));
+  const byHeight = Math.min(PLAYER.maxBoost, Math.max(1, clearance / PLAYER.boostHeight));
+  return 1 + (byHeight - 1) * ramp;
+}
 
 export function createPlayer({ x = 0, y = 0, z = 0, yaw = 0, pitch = 0 } = {}) {
   return {
@@ -76,8 +103,9 @@ const approach = (v, target, rate, dt) => v + (target - v) * (1 - Math.exp(-rate
  * @param collide optional (x, y, z, dx, dz) => [dx, dz]: clips a horizontal
  *   move from feet position (x, y, z) against solid obstacles. Called once per
  *   axis, Minecraft-style, so the player slides along walls.
+ * @param boost flight speed factor (flightBoost), horizontal and vertical
  */
-export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
+export function stepPlayer(state, input, dt, groundAt, bounds, collide = null, boost = 1) {
   const p = state.position, v = state.velocity;
 
   // Wish direction on the horizontal plane, from yaw only.
@@ -92,11 +120,12 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
   if (wl > 0) { wx /= wl; wz /= wl; }
 
   if (state.flying) {
-    const speed = (state.sprinting ? PLAYER.flySprintSpeed : PLAYER.flySpeed) * state.flyScale;
+    const scale = flightScale(state.flyScale, boost);
+    const speed = (state.sprinting ? PLAYER.flySprintSpeed : PLAYER.flySpeed) * scale;
     v.x = approach(v.x, wx * speed, PLAYER.flyResponse, dt);
     v.z = approach(v.z, wz * speed, PLAYER.flyResponse, dt);
     const vertical = (input.up ? 1 : 0) - (input.down ? 1 : 0);
-    const vTarget = vertical * PLAYER.flyVerticalSpeed * Math.max(1, state.flyScale);
+    const vTarget = vertical * PLAYER.flyVerticalSpeed * Math.max(1, scale);
     v.y = approach(v.y, vTarget, PLAYER.flyVerticalResponse, dt);
     // Sticky altitude: once the keys are released and the residual velocity is
     // tiny, stop exactly rather than creeping.

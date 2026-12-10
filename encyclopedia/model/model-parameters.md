@@ -587,6 +587,17 @@ surface reflectances in red, green and blue.
 | Summits raised to their recorded heights (name, longitude, latitude, height) | (Huayna Picchu, -72.5459857, -13.1566647, 2693); (Machu Picchu mountain, -72.5418769, -13.1747287, 3061); (Putucusi, -72.5347568, -13.1572656, 2620) m | Documented[^osm] | OpenStreetMap nodes 1696000048, 1337820969 and 966961221 and their `ele` tags. Published heights differ by a few tens of metres (Huayna Picchu is often given as about 2,720 m; unsourced recollection); the surface model reads 2,549, 3,000 and 2,519 m at its highest nodes nearby. |
 | Radius of the summit correction | 250 m | Modelling choice | Each summit node is raised to its recorded height and the correction falls off with the square of the distance to nothing at this radius, so the peak sharpens without moving the ridges and saddles round it (the saddle between Huayna Picchu and the llaqta lies about 600 m from the summit). |
 
+## Ground cover rules: Urubamba corridor
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Reading of modern land cover | transition | Modelling choice | East of the transition the dry-valley rules of Ollantaytambo hold, west of it the cloud-forest rules of Machu Picchu; within it the cells take one or the other in patches (fractal noise of 0.2–3 km), not a blend of colours. Both sites' tiles lie wholly on their own side, so the corridor meets each tile with the tile's own reading. |
+| Longitudes between which the cloud-forest reading takes over | (-72.37, -72.4)° | Modelling choice | From ESA WorldCover 2021 on the corridor grid, counted in bands of 0.02° of longitude: below 2,800 m, trees cover 17–28% of the ground from Ollantaytambo to 72.38° W and 50–89% west of 72.38° W, and cropland falls from 38–72% to 0–2% over the same step; between 2,800 and 3,400 m tree cover rises from 9–25% to 60–69% at the same place. The band is the step, about 3.3 km of the gorge, 7 km west of Ollantaytambo's tile and 8 km east of Machu Picchu's. |
+| River widths by OpenStreetMap name; other rivers | (Río Urubamba, 20); (Río Patacancha, 6); (other, 4) m | Modelling choice | Machu Picchu's width of the Urubamba (18 m at Ollantaytambo is within the noise of a 45 m grid). |
+| Height band over which grass turns to puna grassland | (3900, 4300) m | Modelling choice | As at both sites. |
+| Tree crowns on the valley floor lowered to the ground | false | Modelling choice | Not on a 45 m grid: crowns are narrower than a cell. |
+| Trees, shrubs and cacti placed | false | Modelling choice | None in the corridor: it is background, seen from a kilometre or more, and its woods show as the ground's colour. A known limitation where the flight passes low over the gorge. |
+
 ## Trees and shrubs
 
 | Parameter | Value | Basis | Notes |
@@ -639,6 +650,19 @@ surface reflectances in red, green and blue.
 | Atmospheric turbidity | 2.5 Linke-type T | Modelling choice | Preetham et al. (1999) define T = 2 as very clear and T = 3 as clear. A dry-season morning at 2,850 m is taken as between the two; haze from burning belongs to July–September (May research), so the May morning is taken clear. |
 | Skylight on level ground relative to direct sun | 0.163 ratio of illuminances | Modelling choice | Sets the sky's absolute brightness; the Preetham model supplies only its distribution and colour. The value keeps the calibration of the ground-cover model against Sentinel-2. No measurement for the valley has been found. |
 
+## Earth curvature
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Mean radius of the Earth | 6371008.8 m | Documented[^moritz2000] | The mean radius R1 = (2a + b)/3 of the GRS80 ellipsoid. At 13° S the radius of curvature varies between 6,336 and 6,379 km with the bearing; the mean is used for every bearing. |
+| Coefficient of terrestrial refraction | 0.13 | Documented[^hirt2010] | The ratio of the Earth's radius to that of a ray's path; light bending over the curve makes the effective radius R/(1 − k). 0.13 is the standard value used in levelling and survey (after Gauss); measured values range from below 0 near hot ground at midday to above 0.2 under inversions, so the drop at 30 km lies between about 60 and 75 m. |
+
+## Haze
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Visual range of the haze | 80000 m | Modelling choice | The distance at which a dark ridge keeps 2% of its contrast against the horizon sky; the viewer fades the ground's light towards the horizon's radiance by 1 − exp(−3.912 d / range) along the line of sight (Koschmieder's law). Chosen for a clear dry-season morning, the same judgement as the turbidity: ridges 10 km off keep about 60% of their contrast, Machu Picchu's mountains seen from Ollantaytambo (30 km) about 23%. No visibility record for the valley has been found. |
+
 ## References
 
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.
@@ -677,3 +701,5 @@ surface reflectances in red, green and blue.
 [^butkiewicz2023]: Butkiewicz, A. F.; Kaźmierczak, P.; Frąckowiak, H.; Zdun, M. (2023). "Preliminary biometric characteristics of Huacaya alpacas". *Animal Science and Genetics* 19(2): 59–71. doi:10.5604/01.3001.0053.7570.
 [^rofes2000]: Rofes, Juan (2000). "El sacrificio de cuyes en El Yaral, comunidad prehispánica del extremo sur peruano". *Bulletin de l'Institut français d'études andines* 29(1).
 [^floraWiki]: Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).
+[^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
+[^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
