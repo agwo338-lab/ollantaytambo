@@ -244,11 +244,28 @@ history), **dropped**.
 | MP6 | Door and niche dimensions at Machu Picchu | mp-sources 7 | open | |
 | MP7 | Terrace count and wall heights by group; access to the Fletcher et al. lidar | mp-sources 8 | open | |
 | MP8 | Quarry and stone-cutting area: location, relation to conjuntos 12–13 | mp-sources 9 | open | |
-| MP9 | Missing coordinates: Machu Picchu mountain, canal intake, the 16 fountains, main plaza outline, Huayna Picchu terraces | mp-sources 10 | open | |
+| MP9 | Missing coordinates: Machu Picchu mountain, canal intake, the 16 fountains, main plaza outline, Huayna Picchu terraces | mp-sources 10 | partial | mp-build-scope: Machu Picchu mountain summit is OSM node 1337820969 (`ele` 3061.28) |
 | MP10 | House roof pitch (Puelles's 55° is for gable ends) | mp-sources 11 | open | |
 | MP11 | Finer open DEM for Machu Picchu (IGN Peru, ALOS, TanDEM-X, Geoportal) | mp-sources 12 | open | |
 | MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | open | |
 | MP13 | Bingham 1913 plates and map: visual read | mp-sources 14 | open | |
+| MP14 | How Burger et al. 2021 reach 1532 in the paper's body (modelled or conventional) | mp-dating 1 | open | |
+| MP15 | Lane & Marsh 2024 in full: priors, phases, life-history terms, the posterior end | mp-dating 2 | open | |
+| MP16 | Rerun the 26 dates with age-at-death and tissue offsets: probability of use in 1525 | mp-dating 3 | open | |
+| MP17 | Burials after c. 1520: was the 1912 sample selective? | mp-dating 4 | open | |
+| MP18 | The 1568 'more than fifty years' at Piscobamba: Glave & Remy and the Cusco archive originals | mp-dating 5 | open | |
+| MP19 | The 1912 iron, glass, peach and bovine finds: loci, intrusive or 16th-century occupation (Yale Peabody catalogue, Eaton 1916) | mp-dating 6 | open | |
+| MP20 | Verano's chapter in Tomo I: paleopathology of the c. 1524–28 epidemic | mp-dating 7 | open | |
+| MP21 | Royal presence at Machu Picchu in the 1520s; the estate's management after 1471 and 1493 | mp-dating 8 | open | |
+| MP22 | Replies to Lane & Marsh 2024 | mp-dating 9 | open | |
+| MP23 | Summit heights from a national 1:25,000 sheet (Huayna Picchu, Machu Picchu mountain, Putucusi), the datum of OSM `ele`, and the 250 m correction radius | mp-build-scope 1 | open | The bake raises the summits to OSM heights (`mp.terrain`) |
+| MP24 | Direction of the OSM retaining walls in the llaqta extract: consistent with the lower side on the right? | mp-build-scope 2 | open | First task of the terrace build |
+| MP25 | Extent of Inca clearance and terracing beyond today's cleared outline, and what grew on the slopes round the llaqta in the 1520s | mp-build-scope 3 | open | |
+| MP26 | Cloud-forest species, structure and canopy height round the llaqta; what a walker sees at the terrace edge | mp-build-scope 4 | open | Needs a vegetation run |
+| MP27 | Shapes and dimensions of the carved outcrops (Intihuatana, Sacred Rock, Condor, the Torreón's rock, Royal Tomb) | mp-build-scope 5 | open | |
+| MP28 | A ground model under the forest canopy (Fletcher et al. lidar DTM, canopy-height product) | mp-build-scope 6 | open | Related to MP11 |
+| MP29 | The Urubamba below the site: channel width and state in May, boulder bed below Puente Ruinas | mp-build-scope 7 | open | |
+| MP30 | A light-cache dirty check that scales with texels (97 s for a terrain-only relight) | mp-build-scope 8 | open | Engineering, not research |
 
 ## Cusco
 
@@ -262,12 +279,3 @@ history), **dropped**.
 | CU6 | Julian date of Aymoray; who presided at Inti Raymi with the Inca away in the 1520s | cusco-1525 6 | open | |
 | CU7 | Sacsayhuaman's building stages (Kosiba, Hyslop) | cusco-1525 7 | open | |
 | CU8 | Any source dating the plague at Cusco to a month or year | cusco-1525 8 | open | |
-| MP14 | How Burger et al. 2021 reach 1532 in the paper's body (modelled or conventional) | mp-dating 1 | open | |
-| MP15 | Lane & Marsh 2024 in full: priors, phases, life-history terms, the posterior end | mp-dating 2 | open | |
-| MP16 | Rerun the 26 dates with age-at-death and tissue offsets: probability of use in 1525 | mp-dating 3 | open | |
-| MP17 | Burials after c. 1520: was the 1912 sample selective? | mp-dating 4 | open | |
-| MP18 | The 1568 'more than fifty years' at Piscobamba: Glave & Remy and the Cusco archive originals | mp-dating 5 | open | |
-| MP19 | The 1912 iron, glass, peach and bovine finds: loci, intrusive or 16th-century occupation (Yale Peabody catalogue, Eaton 1916) | mp-dating 6 | open | |
-| MP20 | Verano's chapter in Tomo I: paleopathology of the c. 1524–28 epidemic | mp-dating 7 | open | |
-| MP21 | Royal presence at Machu Picchu in the 1520s; the estate's management after 1471 and 1493 | mp-dating 8 | open | |
-| MP22 | Replies to Lane & Marsh 2024 | mp-dating 9 | open | |
