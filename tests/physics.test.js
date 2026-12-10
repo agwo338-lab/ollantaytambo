@@ -50,12 +50,14 @@ test('walking falls under gravity and lands on the ground', () => {
   assert.equal(p.onGround, true);
 });
 
-test('descending onto the ground while flying lands the player', () => {
+test('flying into the ground stops on it but keeps flying', () => {
   const p = createPlayer({ y: 3 });
   p.flying = true;
   run(p, { ...none, down: true }, 2);
-  assert.equal(p.flying, false);
+  assert.equal(p.flying, true);
   assert.equal(p.position.y, 0);
+  run(p, { ...none, up: true }, 0.5);
+  assert.ok(p.position.y > 0.5, 'rises straight off the ground');
 });
 
 test('jump reaches roughly the configured height', () => {

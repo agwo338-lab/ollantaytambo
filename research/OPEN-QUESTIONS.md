@@ -231,3 +231,21 @@ history), **dropped**.
 | A2 | Does CORONA/KH-9 imagery cover the valley (EarthExplorer needs an account)? | data-sources-survey | open | |
 | A3 | Does the AMNH Shippee-Johnson 1931 set contain an Ollantaytambo frame, and under what terms? | data-sources-survey | open | Finding aid returned 403 |
 | A4 | Licence of the UNSAAC repository (Valer thesis); Ministerio de Cultura / Qhapaq Ñan GIS layers: downloadable, licence? | data-sources-survey, construction-details | partial | The Valer thesis PDF is downloadable from repositorio.unsaac.edu.pe; licence not checked. Ministerio de Cultura and Qhapaq Ñan still unreached |
+
+## Machu Picchu
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| MP1 | Date window: Burger 2021 (1420–1532) against Lane & Marsh 2024 (end c. 1495); read both in full | mp-sources 1 | open | |
+| MP2 | Who owned and visited Machu Picchu in the 1520s (Rowe 1990: Pachacuti's lineage; the sitting Inca a visitor) | mp-sources 2 | open | |
+| MP3 | Gasparini & Margolies, Wright's guidebook and *Machu Picchu Revealed*: plans to trace (borrow-only) | mp-sources 3–4 | open | |
+| MP4 | PIAISHM plates in Tomo I: conjunto names against OSM, the ~80 buildings missing from OSM, kancha count | mp-sources 5 | open | |
+| MP5 | Principal Temple: roofed (Puelles) or never roofed (Bingham) | mp-sources 6 | open | |
+| MP6 | Door and niche dimensions at Machu Picchu | mp-sources 7 | open | |
+| MP7 | Terrace count and wall heights by group; access to the Fletcher et al. lidar | mp-sources 8 | open | |
+| MP8 | Quarry and stone-cutting area: location, relation to conjuntos 12–13 | mp-sources 9 | open | |
+| MP9 | Missing coordinates: Machu Picchu mountain, canal intake, the 16 fountains, main plaza outline, Huayna Picchu terraces | mp-sources 10 | open | |
+| MP10 | House roof pitch (Puelles's 55° is for gable ends) | mp-sources 11 | open | |
+| MP11 | Finer open DEM for Machu Picchu (IGN Peru, ALOS, TanDEM-X, Geoportal) | mp-sources 12 | open | |
+| MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | open | |
+| MP13 | Bingham 1913 plates and map: visual read | mp-sources 14 | open | |

@@ -3,11 +3,12 @@
 //
 // Flight: horizontal movement follows the view's yaw only (looking down does
 // not make you descend); Space rises, Shift sinks, and with neither held the
-// altitude stays where it is. Double-tap Space toggles flight; touching the
-// ground while flying lands you. Flight passes through walls but not
-// through the ground; where flight ends inside a wall the caller moves the
-// player out (main.js). The flight speed set with the wheel holds until the
-// player comes to rest after moving, then returns to 1.
+// altitude stays where it is. Double-tap Space toggles flight, and only that
+// ends it: unlike Minecraft, touching the ground does not land you, you
+// skim over it. Flight passes through walls but not through the ground;
+// where flight ends inside a wall the caller moves the player out
+// (main.js). The flight speed set with the wheel holds until the player
+// comes to rest after moving, or flight ends, then returns to 1.
 //
 // Crouching (Ctrl or Shift on the ground) slows the walk and lowers the eye.
 
@@ -57,6 +58,7 @@ export function pressJump(state, timeMs) {
   if (timeMs - state.lastJumpPress < PLAYER.doubleTapMs) {
     state.flying = !state.flying;
     state.velocity.y = 0;
+    if (!state.flying) { state.flyScale = 1; state.flyMoved = false; }
     state.lastJumpPress = -Infinity;
     return true;
   }
@@ -163,7 +165,6 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null) {
       p.y = ground;
       if (v.y < 0) v.y = 0;
       state.onGround = true;
-      if (state.flying && v.y <= 0) { state.flying = false; state.flyScale = 1; state.flyMoved = false; }
     }
   }
 }

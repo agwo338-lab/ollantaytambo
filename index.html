@@ -47,6 +47,16 @@
     body.reading #hud, body.reading #keyhint { left: calc(var(--reader) + 14px); }
     body.reading #lookat { left: calc(50% + var(--reader) / 2); }
     body.reading #overlay { left: var(--reader); }
+    #map { position: fixed; inset: 0; background: #7fa6c4; z-index: 20; font: 13px/1.4 system-ui, sans-serif; color: #fff; }
+    #map[hidden] { display: none; }
+    #map canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    #map .map-title { position: absolute; left: 18px; top: 14px; font: 600 20px/1.2 Georgia, serif; text-shadow: 0 1px 3px #000c; pointer-events: none; }
+    #map .map-title span { display: block; font: 400 12px/1.6 system-ui, sans-serif; color: #f1e9dc; }
+    #map .map-help { position: absolute; right: 18px; bottom: 16px; font-size: 12px; color: #fffc; text-shadow: 0 1px 2px #000c; pointer-events: none; }
+    #map .map-close { position: absolute; right: 12px; top: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #1b1712cc; color: #e8c88a; font: 20px/1 system-ui, sans-serif; cursor: pointer; }
+    #map .map-card { position: absolute; max-width: 260px; padding: .55rem .75rem; background: #1b1712ee; border-radius: 6px; box-shadow: 0 1px 6px #0008; }
+    #map .map-card p { margin: .25rem 0 0; color: #d9cfc2; }
+    body.mapping #overlay, body.mapping #hud, body.mapping #keyhint, body.mapping #minimap { display: none; }
     .chip { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .45em; vertical-align: -0.05em; }
   </style>
 </head>
@@ -59,6 +69,7 @@
   <div id="landmarks"></div>
   <div id="minimap"></div>
   <div id="legend"></div>
+  <div id="map" hidden></div>
   <aside id="reader">
     <iframe id="reader-frame" title="Encyclopedia article"></iframe>
     <button id="reader-close" title="Close (Q)">Q ×</button>
@@ -72,12 +83,13 @@
         <dt>F</dt><dd>Sprint (or double-tap W)</dd>
         <dt>Ctrl</dt><dd>Crouch</dd>
         <dt>Mouse</dt><dd>Look</dd>
-        <dt>Space</dt><dd>Jump; double-tap to fly</dd>
+        <dt>Space</dt><dd>Jump; double-tap to fly or to stop flying</dd>
         <dt>Space / Ctrl</dt><dd>Fly up / down (Shift also sinks); flight passes through walls</dd>
         <dt>Wheel</dt><dd>Flight speed</dd>
         <dt>U</dt><dd>Show how each part is known</dd>
         <dt>Q</dt><dd>Read about where you stand</dd>
         <dt>L</dt><dd>Show or hide place names</dd>
+        <dt>M</dt><dd>Map of the Andes</dd>
         <dt>Esc</dt><dd>Release mouse</dd>
       </dl>
       <p><a href="encyclopedia/index.html" target="_blank">Encyclopedia</a></p>

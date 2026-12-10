@@ -49,10 +49,12 @@ Append `#stats` to the URL for frame time, draw calls and triangle counts.
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
 | L | Show or hide the floating names over the sites (town, plazas, Temple of the Sun, fountains, storehouses) |
+| M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo; Machu Picchu, planned) and where you stand; drag to pan, wheel to zoom, M or Esc to close |
 | Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |
 
-Flight works like Minecraft's creative mode: horizontal movement ignores the
-view's pitch, and touching the ground while flying lands you. Flight passes
+Flight is close to Minecraft's creative mode: horizontal movement ignores the
+view's pitch. Only a double-tap of Space ends it; touching the ground does
+not, you skim over it. Flight passes
 through walls but not the ground; if flight ends inside a wall you are put
 at the nearest point outside it.
 
@@ -68,6 +70,7 @@ drawn from above, and widens while you fly.
 | `src/player/` | Player physics (pure, tested) and DOM input |
 | `src/render/` | Baked-scene shader, sky dome, evidence overlay, `#stats` readout |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/terrain/` |
+| `tools/make-map.py` | Makes the map's base images in `src/map/` (Natural Earth relief, and the Urubamba valley from the DEM); run by hand, output committed |
 | `tools/fetch-osm.mjs` | Downloads OpenStreetMap streets and waterways for the town to `data/osm/` |
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/osm/waterways.json` |
 | `tools/fetch-landcover.mjs` | Downloads ESA WorldCover and a June Sentinel-2 composite, resampled to `data/landcover/` |

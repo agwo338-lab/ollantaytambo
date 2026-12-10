@@ -37,6 +37,20 @@ export const SOURCES = {
     licence: 'Copernicus DEM licence',
     attribution: 'Terrain: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.',
   },
+  naturalEarth: {
+    kind: 'dataset',
+    cite: 'Natural Earth. Cross Blended Hypso with Shaded Relief and Water, 1:50m (HYP_50M_SR_W), version 2.0. https://www.naturalearthdata.com/',
+    licence: 'public domain',
+    attribution: 'Map relief: Natural Earth (public domain).',
+  },
+  hyslop1984: {
+    kind: 'work',
+    cite: 'Hyslop, John (1984). *The Inka Road System*. New York: Academic Press. Map of the network (fig. 1.2), as reproduced in later surveys.',
+  },
+  wikipediaCoords: {
+    kind: 'work',
+    cite: 'Coordinates of sites and towns from the English Wikipedia articles of each place, retrieved 10 December 2026 through the Wikimedia REST API (page summaries).',
+  },
   worldcover: {
     kind: 'dataset',
     cite: 'Zanaga, D. et al. (2022). ESA WorldCover 10 m 2021 v200. doi:10.5281/zenodo.7254221.',

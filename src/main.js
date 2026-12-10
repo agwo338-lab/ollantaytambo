@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
-import { SITE } from './shared/config.js';
+import { SITE, sceneToLonLat } from './shared/config.js';
 import { createPlayer, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
@@ -17,6 +17,7 @@ import { createStats } from './render/stats.js';
 import { createReader } from './reader.js';
 import { createMinimap } from './minimap.js';
 import { createLandmarks } from './landmarks.js';
+import { createAndesMap } from './map/andesMap.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 // The bake's manifest, and its scene files imported as URLs so the build
 // content-hashes them and they can be cached forever.
@@ -281,7 +282,7 @@ const controls = new PlayerControls(player, renderer.domElement);
 const overlay = document.getElementById('overlay');
 overlay.addEventListener('click', () => controls.engage());
 controls.onActiveChange = (active, dragMode) => {
-  overlay.classList.toggle('hidden', active);
+  overlay.classList.toggle('hidden', active || andesMap.open);
   document.body.classList.toggle('drag-look', active && dragMode);
   if (!active && dragMode) status.textContent = 'Click to continue (drag to look)';
 };
@@ -394,6 +395,8 @@ function onKey(e) {
   if (e.code === 'KeyU') toggleEvidence();
   if (e.code === 'KeyQ') toggleReader();
   if (e.code === 'KeyL') landmarks.toggle();
+  if (e.code === 'KeyM') { e.stopPropagation(); toggleMap(); return; }
+  if (e.code === 'Escape' && andesMap.open) { e.stopPropagation(); toggleMap(); return; }
   if (e.code === 'Escape' && reader.open && !controls.active) toggleReader();
 }
 window.addEventListener('keydown', onKey, true);
@@ -446,6 +449,26 @@ const adaptation = new URLSearchParams(location.search).get('adapt') === '0' ? n
     sky.material.uniforms.exposure.value = e;
   });
 const landmarks = createLandmarks(document.getElementById('landmarks'), groundAt, colliders);
+
+// The map (M) frees the mouse while it is open and takes it back on closing.
+const andesMap = createAndesMap(document.getElementById('map'), {
+  where: () => {
+    const { lon, lat } = sceneToLonLat(player.position.x, player.position.z);
+    return { lon, lat, yaw: player.yaw };
+  },
+  onClose: () => toggleMap(),
+});
+function toggleMap() {
+  if (andesMap.open) {
+    andesMap.hide();
+    document.body.classList.remove('mapping');
+    controls.engage();
+  } else {
+    andesMap.show();
+    document.body.classList.add('mapping');
+    controls.disengage();
+  }
+}
 
 let lastFrame = performance.now();
 let wasFlying = false;
