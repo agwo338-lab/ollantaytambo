@@ -887,6 +887,52 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
         if (lev[k] < y) { lev[k] = y; kind[k] = KIND.BANK; }
       });
     });
+    // Cut walls: where a pad is cut into the slope and the ground behind its
+    // edge stands more than P.pad.cutWall above it, a retaining wall holds
+    // the hillside, its face on the pad's edge and its body behind it, its
+    // top level with the ground behind in runs of at most 3 m (no higher
+    // than the greatest riser). Without it the cut is a grid-wide cliff.
+    const CUT = P.pad?.cutWall ?? 0.5;
+    padList.forEach((pd, id) => {
+      let ring = pd.ring.slice();
+      let A = 0;
+      for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; A += a.x * b.z - b.x * a.z; }
+      if (A < 0) ring = ring.reverse(); // the pad on the right, the hillside on the left
+      const L = new Line([...ring, ring[0]]);
+      const behind = (s) => {
+        const q = L.at(s, PB + 0.4), k = nodeAt(q.x, q.z);
+        return k >= 0 && !Number.isNaN(lev[k]) && padOf[k] !== id ? lev[k] : N(q.x, q.z);
+      };
+      const mine = (s) => { const q = L.at(s, -0.6), k = nodeAt(q.x, q.z); return k >= 0 && padOf[k] === id; };
+      const spans = [];
+      let cur = null;
+      for (let s = 0; s <= L.length + 1e-6; s += 0.25) {
+        const q = L.at(Math.min(s, L.length));
+        if (!mine(s) || nearWall(q.x, q.z) || nearStair(q.x, q.z) || behind(s) - pd.y <= CUT) continue;
+        if (!cur || s - cur[1] > 0.5) spans.push((cur = [s, s]));
+        cur[1] = Math.min(s, L.length);
+      }
+      const segs = [];
+      for (const [a, b] of spans.filter(([a, b]) => b - a >= 1)) {
+        const n = Math.ceil((b - a) / 3);
+        for (let i = 0; i < n; i++) {
+          const s0 = a + ((b - a) * i) / n, s1 = a + ((b - a) * (i + 1)) / n;
+          let top = -Infinity;
+          for (let s = s0; s <= s1 + 1e-6; s += 0.25) top = Math.max(top, behind(s));
+          segs.push([s0, s1, Math.min(top, pd.y + P.riser[1])]);
+        }
+      }
+      if (!segs.length) return;
+      pd.cut = { line: L, segs, rise: Math.max(...segs.map((g) => g[2] - pd.y)) };
+      walk({ line: L }, -0.3, PB, (k, c) => {
+        if (kind[k] === KIND.WALL || kind[k] === KIND.SIDE || kind[k] === KIND.STAIR || kind[k] === KIND.LANDING) return;
+        if ((padOf[k] >= 0 && padOf[k] !== id) || (claimOf[k] >= 0 && claimOf[k] !== id)) return;
+        const g = segs.find(([a, b]) => c.s >= a - 0.1 && c.s <= b + 0.1);
+        if (!g) return;
+        lev[k] = c.o < PB / 2 ? pd.y : g[2];
+        kind[k] = KIND.WALL; owner[k] = -1; padOf[k] = id;
+      });
+    });
   }
   // --- Stairs: landings on the treads, flights at the walls ----------------------
   const withWalls = lev.slice();
@@ -1077,6 +1123,10 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       const g = facade(L, s0, s1, { top: pd.y + 0.04, foot: (s) => Math.max(Math.min(lower(s), pd.y - 0.3), pd.y - P.riser[1] - 0.3) - 0.45, batter: TAN_B, head: P.head, body: P.pad?.body ?? 0.9, step: 1.0, rise: 1.0 });
       padWalls.push({ geometry: g.geometry, strip: g.strip, pad: pd, key: pd.plaza ? pd.key : pd.members[0], lowY: lower((s0 + s1) / 2), T: pd.y });
     }
+    for (const [s0, s1, top] of pd.cut?.segs ?? []) {
+      const g = facade(pd.cut.line, s0, s1, { top: top + 0.04, foot: () => pd.y - 0.45, batter: TAN_B, head: P.head, body: P.pad?.body ?? 0.9, step: 1.0, rise: 1.0 });
+      padWalls.push({ geometry: g.geometry, strip: g.strip, pad: pd, cut: true, key: pd.plaza ? pd.key : pd.members[0], lowY: pd.y, T: top });
+    }
   }
   const stepMeshes = [];
   for (const st of stairLines) {
@@ -1115,7 +1165,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     + `risers ${sorted.length ? `${sorted[0].toFixed(1)}–${sorted.at(-1).toFixed(1)} m (median ${sorted[Math.floor(sorted.length / 2)].toFixed(1)})` : 'none'}; `
     + `ground ${Object.entries(counts).map(([k, c]) => `${names[k]} ${(c * S * S / 1e4).toFixed(2)} ha`).join(', ')}; `
     + `${floors.size} claims on ${padList.filter((p) => !p.plaza).length} pads (${['tread', 'plaza', 'fitted'].map((o) => `${[...floors.values()].filter((f) => f.on === o).length} ${o}`).join(', ')}), `
-    + `${padWalls.length} pad walls; plazas ${padList.filter((p) => p.plaza).map((p) => `${p.key.split(':').at(-1)} ${p.y.toFixed(2)}`).join(', ')}; `
+    + `${padWalls.length} pad walls (${padWalls.filter((w) => w.cut).length} on cuts, to ${Math.max(0, ...padList.map((p) => p.cut?.rise ?? 0)).toFixed(1)} m); plazas ${padList.filter((p) => p.plaza).map((p) => `${p.key.split(':').at(-1)} ${p.y.toFixed(2)}`).join(', ')}; `
     + `${((t1 - t0) / 1e3).toFixed(1)} s assigning, ${((t2 - t1) / 1e3).toFixed(1)} s fitting, ${((t3 - t2) / 1e3).toFixed(1)} s ground, ${((t4 - t3) / 1e3).toFixed(1)} s masonry`;
   console.log(report);
   return { holes: patch.holes, ground: patch, walls: wallMeshes, sides: sideMeshes, steps: stepMeshes, padWalls, pads: padList, floors, designed, levelAt: ground, runs, stairs: stairLines,

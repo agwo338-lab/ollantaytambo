@@ -161,7 +161,34 @@ terraces.[^burger2020] Platforms and plazas are short grass worn to earth,
 the grass in the colour satellite imagery gives for today's lawns of the site.
 The elevation model reads the canopy outside the cleared ruin, so walls
 under the forest, and the terraces of Huayna Picchu, are not built; the
-buildings, canal and fountains are later stages.
+canal and fountains are later stages.
+
+The buildings stand on these platforms. Every traced outline outside the
+sacred buildings of the upper town carries a building of the common kind
+Puelles describes for the site: walls of granite fieldstone laid in clay,
+0.85 m thick and battered 4° from the vertical on their outer faces, rising
+2.5 m to the eaves, two gable ends carrying a thatched roof pitched at 55°,
+cylindrical stone pegs set in each gable at 1.4 m intervals, and rafters a
+metre apart.[^puelles] Doorways and niches are trapezoidal, their jambs
+leaning at the 87.5° and 87° Puelles measured; their widths and heights,
+and the number of doors and niches, are the model's choices. The inner
+faces are plastered in the ochre-yellow clay finish Gibaja found under the
+niches of one of the houses; the outer faces are left as
+fieldstone.[^gibaja] Each building takes the rectangle of its outline,
+shortened where a traced wall or the ground crosses it, and its doors face
+the side with the most level open ground before it; outlines 18 m long or
+more are built as halls. The Guardhouse is the three-walled house open on
+one long side that Wright and Valencia describe,[^wright2000] and the
+outline OpenStreetMap names the Mortars group is the *wayrana doble* Puelles
+measured there: two three-walled rooms back to back under one roof,
+7.10 m across the front and 7.70 m from one open front to the other, with a
+divider carried to the ridge 7.50 m above the floor and a pillar 1.10 m square in the middle of each
+open front.[^puelles] Of the 99 outlines, 87 are built: 83 houses, two halls
+and the two *wayranas*. The Torreón, the Principal Temple, the Temple of
+the Three Windows, the Temple of the Condor and the Royal Residence, with
+six outlines of their groups, are left for a later stage, as is one narrow
+outline that overlaps its neighbours. Where a platform is cut into the
+slope, a retaining wall of the same masonry holds the hillside behind it.
 
 ## References
 
@@ -177,4 +204,5 @@ buildings, canal and fountains are later stages.
 [^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*. Boston and New York: Houghton Mifflin, ch. XVII.
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
 [^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
+[^gibaja]: Gibaja Oviedo, Arminda M. (2020). Chapter on the plasters and paints of the llaqta. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 329–330.
 [^osm]: OpenStreetMap contributors. Ways tagged barrier=retaining_wall, highway=steps and building=ruins round Machu Picchu, retrieved 10 December 2026; licensed under the Open Database License 1.0. The convention for retaining walls is on the wiki page Tag:barrier=retaining_wall.

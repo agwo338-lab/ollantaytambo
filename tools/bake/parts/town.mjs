@@ -50,10 +50,10 @@ const TIMBER = T.albedo.timber; // [poles, underside of the mat]
 // The foot of the walls: plaster darkened by splash and dust, darkest at the
 // ground, and darker still on foundations the ground leaves exposed.
 const FOOT = { height: T.wall.footHeight, colour: T.albedo.plasterWorn };
-function footColour(color, h) {
-  if (h >= FOOT.height) return color;
-  const k = Math.max(0, h) / FOOT.height;
-  const dark = FOOT.colour.map((c) => c * (h < 0 ? 0.8 : 0.9));
+function footColour(color, h, foot = FOOT) {
+  if (h >= foot.height) return color;
+  const k = Math.max(0, h) / foot.height;
+  const dark = foot.colour.map((c) => c * (h < 0 ? 0.8 : 0.9));
   return dark.map((c, i) => c + (color[i] - c) * k * k);
 }
 // Each roof's age, as newness from 0 (old) to 1 (new): shares of weathered,
@@ -223,8 +223,10 @@ export const SCENE_FRAME = { map: (x, z) => ({ x, z }), mapNormal: (x, z, nx, nz
  * tells the typological builders where surveyed features take over.
  */
 export class Collector {
-  constructor(ground, claimed = () => false, nearestWall = () => Infinity) {
+  constructor(ground, claimed = () => false, nearestWall = () => Infinity, { foot = FOOT } = {}) {
     this.hf = ground;
+    // The worn foot of the walls: { height, colour } (a site's own stone may darken otherwise).
+    this.foot = foot;
     this.claimed = claimed;
     this.nearestWall = nearestWall;
     this.items = { walls: [], roofs: [], timber: [], fringe: [] };
@@ -304,7 +306,7 @@ export class Collector {
       // the subdivision's diagonal splits, the floor bounce, which falls off
       // with height, showed as diamonds on shaded faces.
       // (Small pieces high on a wall, such as the eave masonry, may ask for a coarser `maxEdge`.)
-      let sub = subdivide(kind === 'walls' ? sliceY(g, [FOOT.height, ...WALL_ROWS, ...(zones?.slices ?? [])]) : g, g.userData.maxEdge ?? MAX_EDGE[kind]);
+      let sub = subdivide(kind === 'walls' ? sliceY(g, [this.foot.height, ...WALL_ROWS, ...(zones?.slices ?? [])]) : g, g.userData.maxEdge ?? MAX_EDGE[kind]);
       // Poles are round: their vertices are shared and their normals smooth;
       // so are the thatch's curved surfaces (./town/thatch.mjs) and the clay
       // caps of the wall heads (coping).
@@ -364,7 +366,7 @@ export class Collector {
         const c = z?.colour ?? (typeof color === 'function' ? color(local[i / 3]) : color);
         if (kind === 'roofs' && n[i + 1] < -0.2) col.set(TIMBER[1], i);
         else if (tint) col.set([c[0] * tint[i], c[1] * tint[i + 1], c[2] * tint[i + 2]], i);
-        else if (kind === 'walls') col.set(footColour(c, local[i / 3]), i);
+        else if (kind === 'walls') col.set(footColour(c, local[i / 3], this.foot), i);
         else col.set(c, i);
         ids[i / 3] = keyOf(z ? z.entry : feature);
       }
@@ -392,33 +394,35 @@ export class Collector {
 
 // Furnishing of walls (Protzen ch. 2 and 13; params in src/shared/params/town.js).
 const DEG = Math.PI / 180;
-const LEAN = { outer: Math.tan(DIM.batter.outer * DEG), inner: Math.tan(DIM.batter.inner * DEG) };
+const leanOf = (dims) => ({ outer: Math.tan(dims.batter.outer * DEG), inner: Math.tan(dims.batter.inner * DEG) });
+const LEAN = leanOf(DIM);
+const TOWN_LEAN = LEAN;
 const NICHE = DIM.niche;
 
 /**
  * `n` niches spread evenly over [from, to] along a wall (fewer if they would
  * crowd closer than their width plus 0.3 m).
  */
-export function nicheRow(n, from, to) {
+export function nicheRow(n, from, to, niche = NICHE) {
   const span = to - from;
-  const k = Math.max(0, Math.min(n, Math.floor(span / (NICHE.width + 0.3))));
-  return Array.from({ length: k }, (_, i) => ({ ...NICHE, at: from + ((i + 0.5) * span) / k }));
+  const k = Math.max(0, Math.min(n, Math.floor(span / (niche.width + 0.3))));
+  return Array.from({ length: k }, (_, i) => ({ ...niche, at: from + ((i + 0.5) * span) / k }));
 }
 
 /** One niche in the middle of each stretch of wall between doors, where it fits. */
-function nichesBetween(length, doors) {
+function nichesBetween(length, doors, niche = NICHE) {
   const cuts = [0, ...[...doors].sort((p, q) => p.at - q.at).flatMap((d) => [d.at - d.width / 2, d.at + d.width / 2]), length];
   const out = [];
   for (let i = 0; i < cuts.length; i += 2) {
     const [x0, x1] = [cuts[i], cuts[i + 1]];
-    if (x1 - x0 >= NICHE.width + 0.6) out.push({ ...NICHE, at: (x0 + x1) / 2 });
+    if (x1 - x0 >= niche.width + 0.6) out.push({ ...niche, at: (x0 + x1) / 2 });
   }
   return out;
 }
 
 /** Three square vents centred at `at`, just under the eave. */
-export function ventsAt(at, eave) {
-  return [-0.7, 0, 0.7].map((o) => ({ at: at + o, bottom: eave - 0.15 - DIM.vent, width: DIM.vent, height: DIM.vent }));
+export function ventsAt(at, eave, vent = DIM.vent) {
+  return [-0.7, 0, 0.7].map((o) => ({ at: at + o, bottom: eave - 0.15 - vent, width: vent, height: vent }));
 }
 
 /**
@@ -428,11 +432,23 @@ export function ventsAt(at, eave) {
  * fit: what the building's walls carry, after the patterns Protzen records
  * for each type (ch. 2): { backNiches, endNiches (per end, per room),
  * frontNiches (one between doors), vents (three under the front eave),
- * gableWindow, gablePegs, rings: [positions along the front's outer face] }.
+ * gableWindow, gablePegs, rings: [positions along the front's outer face],
+ * open: the long sides left open ('front', and 'back' where frontBoth), a
+ * three-walled wayrana, the wall plate spanning the opening between the
+ * gables; pillars: [{ side, at, size, height }] square stone pillars in an
+ * open side, `at` along it from the room's start; legs: false, no leg
+ * frames on the ledges }.
+ *
+ * dims: the dimensions this building takes from the registry (walls'
+ * batter, niches, pegs, vents, gable windows, rings, the roof's frame), the
+ * town's (src/shared/params/town.js) unless a site gives its own.
  */
 export function building({ L, depth, eave, roof, foundation, front = [], back = null, frontBoth = false, divider = null,
-  thickness = DIM.inner, pitch = PITCH, fit = {}, backFace = null, seed = 0, look = roofLook(seed, 0) }) {
+  thickness = DIM.inner, pitch = PITCH, fit = {}, backFace = null, seed = 0, look = roofLook(seed, 0), dims = DIM }) {
   const t = thickness;
+  const D = dims;
+  const LEAN = D === DIM ? TOWN_LEAN : leanOf(D);
+  const open = new Set(fit.open ?? []);
   const TAN = Math.tan(pitch);
   const walls = [];
   // Niches as built, for the life layer: { at, sill, width, height } along a→b, opening on the face `thickness` in.
@@ -440,7 +456,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   // Stone pegs between neighbouring niches on the inner face (Protzen, house C), unless a door or a divider parts them.
   const wall = (o) => {
     const ns = [...(o.niches ?? [])].sort((p, q) => p.at - q.at);
-    const pegs = ns.slice(1).map((n, i) => ({ at: (ns[i].at + n.at) / 2, y: n.sill + DIM.peg.between, face: 'inner', length: DIM.peg.projection, radius: DIM.peg.diameter / 2 }))
+    const pegs = ns.slice(1).map((n, i) => ({ at: (ns[i].at + n.at) / 2, y: n.sill + D.peg.between, face: 'inner', length: D.peg.projection, radius: D.peg.diameter / 2 }))
       .filter((pg) => !(o.doors ?? []).some((d) => Math.abs(d.at - pg.at) < d.width / 2 + 0.2) && pg.at > 0.3 && !o.parted?.(pg.at));
     if (ns.length) niches.push({ a: o.a, b: o.b, inward: o.inward, thickness: o.thickness, niches: ns, pegs });
     return shapeWall({ ...o, pegs: [...(o.pegs ?? []), ...pegs] });
@@ -459,11 +475,11 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const perEnd = (v, k) => (Array.isArray(v) ? v[k] : v) ?? 0;
   const endDoors = (k) => (fit.endDoors?.[k] ?? []).map((d) => ({ ...d, at: d.at + (hasBack ? t : 0.05) - z0 }));
   const endNiches = (k) => (endDoors(k).length
-    ? nichesBetween(depth - z0 - t, endDoors(k)).filter((n) => n.at > (hasBack ? t : 0) + 0.3)
-    : rooms.flatMap(([r0, r1]) => nicheRow(perEnd(fit.endNiches, k), r0 - z0 + 0.3, r1 - z0 - 0.3)));
+    ? nichesBetween(depth - z0 - t, endDoors(k), D.niche).filter((n) => n.at > (hasBack ? t : 0) + 0.3)
+    : rooms.flatMap(([r0, r1]) => nicheRow(perEnd(fit.endNiches, k), r0 - z0 + 0.3, r1 - z0 - 0.3, D.niche)));
   const windows = [];
   if (fit.gableWindow && gable > 1.5) {
-    const W = DIM.gableWindow;
+    const W = D.gableWindow;
     const offsets = divider ? [-(divider.thickness / 2 + W.width / 2 + 0.25), divider.thickness / 2 + W.width / 2 + 0.25] : [0];
     for (const o of offsets) {
       const top = eave + gable - (Math.abs(o) + W.width / 2) * TAN - 0.35;
@@ -472,11 +488,11 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   }
   const gablePegs = [];
   if (fit.gablePegs && gable > 0) {
-    const run = depth / 2, step = DIM.peg.gableSpacing * Math.cos(pitch);
+    const run = depth / 2, step = D.peg.gableSpacing * Math.cos(pitch);
     for (let x = step / 2; x < run - 0.2; x += step) {
       for (const along of [x, depth - x]) {
         const y = eave + Math.min(along, depth - along) * TAN - 0.25;
-        gablePegs.push({ at: along - z0, y, face: 'outer', length: DIM.peg.projection, radius: DIM.peg.diameter / 2 });
+        gablePegs.push({ at: along - z0, y, face: 'outer', length: D.peg.projection, radius: D.peg.diameter / 2 });
       }
     }
   }
@@ -488,21 +504,21 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const runLength = L - 2 * t;
   const frontFit = (doors) => ({
     doors,
-    niches: fit.frontNiches ? nichesBetween(runLength, doors) : [],
-    holes: fit.vents ? ventsAt(runLength / 2, eave) : [],
-    rings: (fit.rings ?? []).map((at) => ({ at, y: DIM.ring, face: 'outer' })),
+    niches: fit.frontNiches ? nichesBetween(runLength, doors, D.niche) : [],
+    holes: fit.vents ? ventsAt(runLength / 2, eave, D.vent) : [],
+    rings: (fit.rings ?? []).map((at) => ({ at, y: D.ring, face: 'outer' })),
   });
-  walls.push(...wall({ ...common, a: { x: t, z: depth }, b: { x: L - t, z: depth }, inward: { x: 0, z: -1 }, ...frontFit(front) }));
-  if (hasBack) {
+  if (!open.has('front')) walls.push(...wall({ ...common, a: { x: t, z: depth }, b: { x: L - t, z: depth }, inward: { x: 0, z: -1 }, ...frontFit(front) }));
+  if (hasBack && !open.has('back')) {
     const backDoors = frontBoth ? back?.doors ?? front : back.doors ?? [];
     walls.push(...wall({ ...common, a: { x: t, z: 0 }, b: { x: L - t, z: 0 }, inward: { x: 0, z: 1 },
-      ...(frontBoth ? frontFit(backDoors) : { doors: backDoors, niches: nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6) }) }));
+      ...(frontBoth ? frontFit(backDoors) : { doors: backDoors, niches: nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6, D.niche) }) }));
   }
   if (divider) {
     // The party wall carried up to the ridge, built as two halves back to
     // back so that each room's face carries its row of niches.
     const dz = depth / 2 - divider.thickness / 2;
-    const n = nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6);
+    const n = nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6, D.niche);
     for (const dir of [-1, 1]) {
       walls.push(...wall({ ...common, batter: null, thickness: divider.thickness / 2, height: eave + dz * TAN,
         a: { x: t, z: depth / 2 }, b: { x: L - t, z: depth / 2 }, inward: { x: 0, z: dir }, niches: n }));
@@ -517,8 +533,14 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const top = (w) => w - eave * (LEAN.outer - LEAN.inner); // wall thickness at the head
   // The back is the building's own wall or a compound wall (`backFace` thick).
   const backT = hasBack ? t : backFace;
-  const R = DIM.roof;
+  const R = D.roof;
   const S = eaveSection({ eave, pitch, ledge: R.ledge, plate: R.plate, rafter: R.rafterDiameter });
+  // Square pillars in an open side, up under the wall plate.
+  for (const pl of fit.pillars ?? []) {
+    const back = pl.side === 'back', zo = back ? lean : depth - lean, x = t + pl.at;
+    walls.push(...shapeWall({ a: { x: x - pl.size / 2, z: zo }, b: { x: x + pl.size / 2, z: zo }, inward: { x: 0, z: back ? 1 : -1 },
+      thickness: pl.size, floor: 0, height: pl.height ?? S.kerb, foundation }));
+  }
   const mat = eave + S.raise;
   // The thatch (./town/thatch.mjs): pieces flagged userData.fringe (the cut
   // eave, ridge caps, straws) are collected as their own kind (Collector.add).
@@ -563,11 +585,11 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     const [ls, ld] = R.legs;
     const f = gableFrame({ ...frame, foot: r.soffit + 0.04, span, length: L, x0: t + 0.2, x1: L - t - 0.2,
       plates: { ...frame.plates, in: [backT ? S.plate.in : null, S.plate.in], ends: t },
-      legs: backT && !divider ? { y: eave, risers: [wB / 2, wF / 2], spacing: ls, radius: ld / 2, purlin: R.purlin } : null });
+      legs: backT && !divider && !open.size && fit.legs !== false ? { y: eave, risers: [wB / 2, wF / 2], spacing: ls, radius: ld / 2, purlin: R.purlin } : null });
     for (const k of ['timber', 'plates', 'legs', 'cords']) f[k] = f[k].map((g) => g.translate(0, 0, lean));
     keep(f);
-    head({ x0: t, x1: L - t, zo: depth - lean, dz: -1, width: wF });
-    if (backT) head({ x0: t, x1: L - t, zo: lean, dz: 1, width: wB });
+    if (!open.has('front')) head({ x0: t, x1: L - t, zo: depth - lean, dz: -1, width: wF });
+    if (backT && !open.has('back')) head({ x0: t, x1: L - t, zo: lean, dz: 1, width: wB });
   } else if (roof === 'hip') {
     const r = hipRoof({ length: L - 2 * lean, span: depth - 2 * lean, ...slab });
     roofs.push(...[...r.thatch, ...r.detail].map((g) => g.translate(lean, 0, lean)));
@@ -597,6 +619,11 @@ const evenly = (length, count, spec) =>
  * corner. `floor` overrides the level taken from the ground; failing that, a
  * hall entered by a gate (`spec.gateAt`, the street point outside it in
  * scene x/z) stands at the street's level plus the sill.
+ * A site's own buildings may give `spec.dims` (building()), `spec.entries`
+ * (feature entries for the pieces: walls, roofs, timber, head, packing,
+ * plate, legs, lashing, cords, capCords; each defaults to `feature`, and the
+ * eave's pieces failing that to the town's) and `spec.zones` (faces of the
+ * walls in another material, as Collector.add takes them).
  */
 export function addBuilding(col, frame, pl, spec, color, feature = null, floor = null) {
   const probes = [[0.5, 0.5], [0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => rotY(u * spec.L, v * spec.depth, pl.theta));
@@ -608,20 +635,21 @@ export function addBuilding(col, frame, pl, spec, color, feature = null, floor =
   const age = roofAge(where), thatch = thatchColour(age);
   const b = building({ ...spec, foundation: site.foundation + (level - site.floor), seed, look: roofLook(seed, age, thatch) });
   const put = (g) => place(g, pl);
-  col.add('walls', frame, b.walls.map(put), color, level, feature);
-  col.add('roofs', frame, b.roofs.map(put), roofColour(spec, b, thatch), level, feature);
-  col.add('timber', frame, b.timber.map(put), TIMBER[0], level, feature);
+  const E = spec.entries ?? {};
+  col.add('walls', frame, b.walls.map(put), color, level, E.walls ?? feature, spec.zones);
+  col.add('roofs', frame, b.roofs.map(put), roofColour(spec, b, thatch), level, E.roofs ?? feature);
+  col.add('timber', frame, b.timber.map(put), TIMBER[0], level, E.timber ?? feature);
   // The eave: rebated heads, packing, plates, legs and lashings.
   const kerbs = b.heads.filter((g) => g.userData.part === 'kerb'), packs = b.heads.filter((g) => g.userData.part === 'packing');
-  col.add('walls', frame, kerbs.map(put), color, level, feature ?? EAVE.head);
-  col.add('walls', frame, packs.map(put), color, level, feature ?? EAVE.packing);
-  col.add('timber', frame, b.plates.map(put), TIMBER[0], level, feature ?? EAVE.plate);
-  if (b.legs.length) col.add('timber', frame, b.legs.map(put), TIMBER[0], level, feature ?? EAVE.legs);
-  col.add('timber', frame, b.lashings.map(put), THATCH[0].map((v) => v * 0.8), level, feature ?? EAVE.lashing);
+  col.add('walls', frame, kerbs.map(put), color, level, E.head ?? feature ?? EAVE.head);
+  col.add('walls', frame, packs.map(put), color, level, E.packing ?? feature ?? EAVE.packing);
+  col.add('timber', frame, b.plates.map(put), TIMBER[0], level, E.plate ?? feature ?? EAVE.plate);
+  if (b.legs.length) col.add('timber', frame, b.legs.map(put), TIMBER[0], level, E.legs ?? feature ?? EAVE.legs);
+  col.add('timber', frame, b.lashings.map(put), THATCH[0].map((v) => v * 0.8), level, E.lashing ?? feature ?? EAVE.lashing);
   // A compound wall behind the building loses its clay cap under the roof.
   if (spec.backFace) col.uncap(frame, pl, spec.L);
-  if (b.cords.length) col.add('timber', frame, b.cords.map(put), THATCH[0], level, feature ?? CORD);
-  if (b.capCords.length) col.add('timber', frame, b.capCords.map(put), THATCH[0].map((v) => v * 0.7), level, feature ?? CAP_CORD);
+  if (b.cords.length) col.add('timber', frame, b.cords.map(put), THATCH[0], level, E.cords ?? feature ?? CORD);
+  if (b.capCords.length) col.add('timber', frame, b.capCords.map(put), THATCH[0].map((v) => v * 0.7), level, E.capCords ?? feature ?? CAP_CORD);
   // The building's frame for the life layer: x' along the length, z' from
   // the back (or the compound wall's outer face, `backFace` in) to the front
   // face at z' = depth. Doors count from x' = thickness.

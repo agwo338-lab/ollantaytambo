@@ -1,0 +1,410 @@
+// The buildings of Machu Picchu's llaqta (stage 2 of
+// research/machu-picchu/2026-12-10-build-scope.md): a house on every building
+// outline OpenStreetMap traces (data/sites/machu-picchu/features/
+// llaqta-buildings.geojson), standing on the level pad the terrace builder
+// gives it (../terraces.mjs, `floors`), with the shared building, roof and
+// thatch code of Ollantaytambo's town (./town.mjs addBuilding). What differs
+// here is in the parameters (src/shared/params/sites/machu-picchu/
+// buildings.js): granite fieldstone walls 0.85 m thick, battered 4°, eaves
+// at 2.5 m, a 55° thatched gable roof on roundwood at 1 m, stone pegs at
+// 1.4 m up the gables (Puelles), the inner faces plastered (Gibaja).
+//
+// Each outline becomes the rectangle in the frame of its longest side,
+// trimmed where it covers little of the outline. The rectangle is then
+// cleared of the ground: where a traced terrace wall or another pad crosses
+// it, or a terrace face rises over its eave just outside, it is shortened
+// from the side that clears it with least loss, and neighbouring buildings
+// are drawn apart to a gap. The doorways open on the long side with most
+// level ground of its own pad before it (towards the other houses of the pad,
+// a kancha's court, where it is shared), or on a gable end where no long
+// side has any. The Guardhouse is a three-walled wayrana open on that side;
+// the outline named the Mortars group takes Puelles's wayrana doble. The
+// sacred buildings of the hanan core are left for the next stage (STAGE3).
+
+import { MP_BUILDINGS, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
+import { inRing, loadFeatures } from '../features.mjs';
+import { addBuilding, Collector, SCENE_FRAME } from './town.mjs';
+
+const B = values(MP_BUILDINGS);
+const TW = values(TOWN);
+const GRANITE = values(MP_TERRACES).albedo.granite;
+const DEG = Math.PI / 180;
+const ARTICLE = 'machu-picchu';
+const LAYER = 'llaqta-buildings';
+
+// Outlines left for stage 3, the hanan core and its fine masonry (claim id ->
+// what it is). Identified by the landmark nodes inside or beside them
+// (src/landmarks.js) and the pads they share.
+const STAGE3 = {
+  b1436032059: 'Torreón (Temple of the Sun): curved wall on its rock',
+  b844863623: 'Torreón group: the room on the Torreón\'s pad, north of it',
+  b1436032057: 'Principal Temple: the outline holding its landmark',
+  b844865406: 'Principal Temple group: the U-shaped outline beside it on the Sacred Plaza',
+  b844865407: 'Temple of the Three Windows',
+  b844865408: 'Sacred Plaza group: the outline on its south-east side',
+  b1436032058: 'Temple of the Condor (its outline takes in the carved rock)',
+  b844863621: 'Royal Residence: the outline holding its landmark',
+  b844863620: 'Royal Residence group (within 10 m of its landmark)',
+  b844863622: 'Royal Residence group (within 10 m of its landmark)',
+  b844863596: 'Royal Residence group (within 10 m of its landmark)',
+};
+const GUARDHOUSE = 'b1591393591';
+const MORTARS = 'b844865413';
+
+// The dimensions building() takes (town.mjs), Machu Picchu's where given.
+const tan = (deg) => Math.tan(deg * DEG);
+const DIMS = {
+  ...TW,
+  inner: B.wall.thickness,
+  batter: B.wall.batter,
+  niche: { width: B.niche.width, topWidth: B.niche.width - 2 * B.niche.height * tan(90 - B.niche.jamb), height: B.niche.height, depth: B.niche.depth, sill: B.niche.sill },
+  peg: { ...TW.peg, ...B.peg },
+  roof: { ...TW.roof, rafterSpacing: B.roof.rafterSpacing },
+};
+const DOOR = { width: B.door.width, topWidth: B.door.width - 2 * B.door.height * tan(90 - B.door.jamb), height: B.door.height };
+
+const dot = (p, v) => p.x * v.x + p.z * v.z;
+const add = (p, v, k = 1) => ({ x: p.x + v.x * k, z: p.z + v.z * k });
+const hash = (s) => {
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return (h >>> 0) / 4294967296;
+};
+
+// Feature entries for the pieces (the bake's feature table).
+const part = (key, label, evidence, source, ref, extra = {}) => ({ key: `llaqta:${key}`, label, kind: 'part', evidence, source, ref, ...extra });
+const ENTRIES = {
+  roofs: part('roofs', 'Thatched gable roof', 'inferred', 'puelles2020',
+    'Most of the buildings were thatched (Wright and Valencia, Tomo I p. 345); gables at 55° and roundwood rafters at about 1 m under ichu (Puelles, Tomo I pp. 429–432); the thatch laid as at Ollantaytambo'),
+  timber: part('roof-frame', 'Roof frame of roundwood: rafters and ridge pole', 'sourced', 'puelles2020', 'Rafter pairs on a ridge pole and wall plates, roundwood at about 1 m (Puelles, Tomo I pp. 430–432)'),
+  plate: part('wall-plate', 'Wall plate on the wall head', 'sourced', 'puelles2020', 'Plate beams under the rafters (Puelles, Tomo I p. 430)'),
+  head: part('eave-head', 'Wall head rebated to a ledge, its outer half raised', 'inferred', 'protzen2014', 'As at Ollantaytambo (Protzen ch. 13, Fig. 13.15)', { pattern: 'granite' }),
+  packing: part('eave-packing', 'Stones and clay packed between the rafter feet', 'choice', null, 'Closes the joint between plate and mat', { pattern: 'granite' }),
+  lashing: part('roof-lashing', 'Cord lashings of the roof frame', 'inferred', 'cobo1895', 'Bk. 14 ch. 3: tied with cords, no nails'),
+  cords: part('gable-cords', 'Cords tying the thatch to the gable pegs', 'inferred', 'puelles2020', 'The roof was lashed to stone pegs set in the gables (Puelles, Tomo I p. 430)'),
+  capCords: part('cap-cords', 'Cords over the ridge cap', 'choice', 'commonsThatch2014', 'A minority of modern caps are tied; nothing Inca is recorded'),
+};
+const PLASTER = { entry: part('plaster', 'Clay plaster with an ochre-yellow finish, inside a house', 'inferred', 'gibaja2020',
+  'Three coats, 2.5 cm, the finish of clay, fine sand and chopped straw: found under the niches of conjunto 14, room 17 (Gibaja, Tomo I p. 329)'), colour: B.wall.plaster };
+
+/**
+ * The plan of an outline: a rectangle in the frame of the side that gives
+ * the least area, trimmed from its sides while their outermost strip covers
+ * less than three quarters of the outline. { origin, e, d, L, depth } with
+ * d = (-e.z, e.x) (the building frame's turn, town.mjs) and L >= depth.
+ */
+function planOf(ring) {
+  let best = null;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    const l = Math.hypot(b.x - a.x, b.z - a.z);
+    if (l < 0.5) continue;
+    const e = { x: (b.x - a.x) / l, z: (b.z - a.z) / l }, d = { x: -e.z, z: e.x };
+    const pe = ring.map((p) => dot(p, e)), pd = ring.map((p) => dot(p, d));
+    const box = { u0: Math.min(...pe), u1: Math.max(...pe), v0: Math.min(...pd), v1: Math.max(...pd) };
+    const area = (box.u1 - box.u0) * (box.v1 - box.v0);
+    if (!best || area < best.area - 1e-6) best = { e, d, box, area };
+  }
+  const { e, d } = best;
+  const box = { ...best.box };
+  const S = 0.25;
+  const at = (u, v) => ({ x: e.x * u + d.x * v, z: e.z * u + d.z * v });
+  const cover = (side) => {
+    const [fixedU, lo, hi, w] = side === 'u0' ? [true, box.v0, box.v1, box.u0 + S / 2] : side === 'u1' ? [true, box.v0, box.v1, box.u1 - S / 2]
+      : side === 'v0' ? [false, box.u0, box.u1, box.v0 + S / 2] : [false, box.u0, box.u1, box.v1 - S / 2];
+    let n = 0, k = 0;
+    for (let t = lo + S / 2; t < hi; t += S, n++) { const p = fixedU ? at(w, t) : at(t, w); if (inRing(ring, p.x, p.z)) k++; }
+    return n ? k / n : 1;
+  };
+  const L0 = best.box.u1 - best.box.u0, D0 = best.box.v1 - best.box.v0;
+  for (let it = 0; it < 200; it++) {
+    const sides = ['u0', 'u1', 'v0', 'v1'].filter((s) => (s[0] === 'u' ? box.u1 - box.u0 > 0.65 * L0 : box.v1 - box.v0 > 0.65 * D0))
+      .map((s) => ({ s, c: cover(s) })).sort((p, q) => p.c - q.c);
+    if (!sides.length || sides[0].c >= 0.75) break;
+    box[sides[0].s] += sides[0].s.endsWith('0') ? S : -S;
+  }
+  return frame(e, d, box);
+}
+function frame(e, d, box) {
+  let r = { e, d, u0: box.u0, u1: box.u1, v0: box.v0, v1: box.v1 };
+  if (r.u1 - r.u0 < r.v1 - r.v0) {
+    // The length runs along d: turn the frame a quarter.
+    const e2 = d, d2 = { x: -e.x, z: -e.z };
+    r = { e: e2, d: d2, u0: box.v0, u1: box.v1, v0: -box.u1, v1: -box.u0 };
+  }
+  return withSize(r);
+}
+const withSize = (r) => ({ ...r, origin: { x: r.e.x * r.u0 + r.d.x * r.v0, z: r.e.z * r.u0 + r.d.z * r.v0 }, L: r.u1 - r.u0, depth: r.v1 - r.v0 });
+const corners = (r) => [[r.u0, r.v0], [r.u1, r.v0], [r.u1, r.v1], [r.u0, r.v1]].map(([u, v]) => ({ x: r.e.x * u + r.d.x * v, z: r.e.z * u + r.d.z * v }));
+const local = (r, p) => ({ u: dot(p, r.e), v: dot(p, r.d) });
+const world = (r, u, v) => ({ x: r.e.x * u + r.d.x * v, z: r.e.z * u + r.d.z * v });
+
+/** Distance between two convex quads (0 where they overlap). */
+function gapBetween(A, B) {
+  const a = corners(A), b = corners(B);
+  if (a.some((p) => inRing(b, p.x, p.z)) || b.some((p) => inRing(a, p.x, p.z))) return 0;
+  const segD = (p, q, s) => { const vx = q.x - p.x, vz = q.z - p.z, l2 = vx * vx + vz * vz; const t = Math.max(0, Math.min(1, ((s.x - p.x) * vx + (s.z - p.z) * vz) / l2)); return Math.hypot(p.x + vx * t - s.x, p.z + vz * t - s.z); };
+  const cross = (p, q, r, s) => { const o = (a1, b1, c1) => Math.sign((b1.x - a1.x) * (c1.z - a1.z) - (b1.z - a1.z) * (c1.x - a1.x)); return o(p, q, r) !== o(p, q, s) && o(r, s, p) !== o(r, s, q); };
+  let m = Infinity;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const [p, q] = [a[i], a[(i + 1) % 4]], [r, s] = [b[j], b[(j + 1) % 4]];
+    if (cross(p, q, r, s)) return 0;
+    m = Math.min(m, segD(p, q, r), segD(r, s, p));
+  }
+  return m;
+}
+
+/**
+ * @param floors Map claim key -> { y, pad, on, claims } (../terraces.mjs)
+ * @param designed (x, z) -> { y, kind, ... } | null: the designed ground
+ * @param groundAt (x, z) -> y: designed ground, else the surface model
+ * @returns {{ parts, report }}
+ */
+export function llaqtaHouses({ floors, designed, groundAt }) {
+  const F = loadFeatures();
+  const claims = F.features.filter((f) => f.layer === LAYER && f.kind === 'claim' && f.ring);
+  const P = B.plan;
+  const skipped = [];
+  const level = (x, z) => designed(x, z)?.y ?? groundAt(x, z);
+
+  // --- Plans ----------------------------------------------------------------
+  const plans = [];
+  for (const f of claims) {
+    if (STAGE3[f.id]) { skipped.push({ id: f.id, why: `stage 3: ${STAGE3[f.id]}` }); continue; }
+    const fl = floors.get(f.key);
+    if (!fl) { skipped.push({ id: f.id, why: 'no pad' }); continue; }
+    let r = planOf(f.ring);
+    if (f.id === MORTARS) {
+      // Puelles's wayrana doble, centred on the outline: its front (along
+      // the ridge) across the outline's short side.
+      const [front, side] = B.wayrana.morteros;
+      const L = front + 2 * B.wall.thickness, D = side;
+      const c = { u: (r.u0 + r.u1) / 2, v: (r.v0 + r.v1) / 2 };
+      r = withSize({ e: r.d, d: { x: -r.e.x, z: -r.e.z }, u0: c.v - L / 2, u1: c.v + L / 2, v0: -c.u - D / 2, v1: -c.u + D / 2 });
+    }
+    plans.push({ f, fl, r, trimmed: 0, area0: r.L * r.depth });
+  }
+
+  // --- Clear the ground ----------------------------------------------------------
+  // Conflicts: inside the walls, ground off the floor; within 0.7 m outside,
+  // ground over the thatch's eave.
+  const conflicts = (r, y) => {
+    let n = 0;
+    const S = 0.25;
+    for (let u = r.u0 - 0.7; u <= r.u1 + 0.7; u += S) {
+      for (let v = r.v0 - 0.7; v <= r.v1 + 0.7; v += S) {
+        const inside = u > r.u0 + 0.1 && u < r.u1 - 0.1 && v > r.v0 + 0.1 && v < r.v1 - 0.1;
+        const out = u < r.u0 || u > r.u1 || v < r.v0 || v > r.v1;
+        if (!inside && !out) continue;
+        const p = world(r, u, v), g = level(p.x, p.z);
+        if (inside ? Math.abs(g - y) > P.clearance : g > y + B.wall.eave - 0.6) n++;
+      }
+    }
+    return n;
+  };
+  const trim = (r, side, k) => withSize({ ...r, [side]: r[side] + (side.endsWith('0') ? k : -k) });
+  const fits = (p, r) => r.L >= (1 - P.shrink) * p.L0 && r.depth >= (1 - P.shrink) * p.D0 && r.L >= 2.5 && r.depth >= 2.4;
+  for (const p of plans) {
+    p.L0 = p.r.L; p.D0 = p.r.depth;
+    if (p.f.id === MORTARS) continue;
+    let c = conflicts(p.r, p.fl.y);
+    p.conflicts0 = c;
+    while (c > 0) {
+      let best = null;
+      for (const s of ['u0', 'u1', 'v0', 'v1']) {
+        const r2 = trim(p.r, s, 0.25);
+        if (!fits(p, r2)) continue;
+        const c2 = conflicts(r2, p.fl.y);
+        const loss = s[0] === 'u' ? r2.depth : r2.L;
+        if (!best || c2 < best.c || (c2 === best.c && loss < best.loss)) best = { r: r2, c: c2, loss };
+      }
+      if (!best || best.c >= c && best.c > 0 && p.trimmed > 8) break;
+      p.r = best.r; c = best.c; p.trimmed++;
+    }
+    p.conflicts = c;
+    if (c > 0) p.skip = `ground crosses it (${c} samples left after shortening by ${(1 - p.r.L * p.r.depth / p.area0) * 100 | 0} %)`;
+  }
+
+  // --- Neighbours apart ------------------------------------------------------------
+  const live = () => plans.filter((p) => !p.skip);
+  for (let pass = 0; pass < 3; pass++) {
+    const L = live();
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const A = L[i], Bp = L[j];
+      if (A.skip || Bp.skip || gapBetween(A.r, Bp.r) >= P.gap - 1e-3) continue;
+      // Shorten the smaller from the side facing the other, as little as clears the gap.
+      const [s, o] = A.r.L * A.r.depth < Bp.r.L * Bp.r.depth ? [A, Bp] : [Bp, A];
+      let done = false;
+      for (const who of [s, o]) {
+        const other = who === s ? o : s;
+        let best = null;
+        for (const side of ['u0', 'u1', 'v0', 'v1']) {
+          for (let k = 0.25; k <= 4; k += 0.25) {
+            const r2 = trim(who.r, side, k);
+            if (!fits(who, r2)) break;
+            if (gapBetween(r2, other.r) >= P.gap - 1e-3 && conflicts(r2, who.fl.y) <= who.conflicts) { if (!best || k < best.k) best = { r: r2, k }; break; }
+          }
+        }
+        if (best) { who.r = best.r; done = true; break; }
+      }
+      if (!done) s.skip = `overlaps ${o.f.id} and cannot be drawn ${P.gap} m apart`;
+    }
+  }
+
+  // --- Doors --------------------------------------------------------------------------
+  const inOther = (p, q) => live().some((o) => o !== p && (() => { const l = local(o.r, q); return l.u > o.r.u0 - 0.3 && l.u < o.r.u1 + 0.3 && l.v > o.r.v0 - 0.3 && l.v < o.r.v1 + 0.3; })());
+  const padCentre = new Map();
+  for (const p of live()) {
+    const c = add(p.r.origin, p.r.e, p.r.L / 2), m = add(c, p.r.d, p.r.depth / 2);
+    const q = padCentre.get(p.fl.pad) ?? { x: 0, z: 0, n: 0 };
+    padCentre.set(p.fl.pad, { x: q.x + m.x, z: q.z + m.z, n: q.n + 1 });
+  }
+  // How open the ground is before a side: level with the floor, not in another building.
+  const sideOpen = (p, side, from, to) => {
+    const r = p.r;
+    const out = [];
+    for (let t = from; t <= to + 1e-6; t += 0.5) {
+      let ok = 0;
+      for (const o of [0.6, 1.2]) {
+        const [u, v] = side === 'front' ? [r.u0 + t, r.v1 + o] : side === 'back' ? [r.u0 + t, r.v0 - o] : side === 'end0' ? [r.u0 - o, r.v0 + t] : [r.u1 + o, r.v0 + t];
+        const q = world(r, u, v);
+        if (Math.abs(level(q.x, q.z) - p.fl.y) <= P.clearance && !inOther(p, q)) ok++;
+      }
+      out.push({ t, ok: ok / 2 });
+    }
+    return out;
+  };
+  const report = { built: { house: 0, hall: 0, wayrana: 0, 'wayrana-doble': 0 }, trimmed: [], doorless: [], endDoor: 0, doors: 0, houses: [] };
+  const col = new Collector({ heightAt: groundAt }, () => false, () => Infinity, { foot: { height: B.wall.foot[0], colour: B.wall.foot[1] } });
+  // The foundation goes down to the lowest ground round the walls.
+  col.ground = (frm, pl, L, depth) => {
+    const [c, s] = [Math.cos(pl.theta), Math.sin(pl.theta)];
+    let min = Infinity;
+    for (let x = 0; x <= L + 1e-6; x += 0.5) for (const z of [0, depth]) min = Math.min(min, groundAt(pl.x + x * c + z * s, pl.z - x * s + z * c));
+    for (let z = 0; z <= depth + 1e-6; z += 0.5) for (const x of [0, L]) min = Math.min(min, groundAt(pl.x + x * c + z * s, pl.z - x * s + z * c));
+    return { floor: 0, foundation: 0.3 - min };
+  };
+
+  for (const p of live()) {
+    const { f, fl } = p;
+    let r = p.r;
+    const id = f.id.slice(1);
+    const t0 = B.wall.thickness;
+    const t = Math.max(B.wall.minThickness, Math.min(t0, (r.depth - B.wall.clearMin) / 2));
+    const kind = f.id === GUARDHOUSE ? 'wayrana' : f.id === MORTARS ? 'wayrana-doble' : r.L >= 18 ? 'hall' : 'house';
+    // The side the doorways (or the open side) face.
+    const run = r.L - 2 * t;
+    const centre = padCentre.get(fl.pad);
+    const mid = add(add(r.origin, r.e, r.L / 2), r.d, r.depth / 2);
+    const others = centre && centre.n > 1 ? { x: (centre.x - mid.x) / (centre.n - 1), z: (centre.z - mid.z) / (centre.n - 1) } : null;
+    const score = (side) => {
+      const s = side === 'front' || side === 'back' ? sideOpen(p, side, t + 0.5, r.L - t - 0.5) : sideOpen(p, side, t + 0.5, r.depth - t - 0.5);
+      const open = s.reduce((a, q) => a + q.ok, 0) / Math.max(1, s.length);
+      const n = side === 'front' ? r.d : side === 'back' ? { x: -r.d.x, z: -r.d.z } : side === 'end0' ? { x: -r.e.x, z: -r.e.z } : r.e;
+      const court = others ? Math.max(0, dot(n, others) / (Math.hypot(others.x, others.z) || 1)) : 0;
+      return { side, s, open, value: (open + 0.25 * court) * (side.startsWith('end') ? 0.6 : 1) };
+    };
+    const sides = (kind === 'wayrana-doble' ? ['front'] : kind === 'wayrana' ? ['front', 'back'] : ['front', 'back', 'end0', 'end1']).map(score).sort((a, b) => b.value - a.value);
+    let pick = sides[0];
+    if (pick.side === 'back') {
+      // Turn the frame half round so that the chosen side is the front.
+      r = withSize({ e: { x: -r.e.x, z: -r.e.z }, d: { x: -r.d.x, z: -r.d.z }, u0: -r.u1, u1: -r.u0, v0: -r.v1, v1: -r.v0 });
+      p.r = r;
+      pick = { ...pick, side: 'front', s: pick.s.map((q) => ({ ...q, t: r.L - q.t })).reverse() };
+    }
+    // Doorways along the side, each moved to the nearest open stretch.
+    const place = (count, s, length) => {
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const want = (length * (i + 1)) / (count + 1);
+        const good = s.filter((q) => q.ok >= 0.5 && q.t > t + DOOR.width / 2 + 0.2 && q.t < length - t - DOOR.width / 2 - 0.2
+          && out.every((d) => Math.abs(d.at - q.t) > DOOR.width + 0.8));
+        const q = good.sort((a, b) => Math.abs(a.t - want) - Math.abs(b.t - want))[0];
+        out.push({ ...DOOR, at: q ? q.t : want });
+      }
+      return out.map((d) => ({ ...d, at: d.at - t })); // building() counts the front from the room's start
+    };
+    const [one, two, per] = B.door.count;
+    const doorCount = run <= one ? 1 : run <= two ? 2 : Math.max(3, Math.round(run / per));
+    let front = [];
+    const endDoors = [[], []];
+    if (kind === 'house' || kind === 'hall') {
+      if (pick.open < 0.15) report.doorless.push(f.id);
+      if (pick.side === 'front') front = place(doorCount, pick.s, r.L);
+      else {
+        report.endDoor++;
+        // Both end walls run along d from the back; their doorways count from the room's start, as on the front.
+        endDoors[pick.side === 'end0' ? 0 : 1] = place(1, pick.s, r.depth);
+      }
+      report.doors += front.length + endDoors.flat().length;
+    }
+    const spacing = B.niche.spacing;
+    const fit = {
+      backNiches: Math.max(1, Math.floor(run / spacing)), endNiches: r.depth - 2 * t > 4 ? 2 : 1, frontNiches: true, gablePegs: true, legs: false, endDoors,
+    };
+    const spec = { L: r.L, depth: r.depth, thickness: t, eave: B.wall.eave, roof: 'gable', pitch: B.roof.pitch * DEG, front, back: { doors: [] }, fit, dims: DIMS, use: 'house' };
+    if (kind === 'wayrana') { fit.open = ['front']; spec.front = []; }
+    if (kind === 'wayrana-doble') {
+      const [, side, rise] = B.wayrana.morteros;
+      const [size] = B.wayrana.pillar;
+      spec.pitch = Math.atan(rise / (side / 2));
+      spec.frontBoth = true;
+      spec.back = { doors: [] };
+      spec.divider = { thickness: t };
+      Object.assign(fit, { open: ['front', 'back'], pillars: [{ side: 'front', at: run / 2, size }, { side: 'back', at: run / 2, size }], backNiches: 2, endNiches: 1, frontNiches: false });
+    }
+    const label = {
+      house: 'House (wasi)', hall: 'Hall (kallanka)',
+      wayrana: 'Guardhouse (Casa del Guardián): a three-walled wayrana', 'wayrana-doble': 'Wayrana doble of the Mortars group',
+    }[kind];
+    const ref = `OpenStreetMap way ${id}: the outline${p.trimmed ? ', shortened clear of the ground round it' : ''}. Granite fieldstone in clay mortar, ${t.toFixed(2)} m thick and battered 4°, eaves at ${B.wall.eave} m (Puelles, Tomo I pp. 418, 432)`
+      + (kind === 'wayrana' ? '; three walls (Wright and Valencia, Tomo I p. 336)' : kind === 'wayrana-doble' ? '; measured by Puelles (Tomo I pp. 435–437)' : '');
+    const walls = { key: f.key, label, kind: 'building', evidence: kind === 'wayrana-doble' ? 'measured' : 'sourced', source: kind === 'wayrana-doble' ? 'puelles2020' : 'osm', ref, pattern: 'granite' };
+    // The inner faces take the plaster: faces whose normal, followed half a
+    // metre, enters the room (niche backs too, not their jambs).
+    const room = { t, L: r.L, depth: r.depth, divider: spec.divider?.thickness ?? 0, open: new Set(fit.open ?? []) };
+    const zones = {
+      slices: [],
+      classify(c, n) {
+        if (Math.abs(n.y) > 0.7) return null;
+        const q = local(r, c), u = q.u - r.u0, v = q.v - r.v0;
+        const h = Math.hypot(n.x, n.z) || 1, nu = (n.x * r.e.x + n.z * r.e.z) / h, nv = (n.x * r.d.x + n.z * r.d.z) / h;
+        const inRoom = (a, b, m) => a > room.t + m && a < room.L - room.t - m && b > (room.open.has('back') ? -1 : room.t) + m && b < (room.open.has('front') ? room.depth + 1 : room.depth - room.t) - m
+          && !(room.divider && Math.abs(b - room.depth / 2) < room.divider / 2 + m);
+        if (inRoom(u, v, 0.05)) return null; // pegs and pillars standing in the room
+        return inRoom(u + 0.5 * nu, v + 0.5 * nv, 0) ? PLASTER : null;
+      },
+    };
+    const pl = { theta: Math.atan2(-r.e.z, r.e.x), x: r.origin.x, z: r.origin.z };
+    const colour = GRANITE.map((c) => c * (0.92 + 0.16 * hash(f.key)));
+    addBuilding(col, SCENE_FRAME, pl, { ...spec, entries: { ...ENTRIES, walls }, zones }, colour, f.key, fl.y);
+    report.built[kind]++;
+    // Where each doorway is (scene x, z, the way out), for checks and the life layer.
+    const out = pick.side === 'front' ? r.d : pick.side === 'end0' ? { x: -r.e.x, z: -r.e.z } : r.e;
+    report.houses.push({ id: f.id, kind, y: fl.y, L: r.L, depth: r.depth, doors: [
+      ...front.map((d) => ({ ...add(add(r.origin, r.e, t + d.at), r.d, r.depth), out })),
+      ...endDoors.flatMap((ds, k) => ds.map((d) => ({ ...add(add(r.origin, r.d, t + d.at), r.e, k ? r.L : 0), out }))),
+    ] });
+    if (p.trimmed) report.trimmed.push(`${f.id} ${p.L0.toFixed(1)}×${p.D0.toFixed(1)} → ${r.L.toFixed(1)}×${r.depth.toFixed(1)} m`);
+  }
+  for (const p of plans) if (p.skip) skipped.push({ id: p.f.id, why: p.skip });
+  const summary = `llaqta houses: ${Object.entries(report.built).map(([k, n]) => `${n} ${k}`).join(', ')}; ${report.doors} doorways (${report.endDoor} in a gable end); `
+    + `${report.trimmed.length} shortened; ${skipped.length} left out: ${skipped.map((s) => `${s.id} (${s.why})`).join('; ')}`
+    + (report.doorless.length ? `; doorways onto little level ground: ${report.doorless.join(', ')}` : '');
+  console.log(summary);
+  if (report.trimmed.length) console.log(`llaqta houses shortened: ${report.trimmed.join('; ')}`);
+
+  const W = col.build('walls'), R = col.build('roofs'), Tm = col.build('timber'), Fr = col.build('fringe');
+  return {
+    report: { ...report, skipped },
+    parts: [
+      W && { name: 'llaqta-houses', label: 'Houses of Machu Picchu', article: ARTICLE, evidence: 'sourced', ...W, surface: 'plaster', collide: 'solid',
+        footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
+      R && { name: 'llaqta-roofs', label: 'Thatched roofs of Machu Picchu', article: ARTICLE, evidence: 'inferred', ...R, surface: 'thatch', collide: 'solid', footprint: 1.25,
+        bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
+      Fr && { name: 'llaqta-fringe', label: 'Thatched roofs of Machu Picchu', article: ARTICLE, evidence: 'inferred', ...Fr, surface: 'thatch', collide: false, footprint: 0.05,
+        bias: 0.01, sky: 1 / 3 },
+      Tm && { name: 'llaqta-timber', label: 'Roof frames of Machu Picchu', article: ARTICLE, evidence: 'sourced', ...Tm, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
+    ].filter(Boolean),
+  };
+}
