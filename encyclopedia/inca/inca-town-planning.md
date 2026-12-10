@@ -225,7 +225,7 @@ and the promontory of Pinkuylluna that keeps a gentle fall,[^protzen-estate]
 and the water channels of its long streets run with that fall, at 2 to 5 cm
 per metre.[^valer] The terraces and rivers of
 Ollantaytambo are described in
-[Landscape of Ollantaytambo in 1536](../ollantaytambo/landscape-of-ollantaytambo-in-1536.md).
+[Landscape of Ollantaytambo](../ollantaytambo/landscape-of-ollantaytambo.md).
 
 Most known sites in the Urubamba Valley belonged to a ruler. Pisaq,
 Ollantaytambo and Machu Picchu are attributed to Pachacuti; Huayllabamba,

@@ -26,9 +26,9 @@ places the harvest festival, which he calls *Ayrihuay*, in April and begins
 his year in the middle of May; the same rite, the bringing in of the maize of
 the field of Sausero at Cusco, falls in April in his account and in May in
 Cobo's.[^molina][^cobo-27] Rowe lists *Ayrihuay* in April and *Aymoray* in
-May, both as festivals of the maize harvest.[^rowe-cal] Whether 20 May 1520 fell in the middle of the harvest
-month or after its festival therefore depends on which chronicler is
-followed.
+May, both as festivals of the maize harvest.[^rowe-cal] Whether 20 May 1520
+fell in the middle of the harvest month or after its festival therefore
+depends on which chronicler is followed.
 
 ## The sun at Ollantaytambo
 
@@ -45,7 +45,7 @@ delay the actual sunrise and advance the sunset.
 | Sunset | 17:38 | 0° | 292° |
 
 The sun's declination was +21.78° and the equation of time +3.5 minutes, so
-09:00 apparent solar time was 08:56 local mean time. The positions are
+09:00 apparent solar time was about 08:56 local mean time. The positions are
 computed with the low-precision solar algorithm of Meeus, which is accurate
 to about 0.01°.[^meeus] Three weeks before the solstice, the morning sun
 stands about 1° higher and 2° further east than on the solstice itself, when
@@ -83,17 +83,17 @@ night.[^rowe-farm][^cobo-maize]
 
 ## Political situation
 
-Sarmiento de Gamboa records that, after a tour of the southern provinces, Huayna Capac learned that the
-peoples of Quito, the Cayambis, the Carangues, the Pastos and the
-Huancavilcas had risen; he levied men from all four quarters of the empire,
-left governors in Cusco and marched north with his sons Atahualpa and Ninan
-Cuyochi. He campaigned in the north until his death at Quito, which Sarmiento
-dates to 1524.[^sarmiento] Betanzos writes that he left Cusco with 50,000 men,
-spent a month at Tumipampa and six years at Quito, where he fell ill and
-died; the editor of his text dates the death to 1527–28.[^betanzos] No source
-places Huayna Capac in May 1520. On Betanzos's account his departure from
-Cusco would fall about 1521–22; Sarmiento gives no year for the start of the
-northern war.
+Sarmiento de Gamboa records that, after a tour of the southern provinces,
+Huayna Capac learned that the peoples of Quito, the Cayambis, the Carangues,
+the Pastos and the Huancavilcas had risen; he levied men from all four
+quarters of the empire, left governors in Cusco and marched north with his
+sons Atahualpa and Ninan Cuyochi. He campaigned in the north until his death
+at Quito, which Sarmiento dates to 1524.[^sarmiento] Betanzos writes that he
+left Cusco with 50,000 men, spent a month at Tumipampa and six years at Quito,
+where he fell ill and died; the editor of his text dates the death to
+1527–28.[^betanzos] No source places Huayna Capac in May 1520. On Betanzos's
+account his departure from Cusco would fall about 1521–22; Sarmiento gives no
+year for the start of the northern war.
 
 The chroniclers' dates for Huayna Capac's death range from the early 1520s
 to 1528: Pedro Pizarro wrote that he had been dead about ten years when the
@@ -108,11 +108,11 @@ Capac's death established.[^mccaa] The war of succession between Huáscar and
 Atahualpa followed, and Francisco Pizarro's company reached Cajamarca on
 16 November 1532.[^civilwar]
 
-Ollantaytambo was the estate of Pachacuti, Huayna Capac's grandfather, and
-after his death it was held by his descendants; each ruler built his own
-estates, and Huayna Capac's lay at Yucay and Urubamba, higher up the
-valley.[^protzen] Who was in the town is described in [People of
-Ollantaytambo in 1520](people-of-ollantaytambo-in-1520.md).
+Ollantaytambo was the estate of Pachacuti, and after his death it was held by
+his descendants; each ruler built his own estates, and Huayna Capac's lay at
+Yucay and Urubamba, higher up the valley.[^protzen] Who was in the town is
+described in [People of Ollantaytambo in
+1520](people-of-ollantaytambo-in-1520.md).
 
 ## Choice of the date
 
@@ -125,7 +125,8 @@ place the occupation between about 1420 and 1532 in Burger and colleagues'
 reading; a Bayesian model of the same dates by Salazar and colleagues ends it
 between 1470 and 1520, with the latest burials about 1520, and a model by Lane
 and Marsh ends it about 1495 (1480–1515).[^burger][^salazar][^lane] A date in
-1520 lies within the first range and at the end of the second. The day was
+1520 lies within the first range, at the end of the second and after the
+third. The day was
 chosen in the maize harvest, the month that Guaman Poma and Cobo place in May,
 rather than on the June solstice, when the Incas held the festival of Inti
 Raymi at Cusco.[^poma][^cobo-27][^garcilaso]
@@ -157,8 +158,8 @@ marked as such in its evidence overlay.
 [^rowe-farm]: Rowe (1946), pp. 212–213.
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chs. 1 and 15 and "Conclusiones".
 [^sarmiento]: Sarmiento de Gamboa, Pedro (1907 [1572]). *History of the Incas*, trans. and ed. Clements R. Markham. Hakluyt Society, 2nd series 22. London. Chs. LIX–LXII.
-[^betanzos]: Betanzos, Juan de (2004 [1551]). *Suma y narración de los Incas*, ed. María del Carmen Martín Rubio. Madrid: Polifemo. Pt. 1 ch. 48 and the editor's note.
-[^mccaa]: McCaa, Robert; Nimlos, Aleta; Hampe Martínez, Teodoro (2004). "Why blame smallpox? The death of the Inca Huayna Capac and the demographic destruction of Tawantinsuyu (ancient Peru)". Paper presented at the annual meeting of the American Historical Association. Table 1 and section "Death of Huayna Capac".
+[^betanzos]: Betanzos, Juan de (1987 [1551]). *Suma y narración de los Incas*, ed. M. del C. Martín Rubio. Madrid: Atlas. Pt. 1 ch. 48 and the editor's note.
+[^mccaa]: McCaa, Robert; Nimlos, Aleta; Hampe Martínez, Teodoro (2004). "Why blame smallpox? The death of the Inca Huayna Capac and the demographic destruction of Tawantinsuyu (ancient Peru)".
 [^civilwar]: "Inca Civil War". *Wikipedia*. https://en.wikipedia.org/wiki/Inca_Civil_War
 [^burger]: Burger, Richard L.; Salazar, Lucy C.; Nesbitt, Jason; Washburn, Eden; Fehren-Schmitz, Lars (2021). "New AMS dates for Machu Picchu: results and implications". *Antiquity* 95 (383): 1265–1279. doi:10.15184/aqy.2021.99
 [^salazar]: Salazar, Lucy C.; Burger, Richard L.; Forst, Janet; et al. (2023). "Insights into the genetic histories and lifeways of Machu Picchu's occupants". *Science Advances* 9. doi:10.1126/sciadv.adg3377

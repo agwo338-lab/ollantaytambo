@@ -168,8 +168,8 @@ degrees.
 
 The Pumatallis terraces follow the walls traced in OpenStreetMap: thirteen
 north of the central stair, one of them placed from Protzen's Fig. 3.2 where
-the trace leaves a gap twice the usual spacing, and fourteen south of it,
-with the central and southern stairs and the walls beside them.[^osm][^protzen]
+the trace leaves a gap twice the usual spacing, and fourteen south of it, with
+the central and southern stairs and the walls beside them.[^osm][^protzen]
 Protzen's plan (Fig. 3.2) draws sixteen walls, narrowing from about 76 m at
 the foot to about 33 m at the head over a depth of about 95 m.[^protzen] No
 heights of the terraces have been published. The model sets each tread on the
@@ -186,19 +186,20 @@ esplanade at the foot is of large fitted blocks.[^protzen] The flight is
 ragged rock edge on the north, and a steep fractured slope closes the south
 side above the southern stair.[^protzen] In the model the hillside that rises
 above the treads at the flanks and the head is bare rock with jointed
-outcrops, into which the walls run; their shapes are a choice. Five small fountains with spouts and basins stand in the lowest walls
-north of the central stair, their form modelled on the Baño de la Ñusta, and
-eleven blocks of green andesite lie in rows of three and four on the top
-terrace, after the "dozens" of finely worked blocks that Llanos found
-there.[^protzen] Whether the terraces were cropped is not established. The model
-shows them in the middle of the maize harvest, after Guaman Poma's drawing of
-the May reaping: up each flight from its foot, treads cut and cleared to
-stubble, then treads of tall stooks of cut stalks, then treads being cut,
-where reapers crouch at the standing maize, the cut stalks lie in handfuls
-behind them and people husk the ears from heaps on cloths, and at the head of
-the flight ripe maize standing dry on the stalk.[^poma] Carriers go down the
-stairs with back-loads and loaded llamas wait at the foot. The order of the
-states and the numbers of people are choices.
+outcrops, into which the walls run; their shapes are a choice. Five small
+fountains with spouts and basins stand in the lowest walls north of the
+central stair, their form modelled on the Baño de la Ñusta, and eleven blocks
+of green andesite lie in rows of three and four on the top terrace, after the
+"dozens" of finely worked blocks that Llanos found there.[^protzen] Whether
+the terraces were cropped is not established. The model shows them in the
+middle of the maize harvest, after Guaman Poma's drawing of the May reaping:
+up each flight from its foot, treads cut and cleared to stubble, then treads
+of tall stooks of cut stalks, then treads being cut, where reapers crouch at
+the standing maize, the cut stalks lie in handfuls behind them and people husk
+the ears from heaps on cloths, and at the head of the flight ripe maize
+standing dry on the stalk.[^poma] Carriers go down the stairs with back-loads
+and loaded llamas wait at the foot. The order of the states and the numbers of
+people are choices.
 
 At the head of the flight the stairs divide. At a fork beside the Andenes
 Bisagra the southern stair sends one branch to the Temple sector, while the

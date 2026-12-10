@@ -58,10 +58,13 @@ choices. The blocks facing the plaza carry the [great halls](great-halls.md).
 
 The compounds are read as lodging and service space for the estate, an
 inference from their plan. Their households keep the plain kit of the commoner
-house, with one painted vessel in twenty and no *duho*. The woman of the house
-is at home in about two households in three, against nine in ten in the south,
-as in lodgings left part empty with the levy away; the share is a choice,
-listed in [Model parameters](../model/model-parameters.md). The household scenes are
+house, with one painted vessel in twenty and no *duho*. On the model's
+date, 20 May 1520, the compounds are nearly full with people come to the
+estate for the harvest and the works on [Temple Hill](temple-hill.md): one
+household in ten is away from its door, and in the rest the woman of the
+house is at home in half, as in the south, the others being at the fields.
+The shares are choices, listed in [Model
+parameters](../model/model-parameters.md). The household scenes are
 described in [Daily life in the kanchas](daily-life-in-the-kanchas.md).
 
 ## References

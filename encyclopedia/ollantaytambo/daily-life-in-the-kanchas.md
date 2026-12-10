@@ -56,11 +56,11 @@ lids.[^bastante]
 Maize and other grain were ground on a broad flat stone with a rocking upper
 stone. Cobo describes the rocker as a half-moon two palmos long, one wide and
 three or four fingers thick, held by its corners and rocked from side to side
-over the grain; the pair was called *maray*, the lower stone *callacha*.[^cobo-4]
-Rowe gives rockers 30–80 cm long and 20–40 cm high, and the grinding face as
-about 20 cm above the ground, with the grinder kneeling before
-it.[^rowe-food] Grinding stones occur at Machu Picchu in rooms that also hold
-cooking pottery.[^bastante]
+over the grain; the pair was called *maray*, the lower stone
+*callacha*.[^cobo-4] Rowe gives rockers 30–80 cm long and 20–40 cm high, and
+the grinding face as about 20 cm above the ground, with the grinder kneeling
+before it.[^rowe-food] Grinding stones occur at Machu Picchu in rooms that
+also hold cooking pottery.[^bastante]
 
 ## Storage
 
@@ -178,21 +178,27 @@ and set it down on its feet where she worked.[^cobo-6] A child old enough to
 crawl was not carried but put in a pit in the ground, chest-deep and lined
 with old rags, with toys set before it.[^garcilaso-4]
 
-Guaman Poma's calendar makes June the month in which the harvest was carried
-in and stored, roofs were renewed and houses cleaned, and in which officials
-took account of each household's food, herbs, firewood, straw, guinea pigs
-and ducks on a knotted cord.[^guamanpoma] Excavated households in the Mantaro
+In Guaman Poma's calendar May is the month in which the maize was heaped,
+husked and shelled and sorted into seed, first-class, empty and grub-eaten
+grain, each lot stored apart, and in which the food was carried to the houses
+and storehouses; June is the month in which roofs were renewed and houses
+cleaned, and in which officials took account of each household's food, herbs,
+firewood, straw, guinea pigs and ducks on a knotted cord.[^guamanpoma] Garcilaso
+writes that the shelling of the maize was the work given to the
+blind.[^garcilaso-5-13] Excavated households in the Mantaro
 valley kept their middens along the patio walls and in corners, with ash
 tipped beside the doorways, and left the centre of the patio trodden and
 nearly free of debris.[^cane]
 
 ## The season
 
-The June solstice fell in the season after the maize harvest. Cobo places the
-cutting of the maize and its carrying to the houses in May, the month of
-*Hatun Cusqui* and the *Aymoray* festival.[^cobo-27] Potatoes were harvested in
-May and June and freeze-dried into chuño by spreading them on the ground to
-take the sun by day and the frost by night.[^cobo-maize]
+Cobo places the cutting of the maize and its carrying to the houses in May,
+the month of *Hatun Cusqui* and the *Aymoray* festival, when each household
+also set aside a small bin of chosen maize, the *Mamasara*.[^cobo-27] Rowe
+writes that men and women harvested the maize together and that the grain was
+taken from the ears and stored in the house.[^rowe-farm] Potatoes were
+harvested in May and June and freeze-dried into chuño by spreading them on
+the ground to take the sun by day and the frost by night.[^cobo-maize]
 
 ## Rank and craft
 
@@ -200,12 +206,12 @@ Who lived in the kanchas of Ollantaytambo is not known. Protzen, following
 Niles, reads their size, their street walls of fitted stone and their
 double-jambed gateways as marks of a class of high status, which could have
 been administrators, accountants and specialists with their families, or
-nobles from Cusco; no excavation inside a kancha has identified the
-occupants of any one.[^protzen-1] At Huánuco Pampa, Craig Morris found the
-cooking equipment of ordinary houses much alike: large jars, sooted cooking
-pots and serving bowls, with little paint, while painted wares were far more
-common in offering and elite contexts.[^morris-houses] Besides the *duho*
-and the painted walls of chiefs' houses noted above, Protzen describes a black band
+nobles from Cusco; no excavation inside a kancha has identified the occupants
+of any one.[^protzen-1] At Huánuco Pampa, Craig Morris found the cooking
+equipment of ordinary houses much alike: large jars, sooted cooking pots and
+serving bowls, with little paint, while painted wares were far more common in
+offering and elite contexts.[^morris-houses] Besides the *duho* and the
+painted walls of chiefs' houses noted above, Protzen describes a black band
 painted across walls and niches at the Qorikancha in Cusco and at the fort of
 Choqana.[^protzen-13]
 
@@ -246,30 +252,32 @@ small jar, gourd bowls or cups. Each dwelling keeps a small clay bin with a
 cloth-wrapped bundle of maize in a far corner, after Cobo's account of the
 *Mamasara*. Guinea pigs run on the floors of the houses with a stove.
 
-The courts are filled from the households rather than scattered with
-objects. Each house with a narrow door into a court is a household whose
-members at home are drawn first (the women and children nearly always, an
-old person in about half, an adult man in few, since the men were levied to
-the siege of Cusco), and then the state of its morning at nine o'clock: a
-meal just ending before the door, spinning or weaving, grinding, shelling
-and sorting maize, brewing chicha by a fire, minding an infant in its cradle
-or a toddler in its pit, repairing cord and thatch, or resting, with a few
-houses shut while their people are at the fields or the water. Each task is
-laid out as a group before its door, with its tools, vessels and leftovers
-where the work would put them, and sited in the morning sun or in shade by
-a ray test against the walls and roofs. The traces of the morning follow:
-a broom and sweepings at some doors, small ash patches at the wall feet,
-fodder before the houses with guinea pigs, and in one court the June count
-of a household's stores. Girls carry water jars on their backs in the
-streets. Sizes follow Cobo, Rowe, Bingham and museum pieces where they give
-them; the shares of each household state, the counts per house and the
-layout of each task are choices.
+The courts are filled from the households rather than scattered with objects.
+The model shows the morning of 20 May 1520, in the maize harvest (see [The
+morning of 20 May 1520](morning-of-20-may-1520.md)). Each house with a narrow
+door into a court is a household whose members at home are drawn first (the
+woman in half the households, the rest being at the fields, an old person in
+about two in three, an adult man in a quarter), and then the state of its
+morning at nine o'clock: husking, shelling and sorting maize, the commonest, a
+meal just ending before the door, spinning or weaving, grinding, brewing
+chicha by a fire, minding an infant in its cradle or a toddler in its pit,
+cord work, or resting. Where the woman is out, an old person at home usually
+shells the harvest; otherwise the house is shut with its cane hurdle. Each
+task is laid out as a group before its door, with its tools, vessels and
+leftovers where the work would put them, and sited in the morning sun or in
+shade by a ray test against the walls and roofs. The traces of the morning
+follow: a broom and sweepings at some doors, small ash patches at the wall
+feet, fodder before the houses with guinea pigs, and in about one court in
+twenty-five an official counting a household's stores. Girls carry water jars
+on their backs in the streets. Sizes follow Cobo, Rowe, Bingham and museum
+pieces where they give them; the shares of each household state, the counts
+per house and the layout of each task are choices.
 
 The southern kanchas are graded by rank, a modelling choice: a quarter of
 them, nearest the plaza, house a lord, half an official or specialist
 family and a quarter retainers, while the compounds of the northern blocks
-keep the plainer household and stand a third empty. Before the principal
-house of each lord's kancha an old man sits on a *duho* at his meal, a
+keep the plainer household and are nearly full. Before the principal
+house of each lord's kancha an elder sits on a *duho* at his meal, a
 mantle laid before him with a painted plate and a cup, a girl kneeling to
 serve and women bringing the dishes. About half the stored aryballoi and
 plates in a lord's houses are painted, a quarter in an official's and one in
@@ -282,25 +290,26 @@ to the estate's accountants, who squat with their knotted cords (*khipu*)
 round a cloth of counting pebbles before the administrator; another to women
 weaving at a loom before every door, with a brewery of fermenting jars, a
 fire and two grinding stones, after Huánuco Pampa VB5. Neither use is
-attested at Ollantaytambo. Bedding and bundles lie in a few bays of the
-great halls on the plaza, as lodging lightly used with the levy away.
+attested at Ollantaytambo. Bedding and bundles lie in most bays of the
+great halls on the plaza, the lodging of people on their labour turn, who
+are out at work.
 
 Cane hurdles lean beside some doorways and bundles of maize stalks against
 some fronts; clay grain bins stand in the court corners. Ducks keep to the
 courts, dogs lie in the courts and streets, and a girl drives a few llamas
 through the streets; there are no corrals in the courts. Llama sizes follow
-the measured k'ara llamas, coat colours and counts are choices. The people
-are described in
-[People of Ollantaytambo in 1536](people-of-ollantaytambo-in-1536.md). About three
-house doors in ten have a trade emblem hung beside them, after Betanzos: a
-llama's jaw, a bunch of cobs, feathers with an egg or a coiled sling. Some
-empty niches hold a stone llama after the Metropolitan Museum's piece, a few
-grain bins carry a banded cloth and cobs on the lid, some courts have a
-stack of dung cakes, a cantuta bush or a blanket on a cord between two facing
-stone rings, and bundles of firewood lean on the street walls. All of these
-placements are choices; there are no hangings, curtains, benches or plants
-in pots, and no festival decoration, since none is recorded for the town on
-that day. The values are listed in [Model parameters](../model/model-parameters.md).
+the measured k'ara llamas, coat colours and counts are choices. The people are
+described in [People of Ollantaytambo in
+1520](people-of-ollantaytambo-in-1520.md). About three house doors in ten have
+a trade emblem hung beside them, after Betanzos: a llama's jaw, a bunch of
+cobs, feathers with an egg or a coiled sling. Some empty niches hold a stone
+llama after the Metropolitan Museum's piece, a few grain bins carry a banded
+cloth and cobs on the lid, some courts have a stack of dung cakes, a cantuta
+bush or a blanket on a cord between two facing stone rings, and bundles of
+firewood lean on the street walls. All of these placements are choices; there
+are no hangings, curtains, benches or plants in pots, and no festival
+decoration, since none is recorded for the town on that day. The values are
+listed in [Model parameters](../model/model-parameters.md).
 
 ## References
 
@@ -337,9 +346,11 @@ that day. The values are listed in [Model parameters](../model/model-parameters.
 [^arriaga-3]: Arriaga, Pablo José de (1621). *Extirpación de la idolatría del Pirú*. Lima: Gerónymo de Contreras. Ch. 3.
 [^met-conopa]: Metropolitan Museum of Art, New York, object 314823, "Conopa (votive effigy)", Inca, stone, 6.4 × 4.4 × 9.5 cm.
 [^cobo-5-37]: Cobo (1890–95), Bk. 5 ch. 37, vol. 1.
+[^garcilaso-5-13]: Garcilaso de la Vega, Inca (1918 [1609]). *Los comentarios reales de los Incas*, ed. Horacio H. Urteaga. Lima. Tomo II, Bk. V ch. XIII, pp. 87–88.
+[^rowe-farm]: Rowe (1946), pp. 212–213.
 [^garcilaso-4]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. IV chs. 12–13.
 [^garcilaso-6]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. VI ch. 1.
-[^guamanpoma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 245–249, 1156. https://poma.kb.dk/
+[^guamanpoma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 245–249, 1153, 1156. https://poma.kb.dk/
 [^protzen-1]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Ch. 1, "El asentamiento".
 [^protzen-13]: Protzen (2014), ch. 13 and Fig. 13.24.
 [^morris-houses]: Morris, Craig (2013). *El palacio, la plaza y la fiesta en el Imperio inca*. Lima: Instituto de Estudios Peruanos / Fondo Editorial PUCP. Pp. 40–42.

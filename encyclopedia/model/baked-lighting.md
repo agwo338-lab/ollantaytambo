@@ -2,7 +2,7 @@
 
 The **baked lighting** of the Ollantaytambo reconstruction is computed once,
 offline, for the scene's fixed moment of 09:00 local apparent solar time on
-11 June 1536. The browser applies no lights of its own: every surface is drawn
+[20 May 1520](../ollantaytambo/morning-of-20-may-1520.md) (Julian). The browser applies no lights of its own: every surface is drawn
 from light stored in its vertices and, for direct sun on upward-facing
 ground and roofs, in shadow textures.
 

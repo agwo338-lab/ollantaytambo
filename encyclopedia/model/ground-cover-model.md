@@ -1,9 +1,13 @@
 # Ground-cover model
 
 The **ground-cover model** of the Ollantaytambo reconstruction decides what
-covers each part of the terrain in June 1536, what colour it is, and where
-trees, shrubs and cacti stand. It starts from modern satellite land cover and
-imagery and replaces the features that did not exist in 1536.
+covers each part of the terrain in the Inca period, what colour it is, and
+where trees, shrubs and cacti stand. It starts from modern satellite land
+cover and imagery and replaces the features that did not exist before the
+Spanish conquest. The model's date is
+[20 May 1520](../ollantaytambo/morning-of-20-may-1520.md) (Julian; 30 May
+in the Gregorian calendar), a few days before the earliest of the satellite
+scenes it uses.
 
 ## Source data
 
@@ -25,12 +29,12 @@ Watercourses come from OpenStreetMap.[^osm] `tools/fetch-landcover.mjs` and
 `tools/fetch-waterways.mjs` regenerate the data in `data/sites/ollantaytambo/landcover/` and
 `data/sites/ollantaytambo/osm/`.
 
-## Cover in 1536
+## Cover in the Inca period
 
-Each cell's modern class is mapped to a cover of 1536 using its height, slope
-and distance to the nearest river or stream:
+Each cell's modern class is mapped to an Inca-period cover using its height,
+slope and distance to the nearest river or stream:
 
-| Modern class | Cover in 1536 |
+| Modern class | Inca-period cover |
 |---|---|
 | Cropland on slopes under 10° | Valley-floor fields after the maize harvest |
 | Cropland on steeper slopes | Terraced fields |
@@ -47,8 +51,7 @@ The mapping removes the modern town and roads, and the eucalyptus
 plantations that now cover much of the wooded ground on the slopes.
 *Eucalyptus globulus*, native to south-eastern Australia, was planted in Peru
 only from the nineteenth century.[^eucalyptus] Valley-floor fields stand for
-the irrigated maize lands of the Inca period, which in June lay harvested or
-fallow (see [Landscape of Ollantaytambo in 1536](../ollantaytambo/landscape-of-ollantaytambo-in-1536.md)).
+the irrigated maize lands of the Inca period, shown harvested or fallow (see [Landscape of Ollantaytambo](../ollantaytambo/landscape-of-ollantaytambo.md)).
 
 ## Colour
 
@@ -127,9 +130,13 @@ and the shadow it casts.
 
 - The imagery records the modern valley. Field shades follow modern crops,
   and slopes that are now grazed or burned keep their present colour.
-- Inca terraces and field walls are not modelled as geometry.
-- The extent of woodland in 1536, and the density of each species, are not
-  documented; placement follows present-day ecology.
+- Apart from the Pumatallis flight below Temple Hill, Inca terraces and
+  field walls are not modelled as geometry.
+- The extent of woodland in the Inca period, and the density of each
+  species, are not documented; placement follows present-day ecology.
+- The valley-floor fields are all shown after the harvest, although the
+  model's date falls in the month of the maize harvest; only the Pumatallis
+  terraces show the harvest in progress.
 
 ## References
 

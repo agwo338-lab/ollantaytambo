@@ -36,9 +36,10 @@ gold, cloth and livestock down to firewood, so closely that not a pair of
 sandals could be hidden, and that in every valley the lodgings held as many
 accountants as there were lords, who closed their accounts every four
 months.[^cieza] Guaman Poma draws an administrator holding up a long khipu to
-the Inca before the state storehouses (*qollqa*), and describes the June
-inspection in which officials took account of each household's food, firewood,
-guinea pigs and ducks on a knotted cord.[^poma] At Huánuco Pampa, Morris
+the Inca before the state storehouses (*qollqa*). He describes an inspection
+of the communities' stores and herds in May, after the harvest was carried
+in, and one in June in which officials took account of each household's food,
+firewood, guinea pigs and ducks on a knotted cord.[^poma] At Huánuco Pampa, Morris
 describes three long buildings of about 35 by 8 m, one with wide doors facing
 the storehouses, with low stone benches against their walls; 60–80 per cent of
 their pottery was large storage jars. He interprets them as the place where
@@ -69,6 +70,6 @@ parameters](../model/model-parameters.md).
 [^garcilaso]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Bk. VI ch. 8.
 [^acosta]: Acosta, José de (1590). *Historia natural y moral de las Indias*. Seville: Juan de León. Bk. VI ch. 8.
 [^rowe]: Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2. Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330; here p. 326.
-[^poma]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 249, 335–336, 360–361. https://poma.kb.dk/
+[^poma]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4º, pp. 247, 249, 335–336, 360–361. https://poma.kb.dk/
 [^cieza]: Cieza de León, Pedro de (1880 [c. 1553]). *Segunda parte de la Crónica del Perú, que trata del señorío de los Incas Yupanquis*, ed. Marcos Jiménez de la Espada. Madrid. Chs. 12 and 20.
 [^morris]: Morris, Craig (2013). *El palacio, la plaza y la fiesta en el Imperio inca*. Lima: Instituto de Estudios Peruanos / Fondo Editorial PUCP. P. 41.

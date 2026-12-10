@@ -1,9 +1,9 @@
 # Landscape of Ollantaytambo
 
 The **landscape of Ollantaytambo** in the Inca period differed from the
-present one mainly in its plants, animals and watercourses. The valley lacked the eucalyptus,
-Old World crops and livestock introduced after the Spanish conquest, and its
-rivers ran in channels built by the Incas.
+present one mainly in its plants, animals and watercourses. The valley lacked
+the eucalyptus, Old World crops and livestock introduced after the Spanish
+conquest, and its rivers ran in channels built by the Incas.
 
 ## Rivers
 
@@ -19,9 +19,9 @@ course in the Inca period has been mapped.
 
 Eucalyptus, now the most widely planted tree around Cusco, was introduced from
 Australia in the nineteenth century and planted widely from the 1960s
-onwards.[^eucalyptus-intro][^eucalyptus] Wheat, barley, broad beans and alfalfa, and sheep,
-cattle, horses and pigs, all arrived after the conquest; grazing livestock later
-damaged the terrace walls.[^antiquity]
+onwards.[^eucalyptus-intro][^eucalyptus] Wheat, barley, broad beans and
+alfalfa, and sheep, cattle, horses and pigs, all arrived after the conquest;
+grazing livestock later damaged the terrace walls.[^antiquity]
 
 Native trees included the molle (*Schinus molle*), whose fruit the Incas used
 for a drink and syrup,[^molle] and the alder *Alnus acuminata*.[^queuna]

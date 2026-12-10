@@ -11,8 +11,9 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 - [Water works of Temple Hill](ollantaytambo/water-works-of-temple-hill.md)
 - [Storehouses of Pinkuylluna](ollantaytambo/storehouses-of-pinkuylluna.md)
 - [Defences of Ollantaytambo](ollantaytambo/defences-of-ollantaytambo.md)
-- [Landscape of Ollantaytambo in 1536](ollantaytambo/landscape-of-ollantaytambo-in-1536.md)
-- [June solstice of 1536](ollantaytambo/june-solstice-of-1536.md)
+- [Landscape of Ollantaytambo](ollantaytambo/landscape-of-ollantaytambo.md)
+- [The morning of 20 May 1520](ollantaytambo/morning-of-20-may-1520.md)
+- [People of Ollantaytambo in 1520](ollantaytambo/people-of-ollantaytambo-in-1520.md)
 - [People of Ollantaytambo in 1536](ollantaytambo/people-of-ollantaytambo-in-1536.md)
 
 ### Inca towns and building
@@ -62,5 +63,5 @@ Articles follow the conventions of Wikipedia.
   Julian calendar, with the proleptic Gregorian date in parentheses where it
   matters. Quechua place names follow the spelling of the cited sources, with
   common variants given once in the lead.
-- **Files.** Lowercase, hyphenated titles: `june-solstice-of-1536.md`. Add
+- **Files.** Lowercase, hyphenated titles: `morning-of-20-may-1520.md`. Add
   every new article to the list above.

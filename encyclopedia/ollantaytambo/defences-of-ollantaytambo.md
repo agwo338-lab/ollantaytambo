@@ -68,8 +68,10 @@ Pizarro's account names the Urubamba.[^pizarro][^battle]
 
 ## In the model
 
-The model is set in June 1536, earlier than any source places the
-fortification, and does not show the defensive works.
+The model is set on [20 May 1520](morning-of-20-may-1520.md), sixteen years
+before Manco Inca's rebellion. It shows none of the works attributed to him
+and no garrison. The terraces, walls, gates and forts east of the town are
+not modelled.
 
 ## References
 
