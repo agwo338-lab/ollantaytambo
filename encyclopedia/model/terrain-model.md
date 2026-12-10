@@ -100,7 +100,10 @@ less in hollows and gully floors, which are drawn darker and greener. Rock
 exposures are mostly smaller than the satellite imagery's 10 m pixels: only
 about 2.5 % of the ground steeper than 35° round Ollantaytambo, and 0.4 %
 round Machu Picchu, reads as rock in it, so the outcrops are drawn from the
-slope's shape rather than taken from the land-cover map. Their colour is that
+slope's shape rather than taken from the land-cover map. The land-cover map
+decides only how much of it shows: all of it on grass and scree, little under
+shrubs, and almost none under woodland and the cloud forest round Machu
+Picchu, whose steep slopes are rooted over rather than bare. Their colour is that
 of the least vegetated steep pixels in the imagery,[^sentinel2] warm grey on
 the slates, schists and quartzites of the Ollantaytambo Formation round
 Ollantaytambo and neutral grey on the granite of the Machu Picchu

@@ -158,7 +158,7 @@ export function loadTerrain() {
   const albedo = new Float32Array(n * n * 3);
   for (let i = 0; i < n * n; i++) albedo.set(albedoAt(positions[i * 3], positions[i * 3 + 2], meta.spacing), i * 3);
 
-  cached = { meta, n, hf, ground, crowns, positions, normals, normalAt, albedo, albedoAt, landcover: lc, vegetation, sun };
+  cached = { meta, n, hf, ground, crowns, positions, normals, normalAt, albedo, albedoAt, classAt, landcover: lc, vegetation, sun };
   return cached;
 }
 
@@ -229,7 +229,7 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
       pos.set([x, t.ground.heightAt(x, z), z], i * 3);
       nor.set(t.ground.touches(x, z) ? t.ground.normalAt(x, z) : t.normalAt(x, z), i * 3);
       alb.set(t.albedoAt(x, z, st, true), i * 3);
-      cover.set(groundCover(t.ground, x, z, nor[i * 3 + 1]), i * 4);
+      cover.set(groundCover(t.ground, x, z, nor[i * 3 + 1], t.classAt), i * 4);
     }
   }
   const sub = sp / st;
@@ -266,7 +266,23 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
  * - rock: how much of the ground is bare rock: steep ground, more on convex
  *   crests and spurs, less in hollows where soil and scree collect
  */
-function groundCover(ground, x, z, up) {
+// How much of a steep slope's soil a land-cover class lets show as rock:
+// grass and scree slopes bare their rock, shrubs and woods hide it, and
+// fields, water and snow have none (the 2026-12-10 slope survey found
+// rock on 2.5 % of steep ground at Ollantaytambo, 0.4 % under Machu
+// Picchu's forest).
+const ROCK_SHOWS = { [COVER.GRASS]: 1, [COVER.ROCK]: 1, [COVER.SHRUB]: 0.35, [COVER.WETLAND]: 0.3, [COVER.WOOD]: 0.12, [COVER.RIPARIAN]: 0.1, [COVER.FOREST]: 0.06 };
+function rockShows(classAt, x, z) {
+  // Over the classes round the point (10 m apart), so edges are soft.
+  let s = 0, bare = 0;
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+    const c = classAt(x + dx * 10, z + dz * 10);
+    s += ROCK_SHOWS[c] ?? 0; if (c === COVER.ROCK) bare++;
+  }
+  return [s / 9, bare / 9];
+}
+
+function groundCover(ground, x, z, up, classAt) {
   const C = values(TERRAIN).cover;
   const s = C.curvatureSpan;
   const h = ground.heightAt(x, z);
@@ -277,6 +293,8 @@ function groundCover(ground, x, z, up) {
   const wet = ss(C.wetArea[0], C.wetArea[1], a);
   const steep = Math.acos(Math.min(1, up)) * 180 / Math.PI;
   // Convexity adds rock only where the slope already sheds soil.
-  const rock = Math.min(1, Math.max(0, ss(C.rockSlope[0], C.rockSlope[1], steep) * (1 + C.rockConvex * (0.5 - hollow) * 4) - wet));
+  const [shows, bare] = classAt ? rockShows(classAt, x, z) : [1, 0];
+  const slopeRock = ss(C.rockSlope[0], C.rockSlope[1], steep) * (1 + C.rockConvex * (0.5 - hollow) * 4) * shows;
+  const rock = Math.min(1, Math.max(0, Math.max(slopeRock, 0.8 * bare) - wet));
   return [up, wet, hollow, rock];
 }

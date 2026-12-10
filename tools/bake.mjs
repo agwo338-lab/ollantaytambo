@@ -435,9 +435,13 @@ async function bakeMoment(MOMENT) {
   // What the cache holds for each part, by name: { vertices, raw } (raw:
   // the shadow texture's samples before the distance field).
   let cached = null, cachedSamples = 0, dirty = null, dirtyAll = null;
+  // Beyond this many changed cells, or this share of all, everything is
+  // traced again rather than checked (see below).
+  const RELIGHT_CELLS = 200000, RELIGHT_SHARE = 0.4;
   const CACHE_CELLS = `${DIR}/light-cells.bin`;
   if (!args.has('--relight') && existsSync(CACHE) && existsSync(CACHE_META) && existsSync(CACHE_CELLS)) {
     const meta = JSON.parse(readFileSync(CACHE_META, 'utf8'));
+    let changed = null;
     if (meta.settingsKey === settingsKey && meta.samples >= samples && Array.isArray(meta.parts)) {
       const buf = readFileSync(CACHE);
       const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
@@ -452,7 +456,17 @@ async function bakeMoment(MOMENT) {
         cached.set(m.name, { key: m.key, settings: m.settings, block: m.block, vertices, raw, map, fp });
       }
       cachedSamples = meta.samples;
-      const changed = diffCells(unpackCells(readFileSync(CACHE_CELLS)), cells, { albedo: args.has('--strict') });
+      changed = diffCells(unpackCells(readFileSync(CACHE_CELLS)), cells, { albedo: args.has('--strict') });
+      // When most of the scene changed (a site's whole ground, a new layer of
+      // buildings), finding what the changes reach costs more time and memory
+      // than tracing everything again: 516k changed cells took 438 s to check
+      // against a 220 s trace, and Machu Picchu's ran out of an 8 GB heap.
+      if (changed.length > Math.min(RELIGHT_CELLS, RELIGHT_SHARE * cells.keys.length)) {
+        console.log(`Light cache: ${changed.length} of ${cells.keys.length} 4 m cells changed; tracing everything again.`);
+        cached = null;
+      }
+    }
+    if (cached) {
       // Changes to `minor` parts (the life layer's people and things) can
       // shade other parts' sun, but their effect on others' sky and bounce
       // is left for the next full trace; their own vertices take every change.
