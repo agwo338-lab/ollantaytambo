@@ -64,12 +64,12 @@ const hash = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.i
 /** Piecewise-linear y(x) through points [[x, y]] sorted by x, extended along the end segments. */
 function polyline(pts) {
   const p = [...pts].sort((a, b) => a[0] - b[0]);
-  return (x) => {
+  return Object.assign((x) => {
     let i = 0;
     while (i < p.length - 2 && x > p[i + 1][0]) i++;
     const [a, b] = [p[i], p[i + 1]];
     return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
-  };
+  }, { knots: p.slice(1, -1).map((q) => q[0]) });
 }
 /** Least-squares quadratic through [[x, y]]. */
 function fitQuadratic(pts) {
@@ -116,8 +116,8 @@ export function pumatallisParts() {
   const [wSouth, wCentral] = P.stairs.width;
   // The central stair runs along the south face of its north side wall
   // (way 679960730); the southern one between ways 679960755 and 679960749.
-  const central = { ...stairOf('s110079378', wCentral), lo: (v) => s730.u(v) - SIDE - wCentral, hi: (v) => s730.u(v) - SIDE };
-  const southern = { ...stairOf('s679960714', wSouth), lo: (v) => s755.u(v) + SIDE, hi: (v) => s749.u(v) - SIDE };
+  const central = { ...stairOf('s110079378', wCentral), lo: (v) => s730.u(v) - SIDE - wCentral, hi: (v) => s730.u(v) - SIDE, knots: s730.u.knots };
+  const southern = { ...stairOf('s679960714', wSouth), lo: (v) => s755.u(v) + SIDE, hi: (v) => s749.u(v) - SIDE, knots: [...s755.u.knots, ...s749.u.knots] };
   const stairs = [southern, central];
 
   // Flights: limits in u as functions of v (side walls' inner faces).
@@ -212,13 +212,13 @@ export function pumatallisParts() {
   // Footprints: a point inside a wall takes the level on its nearer side.
   const sideWalls = [];
   for (const st of stairs) {
-    sideWalls.push({ line: (v) => st.lo(v) - SIDE, v0: st.v0, v1: st.v1, key: st === southern ? s755.key : null, stair: st });
-    sideWalls.push({ line: (v) => st.hi(v) + SIDE, v0: st.v0, v1: st.v1, key: st === southern ? s749.key : s730.key, stair: st });
+    sideWalls.push({ line: (v) => st.lo(v) - SIDE, v0: st.v0, v1: st.v1, key: st === southern ? s755.key : null, stair: st, knots: st.knots });
+    sideWalls.push({ line: (v) => st.hi(v) + SIDE, v0: st.v0, v1: st.v1, key: st === southern ? s749.key : s730.key, stair: st, knots: st.knots });
   }
   // The rest of the traced side walls, where no stair runs beside them.
-  sideWalls.push({ line: s730.u, v0: central.v1, v1: s730.v1, key: s730.key });
-  sideWalls.push({ line: s749.u, v0: southern.v1, v1: s749.v1, key: s749.key });
-  sideWalls.push({ line: s720.u, v0: s720.v0, v1: s720.v1, key: s720.key });
+  sideWalls.push({ line: s730.u, v0: central.v1, v1: s730.v1, key: s730.key, knots: s730.u.knots });
+  sideWalls.push({ line: s749.u, v0: southern.v1, v1: s749.v1, key: s749.key, knots: s749.u.knots });
+  sideWalls.push({ line: s720.u, v0: s720.v0, v1: s720.v1, key: s720.key, knots: s720.u.knots });
   const designed = (u, v) => {
     for (const sw of sideWalls) {
       if (v < sw.v0 - 0.3 || v > sw.v1 + 0.3) continue;
@@ -302,9 +302,9 @@ export function pumatallisParts() {
         const foot = (s) => Math.min(lower(s), w.T - 0.5) - 0.45;
         const top = () => w.T + 0.03;
         const frame = (s, o, y) => S3(s, y, w.vAt(s) - o);
-        const head = prism(s0, s1, { frame, foot, top, outer: (s, y) => (w.T - y) * TAN_B, inner: () => -HEAD, step: 0.6, rise: 0.8 });
+        const head = prism(s0, s1, { frame, foot, top, outer: (s, y) => (w.T - y) * TAN_B, inner: () => -HEAD, step: 0.6, rise: 0.8, breaks: w.vAt.knots });
         wallsC.add(head, dirt(scale3(stone, shade), lower((s0 + s1) / 2)), { ...entryOf(w.f), pattern: 'ashlar' });
-        const body = prism(s0, s1, { frame, foot, top: () => w.T - 0.06, outer: () => -HEAD + 0.05, inner: () => -BODY, step: 1.5, rise: 1.5 });
+        const body = prism(s0, s1, { frame, foot, top: () => w.T - 0.06, outer: () => -HEAD + 0.05, inner: () => -BODY, step: 1.5, rise: 1.5, breaks: w.vAt.knots });
         wallsC.add(body, scale3(stone, 0.8), { ...entryOf(w.f), pattern: 'ashlar' });
       }
     }
@@ -318,7 +318,7 @@ export function pumatallisParts() {
       const foot = (v) => Math.min(side(v, 1), side(v, -1)) - 0.6;
       // s runs along v; o across, positive towards +u.
       const frame = (s, o, y) => S3(sw.line(s) + o, y, s);
-      const g2 = prism(v0, v1, { frame, foot, top, outer: () => SIDE, inner: () => -SIDE, step: 0.35, rise: 0.5 });
+      const g2 = prism(v0, v1, { frame, foot, top, outer: () => SIDE, inner: () => -SIDE, step: 0.35, rise: 0.5, breaks: sw.knots ?? [] });
       const key = sw.key ?? entry('stair-wall', 'Wall along the south side of the central stair', 'inferred', 'Fig. 3.2 draws the stairs walled on both sides; not traced', { pattern: 'ashlar' });
       wallsC.add(g2, scale3(stone, 0.95), typeof key === 'string' ? { ...entryOf(mine.find((f) => f.key === key)), pattern: 'ashlar' } : key);
     }
@@ -432,7 +432,7 @@ export function pumatallisParts() {
     parts: [
       groundPart,
       { name: 'pumatallis-walls', label: 'Pumatallis terrace walls', article: ARTICLE, evidence: 'sourced', ...W, surface: 'stone', collide: 'solid',
-        footprint: 0.2, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2, vertical: 0.5 } },
+        footprint: 0.2, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 3, vertical: 0.4 } },
       { name: 'pumatallis-details', label: 'Pumatallis fountains and blocks', article: ARTICLE, evidence: 'inferred', ...D, surface: 'stone', collide: 'solid',
         footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       { name: 'pumatallis-stooks', label: 'Maize stooks', article: ARTICLE, evidence: 'choice', ...C, collide: false, footprint: 0.1, bias: 0.01, sky: 1 / 4 },

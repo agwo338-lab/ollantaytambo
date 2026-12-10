@@ -11,7 +11,7 @@
 // uneven tops, batter.
 
 import * as THREE from 'three';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /** Knots over [0, L]: three in each margin of width r, at most `step` apart between, and `extra` ones. */
 export function knots(L, r, step, extra = []) {
@@ -171,7 +171,16 @@ export function splitFlat(g, cos = 0.99995, minTris = 4) {
  * at most `step` along and `rise` up.
  * @returns indexed BufferGeometry with flat normals per face
  */
-export function prism(s0, s1, { frame, foot, top, outer, inner, step = 0.4, rise = 0.5 }) {
+export function prism(s0, s1, { frame, foot, top, outer, inner, step = 0.4, rise = 0.5, breaks = [] }) {
+  // `breaks`: values of s where the frame bends (a polyline's corners). The
+  // long faces are split there, each span keeping its own vertices, so every
+  // span stays flat and the sun atlas can chart it (bake/atlas.mjs).
+  const cuts = [s0, ...breaks.filter((b) => b > s0 + 0.05 && b < s1 - 0.05).sort((a, b) => a - b), s1];
+  if (cuts.length > 2) {
+    const parts = [];
+    for (let i = 0; i + 1 < cuts.length; i++) parts.push(prism(cuts[i], cuts[i + 1], { frame, foot, top, outer, inner, step, rise }));
+    return mergeGeometries(parts);
+  }
   const ns = Math.max(1, Math.ceil((s1 - s0) / step));
   const S = Array.from({ length: ns + 1 }, (_, i) => s0 + ((s1 - s0) * i) / ns);
   const pos = [], idx = [];
