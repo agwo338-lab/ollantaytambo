@@ -249,3 +249,16 @@ history), **dropped**.
 | MP11 | Finer open DEM for Machu Picchu (IGN Peru, ALOS, TanDEM-X, Geoportal) | mp-sources 12 | open | |
 | MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | open | |
 | MP13 | Bingham 1913 plates and map: visual read | mp-sources 14 | open | |
+
+## Cusco
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| CU1 | Rowe 1967, Hyslop 1990, Bauer 2004, Farrington 1995, Niles 1999, Gasparini & Margolies on Cusco's palaces: builders, panaqa occupation, population, plans | cusco-1525 1 | open | |
+| CU2 | Cieza, Sancho, Cabello Valboa, Molina, Polo on the palaces, the plague at Cusco and when Huayna Capac left | cusco-1525 2 | open | |
+| CU3 | Whether Casana and Amarucancha were one complex seen differently by Pizarro and Garcilaso | cusco-1525 3 | open | |
+| CU4 | Which of Sarmiento's attributions to Huáscar (Amarucancha, Colcampata) are new buildings and which alterations | cusco-1525 4 | open | |
+| CU5 | Excavation reports: Amarucancha 2018, Compañía de Jesús, Santa Catalina (Acllahuasi) | cusco-1525 5 | open | |
+| CU6 | Julian date of Aymoray; who presided at Inti Raymi with the Inca away in the 1520s | cusco-1525 6 | open | |
+| CU7 | Sacsayhuaman's building stages (Kosiba, Hyslop) | cusco-1525 7 | open | |
+| CU8 | Any source dating the plague at Cusco to a month or year | cusco-1525 8 | open | |
