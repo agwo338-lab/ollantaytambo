@@ -19,10 +19,12 @@
 // thickness is buried under the tread.
 
 import * as THREE from 'three';
+import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LANDCOVER, PUMATALLIS, values } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
 import { groundPatch } from '../patch.mjs';
-import { place, prism, roundedBox } from '../temple/stone.mjs';
+import { orientOutward, place, prism, roundedBox } from '../temple/stone.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
 
@@ -38,6 +40,8 @@ const MARGIN = 8; // m of patch round the flight, over which it meets the near m
 const EDGE = 6;
 const TOP_TREAD = 4; // m: the top tread of each flight
 const SIDE = 0.75; // half the thickness of the side walls
+const INTO = 1.5; // m a wall that ends at a flank runs on into its rock
+const MAX_TREAD = 10; // m: deeper than this a tread gives way to the hillside (where walls above stop short)
 const [HEAD, BODY] = P.walls.top;
 const TAN_B = Math.tan(P.walls.batter * RAD);
 const U = { x: Math.sin(39 * RAD), z: -Math.cos(39 * RAD) };
@@ -138,7 +142,9 @@ export function pumatallisParts() {
     for (const w of fl.walls) {
       const lo = fl.lo(w.vMean), hi = fl.hi(w.vMean);
       if (Number.isFinite(lo) && w.a - lo < 3) w.a = lo - 1;
+      else if (!Number.isFinite(lo)) w.a -= INTO;
       if (Number.isFinite(hi) && hi - w.b < 3) w.b = hi + 1;
+      else if (!Number.isFinite(hi)) w.b += INTO;
     }
   }
   const covers = (w, u) => u >= w.a - 0.3 && u <= w.b + 0.3;
@@ -170,7 +176,17 @@ export function pumatallisParts() {
     // held 3 m under the surface model's crest (a 30 m cell on a ridge reads high).
     const n = ws.length;
     const T0 = Math.max(fit(ws[0].mid), prev + P.walls.riserMin), T1 = Math.max(T0 + (n - 1) * P.walls.riserMin, fit(ws[n - 1].mid) - 3);
-    ws.forEach((w, k) => { w.T = T0 + ((T1 - T0) * k) / Math.max(1, n - 1); });
+    // Each tread on the fitted profile at its middle: a flight's mean line runs
+    // through the middle of every tread, so the treads follow the hillside
+    // whatever their depth (the traced treads narrow from 8–9 m low in the
+    // flight to 4–5 m near the top), then the risers are evened out a little
+    // and held to the least riser.
+    ws.forEach((w) => { w.T = fit(w.mid); });
+    const R = ws.slice(1).map((w, k) => w.T - ws[k].T);
+    const Rs = R.map((r, k) => (2 * r + (R[k - 1] ?? r) + (R[k + 1] ?? r)) / 4);
+    ws[0].T = Math.max(T0, ws[0].T);
+    for (let k = 1; k < n; k++) ws[k].T = ws[k - 1].T + Math.max(P.walls.riserMin, Rs[k - 1]);
+    void T1;
     console.log(`pumatallis ${fl.name}: ${ws.length} walls, treads ${ws[0].T.toFixed(1)}–${ws.at(-1).T.toFixed(1)} m, risers ${ws.slice(1).map((w, k) => (w.T - ws[k].T).toFixed(1)).join(' ')}`);
   }
 
@@ -189,6 +205,7 @@ export function pumatallisParts() {
       return w ? { y: w.foot, w: null, apron: true } : null;
     }
     if (above === Infinity && v > best.vk + TOP_TREAD) return null;
+    if (v > best.vk + MAX_TREAD) return null;
     return { y: level, w: best.w };
   };
   // Stairs: a straight ramp from the ground at the foot to the tread at the head.
@@ -274,6 +291,68 @@ export function pumatallisParts() {
     geometry: patch.geometry, albedo: patch.albedo, features: { keys: groundKeys, ids: patch.ids },
     collide: 'ground', footprint: STEP * 0.4, bias: 0.05, sunTexture: { texel: 0.2, k: 2 }, surface: 'earth' };
 
+  // --- Rock flanks and head (P.rock) -----------------------------------------
+  // Where the hillside stands above the treads (the flanks, the back of the
+  // top terrace, the corners where the upper walls stop short) the patch's
+  // bank is steep. It takes the rock's colour, and jointed outcrops are set
+  // into it, half buried, so the walls end in rock rather than in a smooth cut.
+  const rockC = collector();
+  const RK = P.rock;
+  const rockKey = entry('rock', 'Rock flank of the Pumatallis', 'sourced', 'Protzen 2014, ch. 3: "encerrados por flancos rocosos al norte y sur"; Fig. 3.2; outcrop shapes a choice', { pattern: 'pecked' });
+  {
+    const g = patch.geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array, alb = patch.albedo;
+    const n = pos.length / 3;
+    const cells = new Map(), cutOf = new Map(), r0 = random(1536);
+    for (let i = 0; i < n; i++) {
+      const ny = nor[i * 3 + 1];
+      if (ny > 0.85) continue;
+      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+      const { u, v } = uvOf(x, z);
+      const L = designed(u, v);
+      if (L && Math.abs(L.y - y) < 0.4) continue; // a tread, a stair or under a wall
+      // Only where the flight is cut into the hill: the natural slope round
+      // it keeps its cover.
+      const cut = N(x, z) - y;
+      if (cut < (ny < 0.55 ? 0.05 : 0.3)) continue;
+      // Steep bank: rock colour, mottled.
+      const t = smooth((0.85 - ny) / 0.25) * Math.max(smooth(cut / 1.2), smooth((0.6 - ny) / 0.15)) * (0.75 + 0.25 * noise(x * 0.6, z * 0.6, 11));
+      const tint = 0.85 + 0.3 * noise(x * 0.25, z * 0.25, 12);
+      for (let k = 0; k < 3; k++) alb[i * 3 + k] = lerp(alb[i * 3 + k], RK.albedo[k] * tint, t);
+      if (ny > 0.8 || cut < (ny < 0.55 ? 0.1 : 0.6)) continue;
+      const key = `${Math.floor(x / 1.7)}|${Math.floor(y / 1.7)}|${Math.floor(z / 1.7)}`;
+      cutOf.set(i, cut);
+      const c = cells.get(key);
+      if (!c || r0() < 0.3) cells.set(key, { i, ny, x, y, z });
+    }
+    const r = random(3536);
+    const [sMin, sMax] = RK.size;
+    for (const c of cells.values()) {
+      if (r() < 0.05) continue;
+      const nx = nor[c.i * 3], nz = nor[c.i * 3 + 2], h = Math.hypot(nx, nz) || 1;
+      const out = [nx / h, nz / h]; // horizontal, out of the bank
+      // Size with the depth of the cut here.
+      const cut = Math.max(cutOf.get(c.i), c.ny < 0.55 ? 2 : 0);
+      const L0 = Math.min(sMax, Math.max(sMin, 1 + cut * 0.45)) * (0.7 + 0.6 * r());
+      const g2 = outcrop(L0, L0 * (0.45 + 0.3 * r()), L0 * (0.55 + 0.3 * r()), r);
+      // Long axis along the bank, short axis out of it, set into it by half its depth.
+      const ang = Math.atan2(out[1], out[0]) + (r() - 0.5) * 0.5;
+      const ca = Math.cos(ang), sa = Math.sin(ang), dip = (r() - 0.5) * 0.3;
+      const p = g2.attributes.position.array;
+      const depth = L0 * 0.12;
+      for (let q = 0; q < p.length; q += 3) {
+        const a = p[q], b = p[q + 1] + dip * p[q + 2], d = p[q + 2];
+        // a: along the bank; d: out of it; b: up.
+        p[q] = c.x + out[0] * (d - depth) - out[1] * a;
+        p[q + 1] = c.y - 0.15 * L0 + b;
+        p[q + 2] = c.z + out[1] * (d - depth) + out[0] * a;
+      }
+      g2.computeVertexNormals();
+      orientOutward(g2); // the placement mirrors the hull
+      const tint = 0.85 + 0.3 * r();
+      rockC.add(g2, (x, y, z) => scale3(RK.albedo, tint * (0.9 + 0.2 * noise(x * 1.3, z * 1.3 + y, 13))), rockKey);
+    }
+  }
+
   /** Ground of the patch at (u, v), as built (for seating things on it). */
   const groundUV = (u, v) => { const L = designed(u, v); return L ? L.y : NUV(u, v); };
 
@@ -285,7 +364,7 @@ export function pumatallisParts() {
   // Terrace walls, in runs between the stairs' side walls.
   const blocked = (u, v) => stairs.some((st) => v >= st.v0 - 0.5 && v <= st.v1 + 0.5 && u >= st.lo(v) - 2 * SIDE - 0.05 && u <= st.hi(v) + 2 * SIDE + 0.05);
   for (const fl of flights) {
-    for (const w of fl.walls) {
+    for (const [k, w] of fl.walls.entries()) {
       // Sample its extent; cut where a stair band crosses it.
       const runs = [];
       let run = null;
@@ -303,9 +382,9 @@ export function pumatallisParts() {
         const top = () => w.T + 0.03;
         const frame = (s, o, y) => S3(s, y, w.vAt(s) - o);
         const head = prism(s0, s1, { frame, foot, top, outer: (s, y) => (w.T - y) * TAN_B, inner: () => -HEAD, step: 0.6, rise: 0.8, breaks: w.vAt.knots });
-        wallsC.add(head, dirt(scale3(stone, shade), lower((s0 + s1) / 2)), { ...entryOf(w.f), pattern: 'ashlar' });
+        wallsC.add(head, dirt(scale3(stone, shade), lower((s0 + s1) / 2)), { ...entryOf(w.f), pattern: k === 0 ? 'ashlar' : 'fieldstone' });
         const body = prism(s0, s1, { frame, foot, top: () => w.T - 0.06, outer: () => -HEAD + 0.05, inner: () => -BODY, step: 1.5, rise: 1.5, breaks: w.vAt.knots });
-        wallsC.add(body, scale3(stone, 0.8), { ...entryOf(w.f), pattern: 'ashlar' });
+        wallsC.add(body, scale3(stone, 0.8), { ...entryOf(w.f), pattern: k === 0 ? 'ashlar' : 'fieldstone' });
       }
     }
   }
@@ -320,7 +399,7 @@ export function pumatallisParts() {
       const frame = (s, o, y) => S3(sw.line(s) + o, y, s);
       const g2 = prism(v0, v1, { frame, foot, top, outer: () => SIDE, inner: () => -SIDE, step: 0.35, rise: 0.5, breaks: sw.knots ?? [] });
       const key = sw.key ?? entry('stair-wall', 'Wall along the south side of the central stair', 'inferred', 'Fig. 3.2 draws the stairs walled on both sides; not traced', { pattern: 'ashlar' });
-      wallsC.add(g2, scale3(stone, 0.95), typeof key === 'string' ? { ...entryOf(mine.find((f) => f.key === key)), pattern: 'ashlar' } : key);
+      wallsC.add(g2, scale3(stone, 0.95), typeof key === 'string' ? { ...entryOf(mine.find((f) => f.key === key)), pattern: 'fieldstone' } : key);
     }
   }
   // Stairs: steps of P.stairs.riser on the ramp.
@@ -425,7 +504,7 @@ export function pumatallisParts() {
     });
   }
 
-  const W = wallsC.build(), D = details.build(), C = crop.build();
+  const W = wallsC.build(), D = details.build(), C = crop.build(), K = rockC.build();
   return {
     holes,
     groundAt: (x, z) => { const { u, v } = uvOf(x, z); return groundUV(u, v); },
@@ -435,6 +514,8 @@ export function pumatallisParts() {
         footprint: 0.2, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 3, vertical: 0.4 } },
       { name: 'pumatallis-details', label: 'Pumatallis fountains and blocks', article: ARTICLE, evidence: 'inferred', ...D, surface: 'stone', collide: 'solid',
         footprint: 0.05, bias: 0.01, sky: 1 / 3 },
+      { name: 'pumatallis-rock', label: 'Rock flanks of the Pumatallis', article: ARTICLE, evidence: 'sourced', ...K, surface: 'stone', collide: 'solid',
+        footprint: 0.2, bias: 0.02, sky: 1 / 3, atlas: { texel: 0.15, k: 2 } },
       { name: 'pumatallis-stooks', label: 'Maize stooks', article: ARTICLE, evidence: 'choice', ...C, collide: false, footprint: 0.1, bias: 0.01, sky: 1 / 4 },
     ],
   };
@@ -455,6 +536,28 @@ function flat(q, twoSided = false) {
   // Face up (or towards +y-ish); flip if the normal points down.
   g.computeVertexNormals();
   if (!twoSided && g.attributes.normal.array[1] < 0) { g.setIndex([0, 2, 1, 0, 3, 2]); g.computeVertexNormals(); }
+  return g;
+}
+
+/**
+ * A jointed outcrop: the convex hull of points on a box with bevelled,
+ * jittered corners, so it shows a few large flat joint faces and smaller
+ * facets; l along, h up, d deep (centred, d along z). Flat-shaded, indexed.
+ */
+function outcrop(l, h, d, r) {
+  const pts = [];
+  for (let i = 0; i < 26; i++) {
+    // A point on the box surface, pulled in at the corners.
+    const p = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1];
+    const k = Math.floor(r() * 3);
+    p[k] = Math.sign(p[k]) || 1;
+    const corner = Math.abs(p[0]) * Math.abs(p[1]) * Math.abs(p[2]);
+    const pull = 1 - 0.35 * corner;
+    pts.push(new THREE.Vector3(p[0] * pull * l / 2, p[1] * pull * h / 2, p[2] * pull * d / 2));
+  }
+  let g = new ConvexGeometry(pts);
+  g.deleteAttribute('uv');
+  g = mergeVertices(g, 1e-4);
   return g;
 }
 

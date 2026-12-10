@@ -97,6 +97,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       attribute vec4 slope;      // thatch: unbent fall line (xz, 0..1), wear, course / 64
       varying vec4 vSlope;
       #endif
+      #if SURFACE == 1 || SURFACE == 5
+      attribute vec2 facing;     // the normal's horizontal direction (xz, 0..1): the masonry pattern's frame
+      varying vec2 vFacing;
+      #endif
       uniform vec4 sunBounds;    // x0, z0, 1/width, 1/height
       flat varying int vFeature;
       varying vec3 vAlbedo;
@@ -116,6 +120,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         #if SURFACE == 2
         vSlope = slope;
+        #endif
+        #if SURFACE == 1 || SURFACE == 5
+        vFacing = facing;
         #endif
         vFeature = int(feature + 0.5);
         vec4 world = modelMatrix * vec4(position, 1.0);
@@ -139,6 +146,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #endif
       #if SURFACE == 2
       varying vec4 vSlope;
+      #endif
+      #if SURFACE == 1 || SURFACE == 5
+      varying vec2 vFacing;
       #endif
       uniform sampler2D sunMap, featureColors;
       uniform float sunTexel;
@@ -477,6 +487,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // carry too few bits and the normal would jitter per pixel.
           vec3 n = normalize(cross(dFdx(vRel), dFdy(vRel)));
           vec2 h = length(n.xz) > 1e-3 ? normalize(n.xz) : vec2(1.0, 0.0);
+          #if SURFACE == 1 || SURFACE == 5
+          // The baked direction where there is one: the face's own normal is
+          // too noisy for a pattern frame (bake.mjs, facingOf).
+          vec2 hf = vFacing * 2.0 - 1.0;
+          if (dot(hf, hf) > 0.25) h = normalize(hf);
+          #endif
           // Pattern coordinates about a nearby origin, for the same reason.
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
           vec2 q = vec2(dot(P.xz, vec2(-h.y, h.x)), P.y); // along the face, and up

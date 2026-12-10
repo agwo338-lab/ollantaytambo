@@ -158,12 +158,23 @@ The Pumatallis terraces follow the walls traced in OpenStreetMap: thirteen
 north of the central stair, one of them placed from Protzen's Fig. 3.2 where
 the trace leaves a gap twice the usual spacing, and fourteen south of it,
 with the central and southern stairs and the walls beside them.[^osm][^protzen]
-No heights of the terraces have been published. The treads are level, with
-equal risers of about 5 m from the foot of the flight to a top terrace 3 m
-below the crest of the elevation model, and the walls batter at 4°, the lean
-Protzen measured on the site's terrace walls.[^protzen][^copdem] Protzen names
-no masonry for the flight; coursed, coarsely hewn stone without plaster is a
-choice. Five small fountains with spouts and basins stand in the lowest walls
+Protzen's plan (Fig. 3.2) draws sixteen walls, narrowing from about 76 m at
+the foot to about 33 m at the head over a depth of about 95 m.[^protzen] No
+heights of the terraces have been published. The model sets each tread on the
+mean slope of the elevation model at its middle, which gives walls of 4–7 m
+and a rise of about 67 m; read from the courses in Protzen's photographs and
+from the 130 steps of the upper stair, the walls would be nearer 2.5 m and the
+flight about 40 m high, a reading the slope of the elevation model does not
+allow.[^protzen][^copdem] The walls lean inward, as Inca retaining walls
+generally do, at 3.5° in the model.[^gm-terr] Protzen describes the terrace
+walls of the Middle and Funerary sectors as uncut fieldstone laid in clay
+mortar, against the fitted stone of the Temple sector; the wall along the
+esplanade at the foot is of large fitted blocks.[^protzen] The flight is
+"enclosed by rocky flanks to the north and south": every wall runs into the
+ragged rock edge on the north, and a steep fractured slope closes the south
+side above the southern stair.[^protzen] In the model the hillside that rises
+above the treads at the flanks and the head is bare rock with jointed
+outcrops, into which the walls run; their shapes are a choice. Five small fountains with spouts and basins stand in the lowest walls
 north of the central stair, their form modelled on the Baño de la Ñusta, and
 eleven blocks of green andesite lie in rows of three and four on the top
 terrace, after the "dozens" of finely worked blocks that Llanos found
@@ -177,4 +188,5 @@ a few bare or turned.
 [^protzen85]: Protzen, Jean-Pierre (1985). "Inca Quarrying and Stonecutting". *Journal of the Society of Architectural Historians* 44 (2): 161–182.
 [^hanzalova]: Hanzalová, K.; Klokočník, J.; Kostelecký, J. (2014). "New knowledge in determining the astronomical orientation of Incas object in Ollantaytambo, Peru". *ISPRS Archives* XL-5: 273–278. https://isprs-archives.copernicus.org/articles/XL-5/273/2014/
 [^osm]: OpenStreetMap contributors. Ways 679960714–679960755 and 110079378 (the Pumatallis terraces and stairs), retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
+[^gm-terr]: Gasparini, Graziano; Margolies, Luise (1980). *Inca Architecture*. Translated by Patricia J. Lyon. Bloomington: Indiana University Press. pp. 303–308.
 [^copdem]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model

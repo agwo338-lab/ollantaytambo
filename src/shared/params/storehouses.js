@@ -86,12 +86,12 @@ export const PUMATALLIS = {
     count: p('Pumatallis terrace walls, north and south of the central stair', [13, 14], 'count', 'inferred', 'osm',
       'OpenStreetMap traces 12 and 14 walls (ways 679960715–679960748); a 17 m gap in the northern flight takes one more wall from Protzen\'s Fig. 3.2, which draws 15–17 walls across the flight. Protzen gives no count.'),
     spacing: p('Pumatallis wall-to-wall spacing', [3.4, 17], 'm', 'sourced', 'osm', 'Range of the traced spacing: wide treads (8–9 m) low in the flight, narrow ones (3.5–5 m) near the top. Fig. 3.2 gives about 6.5 m on average with a 20 m grid assumed.'),
-    batter: p('Terrace walls: lean of the face from vertical', 4, '°', 'sourced', 'protzen2014', 'Ch. 12: about 1:14 on the terrace walls of the site.'),
+    batter: p('Terrace walls: lean of the face from vertical', 3.5, '°', 'inferred', 'gasparini1980', 'Gasparini and Margolies (p. 308): terrace retaining walls slant inward; Valer (2024) measured 0.12 m of lean on a 2.8–3.1 m wall in the town (2.5–4°). Protzen\'s 1:14 (ch. 12) is for enclosure walls, not terraces.'),
     top: p('Terrace walls: width of the stone head; buried body behind it', [0.6, 1.45], 'm', 'choice', 'protzen2014',
       'Dry fieldstone terrace walls are backed by stone and gravel fill (ch. 12); only the head course shows on the tread.'),
     riserMin: p('Terrace walls: least height', 1.8, 'm', 'choice', null, 'The lowest tread stands at least this far above the hillside at the foot of its wall.'),
-    risers: p('Pumatallis wall heights', 'equal in each flight, about 5 m: north 13 walls over 2856–2919 m, south 14 over 2860–2924 m', '', 'inferred', 'copernicusDem',
-      'The lowest and highest treads come from a smooth fit of the Copernicus surface model along each flight (the top held 3 m under the model\'s crest, which a 30 m cell on a ridge reads high); the walls between share the rise equally. No measured height was found (open question D21); Protzen\'s terrace walls elsewhere run 2.5–4 m and up to 18 m on the Andenes Graciles.'),
+    risers: p('Pumatallis wall heights', 'from the surface model: 4–7 m, north 13 walls over 2856–2924 m, south 14 over 2860–2927 m', '', 'inferred', 'copernicusDem',
+      'Each tread lies on a smooth fit of the Copernicus surface model at its middle, where a flight\'s mean line crosses it, so the flight follows the hillside; neighbouring risers are evened out a little. The surface model rises about 67 m over the flight. Another reading puts the walls at about 2.5 m (2–3.2) and the whole flight at about 40 m, from the courses in Protzen\'s photographs (Figs. 3.5, 3.6), 130 steps on the upper two-thirds of the stair and the Temple sector forecourt at El. 2890 m (Fig. 3.8); it cannot be reconciled with the slope of the hill in the surface model (open question D21). Fig. 3.2 draws 16 walls.'),
   },
   stairs: {
     width: p('Pumatallis stairs: width of the southern and the central stair', [3.4, 2.8], 'm', 'inferred', 'osm',
@@ -118,7 +118,14 @@ export const PUMATALLIS = {
     stalk: p('Dry maize stalk albedo', [0.2, 0.17, 0.09], 'linear RGB', 'choice', null, 'As the stalks in the town (life.maize.stalk).'),
   },
   albedo: {
-    stone: p('Terrace wall stone albedo', [0.16, 0.135, 0.115], 'linear RGB', 'choice', 'protzen2014',
-      'Hewn welded tuff and fieldstone of the hill, greyer than the town\'s dressed tuff; no reflectance measured.'),
+    stone: p('Terrace wall stone albedo', [0.13, 0.115, 0.1], 'linear RGB', 'choice', 'protzen2014',
+      'Coarse coursed fieldstone of the hill, dark in the photographs of the flight (Figs. 3.5, 3.6); no reflectance measured.'),
+  },
+  rock: {
+    flanks: p('Rock at the flanks and head of the flight', 'jointed outcrops wherever the hillside stands above the treads; the terrace walls run into them', '', 'sourced', 'protzen2014',
+      'Ch. 3: the terraces are "encerrados por flancos rocosos al norte y sur"; Fig. 3.2 draws a ragged rock edge on the north that every wall runs into, and a steep fractured slope on the south with the stair at its foot; no return walls. Bedrock at the back of the top terrace (ch. 3). The outcrops\' shapes and sizes are a choice.'),
+    albedo: p('Flank rock albedo', [0.105, 0.098, 0.088], 'linear RGB', 'choice', 'protzen2014',
+      'Welded tuff, reddish to bluish grey (ch. 7), greenish bedrock at the Temple sector (ch. 14); the identification of the flank rock is disputed and its colour is a choice near the measured rock-and-scree value (LANDCOVER.albedo.rock).'),
+    size: p('Flank outcrops: least and greatest length', [1.2, 4.5], 'm', 'choice', null, 'Scaled to the height of the bank each one stands in.'),
   },
 };

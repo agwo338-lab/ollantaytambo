@@ -249,6 +249,19 @@ for (const p of parts) {
   }
 }
 
+/** Per vertex, the normal's horizontal direction as two u16 (x, z mapped from -1..1); (0.5, 0.5) where it has none. */
+function facingOf(geometry) {
+  const nor = geometry.attributes.normal.array, n = nor.length / 3;
+  const u16 = (x) => Math.round(Math.min(1, Math.max(0, x)) * 65535);
+  const out = new Uint16Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    const x = nor[i * 3], z = nor[i * 3 + 2], l = Math.hypot(x, z);
+    out[i * 2] = u16(l > 1e-3 ? (x / l) * 0.5 + 0.5 : 0.5);
+    out[i * 2 + 1] = u16(l > 1e-3 ? (z / l) * 0.5 + 0.5 : 0.5);
+  }
+  return out;
+}
+
 /** Traces (or reuses) and writes one moment; returns its manifest entry. */
 async function bakeMoment(MOMENT) {
   // --- Sun -------------------------------------------------------------------
@@ -761,6 +774,13 @@ async function bakeMoment(MOMENT) {
         _FEATURE: { array: vertexFeatures[pi], normalized: false },
         ...(sunMaps[pi]?.uv ? { _SUNUV: sunMaps[pi].uv } : {}),
         // The soil pattern's relief grows with steepness (bakedMaterial.js).
+        // Stone and plaster: the horizontal direction of the vertex normal,
+        // the frame of the masonry pattern. The shader cannot take it from
+        // the faces: positions quantized to a centimetre tilt a small
+        // triangle's normal by up to a degree, and the pattern's coordinate
+        // along the face, taken about the scene origin hundreds of metres
+        // away, would jump by metres from one triangle to the next.
+        ...(p.surface === 'stone' || p.surface === 'plaster' ? { _FACING: facingOf(p.geometry) } : {}),
         ...(p.surface === 'soil' ? { _UP: Uint16Array.from({ length: p.geometry.attributes.position.count }, (_, i) => u16(p.geometry.attributes.normal.array[i * 3 + 1])) } : {}),
         // Thatch: the slope's unbent fall line (pattern frame), the roof's wear
         // and its course coordinate (tools/bake/town/thatch.mjs, bakedMaterial.js).

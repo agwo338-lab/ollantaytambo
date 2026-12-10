@@ -107,7 +107,7 @@ function addGroup(gltf, group) {
   const ready = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
-    for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up'], ['slope', 'slope']]) {
+    for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up'], ['slope', 'slope'], ['facing', 'facing']]) {
       // Simplified levels share the tile's attributes, already renamed.
       if (!o.geometry.getAttribute(`_${stored}`)) continue;
       o.geometry.setAttribute(name, o.geometry.getAttribute(`_${stored}`));
@@ -116,7 +116,7 @@ function addGroup(gltf, group) {
     // Only the GPU needs the shading attributes: their arrays are let go
     // once uploaded (position, index and feature stay, for collision and
     // picking).
-    for (const name of ['color', 'irradiance', 'sunUv', 'up', 'slope']) {
+    for (const name of ['color', 'irradiance', 'sunUv', 'up', 'slope', 'facing']) {
       const a = o.geometry.getAttribute(name);
       if (a && !a.isInterleavedBufferAttribute) a.onUpload(releaseArray);
     }
