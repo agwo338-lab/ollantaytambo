@@ -37,6 +37,33 @@ import { TONEMAP_GLSL } from './tonemap.js';
 const NO_SUN_MAP = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 NO_SUN_MAP.needsUpdate = true;
 
+// Random values on a 256² lattice for the surface patterns' noise: one
+// texture fetch replaces a sine hash per lattice point (vnoise took four,
+// eight sines in all). Bilinear filtering at (cell + smoothstep(fract) + 0.5)
+// gives the smoothed value noise in a single fetch; texel centres give the
+// per-cell hash. Seeded, so every load draws the same pattern. ?noise=hash
+// restores the sine hash, for comparisons.
+const NOISE_SIZE = 256;
+const NOISE_MAP = (() => {
+  let a = 0x9e3779b9;
+  const rand = () => { // mulberry32
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const data = new Uint8Array(NOISE_SIZE * NOISE_SIZE * 4);
+  for (let i = 0; i < data.length; i++) data[i] = (rand() * 256) | 0;
+  const t = new THREE.DataTexture(data, NOISE_SIZE, NOISE_SIZE);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.NoColorSpace;
+  t.needsUpdate = true;
+  return t;
+})();
+const NOISE_HASH = typeof location !== 'undefined' && new URLSearchParams(location.search).get('noise') === 'hash';
+
 /**
  * The overlay colours of a feature table (manifest.features), as a texture
  * the shader indexes with each vertex's feature id.
@@ -72,7 +99,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
   const b = sunMap?.bounds ?? [0, 0, 1, 1];
   return new THREE.ShaderMaterial({
     // SUN_UV: the part's shadow texture is an atlas addressed per vertex.
-    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5 }[surface] ?? 0, ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}) },
+    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5 }[surface] ?? 0, ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}) },
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
@@ -83,6 +110,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       sunRadiance: { value: new THREE.Vector3(...sunRadiance) },
       sunDir: { value: new THREE.Vector3(...sunDirection) },
       sunMap: { value: sunMap?.texture ?? NO_SUN_MAP },
+      noiseMap: { value: NOISE_MAP },
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
       sunTexel: { value: sunMap?.texel ?? 0.1 }, // atlas texel size, m
       fogColor: { value: new THREE.Color().setRGB(...fog.color) },
@@ -164,7 +192,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #if SURFACE == 1 || SURFACE == 5
       varying vec2 vFacing;
       #endif
-      uniform sampler2D sunMap, featureColors;
+      uniform sampler2D sunMap, featureColors, noiseMap;
       uniform float sunTexel;
       flat varying int vFeature;
       varying vec3 vAlbedo;
@@ -174,10 +202,14 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec3 vWorld, vRel;
       varying float vDepth;
       ${TONEMAP_GLSL}
+      #ifdef NOISE_HASH
       vec2 hash2(vec2 p) {
         p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
         return fract(sin(p) * 43758.5453);
       }
+      #else
+      vec2 hash2(vec2 p) { return texture2D(noiseMap, (floor(p) + 0.5) / 256.0).rg; }
+      #endif
       // Small flat stones in clay mortar (street paving): jittered cells of
       // about pavingSize with joints of the darker mortar. The pattern's mean
       // is close to the stored albedo, which the bounce light was traced
@@ -202,8 +234,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       float vnoise(vec2 p) {
         vec2 i = floor(p), f = fract(p);
         vec2 u = f * f * (3.0 - 2.0 * f);
+        #ifdef NOISE_HASH
         float a = hash2(i).x, b = hash2(i + vec2(1.0, 0.0)).x, c = hash2(i + vec2(0.0, 1.0)).x, d = hash2(i + vec2(1.0, 1.0)).x;
         return mix(mix(a, b, u.x), mix(c, d, u.x), u.y); // 0..1, mean 0.5
+        #else
+        return texture2D(noiseMap, (i + u + 0.5) / 256.0).r; // the same interpolation, by the filter
+        #endif
       }
       // Fades a pattern (mean 1) to 1 as its cells (px: their size in
       // pixels' worth of pattern units) shrink below a few pixels.
