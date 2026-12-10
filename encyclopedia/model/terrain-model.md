@@ -63,13 +63,52 @@ kept.
 
 The bake draws the surface as three meshes. The full grid, at 30 m, covers
 the square except for a rectangle of 4.02 by 3 km around the town, which a
-mesh with vertices every 10 m covers instead; inside that, the ground of the
+mesh with vertices every 7.5 m covers instead; inside that, the ground of the
 [Inca town](../ollantaytambo/inca-town-of-ollantaytambo.md) is a third mesh at 1 m. The finer
-meshes lie on the same surface as the coarse one: their heights are taken on
-the 30 m triangles and their normals interpolated as the coarse mesh shades
-them. They exist to carry finer colour and shadow, as lighting is stored per
+meshes lie on the same surface as the coarse one, except on the slopes (see
+below): their heights are taken on the 30 m triangles and their normals
+interpolated as the coarse mesh shades them. They exist to carry finer colour and shadow, as lighting is stored per
 vertex (see [baked lighting](baked-lighting.md)); colours come from the
 [ground-cover model](ground-cover-model.md).
+
+## Slopes below the grid
+
+At 30 m the elevation model draws the valley's flanks as smooth humps folded
+along the edges of its triangles, while the slopes are ribbed with spurs and
+cut by gullies tens of metres apart. On the slopes of the near mesh the model
+therefore departs from the measured surface by a few metres, keeping its
+heights on average:
+
+- The heights are interpolated bicubically through the measured points
+  (Catmull–Rom splines) instead of on the 30 m triangles, so that a slope
+  bends instead of folding.
+- Gullies are cut where water gathers. The surface, perturbed by a metre or
+  two, is routed with a multiple-flow-direction algorithm, which shares each
+  cell's water among its lower neighbours in proportion to the drop raised
+  to a power;[^holmgren1994] a channel begins where 1 ha drains through a
+  point and deepens with the area drained, to at most 6 m, with sides at
+  about 39°. Measured on the 30 m model, slopes steeper than 25° round
+  Ollantaytambo carry about 10 km of such channels per km² at a 1 ha
+  threshold, a channel about every 100 m. The cut less its average over
+  about 40 m is subtracted, so that the spurs between gullies rise as the
+  gullies sink.
+- A ridged noise of up to 3 m roughens what is left.
+
+The ground cover of the slopes follows the same surface. Bare rock comes
+through on ground steeper than about 42°, more on convex crests and spurs and
+less in hollows and gully floors, which are drawn darker and greener. Rock
+exposures are mostly smaller than the satellite imagery's 10 m pixels: only
+about 2.5 % of the ground steeper than 35° round Ollantaytambo, and 0.4 %
+round Machu Picchu, reads as rock in it, so the outcrops are drawn from the
+slope's shape rather than taken from the land-cover map. Their colour is that
+of the least vegetated steep pixels in the imagery,[^sentinel2] warm grey on
+the slates, schists and quartzites of the Ollantaytambo Formation round
+Ollantaytambo and neutral grey on the granite of the Machu Picchu
+batholith,[^carlotto2007] and their faces follow the granite's dominant
+north-west to south-east joints. These are values for mixed pixels and so a
+lower bound for clean rock. The gully spacing, depths and rock thresholds
+are modelling choices; no measured values for these slopes have been
+published.
 
 ## Modern earthworks
 
@@ -204,6 +243,8 @@ round Machu Picchu seen from Ollantaytambo about 23%.
 - Beyond the corridor's rectangle no ground is drawn, so the horizon is
   incomplete to the north-east, the south and the north-west. The sites
   are shaded by the corridor's ground only within 8 km of their squares.
+- The gullies are drawn only on the sites' near meshes; on the corridor's
+  45 m grid the slopes keep the measured surface.
 - At 45 m the corridor's grid shows the gorge's walls in facets when flying
   low, and the river and the railway cannot be seen in it.
 
@@ -218,4 +259,7 @@ round Machu Picchu seen from Ollantaytambo about 23%.
 [^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
 [^rabatel2008]: Rabatel, A.; Francou, B.; Jomelli, V.; Naveau, P.; Grancher, D. (2008). "A chronology of the Little Ice Age in the tropical Andes of Bolivia (16°S) and its implications for climate reconstruction". *Quaternary Research* 70 (2): 198–212. doi:10.1016/j.yqres.2008.02.012.
+[^holmgren1994]: Holmgren, P. (1994). "Multiple flow direction algorithms for runoff modelling in grid based elevation models: an empirical evaluation". *Hydrological Processes* 8 (4): 327–334. doi:10.1002/hyp.3360080405.
+[^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023. Contains modified Copernicus Sentinel data (2023).
+[^carlotto2007]: Carlotto, V.; Cárdenas, J.; Fidel, L. (2007). *La geología en la conservación de Machupicchu*. Boletín, Serie I: Patrimonio y Geoturismo 1. Lima: INGEMMET.
 [^koschmieder1924]: Koschmieder, H. (1924). "Theorie der horizontalen Sichtweite". *Beiträge zur Physik der freien Atmosphäre* 12.

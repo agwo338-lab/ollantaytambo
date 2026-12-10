@@ -8,6 +8,9 @@ export const SITES = {
   ollantaytambo: {
     id: 'ollantaytambo',
     name: 'Ollantaytambo',
+    // The bedrock of its slopes (src/shared/params/terrain.js, cover):
+    // slates, schists and quartzites of the Ollantaytambo Formation.
+    rock: 'metasediment',
     // Scene origin: the town centre (Wikipedia/Wikidata). The scene frame is
     // local and metric: x east, y metres above sea level (EGM2008), z south.
     origin: { lat: -13.2581, lon: -72.2633 },
@@ -28,6 +31,7 @@ export const SITES = {
   'machu-picchu': {
     id: 'machu-picchu',
     name: 'Machu Picchu',
+    rock: 'granite', // the Machu Picchu batholith
     // The site's point in Wikidata (Q676203), between the Sacred Plaza and
     // the Main Plaza on the saddle between Huayna Picchu and Machu Picchu
     // mountain.

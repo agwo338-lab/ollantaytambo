@@ -42,6 +42,7 @@ import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { loadFeatures } from './bake/features.mjs';
 import { surroundingsPart } from './bake/parts/surroundings.mjs';
+import { TERRAIN, values } from '../src/shared/params/index.js';
 
 // Each site bakes to its own folder; tools/bake-sites.mjs runs this once per site.
 const OUT = `baked/${SITE.id}`;
@@ -854,7 +855,7 @@ async function bakeMoment(MOMENT) {
     id: MOMENT.id,
     moment: { ...MOMENT },
     sun: { altitude: sun.altitude, azimuth: sun.azimuth, direction: S },
-    lighting: { exposure: LIGHTING.exposure, toe: LIGHTING.toe, irradianceScale, sunRadiance },
+    lighting: { exposure: LIGHTING.exposure, toe: LIGHTING.toe, irradianceScale, sunRadiance, rock: values(TERRAIN).cover[SITE.rock === 'granite' ? 'rockGranite' : 'rockMetasediment'] },
     sky,
     origin: SITE.origin,
     spawn,

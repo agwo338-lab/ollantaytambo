@@ -93,7 +93,7 @@ export function featureColorTexture(table, colorOf, patternOf = () => 0) {
  *   (linear RGB, entry i at texel (i % width, i / width)), shown when the
  *   `evidenceMix` uniform is above 0 (src/render/evidence.js).
  */
-export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0], rock = [0.13, 0.11, 0.09] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0) {
   if (sunMap) {
     sunMap.texture.colorSpace = THREE.NoColorSpace; // visibility, not colour
     sunMap.texture.needsUpdate = true;
@@ -111,6 +111,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       irradianceScale: { value: irradianceScale },
       sunRadiance: { value: new THREE.Vector3(...sunRadiance) },
       sunDir: { value: new THREE.Vector3(...sunDirection) },
+      rockAlbedo: { value: new THREE.Vector3(...rock) }, // the site's bare rock, linear (params/terrain.js, cover)
       sunMap: { value: sunMap?.texture ?? NO_SUN_MAP },
       noiseMap: { value: NOISE_MAP },
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
@@ -184,7 +185,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       }`,
     fragmentShader: /* glsl */ `
       uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize;
-      uniform vec3 fogColor, sunRadiance, sunDir;
+      uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
       #if SURFACE == 4
       varying vec4 vCover;
       #endif
@@ -599,31 +600,47 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           if (i < 2) broad += a * (n.x - 0.5);
           f *= 2.03; a *= 0.55;
         }
-        // Outcrops: where a broad noise falls below the vertex's rock share,
-        // with a soft edge a metre or so wide.
-        float rock = smoothstep(-0.08, 0.08, rockShare - (0.5 + 1.2 * broad));
-        // Jointed rock: cells of 1.5-3 m, warped, each a face tilted its own
-        // way, with dark joints between them.
-        vec2 rp = xz * 0.45 + 2.5 * g;
-        vec2 ci = floor(rp), cf = fract(rp);
+        // Outcrops: where a noise falls below the vertex's rock share. The
+        // edge is ragged (a finer octave) and sharp, anti-aliased over a
+        // pixel.
+        vec3 n3 = vnoiseD(xz * 0.35 + 41.0);
+        float n4 = vnoise(xz * 1.3 + 57.0);
+        float m = rockShare - 0.55 - 0.6 * broad - 0.55 * (n3.x - 0.5) - 0.3 * (n4 - 0.5) * (1.0 - smoothstep(0.2, 0.5, px * 1.3));
+        float rock = smoothstep(-px * 0.05 - 0.01, px * 0.05 + 0.01, m) * smoothstep(0.0, 0.08, rockShare);
+        // Jointed rock: blocks elongated along the main joint set (NW-SE,
+        // the Machu Picchu granite's dominant set), about 3 m by 1.8 m, their
+        // outlines warped, each face tilted its own way, with a thin dark
+        // fracture between faces.
+        vec2 rp = mat2(0.707, 0.707, -0.707, 0.707) * xz * vec2(0.3, 0.55);
+        vec3 w1 = vnoiseD(rp * 0.8 + 31.0);
+        vec2 qr = rp + 0.9 * vec2(w1.x, n3.x) + 1.5 * broad;
+        vec2 ci = floor(qr), cf = fract(qr);
         vec2 h = hash2(ci) - 0.5;
+        // Fractures only within a few metres (pixels under 5 cm); faces and
+        // their tones fade by pixels of 40 cm, so that from afar the rock
+        // reads as rock, not as tiles.
+        float fadeFine = 1.0 - smoothstep(0.1, 0.4, px);
         float edge = min(min(cf.x, 1.0 - cf.x), min(cf.y, 1.0 - cf.y));
-        float jw = px * 0.45;
-        float joint = (1.0 - smoothstep(0.03, 0.03 + 2.0 * jw, edge)) * (1.0 - smoothstep(0.2, 0.5, jw));
-        vec2 facet = 0.9 * h * (1.0 - smoothstep(0.2, 0.5, jw));
-        g = mix(g, g * 0.4 + facet, rock);
-        tilt = -(g.x * sunDir.x + g.y * sunDir.z) * up;
+        float crack = (1.0 - smoothstep(0.015, 0.03 + px * 0.5, edge)) * (1.0 - smoothstep(0.02, 0.06, px));
+        h *= fadeFine;
+        g += rock * 0.6 * h;
         // Mottling below the data's 10 m, from the relief's own broad noise.
         float mf = 1.0 - smoothstep(0.15, 0.4, px * 0.9);
         vec3 c = albedo * (1.0 + mix(0.18, 0.35, steep) * broad * mix(1.0, mf, 0.6));
         // Gully floors: shrubs and moister soil, darker and greener; hollows
         // a little darker.
         c *= mix(vec3(1.0), vec3(0.78, 0.88, 0.74), wet) * (1.0 - 0.25 * max(0.0, hollow - 0.5));
-        // Rock: the slope's own tone made grey, a little paler, joints dark.
-        float l = dot(c, vec3(0.3, 0.5, 0.2));
-        vec3 stone = vec3(l * 1.08) * vec3(1.02, 0.99, 0.97) * (0.92 + 0.16 * h.x);
-        stone *= 1.0 - 0.45 * joint;
-        return mix(c, stone, rock);
+        // Rock: the site's measured rock, each face its own shade, joints
+        // dark.
+        // Lichen and weathering: pale and dark flecks of a few centimetres
+        // to a few decimetres.
+        float lf = vnoise(xz * 6.0 + 7.0);
+        float fleck = (smoothstep(0.6, 0.72, lf) * 0.12 - smoothstep(0.4, 0.28, lf) * 0.1) * (1.0 - smoothstep(0.1, 0.35, px * 6.0));
+        vec3 stone = rockAlbedo * (0.85 + 0.3 * h.x) * (1.0 + 0.6 * broad) * (1.0 + fleck);
+        stone *= 1.0 - 0.35 * crack;
+        // Outcrops are broken by soil, grass and lichen in their joints: the
+        // slope's own tone keeps a share of every rock pixel.
+        return mix(c, stone, 0.8 * rock);
       }
       // The texture holds the signed distance to the nearest shadow edge
       // (128/255 on the edge, larger in sun; tools/bake/shadowfield.mjs).

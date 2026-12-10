@@ -276,6 +276,7 @@ function groundCover(ground, x, z, up) {
   const ss = (e0, e1, v) => { const k = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return k * k * (3 - 2 * k); };
   const wet = ss(C.wetArea[0], C.wetArea[1], a);
   const steep = Math.acos(Math.min(1, up)) * 180 / Math.PI;
-  const rock = Math.min(1, Math.max(0, ss(C.rockSlope[0], C.rockSlope[1], steep) + C.rockConvex * (0.5 - hollow) * 2 - wet));
+  // Convexity adds rock only where the slope already sheds soil.
+  const rock = Math.min(1, Math.max(0, ss(C.rockSlope[0], C.rockSlope[1], steep) * (1 + C.rockConvex * (0.5 - hollow) * 4) - wet));
   return [up, wet, hollow, rock];
 }

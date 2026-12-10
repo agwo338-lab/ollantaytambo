@@ -73,6 +73,15 @@ export const SOURCES = {
     licence: 'CC BY 4.0',
     attribution: 'Land cover: © ESA WorldCover project 2021 (CC BY 4.0).',
   },
+  carlotto2007: {
+    kind: 'work',
+    cite: 'Carlotto, V., Cárdenas, J. and Fidel, L. (2007). La geología en la conservación de Machupicchu. Boletín, Serie I: Patrimonio y Geoturismo 1. Lima: INGEMMET.',
+  },
+  holmgren1994: {
+    kind: 'work',
+    cite: 'Holmgren, P. (1994). Multiple flow direction algorithms for runoff modelling in grid based elevation models: an empirical evaluation. Hydrological Processes 8 (4): 327-334.',
+    url: 'https://doi.org/10.1002/hyp.3360080405',
+  },
   sentinel2: {
     kind: 'dataset',
     cite: 'Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023 (six scenes per site), via Earth Search (Element 84).',

@@ -5,6 +5,7 @@
 import { p } from './schema.js';
 
 const c = (label, value, unit, note) => p(label, value, unit, 'choice', null, note);
+const R = 'research/empire/2026-12-10-urubamba-slopes-surface.md';
 
 export const TERRAIN = {
   title: 'Terrain',
@@ -25,8 +26,8 @@ export const TERRAIN = {
   drainage: {
     perturb: c('Perturbation of the surface before the water is routed', 1.5, 'm', 'Fractal noise of zero mean. A smooth slope sheds water in parallel lines; a metre or two of unevenness gathers it into gullies, at the noise\'s spacing.'),
     perturbWaves: c('Wavelengths of the perturbation: shortest and longest', [20, 160], 'm', 'About the spacing of the gullies on the valley\'s flanks in photographs (tens of metres).'),
-    flowExponent: c('Power of the drop in sharing water among lower neighbours', 6, '', 'Multiple flow directions (Holmgren 1994): 1 spreads water over the slope, high powers approach a single steepest path. Six keeps the channels convergent without drawing them along the grid.'),
-    initiation: c('Drained area at which a channel begins', 3000, 'm²', 'Gullies on steep mountain slopes start from areas of the order of 0.1-1 ha (channel-head studies of steep terrain); 0.3 ha keeps the smallest rills off the mesh, which cannot carry them.'),
+    flowExponent: p('Power of the drop in sharing water among lower neighbours', 6, '', 'choice', 'holmgren1994', 'Multiple flow directions: 1 spreads water over the slope, high powers approach a single steepest path. Six keeps the channels convergent without drawing them along the grid.'),
+    initiation: p('Drained area at which a channel begins', 10000, 'm²', 'inferred', 'copernicusDem', `Drainage density on slopes over 25° from the 30 m elevation model at a 1 ha threshold is 10.4 km/km² at Ollantaytambo (${R}), a channel about every 100 m, within the 60-120 m spacing inferred there; no published value.`),
     depthCoeff: c('Depth of a channel per drained area to the exponent below', 0.12, 'm', 'With the exponent: about 3 m deep at 1 ha, 6 m at 10 ha.'),
     depthExponent: c('Exponent of the drained area in the channel\'s depth', 0.35, ''),
     maxDepth: c('Deepest cut', 6, 'm', 'Beyond it the measured 30 m surface already holds the valley (quebradas are in the elevation model).'),
@@ -39,8 +40,10 @@ export const TERRAIN = {
     curvatureSpan: c('Span over which the ground\'s concavity is measured', 10, 'm', 'Gullies and spurs a few tens of metres across; finer bumps are the pattern\'s.'),
     curvatureScale: c('Concavity at which a hollow counts as full', 5, 'm', 'The Laplacian (1/m) times this gives the hollow\'s share above a plane: about 0.1 /m in a gully floor 3 m deep and 15 m wide.'),
     wetArea: c('Drained area over which a gully floor turns moist: from and to', [3.6, 5], 'log10 m²', '0.4 ha to 10 ha: where the channels begin to where the larger gullies run.'),
-    rockSlope: c('Slope over which bare rock comes through: from and to', [35, 55], '°', 'Placeholder until the slope research: soil and grass hold to about the angle of repose of loose material, rock outcrops above it.'),
+    rockSlope: c('Slope over which bare rock comes through: from and to', [42, 62], '°', `Loose debris stands to 33-40° (angle of repose of angular rock debris); steeper ground sheds it and shows rock. At 10 m only 2.5 % of ground over 35° at Ollantaytambo and 0.4 % at Machu Picchu reads as rock (${R}): outcrops are smaller than the imagery's pixels, so they are drawn here rather than taken from the land-cover map.`),
     rockConvex: c('Extra rock on crests and spurs', 0.4, 'fraction', 'Convex ground sheds its soil; hollows gather it.'),
+    rockMetasediment: p('Bare rock of the Ollantaytambo Formation (slates, schists, quartzite)', [0.136, 0.107, 0.087], 'linear RGB', 'measured', 'sentinel2', `Least vegetated 10 m pixels on steep slopes round Ollantaytambo (${R}); mixed pixels, so a lower bound for clean rock.`),
+    rockGranite: p('Bare rock of the Machu Picchu granite', [0.125, 0.112, 0.091], 'linear RGB', 'measured', 'sentinel2', `Least vegetated 10 m pixels on steep granite slopes (${R}); white to grey, coarse, biotite-bearing (Carlotto et al. 2007); mixed pixels, so a lower bound for clean rock.`),
   },
   crowns: {
     treeCover: c('Tree cover that marks a terrain node as wooded', 0.2, 'fraction', 'Share of ESA WorldCover tree pixels in the 50 m square around a 30 m node. Wooded nodes form the patches that are corrected; open nodes are the ground they are fitted to.'),
