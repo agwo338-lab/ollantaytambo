@@ -297,3 +297,19 @@ history), **dropped**.
 | CU6 | Julian date of Aymoray; who presided at Inti Raymi with the Inca away in the 1520s | cusco-1525 6 | open | |
 | CU7 | Sacsayhuaman's building stages (Kosiba, Hyslop) | cusco-1525 7 | open | |
 | CU8 | Any source dating the plague at Cusco to a month or year | cusco-1525 8 | open | |
+
+## Roads
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| R1 | Downloadable Qhapaq Ñan geometry for the Santuario Histórico and Urubamba province, and its licence | urubamba-roads 1 | open | GeoCAM `PQN_CAM_2022v2` and `pqncam_service` hold no Urubamba or La Convención features; extends A4 |
+| R2 | Hyslop 1984 and 2014 widths and tampu spacing for this region | urubamba-roads 2 | open | Only second-hand |
+| R3 | A continuous Inca road along the right bank Km 88 to Km 104 and below Chachabamba | urubamba-roads 3 | open | Mule road and railway overlie it; Bingham found none in Torontoy |
+| R4 | Line and fabric of the Panticalla road (to Havaspampa) and the Patacancha road | urubamba-roads 4 | open | No Inca-tagged OSM geometry |
+| R5 | Km 82 to Km 88 link: Inca date, line, Salapunku (Km 84) bridge | urubamba-roads 5 | open | |
+| R6 | A bridge at Chilca; continuity of the Ollantaytambo to Km 82 left-bank road | urubamba-roads 6 | open | |
+| R7 | Tread depth and counts of Classic Trail stairs (Phuyupatamarka, Intipunku, Wiñay Wayna) | urubamba-roads 7 | open | Extends MP32 |
+| R8 | Which trail sites were tampu (Runkurakay, Sayacmarca, Wiñay Wayna, Phuyupatamarka) | urubamba-roads 8 | open | |
+| R9 | How much of the Huayna Picchu stair is original | urubamba-roads 9 | open | |
+| R10 | Whether the trail was in use or under repair in May 1520 | urubamba-roads 10 | open | |
+| R11 | Geometry of the ten PIAISHM approach roads (Tomo II plates) | urubamba-roads 11 | open | |
