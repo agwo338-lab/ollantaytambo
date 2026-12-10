@@ -66,8 +66,14 @@ history), **dropped**.
 | D20 | Dry-season (June) flow of the Patacancha and the Media Luna stream (SENAMHI or ANA gauges) | fountains 7 | open | Model reading: fountains ran in June 1536 (inferred) |
 | D21 | Pumatallis: measured wall heights and tread widths; the scale of Protzen Fig. 3.2 (a 20 m grid assumed); fountain positions in the five lowest walls; masonry of the risers | storehouses 1, 2, 9; fountains 6 | open | Read off Fig. 3.2: about 16 walls 6.5 m apart (partly answers D2) |
 | D22 | Positions of storehouse groups P1, P2, P4–P7 and B1–B3 (Fig. 5.2 schematic, ±50 m); which OSM walls are which; door, window and floor sizes of type 2 buildings; ridge height and pitch | storehouses 3, 4, 6, 11 | partial | P31–P33 traced from OSM. Section read off Fig. 5.15 (2026-12-09, `STOREHOUSES.type2.section`): front wall 2.4 m, ridge 6.7 m above the front floor and 3.0 m in, both slopes about 55°, door 0.8 × 2.0 m; window sizes a choice. Positions of P1, P2, P4–P7 still open; the model places the P1 group east of the town (choice). OSM way 679964219 (19 × 5 m, axis up the DEM slope) and retaining wall 679964213 (P3's bearing, 2970–3000 m) are candidates for the unlabelled building and P4 |
-| D23 | Whether the storehouses were roofed and filled in 1536; the path and stair from the town to them; who kept them (qollqa kamayuq) | storehouses 5, 7; D8 | open | |
+| D23 | Whether the storehouses were roofed and filled in 1536; the path and stair from the town to them; who kept them (qollqa kamayuq) | storehouses 5, 7; D8; paths 2.2 | partial | paths 2026-12-10: no source names a path to the P groups; P110–P112 need no stair of their own (a ladder, Protzen ch. 5); the model's path is a choice built on the attested forms |
 | D24 | What the Pumatallis terraces carried in 1536 (maize stubble inferred) | storehouses 10 | open | Modelled as maize stubble with stooks, some treads bare or turned (`PUMATALLIS.cover`, choice) |
+| D25 | Hyslop 1984, road-construction chapter: measured widths of footpaths against roads, step heights, retaining-wall batter, how often switchbacks occur | paths 1, 4 | open | Not read; quoted second-hand |
+| D26 | Measured riser and tread of Inca stairs (Inca Trail, Choquequirao, Pisac, Pumatallis, T'iyupunku) | paths 1.2 | open | None found; the model's 0.2 m riser is a choice |
+| D27 | UNESCO Qhapaq Ñan nomination dossier (2014): typologies of road sections, widths, stair types | paths 1 | open | 542 MB; not opened |
+| D28 | Is the modern Pinkuylluna trail an Inca line? Was a storehouse group reached from the road at the foot or from above? | paths 2.2, 3; D23 | open | Field survey or LiDAR |
+| D29 | How the Patacancha–Lares road leaves the town, and its fabric | paths 2.1 | open | Protzen ch. 1 names the road only |
+| D30 | Access to Cusco-region qollqa groups (Snead); controlled single entrances (Huánuco Pampa, Morris & Thompson 1985; Raqchi) | paths 3 | open | |
 
 ## Construction details
 

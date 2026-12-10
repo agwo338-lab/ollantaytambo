@@ -77,6 +77,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Bray, Tamara L. (2003). "Imperial pottery, commensal politics, and the Inca state". In Bray, T. L. (ed.), *The Archaeology and Politics of Food and Feasting in Early States and Empires*. New York: Kluwer Academic/Plenum, pp. 93–142.',
   },
+  wright1999: {
+    kind: 'work',
+    cite: 'Wright, Kenneth R.; Valencia Zegarra, Alfredo; Lorah, William L. (1999). Ancient Machu Picchu Drainage Engineering. *Journal of Irrigation and Drainage Engineering* (ASCE). As quoted at waterhistory.org; volume and pages not checked.',
+  },
+  wright2021: {
+    kind: 'work',
+    cite: 'Wright, Kenneth R. (2021). The Masterful Water Engineers of Machu Picchu. *Water* 13(21), 3049. https://doi.org/10.3390/w13213049',
+  },
   squier1877: {
     kind: 'work',
     cite: 'Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers. Pp. 392–395, the Sondor-huasi at Azángaro, with Garcilaso and Cieza on Inca roofs.',

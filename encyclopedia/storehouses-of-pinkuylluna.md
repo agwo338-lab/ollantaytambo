@@ -114,17 +114,29 @@ m.[^protzen][^copernicus] All buildings but P111 are shown roofed and in use
 in June 1536, a choice: nothing records their state at the time.
 
 No source names a route from the town to the storehouses, so the path in the
-model is a choice. It leaves the town at the corner of Laris Calle and Sipas
-K'iklla and crosses the field as trodden earth. On the slope it is a bench
-1.2–1.4 m wide cut into the hill, climbing in four flights of stone steps 0.2 m
-high to the gable of P110, then running along the contour to a level landing
-before the gable door of P31, as wide as the flat corridors that link the
-gable doors of group P3.[^protzen] Where the hill falls away, battered
-fieldstone walls laid in clay hold it, like the platforms' retaining walls.
+model is a choice, built on the forms recorded for Inca roads.[^protzen] Inca
+roads kept a constant gentle gradient and took steps only where the slope
+forced them, as on the road leaving Choqana; on hillsides they were cut into
+the slope and held by retaining walls, as are the roads from the Kachiqhata
+quarries, without a parapet; across level ground they ran between two low
+walls.[^protzen] In the model the path leaves the town at the corner of Laris
+Calle and Sipas K'iklla between low walls across the field. On the slope it is
+a bench 1.5 m wide, the width of built trails at Machu Picchu being about
+2 m.[^wright1999] It climbs in a zigzag of stepped flights, each at an even
+gradient, to the gable of P110, turning on square landings, then runs along
+the contour to a level landing before the gable door of P31, as wide as the
+flat corridors that link the gable doors of group P3.[^protzen] A channel
+lined with stone follows its uphill edge, as an acequia ran beside the road at
+T'iyupunku, with spouts through the retaining wall and a culvert under the
+causeway where the path crosses a hollow.[^protzen][^wright2021] Protzen
+suggests that the upper level of P110–P112 was reached by a ladder, not by
+stairs.[^protzen]
 
 ## References
 
-[^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 1, 5, 7 and 13; Figs. 5.1–5.17, 7.1 and 13.17; appendix table of storehouses.
+[^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP. Chapters 1, 2, 5, 6, 7 and 13; Figs. 5.1–5.17, 7.1 and 13.17; appendix table of storehouses.
 [^gm]: Gasparini, Graziano; Margolies, Luise (1977). *Arquitectura inka*. Caracas: Universidad Central de Venezuela. p. 182.
 [^osm]: OpenStreetMap contributors. Ways 679964214–679964216 on Pinkuylluna, retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
 [^copernicus]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model
+[^wright1999]: Wright, Kenneth R.; Valencia Zegarra, Alfredo; Lorah, William L. (1999). "Ancient Machu Picchu Drainage Engineering". *Journal of Irrigation and Drainage Engineering*, American Society of Civil Engineers.
+[^wright2021]: Wright, Kenneth R. (2021). "The Masterful Water Engineers of Machu Picchu". *Water* 13 (21): 3049. https://doi.org/10.3390/w13213049

@@ -64,6 +64,8 @@ const mix3 = (a, b, t) => [0, 1, 2].map((k) => lerp(a[k], b[k], t));
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 const entry = (key, label, evidence, ref, extra = {}) => ({ key: `storehouses:${key}`, label, kind: 'part', evidence, source: 'protzen2014', ref, ...extra });
 
+const CULVERT = [0.012, 0.011, 0.01]; // the shadowed mouth of a culvert
+
 const ENTRY = {
   base: entry('retaining', 'Retaining walls of the storehouse platforms', 'inferred', 'Ch. 5: the lower part of the rear wall is a retaining wall leaning into the hill (Fig. 5.17); the platforms step up the slope (Fig. 5.15)', { pattern: 'fieldstone' }),
   bench: entry('raised-floor', 'Raised rear half of the storehouse floor', 'measured', 'Ch. 5, Fig. 5.15: the rear half 40 cm above the front half'),
@@ -72,9 +74,10 @@ const ENTRY = {
   pegs: entry('gable-pegs', 'Stone pegs under the verge', 'measured', 'Ch. 13, Fig. 13.17: pegs about 12 cm thick projecting 20 cm at 65 cm'),
   adobe: entry('adobe-gable', 'Adobe gable on the stone wall', 'sourced', 'Ch. 5 and 7, Fig. 7.1: the gable above P4\'s door is adobe on stone; adobes 82–84 × 18–20 × 5–6 cm'),
   floor: entry('platforms', 'Storehouse platforms and passages', 'inferred', 'Figs. 5.14–5.15: level passages between the stepped buildings, linking the gable doors'),
-  path: entry('path', 'Path to the storehouses', 'choice', 'A bench cut into the hill from the corner of Laris Calle up to the gables of P110 and P31; the route follows the modern path\'s start, ch. 5 for the gable passages (Figs. 5.14–5.15)'),
-  steps: entry('path-steps', 'Steps of the path to the storehouses', 'choice', 'Fieldstone set across the bench, 0.2 m a step, as the stairs of the site', { pattern: 'fieldstone' }),
-  pathWall: entry('path-wall', 'Retaining wall of the path to the storehouses', 'choice', 'Fieldstone in clay, battered, as the platforms\' retaining walls (ch. 5, Fig. 5.17)', { pattern: 'fieldstone' }),
+  path: entry('path', 'Path to the storehouses', 'choice', 'A bench 1.5 m wide cut into the hill from the corner of Laris Calle up to the gables of P110 and P31, at a constant gradient with steps where it climbs (ch. 1, the Chogana road); between low walls across the field (ch. 1, Fig. 1.5); the gable passages, Figs. 5.14–5.15'),
+  steps: entry('path-steps', 'Steps and drain of the path to the storehouses', 'choice', 'One or two long fieldstones a step, 0.2 m high; a channel along the uphill edge, as beside the road at T\'iyupunku (ch. 2)', { pattern: 'fieldstone' }),
+  pathWall: entry('path-wall', 'Retaining wall of the path to the storehouses', 'inferred', 'Fieldstone in clay, battered, without parapet, as the retaining walls of the Kachiqhata roads (ch. 6) and of the platforms (ch. 5, Fig. 5.17)', { pattern: 'fieldstone' }),
+  culvert: entry('path-culvert', 'Culvert under the path to the storehouses', 'choice', 'Drains run under Inca roads and trails (Wright 2021)', { source: 'wright2021' }),
   unfinished: entry('unfinished', 'Unplastered fieldstone of an unfinished storehouse', 'sourced', 'Ch. 5: one type 1 building and two chambers left unfinished', { pattern: 'fieldstone' }),
 };
 
@@ -211,7 +214,7 @@ export function storehouseParts({ townHole = null } = {}) {
     const b = buildings.find((q) => q.id === id);
     const out = -b.e.z < 0 === north ? -1 : 1; // the end whose outward direction points the way asked
     const p = b.map(out < 0 ? -APRON - 0.3 : b.L + APRON + 0.3, across(b));
-    return { x: p.x, z: p.z, y: b.F };
+    return { x: p.x, z: p.z, y: b.F, axis: b.e };
   };
   const trail = planTrail({ nat: natural, p1: gableEnd('P110', true, (b) => b.W / 2), p3: gableEnd('P31', false, (b) => b.t + 0.85) });
   setTrailPlan(trail);
@@ -292,7 +295,8 @@ export function storehouseParts({ townHole = null } = {}) {
   let seed = 1536;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (const it of trail.build(groundAt, rand)) {
-    (it.kind === 'step' ? steps : pathWalls).add(it.g, scale3(fieldstone, it.shade), it.kind === 'step' ? ENTRY.steps : ENTRY.pathWall);
+    if (it.kind === 'dark') pathWalls.add(it.g, CULVERT, ENTRY.culvert);
+    else (it.kind === 'step' ? steps : pathWalls).add(it.g, scale3(fieldstone, it.shade), it.kind === 'step' ? ENTRY.steps : ENTRY.pathWall);
   }
 
   const walls = col.build('walls'), roofs = col.build('roofs'), fringe = col.build('fringe'), timber = col.build('timber');

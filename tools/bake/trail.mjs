@@ -22,17 +22,20 @@ import { prism } from './temple/stone.mjs';
 
 const TR = values(STOREHOUSES).trail;
 const [STAIR_W, PATH_W] = TR.width;
-const [WALL, BATTER] = TR.wall;
+const [WALL, BATTER, WALL_HIGH] = TR.wall;
+const [GMEAN, GMAX] = TR.gradient;
+const [FLANK_H, FLANK_T] = TR.flanking;
+const DRAIN = TR.drain;
 const R = TR.riser;
 const CUT = 1.3; // the uphill bank: rise per metre out from the tread (about 52°)
 const FILL = 0.7; // earth fill below the tread where it needs no wall: fall per metre (35°)
 const DROP = 0.6; // m: the hill falling further than this below a tread takes a wall
 const CAUSEWAY = 1.5; // m: on the uphill side, a wall only where the hill falls this far (a causeway)
 const REACH = 7; // m round a run within which it shapes the ground
-const LANDING = 1.3; // m: radius of a landing's tread
+const LANDING = STAIR_W / 2 + TR.landing; // m: half the side of a landing's square tread
+const LIP = 0.07; // m: the stone lip between the tread and the drain channel
 const CORRIDOR = 6; // m: the landing at P31's gable (the corridors between gable doors are 6-7 m wide)
 const BAND = 8; // m: the zigzag keeps within this of its spine
-const GMAX = 0.75; // the steepest leg the zigzag ends with
 
 /** Where the path leaves the town (the corner of Laris Calle and Sipas K'iklla) and where it meets the slope. */
 export const TRAIL_START = { x: 108.7, z: -96.1 };
@@ -149,6 +152,33 @@ function profile(pts, nat, y0, y1, { climb = true, window = 3 } = {}) {
 }
 
 /**
+ * A climb's level along a straight run, piecewise linear between knots
+ * about FLIGHT apart: the smoothed hillside at the knots, pinned to the ends
+ * and never falling, each piece between GMEAN/4 and GMAX where it can be.
+ */
+const FLIGHT = 9;
+function flights(pts, nat, y0, y1) {
+  const smoothed = profile(pts, nat, y0, y1, { window: 6 });
+  const L = len2(sub(pts[pts.length - 1], pts[0]));
+  const n = Math.max(1, Math.round(L / FLIGHT));
+  const S = Array.from({ length: n + 1 }, (_, k) => (L * k) / n);
+  const Y = S.map((s) => smoothed(s));
+  Y[0] = y0; Y[n] = y1;
+  // Keep each piece within the gradients a stair can take, as far as the ends allow.
+  for (let pass = 0; pass < 8; pass++) {
+    for (let k = 1; k < n; k++) {
+      const lo = Math.max(Y[k - 1] + (GMEAN / 4) * (S[k] - S[k - 1]), Y[k + 1] - GMAX * (S[k + 1] - S[k]));
+      const hi = Math.min(Y[k - 1] + GMAX * (S[k] - S[k - 1]), Y[k + 1] - (GMEAN / 4) * (S[k + 1] - S[k]));
+      if (lo <= hi) Y[k] = Math.min(hi, Math.max(lo, Y[k]));
+    }
+  }
+  return (s) => {
+    const c = Math.min(L, Math.max(0, s)), k = Math.min(n - 1, Math.floor((c / L) * n));
+    return Y[k] + ((Y[k + 1] - Y[k]) * (c - S[k])) / (S[k + 1] - S[k]);
+  };
+}
+
+/**
  * The path, planned on the hillside `nat(x, z)`, to the gables `p1` (P110)
  * and `p3` (P31): { x, z, y } each, the platform's end at its floor.
  */
@@ -178,21 +208,38 @@ export function planTrail({ nat, p1, p3 }) {
       const dT = len2(sub(T, p)), gT = (T.y - p.y) / dT;
       if (gT <= GMAX) { corners.push(T); break; }
       const E = (vv) => ({ x: foot.x + v.x * vv + u.x * side * BAND, z: foot.z + v.z * vv + u.z * side * BAND });
-      const f = (vv) => { const e = E(vv); return nat(e.x, e.z) - p.y - TR.gradient * len2(sub(e, p)); };
+      const f = (vv) => { const e = E(vv); return nat(e.x, e.z) - p.y - GMEAN * len2(sub(e, p)); };
       let lo = along(p), hi = vT;
-      if (f(hi) < 0) { corners.push(T); break; }
+      if (f(hi) < 0) {
+        // Too little room for a full leg: one more turn, wherever on either
+        // edge of the band it brings both flights least steep.
+        let best = null;
+        for (const sd of [side, -side]) {
+          for (let vv = along(p) - 20; vv <= vT + 10; vv += 0.5) {
+            const e = { x: foot.x + v.x * vv + u.x * sd * BAND, z: foot.z + v.z * vv + u.z * sd * BAND };
+            const y = nat(e.x, e.z), g = Math.max((y - p.y) / len2(sub(e, p)), (T.y - y) / len2(sub(T, e)));
+            if (y > p.y && y < T.y && (!best || g < best.g)) best = { e: { ...e, y }, g };
+          }
+        }
+        if (best && best.g < gT) corners.push(best.e);
+        corners.push(T);
+        break;
+      }
       if (f(lo) > 0) lo = Math.max(0, lo - 20);
       for (let it = 0; it < 50; it++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
       const e = E(hi);
       corners.push({ ...e, y: nat(e.x, e.z) });
       side = -side;
     }
+    // Each leg in flights of about 9 m, each at one gradient so its steps
+    // are even, following the hill from flight to flight; the bench's cut
+    // and fill take up the rest.
     for (let i = 0; i + 1 < corners.length; i++) {
       const a = corners[i], b = corners[i + 1], pts = [a, b];
-      add(`leg${i + 1}`, pts, STAIR_W / 2, profile(pts, nat, a.y, b.y), true);
-      if (i > 0) landings.push({ c: a, y: a.y, r: LANDING });
+      add(`leg${i + 1}`, pts, STAIR_W / 2, flights(pts, nat, a.y, b.y), true);
+      if (i > 0) landings.push({ c: a, y: a.y, h: LANDING, u: unit(sub(a, corners[i - 1])) });
     }
-    landings.push({ c: T, y: T.y, r: LANDING });
+    landings.push({ c: T, y: T.y, h: LANDING, u: T.axis ?? v });
   }
 
   // Along the contour from P110 to P31: level falling evenly, the centre
@@ -225,7 +272,7 @@ export function planTrail({ nat, p1, p3 }) {
     add('contour', q, PATH_W / 2, profile(q, () => 0, A.y, B.y, { climb: false, window: 1 }), false);
     // It ends on a level landing before the gable door, as wide as the flat
     // corridors that link the group's gable doors (Protzen, Figs. 5.14-5.15).
-    landings.push({ c: B, y: B.y, r: CORRIDOR / 2 });
+    landings.push({ c: B, y: B.y, h: CORRIDOR / 2, u: B.axis ?? v });
   }
 
   // Which side of each run needs a wall: the downhill side, where the hill
@@ -259,9 +306,28 @@ export function planTrail({ nat, p1, p3 }) {
       r.walls[sgn] = (s) => need[sgn][Math.min(n, Math.max(0, Math.round((s / r.L) * n)))];
     }
   }
+  // Landings: square treads, their sides along u and v; a wall on each side
+  // where the hill falls away, except where a run crosses it.
+  const onTread = (x, z, m) => runs.some((r) => { const q = r.local(x, z); return q.s > -0.2 && q.s < r.L + 0.2 && Math.abs(q.d) < r.hw + m; });
   for (const l of landings) {
-    const o = l.r + WALL * 0.5 + 0.4;
-    l.wallAt = (a) => nat(l.c.x + Math.cos(a) * o, l.c.z + Math.sin(a) * o) < l.y - DROP;
+    const u = l.u, v = { x: -u.z, z: u.x };
+    l.local = (x, z) => { const dx = x - l.c.x, dz = z - l.c.z; return { a: dx * u.x + dz * u.z, b: dx * v.x + dz * v.z }; };
+    // Sides: outward normal n, tangent t; s along the side from -h to h.
+    l.sides = [[u, v], [{ x: -u.x, z: -u.z }, v], [v, u], [{ x: -v.x, z: -v.z }, u]].map(([n, t]) => {
+      const at = (s, o) => ({ x: l.c.x + n.x * (l.h + o) + t.x * s, z: l.c.z + n.z * (l.h + o) + t.z * s });
+      const k = Math.ceil((2 * l.h) / 0.25);
+      const need = Array.from({ length: k + 1 }, (_, i) => {
+        const s = -l.h + (2 * l.h * i) / k, q = at(s, WALL * 0.5 + 0.4), e = at(s, 0.05);
+        return nat(q.x, q.z) < l.y - DROP && !onTread(e.x, e.z, 0.1);
+      });
+      return { n, t, at, need: (s) => need[Math.min(k, Math.max(0, Math.round(((s + l.h) / (2 * l.h)) * k)))], k };
+    });
+    /** Distance out from the tread (0 inside) and the side it is beyond. */
+    l.out = (x, z) => {
+      const { a, b } = l.local(x, z), da = Math.abs(a) - l.h, db = Math.abs(b) - l.h;
+      if (da >= db) return { t: Math.max(0, da), side: l.sides[a >= 0 ? 0 : 1], s: b };
+      return { t: Math.max(0, db), side: l.sides[b >= 0 ? 2 : 3], s: a };
+    };
   }
 
   /**
@@ -285,13 +351,12 @@ export function planTrail({ nat, p1, p3 }) {
       if (!walled) fillY = Math.max(fillY, r.tread(s) - 0.02 - t * FILL);
     }
     for (const l of landings) {
-      const dx = x - l.c.x, dz = z - l.c.z, rr = Math.hypot(dx, dz);
-      if (rr > l.r + REACH) continue;
+      const { t, side, s } = l.out(x, z);
+      if (t > REACH) continue;
       near = true;
-      if (rr <= l.r) { tread = Math.max(tread, l.y - 0.02); continue; }
-      const walled = l.wallAt(Math.atan2(dz, dx));
-      if (walled && rr <= l.r + WALL) { wallY = Math.max(wallY, l.y - 0.05); continue; }
-      const t = rr - l.r;
+      if (t <= 0) { tread = Math.max(tread, l.y - 0.02); continue; }
+      const walled = side.need(s);
+      if (walled && t <= WALL) { wallY = Math.max(wallY, l.y - 0.05); continue; }
       cutY = Math.min(cutY, l.y + t * CUT);
       if (!walled) fillY = Math.max(fillY, l.y - 0.02 - t * FILL);
     }
@@ -311,36 +376,67 @@ export function planTrail({ nat, p1, p3 }) {
     rings.push([...left, ...right.reverse()]);
   }
 
+  // The uphill side of each run, where its drain runs.
+  for (const r of runs) {
+    let sum = 0;
+    for (let s = 0; s <= r.L; s += 1) { const a = r.xz(s, r.hw + 1), b = r.xz(s, -r.hw - 1); sum += nat(a.x, a.z) - nat(b.x, b.z); }
+    r.up = sum >= 0 ? 1 : -1;
+  }
+
   /**
-   * The built path: steps (stone rows at the risers) and retaining walls,
-   * as lists of { g, kind } in scene coordinates; `ground(x, z)` is the
-   * patch as built, for the walls' feet; `rand()` in 0..1.
+   * The built path, as lists of { g, kind, shade } in scene coordinates
+   * (kind 'step', 'wall' or 'dark' for the mouth of a culvert):
+   * `ground(x, z)` is the patch as built, for feet; `rand()` in 0..1.
    */
   const build = (ground, rand) => {
     const out = [];
     const frameOf = (r, sgn = 1) => (s, o, y) => { const q = r.xz(s, sgn * o); return [q.x, y, q.z]; };
+    const footAt = (q) => Math.min(ground(q.x, q.z), nat(q.x, q.z));
+    /** A block across a run from offset o0 to o1 (towards `sgn`), along s0..s1, between foot and top. */
+    const block = (r, sgn, s0, s1, o0, o1, foot, top, step = 1e9) => prism(s0, s1, {
+      frame: (s, o, y) => frameOf(r, sgn)(s, (o0 + o1) / 2 + o, y), foot, top,
+      outer: () => (o1 - o0) / 2, inner: () => -(o1 - o0) / 2, step, rise: 1 });
     for (const r of runs) {
-      // Steps: each riser a row of two or three stones across the tread,
-      // reaching back to the next riser or 0.45 m, whichever is less.
+      if (r.flat) {
+        // Across the field, a low wall either side.
+        for (const sgn of [1, -1]) {
+          const mid = (s) => { const q = r.xz(s, sgn * (r.hw + FLANK_T / 2)); return ground(q.x, q.z); };
+          const g = block(r, sgn, 1.5, r.L - 0.3, r.hw, r.hw + FLANK_T, (s) => mid(s) - 0.2, (s) => mid(s) + FLANK_H, 0.6);
+          out.push({ g, kind: 'wall', shade: 0.9 + 0.1 * rand() });
+        }
+        continue;
+      }
+      const up = r.up, edge = r.hw - DRAIN - LIP; // the steps reach from the downhill edge to the drain's lip
+      // Steps: one or two long stones a riser, reaching back to the next
+      // riser or 0.45 m, whichever is less.
       r.risers.forEach((rs, k) => {
         const next = r.risers[k + 1]?.s ?? r.L;
         const depth = Math.min(0.45, Math.max(0.22, next - rs.s + 0.03));
-        const parts = 2 + (rand() < 0.5 ? 1 : 0);
+        const parts = rand() < 0.5 ? 1 : 2;
         const cuts = [-r.hw];
-        for (let i = 1; i < parts; i++) cuts.push(-r.hw + (2 * r.hw * (i + (rand() - 0.5) * 0.5)) / parts);
-        cuts.push(r.hw);
+        if (parts === 2) cuts.push(-r.hw + (r.hw + edge) * (0.35 + 0.3 * rand()));
+        cuts.push(edge);
         for (let i = 0; i < parts; i++) {
-          const s0 = rs.s + (rand() - 0.5) * 0.05, s1 = rs.s + depth + (rand() - 0.5) * 0.04;
-          const o0 = cuts[i] + 0.01, o1 = cuts[i + 1] - 0.01;
-          const top = rs.y + (rand() - 0.5) * 0.025;
-          const g = prism(s0, s1, { frame: (s, o, y) => frameOf(r)(s, (o0 + o1) / 2 + o, y), foot: () => rs.y - R - 0.25, top: () => top,
-            outer: () => (o1 - o0) / 2, inner: () => -(o1 - o0) / 2, step: 1, rise: 1 });
+          const s0 = rs.s + (rand() - 0.5) * 0.04, s1 = rs.s + depth + (rand() - 0.5) * 0.04;
+          const top = rs.y + (rand() - 0.5) * 0.02;
+          const g = block(r, -up, s0, s1, -cuts[i + 1] + 0.01, -cuts[i] - 0.01, () => rs.y - R - 0.25, () => top);
           out.push({ g, kind: 'step', shade: 0.85 + 0.25 * rand() });
         }
       });
+      // The drain: a stone lip and a slab bed along the uphill edge, stepping
+      // with the treads on a stair, falling with the path along the contour.
+      const pieces = r.risers.length ? [0, ...r.risers.map((rs) => rs.s), r.L] : Array.from({ length: Math.ceil(r.L) + 1 }, (_, i) => Math.min(r.L, i));
+      for (let i = 0; i + 1 < pieces.length; i++) {
+        const s0 = pieces[i], s1 = pieces[i + 1];
+        if (s1 - s0 < 0.05) continue;
+        const y = r.risers.length ? r.tread((s0 + s1) / 2) : null;
+        const lvl = (s) => (y ?? r.level(s));
+        out.push({ g: block(r, up, s0, s1, edge, edge + LIP, (s) => lvl(s) - 0.15, (s) => lvl(s) + 0.07, 0.5), kind: 'step', shade: 0.95 });
+        out.push({ g: block(r, up, s0, s1, edge + LIP, r.hw + 0.02, (s) => lvl(s) - 0.12, (s) => lvl(s) - 0.005, 0.5), kind: 'step', shade: 0.8 });
+      }
       // Retaining walls along each side that needs one, battered, their top
-      // at the tread: on a stair one block per tread, so the top steps with it.
-      const footAt = (q) => Math.min(ground(q.x, q.z), nat(q.x, q.z));
+      // at the tread: on a stair one block per tread, so the top steps with
+      // it; thicker where they stand high.
       for (const sgn of [1, -1]) {
         const n = Math.max(1, Math.ceil(r.L / 0.5));
         let start = null;
@@ -352,43 +448,72 @@ export function planTrail({ nat, p1, p3 }) {
             const s0 = Math.max(-0.3, start - 0.3), s1 = Math.min(r.L + 0.3, (r.L * Math.min(k - 1, n)) / n + 0.3);
             start = null;
             if (s1 - s0 < 0.8) continue;
-            const foot = (s) => Math.min(footAt(r.xz(s, sgn * (r.hw + WALL + 0.3))), footAt(r.xz(s, sgn * (r.hw + WALL + 0.8)))) - 0.35;
             const shade = 0.9 + 0.12 * rand();
+            const foot = (s) => Math.min(footAt(r.xz(s, sgn * (r.hw + WALL + 0.3))), footAt(r.xz(s, sgn * (r.hw + WALL + 0.8)))) - 0.35;
+            // The face is battered from the run's smooth level, not each block's
+            // stepped top, so the blocks of a stair wall share one face.
+            const ref = (s) => r.level(s) + 0.03;
+            const extra = (s) => (WALL_HIGH - WALL) * Math.min(1, Math.max(0, ref(s) - foot(s) - 1.5));
+            const face = (s, y) => r.hw + WALL + extra(s) + (ref(s) - y) * BATTER; // the outer face's offset
             const cuts = [s0, ...r.risers.map((rs) => rs.s).filter((c) => c > s0 + 0.02 && c < s1 - 0.02), s1];
             for (let i = 0; i + 1 < cuts.length; i++) {
               const a = cuts[i], b = cuts[i + 1], y = r.tread((a + b) / 2) + 0.03;
               const top = r.risers.length ? () => y : (ss) => r.level(ss) + 0.03;
-              const g = prism(a, b, { frame: frameOf(r, sgn), foot, top, outer: (ss, yy) => r.hw + WALL + (top(ss) - yy) * BATTER, inner: () => r.hw - 0.05,
+              const g = prism(a, b, { frame: frameOf(r, sgn), foot, top, outer: (ss, yy) => face(ss, yy), inner: () => r.hw - 0.05,
                 step: r.risers.length ? 1e9 : 0.5, rise: 0.6 });
               out.push({ g, kind: 'wall', shade });
+            }
+            // Spouts: where the downhill wall ends at a flight's foot, and every
+            // 15 m along it, a stone projecting below its top.
+            if (sgn !== up) {
+              const at = [];
+              for (let ss = s1 - 0.6; ss > s0 + 0.3; ss -= 15) at.push(ss);
+              for (const ss of at) {
+                const top = (r.risers.length ? r.tread(ss) : r.level(ss)) + 0.03, f = face(ss, top - 0.25);
+                out.push({ g: block(r, sgn, ss - 0.08, ss + 0.08, f - 0.1, f + 0.3, () => top - 0.32, () => top - 0.2), kind: 'wall', shade: 1.0 });
+              }
             }
           }
         }
       }
+      // A culvert under a causeway: where both sides are walled, at the
+      // lowest ground, a dark mouth under a lintel in each face.
+      let best = null;
+      for (let ss = 0.5; ss < r.L - 0.5; ss += 0.25) {
+        if (!r.walls[1](ss) || !r.walls[-1](ss)) continue;
+        const a = r.xz(ss, r.hw + WALL + 0.6), b = r.xz(ss, -(r.hw + WALL + 0.6));
+        const low = Math.min(ground(a.x, a.z), ground(b.x, b.z));
+        if (!best || low < best.low) best = { s: ss, low };
+      }
+      if (best) {
+        for (const sgn of [1, -1]) {
+          const q = r.xz(best.s, sgn * (r.hw + WALL + 0.6)), y0 = Math.min(ground(q.x, q.z), nat(q.x, q.z)) + 0.02, y1 = y0 + 0.4;
+          const top = r.level(best.s) + 0.03, f = (y) => r.hw + WALL + (top - y) * BATTER;
+          out.push({ g: block(r, sgn, best.s - 0.2, best.s + 0.2, f(y0) - 0.02, f(y0) + 0.03, () => y0, () => y1), kind: 'dark', shade: 1 });
+          out.push({ g: block(r, sgn, best.s - 0.38, best.s + 0.38, f(y1) - 0.1, f(y1) + 0.08, () => y1, () => y1 + 0.16), kind: 'wall', shade: 1.05 });
+        }
+      }
     }
-    // Landings: a wall round the downhill side of each.
+    // Landings: a wall along each side of the square where it needs one.
     for (const l of landings) {
-      const n = 36;
-      const on = Array.from({ length: n }, (_, k) => l.wallAt((2 * Math.PI * k) / n)
-        // not across a run's tread
-        && !runs.some((r) => { const q = r.local(l.c.x + Math.cos((2 * Math.PI * k) / n) * (l.r + 0.3), l.c.z + Math.sin((2 * Math.PI * k) / n) * (l.r + 0.3)); return q.s > -0.2 && q.s < r.L + 0.2 && Math.abs(q.d) < r.hw + 0.2; }));
-      // Runs of the circle, starting where it is off.
-      const first = on.indexOf(false);
-      if (first < 0) continue;
-      let a0 = null;
-      for (let k = 1; k <= n; k++) {
-        const i = (first + k) % n;
-        if (on[i] && a0 === null) a0 = first + k;
-        if ((!on[i] || k === n) && a0 !== null) {
-          const a1 = first + k - (on[i] ? 0 : 1);
-          const A0 = ((a0 - 0.6) * 2 * Math.PI) / n, A1 = ((a1 + 0.6) * 2 * Math.PI) / n;
-          a0 = null;
-          // s along the arc of the tread's edge; o out from it.
-          const frame = (s, o, y) => { const a = s / l.r; return [l.c.x + Math.cos(a) * (l.r + o), y, l.c.z + Math.sin(a) * (l.r + o)]; };
-          const top = () => l.y + 0.05;
-          const foot = (s) => { const a = s / l.r, rr = l.r + WALL + 0.4, x = l.c.x + Math.cos(a) * rr, z = l.c.z + Math.sin(a) * rr; return Math.min(ground(x, z), nat(x, z)) - 0.35; };
-          const g = prism(A0 * l.r, A1 * l.r, { frame, foot, top, outer: (s, y) => WALL + (l.y + 0.05 - y) * BATTER, inner: () => -0.05, step: 0.5, rise: 0.6 });
-          out.push({ g, kind: 'wall', shade: 0.9 + 0.12 * rand() });
+      for (const side of l.sides) {
+        const { n: nrm, t, at } = side;
+        let s0 = null;
+        const k = side.k;
+        for (let i = 0; i <= k + 1; i++) {
+          const s = -l.h + (2 * l.h * Math.min(i, k)) / k;
+          const on = i <= k && side.need(s);
+          if (on && s0 === null) s0 = s;
+          if ((!on || i > k) && s0 !== null) {
+            const a = s0 - WALL, b = Math.min(l.h, -l.h + (2 * l.h * Math.min(i - 1, k)) / k) + WALL;
+            s0 = null;
+            if (b - a < 0.6) continue;
+            const frame = (s, o, y) => { const q = at(s, o); return [q.x, y, q.z]; };
+            const top = () => l.y + 0.03;
+            const foot = (s) => { const q = at(s, WALL + 0.4); return Math.min(ground(q.x, q.z), nat(q.x, q.z)) - 0.35; };
+            const g = prism(a, b, { frame, foot, top, outer: (s, y) => WALL + (l.y + 0.03 - y) * BATTER, inner: () => -0.05, step: 0.5, rise: 0.6 });
+            out.push({ g, kind: 'wall', shade: 0.9 + 0.12 * rand() });
+          }
         }
       }
     }
@@ -397,7 +522,7 @@ export function planTrail({ nat, p1, p3 }) {
 
   /** Within `m` of the path's tread or walls (for keeping plants off it). */
   const near = (x, z, m = 1) => runs.some((r) => { const q = r.local(x, z); return q.s > -m && q.s < r.L + m && Math.abs(q.d) < r.hw + WALL + m; })
-    || landings.some((l) => Math.hypot(x - l.c.x, z - l.c.z) < l.r + WALL + m);
+    || landings.some((l) => l.out(x, z).t < WALL + m);
 
   return { runs, landings, designed, rings, build, near, nat };
 }
