@@ -236,7 +236,7 @@ history), **dropped**.
 
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
-| MP1 | Date window: Burger 2021 (1420–1532) against Lane & Marsh 2024 (end c. 1495); read both in full | mp-sources 1 | open | |
+| MP1 | Date window: Burger 2021 (1420–1532) against Lane & Marsh 2024 (end c. 1495); read both in full | mp-sources 1 | partial | mp-dating: defensible, not safe; Lane & Marsh body unread (MP16) |
 | MP2 | Who owned and visited Machu Picchu in the 1520s (Rowe 1990: Pachacuti's lineage; the sitting Inca a visitor) | mp-sources 2 | open | |
 | MP3 | Gasparini & Margolies, Wright's guidebook and *Machu Picchu Revealed*: plans to trace (borrow-only) | mp-sources 3–4 | open | |
 | MP4 | PIAISHM plates in Tomo I: conjunto names against OSM, the ~80 buildings missing from OSM, kancha count | mp-sources 5 | open | |
@@ -262,3 +262,12 @@ history), **dropped**.
 | CU6 | Julian date of Aymoray; who presided at Inti Raymi with the Inca away in the 1520s | cusco-1525 6 | open | |
 | CU7 | Sacsayhuaman's building stages (Kosiba, Hyslop) | cusco-1525 7 | open | |
 | CU8 | Any source dating the plague at Cusco to a month or year | cusco-1525 8 | open | |
+| MP14 | How Burger et al. 2021 reach 1532 in the paper's body (modelled or conventional) | mp-dating 1 | open | |
+| MP15 | Lane & Marsh 2024 in full: priors, phases, life-history terms, the posterior end | mp-dating 2 | open | |
+| MP16 | Rerun the 26 dates with age-at-death and tissue offsets: probability of use in 1525 | mp-dating 3 | open | |
+| MP17 | Burials after c. 1520: was the 1912 sample selective? | mp-dating 4 | open | |
+| MP18 | The 1568 'more than fifty years' at Piscobamba: Glave & Remy and the Cusco archive originals | mp-dating 5 | open | |
+| MP19 | The 1912 iron, glass, peach and bovine finds: loci, intrusive or 16th-century occupation (Yale Peabody catalogue, Eaton 1916) | mp-dating 6 | open | |
+| MP20 | Verano's chapter in Tomo I: paleopathology of the c. 1524–28 epidemic | mp-dating 7 | open | |
+| MP21 | Royal presence at Machu Picchu in the 1520s; the estate's management after 1471 and 1493 | mp-dating 8 | open | |
+| MP22 | Replies to Lane & Marsh 2024 | mp-dating 9 | open | |
