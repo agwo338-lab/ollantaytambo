@@ -119,6 +119,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Bingham, Hiram (1915). "Types of Machu Picchu pottery". *American Anthropologist* 17(2): 257–271.',
   },
+  bingham1922: {
+    kind: 'work',
+    cite: 'Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*. Boston and New York: Houghton Mifflin, ch. XVII. Project Gutenberg eBook #10772. https://www.gutenberg.org/ebooks/10772',
+  },
   bray2003: {
     kind: 'work',
     cite: 'Bray, Tamara L. (2003). "Imperial pottery, commensal politics, and the Inca state". In Bray, T. L. (ed.), *The Archaeology and Politics of Food and Feasting in Early States and Empires*. New York: Kluwer Academic/Plenum, pp. 93–142.',

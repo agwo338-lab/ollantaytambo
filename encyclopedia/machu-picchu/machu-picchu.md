@@ -113,19 +113,26 @@ tell, those that belong to a flight of parallel walls take the direction the
 flight's summed fall gives. This reverses six walls of the flight on the
 north-east side of the Intihuatana hill, which the map draws facing the Main
 Plaza. Each wall holds one tread level, fitted to the elevation model over
-the tread behind it. Risers are held within 1.8 to 5.5 m, the range
-Burger gives for the terraces beside the canal, and at most 4 m on the
-agricultural terraces, after Wright.[^burger2020][^wright2021] Platforms in
-the urban sector step by at least 0.8 m, a choice for the flat crown of the
-ridge. Where walls bound one another's treads round a loop the ranges
-cannot all hold: there the wall takes the level that best fits the treads
-along most of its length; four risers in the urban sector come out at
-6.1 to 6.9 m and one at 0.2 m. The traced walls of the agricultural flight east of the main
-gate stand 2 to 4 m apart, mostly about 3 m; those on the western flank 1.2
-to 1.5 m. The elevation model falls only 1 to 1.6 m from one of these walls
-to the next, so the flight's risers sit at the least height of Burger's
-range, 1.8 m, and its upper treads stand a few metres above the model. The
-lowest wall of a flight shows a face of at most 2.5 m, below which the
+the tread behind it. Whether a wall holds a field or a platform follows the
+sectors of the Ministry's research programme: the agricultural sector south
+of the town and the eastern terraces (Andenes Orientales) on the flank below
+it are fields, the urban sector platforms.[^bastante2] This gives 59 field
+walls and 102 platform walls; the field treads cover 0.54 ha (0.97 ha with
+the walls), against the 4.9 ha of agricultural terraces Wright and Valencia
+give for the site, most of whose walls OpenStreetMap does not
+trace.[^wright2000] No published height applies to these walls: Burger's
+1.8 to 5.5 m and Wright's "in some places 4 m" describe the terrace that
+carries the canal.[^burger2020][^wright2021] The model draws each
+agricultural riser towards 3 m, after the "ten feet high" Bingham saw on
+the terraces south of the town,[^bingham] and each urban platform wall
+towards 0.8 m, a choice after the walls round the Main Plaza, within what
+the hillside allows: a wall stands at most 1.5 times the fall of the
+elevation model over the tread before it, and shows a face of at most 4 m
+on the fields and 5.5 m on the platforms, with an earth bank at about 40°
+at its foot where its level stands higher than that over the ground before
+it. On treads up to 12 m deep the field risers come out at 1.2 to 3.4 m
+(median 2.2 m) and the platform walls mostly at 0.3 to 2 m (median 0.8 m).
+The lowest wall of a flight shows a face of at most 2.5 m, below which the
 ground banks down to the hillside. The walls are battered 4° from the
 vertical, as Puelles measured on the site's buildings, and built of rough
 granite blocks laid in courses, with small stones in the gaps, in the grey
@@ -134,12 +141,20 @@ cut steeply into the hill show the granite of the boulder field on which
 the llaqta was built.[^astete]
 
 The Main Plaza, the Plaza del Pisonay and the platform before the
-Guardhouse are levelled where no traced wall bounds them, with the sizes
-Astete gives (90 × 25, 35 × 17 and 60 × 30 m); the outlines of the Main
-Plaza and the Guardhouse platform are drawn on the map, not traced, and
-the Pisonay is taken as an OpenStreetMap lawn north-east of the Casa del
-Inka.[^astete][^bastante2] On the
-agricultural terraces the maize harvest of 20 May 1520 is under way: a
+Guardhouse are each one level plane, with the sizes Astete gives (90 × 25,
+35 × 17 and 60 × 30 m): the Main Plaza at 2,437.0 m, its outline drawn on
+the map between the walls that bound it (about 2,350 m²); the Guardhouse
+platform placed clear of the traced agricultural walls, at 2,458.9 m; the
+Pisonay taken as an OpenStreetMap lawn north-east of the Casa del
+Inka.[^astete][^bastante2] Every building outline OpenStreetMap traces in
+the site, 93 ruins and six outlines it tags only as buildings (among them
+the Guardhouse, the Torreón and the Temple of the Condor), stands on a
+level platform, as Astete describes the platforms and terraces being built
+before the houses:[^astete] the level of the tread or plaza it stands on,
+or, off the traced terraces, a level set into the ground round it.
+Neighbouring buildings with no traced wall between them share one
+platform, 71 platforms for the 99 outlines, and a wall holds a platform
+where the ground before it lies lower. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
 little over half the treads are cut to stubble, the rest still carry the
 dry crop, after the pollen of potato, a legume and maize recovered from the
 terraces.[^burger2020] Platforms and plazas are short grass worn to earth,
@@ -159,6 +174,7 @@ buildings, canal and fountains are later stages.
 [^bastante]: Bastante, José M. (2020). Historiography of the investigations at Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 25–58.
 [^bastante2]: Bastante, José M.; Astete, Fernando; Fernández, A.; Usca, E. (2020). State of archaeological research at Machu Picchu, with the plans of the Ministry's programme. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 141–236.
 [^wright2000]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil" (chs. 2 and 5). In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–352.
+[^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*. Boston and New York: Houghton Mifflin, ch. XVII.
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
 [^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
 [^osm]: OpenStreetMap contributors. Ways tagged barrier=retaining_wall, highway=steps and building=ruins round Machu Picchu, retrieved 10 December 2026; licensed under the Open Database License 1.0. The convention for retaining walls is on the wiki page Tag:barrier=retaining_wall.

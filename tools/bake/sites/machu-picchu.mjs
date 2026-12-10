@@ -65,7 +65,11 @@ function raisePeaks(heights, meta) {
   return out;
 }
 
-/** { parts, spawn }: the site's parts with their groups and levels of detail. */
+/**
+ * { parts, spawn, llaqta }: the site's parts with their groups and levels of
+ * detail; `llaqta` is the terrace builder's result (../parts/llaqta.mjs),
+ * whose `floors` give each building claim's floor level for the buildings.
+ */
 export function siteParts({ LOD }) {
   const estate = estateOutline();
   const { box } = estate;
@@ -87,5 +91,5 @@ export function siteParts({ LOD }) {
   const at = lonLatToScene(-72.54468, -13.16536);
   const peak = lonLatToScene(-72.54599, -13.15666);
   const spawn = { x: at.x, z: at.z, yaw: Math.atan2(-(peak.x - at.x), -(peak.z - at.z)) };
-  return { parts, spawn };
+  return { parts, spawn, llaqta };
 }

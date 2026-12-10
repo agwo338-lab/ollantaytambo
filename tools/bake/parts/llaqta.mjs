@@ -37,6 +37,7 @@ export function llaqtaParts({ area }) {
   const stairs = mine.filter((f) => f.kind === 'path' && f.attr('surface') === 'steps')
     .map((f) => ({ key: f.key, points: f.points, width: f.attr('width', P.stairs.width), f }));
   const plazas = mine.filter((f) => f.kind === 'platform');
+  const claims = mine.filter((f) => f.kind === 'claim' && f.ring);
   const byKey = new Map(mine.map((f) => [f.key, f]));
 
   // Ground features: what the readout names for each kind of ground.
@@ -52,6 +53,8 @@ export function llaqtaParts({ area }) {
     'Treads levelled on the walls OpenStreetMap traces; levels fitted to the elevation model', SWARD);
   const bankKey = entry('banks', 'Bank of a terrace', 'inferred', 'copernicusDem', 'Where a wall ends, its step is let down into a grassed bank to the hillside or the next tread', SWARD);
   const hillKey = entry('hillside', 'Hillside between the works', 'choice', 'copernicusDem', 'The ground of the elevation model where no tread or platform is traced, grassed as the platforms are', SWARD);
+  const padKey = entry('pads', 'Building platform', 'inferred', 'osm',
+    'Levelled under a traced building outline (OpenStreetMap): the level of the tread or plaza it stands on, or fitted to the ground and shared with the buildings beside it', SWARD);
   const rockKey = entry('rock', 'Bank cut into the granite', 'inferred', 'astete2020', 'The llaqta stands on a granite boulder field cleared by burning (Astete, Tomo I pp. 315–316); banks cut steeply into it show the rock', SWARD);
 
   // Crop state per agricultural tread (the wall below it): cut, or standing.
@@ -74,6 +77,10 @@ export function llaqtaParts({ area }) {
     } else if (L.kind === KIND.BANK) {
       a = scale3(grassy(x, z, 0.65), jit);
       fid = id(bankKey);
+    } else if (L.kind === KIND.PAD && L.pad && !L.pad.plaza) {
+      // Round the houses: trodden earth, the grass worn away.
+      a = scale3(grassy(x, z, 0.5), jit);
+      fid = id(padKey);
     } else if (L.kind === KIND.PAD) {
       const plaza = padOf(x, z);
       a = scale3(grassy(x, z, 0.75), jit);
@@ -98,15 +105,16 @@ export function llaqtaParts({ area }) {
 
   const T = buildTerraces({
     terrain, walls, stairs, area, colour, log: 'llaqta',
-    // The plazas are levelled where no tread lies. The buildings' outlines
-    // are not: most stand on traced platforms already, and the rest, levelled
-    // alone, stood as mounds among the banks; their claims wait for the
-    // buildings' stage.
+    // The plazas are each one plane; every building's outline stands on a
+    // level pad (its floor, for the buildings' stage: `floors`).
     pads: plazas.map((f) => ({ key: f.key, ring: f.ring })),
+    claims: claims.map((f) => ({ key: f.key, ring: f.ring })),
     P: {
       step: P.ground.step, head: P.walls.top[0], body: P.walls.top[1], batter: P.walls.batter, riser: P.walls.riser,
-      fieldRiserMax: P.walls.fieldRiserMax, platformRiserMin: P.walls.platformRiserMin, cut: P.ground.cut, side: P.walls.side,
+      fieldRiserMax: P.walls.fieldRiserMax, platformRiserMin: P.walls.platformRiserMin, riserAim: P.walls.riserAim, platformRiserSoft: P.walls.platformRiserSoft, capMin: P.walls.slopeCapFrom,
+      riserAimWeight: P.walls.riserAimWeight, slopeCap: P.walls.slopeCap, cut: P.ground.cut, side: P.walls.side,
       apron: P.walls.apron, relax: P.ground.relax,
+      pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cut: P.ground.padFill },
       stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
     },
   });
@@ -145,6 +153,13 @@ export function llaqtaParts({ area }) {
     // The fill behind the head: the tread's soil.
     masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.run.use === 'field' ? fieldKey : platformKey);
   }
+  for (const w of T.padWalls) {
+    const f = byKey.get(w.key);
+    const wallKey = w.pad.plaza ? entryOf(f, { pattern: 'granite' })
+      : entry('pad-walls', 'Retaining wall of a building platform', 'inferred', 'osm', 'Holds the level pad under a traced building outline where the ground falls away before it', { pattern: 'granite' });
+    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), wallKey);
+    masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.pad.plaza ? entryOf(f, SWARD) : padKey);
+  }
   for (const w of T.sides) {
     const f = byKey.get(w.key);
     masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), entryOf(f, { pattern: 'granite' }));
@@ -155,6 +170,9 @@ export function llaqtaParts({ area }) {
   return {
     holes: T.holes,
     groundAt: T.levelAt,
+    // Each building claim's floor: claim key -> { y (m a.s.l.), pad (key of
+    // the pad it shares), on ('tread', 'plaza' or 'fitted'), claims (on the pad) }.
+    floors: T.floors,
     report: T.report,
     debug: T,
     parts: [

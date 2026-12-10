@@ -3,8 +3,8 @@
  "layer": {
   "title": "Outlines of the llaqta's buildings, from OpenStreetMap",
   "source": "osm",
-  "ref": "OpenStreetMap ways tagged building=ruins inside the site's outline, retrieved 2026-12-10",
-  "method": "Copied by tools/osm-terraces.mjs as claims, for the buildings of a later stage; the terrace builder (tools/bake/terraces.mjs) does not level them, since most stand on traced platforms. OpenStreetMap traces about half of the roughly 172 buildings (Wright and Valencia, Tomo I p. 345).",
+  "ref": "OpenStreetMap ways tagged building=ruins inside the site's outline, and 6 ways tagged building=yes where ruins stand (ways 844863623, 844863644, 1436032057, 1436032058, 1436032059, 1591393591), retrieved 2026-12-10",
+  "method": "Copied by tools/osm-terraces.mjs as claims, for the buildings of a later stage. The terrace builder (tools/bake/terraces.mjs) gives each claim a level pad: the tread it stands on, or, off the traced terraces, a level fitted to the ground and shared with adjoining claims within a metre of it; a retaining wall holds the pad's edge where the ground falls away. OpenStreetMap traces about half of the roughly 172 buildings (Wright and Valencia, Tomo I p. 345).",
   "georeference": {
    "transform": "none",
    "note": "OpenStreetMap positions, about ±3–5 m against imagery."
@@ -4225,6 +4225,288 @@
     "source": "osm",
     "ref": "OpenStreetMap way 844989024 (building=ruins)",
     "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448047,
+       -13.1640566
+      ],
+      [
+       -72.54481,
+       -13.1639991
+      ],
+      [
+       -72.5447764,
+       -13.1639962
+      ],
+      [
+       -72.544771,
+       -13.1640536
+      ],
+      [
+       -72.5448047,
+       -13.1640566
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863623",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863623 (building=yes). A small building beside the Torreón, among the ruins of conjunto 15.",
+    "evidence": "inferred",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447725,
+       -13.1641983
+      ],
+      [
+       -72.5447825,
+       -13.1641635
+      ],
+      [
+       -72.5447282,
+       -13.1641487
+      ],
+      [
+       -72.5447182,
+       -13.1641835
+      ],
+      [
+       -72.5447725,
+       -13.1641983
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863644",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863644 (building=yes). A small building beside the Torreón, among the ruins of conjunto 15.",
+    "evidence": "inferred",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5454442,
+       -13.163575
+      ],
+      [
+       -72.5454557,
+       -13.1635431
+      ],
+      [
+       -72.545384,
+       -13.1634989
+      ],
+      [
+       -72.5453645,
+       -13.1635292
+      ],
+      [
+       -72.5454442,
+       -13.163575
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b1436032057",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 1436032057 (building=yes). A small building on the west edge of the Sacred Plaza group, among the traced ruins.",
+    "evidence": "inferred",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446106,
+       -13.1635191
+      ],
+      [
+       -72.5445768,
+       -13.1635078
+      ],
+      [
+       -72.5444551,
+       -13.1635219
+      ],
+      [
+       -72.5444474,
+       -13.1636047
+      ],
+      [
+       -72.5445275,
+       -13.163709
+      ],
+      [
+       -72.5446106,
+       -13.1635191
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b1436032058",
+    "kind": "claim",
+    "label": "Temple of the Condor",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 1436032058 (building=yes). The Condor group, conjunto 38, round OpenStreetMap node 874540061 (Templo del Cóndor).",
+    "evidence": "inferred",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447825,
+       -13.1641635
+      ],
+      [
+       -72.5448033,
+       -13.1640801
+      ],
+      [
+       -72.544736,
+       -13.1640462
+      ],
+      [
+       -72.544722,
+       -13.1640775
+      ],
+      [
+       -72.5447513,
+       -13.1640978
+      ],
+      [
+       -72.5447282,
+       -13.1641487
+      ],
+      [
+       -72.5447825,
+       -13.1641635
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b1436032059",
+    "kind": "claim",
+    "label": "Temple of the Sun (Torreón)",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 1436032059 (building=yes). The Torreón, conjunto 15, round OpenStreetMap node 874540057 (Templo del Sol).",
+    "evidence": "inferred",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446858,
+       -13.1652477
+      ],
+      [
+       -72.5446488,
+       -13.1653062
+      ],
+      [
+       -72.5446216,
+       -13.165286
+      ],
+      [
+       -72.5446493,
+       -13.1652181
+      ],
+      [
+       -72.5446858,
+       -13.1652477
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b1591393591",
+    "kind": "claim",
+    "label": "Guardhouse (Casa del Guardián)",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 1591393591 (building=yes). The Guardhouse, conjunto 9 of the PIAISHM numbering (Astete, Tomo I p. 321); OpenStreetMap names it Casa del Guardian. Its roof was re-laid in the 1990s (Bastante et al., Tomo I Fig. 28).",
+    "evidence": "inferred",
     "attributes": {
      "what": [
       "town",

@@ -62,10 +62,28 @@ const ringDistance = (ring, x, z) => {
 };
 const inSite = (p) => inRing(outline, p.x, p.z) || ringDistance(outline, p.x, p.z) < BUFFER;
 
-// The agricultural sector (Wright and Valencia 2000, Figs. 1–2; the PIAISHM
-// plates' zona I): the flights east of the main stair below the gate and the
-// slope below the Guardhouse. A line drawn on the OSM plan, a choice.
-const agricultural = (p) => p.z > 150 || (p.x > 112 && p.z > 82);
+// The sectors of the PIAISHM plans (Bastante et al., Tomo I plates; Wright
+// and Valencia, Tomo I pp. 335–336, Figs. 1–2): zone I, agricultural (the
+// flights south of the main gate and the dry moat, up to the Guardhouse);
+// zone II, urban (the ridge top between the west cliff and the eastern
+// groups, with the west-flank terraces); zone III, the Andenes Orientales
+// (the flights on the east flank below the eastern groups). Zones I and III
+// are agricultural. The plans are rasters and give no coordinates, so the
+// urban zone's edge is drawn on the OpenStreetMap plan in the scene frame
+// (x east, z south): the outer edge of the eastern groups' buildings, round
+// the Condor group, then down the dry moat and the great stair to the main
+// gate and west along the urban wall to the cliff (ledger MP34).
+const URBAN = [
+  { x: -250, z: -400 }, { x: 97, z: -400 }, { x: 97, z: -86 }, { x: 120, z: -75 }, { x: 128, z: -62 },
+  { x: 128, z: -26 }, { x: 122, z: -20 }, { x: 122, z: 25 }, { x: 175, z: 38 }, { x: 180, z: 72 },
+  { x: 118, z: 75 }, { x: 122, z: 110 }, { x: 55, z: 165 }, { x: -250, z: 165 },
+];
+const zoneOf = (p) => (inRing(URBAN, p.x, p.z) ? 'II' : p.x > 97 && p.z < 75 ? 'III' : 'I');
+const ZONE_NOTE = {
+  I: 'Zone I, the agricultural sector south of the main gate and the dry moat',
+  II: 'Zone II, the urban sector',
+  III: 'Zone III, the Andenes Orientales: the agricultural flights on the east flank',
+};
 
 // --- Retaining walls ---------------------------------------------------------
 const walls = osm.ways.filter((w) => w.tags?.barrier === 'retaining_wall').map((w) => {
@@ -162,7 +180,9 @@ const terraceFeatures = used.map((o) => {
   const flip = flips.includes(o);
   let coords = lonlat(o.pts, o.w.coords);
   if (flip) coords = coords.reverse();
-  const agri = agricultural(o.mid);
+  // A wall's zone is that of most of its length.
+  const zs = o.pts.map(zoneOf), zone = ['I', 'II', 'III'].reduce((b, z) => (zs.filter((q) => q === z).length > zs.filter((q) => q === b).length ? z : b), 'II');
+  const agri = zone !== 'II';
   const why = o.decided === 'dem' ? `; reversed: the surface model falls to its left (${(-o.slope * 100).toFixed(0)} %)`
     : o.decided === 'dem-flight' ? `; reversed: the surface model falls to the left of its flight of ${o.flight.size} walls (${(-o.flight.slope * 100).toFixed(1)} %)`
       : o.decided === 'osm-flight' ? `; direction as drawn, confirmed by its flight of ${o.flight.size} walls`
@@ -172,12 +192,12 @@ const terraceFeatures = used.map((o) => {
     geometry: { type: 'LineString', coordinates: coords },
     properties: {
       id: `w${o.w.id}`, kind: 'terrace',
-      label: agri ? 'Terrace wall, agricultural sector' : 'Platform wall, urban sector',
+      label: zone === 'III' ? 'Terrace wall, eastern terraces' : agri ? 'Terrace wall, agricultural sector' : 'Platform wall, urban sector',
       article: 'machu-picchu', source: 'osm',
       ref: `OpenStreetMap way ${o.w.id} (barrier=retaining_wall)${why}`,
       evidence: 'sourced',
       attributes: {
-        use: { value: agri ? 'field' : 'platform', status: 'inferred', source: 'wrightValencia2000', note: 'Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice.' },
+        use: { value: agri ? 'field' : 'platform', status: 'inferred', source: 'wrightValencia2000', note: `${ZONE_NOTE[zone]}. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs).` },
         construction: { value: 'fieldstone', status: 'sourced', source: 'astete2020', note: 'Granite of the site\'s boulder field and quarry waste (Astete, Tomo I pp. 316, 321); terraces are retaining masonry (Puelles, p. 418).' },
         finish: 'bare',
       },
@@ -217,26 +237,44 @@ const terraces = {
 writeFileSync(`${SITE_DATA}/features/llaqta-terraces.geojson`, `${JSON.stringify(terraces, null, 1)}\n`);
 
 // --- Building outlines as claims ---------------------------------------------
-const ruins = osm.ways.filter((w) => w.tags?.building === 'ruins' && w.coords.length > 3)
-  .filter((w) => w.coords.map(scene).filter(inSite).length / w.coords.length >= 0.5);
+// building=ruins inside the outline, and the building=yes ways that stand where
+// the plan has ruins (research/machu-picchu/2026-12-10-stage1-audit.md §3.5,
+// ledger MP38). The other building=yes ways inside the outline are left out:
+// the shelters by the Sacred Rock (136131090, 136131091: amenity=shelter and
+// building=civic, modern) and 840960221 beside them, which no source places a
+// ruin at.
+const PROBABLE = {
+  1591393591: ['Guardhouse (Casa del Guardián)', 'The Guardhouse, conjunto 9 of the PIAISHM numbering (Astete, Tomo I p. 321); OpenStreetMap names it Casa del Guardian. Its roof was re-laid in the 1990s (Bastante et al., Tomo I Fig. 28).'],
+  1436032059: ['Temple of the Sun (Torreón)', 'The Torreón, conjunto 15, round OpenStreetMap node 874540057 (Templo del Sol).'],
+  1436032058: ['Temple of the Condor', 'The Condor group, conjunto 38, round OpenStreetMap node 874540061 (Templo del Cóndor).'],
+  1436032057: ['Building', 'A small building on the west edge of the Sacred Plaza group, among the traced ruins.'],
+  844863623: ['Building', 'A small building beside the Torreón, among the ruins of conjunto 15.'],
+  844863644: ['Building', 'A small building beside the Torreón, among the ruins of conjunto 15.'],
+};
+const inside = (w) => w.coords.map(scene).filter(inSite).length / w.coords.length >= 0.5;
+const ruins = osm.ways.filter((w) => w.tags?.building === 'ruins' && w.coords.length > 3).filter(inside);
+const probable = osm.ways.filter((w) => PROBABLE[w.id] && w.coords.length > 3);
+for (const id of Object.keys(PROBABLE)) if (!probable.some((w) => w.id === Number(id))) throw new Error(`osm-terraces: building way ${id} is missing from the extract`);
+const claim = (w, label, ref, evidence) => ({
+  type: 'Feature',
+  geometry: { type: 'Polygon', coordinates: [w.coords.map(([lat, lon]) => [lon, lat])] },
+  properties: { id: `b${w.id}`, kind: 'claim', label, article: 'machu-picchu', source: 'osm', ref, evidence, attributes: { what: ['town', 'vegetation'] } },
+});
 const buildings = {
   type: 'FeatureCollection',
   layer: {
     title: 'Outlines of the llaqta\'s buildings, from OpenStreetMap',
     source: 'osm',
-    ref: `OpenStreetMap ways tagged building=ruins inside the site's outline, retrieved ${osm.retrieved}`,
-    method: 'Copied by tools/osm-terraces.mjs as claims, for the buildings of a later stage; the terrace builder (tools/bake/terraces.mjs) does not level them, since most stand on traced platforms. OpenStreetMap traces about half of the roughly 172 buildings (Wright and Valencia, Tomo I p. 345).',
+    ref: `OpenStreetMap ways tagged building=ruins inside the site's outline, and ${probable.length} ways tagged building=yes where ruins stand (ways ${probable.map((w) => w.id).join(', ')}), retrieved ${osm.retrieved}`,
+    method: 'Copied by tools/osm-terraces.mjs as claims, for the buildings of a later stage. The terrace builder (tools/bake/terraces.mjs) gives each claim a level pad: the tread it stands on, or, off the traced terraces, a level fitted to the ground and shared with adjoining claims within a metre of it; a retaining wall holds the pad\'s edge where the ground falls away. OpenStreetMap traces about half of the roughly 172 buildings (Wright and Valencia, Tomo I p. 345).',
     georeference: { transform: 'none', note: 'OpenStreetMap positions, about ±3–5 m against imagery.' },
     notes: 'Derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors).',
   },
-  features: ruins.map((w) => ({
-    type: 'Feature',
-    geometry: { type: 'Polygon', coordinates: [w.coords.map(([lat, lon]) => [lon, lat])] },
-    properties: {
-      id: `b${w.id}`, kind: 'claim', label: w.tags.name ?? 'Building', article: 'machu-picchu', source: 'osm',
-      ref: `OpenStreetMap way ${w.id} (building=ruins)`, evidence: 'sourced', attributes: { what: ['town', 'vegetation'] },
-    },
-  })),
+  features: [
+    ...ruins.map((w) => claim(w, w.tags.name ?? 'Building', `OpenStreetMap way ${w.id} (building=ruins)`, 'sourced')),
+    // Tagged as buildings, not ruins: that they are Inca buildings is read from where they stand.
+    ...probable.map((w) => claim(w, PROBABLE[w.id][0], `OpenStreetMap way ${w.id} (building=yes). ${PROBABLE[w.id][1]}`, 'inferred')),
+  ],
 };
 writeFileSync(`${SITE_DATA}/features/llaqta-buildings.geojson`, `${JSON.stringify(buildings, null, 1)}\n`);
-console.log(`Buildings: ${ruins.length} outlines as claims`);
+console.log(`Buildings: ${ruins.length} ruin outlines and ${probable.length} building=yes outlines as claims`);

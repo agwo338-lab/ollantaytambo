@@ -4,10 +4,10 @@
   "title": "The plazas and the Guardhouse platform of the llaqta",
   "source": "astete2020",
   "ref": "Astete, Tomo I p. 321 (sizes and fills of the three large fills: Plaza Principal, Plaza del Pisonay, the platform before the Guardhouse)",
-  "method": "Outlines drawn by hand in the scene frame against the OpenStreetMap extract (data/sites/machu-picchu/osm/llaqta.json), except the Pisonay, which is an OpenStreetMap lawn. Levels are not given: the terrace builder (tools/bake/terraces.mjs) levels each outline where no terrace tread lies, at the mean of the elevation model inside it.",
+  "method": "Outlines drawn by hand in the scene frame against the OpenStreetMap extract (data/sites/machu-picchu/osm/llaqta.json), except the Pisonay, which is an OpenStreetMap lawn. Levels are not given: the terrace builder (tools/bake/terraces.mjs) makes each outline one plane, at the level of the traced walls whose treads lie in it (levelled together with its open ground), or at the mean of the elevation model inside it where none does.",
   "georeference": {
    "transform": "none",
-   "note": "Outlines to about ±5 m; the Guardhouse platform is placed, not traced."
+   "note": "Outlines to about ±5 m; the Guardhouse platform is placed, not traced, clear of the traced agricultural walls."
   },
   "notes": "The Pisonay outline is derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors)."
  },
@@ -59,7 +59,7 @@
     "label": "Main Plaza (Plaza Principal)",
     "article": "machu-picchu",
     "source": "astete2020",
-    "ref": "Astete, Tomo I p. 321: about 90 × 25 m, filled about 2.5 m deep with stone waste (about 5625 m³); conjunto 21 of the PIAISHM numbering. Outline drawn between the OpenStreetMap walls that bound the lawn (way 942151344) on the west (ways 844865404, 844865405) and the eastern sector on the east; its level fitted by the bake.",
+    "ref": "Astete, Tomo I p. 321: about 90 × 25 m, filled about 2.5 m deep with stone waste (about 5625 m³); conjunto 21 of the PIAISHM numbering. Outline drawn between the OpenStreetMap walls that bound the lawn (way 942151344) on the west (ways 844865404, 844865405) and the eastern sector on the east; its level that of the walls whose treads lie in it. The outline encloses 2,350 m² against Astete's 2,250 m² (90 × 25 m); it is shorter and wider (80 × 38 m), because it runs between the traced walls that bound the lawn, and Astete gives no outline. OpenStreetMap's lawn (way 942151344, 8,730 m²) also takes in the terraced lawn south of it and the Intihuatana's flank.",
     "evidence": "inferred",
     "attributes": {
      "surface": {
@@ -129,24 +129,24 @@
     "coordinates": [
      [
       [
-       -72.5449142,
-       -13.164976
+       -72.5452279,
+       -13.1648674
       ],
       [
-       -72.5443791,
-       -13.1649579
+       -72.5446928,
+       -13.1648674
       ],
       [
-       -72.5443607,
-       -13.165184
+       -72.5446928,
+       -13.1651026
       ],
       [
-       -72.5448958,
-       -13.165202
+       -72.5452279,
+       -13.1651026
       ],
       [
-       -72.5449142,
-       -13.164976
+       -72.5452279,
+       -13.1648674
       ]
      ]
     ]
@@ -157,7 +157,7 @@
     "label": "Platform before the Guardhouse",
     "article": "machu-picchu",
     "source": "astete2020",
-    "ref": "Astete, Tomo I p. 321: a platform of about 60 × 30 m with a fill about 3 m deep in front of the Guardhouse (OpenStreetMap way 1591393591, Casa del Guardian). Outline a choice: 58 × 25 m along the contour north of the house, above the upper agricultural terraces; its level fitted by the bake.",
+    "ref": "Astete, Tomo I p. 321: a platform of about 60 × 30 m with a fill about 3 m deep in front of the Guardhouse (OpenStreetMap way 1591393591, Casa del Guardian). Outline a choice: 58 × 26 m along the contour north-west of the house, on the shoulder west of the stair down from it and of the traced agricultural walls, where the surface model holds about 3 m of fill on its downhill side; its level is the mean of the ground under it.",
     "evidence": "choice",
     "attributes": {
      "surface": {

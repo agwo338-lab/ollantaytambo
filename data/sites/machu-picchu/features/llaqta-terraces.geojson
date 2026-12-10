@@ -38,17 +38,17 @@
    "properties": {
     "id": "w844863581",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, agricultural sector",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 844863581 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -86,17 +86,17 @@
    "properties": {
     "id": "w844863582",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, agricultural sector",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 844863582 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -134,17 +134,17 @@
    "properties": {
     "id": "w844863583",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, agricultural sector",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 844863583 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -192,7 +192,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -240,7 +240,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -288,7 +288,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -336,7 +336,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -384,7 +384,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -432,7 +432,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -480,7 +480,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -536,7 +536,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -588,7 +588,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -640,7 +640,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -692,7 +692,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -740,7 +740,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -788,7 +788,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -844,7 +844,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -892,7 +892,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -940,7 +940,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -988,7 +988,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1036,7 +1036,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1084,7 +1084,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1136,7 +1136,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1188,7 +1188,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1232,7 +1232,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1280,7 +1280,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1328,7 +1328,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1404,7 +1404,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1464,7 +1464,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1548,7 +1548,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1588,7 +1588,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1632,7 +1632,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1692,7 +1692,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1740,7 +1740,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1788,7 +1788,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1836,7 +1836,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1884,7 +1884,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1928,7 +1928,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -1976,7 +1976,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2028,7 +2028,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2076,7 +2076,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2128,7 +2128,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2176,7 +2176,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2220,7 +2220,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2272,7 +2272,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2328,7 +2328,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2384,7 +2384,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2448,7 +2448,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2536,7 +2536,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2580,7 +2580,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2628,7 +2628,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2672,7 +2672,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2728,7 +2728,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2776,7 +2776,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2824,7 +2824,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2868,7 +2868,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2916,7 +2916,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -2976,7 +2976,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3028,7 +3028,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3068,7 +3068,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3140,7 +3140,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3240,7 +3240,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3328,7 +3328,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3396,7 +3396,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3456,7 +3456,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3502,17 +3502,17 @@
    "properties": {
     "id": "w1460877265",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877265 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3554,17 +3554,17 @@
    "properties": {
     "id": "w1460877266",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877266 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3594,17 +3594,17 @@
    "properties": {
     "id": "w1460877267",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877267 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3642,17 +3642,17 @@
    "properties": {
     "id": "w1460877268",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877268 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3682,17 +3682,17 @@
    "properties": {
     "id": "w1460877269",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877269 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3722,17 +3722,17 @@
    "properties": {
     "id": "w1460877270",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877270 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3762,17 +3762,17 @@
    "properties": {
     "id": "w1460877271",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877271 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3802,17 +3802,17 @@
    "properties": {
     "id": "w1460877272",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877272 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3842,17 +3842,17 @@
    "properties": {
     "id": "w1460877273",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877273 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3882,17 +3882,17 @@
    "properties": {
     "id": "w1460877274",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877274 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3930,17 +3930,17 @@
    "properties": {
     "id": "w1460877275",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877275 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -3970,17 +3970,17 @@
    "properties": {
     "id": "w1460877276",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877276 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4010,17 +4010,17 @@
    "properties": {
     "id": "w1460877277",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877277 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4050,17 +4050,17 @@
    "properties": {
     "id": "w1460877278",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877278 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4090,17 +4090,17 @@
    "properties": {
     "id": "w1460877279",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877279 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4130,17 +4130,17 @@
    "properties": {
     "id": "w1460877280",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877280 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4174,17 +4174,17 @@
    "properties": {
     "id": "w1460877281",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877281 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4214,17 +4214,17 @@
    "properties": {
     "id": "w1460877282",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877282 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4262,17 +4262,17 @@
    "properties": {
     "id": "w1460877283",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877283 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4316,7 +4316,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4384,7 +4384,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4432,7 +4432,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4484,7 +4484,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4522,17 +4522,17 @@
    "properties": {
     "id": "w1460877288",
     "kind": "terrace",
-    "label": "Terrace wall, agricultural sector",
+    "label": "Platform wall, urban sector",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877288 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "field",
+      "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4570,17 +4570,17 @@
    "properties": {
     "id": "w1460877289",
     "kind": "terrace",
-    "label": "Terrace wall, agricultural sector",
+    "label": "Platform wall, urban sector",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460877289 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "field",
+      "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4652,7 +4652,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4692,7 +4692,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4740,7 +4740,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4804,7 +4804,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4868,7 +4868,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4912,7 +4912,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -4964,7 +4964,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5012,7 +5012,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5052,7 +5052,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5092,7 +5092,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5136,7 +5136,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5184,7 +5184,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5248,7 +5248,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5288,7 +5288,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5332,7 +5332,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5380,7 +5380,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5452,7 +5452,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5496,7 +5496,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5560,7 +5560,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5620,7 +5620,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5672,7 +5672,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5732,7 +5732,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5788,7 +5788,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5848,7 +5848,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5896,7 +5896,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5940,7 +5940,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -5980,7 +5980,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6020,7 +6020,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6060,7 +6060,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6100,7 +6100,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6140,7 +6140,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6180,7 +6180,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6220,7 +6220,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6260,7 +6260,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6300,7 +6300,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6340,7 +6340,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6380,7 +6380,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6420,7 +6420,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6460,7 +6460,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6500,7 +6500,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6540,7 +6540,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6592,7 +6592,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6640,7 +6640,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6684,7 +6684,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6728,7 +6728,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6772,7 +6772,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6812,7 +6812,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6852,7 +6852,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6892,7 +6892,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6944,7 +6944,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -6992,7 +6992,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7040,7 +7040,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7088,7 +7088,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7136,7 +7136,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7184,7 +7184,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7232,7 +7232,7 @@
       "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone I, the agricultural sector south of the main gate and the dry moat. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7286,17 +7286,17 @@
    "properties": {
     "id": "w1460878079",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878079 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7354,17 +7354,17 @@
    "properties": {
     "id": "w1460878080",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878080 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7422,17 +7422,17 @@
    "properties": {
     "id": "w1460878081",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878081 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7470,17 +7470,17 @@
    "properties": {
     "id": "w1460878082",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878082 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7518,17 +7518,17 @@
    "properties": {
     "id": "w1460878083",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878083 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7574,17 +7574,17 @@
    "properties": {
     "id": "w1460878084",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878084 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7634,17 +7634,17 @@
    "properties": {
     "id": "w1460878085",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878085 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7690,17 +7690,17 @@
    "properties": {
     "id": "w1460878086",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878086 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7742,17 +7742,17 @@
    "properties": {
     "id": "w1460878087",
     "kind": "terrace",
-    "label": "Platform wall, urban sector",
+    "label": "Terrace wall, eastern terraces",
     "article": "machu-picchu",
     "source": "osm",
     "ref": "OpenStreetMap way 1460878087 (barrier=retaining_wall)",
     "evidence": "sourced",
     "attributes": {
      "use": {
-      "value": "platform",
+      "value": "field",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone III, the Andenes Orientales: the agricultural flights on the east flank. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7800,7 +7800,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7848,7 +7848,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7892,7 +7892,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7936,7 +7936,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -7984,7 +7984,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
@@ -8036,7 +8036,7 @@
       "value": "platform",
       "status": "inferred",
       "source": "wrightValencia2000",
-      "note": "Agricultural and urban sectors after Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2) and the PIAISHM plates (zones I and II); the line between them a choice."
+      "note": "Zone II, the urban sector. Zones after the PIAISHM plans (Bastante et al., Tomo I plates: I agricultural, II urban, III Andenes Orientales) and Wright and Valencia (Tomo I pp. 335–336, Figs. 1–2); their edge is drawn on the OpenStreetMap plan (tools/osm-terraces.mjs)."
      },
      "construction": {
       "value": "fieldstone",
