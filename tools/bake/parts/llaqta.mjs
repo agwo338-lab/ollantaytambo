@@ -114,7 +114,7 @@ export function llaqtaParts({ area }) {
       fieldRiserMax: P.walls.fieldRiserMax, platformRiserMin: P.walls.platformRiserMin, riserAim: P.walls.riserAim, platformRiserSoft: P.walls.platformRiserSoft, capMin: P.walls.slopeCapFrom,
       riserAimWeight: P.walls.riserAimWeight, slopeCap: P.walls.slopeCap, cut: P.ground.cut, side: P.walls.side,
       apron: P.walls.apron, relax: P.ground.relax,
-      pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cut: P.ground.padFill },
+      pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cutWall: P.ground.pad[4], cut: P.ground.padFill },
       stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
     },
   });
@@ -155,10 +155,11 @@ export function llaqtaParts({ area }) {
   }
   for (const w of T.padWalls) {
     const f = byKey.get(w.key);
-    const wallKey = w.pad.plaza ? entryOf(f, { pattern: 'granite' })
-      : entry('pad-walls', 'Retaining wall of a building platform', 'inferred', 'osm', 'Holds the level pad under a traced building outline where the ground falls away before it', { pattern: 'granite' });
+    const wallKey = w.pad.plaza && !w.cut ? entryOf(f, { pattern: 'granite' })
+      : w.cut ? entry('cut-walls', 'Retaining wall of a platform cut into the slope', 'inferred', 'osm', 'Holds the hillside behind the level pad of a traced building outline where the pad is cut into the ground', { pattern: 'granite' })
+        : entry('pad-walls', 'Retaining wall of a building platform', 'inferred', 'osm', 'Holds the level pad under a traced building outline where the ground falls away before it', { pattern: 'granite' });
     masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), wallKey);
-    masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.pad.plaza ? entryOf(f, SWARD) : padKey);
+    masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.cut ? bankKey : w.pad.plaza ? entryOf(f, SWARD) : padKey);
   }
   for (const w of T.sides) {
     const f = byKey.get(w.key);

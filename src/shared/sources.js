@@ -254,6 +254,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Puelles Escalante, Jesús (2020). "Ingeniería inka de Machupijchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 409–455.',
   },
+  gibaja2020: {
+    kind: 'work',
+    cite: 'Gibaja Oviedo, Arminda M. (2020). Chapter on the plasters and paints of the llaqta. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 329–330 read (conjunto 14 room 17, conjuntos 23 and 36).',
+  },
   reinhard2020: {
     kind: 'work',
     cite: 'Reinhard, Johan (2020). "Machu Picchu: el centro sagrado". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 289–311 (from Reinhard 1991, *Machu Picchu: The Sacred Center*).',

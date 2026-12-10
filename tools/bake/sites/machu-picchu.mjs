@@ -5,7 +5,9 @@
 // coloured by the cloud-forest reading of modern land cover
 // (src/shared/params/sites/machu-picchu/landcover.js); and the llaqta's
 // terraces, platforms, plazas and stairs (../parts/llaqta.mjs) on a ground
-// patch cut into it. Buildings, water works and life are the next stages
+// patch cut into it; and the buildings on the outlines OpenStreetMap traces,
+// each on its pad (../parts/llaqta-houses.mjs). The hanan core's temples,
+// water works and life are the next stages
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
 import { readFileSync } from 'node:fs';
@@ -13,6 +15,7 @@ import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
 import { MP_TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing } from '../features.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
+import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { configureTerrain, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the archaeological site in OpenStreetMap ("Ciudadela de
@@ -81,15 +84,16 @@ export function siteParts({ LOD }) {
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
   const llaqta = llaqtaParts({ area: estate.ring });
+  const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt });
   const parts = [
     ...terrainParts({ holes: llaqta.holes, label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
       .map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
-    ...llaqta.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
   ];
   // On the terrace below the Guardhouse (OSM way 1591393591), looking
   // north-north-west over the llaqta to Huayna Picchu (OSM node 1696000048).
   const at = lonLatToScene(-72.54468, -13.16536);
   const peak = lonLatToScene(-72.54599, -13.15666);
   const spawn = { x: at.x, z: at.z, yaw: Math.atan2(-(peak.x - at.x), -(peak.z - at.z)) };
-  return { parts, spawn, llaqta };
+  return { parts, spawn, llaqta, houses };
 }
