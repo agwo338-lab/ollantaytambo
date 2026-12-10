@@ -182,8 +182,12 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         seen.add(o.material);
         reps.add(new THREE.Mesh(o.geometry, o.material));
       }
+      // The group's shadow textures go first, one at a time (a sun atlas can
+      // be 4096 × 3000 texels, 50 MB to upload).
+      const maps = [...seen].map((m) => m.uniforms.sunMap.value).filter((t) => t?.image?.width)
+        .map((texture) => ({ texture, bytes: texture.image.width * texture.image.height * 4 }));
       Promise.resolve(prepare?.(reps)).catch((e) => console.warn('prepare', e)).then(() => {
-        if (entry.state === 'loaded') world.pending.push(...held);
+        if (entry.state === 'loaded') world.pending.push(...maps, ...held);
       });
     }
     return Promise.all(ready);
@@ -211,7 +215,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     }
     for (let i = solids.length - 1; i >= 0; i--) if (gone.has(solids[i].o)) solids.splice(i, 1);
     const goneTiles = new Set(entry.tiles.map((id) => tiles.get(id)));
-    world.pending = world.pending.filter((t) => !goneTiles.has(t));
+    const goneMaps = new Set(entry.own.map((key) => rec.materials.get(key)?.uniforms.sunMap.value));
+    world.pending = world.pending.filter((t) => !goneTiles.has(t) && !goneMaps.has(t.texture));
     for (const id of entry.tiles) tiles.delete(id);
     for (const o of entry.meshes) { o.geometry.boundsTree = null; o.geometry.dispose(); }
     // Materials made for this group's parts, with their shadow textures.
@@ -253,7 +258,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     records, tiles, colliders, solids, pickables, home, corridor,
     /** Set when groups come or go (the minimap redraws). */
     changed: false,
-    /** Streamed tiles held back until the viewer lets them be drawn (`pending`, `bytes`). */
+    /** Streamed tiles held back until the viewer lets them be drawn (`pending`, `bytes`), after their group's shadow textures ({ texture, bytes }). */
     pending: [],
     /** The site whose tile holds (x, z), else the nearest. */
     active: home,

@@ -366,6 +366,7 @@ function revealTiles() {
   let budget = REVEAL_BYTES;
   while (world.pending.length && budget > 0) {
     const t = world.pending.shift();
+    if (t.texture) { renderer.initTexture(t.texture); budget -= t.bytes; continue; }
     t.pending = false;
     placeTile(t);
     if (t.levels.some((l) => l.o.visible)) budget -= t.bytes; // hidden ones upload later, when they show
