@@ -134,6 +134,13 @@ history), **dropped**.
 | H7 | When exactly Manco moved from Calca to Tambo, and whether any labour levy was already at Ollantaytambo in June | people-1536 1, 3 | open | Hemming, Betanzos, Herrera, Murúa |
 | H8 | Where Sacsasiray was (Manco's feast during the Calca raid) | people-1536 2 | open | Urteaga places it near Soray, north-west of Ollantaytambo |
 | H9 | Whether Manco's army held captured horses by June 1536 | animals 6 | modelled | None in the scene; Pizarro mentions only the pasture raids and a horse killed at the Tambo gate in 1537 |
+| H10 | Year of Huayna Capac's death in Rowe, Hemming, Rostworowski, Julien; Cabello Valboa and Sarmiento in the original | empire-date 2 | open | |
+| H11 | Whether the 1520s epidemic reached the Urubamba valley, and when | empire-date 3 | open | |
+| H12 | Machu Picchu: Rowe 1990 (the 1568 document), who held Picchu, population and seasonal use; Berns | empire-date 1 | open | |
+| H13 | Which Temple Hill phases belong to Huayna Capac; whether work was under way c. 1525 | empire-date 5 | open | |
+| H14 | Maize harvest at 2,800–2,900 m in the Urubamba valley (INIA dates; Polo, Cobo Bk. 12–13, Molina): order of fields, tools, drying, filling the storehouses | empire-date 4 | open | |
+| H15 | Whether Aymoray had a dated rite at Cusco or Ollantaytambo; how the chroniclers' Julian months map to the solar year (Zuidema, Ziółkowski, Urton) | empire-date 6 | open | |
+| H16 | Dates of first Spanish contact (Pizarro 1524–28, Alejo García) and the Chiriguano frontier | empire-date 7 | open | |
 
 ## Daily life and material culture
 
