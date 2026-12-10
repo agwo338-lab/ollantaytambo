@@ -1,0 +1,4237 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Outlines of the llaqta's buildings, from OpenStreetMap",
+  "source": "osm",
+  "ref": "OpenStreetMap ways tagged building=ruins inside the site's outline, retrieved 2026-12-10",
+  "method": "Copied by tools/osm-terraces.mjs as claims, for the buildings of a later stage; the terrace builder (tools/bake/terraces.mjs) does not level them, since most stand on traced platforms. OpenStreetMap traces about half of the roughly 172 buildings (Wright and Valencia, Tomo I p. 345).",
+  "georeference": {
+   "transform": "none",
+   "note": "OpenStreetMap positions, about ±3–5 m against imagery."
+  },
+  "notes": "Derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors)."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544928,
+       -13.1639959
+      ],
+      [
+       -72.5449432,
+       -13.163965
+      ],
+      [
+       -72.5448996,
+       -13.1639448
+      ],
+      [
+       -72.5448845,
+       -13.1639756
+      ],
+      [
+       -72.544928,
+       -13.1639959
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863596",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863596 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5443145,
+       -13.1639926
+      ],
+      [
+       -72.5442888,
+       -13.1639586
+      ],
+      [
+       -72.5442141,
+       -13.1640121
+      ],
+      [
+       -72.5442397,
+       -13.1640461
+      ],
+      [
+       -72.5443145,
+       -13.1639926
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863607",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863607 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544058,
+       -13.1638767
+      ],
+      [
+       -72.5440285,
+       -13.1639038
+      ],
+      [
+       -72.5440767,
+       -13.1639454
+      ],
+      [
+       -72.5441062,
+       -13.1639179
+      ],
+      [
+       -72.544058,
+       -13.1638767
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863609",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863609 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5441234,
+       -13.1639874
+      ],
+      [
+       -72.5442038,
+       -13.1639234
+      ],
+      [
+       -72.5441698,
+       -13.1638842
+      ],
+      [
+       -72.5440833,
+       -13.1639554
+      ],
+      [
+       -72.5441234,
+       -13.1639874
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863610",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863610 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5443661,
+       -13.1639626
+      ],
+      [
+       -72.544338,
+       -13.1639201
+      ],
+      [
+       -72.5443056,
+       -13.1639405
+      ],
+      [
+       -72.5443338,
+       -13.1639829
+      ],
+      [
+       -72.5443661,
+       -13.1639626
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863611",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863611 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544464,
+       -13.1639678
+      ],
+      [
+       -72.5444401,
+       -13.1639298
+      ],
+      [
+       -72.5443636,
+       -13.1639755
+      ],
+      [
+       -72.5443876,
+       -13.1640135
+      ],
+      [
+       -72.544464,
+       -13.1639678
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863612",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863612 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5444707,
+       -13.1640644
+      ],
+      [
+       -72.5444375,
+       -13.1640211
+      ],
+      [
+       -72.5443638,
+       -13.1640746
+      ],
+      [
+       -72.544397,
+       -13.164118
+      ],
+      [
+       -72.5444707,
+       -13.1640644
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863613",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863613 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5443795,
+       -13.1642159
+      ],
+      [
+       -72.5444264,
+       -13.1641749
+      ],
+      [
+       -72.544366,
+       -13.1641096
+      ],
+      [
+       -72.5443192,
+       -13.1641506
+      ],
+      [
+       -72.5443795,
+       -13.1642159
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863614",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863614 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449374,
+       -13.1638229
+      ],
+      [
+       -72.5449666,
+       -13.1637726
+      ],
+      [
+       -72.544874,
+       -13.1637217
+      ],
+      [
+       -72.5448449,
+       -13.1637719
+      ],
+      [
+       -72.5449374,
+       -13.1638229
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863620",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863620 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448932,
+       -13.1639025
+      ],
+      [
+       -72.5449217,
+       -13.163855
+      ],
+      [
+       -72.5448506,
+       -13.1638146
+      ],
+      [
+       -72.5448483,
+       -13.1638184
+      ],
+      [
+       -72.5448221,
+       -13.163862
+      ],
+      [
+       -72.5448932,
+       -13.1639025
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863621",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863621 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448395,
+       -13.1639743
+      ],
+      [
+       -72.5448681,
+       -13.1639257
+      ],
+      [
+       -72.5448118,
+       -13.1638943
+      ],
+      [
+       -72.5447866,
+       -13.1639372
+      ],
+      [
+       -72.5447832,
+       -13.163943
+      ],
+      [
+       -72.5448395,
+       -13.1639743
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863622",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863622 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449816,
+       -13.1645143
+      ],
+      [
+       -72.5449327,
+       -13.1645009
+      ],
+      [
+       -72.5449146,
+       -13.1645636
+      ],
+      [
+       -72.5449635,
+       -13.164577
+      ],
+      [
+       -72.5449816,
+       -13.1645143
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863625",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863625 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450038,
+       -13.1644386
+      ],
+      [
+       -72.5449582,
+       -13.1644242
+      ],
+      [
+       -72.5449387,
+       -13.164483
+      ],
+      [
+       -72.5449844,
+       -13.1644973
+      ],
+      [
+       -72.5450038,
+       -13.1644386
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863626",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863626 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.545022,
+       -13.1643465
+      ],
+      [
+       -72.5449928,
+       -13.164336
+      ],
+      [
+       -72.5449633,
+       -13.1644137
+      ],
+      [
+       -72.5449925,
+       -13.1644242
+      ],
+      [
+       -72.545022,
+       -13.1643465
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863627",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863627 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450484,
+       -13.164243
+      ],
+      [
+       -72.5450267,
+       -13.1642365
+      ],
+      [
+       -72.5449994,
+       -13.1643223
+      ],
+      [
+       -72.5450211,
+       -13.1643289
+      ],
+      [
+       -72.5450484,
+       -13.164243
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863628",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863628 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449886,
+       -13.1641892
+      ],
+      [
+       -72.5450373,
+       -13.1642064
+      ],
+      [
+       -72.5450754,
+       -13.1641041
+      ],
+      [
+       -72.5450268,
+       -13.1640869
+      ],
+      [
+       -72.5449886,
+       -13.1641892
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863629",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863629 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449479,
+       -13.1642984
+      ],
+      [
+       -72.5449965,
+       -13.1643156
+      ],
+      [
+       -72.5450293,
+       -13.1642276
+      ],
+      [
+       -72.5449807,
+       -13.1642104
+      ],
+      [
+       -72.5449479,
+       -13.1642984
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863630",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863630 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449058,
+       -13.1644113
+      ],
+      [
+       -72.5449544,
+       -13.1644285
+      ],
+      [
+       -72.5449852,
+       -13.1643459
+      ],
+      [
+       -72.5449366,
+       -13.1643287
+      ],
+      [
+       -72.5449058,
+       -13.1644113
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863631",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863631 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448961,
+       -13.1644371
+      ],
+      [
+       -72.5448635,
+       -13.1645247
+      ],
+      [
+       -72.5449121,
+       -13.1645419
+      ],
+      [
+       -72.5449448,
+       -13.1644543
+      ],
+      [
+       -72.5448961,
+       -13.1644371
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863632",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863632 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544865,
+       -13.1641898
+      ],
+      [
+       -72.5448281,
+       -13.1641791
+      ],
+      [
+       -72.544808,
+       -13.1642447
+      ],
+      [
+       -72.544845,
+       -13.1642554
+      ],
+      [
+       -72.544865,
+       -13.1641898
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863633",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863633 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448496,
+       -13.1641101
+      ],
+      [
+       -72.5448308,
+       -13.1641715
+      ],
+      [
+       -72.5448674,
+       -13.1641821
+      ],
+      [
+       -72.5448862,
+       -13.1641208
+      ],
+      [
+       -72.5448496,
+       -13.1641101
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863634",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863634 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449792,
+       -13.1641333
+      ],
+      [
+       -72.5450029,
+       -13.1640729
+      ],
+      [
+       -72.5449332,
+       -13.1640469
+      ],
+      [
+       -72.5449095,
+       -13.1641073
+      ],
+      [
+       -72.5449792,
+       -13.1641333
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863635",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863635 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449482,
+       -13.1642123
+      ],
+      [
+       -72.5449685,
+       -13.1641607
+      ],
+      [
+       -72.5448987,
+       -13.1641347
+      ],
+      [
+       -72.5448784,
+       -13.1641864
+      ],
+      [
+       -72.5449482,
+       -13.1642123
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863636",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863636 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449101,
+       -13.1642938
+      ],
+      [
+       -72.5449305,
+       -13.1642224
+      ],
+      [
+       -72.5448698,
+       -13.1642059
+      ],
+      [
+       -72.5448494,
+       -13.1642774
+      ],
+      [
+       -72.5449101,
+       -13.1642938
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863637",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863637 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448841,
+       -13.1643851
+      ],
+      [
+       -72.5449042,
+       -13.1643148
+      ],
+      [
+       -72.5448435,
+       -13.1642983
+      ],
+      [
+       -72.5448234,
+       -13.1643686
+      ],
+      [
+       -72.5448841,
+       -13.1643851
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863638",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863638 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448187,
+       -13.1643851
+      ],
+      [
+       -72.5447971,
+       -13.1644608
+      ],
+      [
+       -72.5448578,
+       -13.1644772
+      ],
+      [
+       -72.5448794,
+       -13.1644015
+      ],
+      [
+       -72.5448187,
+       -13.1643851
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863639",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863639 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447488,
+       -13.1642757
+      ],
+      [
+       -72.5447678,
+       -13.1642096
+      ],
+      [
+       -72.5447157,
+       -13.1641954
+      ],
+      [
+       -72.5446967,
+       -13.1642615
+      ],
+      [
+       -72.5447488,
+       -13.1642757
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863645",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863645 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447453,
+       -13.1642878
+      ],
+      [
+       -72.5446932,
+       -13.1642736
+      ],
+      [
+       -72.5446735,
+       -13.1643422
+      ],
+      [
+       -72.5447256,
+       -13.1643564
+      ],
+      [
+       -72.5447453,
+       -13.1642878
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863646",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863646 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446773,
+       -13.164197
+      ],
+      [
+       -72.5446462,
+       -13.1641828
+      ],
+      [
+       -72.5446167,
+       -13.1642442
+      ],
+      [
+       -72.5446478,
+       -13.1642584
+      ],
+      [
+       -72.5446773,
+       -13.164197
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863647",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863647 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447088,
+       -13.1641278
+      ],
+      [
+       -72.5446787,
+       -13.1641142
+      ],
+      [
+       -72.5446758,
+       -13.1641205
+      ],
+      [
+       -72.5446539,
+       -13.1641665
+      ],
+      [
+       -72.544684,
+       -13.16418
+      ],
+      [
+       -72.5447088,
+       -13.1641278
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863648",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863648 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450834,
+       -13.1642908
+      ],
+      [
+       -72.5450547,
+       -13.1644324
+      ],
+      [
+       -72.5450081,
+       -13.1644234
+      ],
+      [
+       -72.5450368,
+       -13.1642819
+      ],
+      [
+       -72.5450834,
+       -13.1642908
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863649",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863649 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450307,
+       -13.164668
+      ],
+      [
+       -72.5449683,
+       -13.1646597
+      ],
+      [
+       -72.5449937,
+       -13.1644785
+      ],
+      [
+       -72.5450561,
+       -13.1644868
+      ],
+      [
+       -72.5450307,
+       -13.164668
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863650",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863650 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5437029,
+       -13.1648826
+      ],
+      [
+       -72.5436379,
+       -13.1649302
+      ],
+      [
+       -72.5436671,
+       -13.164968
+      ],
+      [
+       -72.5437322,
+       -13.1649204
+      ],
+      [
+       -72.5437029,
+       -13.1648826
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863662",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863662 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5436573,
+       -13.1648408
+      ],
+      [
+       -72.5435849,
+       -13.1648904
+      ],
+      [
+       -72.5436111,
+       -13.1649265
+      ],
+      [
+       -72.5436835,
+       -13.1648769
+      ],
+      [
+       -72.5436573,
+       -13.1648408
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863663",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863663 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5436104,
+       -13.1648075
+      ],
+      [
+       -72.5435848,
+       -13.1647721
+      ],
+      [
+       -72.5434983,
+       -13.1648316
+      ],
+      [
+       -72.5435239,
+       -13.1648669
+      ],
+      [
+       -72.5436104,
+       -13.1648075
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863664",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863664 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.543538,
+       -13.1647409
+      ],
+      [
+       -72.5434501,
+       -13.1648023
+      ],
+      [
+       -72.5434739,
+       -13.1648345
+      ],
+      [
+       -72.5435617,
+       -13.1647731
+      ],
+      [
+       -72.543538,
+       -13.1647409
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863665",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863665 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5434723,
+       -13.164686
+      ],
+      [
+       -72.5433677,
+       -13.1647605
+      ],
+      [
+       -72.5433968,
+       -13.1647993
+      ],
+      [
+       -72.5435015,
+       -13.1647249
+      ],
+      [
+       -72.5434723,
+       -13.164686
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844863666",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844863666 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5454441,
+       -13.1635817
+      ],
+      [
+       -72.5453578,
+       -13.1635325
+      ],
+      [
+       -72.5453155,
+       -13.1636028
+      ],
+      [
+       -72.5453372,
+       -13.1636153
+      ],
+      [
+       -72.545359,
+       -13.1635791
+      ],
+      [
+       -72.5454004,
+       -13.1636027
+      ],
+      [
+       -72.5453775,
+       -13.1636407
+      ],
+      [
+       -72.5454006,
+       -13.1636539
+      ],
+      [
+       -72.5454441,
+       -13.1635817
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865406",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865406 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5452686,
+       -13.1635565
+      ],
+      [
+       -72.5452023,
+       -13.1636323
+      ],
+      [
+       -72.545241,
+       -13.1636651
+      ],
+      [
+       -72.545305,
+       -13.1635932
+      ],
+      [
+       -72.5452686,
+       -13.1635565
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865407",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865407 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5453056,
+       -13.1637498
+      ],
+      [
+       -72.5452238,
+       -13.1636891
+      ],
+      [
+       -72.5451689,
+       -13.1637592
+      ],
+      [
+       -72.5452507,
+       -13.1638199
+      ],
+      [
+       -72.5453056,
+       -13.1637498
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865408",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865408 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447832,
+       -13.1631987
+      ],
+      [
+       -72.5447302,
+       -13.163166
+      ],
+      [
+       -72.5447033,
+       -13.1632074
+      ],
+      [
+       -72.5447563,
+       -13.16324
+      ],
+      [
+       -72.5447832,
+       -13.1631987
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865409",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865409 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544694,
+       -13.1631647
+      ],
+      [
+       -72.5446236,
+       -13.1631288
+      ],
+      [
+       -72.5446014,
+       -13.16317
+      ],
+      [
+       -72.5446718,
+       -13.1632059
+      ],
+      [
+       -72.544694,
+       -13.1631647
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865410",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865410 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5445177,
+       -13.1630733
+      ],
+      [
+       -72.5444764,
+       -13.1630665
+      ],
+      [
+       -72.5444589,
+       -13.1631677
+      ],
+      [
+       -72.5445002,
+       -13.1631745
+      ],
+      [
+       -72.5445177,
+       -13.1630733
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865411",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865411 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5444922,
+       -13.1631947
+      ],
+      [
+       -72.5444667,
+       -13.1631928
+      ],
+      [
+       -72.5444593,
+       -13.1632849
+      ],
+      [
+       -72.5444848,
+       -13.1632868
+      ],
+      [
+       -72.5444922,
+       -13.1631947
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865412",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865412 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544728,
+       -13.1632502
+      ],
+      [
+       -72.5446412,
+       -13.1632118
+      ],
+      [
+       -72.5446074,
+       -13.1632841
+      ],
+      [
+       -72.5446942,
+       -13.1633226
+      ],
+      [
+       -72.544728,
+       -13.1632502
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865413",
+    "kind": "claim",
+    "label": "Grupo de los morteros",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865413 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.54456,
+       -13.1630876
+      ],
+      [
+       -72.5445378,
+       -13.1631941
+      ],
+      [
+       -72.5445771,
+       -13.163209
+      ],
+      [
+       -72.5446026,
+       -13.163098
+      ],
+      [
+       -72.54456,
+       -13.1630876
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865414",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865414 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5445311,
+       -13.1632339
+      ],
+      [
+       -72.5445042,
+       -13.1633123
+      ],
+      [
+       -72.5445655,
+       -13.1633482
+      ],
+      [
+       -72.5446024,
+       -13.1632595
+      ],
+      [
+       -72.5445311,
+       -13.1632339
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865415",
+    "kind": "claim",
+    "label": "Espejos de Agua",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865415 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446182,
+       -13.1633031
+      ],
+      [
+       -72.5445841,
+       -13.1633808
+      ],
+      [
+       -72.5446417,
+       -13.1634049
+      ],
+      [
+       -72.5446759,
+       -13.1633272
+      ],
+      [
+       -72.5446182,
+       -13.1633031
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865416",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865416 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448141,
+       -13.1632758
+      ],
+      [
+       -72.5447585,
+       -13.1632502
+      ],
+      [
+       -72.5447326,
+       -13.1633033
+      ],
+      [
+       -72.5447882,
+       -13.1633289
+      ],
+      [
+       -72.5448141,
+       -13.1632758
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865417",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865417 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447759,
+       -13.1633542
+      ],
+      [
+       -72.5447203,
+       -13.1633285
+      ],
+      [
+       -72.544695,
+       -13.1633806
+      ],
+      [
+       -72.5447505,
+       -13.1634062
+      ],
+      [
+       -72.5447759,
+       -13.1633542
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865418",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865418 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5444929,
+       -13.163706
+      ],
+      [
+       -72.5444272,
+       -13.1636094
+      ],
+      [
+       -72.544385,
+       -13.1636366
+      ],
+      [
+       -72.5444447,
+       -13.1637244
+      ],
+      [
+       -72.5444507,
+       -13.1637332
+      ],
+      [
+       -72.5444929,
+       -13.163706
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865422",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865422 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5443427,
+       -13.1637523
+      ],
+      [
+       -72.5442984,
+       -13.1636662
+      ],
+      [
+       -72.5442574,
+       -13.1636913
+      ],
+      [
+       -72.5442989,
+       -13.1637736
+      ],
+      [
+       -72.5443427,
+       -13.1637523
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865423",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865423 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5444003,
+       -13.1638516
+      ],
+      [
+       -72.5443473,
+       -13.1637589
+      ],
+      [
+       -72.5443045,
+       -13.1637821
+      ],
+      [
+       -72.5443575,
+       -13.1638748
+      ],
+      [
+       -72.5444003,
+       -13.1638516
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844865424",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844865424 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.545215,
+       -13.1625705
+      ],
+      [
+       -72.5451824,
+       -13.1625523
+      ],
+      [
+       -72.5451455,
+       -13.162615
+      ],
+      [
+       -72.5451782,
+       -13.1626332
+      ],
+      [
+       -72.545215,
+       -13.1625705
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988150",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988150 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5451064,
+       -13.16288
+      ],
+      [
+       -72.5450588,
+       -13.1628565
+      ],
+      [
+       -72.5450024,
+       -13.1629649
+      ],
+      [
+       -72.5450501,
+       -13.1629884
+      ],
+      [
+       -72.5451064,
+       -13.16288
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988151",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988151 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448409,
+       -13.1629675
+      ],
+      [
+       -72.5447977,
+       -13.1629438
+      ],
+      [
+       -72.5447628,
+       -13.1630038
+      ],
+      [
+       -72.544806,
+       -13.1630276
+      ],
+      [
+       -72.5448409,
+       -13.1629675
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988152",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988152 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448824,
+       -13.1629127
+      ],
+      [
+       -72.5448369,
+       -13.1628879
+      ],
+      [
+       -72.5448147,
+       -13.1629264
+      ],
+      [
+       -72.5448603,
+       -13.1629512
+      ],
+      [
+       -72.5448824,
+       -13.1629127
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988153",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988153 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449938,
+       -13.1629727
+      ],
+      [
+       -72.5449026,
+       -13.1629218
+      ],
+      [
+       -72.5448653,
+       -13.162985
+      ],
+      [
+       -72.544952,
+       -13.1630334
+      ],
+      [
+       -72.5449565,
+       -13.1630359
+      ],
+      [
+       -72.5449938,
+       -13.1629727
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988154",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988154 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544912,
+       -13.1630641
+      ],
+      [
+       -72.5448462,
+       -13.1630276
+      ],
+      [
+       -72.5448214,
+       -13.1630699
+      ],
+      [
+       -72.5448871,
+       -13.1631065
+      ],
+      [
+       -72.544912,
+       -13.1630641
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988155",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988155 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447041,
+       -13.1629375
+      ],
+      [
+       -72.544696,
+       -13.1628252
+      ],
+      [
+       -72.544638,
+       -13.1627925
+      ],
+      [
+       -72.5446474,
+       -13.1629413
+      ],
+      [
+       -72.5447041,
+       -13.1629375
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988156",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988156 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446223,
+       -13.1629414
+      ],
+      [
+       -72.5446008,
+       -13.1628095
+      ],
+      [
+       -72.5445578,
+       -13.1628161
+      ],
+      [
+       -72.5445792,
+       -13.162948
+      ],
+      [
+       -72.5446223,
+       -13.1629414
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988158",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988158 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446706,
+       -13.1630655
+      ],
+      [
+       -72.5446209,
+       -13.1629662
+      ],
+      [
+       -72.5445881,
+       -13.1629818
+      ],
+      [
+       -72.5446377,
+       -13.163081
+      ],
+      [
+       -72.5446706,
+       -13.1630655
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988159",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988159 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447436,
+       -13.1627129
+      ],
+      [
+       -72.5447156,
+       -13.162777
+      ],
+      [
+       -72.5447564,
+       -13.1627938
+      ],
+      [
+       -72.5447844,
+       -13.1627297
+      ],
+      [
+       -72.5447436,
+       -13.1627129
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988160",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988160 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448238,
+       -13.1626459
+      ],
+      [
+       -72.5447809,
+       -13.1626281
+      ],
+      [
+       -72.544753,
+       -13.162692
+      ],
+      [
+       -72.5447959,
+       -13.1627097
+      ],
+      [
+       -72.5448238,
+       -13.1626459
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988161",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988161 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447289,
+       -13.162707
+      ],
+      [
+       -72.5446891,
+       -13.1626903
+      ],
+      [
+       -72.5446616,
+       -13.1627523
+      ],
+      [
+       -72.5447014,
+       -13.162769
+      ],
+      [
+       -72.5447289,
+       -13.162707
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988162",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988162 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447658,
+       -13.1626221
+      ],
+      [
+       -72.5447262,
+       -13.1626057
+      ],
+      [
+       -72.5446975,
+       -13.1626714
+      ],
+      [
+       -72.5447371,
+       -13.1626878
+      ],
+      [
+       -72.5447658,
+       -13.1626221
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988163",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988163 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446692,
+       -13.1626783
+      ],
+      [
+       -72.5446313,
+       -13.1626649
+      ],
+      [
+       -72.5446112,
+       -13.1627191
+      ],
+      [
+       -72.5446491,
+       -13.1627325
+      ],
+      [
+       -72.5446692,
+       -13.1626783
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988164",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988164 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5446967,
+       -13.1626071
+      ],
+      [
+       -72.5446609,
+       -13.1625921
+      ],
+      [
+       -72.5446361,
+       -13.1626482
+      ],
+      [
+       -72.5446719,
+       -13.1626632
+      ],
+      [
+       -72.5446967,
+       -13.1626071
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988165",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988165 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448248,
+       -13.1623942
+      ],
+      [
+       -72.5447851,
+       -13.1623692
+      ],
+      [
+       -72.5447529,
+       -13.1624175
+      ],
+      [
+       -72.5447926,
+       -13.1624426
+      ],
+      [
+       -72.5448248,
+       -13.1623942
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988166",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988166 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447658,
+       -13.1624713
+      ],
+      [
+       -72.5447266,
+       -13.1624501
+      ],
+      [
+       -72.5446931,
+       -13.1625089
+      ],
+      [
+       -72.5447322,
+       -13.16253
+      ],
+      [
+       -72.5447658,
+       -13.1624713
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988167",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988167 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449294,
+       -13.1624112
+      ],
+      [
+       -72.5448596,
+       -13.1623696
+      ],
+      [
+       -72.544743,
+       -13.162555
+      ],
+      [
+       -72.5448127,
+       -13.1625966
+      ],
+      [
+       -72.5449294,
+       -13.1624112
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988168",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988168 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450581,
+       -13.1623107
+      ],
+      [
+       -72.5450018,
+       -13.1623786
+      ],
+      [
+       -72.5450492,
+       -13.1624158
+      ],
+      [
+       -72.5451055,
+       -13.1623479
+      ],
+      [
+       -72.5450581,
+       -13.1623107
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988169",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988169 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5452485,
+       -13.1621513
+      ],
+      [
+       -72.5452086,
+       -13.1621061
+      ],
+      [
+       -72.5450986,
+       -13.1621981
+      ],
+      [
+       -72.5451386,
+       -13.1622434
+      ],
+      [
+       -72.5452485,
+       -13.1621513
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988170",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988170 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.545264,
+       -13.1623675
+      ],
+      [
+       -72.5452258,
+       -13.1624099
+      ],
+      [
+       -72.5452605,
+       -13.1624396
+      ],
+      [
+       -72.5452987,
+       -13.1623971
+      ],
+      [
+       -72.545264,
+       -13.1623675
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988171",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988171 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5453277,
+       -13.1623185
+      ],
+      [
+       -72.5452486,
+       -13.1622428
+      ],
+      [
+       -72.5452013,
+       -13.1622896
+      ],
+      [
+       -72.5452804,
+       -13.1623653
+      ],
+      [
+       -72.5453277,
+       -13.1623185
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988172",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988172 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450152,
+       -13.1628918
+      ],
+      [
+       -72.5449327,
+       -13.162848
+      ],
+      [
+       -72.544902,
+       -13.162903
+      ],
+      [
+       -72.5449845,
+       -13.1629467
+      ],
+      [
+       -72.5450152,
+       -13.1628918
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988173",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988173 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5451736,
+       -13.1625228
+      ],
+      [
+       -72.5450905,
+       -13.1624842
+      ],
+      [
+       -72.545061,
+       -13.1625444
+      ],
+      [
+       -72.5451441,
+       -13.1625831
+      ],
+      [
+       -72.5451736,
+       -13.1625228
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988174",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988174 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5451067,
+       -13.1626712
+      ],
+      [
+       -72.5450742,
+       -13.1626577
+      ],
+      [
+       -72.5451064,
+       -13.1625841
+      ],
+      [
+       -72.545139,
+       -13.1625976
+      ],
+      [
+       -72.5451067,
+       -13.1626712
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988175",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988175 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450742,
+       -13.1626577
+      ],
+      [
+       -72.5451067,
+       -13.1626712
+      ],
+      [
+       -72.5450846,
+       -13.1627218
+      ],
+      [
+       -72.545052,
+       -13.1627083
+      ],
+      [
+       -72.5450742,
+       -13.1626577
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988180",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988180 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450562,
+       -13.1627868
+      ],
+      [
+       -72.5450778,
+       -13.1627375
+      ],
+      [
+       -72.5450452,
+       -13.162724
+      ],
+      [
+       -72.5450236,
+       -13.1627733
+      ],
+      [
+       -72.5450562,
+       -13.1627868
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988181",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988181 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450562,
+       -13.1627868
+      ],
+      [
+       -72.5450236,
+       -13.1627733
+      ],
+      [
+       -72.5449893,
+       -13.1628516
+      ],
+      [
+       -72.5450219,
+       -13.1628651
+      ],
+      [
+       -72.5450562,
+       -13.1627868
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988182",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988182 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5450162,
+       -13.162621
+      ],
+      [
+       -72.5449506,
+       -13.1625946
+      ],
+      [
+       -72.5449911,
+       -13.1624992
+      ],
+      [
+       -72.5450567,
+       -13.1625256
+      ],
+      [
+       -72.5450162,
+       -13.162621
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988183",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988183 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449674,
+       -13.1627359
+      ],
+      [
+       -72.5449018,
+       -13.1627095
+      ],
+      [
+       -72.5449438,
+       -13.1626106
+      ],
+      [
+       -72.5450094,
+       -13.162637
+      ],
+      [
+       -72.5449674,
+       -13.1627359
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988184",
+    "kind": "claim",
+    "label": "Grupo de las Tres Portadas",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988184 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544961,
+       -13.162751
+      ],
+      [
+       -72.5448954,
+       -13.1627246
+      ],
+      [
+       -72.5448516,
+       -13.1628276
+      ],
+      [
+       -72.5449173,
+       -13.162854
+      ],
+      [
+       -72.544961,
+       -13.162751
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988185",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988185 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5442488,
+       -13.1638294
+      ],
+      [
+       -72.5442012,
+       -13.1637249
+      ],
+      [
+       -72.5441261,
+       -13.1637863
+      ],
+      [
+       -72.5441844,
+       -13.1638803
+      ],
+      [
+       -72.5442488,
+       -13.1638294
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988187",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988187 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.544295,
+       -13.1639215
+      ],
+      [
+       -72.5442488,
+       -13.1638294
+      ],
+      [
+       -72.5441844,
+       -13.1638803
+      ],
+      [
+       -72.544238,
+       -13.1639554
+      ],
+      [
+       -72.544295,
+       -13.1639215
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988188",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988188 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5441623,
+       -13.1638718
+      ],
+      [
+       -72.544118,
+       -13.1638157
+      ],
+      [
+       -72.5440851,
+       -13.1638403
+      ],
+      [
+       -72.5441293,
+       -13.1638964
+      ],
+      [
+       -72.5441623,
+       -13.1638718
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988189",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988189 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5444533,
+       -13.1637495
+      ],
+      [
+       -72.5444753,
+       -13.1637781
+      ],
+      [
+       -72.5445192,
+       -13.1637461
+      ],
+      [
+       -72.5444972,
+       -13.1637175
+      ],
+      [
+       -72.5444533,
+       -13.1637495
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988194",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988194 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5452157,
+       -13.1646442
+      ],
+      [
+       -72.5451373,
+       -13.1646286
+      ],
+      [
+       -72.5451271,
+       -13.1646767
+      ],
+      [
+       -72.5452056,
+       -13.1646924
+      ],
+      [
+       -72.5452157,
+       -13.1646442
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988214",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988214 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5452533,
+       -13.1644412
+      ],
+      [
+       -72.5452558,
+       -13.1644002
+      ],
+      [
+       -72.5451874,
+       -13.1643963
+      ],
+      [
+       -72.5451849,
+       -13.1644373
+      ],
+      [
+       -72.5452533,
+       -13.1644412
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988215",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988215 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5452124,
+       -13.1644745
+      ],
+      [
+       -72.5451593,
+       -13.16447
+      ],
+      [
+       -72.5451513,
+       -13.1645608
+      ],
+      [
+       -72.5452043,
+       -13.1645652
+      ],
+      [
+       -72.5452124,
+       -13.1644745
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988216",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988216 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5451748,
+       -13.1643563
+      ],
+      [
+       -72.5451004,
+       -13.1643406
+      ],
+      [
+       -72.5450925,
+       -13.1643761
+      ],
+      [
+       -72.545167,
+       -13.1643918
+      ],
+      [
+       -72.5451748,
+       -13.1643563
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844988217",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988217 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5448784,
+       -13.1625222
+      ],
+      [
+       -72.5448315,
+       -13.1626077
+      ],
+      [
+       -72.544851,
+       -13.1626179
+      ],
+      [
+       -72.544898,
+       -13.1625324
+      ],
+      [
+       -72.5448784,
+       -13.1625222
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "b844989024",
+    "kind": "claim",
+    "label": "Building",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844989024 (building=ruins)",
+    "evidence": "sourced",
+    "attributes": {
+     "what": [
+      "town",
+      "vegetation"
+     ]
+    }
+   }
+  }
+ ]
+}

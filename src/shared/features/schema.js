@@ -90,6 +90,7 @@ export const KINDS = {
       ...WALL,
       riser: num('m', 'Height of the retaining wall.'),
       tread: num('m', 'Width of the terrace surface behind it.'),
+      use: str(['field', 'platform'], 'What the terrace above it carries: a field, or a platform for buildings, plazas and paths.'),
     },
   },
   platform: {

@@ -256,7 +256,7 @@ history), **dropped**.
 | MP9 | Missing coordinates: Machu Picchu mountain, canal intake, the 16 fountains, main plaza outline, Huayna Picchu terraces | mp-sources 10 | partial | mp-build-scope: Machu Picchu mountain summit is OSM node 1337820969 (`ele` 3061.28) |
 | MP10 | House roof pitch (Puelles's 55° is for gable ends) | mp-sources 11 | open | |
 | MP11 | Finer open DEM for Machu Picchu (IGN Peru, ALOS, TanDEM-X, Geoportal) | mp-sources 12 | open | |
-| MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | open | |
+| MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | open | Stage 1 shows maize in harvest as a choice (`mp.terraces` cover: about 55 % cut, the rest standing dry), after the Pumatallis and the pollen record (Burger, Tomo I p. 95); timing at this altitude still unsourced |
 | MP13 | Bingham 1913 plates and map: visual read | mp-sources 14 | open | |
 | MP14 | How Burger et al. 2021 reach 1532 in the paper's body (modelled or conventional) | mp-dating 1 | open | |
 | MP15 | Lane & Marsh 2024 in full: priors, phases, life-history terms, the posterior end | mp-dating 2 | open | |
@@ -268,7 +268,7 @@ history), **dropped**.
 | MP21 | Royal presence at Machu Picchu in the 1520s; the estate's management after 1471 and 1493 | mp-dating 8 | open | |
 | MP22 | Replies to Lane & Marsh 2024 | mp-dating 9 | open | |
 | MP23 | Summit heights from a national 1:25,000 sheet (Huayna Picchu, Machu Picchu mountain, Putucusi), the datum of OSM `ele`, and the 250 m correction radius | mp-build-scope 1 | open | The bake raises the summits to OSM heights (`mp.terrain`) |
-| MP24 | Direction of the OSM retaining walls in the llaqta extract: consistent with the lower side on the right? | mp-build-scope 2 | open | First task of the terrace build |
+| MP24 | Direction of the OSM retaining walls in the llaqta extract: consistent with the lower side on the right? | mp-build-scope 2 | answered | Wiki convention verified (Tag:barrier=retaining_wall: lower side right). Of 161 walls inside the outline, 138 agree with the DEM's fall, 2 reversed by it (ways 844863603, 844865403); of 21 too flat alone, 10 agree with their flight of parallel walls, 6 reversed with it (1460878298–1460878303, Intihuatana NE flank), 5 kept as drawn (tools/osm-terraces.mjs; layer notes) |
 | MP25 | Extent of Inca clearance and terracing beyond today's cleared outline, and what grew on the slopes round the llaqta in the 1520s | mp-build-scope 3 | open | |
 | MP26 | Cloud-forest species, structure and canopy height round the llaqta; what a walker sees at the terrace edge | mp-build-scope 4 | open | Needs a vegetation run |
 | MP27 | Shapes and dimensions of the carved outcrops (Intihuatana, Sacred Rock, Condor, the Torreón's rock, Royal Tomb) | mp-build-scope 5 | open | |

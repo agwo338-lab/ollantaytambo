@@ -102,7 +102,41 @@ ground. Its 30 m cells average the narrow summits of Huayna Picchu, Machu
 Picchu mountain and Putucusi with the slopes round them, reading them 70 to
 220 m low; the model raises each summit to the height OpenStreetMap records
 for it (2,693, 3,061 and 2,620 m) and blends the correction out over 250 m.
-The terraces, buildings, canal and fountains are not yet built.
+
+The terraces and platforms of the llaqta follow the 161 retaining walls that
+OpenStreetMap traces inside the site's outline, about 5.7 km of wall, with
+18 of its stairs.[^osm] OpenStreetMap draws a retaining wall with its lower
+side on the right of the line. The model checks each wall against the fall
+of the elevation model across it: 138 agree, two are drawn the wrong way
+round and are reversed, and of the 21 walls where the model is too flat to
+tell, those that belong to a flight of parallel walls take the direction the
+flight's summed fall gives. This reverses six walls of the flight on the
+north-east side of the Intihuatana hill, which the map draws facing the Main
+Plaza. Each wall holds one tread level, fitted to the elevation model over
+the tread behind it. Risers are held within 1.8 to 5.5 m, the range
+Burger gives for the terraces beside the canal, and at most 4 m on the
+agricultural terraces, after Wright.[^burger2020][^wright2021] Platforms in
+the urban sector step by at least 0.8 m, a choice for the flat crown of the
+ridge. Where walls bound one another's treads round a loop the ranges
+cannot all hold, and four risers in the urban sector come out at 6.1 to 6.9 m. The traced walls of the agricultural flight below the main gate stand
+2.2 to 2.8 m apart; those on the western flank 1.2 to 1.5 m. The walls are
+battered 4° from the vertical, as Puelles measured on the site's
+buildings, and built of fieldstone in the grey of the granite of the gorge,
+measured on satellite imagery.[^puelles]
+
+The Main Plaza, the Plaza del Pisonay and the platform before the
+Guardhouse are levelled where no traced wall bounds them, with the sizes
+Astete gives (90 × 25, 35 × 17 and 60 × 30 m); the outlines of the Main
+Plaza and the Guardhouse platform are drawn on the map, not traced, and
+the Pisonay is taken as an OpenStreetMap lawn north-east of the Casa del
+Inka.[^astete][^bastante2] On the
+agricultural terraces the maize harvest of 20 May 1520 is under way: a
+little over half the treads are cut to stubble, the rest still carry the
+dry crop, after the pollen of potato, a legume and maize recovered from the
+terraces.[^burger2020] Platforms and plazas are short grass worn to earth.
+The elevation model reads the canopy outside the cleared ruin, so walls
+under the forest, and the terraces of Huayna Picchu, are not built; the
+buildings, canal and fountains are later stages.
 
 ## References
 
@@ -117,3 +151,4 @@ The terraces, buildings, canal and fountains are not yet built.
 [^wright2000]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil" (chs. 2 and 5). In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–352.
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
 [^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
+[^osm]: OpenStreetMap contributors. Ways tagged barrier=retaining_wall, highway=steps and building=ruins round Machu Picchu, retrieved 10 December 2026; licensed under the Open Database License 1.0. The convention for retaining walls is on the wiki page Tag:barrier=retaining_wall.

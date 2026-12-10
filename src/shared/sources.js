@@ -216,7 +216,7 @@ export const SOURCES = {
   },
   burger2020: {
     kind: 'work',
-    cite: 'Burger, Richard L. (2020). "Nuevos alcances científicos sobre la vida diaria en Machu Picchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 87–94.',
+    cite: 'Burger, Richard L. (2020). "Nuevos alcances científicos sobre la vida diaria en Machu Picchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 77–106.',
   },
   cieza1553: {
     kind: 'work',
@@ -234,11 +234,35 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).',
   },
+  astete2020: {
+    kind: 'work',
+    cite: 'Astete Victoria, José Fernando (2020). "Llaqta de Machupicchu: sacralidad y proceso constructivo". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 313–325. https://www.machupicchu.gob.pe/documents/2020/12_diciembre/MACHUPICCHU-INVESTIGACIONES-INTERDISCIPLINARIAS-TOMO-I.pdf',
+  },
+  wrightValencia2000: {
+    kind: 'work',
+    cite: 'Wright, Kenneth R.; Valencia Zegarra, Alfredo (2000). *Machu Picchu: A Civil Engineering Marvel*. Reston: ASCE Press. Chapters 2 and 5 in the Spanish edition (UNI, 2006), reprinted in Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I (Lima: Ministerio de Cultura, 2020), pp. 335–352.',
+  },
+  bastante2020: {
+    kind: 'work',
+    cite: 'Bastante, José M.; Astete, Fernando; Fernández, Alicia; Usca, Alex I. (2020). "Estado de la cuestión: historia y arqueología de la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura. The PIAISHM plans of the llaqta by sector and zone (DDC-Cusco, 2018) are its Figs. 63–71, pp. 222–230.',
+  },
+  puelles2020: {
+    kind: 'work',
+    cite: 'Puelles Escalante, Jesús (2020). "Ingeniería inka de Machupijchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 409–455.',
+  },
+  reinhard2020: {
+    kind: 'work',
+    cite: 'Reinhard, Johan (2020). "Machu Picchu: el centro sagrado". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 289–311 (from Reinhard 1991, *Machu Picchu: The Sacred Center*).',
+  },
+  osmWikiRetainingWall: {
+    kind: 'work',
+    cite: 'OpenStreetMap Wiki, "Tag:barrier=retaining_wall", read 2026-12-10: "Lower side is right (direction of OSM way)". https://wiki.openstreetmap.org/wiki/Tag:barrier%3Dretaining_wall',
+  },
   osm: {
     kind: 'dataset',
-    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, walls and the site outline of Machu Picchu; retrieved 2026.',
+    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, retaining walls, stairs and the site outline of Machu Picchu; retrieved 2026.',
     licence: 'ODbL 1.0',
-    attribution: 'Streets and waterways: © OpenStreetMap contributors (ODbL).',
+    attribution: 'Streets, waterways, walls and stairs: © OpenStreetMap contributors (ODbL).',
   },
 };
 

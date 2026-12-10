@@ -1,0 +1,173 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "The plazas and the Guardhouse platform of the llaqta",
+  "source": "astete2020",
+  "ref": "Astete, Tomo I p. 321 (sizes and fills of the three large fills: Plaza Principal, Plaza del Pisonay, the platform before the Guardhouse)",
+  "method": "Outlines drawn by hand in the scene frame against the OpenStreetMap extract (data/sites/machu-picchu/osm/llaqta.json), except the Pisonay, which is an OpenStreetMap lawn. Levels are not given: the terrace builder (tools/bake/terraces.mjs) levels each outline where no terrace tread lies, at the mean of the elevation model inside it.",
+  "georeference": {
+   "transform": "none",
+   "note": "Outlines to about ±5 m; the Guardhouse platform is placed, not traced."
+  },
+  "notes": "The Pisonay outline is derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors)."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.545643,
+       -13.1624528
+      ],
+      [
+       -72.5454308,
+       -13.1623714
+      ],
+      [
+       -72.545191,
+       -13.1627693
+      ],
+      [
+       -72.5451541,
+       -13.162914
+      ],
+      [
+       -72.5452463,
+       -13.1630587
+      ],
+      [
+       -72.5454124,
+       -13.1629863
+      ],
+      [
+       -72.5456154,
+       -13.1627331
+      ],
+      [
+       -72.545643,
+       -13.1624528
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "plaza-principal",
+    "kind": "platform",
+    "label": "Main Plaza (Plaza Principal)",
+    "article": "machu-picchu",
+    "source": "astete2020",
+    "ref": "Astete, Tomo I p. 321: about 90 × 25 m, filled about 2.5 m deep with stone waste (about 5625 m³); conjunto 21 of the PIAISHM numbering. Outline drawn between the OpenStreetMap walls that bound the lawn (way 942151344) on the west (ways 844865404, 844865405) and the eastern sector on the east; its level fitted by the bake.",
+    "evidence": "inferred",
+    "attributes": {
+     "surface": {
+      "value": "earth",
+      "status": "choice",
+      "source": "astete2020",
+      "note": "Grass, kept short: no excavated surface is published; the fill is finished (Astete p. 321)."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5447423,
+       -13.1635479
+      ],
+      [
+       -72.5446404,
+       -13.1638529
+      ],
+      [
+       -72.5446183,
+       -13.1638372
+      ],
+      [
+       -72.5445492,
+       -13.1637321
+      ],
+      [
+       -72.5446484,
+       -13.163499
+      ],
+      [
+       -72.5447423,
+       -13.1635479
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "plaza-pisonay",
+    "kind": "platform",
+    "label": "Plaza del Pisonay",
+    "article": "machu-picchu",
+    "source": "osm",
+    "ref": "OpenStreetMap way 844988196 (landuse=grass), taken as conjunto 22, north-east of the Casa del Inka (conjunto 16) on the PIAISHM plan (Bastante et al., Tomo I Fig. 63). Astete (Tomo I p. 321): about 35 × 17 m, excavated to 3.60 m, mean fill 1.7 m.",
+    "evidence": "inferred",
+    "attributes": {
+     "surface": {
+      "value": "earth",
+      "status": "choice",
+      "source": "astete2020",
+      "note": "Grass, kept short; the cover is not recorded."
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -72.5449142,
+       -13.164976
+      ],
+      [
+       -72.5443791,
+       -13.1649579
+      ],
+      [
+       -72.5443607,
+       -13.165184
+      ],
+      [
+       -72.5448958,
+       -13.165202
+      ],
+      [
+       -72.5449142,
+       -13.164976
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "platform-guardhouse",
+    "kind": "platform",
+    "label": "Platform before the Guardhouse",
+    "article": "machu-picchu",
+    "source": "astete2020",
+    "ref": "Astete, Tomo I p. 321: a platform of about 60 × 30 m with a fill about 3 m deep in front of the Guardhouse (OpenStreetMap way 1591393591, Casa del Guardian). Outline a choice: 58 × 25 m along the contour north of the house, above the upper agricultural terraces; its level fitted by the bake.",
+    "evidence": "choice",
+    "attributes": {
+     "surface": {
+      "value": "earth",
+      "status": "choice",
+      "source": "astete2020",
+      "note": "Grass, kept short; the cover is not recorded."
+     }
+    }
+   }
+  }
+ ]
+}

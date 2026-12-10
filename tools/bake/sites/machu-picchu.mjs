@@ -1,17 +1,18 @@
 // Machu Picchu's parts (the bake's part fields are documented in
-// tools/bake.mjs). So far the ground alone: the Copernicus surface of the
-// ridge, the peaks (raised to their recorded summits) and the Urubamba
-// gorge, with a 7.5 m mesh over the ridge
-// and the river loop (the site's `near`, src/shared/config.js), coloured by
-// the cloud-forest reading of modern land cover
-// (src/shared/params/sites/machu-picchu/landcover.js). The llaqta's terraces,
-// buildings, water works and life are the next stages
+// tools/bake.mjs): the Copernicus surface of the ridge, the peaks (raised to
+// their recorded summits) and the Urubamba gorge, with a 7.5 m mesh over the
+// ridge and the river loop (the site's `near`, src/shared/config.js),
+// coloured by the cloud-forest reading of modern land cover
+// (src/shared/params/sites/machu-picchu/landcover.js); and the llaqta's
+// terraces, platforms, plazas and stairs (../parts/llaqta.mjs) on a ground
+// patch cut into it. Buildings, water works and life are the next stages
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
 import { readFileSync } from 'node:fs';
 import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
 import { MP_TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing } from '../features.mjs';
+import { llaqtaParts } from '../parts/llaqta.mjs';
 import { configureTerrain, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the archaeological site in OpenStreetMap ("Ciudadela de
@@ -65,7 +66,7 @@ function raisePeaks(heights, meta) {
 }
 
 /** { parts, spawn }: the site's parts with their groups and levels of detail. */
-export function siteParts() {
+export function siteParts({ LOD }) {
   const estate = estateOutline();
   const { box } = estate;
   configureTerrain({
@@ -75,8 +76,12 @@ export function siteParts() {
     keep: () => [{ x0: box.x0 - 20, x1: box.x1 + 20, z0: box.z0 - 20, z1: box.z1 + 20 }],
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
-  const parts = terrainParts({ label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
-    .map((p) => ({ ...p, tile: 1000, group: 'terrain' }));
+  const llaqta = llaqtaParts({ area: estate.ring });
+  const parts = [
+    ...terrainParts({ holes: llaqta.holes, label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
+      .map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
+    ...llaqta.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+  ];
   // On the terrace below the Guardhouse (OSM way 1591393591), looking
   // north-north-west over the llaqta to Huayna Picchu (OSM node 1696000048).
   const at = lonLatToScene(-72.54468, -13.16536);

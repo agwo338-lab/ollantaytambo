@@ -14,6 +14,7 @@ export { WATER } from './sites/ollantaytambo/water.js';
 export { OT_COVER } from './sites/ollantaytambo/landcover.js';
 export { MP_COVER } from './sites/machu-picchu/landcover.js';
 export { MP_TERRAIN } from './sites/machu-picchu/terrain.js';
+export { MP_TERRACES } from './sites/machu-picchu/terraces.js';
 export { UR_COVER } from './regions/urubamba.js';
 export { EARTH, HAZE } from './earth.js';
 import { ANIMALS } from './animals.js';
@@ -31,6 +32,7 @@ import { WATER } from './sites/ollantaytambo/water.js';
 import { OT_COVER } from './sites/ollantaytambo/landcover.js';
 import { MP_COVER } from './sites/machu-picchu/landcover.js';
 import { MP_TERRAIN } from './sites/machu-picchu/terrain.js';
+import { MP_TERRACES } from './sites/machu-picchu/terraces.js';
 import { UR_COVER } from './regions/urubamba.js';
 import { EARTH, HAZE } from './earth.js';
 
@@ -38,4 +40,4 @@ import { EARTH, HAZE } from './earth.js';
 export const COVER_RULES = { ollantaytambo: OT_COVER, 'machu-picchu': MP_COVER, urubamba: UR_COVER };
 
 /** All parameter groups, in the order the parameter list presents them. */
-export const GROUPS = [TOWN, TEMPLE, WATER, PUMATALLIS, STOREHOUSES, LIFE, HOUSEHOLDS, PEOPLE, ANIMALS, TERRAIN, LANDCOVER, OT_COVER, MP_COVER, MP_TERRAIN, UR_COVER, VEGETATION, SKY, EARTH, HAZE];
+export const GROUPS = [TOWN, TEMPLE, WATER, PUMATALLIS, STOREHOUSES, LIFE, HOUSEHOLDS, PEOPLE, ANIMALS, TERRAIN, LANDCOVER, OT_COVER, MP_COVER, MP_TERRAIN, MP_TERRACES, UR_COVER, VEGETATION, SKY, EARTH, HAZE];
