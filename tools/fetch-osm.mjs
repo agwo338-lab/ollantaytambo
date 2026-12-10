@@ -13,7 +13,7 @@ const URL = `https://api.openstreetmap.org/api/0.6/map.json?bbox=${BBOX.join(','
 
 console.log(`GET ${URL}`);
 // curl honours HTTPS_PROXY; Node's fetch does not by default.
-const r = spawnSync('curl', ['-sSf', '-m', '120', '--retry', '2', '-A', 'ollantaytambo-1536-model/0.1', URL], {
+const r = spawnSync('curl', ['-sSf', '-m', '120', '--retry', '2', '-A', 'tawantinsuyu-model/0.1', URL], {
   maxBuffer: 256 << 20,
 });
 if (r.status !== 0) throw new Error(`OSM API request failed: ${r.stderr}`);

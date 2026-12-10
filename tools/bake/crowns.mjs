@@ -1,6 +1,6 @@
 // Tree crowns in the elevation model. Copernicus GLO-30 is a surface model:
 // where trees stand it records their crowns, so a grove on the valley floor
-// stands as a hump up to 20 m above the fields around it, and the 1536
+// stands as a hump up to 20 m above the fields around it, and the Inca-period
 // vegetation would be planted on top of it. removeCrowns lowers such patches
 // to the open ground around them, before anything samples the heights, so
 // the coarse terrain, the near terrain and every part on the ground agree.

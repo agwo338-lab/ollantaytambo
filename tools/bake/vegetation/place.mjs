@@ -1,8 +1,8 @@
-// Where trees, shrubs and cacti stand in 1536: deterministic placement on the
+// Where trees, shrubs and cacti stand in the Inca period: deterministic placement on the
 // land-cover grid by cover class, height, slope, aspect and distance to water.
 //
-// Species and their ranges follow research/2026-12-07-landscape-and-
-// vegetation-1536.md and research/2026-12-07-ground-and-vegetation-
+// Species and their ranges follow research/ollantaytambo/2026-12-07-landscape-and-
+// vegetation-1536.md and research/ollantaytambo/2026-12-07-ground-and-vegetation-
 // appearance.md (section 3): willow (Salix humboldtiana) and alder (Alnus
 // acuminata) along watercourses, molle (Schinus molle) on the valley floor
 // and lower slopes, kiswar and chachacomo (Buddleja, Escallonia) at
@@ -33,7 +33,7 @@ export const SPECIES = ['willow', 'alder', 'molle', 'kiswar', 'polylepis', 'shru
 
 /**
  * Expected number of plants of each species in a 10 m cell (100 m²), from the
- * cell's 1536 cover class, height (m), slope (°), distance to water (m) and
+ * cell's Inca-period cover class, height (m), slope (°), distance to water (m) and
  * `sunward`, the cosine between the slope's downhill direction and north
  * (1 on a north-facing, sun-facing slope in this hemisphere).
  */

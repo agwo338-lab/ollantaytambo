@@ -19,7 +19,7 @@ mkdirSync('data/raw', { recursive: true });
 if (!existsSync(RAW)) {
   console.log(`GET ${URL}`);
   // curl honours HTTPS_PROXY; Node's fetch does not by default.
-  const r = spawnSync('curl', ['-sSf', '-m', '300', '--retry', '2', '-A', 'ollantaytambo-1536-model/0.1', '-o', RAW, URL], { stdio: 'inherit' });
+  const r = spawnSync('curl', ['-sSf', '-m', '300', '--retry', '2', '-A', 'tawantinsuyu-model/0.1', '-o', RAW, URL], { stdio: 'inherit' });
   if (r.status !== 0) throw new Error('OSM API request failed');
 }
 const data = JSON.parse(readFileSync(RAW, 'utf8'));

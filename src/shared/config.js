@@ -36,19 +36,20 @@ export const SITE = activeSite();
 export const SITE_DATA = `data/sites/${SITE.id}`;
 
 // The moments the bake lights, each written to baked/<site>/<id>/; the viewer opens
-// the first unless the URL asks for another (?moment=<id>). One for now.
-// 1536 predates the Gregorian reform, so dates are Julian, as contemporary
-// Spanish sources would give them. The June solstice of 1536 fell at about
-// 23h UT on 11 June (Julian), late afternoon of 11 June local time (21 June,
-// proleptic Gregorian).
+// the first unless the URL asks for another (?moment=<id>). One for now: the
+// project date, 20 May 1520, in the maize harvest (Guaman Poma's May, Hatun
+// Cuzqui), under Huayna Capac and before the epidemic and the civil war
+// (research/empire/2026-12-10-empire-height-date.md and the log of 2026-12-10).
+// It predates the Gregorian reform, so dates are Julian, as contemporary
+// Spanish sources would give them (30 May, proleptic Gregorian).
 export const MOMENTS = [{
-  id: '1536-06-11T0900',
+  id: '1520-05-20T0900',
   calendar: 'julian',
-  year: 1536,
-  month: 6,
-  day: 11,
-  // Local apparent solar time, in hours. 9.0 puts the sun about 33 deg up in
-  // the north-east (azimuth ~50 deg).
+  year: 1520,
+  month: 5,
+  day: 20,
+  // Local apparent solar time, in hours. 9.0 puts the sun about 34 deg up in
+  // the north-east (azimuth ~52 deg) at Ollantaytambo.
   solarHours: 9.0,
 }];
 // The reference moment, for the few inputs that are not relit per moment

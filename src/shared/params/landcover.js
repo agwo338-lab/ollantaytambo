@@ -1,4 +1,4 @@
-// Albedo of each 1536 ground-cover class (linear surface reflectance). The
+// Albedo of each Inca-period ground-cover class (linear surface reflectance). The
 // measured values are June class medians in Sentinel-2 imagery; 10 m pixel
 // means, so they include the shadows of tussocks and stones the bake cannot
 // resolve.

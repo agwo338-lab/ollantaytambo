@@ -17,6 +17,7 @@ import { renameSync, writeFileSync } from 'node:fs';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMaterialsUnlit, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import { SITE } from '../../src/shared/config.js';
 
 const DEFAULT_TILE = 100; // m
 
@@ -215,7 +216,7 @@ export async function writeScene(file, parts, extras) {
   const material = doc.createMaterial('baked')
     .setExtension('KHR_materials_unlit', unlit.createUnlit())
     .setBaseColorFactor([1, 1, 1, 1]);
-  const scene = doc.createScene('ollantaytambo-1536');
+  const scene = doc.createScene(SITE.id);
   const stats = { tiles: 0, floatTiles: 0, triangles: 0, lodTriangles: 0 };
 
   const TYPES = { 1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4' };

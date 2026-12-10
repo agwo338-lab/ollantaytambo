@@ -92,7 +92,7 @@ export function juneSolsticeJd(year) {
 /**
  * Sun position for a calendar date and local apparent solar time at a place.
  * Apparent solar time fixes the hour angle directly, which is how a moment in
- * 1536 is best specified: there were no clock time zones.
+ * the 1500s is best specified: there were no clock time zones.
  *
  * @returns altitude/azimuth in degrees (azimuth from north, clockwise) and a
  *   unit direction toward the sun in the scene frame (x east, y up, z south).

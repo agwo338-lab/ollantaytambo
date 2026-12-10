@@ -8,7 +8,7 @@
 //   data/sites/ollantaytambo/landcover/landcover.json    grid, sources, scenes, attribution
 //
 // This is the modern landscape. The bake (tools/bake/landcover.mjs) turns it
-// into the landscape of 1536. Raster windows are cached in data/raw/landcover/,
+// into the landscape of the Inca period. Raster windows are cached in data/raw/landcover/,
 // which is not committed.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

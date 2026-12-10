@@ -1,9 +1,9 @@
-// Ground cover of 1536 and its albedo, derived from modern land cover.
+// Ground cover of the Inca period and its albedo, derived from modern land cover.
 //
 // Inputs (data/sites/ollantaytambo/landcover/, from tools/fetch-landcover.mjs): ESA WorldCover
 // 2021 classes and a June 2023 Sentinel-2 reflectance composite on a 10 m grid,
 // plus OpenStreetMap waterways (data/sites/ollantaytambo/osm/waterways.json). The modern classes
-// are mapped to what grew in 1536 (classify1536), each 1536 class has a
+// are mapped to what grew in the Inca period (classifyInca), each Inca-period class has a
 // calibrated albedo (ALBEDO), and the imagery supplies the variation within a
 // class where the modern surface still stands for the old one.
 //
@@ -29,7 +29,7 @@ export const COVER = {
   WETLAND: 9, // high-altitude bog (bofedal)
 };
 
-// Linear RGB albedo per 1536 class, with evidence: src/shared/params/landcover.js.
+// Linear RGB albedo per Inca-period class, with evidence: src/shared/params/landcover.js.
 export const ALBEDO = values(LANDCOVER.albedo);
 
 const smooth = (e0, e1, x) => {
@@ -39,13 +39,13 @@ const smooth = (e0, e1, x) => {
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /**
- * The 1536 cover of a cell from its modern WorldCover class, height (m),
+ * The Inca-period cover of a cell from its modern WorldCover class, height (m),
  * slope (degrees) and distance to the nearest river or stream (m).
  * Modern built-up land and floor plantations become fields, slope plantations
  * (mostly eucalyptus) become native scrub woodland, and woody growth along
  * watercourses stays as a riparian strip.
  */
-export function classify1536(wc, height, slope, waterDist) {
+export function classifyInca(wc, height, slope, waterDist) {
   const floor = slope < 10;
   const nearWater = waterDist < 30;
   switch (wc) {
@@ -87,7 +87,7 @@ export function classAlbedo(cls, height, ndvi) {
   }
 }
 
-// Classes whose modern imagery stands for the 1536 surface. Fields (modern
+// Classes whose modern imagery stands for the Inca-period surface. Fields (modern
 // crops), plantations and water take no imagery.
 const TINTED = new Set([COVER.GRASS, COVER.SHRUB, COVER.ROCK, COVER.TERRACE, COVER.RIPARIAN, COVER.WETLAND]);
 
@@ -303,7 +303,7 @@ export function loadWorldCover() {
 let cached = null;
 
 /**
- * Loads the land-cover rasters and derives, on their 10 m grid: the 1536
+ * Loads the land-cover rasters and derives, on their 10 m grid: the Inca-period
  * class, the distance to water, and the base albedo (class colour times the
  * imagery's relative tint). `hf` is the terrain HeightField.
  */
@@ -346,7 +346,7 @@ export function loadLandcover(hf) {
 
   const cls = new Uint8Array(n * n);
   for (let i = 0; i < n * n; i++) {
-    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classify1536(wc[i], height[i], slope[i], waterDist[i]);
+    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classifyInca(wc[i], height[i], slope[i], waterDist[i]);
   }
 
   // Imagery: per-class median colour, then each pixel's tint relative to it.
