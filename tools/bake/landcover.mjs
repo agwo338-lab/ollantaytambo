@@ -32,6 +32,7 @@ export const COVER = {
   RIPARIAN: 8, // wooded river margins
   WETLAND: 9, // high-altitude bog (bofedal)
   FOREST: 10, // montane cloud forest
+  SNOW: 11, // glaciers and snowfields, at their modern (2021) extent
 };
 
 /**
@@ -76,7 +77,8 @@ export function classifyInca(wc, height, slope, waterDist, estate = false, R = R
       case 50: return nearWater && floor ? COVER.RIPARIAN : COVER.FOREST;
       case 10: return nearWater ? COVER.RIPARIAN : COVER.FOREST;
       case 20: return nearWater ? COVER.RIPARIAN : COVER.SHRUB;
-      case 60: case 70: return COVER.ROCK;
+      case 60: return COVER.ROCK;
+      case 70: return COVER.SNOW;
       case 90: return COVER.WETLAND;
       default: return COVER.GRASS;
     }
@@ -90,7 +92,8 @@ export function classifyInca(wc, height, slope, waterDist, estate = false, R = R
       if (waterDist < (floor ? R.riparian[0] : R.riparian[1])) return COVER.RIPARIAN;
       return floor && height < R.fieldCeiling ? COVER.FIELD : COVER.WOOD;
     case 20: return nearWater ? COVER.RIPARIAN : COVER.SHRUB;
-    case 60: case 70: return COVER.ROCK;
+    case 60: return COVER.ROCK;
+    case 70: return COVER.SNOW;
     case 90: return COVER.WETLAND;
     default: // 30 grass, 100 moss and lichen
       return slope < R.openFieldSlope && height < R.fieldCeiling ? COVER.FIELD : COVER.GRASS;
@@ -118,6 +121,7 @@ export function classAlbedo(cls, height, ndvi, R = RULES) {
     case COVER.RIPARIAN: return ALBEDO.riparian;
     case COVER.WETLAND: return ALBEDO.wetland;
     case COVER.FOREST: return ALBEDO.forest;
+    case COVER.SNOW: return ALBEDO.snow;
     default: return lerp3(ALBEDO.grass, ALBEDO.puna, smooth(R.puna[0], R.puna[1], height));
   }
 }
@@ -189,18 +193,20 @@ const fromSrgbByte = (b) => {
 };
 
 /** River widths (m) by OSM name, from the site's rules; streams count for distance only. */
-const RIVER_WIDTH = Object.fromEntries(RULES.rivers);
-const widthOf = (tags) => RIVER_WIDTH[tags.name] ?? (tags.waterway === 'river' ? RIVER_WIDTH.other : 0);
+const riverWidths = (R) => {
+  const width = Object.fromEntries(R.rivers);
+  return (tags) => width[tags.name] ?? (tags.waterway === 'river' ? width.other : 0);
+};
 
 /** Polylines of waterways in scene coordinates, with a coarse spatial index. */
-function loadWaterways() {
-  const path = `${SITE_DATA}/osm/waterways.json`;
+function loadWaterways(dir = SITE_DATA, toScene = lonLatToScene, widthOf = riverWidths(RULES)) {
+  const path = `${dir}/osm/waterways.json`;
   const lines = [];
   if (existsSync(path)) {
     const osm = JSON.parse(readFileSync(path, 'utf8'));
     for (const w of osm.ways) {
       if (!['river', 'stream', 'canal'].includes(w.tags.waterway)) continue;
-      lines.push({ width: widthOf(w.tags), pts: w.coords.map(([lat, lon]) => lonLatToScene(lon, lat)) });
+      lines.push({ width: widthOf(w.tags), pts: w.coords.map(([lat, lon]) => toScene(lon, lat)) });
     }
   }
   const CELL = 100;
@@ -326,18 +332,18 @@ export function boxBlur(src, n, ch, r, rows = n) {
   return out;
 }
 
-let worldCover = null;
+const worldCovers = new Map();
 
-/** The ESA WorldCover classes on the land-cover grid: { meta, wc }. */
-export function loadWorldCover() {
-  if (!worldCover) {
-    const meta = JSON.parse(readFileSync(`${SITE_DATA}/landcover/landcover.json`, 'utf8'));
-    worldCover = { meta, wc: readU8(`${SITE_DATA}/landcover/${meta.layers.worldcover.file}`) };
+/** The ESA WorldCover classes on the land-cover grid (the active site's, or that in `dir`): { meta, wc }. */
+export function loadWorldCover(dir = SITE_DATA) {
+  if (!worldCovers.has(dir)) {
+    const meta = JSON.parse(readFileSync(`${dir}/landcover/landcover.json`, 'utf8'));
+    worldCovers.set(dir, { meta, wc: readU8(`${dir}/landcover/${meta.layers.worldcover.file}`) });
   }
-  return worldCover;
+  return worldCovers.get(dir);
 }
 
-let cached = null;
+const loaded = new Map();
 
 /**
  * Loads the land-cover rasters and derives, on their 10 m grid: the class of
@@ -347,14 +353,18 @@ let cached = null;
  * modern surface does not tint it. `rulesAt(x, z)`, where given, names the
  * rules that hold at a cell (a region's corridor, regionRules); else the
  * active site's hold everywhere. The grid may be rectangular (a region's:
- * `width` by `height` cells).
+ * `width` by `height` cells). `other`, where given, reads another site's
+ * data instead: { dir, toScene (lon, lat) => { x, z } in the frame of its
+ * grid, rules } (a region's corridor, matching a member's ground at a seam).
+ * One result per data folder, computed once.
  */
-export function loadLandcover(hf, estate = () => false, rulesAt = null) {
-  if (cached) return cached;
-  const { meta, wc } = loadWorldCover();
+export function loadLandcover(hf, estate = () => false, rulesAt = null, other = null) {
+  const dir = other?.dir ?? SITE_DATA, base = other?.rules ?? RULES;
+  if (loaded.has(dir)) return loaded.get(dir);
+  const { meta, wc } = loadWorldCover(dir);
   const n = meta.width ?? meta.size, rows = meta.height ?? meta.size, sp = meta.spacing, cells = n * rows;
-  const rgb8 = readU8(`${SITE_DATA}/landcover/${meta.layers.s2rgb.file}`);
-  const ndvi8 = readU8(`${SITE_DATA}/landcover/${meta.layers.s2ndvi.file}`);
+  const rgb8 = readU8(`${dir}/landcover/${meta.layers.s2rgb.file}`);
+  const ndvi8 = readU8(`${dir}/landcover/${meta.layers.s2ndvi.file}`);
   const xOf = (c) => meta.originX + c * sp, zOf = (r) => meta.originZ + r * sp;
 
   // Height and slope from the terrain surface.
@@ -371,7 +381,7 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null) {
 
   // Water: WorldCover water cells and river channels from OSM; distance to
   // any watercourse, streams included.
-  const ways = loadWaterways();
+  const ways = other ? loadWaterways(dir, other.toScene, riverWidths(base)) : loadWaterways();
   const channel = new Float32Array(cells); // fraction of the cell that is river
   const nearWay = new Uint8Array(cells);
   for (let r = 0; r < rows; r++) {
@@ -389,7 +399,7 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null) {
   const cls = new Uint8Array(cells);
   const owned = new Uint8Array(cells);
   // The rules of each cell, by index into `rulesList` (one entry unless `rulesAt` varies them).
-  const rulesList = [RULES], ruleOf = new Uint8Array(cells);
+  const rulesList = [base], ruleOf = new Uint8Array(cells);
   for (let i = 0; i < cells; i++) {
     const x = xOf(i % n), z = zOf(Math.floor(i / n));
     owned[i] = estate(x, z) ? 1 : 0;
@@ -457,9 +467,11 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null) {
   for (let i = 0; i < cells; i++) {
     const ndvi = ndvi8[i] === 255 ? NaN : ndvi8[i] / 127 - 1;
     let a = classAlbedo(cls[i], height[i], ndvi, rulesList[ruleOf[i]]);
-    // Imagery tint on everything but fields and water. Classes the imagery
-    // does not represent (WOOD) carry the filled tint of their surroundings.
-    if (cls[i] !== COVER.FIELD && cls[i] !== COVER.WATER) a = a.map((v, k) => v * tint[i * 3 + k]);
+    // Imagery tint on everything but fields, water and snow (the composite
+    // keeps few snow observations: its glacier cells read as rock). Classes
+    // the imagery does not represent (WOOD) carry the filled tint of their
+    // surroundings.
+    if (cls[i] !== COVER.FIELD && cls[i] !== COVER.WATER && cls[i] !== COVER.SNOW) a = a.map((v, k) => v * tint[i * 3 + k]);
     // Steep ground shows more bare rock than its class suggests (but the
     // forest's canopy covers it: its imagery shows where rock breaks through).
     const rock = cls[i] === COVER.ROCK || cls[i] === COVER.WATER || cls[i] === COVER.FOREST ? 0 : smooth(38, 58, slope[i]) * 0.5;
@@ -467,12 +479,36 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null) {
     albedo.set(a, i * 3);
   }
 
-  cached = { meta, n, rows, spacing: sp, xOf, zOf, wc, cls, height, slope, waterDist, channel, albedo, ways };
-  return cached;
+  const out = { meta, n, rows, spacing: sp, xOf, zOf, wc, cls, height, slope, waterDist, channel, albedo, ways };
+  loaded.set(dir, out);
+  return out;
 }
 
 /** Fraction of a sample footprint of size `scale` covered by a channel of `width` at distance `dist`. */
 export function coverage(dist, width, scale) {
   if (!(width > 0)) return 0;
   return Math.min(1, Math.max(0, (width / 2 - dist) / Math.max(scale, 1e-6) + 0.5)) * Math.min(1, width / Math.max(scale, 1e-6));
+}
+
+/** Separable tent filter of radius `r` cells over an RGB raster. */
+export function tentFilter(src, n, r) {
+  const w = Array.from({ length: 2 * r + 1 }, (_, i) => r + 1 - Math.abs(i - r));
+  const ws = w.reduce((s, v) => s + v, 0);
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+  for (const [from, to, horizontal] of [[src, tmp, true], [tmp, out, false]]) {
+    for (let r0 = 0; r0 < n; r0++) {
+      for (let c0 = 0; c0 < n; c0++) {
+        for (let k = 0; k < 3; k++) {
+          let s = 0;
+          for (let j = -r; j <= r; j++) {
+            const c = horizontal ? Math.min(n - 1, Math.max(0, c0 + j)) : c0;
+            const rr = horizontal ? r0 : Math.min(n - 1, Math.max(0, r0 + j));
+            s += from[(rr * n + c) * 3 + k] * w[j + r];
+          }
+          to[(r0 * n + c0) * 3 + k] = s / ws;
+        }
+      }
+    }
+  }
+  return out;
 }

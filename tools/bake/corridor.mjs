@@ -18,86 +18,17 @@
 //   next to a tile is shaded and sky-lit as if the tile's ground were there.
 //   The members are not relit: their tiles keep the light of their own bakes.
 
-import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { frameToLonLat, regionBox, SITE, SITE_DATA, siteFrame, SITES, tileHalf } from '../../src/shared/config.js';
+import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITE_DATA, SITES } from '../../src/shared/config.js';
 import { HeightField } from '../../src/shared/heightfield.js';
 import { COVER_RULES, values } from '../../src/shared/params/index.js';
-import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES } from './landcover.mjs';
+import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
+import { border, memberEdge, readHeights, zip } from './region.mjs';
 
 const SKIRT = 20; // m below the seam
 // The members' rules the region's transition chooses between: the dry
 // valley's east of it, the cloud forest's west of it.
 const DRY = values(COVER_RULES.ollantaytambo), FOREST = values(COVER_RULES['machu-picchu']);
-
-function readHeights(dir) {
-  const meta = JSON.parse(readFileSync(`${dir}/terrain/heightmap.json`, 'utf8'));
-  const buf = readFileSync(`${dir}/terrain/heightmap.f32`);
-  return { meta, heights: new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length)) };
-}
-
-/**
- * A member's tile edge in the region's frame: its terrain grid's border
- * vertices, once round, counter-clockwise seen from above (x east, z
- * south), with the member's own heights.
- */
-function memberEdge(id) {
-  const site = SITES[id];
-  const { meta, heights } = readHeights(`data/sites/${id}`);
-  const n = meta.size, f = siteFrame(id, SITE);
-  if (Math.abs(meta.originX + tileHalf(site)) > 1e-6) throw new Error(`${id}: heightmap does not match its tile`);
-  const at = (c, r) => ({ x: f.x + f.scaleX * (meta.originX + c * meta.spacing), z: f.z + meta.originZ + r * meta.spacing, y: heights[r * n + c] });
-  const loop = [];
-  // North edge west to east is clockwise seen from above with z south; walk
-  // the other way: west edge north to south, south edge west to east, east
-  // edge south to north, north edge east to west.
-  for (let r = 0; r < n - 1; r++) loop.push(at(0, r));
-  for (let c = 0; c < n - 1; c++) loop.push(at(c, n - 1));
-  for (let r = n - 1; r > 0; r--) loop.push(at(n - 1, r));
-  for (let c = n - 1; c > 0; c--) loop.push(at(c, 0));
-  return { id, loop, tile: { x0: at(0, 0).x, x1: at(n - 1, 0).x, z0: at(0, 0).z, z1: at(0, n - 1).z } };
-}
-
-/** The border vertices of a rectangle of grid cells, counter-clockwise seen from above from its north-west corner. */
-function border(h, vertex) {
-  const out = [];
-  for (let r = h.r0; r < h.r1; r++) out.push(vertex(h.c0, r));
-  for (let c = h.c0; c < h.c1; c++) out.push(vertex(c, h.r1));
-  for (let r = h.r1; r > h.r0; r--) out.push(vertex(h.c1, r));
-  for (let c = h.c1; c > h.c0; c--) out.push(vertex(c, h.r0));
-  return out;
-}
-
-/**
- * Triangulates the band between two closed loops of vertex indices, one
- * inside the other, both counter-clockwise seen from above and starting at
- * their north-west corners: zipped by angle about (cx, cz), triangles facing
- * up. `pos`: flat x, y, z positions; triangles are pushed onto `out`.
- */
-function zip(outer, inner, pos, cx, cz, out) {
-  // With z south, angles that grow counter-clockwise seen from above.
-  const angle = (v) => Math.atan2(-(pos[v * 3 + 2] - cz), pos[v * 3] - cx);
-  const a0 = angle(outer[0]);
-  const unwrap = (list) => {
-    let prev = -Math.PI;
-    return list.map((v) => {
-      let a = angle(v) - a0;
-      while (a < prev - Math.PI) a += 2 * Math.PI;
-      while (a > prev + Math.PI) a -= 2 * Math.PI;
-      prev = a;
-      return a;
-    });
-  };
-  const ao = unwrap(outer), ai = unwrap(inner);
-  const no = outer.length, ni = inner.length;
-  let i = 0, j = 0;
-  while (i < no || j < ni) {
-    const nextO = i < no ? (i + 1 < no ? ao[i + 1] : ao[0] + 2 * Math.PI) : Infinity;
-    const nextI = j < ni ? (j + 1 < ni ? ai[j + 1] : ai[0] + 2 * Math.PI) : Infinity;
-    if (nextO <= nextI) { out.push(outer[i % no], outer[(i + 1) % no], inner[j % ni]); i++; }
-    else { out.push(outer[i % no], inner[(j + 1) % ni], inner[j % ni]); j++; }
-  }
-}
 
 /** { parts, spawn }: the corridor, its skirts and the occluders in its holes. */
 export function siteParts() {
@@ -147,8 +78,36 @@ export function siteParts() {
       return (at(r0, c0) * (1 - tx) + at(r0, c0 + 1) * tx) * (1 - tz) + (at(r0 + 1, c0) * (1 - tx) + at(r0 + 1, c0 + 1) * tx) * tz;
     });
   };
+  // The members' ground colour at their tiles' edges, for the blend.
+  const edges = SITE.members.map((id) => memberEdge(id, SITE));
+  const members = edges.map(({ id, tile, frame: f }) => {
+    const { meta: m, heights: h } = readHeights(`data/sites/${id}`);
+    const own = loadLandcover(new HeightField(h, m), () => false, null,
+      { dir: `data/sites/${id}`, toScene: (lon, lat) => lonLatToFrame(SITES[id].origin, lon, lat), rules: values(COVER_RULES[id]) });
+    // As the member's coarse terrain samples it (tools/bake/parts/terrain.mjs).
+    const blurred = tentFilter(own.albedo, own.n, 2);
+    const at = (x, z) => {
+      const lx = (x - f.x) / f.scaleX, lz = z - f.z, ln = own.n, sp = own.spacing;
+      const fx = Math.min(ln - 1.001, Math.max(0, (lx - own.meta.originX) / sp)), fz = Math.min(ln - 1.001, Math.max(0, (lz - own.meta.originZ) / sp));
+      const c0 = Math.floor(fx), r0 = Math.floor(fz), tx = fx - c0, tz = fz - r0;
+      return [0, 1, 2].map((k) => {
+        const v = (r, c) => blurred[(r * ln + c) * 3 + k];
+        return (v(r0, c0) * (1 - tx) + v(r0, c0 + 1) * tx) * (1 - tz) + (v(r0 + 1, c0) * (1 - tx) + v(r0 + 1, c0 + 1) * tx) * tz;
+      });
+    };
+    return { tile, at };
+  });
+  // Within seamBlend of a member's tile the corridor's colour fades into the
+  // member's own (its land cover by its rules on its 10 m grid, as its
+  // terrain draws it), so that the two meet without a step.
   const albedoAt = (x, z) => {
-    const a = sample(lc.albedo, x, z);
+    let a = sample(lc.albedo, x, z);
+    for (const m of members) {
+      const d = Math.hypot(Math.max(0, m.tile.x0 - x, x - m.tile.x1), Math.max(0, m.tile.z0 - z, z - m.tile.z1));
+      if (d >= RULES.seamBlend) continue;
+      const t = d / RULES.seamBlend, w = 1 - t * t * (3 - 2 * t), b = m.at(x, z);
+      a = a.map((v, k) => v + (b[k] - v) * w);
+    }
     const cls = lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
     const amp = cls === COVER.FIELD ? 0.22 : cls === COVER.WATER ? 0.05 : 0.15;
     const lum = Math.exp(amp * fbm(x, z, { minWave: 3, maxWave: 400, scale: s, seed: 11 }));
@@ -161,7 +120,6 @@ export function siteParts() {
   };
 
   // --- Holes: grid cells overlapping a member's tile.
-  const edges = SITE.members.map(memberEdge);
   // At least half a metre of ring everywhere (a cell more where a tile's
   // edge falls on a grid line).
   const holes = edges.map(({ tile }) => ({
@@ -198,7 +156,8 @@ export function siteParts() {
   edges.forEach(({ loop, tile }, k) => {
     const h = holes[k];
     const outer = border(h, gridVertex);
-    const inner = loop.map((p) => addVertex(p.x, p.y, p.z, normalAt(p.x, p.z), albedoAt(p.x, p.z)));
+    // The tile's edge vertices, with the normals the member's terrain gives them.
+    const inner = loop.map((p) => addVertex(p.x, p.y, p.z, p.n, albedoAt(p.x, p.z)));
     seams.push(inner);
     zip(outer, inner, pos, (tile.x0 + tile.x1) / 2, (tile.z0 + tile.z1) / 2, index);
   });

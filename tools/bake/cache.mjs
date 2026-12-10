@@ -4,12 +4,13 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
-import { REGION_IDS, REGIONS, SITE, SITE_IDS } from '../../src/shared/config.js';
+import { REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS } from '../../src/shared/config.js';
 
 // A site's inputs: bake code, shared runtime code it imports, data (but not
 // raw downloads), and the locked dependency versions. Folders of other sites
 // (`.../sites/<id>`) and of regions (`.../regions/`, the corridor builder)
-// are left out, so one site's edits do not rebake another.
+// are left out, so one site's edits do not rebake another; a region's member
+// keeps its region's heights and land cover (the ground round its tile).
 const ROOTS = ['tools/bake.mjs', 'tools/bake', 'src/shared', 'data', 'package-lock.json'];
 
 function files(path, out = [], skip) {
@@ -22,8 +23,9 @@ function files(path, out = [], skip) {
 
 // A region's corridor reads far less: the modules the bake imports for it
 // (followed from tools/bake.mjs and the corridor builder, without the sites'
-// own modules and parameters), its own data, and of its members only their
-// heightmaps (the seams) and land-cover rules. A site's edits do not rebake it.
+// own modules and parameters), its own data, and of its members only what
+// their ground at the seams reads (heightmaps, land cover, waterways and
+// land-cover rules). A site's other edits do not rebake it.
 const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|new URL\(\s*['"](\.[^'"]+)['"]\s*,\s*import\.meta\.url\)/g;
 function importGraph(entries, skip) {
   const seen = new Set();
@@ -40,7 +42,8 @@ function importGraph(entries, skip) {
 function regionFiles(region) {
   const sites = `(^|/)sites/(${SITE_IDS.join('|')})(\\.mjs|\\.js|/|$)`;
   const code = importGraph(['tools/bake.mjs', 'tools/bake/corridor.mjs', 'tools/bake/worker.mjs'], new RegExp(sites));
-  const members = region.members.flatMap((id) => [...files(`data/sites/${id}/terrain`, [], /$^/), `src/shared/params/sites/${id}/landcover.js`]);
+  const members = region.members.flatMap((id) => [...files(`data/sites/${id}/terrain`, [], /$^/), ...files(`data/sites/${id}/landcover`, [], /$^/),
+    `data/sites/${id}/osm/waterways.json`, `src/shared/params/sites/${id}/landcover.js`].filter((f) => existsSync(f)));
   return [...code, ...files(`data/regions/${region.id}`, [], /$^/), ...members, 'package-lock.json'];
 }
 
@@ -50,7 +53,12 @@ export function inputHash(site = SITE.id) {
   if (REGIONS[site]) list = regionFiles(REGIONS[site]);
   else {
     const others = SITE_IDS.filter((id) => id !== site);
-    const skip = new RegExp(`(^|/)regions(/|$)|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
+    // A region's member reads the region's heights and reflectance for the
+    // ground round its tile (tools/bake/parts/surroundings.mjs), not the
+    // rest of the region's data.
+    const region = regionOf(site);
+    const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/osm(/|$)` : '(^|/)regions(/|$)';
+    const skip = new RegExp(`${regions}|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
     list = ROOTS.flatMap((r) => files(r, [], skip));
   }
   const h = createHash('sha256').update(site).update('\0');

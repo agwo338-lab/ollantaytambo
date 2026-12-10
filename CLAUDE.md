@@ -38,7 +38,14 @@ layout.
   fetch tools with `BAKE_SITE=<region>`) with holes where the members' tiles
   lie, zipped to their edge vertices, a skirt below the seam, and an occluder
   under the holes that only shades. It does not rebake when a site changes,
-  except a member's heightmap or land-cover rules. The viewer
+  except a member's heightmap or land-cover rules; within 300 m of a tile its
+  colour blends into the member's own ground cover. Each member's bake in
+  turn traces against `surroundings` (`tools/bake/parts/surroundings.mjs`):
+  the corridor's ground round its tile out to 8 km, an `occluder` part
+  (traced against, never traced or exported). The light cache treats an
+  occluder's changed cells as sky-only and finds sun changes by casting each
+  receiver's sun ray against the changed occluders, so a change to the
+  corridor's heightmap retraces only the few thousand points it shades. The viewer
   (`src/world.js`) loads the corridor and every member's terrain at the
   start, streams a member's other groups within 3 km of its near region (one
   group at a time) and disposes of them beyond 6 km; the active site (the

@@ -89,7 +89,9 @@ export function unpackCells(buf) {
  * Cells whose geometry (and, with `albedo`, whose albedo) differs between two
  * tables, each with its part's id and the union of its old and new height
  * range and extent: [{ part, cx, cz, y0, y1, ext }]. A change marked
- * `sunOnly` (by the caller) alters only the sun of what it shades.
+ * `sunOnly` (by the caller) alters only the sun of what it shades; one
+ * marked `skyOnly` only the sky and bounce within its reach (the caller
+ * tests its shadows another way).
  */
 export function diffCells(old, cur, { albedo = false } = {}) {
   const out = [];
@@ -130,6 +132,7 @@ export function dirtyTester(dirty, S, { floor = 0, rMax = 2 } = {}) {
     z0: d.cz * CELL - d.ext, z1: (d.cz + 1) * CELL + d.ext,
     y0: d.y0, y1: d.y1,
     reach: d.sunOnly ? -Infinity : Math.min(REACH_MAX, 2 * (d.y1 - d.y0) + 1),
+    skyOnly: !!d.skyOnly,
   }));
   const h = Math.hypot(S[0], S[2]) || 1;
   const sx = S[0] / h, sz = S[2] / h, rise = S[1] / h; // per metre across the ground
@@ -146,7 +149,7 @@ export function dirtyTester(dirty, S, { floor = 0, rMax = 2 } = {}) {
   boxes.forEach((b, i) => {
     const g = Math.max(0, b.reach) + rMax;
     add(near, i, b.x0 - g, b.x1 + g, b.z0 - g, b.z1 + g);
-    if (rise <= 0) return;
+    if (rise <= 0 || b.skyOnly) return;
     // Sweep the box's footprint away from the sun, in half-cell steps.
     const far = Math.max(0, (b.y1 + rMax - floor) / rise);
     for (let d = 0; ; d = Math.min(far, d + CELL / 2)) {

@@ -35,6 +35,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.',
   },
+  cuffeyPaterson2010: {
+    kind: 'work',
+    cite: 'Cuffey, K. M.; Paterson, W. S. B. (2010). *The Physics of Glaciers*, 4th ed. Amsterdam: Academic Press (Elsevier). ISBN 978-0-12-369461-4. Table 5.2, typical albedo values.',
+  },
+  rabatel2008: {
+    kind: 'work',
+    cite: 'Rabatel, A.; Francou, B.; Jomelli, V.; Naveau, P.; Grancher, D. (2008). "A chronology of the Little Ice Age in the tropical Andes of Bolivia (16°S) and its implications for climate reconstruction". *Quaternary Research* 70 (2): 198–212. doi:10.1016/j.yqres.2008.02.012.',
+  },
   hirt2010: {
     kind: 'work',
     cite: 'Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.',

@@ -147,14 +147,30 @@ Ollantaytambo to 72.38° W and 50 to 89% west of it, while cropland falls from
 38–72% to 0–2% over the same step; the corridor applies Ollantaytambo's rules
 east of 72.37° W, Machu Picchu's west of 72.40° W, and between them one or the
 other in irregular patches. No trees or shrubs stand in the corridor; its
-woods show only as the colour of the ground.
+woods show only as the colour of the ground. Within 300 m of a site's square
+the corridor's colour passes gradually into the site's own ground cover,
+which is computed from 10 m data and with the site's own colour statistics,
+so that fields, rivers and woods run on across the edge rather than stopping
+at it. Snow and ice, which WorldCover maps on Salkantay and the summits of
+the Vilcabamba range, are drawn as snow (see [ground-cover
+model](ground-cover-model.md)), at their 2021 extent. In the Little Ice Age
+the glaciers of the tropical Andes stood lower than today, at their largest
+in the second half of the seventeenth century;[^rabatel2008] their extent
+around 1520 in these ranges has not been reconstructed, and the model keeps
+the modern one.
 
 The corridor is lit for the same moment as the sites, with the same sun and
-sky, but with a quarter of their sky rays per vertex. The sites were lit
-without it: shadows that ridges outside a site's square would cast into it,
-and light the corridor would reflect into it, are absent from the site, and
-the corridor's lighting stops at the hole. The difference shows as a change
-of shading along the seam where low sun crosses it.
+sky, but with a quarter of their sky rays per vertex. Each site, in turn, is
+lit with the corridor's ground around its square out to 8 km, on a 90 m
+grid, as an obstacle to sunlight and skylight that is never drawn: ridges
+beyond the square cast their shadows into it and hide part of its sky, as
+the ground within the square does for the corridor. Shadows therefore
+continue across the edge of a square. The corridor's vertices stand for a
+larger patch of ground than the sites', so the soft edge of a shadow is
+wider on the corridor's side, and where a shadow edge meets the seam the two
+sides can differ in brightness over a few tens of metres. Along the seam
+itself the corridor takes the site's own surface normals, so both sides are
+shaded alike.
 
 ## Earth curvature
 
@@ -186,8 +202,8 @@ round Machu Picchu seen from Ollantaytambo about 23%.
   slopes and beside the river remain, as do the edges of crowns that reach
   beyond the pixels WorldCover maps as trees.
 - Beyond the corridor's rectangle no ground is drawn, so the horizon is
-  incomplete to the north-east, the south and the north-west. The sites'
-  lighting ignores the corridor's terrain (see above).
+  incomplete to the north-east, the south and the north-west. The sites
+  are shaded by the corridor's ground only within 8 km of their squares.
 - At 45 m the corridor's grid shows the gorge's walls in facets when flying
   low, and the river and the railway cannot be seen in it.
 
@@ -201,4 +217,5 @@ round Machu Picchu seen from Ollantaytambo about 23%.
 [^osmpeaks]: OpenStreetMap contributors, nodes 1696000048 (Huayna Picchu), 1337820969 (Machu Picchu mountain) and 966961221 (Putucusi), data retrieved 2026 (ODbL). https://www.openstreetmap.org/node/1696000048
 [^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
+[^rabatel2008]: Rabatel, A.; Francou, B.; Jomelli, V.; Naveau, P.; Grancher, D. (2008). "A chronology of the Little Ice Age in the tropical Andes of Bolivia (16°S) and its implications for climate reconstruction". *Quaternary Research* 70 (2): 198–212. doi:10.1016/j.yqres.2008.02.012.
 [^koschmieder1924]: Koschmieder, H. (1924). "Theorie der horizontalen Sichtweite". *Beiträge zur Physik der freien Atmosphäre* 12.

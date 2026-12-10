@@ -41,6 +41,7 @@ import { CELL as CELL_M, CELLS_VERSION, cellTable, diffCells, dirtyTester, packC
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { loadFeatures } from './bake/features.mjs';
+import { surroundingsPart } from './bake/parts/surroundings.mjs';
 
 // Each site bakes to its own folder; tools/bake-sites.mjs runs this once per site.
 const OUT = `baked/${SITE.id}`;
@@ -161,6 +162,9 @@ const LOD = {
 // The active site's parts (tools/bake/sites/<site>.mjs), or a region's corridor.
 const { siteParts } = await import(IS_REGION ? './bake/corridor.mjs' : `./bake/sites/${SITE.id}.mjs`);
 const { parts, spawn } = siteParts({ LOD });
+// A region's member also traces against the ground round its tile, which
+// it never draws (tools/bake/parts/surroundings.mjs).
+if (!IS_REGION) { const around = surroundingsPart(); if (around) parts.push(around); }
 for (const p of parts) {
   if (p.collide === 'ground') p.step ??= GROUND_STEP;
   console.log(`${p.name}: ${p.geometry.attributes.position.count} vertices, ${p.geometry.index.count / 3} triangles`);
@@ -234,6 +238,35 @@ function facingOf(geometry) {
     out[i * 2 + 1] = u16(l > 1e-3 ? (z / l) * 0.5 + 0.5 : 0.5);
   }
   return out;
+}
+
+/**
+ * Whether a receiver's sun can change with the given occluder parts: its
+ * ray towards the sun S, started DROP m lower (soft-shadow footprints and
+ * the receiver's radius r), meets them. Rays that pass more than that above
+ * the occluders keep their cached sun.
+ */
+function occluderShadows(occ, S) {
+  const DROP = 20; // m: a vertex's sun samples spread over its footprint (12 m on the 30 m terrain)
+  const g = mergeGeometries(occ.map((p) => {
+    const q = new THREE.BufferGeometry();
+    q.setAttribute('position', p.geometry.attributes.position);
+    q.setIndex(p.geometry.index);
+    return q;
+  }));
+  const bvh = new MeshBVH(g, { maxDepth: 64 });
+  g.computeBoundingBox();
+  const top = g.boundingBox.max.y;
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(...S).normalize());
+  return {
+    triangles: g.index.count / 3,
+    point(x, y, z, r = 0) {
+      const y0 = y - DROP - r;
+      if (y0 >= top || ray.direction.y <= 0) return false;
+      ray.origin.set(x, y0, z);
+      return !!bvh.raycastFirst(ray, THREE.DoubleSide, 0, (top - y0) / ray.direction.y + 1);
+    },
+  };
 }
 
 /** Traces (or reuses) and writes one moment; returns its manifest entry. */
@@ -425,9 +458,38 @@ async function bakeMoment(MOMENT) {
       const minor = new Set(parts.filter((p) => p.minor).map((p) => partIdOf(p.name)));
       // The lowest receiver: shadows are followed down to it.
       let floor = Infinity;
-      for (const p of parts) { const a = p.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) if (a[i] < floor) floor = a[i]; }
-      dirtyAll = dirtyTester(changed, S, { floor });
-      dirty = dirtyTester(changed.map((d) => (minor.has(d.part) ? { ...d, sunOnly: true } : d)), S, { floor });
+      for (const p of parts) { if (p.occluder) continue; const a = p.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) if (a[i] < floor) floor = a[i]; }
+      // Changes to occluders (the ground round a tile: kilometres of it,
+      // kilometres high) are not swept cell by cell for the shadows they
+      // cast: a sun ray is cast from each receiver against them instead
+      // (occluderShadows). Their reach for sky and bounce is the cells'.
+      const occluders = new Set(parts.filter((p) => p.occluder).map((p) => partIdOf(p.name)));
+      const occChanged = parts.filter((p) => p.occluder && changed.some((d) => d.part === partIdOf(p.name)));
+      // Of an occluder's changed cells, only those within reach of a receiver
+      // (the parts that are traced, in 64 m squares) can change its sky.
+      let near = null;
+      if (occChanged.length) {
+        near = new Set();
+        for (const p of parts) {
+          if (p.occluder) continue;
+          const a = p.geometry.attributes.position.array;
+          for (let i = 0; i < a.length; i += 3) near.add(Math.floor(a[i] / 64) * 65536 + Math.floor(a[i + 2] / 64));
+        }
+      }
+      const reaches = (d) => {
+        const g = d.ext + 32;
+        for (let cz = Math.floor((d.cz * CELL_M - g) / 64); cz <= Math.floor(((d.cz + 1) * CELL_M + g) / 64); cz++) {
+          for (let cx = Math.floor((d.cx * CELL_M - g) / 64); cx <= Math.floor(((d.cx + 1) * CELL_M + g) / 64); cx++) if (near.has(cx * 65536 + cz)) return true;
+        }
+        return false;
+      };
+      const cellChanges = changed.filter((d) => !occluders.has(d.part) || reaches(d)).map((d) => (occluders.has(d.part) ? { ...d, skyOnly: true } : d));
+      const shade = occChanged.length ? occluderShadows(occChanged, S) : null;
+      const withShade = (t) => (shade ? { point: (x, y, z, r = 0) => t.point(x, y, z, r) || shade.point(x, y, z, r),
+        column: (x, z, y0, y1, r = 0) => t.column(x, z, y0, y1, r) || shade.point(x, y0, z, r), size: t.size } : t);
+      dirtyAll = withShade(dirtyTester(cellChanges, S, { floor }));
+      dirty = withShade(dirtyTester(cellChanges.map((d) => (minor.has(d.part) ? { ...d, sunOnly: true } : d)), S, { floor }));
+      if (shade) console.log(`Light cache: ${occChanged.map((p) => p.name).join(', ')} changed; sun rays cast against ${shade.triangles} occluder triangles.`);
       const albedoNote = meta.albedoKey === albedoKey ? '' : args.has('--strict') ? '; albedo changed: bounce traced again where it did' : '; bounce light from previous albedo';
       console.log(`Light cache: ${changed.length} changed ${CELL_M} m cells${albedoNote}.`);
     }

@@ -44,7 +44,8 @@ slope and distance to the nearest river or stream:
 | Trees on slopes | Native scrub woodland |
 | Shrubland | Shrubland, or riparian woodland near water |
 | Grassland | Grass and scrub; fields where nearly level below 3,300 m |
-| Bare ground, snow | Rock and scree |
+| Bare ground | Rock and scree |
+| Snow and ice | Glaciers and snowfields |
 | Water | River |
 
 The mapping removes the modern town and roads, and the eucalyptus
@@ -52,6 +53,14 @@ plantations that now cover much of the wooded ground on the slopes.
 *Eucalyptus globulus*, native to south-eastern Australia, was planted in Peru
 only from the nineteenth century.[^eucalyptus] Valley-floor fields stand for
 the irrigated maize lands of the Inca period, shown harvested or fallow (see [Landscape of Ollantaytambo](../ollantaytambo/landscape-of-ollantaytambo.md)).
+
+WorldCover maps no snow or ice within either site's square; the class occurs
+only on the summits of the Urubamba corridor (see [terrain
+model](terrain-model.md#urubamba-corridor)). It takes an albedo of 0.70, that
+of old clean dry snow, at the low end of the range of 0.70–0.85 given for it,
+against 0.50–0.65 for firn and 0.34–0.51 for clean glacier ice.[^cuffey2010]
+The Sentinel-2 composite cannot supply it, since its few snow observations
+leave the rock beneath showing in the median.
 
 ## Colour
 
@@ -166,6 +175,7 @@ applied. Inside the site the colour of today's lawns is not used.
 [^worldcover]: Zanaga, D. et al. (2022). *ESA WorldCover 10 m 2021 v200*. Zenodo. https://doi.org/10.5281/zenodo.7254221. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
 [^earthsearch]: Element 84. Earth Search STAC catalogue, collection `sentinel-2-l2a`. https://earth-search.aws.element84.com/v1. Contains modified Copernicus Sentinel data (2023).
 [^osm]: OpenStreetMap contributors. Waterways in the 10 km square around Ollantaytambo and the 16 km square around Machu Picchu, retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
+[^cuffey2010]: Cuffey, K. M.; Paterson, W. S. B. (2010). *The Physics of Glaciers*, 4th ed. Amsterdam: Academic Press (Elsevier). ISBN 978-0-12-369461-4. Table 5.2.
 [^eucalyptus]: "Eucalyptus globulus". *Wikipedia*. https://en.wikipedia.org/wiki/Eucalyptus_globulus; Cal Poly Summer Undergraduate Research Program, report on eucalyptus in Peru. https://surp.calpoly.edu/?p=9405
 [^salix]: "Salix humboldtiana". *Wikipedia*. https://en.wikipedia.org/wiki/Salix_humboldtiana
 [^alnus]: "Alnus acuminata". *Wikipedia*. https://en.wikipedia.org/wiki/Alnus_acuminata

@@ -14,7 +14,7 @@ import { loadFeatures } from '../features.mjs';
 import { editGround } from '../ground.mjs';
 import { removeCrowns } from '../crowns.mjs';
 import { relief } from '../relief.mjs';
-import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover, RULES } from '../landcover.mjs';
+import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover, RULES, tentFilter } from '../landcover.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
 
 // The near region, in scene metres, with its mesh spacing (the site's
@@ -162,28 +162,6 @@ export function loadTerrain() {
   return cached;
 }
 
-/** Separable tent filter of radius `r` cells over an RGB raster. */
-function tentFilter(src, n, r) {
-  const w = Array.from({ length: 2 * r + 1 }, (_, i) => r + 1 - Math.abs(i - r));
-  const ws = w.reduce((s, v) => s + v, 0);
-  const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
-  for (const [from, to, horizontal] of [[src, tmp, true], [tmp, out, false]]) {
-    for (let r0 = 0; r0 < n; r0++) {
-      for (let c0 = 0; c0 < n; c0++) {
-        for (let k = 0; k < 3; k++) {
-          let s = 0;
-          for (let j = -r; j <= r; j++) {
-            const c = horizontal ? Math.min(n - 1, Math.max(0, c0 + j)) : c0;
-            const rr = horizontal ? r0 : Math.min(n - 1, Math.max(0, r0 + j));
-            s += from[(rr * n + c) * 3 + k] * w[j + r];
-          }
-          to[(r0 * n + c0) * 3 + k] = s / ws;
-        }
-      }
-    }
-  }
-  return out;
-}
 
 /**
  * Height of the near terrain mesh at (x, z), interpolated over its

@@ -551,6 +551,7 @@ surface reflectances in red, green and blue.
 | Wooded river margins | (0.048, 0.05, 0.034) | Inferred[^sentinel2] |  |
 | High-altitude bog | (0.05, 0.062, 0.038) | Inferred[^sentinel2] |  |
 | Montane cloud forest canopy (Machu Picchu) | (0.024, 0.034, 0.019) | Measured[^sentinel2] | Median of the WorldCover tree pixels of the Machu Picchu tile in a June–July 2023 composite (sunlit observations only, 1.5 million pixels); 0.021–0.028 red from 3,200 m to below 2,200 m. |
+| Glaciers and snowfields | (0.7, 0.71, 0.73) | Documented[^cuffeyPaterson2010] | Broadband albedo of old clean dry snow 0.70–0.85, of clean firn 0.50–0.65 and of clean glacier ice 0.34–0.51 (Cuffey and Paterson 2010, Table 5.2); 0.70 takes the aged snow and firn of a tropical glacier's upper slopes in the dry season, a little bluer in the visible. Not measured: the Sentinel-2 composite keeps few snow observations (its WorldCover snow cells have a median red reflectance of 0.18, rock showing through). Given to WorldCover's snow and ice class (70) at its 2021 extent; see the Urubamba corridor's glaciers. |
 | River water | (0.046, 0.056, 0.06) | Inferred[^sentinel2] | Measured body reflectance (0.028, 0.034, 0.022) plus a diffuse equivalent of reflected sky. |
 
 ## Ground cover rules: Ollantaytambo
@@ -596,6 +597,8 @@ surface reflectances in red, green and blue.
 | River widths by OpenStreetMap name; other rivers | (Río Urubamba, 20); (Río Patacancha, 6); (other, 4) m | Modelling choice | Machu Picchu's width of the Urubamba (18 m at Ollantaytambo is within the noise of a 45 m grid). |
 | Height band over which grass turns to puna grassland | (3900, 4300) m | Modelling choice | As at both sites. |
 | Tree crowns on the valley floor lowered to the ground | false | Modelling choice | Not on a 45 m grid: crowns are narrower than a cell. |
+| Distance over which the corridor's ground colour passes into a site's | 300 m | Modelling choice | The corridor's colour comes from 45 m cells and its own class statistics, a site's from 10 m data and the site's; met at the edge of a tile they differed by up to 10% in brightness and in tint (measured along Ollantaytambo's west edge), and rivers and fields stood offset by a cell. Over this distance outside the tile the corridor blends towards the site's own albedo (smoothstep), so the seam carries the site's colour and the change is spread over about seven corridor cells, too gradual to read from the air. |
+| Extent of glaciers and snowfields | modern (WorldCover 2021) | Modelling choice | Shown where ESA WorldCover maps snow and ice in 2021 (Salkantay and the Vilcabamba summits; none on either site's tile). In the Little Ice Age glaciers of the tropical Andes stood lower and wider than today, at their largest in the second half of the 17th century (Rabatel et al. 2008, Bolivia); c. 1520 their fronts lay below the 2021 extent by an amount not measured for these ranges, so the modern extent is kept rather than a guess. |
 | Trees, shrubs and cacti placed | false | Modelling choice | None in the corridor: it is background, seen from a kilometre or more, and its woods show as the ground's colour. A known limitation where the flight passes low over the gorge. |
 
 ## Trees and shrubs
@@ -700,6 +703,7 @@ surface reflectances in red, green and blue.
 [^cano2012]: Cano Z., L.; Rosadio A., R.; Maturrano H., L.; Dávalos R., R.; Wheeler, J. C. (2012). "Caracterización fenotípica y análisis de ADN mitocondrial de llamas de Marcapomacocha, Perú". *Revista de Investigaciones Veterinarias del Perú* 23(3): 388–398.
 [^butkiewicz2023]: Butkiewicz, A. F.; Kaźmierczak, P.; Frąckowiak, H.; Zdun, M. (2023). "Preliminary biometric characteristics of Huacaya alpacas". *Animal Science and Genetics* 19(2): 59–71. doi:10.5604/01.3001.0053.7570.
 [^rofes2000]: Rofes, Juan (2000). "El sacrificio de cuyes en El Yaral, comunidad prehispánica del extremo sur peruano". *Bulletin de l'Institut français d'études andines* 29(1).
+[^cuffeyPaterson2010]: Cuffey, K. M.; Paterson, W. S. B. (2010). *The Physics of Glaciers*, 4th ed. Amsterdam: Academic Press (Elsevier). ISBN 978-0-12-369461-4. Table 5.2, typical albedo values.
 [^floraWiki]: Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).
 [^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
