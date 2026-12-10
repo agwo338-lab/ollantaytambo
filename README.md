@@ -55,7 +55,7 @@ Append `#stats` to the URL for frame time, draw calls and triangle counts.
 | Double-tap Space | Toggle flight |
 | Space / Ctrl or Shift (flying) | Rise / sink; altitude holds when released |
 | Ctrl or Shift (walking) | Crouch: slower, eye 0.35 m lower |
-| Mouse wheel | Flight speed (25% to 3200%, shown under the crosshair); back to 100% when you come to rest. Away from the sites flight is up to 12× faster again, the higher above the ground the faster (shown in the readout) |
+| Mouse wheel | Flight speed (25% to 5000%, shown under the crosshair); back to 100% as soon as you let go of the movement keys. Away from the sites flight is up to 12× faster again, the higher above the ground the faster (shown in the readout) |
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
 | L | Show or hide the floating names over the sites (town, plazas, Temple of the Sun, fountains, storehouses) |

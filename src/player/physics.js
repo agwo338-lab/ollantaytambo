@@ -7,8 +7,8 @@
 // ends it: unlike Minecraft, touching the ground does not land you, you
 // skim over it. Flight passes through walls but not through the ground;
 // where flight ends inside a wall the caller moves the player out
-// (main.js). The flight speed set with the wheel holds until the player
-// comes to rest after moving, or flight ends, then returns to 1.
+// (main.js). The flight speed set with the wheel holds while a movement key
+// is held and returns to 1 as soon as they are all let go, or flight ends.
 //
 // Crouching (Ctrl or Shift on the ground) slows the walk and lowers the eye.
 //
@@ -39,7 +39,7 @@ export const PLAYER = {
   flyResponse: 5,
   flyVerticalResponse: 20,
   minFlyScale: 0.25,
-  maxFlyScale: 32,
+  maxFlyScale: 50, // 5000 %
   // Flight boost away from the sites: one more times the flight speed for
   // every `boostHeight` m above the ground, up to `maxBoost`, reached over
   // `boostRamp` m beyond a site's near region (none within it).
@@ -74,7 +74,7 @@ export function createPlayer({ x = 0, y = 0, z = 0, yaw = 0, pitch = 0 } = {}) {
     sprinting: false,
     onGround: false,
     flyScale: 1,
-    flyMoved: false, // moved since the flight speed was last set back
+    flyMoved: false, // a movement key held since the flight speed was last set back
     crouch: 0, // 0 standing … 1 crouched
     lastJumpPress: -Infinity,
   };
@@ -130,10 +130,9 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null, b
     // Sticky altitude: once the keys are released and the residual velocity is
     // tiny, stop exactly rather than creeping.
     if (vertical === 0 && Math.abs(v.y) < 0.05) v.y = 0;
-    // Back to the normal flight speed once the player has moved and come to rest.
-    const moving = Math.hypot(v.x, v.y, v.z);
-    if (moving > 0.5) state.flyMoved = true;
-    else if (state.flyMoved && wl === 0 && vertical === 0 && moving < 0.05) {
+    // Back to the normal flight speed as soon as the movement keys are let go.
+    if (wl > 0 || vertical !== 0) state.flyMoved = true;
+    else if (state.flyMoved) {
       state.flyMoved = false;
       state.flyScale = 1;
     }
