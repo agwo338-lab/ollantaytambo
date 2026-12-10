@@ -42,12 +42,16 @@ export class PlayerControls {
     this.onFlySpeed = () => {};
 
     element.addEventListener('click', () => { if (!this.active) this.engage(); });
+    this.everLocked = false; // a lock has worked in this page
+    this.lastExit = -Infinity; // when the lock last ended
+    this.retry = 0;
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === element;
-      if (locked) { this.dragMode = false; this.skipMoves = 2; }
+      if (locked) { this.dragMode = false; this.everLocked = true; this.skipMoves = 2; }
+      else this.lastExit = performance.now();
       if (!this.dragMode) this.#setActive(locked);
     });
-    document.addEventListener('pointerlockerror', () => this.#fallBack());
+    document.addEventListener('pointerlockerror', () => this.#failed());
     document.addEventListener('mousemove', (e) => this.#look(e));
     document.addEventListener('keydown', (e) => this.#key(e, true));
     document.addEventListener('keyup', (e) => this.#key(e, false));
@@ -56,12 +60,22 @@ export class PlayerControls {
 
   engage() {
     if (this.dragMode) { this.#setActive(true); return; }
+    // Browsers refuse a new lock for about a second after the user left
+    // one with Esc: wait that out (the click's activation lasts longer).
+    clearTimeout(this.retry);
+    const wait = this.lastExit + 1300 - performance.now();
+    if (wait > 0) { this.retry = setTimeout(() => this.#request(), wait); return; }
+    this.#request();
+  }
+
+  #request() {
+    if (document.pointerLockElement === this.element) return;
     const plain = () => {
       try {
         const request = this.element.requestPointerLock();
-        if (request && request.catch) request.catch(() => this.#fallBack());
+        if (request && request.catch) request.catch(() => this.#failed());
       } catch {
-        this.#fallBack();
+        this.#failed();
       }
     };
     let raw;
@@ -72,7 +86,18 @@ export class PlayerControls {
       return;
     }
     // Browsers without raw input reject with NotSupportedError: retry plainly.
-    if (raw && raw.catch) raw.catch((err) => (err && err.name === 'NotSupportedError' ? plain() : this.#fallBack()));
+    if (raw && raw.catch) raw.catch((err) => (err && err.name === 'NotSupportedError' ? plain() : this.#failed()));
+  }
+
+  /**
+   * A lock request failed. Once a lock has worked in this page the failure
+   * is passing (too soon after Esc, focus elsewhere): stay released, and the
+   * next click tries again. Only a page that has never locked falls back to
+   * dragging to look.
+   */
+  #failed() {
+    if (this.everLocked) { this.#setActive(false); return; }
+    this.#fallBack();
   }
 
   /** Releases the mouse, e.g. before opening another page. */
