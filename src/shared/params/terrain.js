@@ -10,11 +10,37 @@ export const TERRAIN = {
   title: 'Terrain',
   // Relief finer than the 30 m grid on the slopes (tools/bake/relief.mjs).
   relief: {
-    amplitude: c('Greatest height of the sub-grid relief on steep ground', 8, 'm', 'Ridged fractal noise of zero mean: spurs and gullies the 30 m grid smooths away. Scaled from the grid\'s own residual: crests of a few metres are lost between 30 m samples on slopes of 30°. Not measured.'),
-    waves: c('Wavelengths of the sub-grid relief: shortest and longest', [30, 240], 'm', 'Longer waves the grid already carries; shorter ones the 7.5 m near mesh cannot.'),
+    amplitude: c('Greatest height of the sub-grid roughness on steep ground', 3, 'm', 'Ridged fractal noise of zero mean over what the gullies leave (drainage, below). Was 8 m when it stood for the gullies too; the gullies now carry the larger forms.'),
+    waves: c('Wavelengths of the sub-grid roughness: shortest and longest', [15, 120], 'm', 'Longer forms are the gullies\' and the grid\'s; shorter ones the 7.5 m near mesh cannot carry.'),
     steep: c('Slope over which the relief fades in', [0.12, 0.55], 'm/m', 'Level ground (fields, fans, flats) keeps its measured surface; from about 7° the relief grows to full strength at about 29°.'),
     margin: c('Distance over which the relief fades out at the near-terrain edge', 120, 'm', 'So that the near mesh meets the coarse mesh without cracks.'),
     townMargin: c('Distance over which the relief fades out round the town', 40, 'm', 'Beyond the street grid and 30 m of open ground (the town ground patch, the esplanade\'s terraces). The town\'s fan is level enough to be left as measured anyway.'),
+  },
+  // Gullies cut where water gathers (tools/bake/drainage.mjs), on the near
+  // mesh's grid, where the relief above applies.
+  // The elevation model's 30 m triangles, smoothed on the slopes: heights
+  // interpolated bicubically (Catmull-Rom through the measured nodes) where
+  // the relief applies, so that a slope bends instead of folding at every
+  // triangle edge.
+  drainage: {
+    perturb: c('Perturbation of the surface before the water is routed', 1.5, 'm', 'Fractal noise of zero mean. A smooth slope sheds water in parallel lines; a metre or two of unevenness gathers it into gullies, at the noise\'s spacing.'),
+    perturbWaves: c('Wavelengths of the perturbation: shortest and longest', [20, 160], 'm', 'About the spacing of the gullies on the valley\'s flanks in photographs (tens of metres).'),
+    flowExponent: c('Power of the drop in sharing water among lower neighbours', 6, '', 'Multiple flow directions (Holmgren 1994): 1 spreads water over the slope, high powers approach a single steepest path. Six keeps the channels convergent without drawing them along the grid.'),
+    initiation: c('Drained area at which a channel begins', 3000, 'm²', 'Gullies on steep mountain slopes start from areas of the order of 0.1-1 ha (channel-head studies of steep terrain); 0.3 ha keeps the smallest rills off the mesh, which cannot carry them.'),
+    depthCoeff: c('Depth of a channel per drained area to the exponent below', 0.12, 'm', 'With the exponent: about 3 m deep at 1 ha, 6 m at 10 ha.'),
+    depthExponent: c('Exponent of the drained area in the channel\'s depth', 0.35, ''),
+    maxDepth: c('Deepest cut', 6, 'm', 'Beyond it the measured 30 m surface already holds the valley (quebradas are in the elevation model).'),
+    sideSlope: c('Side slope of a gully', 0.8, 'm/m', 'About 39°: V-shaped gullies in loose slope material stand near the angle of repose.'),
+    meanRadius: c('Radius over which the cut keeps the measured mean height', 40, 'm', 'The spurs between gullies rise by what the gullies sink, so the surface keeps the measured heights over the grid\'s own scale.'),
+  },
+  // What the slopes' ground cover follows (tools/bake/parts/terrain.mjs,
+  // groundCover; drawn by the soil pattern in src/render/bakedMaterial.js).
+  cover: {
+    curvatureSpan: c('Span over which the ground\'s concavity is measured', 10, 'm', 'Gullies and spurs a few tens of metres across; finer bumps are the pattern\'s.'),
+    curvatureScale: c('Concavity at which a hollow counts as full', 5, 'm', 'The Laplacian (1/m) times this gives the hollow\'s share above a plane: about 0.1 /m in a gully floor 3 m deep and 15 m wide.'),
+    wetArea: c('Drained area over which a gully floor turns moist: from and to', [3.6, 5], 'log10 m²', '0.4 ha to 10 ha: where the channels begin to where the larger gullies run.'),
+    rockSlope: c('Slope over which bare rock comes through: from and to', [35, 55], '°', 'Placeholder until the slope research: soil and grass hold to about the angle of repose of loose material, rock outcrops above it.'),
+    rockConvex: c('Extra rock on crests and spurs', 0.4, 'fraction', 'Convex ground sheds its soil; hollows gather it.'),
   },
   crowns: {
     treeCover: c('Tree cover that marks a terrain node as wooded', 0.2, 'fraction', 'Share of ESA WorldCover tree pixels in the 50 m square around a 30 m node. Wooded nodes form the patches that are corrected; open nodes are the ground they are fitted to.'),

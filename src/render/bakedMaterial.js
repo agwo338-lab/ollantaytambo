@@ -128,8 +128,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       attribute vec2 sunUv;      // texture coordinates in the part's sun atlas
       #endif
       #if SURFACE == 4
-      attribute float up;        // the vertex normal's y: how steep the ground is
-      varying float vUp;
+      attribute vec4 cover;      // soil: up (normal y), wet (gully floor), hollow (0.5 on a plane), rock
+      varying vec4 vCover;
       #endif
       #if SURFACE == 2
       attribute vec4 slope;      // thatch: unbent fall line (xz, 0..1), wear, course / 64
@@ -156,7 +156,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float e = floor(irradiance.a * 255.0 + 0.5);
         vIrradiance = vec4(e > 0.0 ? irradiance.rgb * (255.0 / 256.0) * exp2(e - 128.0) : vec3(0.0), color.a);
         #if SURFACE == 4
-        vUp = up;
+        vCover = cover;
         #endif
         #if SURFACE == 2
         vSlope = slope;
@@ -186,7 +186,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize;
       uniform vec3 fogColor, sunRadiance, sunDir;
       #if SURFACE == 4
-      varying float vUp;
+      varying vec4 vCover;
       #endif
       #if SURFACE == 2
       varying vec4 vSlope;
@@ -242,6 +242,21 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #else
         return texture2D(noiseMap, (i + u + 0.5) / 256.0).r; // the same interpolation, by the filter
         #endif
+      }
+      // Value noise and its gradient from the same four corners: x value
+      // (0..1), yz d/dp. Four lookups where a gradient by differences takes
+      // sixteen.
+      vec3 vnoiseD(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+        #ifdef NOISE_HASH
+        float a = hash2(i).x, b = hash2(i + vec2(1.0, 0.0)).x, c = hash2(i + vec2(0.0, 1.0)).x, d = hash2(i + vec2(1.0, 1.0)).x;
+        #else
+        vec2 q = (i + 0.5) / 256.0, e = vec2(1.0 / 256.0, 0.0);
+        float a = texture2D(noiseMap, q).r, b = texture2D(noiseMap, q + e).r, c = texture2D(noiseMap, q + e.yx).r, d = texture2D(noiseMap, q + e.xx).r;
+        #endif
+        float k = a - b - c + d;
+        return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, du * vec2(b - a + k * u.y, c - a + k * u.x));
       }
       // Fades a pattern (mean 1) to 1 as its cells (px: their size in
       // pixels' worth of pattern units) shrink below a few pixels.
@@ -561,32 +576,54 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = mix(-2.0, tilt, shade);
         return c;
       }
-      // Ground of the valley and its slopes. The 30 m elevation model smooths
-      // away gullies, ribs and outcrops; relief below it is drawn as a
-      // fractal height field (stronger on steep ground) that tilts the sun's
-      // n·S (returned in tilt), with rock mottling where slopes are steep.
-      // The measured albedo stays the mean.
-      vec3 soil(vec3 albedo, vec2 xz, float up, out float tilt) {
+      // Ground of the valley and its slopes. The gullies and spurs are in the
+      // mesh (tools/bake/drainage.mjs); what the 7.5 m mesh cannot carry is
+      // drawn here: relief of a few metres down to a few centimetres, which
+      // tilts the sun's n·S (returned in tilt), and the cover the bake
+      // worked out per vertex (cover: up, wet, hollow, rock; terrain.mjs,
+      // groundCover): bare rock in faceted, jointed outcrops on steep ground
+      // and crests, moister and greener gully floors, darker hollows. The
+      // measured albedo stays the mean.
+      vec3 soil(vec3 albedo, vec2 xz, vec4 cover, out float tilt) {
         float px = length(fwidth(xz));
+        float up = cover.x, wet = cover.y, hollow = cover.z, rockShare = cover.w;
         float steep = smoothstep(0.93, 0.7, up);
-        float amp = mix(0.5, 7.0, steep); // metres of relief
+        // Relief: five octaves from 12 m to under a metre.
+        float amp = mix(0.25, 1.2, steep); // metres at 12 m
         vec2 g = vec2(0.0);
-        float a = 0.5, f = 1.0 / 48.0;
-        for (int i = 0; i < 7; i++) {
+        float a = 1.0, f = 1.0 / 12.0, broad = 0.0;
+        for (int i = 0; i < 5; i++) {
           float w = 1.0 - smoothstep(0.12, 0.3, px * f);
-          vec2 p = xz * f + float(i) * 17.0;
-          vec2 dn = vec2(vnoise(p + vec2(0.05, 0.0)) - vnoise(p - vec2(0.05, 0.0)), vnoise(p + vec2(0.0, 0.05)) - vnoise(p - vec2(0.0, 0.05))) * 10.0;
-          g += w * a * amp * f * dn;
+          vec3 n = vnoiseD(xz * f + float(i) * 17.0);
+          g += w * a * amp * f * n.yz;
+          if (i < 2) broad += a * (n.x - 0.5);
           f *= 2.03; a *= 0.55;
         }
+        // Outcrops: where a broad noise falls below the vertex's rock share,
+        // with a soft edge a metre or so wide.
+        float rock = smoothstep(-0.08, 0.08, rockShare - (0.5 + 1.2 * broad));
+        // Jointed rock: cells of 1.5-3 m, warped, each a face tilted its own
+        // way, with dark joints between them.
+        vec2 rp = xz * 0.45 + 2.5 * g;
+        vec2 ci = floor(rp), cf = fract(rp);
+        vec2 h = hash2(ci) - 0.5;
+        float edge = min(min(cf.x, 1.0 - cf.x), min(cf.y, 1.0 - cf.y));
+        float jw = px * 0.45;
+        float joint = (1.0 - smoothstep(0.03, 0.03 + 2.0 * jw, edge)) * (1.0 - smoothstep(0.2, 0.5, jw));
+        vec2 facet = 0.9 * h * (1.0 - smoothstep(0.2, 0.5, jw));
+        g = mix(g, g * 0.4 + facet, rock);
         tilt = -(g.x * sunDir.x + g.y * sunDir.z) * up;
-        // Mottling: patches of rock, scree and grass below the data's 10 m.
-        float m = vnoise(xz * 0.11) + 0.5 * vnoise(xz * 0.31 + 4.0) + 0.25 * vnoise(xz * 0.9 + 9.0) - 0.875;
+        // Mottling below the data's 10 m, from the relief's own broad noise.
         float mf = 1.0 - smoothstep(0.15, 0.4, px * 0.9);
-        vec3 c = albedo * (1.0 + mix(0.18, 0.35, steep) * m * mix(1.0, mf, 0.6));
-        float rock = steep * smoothstep(0.05, 0.25, m);
+        vec3 c = albedo * (1.0 + mix(0.18, 0.35, steep) * broad * mix(1.0, mf, 0.6));
+        // Gully floors: shrubs and moister soil, darker and greener; hollows
+        // a little darker.
+        c *= mix(vec3(1.0), vec3(0.78, 0.88, 0.74), wet) * (1.0 - 0.25 * max(0.0, hollow - 0.5));
+        // Rock: the slope's own tone made grey, a little paler, joints dark.
         float l = dot(c, vec3(0.3, 0.5, 0.2));
-        return mix(c, vec3(l) * vec3(1.02, 0.99, 0.97), 0.5 * rock);
+        vec3 stone = vec3(l * 1.08) * vec3(1.02, 0.99, 0.97) * (0.92 + 0.16 * h.x);
+        stone *= 1.0 - 0.45 * joint;
+        return mix(c, stone, rock);
       }
       // The texture holds the signed distance to the nearest shadow edge
       // (128/255 on the edge, larger in sun; tools/bake/shadowfield.mjs).
@@ -621,7 +658,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #if SURFACE == 3
         if (pattern != 1) albedo = earth(albedo, vWorldXZ, pattern == 7 ? 0.0 : 1.0, tilt);
         #elif SURFACE == 4
-        albedo = soil(albedo, vWorldXZ, vUp, tilt);
+        albedo = soil(albedo, vWorldXZ, vCover, tilt);
         #elif SURFACE > 0
         if (pattern != 1) {
           // The face's normal from the screen derivatives (faces are flat),

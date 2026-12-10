@@ -124,7 +124,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     const counted = new Set(), held = [];
     root.traverse((o) => {
       if (!o.isMesh) return;
-      for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['up', 'up'], ['slope', 'slope'], ['facing', 'facing']]) {
+      for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['cover', 'cover'], ['slope', 'slope'], ['facing', 'facing']]) {
         // Simplified levels share the tile's attributes, already renamed.
         if (!o.geometry.getAttribute(`_${stored}`)) continue;
         o.geometry.setAttribute(name, o.geometry.getAttribute(`_${stored}`));
@@ -133,7 +133,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       // Only the GPU needs the shading attributes: their arrays are let go
       // once uploaded (position, index and feature stay, for collision and
       // picking).
-      for (const name of ['color', 'irradiance', 'sunUv', 'up', 'slope', 'facing']) {
+      for (const name of ['color', 'irradiance', 'sunUv', 'cover', 'slope', 'facing']) {
         const a = o.geometry.getAttribute(name);
         if (a && !a.isInterleavedBufferAttribute) a.onUpload(releaseArray);
       }

@@ -222,12 +222,14 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
   const st = NEAR.step;
   const nx = Math.round((NEAR.x1 - NEAR.x0) / st) + 1, nz = Math.round((NEAR.z1 - NEAR.z0) / st) + 1;
   const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), alb = new Float32Array(nx * nz * 3);
+  const cover = new Float32Array(nx * nz * 4);
   for (let r = 0; r < nz; r++) {
     for (let c = 0; c < nx; c++) {
       const i = r * nx + c, x = NEAR.x0 + c * st, z = NEAR.z0 + r * st;
       pos.set([x, t.ground.heightAt(x, z), z], i * 3);
       nor.set(t.ground.touches(x, z) ? t.ground.normalAt(x, z) : t.normalAt(x, z), i * 3);
       alb.set(t.albedoAt(x, z, st, true), i * 3);
+      cover.set(groundCover(t.ground, x, z, nor[i * 3 + 1]), i * 4);
     }
   }
   const sub = sp / st;
@@ -248,6 +250,32 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
   return [
     { name: 'terrain', label: 'Valley terrain', article: 'terrain-model', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
     { name: 'terrain-near', label, article, evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4,
-      bias: 0.2, sunTexture: { texel: 2, k: 2 }, surface: 'soil' },
+      bias: 0.2, sunTexture: { texel: 2, k: 2 }, surface: 'soil', cover },
   ];
+}
+
+/**
+ * What the slope's ground cover follows, per vertex of the near mesh, for
+ * the shader's soil pattern (src/render/bakedMaterial.js): [up, wet, hollow,
+ * rock], each 0..1.
+ * - up: the normal's y (how steep the ground is)
+ * - wet: where water gathers (the area drained through the point,
+ *   ../drainage.mjs): gully floors
+ * - hollow: concavity over about 10 m, 0.5 on a plane, above it in hollows
+ *   and gully floors, below it on crests and spurs
+ * - rock: how much of the ground is bare rock: steep ground, more on convex
+ *   crests and spurs, less in hollows where soil and scree collect
+ */
+function groundCover(ground, x, z, up) {
+  const C = values(TERRAIN).cover;
+  const s = C.curvatureSpan;
+  const h = ground.heightAt(x, z);
+  const lap = (ground.heightAt(x + s, z) + ground.heightAt(x - s, z) + ground.heightAt(x, z + s) + ground.heightAt(x, z - s) - 4 * h) / (s * s);
+  const hollow = Math.min(1, Math.max(0, 0.5 + lap * C.curvatureScale));
+  const a = ground.drained ? ground.drained(x, z) : 0;
+  const ss = (e0, e1, v) => { const k = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return k * k * (3 - 2 * k); };
+  const wet = ss(C.wetArea[0], C.wetArea[1], a);
+  const steep = Math.acos(Math.min(1, up)) * 180 / Math.PI;
+  const rock = Math.min(1, Math.max(0, ss(C.rockSlope[0], C.rockSlope[1], steep) + C.rockConvex * (0.5 - hollow) * 2 - wet));
+  return [up, wet, hollow, rock];
 }

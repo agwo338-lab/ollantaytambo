@@ -517,11 +517,25 @@ surface reflectances in red, green and blue.
 
 | Parameter | Value | Basis | Notes |
 |---|---|---|---|
-| Greatest height of the sub-grid relief on steep ground | 8 m | Modelling choice | Ridged fractal noise of zero mean: spurs and gullies the 30 m grid smooths away. Scaled from the grid's own residual: crests of a few metres are lost between 30 m samples on slopes of 30°. Not measured. |
-| Wavelengths of the sub-grid relief: shortest and longest | (30, 240) m | Modelling choice | Longer waves the grid already carries; shorter ones the 7.5 m near mesh cannot. |
+| Greatest height of the sub-grid roughness on steep ground | 3 m | Modelling choice | Ridged fractal noise of zero mean over what the gullies leave (drainage, below). Was 8 m when it stood for the gullies too; the gullies now carry the larger forms. |
+| Wavelengths of the sub-grid roughness: shortest and longest | (15, 120) m | Modelling choice | Longer forms are the gullies' and the grid's; shorter ones the 7.5 m near mesh cannot carry. |
 | Slope over which the relief fades in | (0.12, 0.55) m/m | Modelling choice | Level ground (fields, fans, flats) keeps its measured surface; from about 7° the relief grows to full strength at about 29°. |
 | Distance over which the relief fades out at the near-terrain edge | 120 m | Modelling choice | So that the near mesh meets the coarse mesh without cracks. |
 | Distance over which the relief fades out round the town | 40 m | Modelling choice | Beyond the street grid and 30 m of open ground (the town ground patch, the esplanade's terraces). The town's fan is level enough to be left as measured anyway. |
+| Perturbation of the surface before the water is routed | 1.5 m | Modelling choice | Fractal noise of zero mean. A smooth slope sheds water in parallel lines; a metre or two of unevenness gathers it into gullies, at the noise's spacing. |
+| Wavelengths of the perturbation: shortest and longest | (20, 160) m | Modelling choice | About the spacing of the gullies on the valley's flanks in photographs (tens of metres). |
+| Power of the drop in sharing water among lower neighbours | 6 | Modelling choice | Multiple flow directions (Holmgren 1994): 1 spreads water over the slope, high powers approach a single steepest path. Six keeps the channels convergent without drawing them along the grid. |
+| Drained area at which a channel begins | 3000 m² | Modelling choice | Gullies on steep mountain slopes start from areas of the order of 0.1-1 ha (channel-head studies of steep terrain); 0.3 ha keeps the smallest rills off the mesh, which cannot carry them. |
+| Depth of a channel per drained area to the exponent below | 0.12 m | Modelling choice | With the exponent: about 3 m deep at 1 ha, 6 m at 10 ha. |
+| Exponent of the drained area in the channel's depth | 0.35 | Modelling choice |  |
+| Deepest cut | 6 m | Modelling choice | Beyond it the measured 30 m surface already holds the valley (quebradas are in the elevation model). |
+| Side slope of a gully | 0.8 m/m | Modelling choice | About 39°: V-shaped gullies in loose slope material stand near the angle of repose. |
+| Radius over which the cut keeps the measured mean height | 40 m | Modelling choice | The spurs between gullies rise by what the gullies sink, so the surface keeps the measured heights over the grid's own scale. |
+| Span over which the ground's concavity is measured | 10 m | Modelling choice | Gullies and spurs a few tens of metres across; finer bumps are the pattern's. |
+| Concavity at which a hollow counts as full | 5 m | Modelling choice | The Laplacian (1/m) times this gives the hollow's share above a plane: about 0.1 /m in a gully floor 3 m deep and 15 m wide. |
+| Drained area over which a gully floor turns moist: from and to | (3.6, 5) log10 m² | Modelling choice | 0.4 ha to 10 ha: where the channels begin to where the larger gullies run. |
+| Slope over which bare rock comes through: from and to | (35, 55)° | Modelling choice | Placeholder until the slope research: soil and grass hold to about the angle of repose of loose material, rock outcrops above it. |
+| Extra rock on crests and spurs | 0.4 fraction | Modelling choice | Convex ground sheds its soil; hollows gather it. |
 | Tree cover that marks a terrain node as wooded | 0.2 fraction | Modelling choice | Share of ESA WorldCover tree pixels in the 50 m square around a 30 m node. Wooded nodes form the patches that are corrected; open nodes are the ground they are fitted to. |
 | Tree cover lowered in full | 0.5 fraction | Modelling choice | Between this and the threshold above, a node is lowered in proportion, so that a patch fades into the open ground at its edge. |
 | Search radius for the valley bottom | 300 m | Modelling choice | The lowest node within this distance stands for the river or stream below. |

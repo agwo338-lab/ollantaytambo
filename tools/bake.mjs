@@ -829,7 +829,6 @@ async function bakeMoment(MOMENT) {
         COLOR_0: packAlbedo(p.albedo, irradiance[pi]), _IRRADIANCE: packIrradiance(irradiance[pi]),
         _FEATURE: { array: vertexFeatures[pi], normalized: false },
         ...(sunMaps[pi]?.uv ? { _SUNUV: sunMaps[pi].uv } : {}),
-        // The soil pattern's relief grows with steepness (bakedMaterial.js).
         // Stone and plaster: the horizontal direction of the vertex normal,
         // the frame of the masonry pattern. The shader cannot take it from
         // the faces: positions quantized to a centimetre tilt a small
@@ -837,7 +836,9 @@ async function bakeMoment(MOMENT) {
         // along the face, taken about the scene origin hundreds of metres
         // away, would jump by metres from one triangle to the next.
         ...(p.surface === 'stone' || p.surface === 'plaster' ? { _FACING: facingOf(p.geometry) } : {}),
-        ...(p.surface === 'soil' ? { _UP: Uint16Array.from({ length: p.geometry.attributes.position.count }, (_, i) => u16(p.geometry.attributes.normal.array[i * 3 + 1])) } : {}),
+        // Soil: steepness, gully floors, hollows and bare rock (terrain.mjs,
+        // groundCover), which the pattern's cover follows.
+        ...(p.surface === 'soil' ? { _COVER: Uint8Array.from(p.cover ?? Array.from({ length: p.geometry.attributes.position.count * 4 }, (_, i) => i % 4 === 0 ? p.geometry.attributes.normal.array[(i >> 2) * 3 + 1] : i % 4 === 2 ? 0.5 : 0), (v) => Math.round(Math.min(1, Math.max(0, v)) * 255)) } : {}),
         // Thatch: the slope's unbent fall line (pattern frame), the roof's wear
         // and its course coordinate (tools/bake/town/thatch.mjs, bakedMaterial.js).
         ...(p.slope ? { _SLOPE: Uint16Array.from(p.slope, (v, i) => u16(i % 4 < 2 ? v * 0.5 + 0.5 : i % 4 === 3 ? v / 64 : v)) } : {}),
