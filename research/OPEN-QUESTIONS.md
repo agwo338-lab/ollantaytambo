@@ -73,14 +73,14 @@ history), **dropped**.
 | D27 | UNESCO Qhapaq Ñan nomination dossier (2014): typologies of road sections, widths, stair types | paths 1 | open | 542 MB; not opened |
 | D28 | Is the modern Pinkuylluna trail an Inca line? Was a storehouse group reached from the road at the foot or from above? | paths 2.2, 3; D23 | open | Field survey or LiDAR |
 | D29 | How the Patacancha–Lares road leaves the town, and its fabric | paths 2.1 | open | Protzen ch. 1 names the road only |
-| D30 | Who built the Temple Hill works and the Late-style adobe halls (Manyaraki, Araqhama, the town's south edge, the Fountain House): Pachacuti, Huayna Capac or Manco? Gibaja (after 1532, pottery) and Kendall (Manco) read only through Protzen; the style matches Quispiguanca (c. 1498) | works-1520 3, 5, open 2, 6 | open | Modelled present (choice) |
-| D31 | Where was Huayna Capac in May 1520, and who governed the estate (Pachacuti's panaqa, Hatun Ayllu; Rostworowski 1970)? | works-1520 open 4, 5 | open | |
-| D32 | Is the T'iyupunku gate (without its parapet) older than Manco? Dates of the river diversion and of Choqana | works-1520 open 7, 8 | open | |
-| D33 | How many of the "tired stones" on the ramp and road predate 1520 | works-1520 open 9 | open | |
 | D30 | Access to Cusco-region qollqa groups (Snead); controlled single entrances (Huánuco Pampa, Morris & Thompson 1985; Raqchi) | paths 3 | open | |
 | D31 | Pumatallis: the foot spot height on Fig. 3.2 and the level of the fork landing; a photogrammetric or surveyed section of the flight to settle the 40 m against 67 m rise | pumatallis-flanks 1, 6 | open | Model follows the 30 m surface model |
 | D32 | Pumatallis flanks: rock (welded tuff, altered andesite, breccia or schist?) and its colour; whether the north-end walls end in rock or short return walls; cover of the flanks in 1536 | pumatallis-flanks 3, 4 | open | Model: bare jointed rock outcrops, colour a choice |
 | D33 | What the head of the flight meets: height of the Sector Medio apex above the top tread; Building N; the two short stairs at the head; whether projecting steps reached the treads | pumatallis-flanks 5, 6 | partial | Model: Building N (53 m², hipped) on a platform 7.5 m above the top south tread at the head of the main stair, which runs on up the outer face of the southern flight from a 2 m landing at the fork; a 9 m stair at the north end of the last wall towards the Sector Funerario. Height above the top tread, N's place (Fig. 3.2 and the traced flight agree only to about 10 m) and the rest of the Sector Medio open |
+| D34 | Who built the Temple Hill works and the Late-style adobe halls (Manyaraki, Araqhama, the town's south edge, the Fountain House): Pachacuti, Huayna Capac or Manco? Gibaja (after 1532, pottery) and Kendall (Manco) read only through Protzen; the style matches Quispiguanca (c. 1498) | works-1520 3, 5, open 2, 6 | open | Modelled present (choice) |
+| D35 | Where was Huayna Capac in May 1520, and who governed the estate (Pachacuti's panaqa, Hatun Ayllu; Rostworowski 1970)? | works-1520 open 4, 5, may-1520 6 | open | |
+| D36 | Is the T'iyupunku gate (without its parapet) older than Manco? Dates of the river diversion and of Choqana | works-1520 open 7, 8 | open | |
+| D37 | How many of the "tired stones" on the ramp and road predate 1520 | works-1520 open 9 | open | |
 
 ## Construction details
 
@@ -142,9 +142,14 @@ history), **dropped**.
 | H11 | Whether the 1520s epidemic reached the Urubamba valley, and when | empire-date 3 | open | |
 | H12 | Machu Picchu: Rowe 1990 (the 1568 document), who held Picchu, population and seasonal use; Berns | empire-date 1 | open | |
 | H13 | Which Temple Hill phases belong to Huayna Capac; whether work was under way c. 1525 | empire-date 5 | open | |
-| H14 | Maize harvest at 2,800–2,900 m in the Urubamba valley (INIA dates; Polo, Cobo Bk. 12–13, Molina): order of fields, tools, drying, filling the storehouses | empire-date 4 | open | |
-| H15 | Whether Aymoray had a dated rite at Cusco or Ollantaytambo; how the chroniclers' Julian months map to the solar year (Zuidema, Ziółkowski, Urton) | empire-date 6 | open | |
+| H14 | Maize harvest at 2,800–2,900 m in the Urubamba valley (INIA dates; Polo, Cobo Bk. 12–13, Molina): order of fields, tools, drying, filling the storehouses | empire-date 4, may-1520 4 | open | |
+| H15 | Whether Aymoray had a dated rite at Cusco or Ollantaytambo; how the chroniclers' Julian months map to the solar year (Zuidema, Ziółkowski, Urton) | empire-date 6, may-1520 2 | open | |
 | H16 | Dates of first Spanish contact (Pizarro 1524–28, Alejo García) and the Chiriguano frontier | empire-date 7 | open | |
+| H17 | Guaman Poma pp. [246] and [1154] at full size: the caption of [246], the number and form of the stooks | may-1520 1 | open | The model's stooks and back-loads follow the small images |
+| H18 | Harvest practice in Quechua terms (stooks, husking in the field or the court, strings of ears; González Holguín 1608, Acosta Bk. 4 ch. 16, Garcilaso Bk. VIII; Gade, Mayer, Zimmerer); labour per hectare at the Cusco maize harvest | may-1520 3 | open | Model: 30 at work on the Pumatallis, about 30 person-days a hectare assumed |
+| H19 | Share of men levied from the Cuzco valleys for Huayna Capac's northern war; the year he left Cuzco (Cieza, Cabello Valboa, Murúa, Niles, D'Altroy, Julien, Rostworowski) | may-1520 5 | open | Model: a quarter of men away (`people.present`, `households.present`) |
+| H20 | Armed men or store-keepers (collcacamayoc) attested at royal estates (Cobo Bk. 12) | may-1520 7 | open | Model: one to three armed men in the plaza |
+| H21 | SENAMHI Urubamba/Ollantaytambo normals for May (rain, frost days, minimum temperature); May flows at Pisac and Km 105 (Goyburo Peña 2021, fig. 10) | may-1520 8 | open | |
 
 ## Daily life and material culture
 

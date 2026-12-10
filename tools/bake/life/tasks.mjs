@@ -531,6 +531,18 @@ export const holdCobs = (rng) => (l, r) => [cob(V.maize.cob[0], V.maize.cob[1], 
 export const holdCup = (rng) => (l, r) => kero(V.kero * 0.85, rng, 6).map((g) => g.translate(r.x, r.y - 0.04, r.z));
 /** A potato in the hand (sorting). */
 export const holdPotato = (rng) => (l, r) => [ellipsoid(0.03, 0.025, 0.025, [0.31, 0.17, 0.08], 5).translate(r.x, r.y, r.z)];
+/** A quartzite hammerstone in the right hand (Protzen ch. 8: rounded cobbles of 1–8 kg). */
+export const holdHammerstone = (rng) => (l, r) => { const k = 0.07 + 0.03 * rng(); return [ellipsoid(k, k * 0.85, k * 0.9, scale([0.62, 0.58, 0.52], 0.9 + 0.2 * rng()), 6).translate(r.x, r.y, r.z)]; };
+/** A handful of cut maize stalks in the left hand, held upright (the reaper). */
+export const holdStalks = (rng) => (l) => {
+  const out = [];
+  for (let k = 0; k < 3 + Math.floor(rng() * 3); k++) {
+    const len = 1.1 + 0.6 * rng(), a = rng() * TAU, lean = 0.15 * rng();
+    const g = new THREE.CylinderGeometry(0.008, 0.012, len, 3).translate(0, len * 0.35, 0).rotateZ(lean * Math.cos(a)).rotateX(lean * Math.sin(a));
+    out.push(paint(g.translate(l.x, l.y, l.z), scale([0.6, 0.52, 0.34], 0.9 + 0.2 * rng())));
+  }
+  return out;
+};
 /** A jar of water carried on the back, the strap through its handles (the khipu note: carried by a strap). */
 export const waterJar = (rng) => urpu(0.42, rng, 9);
 

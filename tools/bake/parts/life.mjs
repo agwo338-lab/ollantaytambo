@@ -1,5 +1,5 @@
 // The life layer: articles of daily life in the houses and courtyards of the
-// kanchas, so that the town reads as lived in on a June morning. Placed on
+// kanchas, so that the town reads as lived in on a May morning in the harvest. Placed on
 // the anchors the town and surveyed builders record (houses with their doors
 // and rooms, courtyards with their outlines), with a seeded random choice per
 // house and court. What each object is and how large comes from
@@ -16,6 +16,7 @@ import * as O from '../life/objects.mjs';
 import * as Dc from '../life/decor.mjs';
 import * as T from '../life/tasks.mjs';
 import { makeHuman, populate } from '../life/people.mjs';
+import { camelid } from '../life/figures.mjs';
 import { householdScenes } from '../life/scenes.mjs';
 import { sunlight } from '../life/sunlight.mjs';
 import { loadTerrain } from './terrain.mjs';
@@ -39,11 +40,11 @@ const ENTRIES = {
   sack: { label: 'Sacks of stores', evidence: 'choice', source: null },
   hurdle: { label: 'Cane door hurdle', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 3: doorways closed with cane or wicker hurdles propped with stones' },
   niche: { label: 'Goods in a wall niche', evidence: 'choice', source: 'cobo1895', ref: 'Bk. 14 ch. 4: goods kept in jars, no chests or cupboards' },
-  potato: { label: 'Potatoes of the June harvest', evidence: 'inferred', source: 'cobo1895', ref: 'Potatoes harvested in May and June' },
+  potato: { label: 'Potatoes of the harvest', evidence: 'inferred', source: 'cobo1895', ref: 'Potatoes harvested in May and June' },
   mamasara: { label: 'Small bin (pirua) of the Mamasara', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 13 ch. 27: the best maize, wrapped in fine cloth, kept in a small bin' },
   people: { label: 'Townspeople at their work', evidence: 'choice', source: 'cobo1895', ref: 'Dress after Cobo Bk. 14 ch. 2; postures after Guaman Poma pp. 217, 225, 227, 1157; stature Verano 2003' },
   soldier: { label: 'Armed man: checkerboard tunic, cane helmet, mace and shield', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 9; Rowe 1946, pp. 274–276; Guaman Poma p. 196' },
-  official: { label: 'Official of the estate', evidence: 'choice', source: 'guamanPoma1615', ref: 'Ear spools of rank (Rowe 1946, p. 235); June household inspection, p. 249; tunic designs pp. 196, 1163' },
+  official: { label: 'Official of the estate', evidence: 'choice', source: 'guamanPoma1615', ref: 'Ear spools of rank (Rowe 1946, p. 235); inspection of stores, pp. [247], 249; tunic designs pp. 196, 1163' },
   llama: { label: 'Llamas', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 9 ch. 57; sizes of modern k\'ara llamas (Condor et al. 2022; Cano et al. 2012); loads after Garcilaso Bk. VIII ch. XVI' },
   alpaca: { label: 'Alpacas', evidence: 'inferred', source: 'butkiewicz2023', ref: 'Huacaya alpacas 0.87–0.92 m at the withers; Cobo Bk. 9 ch. 57' },
   cuy: { label: 'Guinea pigs (cuy) on the house floor', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 9 ch. 46: kept inside the houses; Rowe 1946, p. 219' },
@@ -63,33 +64,40 @@ const ENTRIES = {
   duck: { label: 'Domestic duck (ñuñuma)', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. VIII ch. XIX; read as the Muscovy duck' },
   // Households at their tasks (../life/scenes.mjs; research/empire/2026-12-08-daily-round.md, -activity-traces.md).
   meal: { label: 'The morning meal ending by the door', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 5: the meal at eight or nine, on the bare ground, knees drawn up; the woman serves from her pots, back to back with her husband; maize boiled (mote), stews (locro), toasted maize (cancha) in clay dishes; Garcilaso Bk. VI ch. 1' },
-  textile: { label: 'Spinning and weaving at the door', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 11: looms set up outside the doors or in the patios; spinning seated with the spindle resting in a small dish; Poma p. 1156: June the month of weaving; Garcilaso Bk. IV ch. 13: women spin in company' },
+  textile: { label: 'Spinning and weaving at the door', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 11: looms set up outside the doors or in the patios; spinning seated with the spindle resting in a small dish; Poma p. [1153]: community cloth woven in May; Garcilaso Bk. IV ch. 13: women spin in company' },
   grinding: { label: 'Grinding maize and sifting the flour', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: the half-moon stone rocked on a broad slab; Bk. 4: flour sifted by hand on a cloth; girls help (Poma p. 232)' },
-  harvest: { label: 'Shelling and sorting the harvest', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 247–249: harvest carried in and stored in May and June, each house\'s stores counted in June; Cobo Bk. 4: maize colours and cob sizes, kernels pulled by hand, cores burned as fuel' },
+  harvest: { label: 'Husking, shelling and sorting the maize harvest', evidence: 'sourced', source: 'guamanPoma1615', ref: 'P. [1153]: in May the maize heaped, husked, shelled and sorted into four lots; p. [247]: carried to house and store (Aymoray); Cobo Bk. 4: maize colours and cob sizes, kernels pulled by hand, cores burned as fuel' },
   brewing: { label: 'Brewing chicha', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: four to six arrobas brewed about weekly; Bk. 4: ordinary chicha of chewed maize, old women and boys chewing; sprouted-maize sora banned by the Incas (Garcilaso Bk. VIII); a fire in the court after Cane 2011' },
   chicha: { label: 'Fermenting jars of chicha', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: the largest jars of four to six arrobas, chicha the only liquid kept in the house; half sunk and stone-ringed after modern Cusco brewers (Vargas Faulbaum 2019, comparison)' },
   fire: { label: 'Fire in the court', evidence: 'choice', source: 'cane2011', ref: 'A patio hearth with ash and llama dung in two of 28 excavated Mantaro compounds; fuel used sparingly (Cobo Bk. 14 ch. 4)' },
   childcare: { label: 'Minding the small children', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 209, 232: girls of five to nine rock the cradles and carry the small ones on their backs; Cobo Bk. 14 ch. 6: never carried in the arms' },
   cradle: { label: 'Cradle (quirau)', evidence: 'sourced', source: 'cobo1895', ref: 'Bk. 14 ch. 6: a boat-shaped bed of rods on four feet, the head pair a palmo high, two crossed hoops over the head and one over the feet, a mantle over them; set on its feet beside the mother at work' },
   pit: { label: 'A toddler in the play pit', evidence: 'sourced', source: 'garcilaso1609', ref: 'Bk. IV ch. 12: the crawling child put in a hole chest-deep, lined with old rags, toys set before it, instead of being carried' },
-  repair: { label: 'Cord work and re-thatching', evidence: 'inferred', source: 'guamanPoma1615', ref: 'P. 1156: June the month to raise and roof houses; ropes of ichu (Cobo Bk. 4); old men twist cord (p. 199)' },
+  repair: { label: 'Cord work and re-thatching', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Ropes of ichu (Cobo Bk. 4); old men twist cord (p. 199); roofing is June work (p. 1156), so rare in May' },
   rest: { label: 'Resting at the house wall', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 5: sitting on the ground, knees drawn up, through whole days' },
   visit: { label: 'A neighbour come with her spinning', evidence: 'inferred', source: 'garcilaso1609', ref: 'Bk. IV ch. 13: women went visiting with their yarn, spinning and twisting as they talked' },
   elders: { label: 'An old person at the door', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 199–201, 220–222: the old keep the door, mind the children, twist cord, keep the guinea pigs and ducks' },
   play: { label: 'Children at play', evidence: 'choice', source: 'guamanPoma1615', ref: 'P. 209: boys of five to nine play and serve at home' },
   water: { label: 'Water carried in from the channels', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: no water kept in the house, so fetched as needed; girls fetch water (Poma p. 232); jar and strap after the aryballos' },
-  inspection: { label: 'The June count of a household\'s stores', evidence: 'inferred', source: 'guamanPoma1615', ref: 'P. 249: in June officials take account of each house\'s food, herbs, firewood, straw, guinea pigs and ducks; the count kept on a khipu' },
-  sweep: { label: 'The door front swept this morning', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 228, 232: girls clean the house; p. 1156: in June the houses, streets and plazas are cleaned. Broom of ichu' },
-  fodder: { label: 'Fodder for the guinea pigs', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 4: maize leaves "maravilloso pasto"; guinea pigs kept indoors (Bk. 9 ch. 46) and counted in June (Poma p. 249)' },
-  taclla: { label: 'Foot plough (taclla) by the door', evidence: 'sourced', source: 'cobo1895', ref: 'Cobo (1890–95 ed., vol. IV p. 190): a staff thick as the wrist, a little over two cubits, hooked handle, footrest, hardwood point; potatoes dug in June (Poma p. 1156)' },
-  midden: { label: 'Ash and sweepings at the wall foot', evidence: 'inferred', source: 'cane2011', ref: 'Excavated Mantaro compounds: refuse along patio walls and in corners, never in the middle; kept small (June cleaning, Poma p. 1156)' },
+  inspection: { label: 'Officials counting a household\'s stores', evidence: 'inferred', source: 'guamanPoma1615', ref: 'P. [247]: in May the stores and herds are inspected; p. 249: officials take account of each house\'s food, herbs, firewood, straw, guinea pigs and ducks; the count kept on a khipu' },
+  sweep: { label: 'The door front swept this morning', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. 228, 232: girls clean the house each day. Broom of ichu' },
+  fodder: { label: 'Fodder for the guinea pigs', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 4: maize leaves "maravilloso pasto"; guinea pigs kept indoors (Bk. 9 ch. 46); maize leaves plentiful in the harvest' },
+  taclla: { label: 'Foot plough (taclla) by the door', evidence: 'sourced', source: 'cobo1895', ref: 'Cobo (1890–95 ed., vol. IV p. 190): a staff thick as the wrist, a little over two cubits, hooked handle, footrest, hardwood point' },
+  midden: { label: 'Ash and sweepings at the wall foot', evidence: 'inferred', source: 'cane2011', ref: 'Excavated Mantaro compounds: refuse along patio walls and in corners, never in the middle; kept small (choice)' },
   // Households of rank and kanchas given over to one work (research/ollantaytambo/2026-12-09-rank-and-specialist-kanchas.md).
   lord: { label: 'The head of a household of rank at his meal, served', evidence: 'inferred', source: 'cobo1895', ref: 'Bk. 14 ch. 4: the duho only for lords; ch. 5: the meal at eight or nine. Protzen p. 118 (after Niles): the kanchas\' fitted stone and double-jambed gates mark a class of high status. Which kancha housed a lord is a choice (nearest the plaza)' },
   accounts: { label: 'Accountants (khipukamayuq) at work before the administrator', evidence: 'choice', source: 'protzen2014', ref: 'P. 118: administrators, accountants and specialists among the possible occupants of the kanchas; khipu and counting stones after Guaman Poma p. 337 and Acosta; storage jars after Morris 2013 p. 41. Not attested at Ollantaytambo' },
   weavers: { label: 'Women weaving and brewing for the estate', evidence: 'choice', source: 'morris2013', ref: 'Pp. 72–77: Huánuco Pampa unit VB5, a walled compound with one entrance, hundreds of spindle whorls and weaving tools and tonnes of large-jar sherds, read as aqllakuna making cloth and chicha. Not attested at Ollantaytambo' },
   painted: { label: 'Painted pottery (Cuzco-Inca polychrome)', evidence: 'inferred', source: 'metCollection', ref: 'Layouts measured off Met 1978.412.68 (fern panel), 1979.206.1094 (rhomb band), 1970.246.7 (zigzag), 66.30.6 (roundels); plates after Bingham type 11 with a banded interior (choice). More in households of rank: Morris 2013 pp. 40–42 finds little paint in ordinary houses; shares by tier are choices' },
   paintedband: { label: 'Black band painted across the walls and niches of the principal house', evidence: 'inferred', source: 'protzen2014', ref: 'Ch. 13: a black band across walls and niches at the Qorikancha and the Choqana fort; Cobo Bk. 14 ch. 3: chiefs\' houses painted, ordinary ones not. Only in the principal house of the highest-ranking kancha (choice)' },
-  lodging: { label: 'Bedding and gear of people lodged in the great hall', evidence: 'choice', source: 'protzen2014', ref: 'Protzen pp. 119–120: the hall of block 15 probably not for public use; Morris (Huánuco Pampa) reads such halls as lodging for soldiers and corvée workers. Lightly used with the levy away' },
+  lodging: { label: 'Bedding and gear of people lodged in the great hall', evidence: 'choice', source: 'protzen2014', ref: 'Protzen pp. 119–120: the hall of block 15 probably not for public use; Morris (Huánuco Pampa) reads such halls as lodging for soldiers and corvée workers. In the harvest of 1520 most bays hold the gear of people on their labour turn, out at work at 09:00' },
+  // Work outside the town on 20 May 1520 (crews: ../parts/temple.mjs, ../parts/pumatallis.mjs).
+  masons: { label: 'Masons dressing stone with hammerstones', evidence: 'inferred', source: 'protzen2014', ref: 'Ch. 8 and 10: quartzite hammerstones, blocks dressed in place; the works most probably still in progress in 1520 (research works-1520); number and places a choice' },
+  labourers: { label: 'Labourers carrying water and chips at the works', evidence: 'choice', source: 'protzen2014', ref: 'Mit\'a labour at the Temple works (ch. 1, 5); tasks and number a choice' },
+  overseer: { label: 'Overseer of the works', evidence: 'choice', source: 'protzen2014', ref: 'The works governed for Pachacuti\'s descent group (ch. 15); a choice' },
+  harvesters: { label: 'Reaping the maize', evidence: 'inferred', source: 'guamanPoma1615', ref: 'P. [1154], May: the reaper crouched in the standing maize; men and women reap together (Rowe 1946 p. 213). Number and places a choice' },
+  huskers: { label: 'Husking the ears from the heap', evidence: 'inferred', source: 'guamanPoma1615', ref: 'P. [1153]: the ears plucked and heaped in the field (t\'ipiy, arkuy). Number and places a choice' },
+  carriers: { label: 'Carrying the harvest down from the terraces', evidence: 'inferred', source: 'guamanPoma1615', ref: 'Pp. [246], [1154]: the harvest carried in back-cloths to the house and the store; llamas loaded at the foot of the flight' },
   empty: { label: 'Doorway shut: nobody at home', evidence: 'sourced', source: 'cobo1895', ref: 'Bk. 14 ch. 3: no fixed doors; the doorway closed with a cane hurdle and stones propped against it to show nobody is home' },
 };
 const KEYS = Object.keys(ENTRIES);
@@ -126,7 +134,12 @@ function houseFrame(h) {
 }
 
 /** `ground`: the levelled town ground (./town.mjs), so objects stand on the platforms. */
-export function lifePart(anchors, ground = loadTerrain().ground, occluders = null) {
+/**
+ * `crews`: people at work outside the town, placed by their parts:
+ * { kind, pose, x, y, z, f, feature, hold?, load?, role? } (`hold` names a
+ * hand-held tool: 'hammerstone', 'sickle'...).
+ */
+export function lifePart(anchors, ground = loadTerrain().ground, occluders = null, crews = []) {
   const F = loadFeatures();
   const houses = anchors.filter((a) => a.type === 'house').map((h) => ({ ...h, ...houseFrame(h) }));
   const courts = anchors.filter((a) => a.type === 'kancha');
@@ -286,7 +299,7 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
     // Things hung on the pegs between the niches (none in the great halls).
     if (h.L <= 20) for (const pg of h.pegs ?? []) if (rn() < HS.stores.pegGoods) put('peggoods', T.pegGoods(rn), world(pg.x, pg.z), dir(pg.out.x, pg.out.z), { y: h.level + pg.y });
     if (h.use === 'hall') {
-      // The great halls on the plaza: lodging, lightly used with the levy
+      // The great halls on the plaza: lodging for people on their labour turn,
       // away (rank research §5.1): bedding rolled or spread and bundles of
       // gear along the back wall, in a few bays.
       if (h.L > 20) {
@@ -416,6 +429,15 @@ export function lifePart(anchors, ground = loadTerrain().ground, occluders = nul
   decorate({ put, taken, houses, courts, anchors, ground, free, spots, edgeDistance, inHouse, counts });
 
   populate({ put, taken, houses, courts, anchors, ground, free, freeRect, inHouse, spots, rng });
+
+  if (crews.length) {
+    const human = makeHuman(put, taken), rc = (() => { let s = 1520; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
+    const HOLDS = { hammerstone: T.holdHammerstone, stalks: T.holdStalks, cobs: T.holdCobs };
+    for (const c of crews) {
+      if (c.kind === 'llama') { put('llama', camelid({ rng: rc, load: c.load !== false, rest: !!c.rest }), { x: c.x, z: c.z }, c.f, { y: c.y }); taken.add({ x: c.x, z: c.z }, 0.7); continue; }
+      human(rc, c.kind, c.pose, { x: c.x, z: c.z }, c.f, { feature: c.feature, y: c.y, role: c.role, load: c.load, hold: c.hold ? HOLDS[c.hold](rc) : undefined });
+    }
+  }
 
   if (!geos.length) return null;
   for (const g of geos) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'feature'].includes(k)) g.deleteAttribute(k);

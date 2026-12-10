@@ -269,7 +269,7 @@ export function cantuta(rng) {
 /**
  * A tuft of grass at the foot of a wall, where feet and brooms do not reach:
  * a few dozen blades from a small crown, arching outward, dry and straw-pale
- * in June with a little green left at the base. Blades are thin two-sided
+ * in May with some green left at the base. Blades are thin two-sided
  * strips of two segments.
  */
 export function tuft(rng) {

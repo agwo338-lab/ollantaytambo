@@ -1,4 +1,4 @@
-// Households and what each is doing at 09:00 on 11 June 1536 (the life
+// Households and what each is doing at 09:00 on 20 May 1520 (the life
 // layer's courts). Every person and object in a court belongs to a household
 // and to a task in progress or just done, after the scene cards of
 // research/empire/2026-12-08-daily-round.md and the steps and traces of
@@ -8,8 +8,8 @@
 // fuel and tools at hand. Shares are in src/shared/params/households.js.
 //
 // A household is a dwelling (a house with a narrow door into a court). Its
-// members at home are drawn first (the woman, children, an old person, rarely
-// a man: the men were levied to the siege of Cuzco); then one scene card,
+// members at home are drawn first (the woman, children, an old person, now and
+// then a man: in the harvest most adults are at the fields); then one scene card,
 // which places its people and things as a unit in the strip of court before
 // the door, choosing sun or shade as the task wants (./sunlight.mjs); then
 // the traces of the morning (swept ground, water just carried in, fodder,
@@ -207,8 +207,9 @@ export function householdScenes(ctx) {
       const a = compose(home, r, { want: 'sun', depth: [1.3, 3.0], reach: 5 }, (sc) => {
         const f = sc.dirL(0, 1);
         sc.obj('harvest', T.shellingCloth(r), 0, 0, f, { drape: true, rad: 0.6 });
-        sc.who('woman', 'work', 0, -0.72, sc.dirL(0, 1), { feature: 'harvest', hold: T.holdCobs(r), rad: 0.3 });
-        if (m.old) sc.who('old', 'work', 0.75, 0.1, sc.dirL(-1, 0), { feature: 'harvest', rad: 0.3 });
+        // With the woman out at the fields, the old person shells.
+        sc.who(m.woman ? 'woman' : 'old', 'work', 0, -0.72, sc.dirL(0, 1), { feature: 'harvest', hold: T.holdCobs(r), rad: 0.3 });
+        if (m.woman && m.old) sc.who('old', 'work', 0.75, 0.1, sc.dirL(-1, 0), { feature: 'harvest', rad: 0.3 });
         if (m.children.length) sc.who('child', r() < 0.5 ? 'squat' : 'work', -0.72, 0.15, sc.dirL(1, 0), { feature: 'harvest', stature: 1.15 });
         sc.obj('harvest', T.coreHeap(r), -1.0, -0.6, f, { rad: 0.25 });
         sc.obj('harvest', T.huskHeap(r), 1.15, -0.7, f, { rad: 0.4 });
@@ -218,7 +219,7 @@ export function householdScenes(ctx) {
           sc.obj('potato', T.potatoPiles(r), 0, 2.45, f, { rad: 0.5 });
         }
       });
-      return a && { used: { woman: true, old: m.old, children: Math.min(1, m.children.length) }, woman: a, sits: true };
+      return a && { used: { woman: !!m.woman, old: m.old, children: Math.min(1, m.children.length) }, woman: a, sits: true };
     },
 
     brew(home, m, r) {
@@ -262,7 +263,7 @@ export function householdScenes(ctx) {
 
     repair(home, m, r) {
       // An old man twists cord between two stakes; or ichu bundles stacked for
-      // re-thatching, a coil of cord by them (Poma: June, roofing houses).
+      // re-thatching, a coil of cord by them (roofing is Poma's June work, so rare).
       const thatch = r() < 0.45;
       const a = compose(home, r, { want: null, depth: [1.0, 2.2], reach: 5 }, (sc) => {
         const f = sc.dirL(1, 0);
@@ -280,8 +281,7 @@ export function householdScenes(ctx) {
 
     lord(home, m, r) {
       // The head of a household of rank at his meal (Cobo Bk. 14 ch. 5; the
-      // duho Bk. 14 ch. 4): an old lord (the men of fighting age are with
-      // the levy) on the duho before his door, in the sun, a mantle laid
+      // duho Bk. 14 ch. 4): an elder of the house on the duho before his door, in the sun, a mantle laid
       // before him with a painted plate and a cup; a girl kneels to serve,
       // a woman brings the next dish; sometimes an accountant squats by him.
       const nServe = Math.round(between(r, H.rank.servants));
@@ -396,7 +396,7 @@ export function householdScenes(ctx) {
     const mine = homes.filter((x) => x.court === court);
     if (!mine.length) continue;
     const rc = rng(court.seed * 37 + 11);
-    // One court in about sixteen: the June count of a household's stores.
+    // One court in about twenty-five: officials counting a household's stores.
     const inspected = !court.special && court.rank !== 'lord' && rc() < H.cards.inspect ? mine[Math.floor(rc() * mine.length)] : null;
     // The court's own card for its principal house (the largest): the lord at
     // his meal, the accountants at work, or the weavers' brewery.
@@ -423,7 +423,8 @@ export function householdScenes(ctx) {
       const r = rng(home.hi * 97 + 13 + court.seed);
       const m = members(r, court);
       const weights = Object.fromEntries(Object.entries(H.cards).filter(([k]) => k !== 'inspect' && k !== 'empty'));
-      let card = forced.get(home) ?? (m.woman ? pick(r, weights) : 'empty');
+      // In the harvest an old person left at home shells the maize (Poma pp. 199–201: the old keep the house).
+      let card = forced.get(home) ?? (m.woman ? pick(r, weights) : m.old && r() < H.present.oldHusk ? 'harvest' : 'empty');
       let res = null;
       if (home === inspected) res = inspect(home, m, r);
       else if (card !== 'empty') res = CARDS[card](home, m, r);
@@ -438,7 +439,7 @@ export function householdScenes(ctx) {
     courtTraces(court, rc);
   }
 
-  // --- The June count of stores (Poma p. 249) ------------------------------------
+  // --- Counting a household's stores (Poma pp. [247], 249) -----------------------
   function inspect(home, m, r) {
     return compose(home, r, { want: null, depth: [1.0, 2.4] }, (sc) => {
       const f = sc.dirL(0, 1);

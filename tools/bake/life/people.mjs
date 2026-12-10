@@ -1,11 +1,13 @@
 // People and animals of the life layer (../parts/life.mjs), placed on the
-// town's courts, streets and plaza for 09:00 on 11 June 1536.
+// town's courts, streets and plaza for 09:00 on 20 May 1520.
 //
-// With the adult men mostly away with the army at Cuzco (Titu Cusi; Pedro
-// Pizarro), the town is women, children, old people and the men who stayed:
-// craftsmen, storekeepers, a few officials and sentries
-// (src/shared/params/people.js). In the courts women weave at the staked
-// looms, grind at the grinding stones and sort the potato harvest; children
+// In the maize harvest about half the working adults are at the fields at
+// nine, so the town is children, old people and the women and men husking,
+// shelling and storing the maize brought in, with craftsmen, storekeepers, a
+// few officials and guards (src/shared/params/people.js). The harvest crews
+// on the Pumatallis terraces and the gang at the Temple works are placed by
+// their parts (crews in ../parts/life.mjs). In the courts women weave at
+// the staked looms, grind at the grinding stones and sort the harvest; children
 // play; someone spins, sits with a baby, carries a load. In the streets
 // people walk carrying bundles or spinning, and a girl drives llamas
 // (Guaman Poma p. 227). In the plaza a small llama train has halted. Guinea

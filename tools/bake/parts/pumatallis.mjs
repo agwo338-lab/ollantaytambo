@@ -329,16 +329,23 @@ export function pumatallisParts() {
 
   // --- Ground patch (../patch.mjs) ------------------------------------------
   const platformKey = entry('platform-n', 'Platform of Building N', 'inferred', 'Protzen 2014, ch. 3: the buildings of the Sector Medio stand on platforms adapted to the slope');
-  const groundKeys = [null, entry('treads', 'Pumatallis treads', 'choice', 'Maize stubble and stooks after the May–June harvest (Guaman Poma, May page)'), platformKey, ...stairs.map((s) => s.key)];
-  const treadState = new Map();
-  const stateOf = (w) => {
-    if (!treadState.has(w.key)) {
-      const r = hash(w.key);
-      const [bare, turned] = P.cover.shares;
-      treadState.set(w.key, r < bare ? 'bare' : r < bare + turned ? 'turned' : 'stubble');
-    }
-    return treadState.get(w.key);
-  };
+  const groundKeys = [null, entry('treads', 'Pumatallis treads in the maize harvest', 'choice', 'Guaman Poma pp. [1153]–[1154], May: the maize cut, heaped and stooked; which treads are cut a choice'), platformKey, ...stairs.map((s) => s.key)];
+  // The harvest of 20 May 1520, up each flight from its foot: treads cut and
+  // cleared, treads of stooks, treads being cut (a front across the tread,
+  // stubble on one side, standing maize on the other), then standing maize.
+  const treadState = new Map(), fronts = new Map();
+  {
+    const [cleared, stooked, working] = P.cover.shares;
+    for (const fl of flights) fl.walls.forEach((w, k) => {
+      const t = (k + 0.5) / fl.walls.length;
+      const st = t < cleared ? 'cleared' : t < cleared + stooked ? 'stooked' : t < cleared + stooked + working ? 'working' : 'standing';
+      treadState.set(w.key, st);
+      if (st === 'working') fronts.set(w.key, { u: w.uFrom + (0.3 + 0.4 * hash(w.key + '#front')) * (w.uTo - w.uFrom), low: hash(w.key + '#side') < 0.5 });
+    });
+  }
+  const stateOf = (w) => treadState.get(w.key) ?? 'standing';
+  /** Whether the maize at u on tread w is cut; `sideOf` +1 on the cut side of a front, -1 on the standing side. */
+  const isCut = (w, u) => { const st = stateOf(w); if (st !== 'working') return st !== 'standing'; const c = fronts.get(w.key); return c.low ? u < c.u : u > c.u; };
   const colour = (x, z, L, blend) => {
     // Albedo: the hill's cover, and on the treads stubble, bare or turned earth.
     // The hillside as the near mesh colours it, so the patch does not show.
@@ -347,11 +354,12 @@ export function pumatallisParts() {
       const st = stateOf(L.w);
       const { u, v } = uvOf(x, z);
       // Stubble: earth flecked with straw (the stalk ends and fallen leaves,
-      // modelled near by in the life layer); turned earth dark; bare earth swept.
+      // modelled near by in the life layer); under standing maize the earth
+      // is littered with dead leaves and shaded.
       const jit = 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7);
-      let a = st === 'bare' ? scale3(LC.bareSoil, 1.05 * jit) : st === 'turned' ? scale3(LC.bareSoil, 0.66 * jit)
-        : scale3(mix3(LC.bareSoil, P.cover.stalk, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit);
-      void u;
+      let a = isCut(L.w, u) ? scale3(mix3(LC.bareSoil, P.cover.stalk, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
+        : scale3(mix3(LC.bareSoil, P.cover.stalk, 0.32 + 0.15 * noise(x * 0.8, z * 0.8, 8)), 0.78 * jit);
+      void st;
       // Cured grass along the foot of the wall above.
       let dv = Infinity;
       for (const fl of flights) for (const o of fl.walls) if (covers(o, u)) { const d = o.vAt(u) - v; if (d > 0) dv = Math.min(dv, d); }
@@ -640,7 +648,7 @@ export function pumatallisParts() {
     fl.walls.forEach((w, k) => {
       const next = fl.walls.slice(k + 1).find((o) => o.uFrom < w.uTo && o.uTo > w.uFrom);
       const width = next ? next.vMean - w.vMean : TOP_TREAD;
-      if (stateOf(w) !== 'stubble' || width < 3.2 || !next) return;
+      if (stateOf(w) !== 'stooked' || width < 3.2 || !next) return;
       const r = random(Math.floor(hash(w.key) * 1e9));
       for (let u = w.uFrom + 2 + r() * spacing; u < w.uTo - 2; u += spacing * (0.7 + 0.6 * r())) {
         const v = w.vAt(u) + BODY + (width - BODY) * (0.35 + 0.3 * r());
@@ -666,43 +674,66 @@ export function pumatallisParts() {
     });
   }
 
-  // --- Stubble and furrows (near detail, in the life layer) -------------------
-  // On a stubble tread, rows of hills along the wall, each with the cut ends
-  // of its stalks standing and dry leaves fallen between; a turned tread lies
-  // in ridges; a bare one is swept.
+  // --- Stubble and standing maize; the harvest's work ---------------------------
+  // Rows of hills along the wall. Where the maize is cut, each hill keeps the
+  // cut ends of its stalks, dry leaves fallen between (near detail, in the
+  // life layer). Where it stands, two or three dry stalks to a hill, leaves
+  // hanging, the ear in its husk bent down (seen from afar, in the town
+  // group). At a front, reapers, cut stalks laid in handfuls, and heaps of
+  // ears on cloths being husked; carriers on the stairs; llamas at the foot.
   const [hillStep, rowStep, perHill, stumpH] = P.cover.stubble;
   const stubbleKey = entry('stubble', 'Maize stubble', 'choice', 'Cobo 1653, Bk. 14 ch. 8: maize sown in hills in rows; Guaman Poma, May page');
-  const furrowKey = entry('furrows', 'Turned earth of a Pumatallis tread', 'choice', 'Cobo 1653, Bk. 14 ch. 8: the fallow is turned once the rains end');
-  const hills = builder(), stumps = builder(), litter = builder(), ridges = builder();
+  const maizeKey = entry('maize', 'Ripe maize standing, dry on the stalk', 'choice', 'Guaman Poma p. [1154]: the reaper crouched in standing maize; sown in hills after Cobo 1653, Bk. 14 ch. 8; heights a choice');
+  const laidKey = entry('laid', 'Cut maize laid in handfuls and ears heaped on cloths', 'inferred', 'Guaman Poma p. [1153]: cutting (kallchay), heaping (arkuy) and plucking (t\'ipiy) the ears');
+  const hills = builder(), stumps = builder(), litter = builder(), laid = builder(), heaps = builder(), cloths = builder();
+  const stems = builder(), blades = builder(), ears = builder();
+  const [hRange, perStand, , ] = P.cover.standing;
+  const crew = [];
+  const dirUV = (du, dv) => { const a = xzOf(0, 0), b = xzOf(du, dv), l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: (b.x - a.x) / l, z: (b.z - a.z) / l }; };
+  const person = (kind, pose, u, v, du, dv, feature, o = {}) => { const q = xzOf(u, v); crew.push({ kind, pose, x: q.x, z: q.z, y: groundUV(u, v), f: dirUV(du, dv), feature, ...o }); };
+  const [nWork, nCarry, nLlama] = P.cover.crew;
+  const workers = [];
   const soil = LC.bareSoil;
   for (const fl of flights) {
     fl.walls.forEach((w, k) => {
       const st = stateOf(w);
-      if (st === 'bare') return;
       const next = fl.walls.slice(k + 1).find((o) => o.uFrom < w.uTo && o.uTo > w.uFrom);
       const r = random(Math.floor(hash(w.key + '#stubble') * 1e9));
       const deep = next ? Math.min(MAX_TREAD, next.vAt((w.uFrom + w.uTo) / 2) - w.vAt((w.uFrom + w.uTo) / 2)) : TOP_TREAD;
       const onTread = (u, v) => { const L = designed(u, v); return L && !L.stair && L.w === w && !blocked(u, v) ? L : null; };
       for (let o = BODY + 0.55; o < deep - 0.45; o += rowStep * (0.92 + 0.16 * r())) {
-        if (st === 'turned') {
-          // A ridge along the row, in pieces where the tread runs.
-          let row = [];
-          const flush = () => { if (row.length > 1) ridges.ridge(row); row = []; };
-          for (let u = w.uFrom + 0.4; u <= w.uTo - 0.4; u += 0.45) {
-            const v = w.vAt(u) + o, L = onTread(u, v);
-            if (!L) { flush(); continue; }
-            const h = 0.1 + 0.05 * noise(u * 0.9, o * 3, 29);
-            row.push([S3(u, L.y - 0.03, v - 0.2), S3(u, L.y + h, v), S3(u, L.y - 0.03, v + 0.2)]);
-          }
-          flush();
-          continue;
-        }
         const shift = r() * hillStep;
         for (let u = w.uFrom + 0.5 + shift; u <= w.uTo - 0.5; u += hillStep * (0.85 + 0.3 * r())) {
           const v = w.vAt(u) + o + (r() - 0.5) * 0.12;
           const L = onTread(u, v);
           if (!L || stooks.some((q) => Math.hypot(q.u - u, q.v - v) < radius + 0.35)) continue;
           const c = S3(u, L.y, v);
+          if (!isCut(w, u)) {
+            // Standing: two or three stalks from the hill, leaning a little.
+            hills.mound(c, 0.17 + 0.06 * r(), 0.08 + 0.04 * r(), r);
+            const n = perStand[0] + Math.floor(r() * (perStand[1] - perStand[0] + 1));
+            for (let i = 0; i < n; i++) {
+              const a0 = r() * Math.PI * 2, d0 = 0.03 + 0.04 * r();
+              const b = [c[0] + Math.cos(a0) * d0, c[1] + 0.06, c[2] + Math.sin(a0) * d0];
+              const h = hRange[0] + (hRange[1] - hRange[0]) * r(), la = r() * Math.PI * 2, lean = 0.03 + 0.08 * r();
+              const lx = Math.cos(la) * lean, lz = Math.sin(la) * lean;
+              const at = (t) => [b[0] + lx * h * t * t, b[1] + h * t, b[2] + lz * h * t * t];
+              stems.tube([at(0), at(0.5), at(1)], [0.014, 0.011, 0.004], 3);
+              // Leaves, alternate, out and hanging.
+              for (let j = 0; j < 3; j++) {
+                const t = 0.3 + 0.2 * j + 0.05 * r(), p0 = at(t), a = a0 + j * Math.PI + (r() - 0.5) * 0.6;
+                const out = [Math.cos(a), 0, Math.sin(a)], len = 0.45 + 0.25 * r();
+                const pts = [[0, 0.02], [0.45, 0.06], [1, -0.55]].map(([o, dy]) => [p0[0] + out[0] * o * len, p0[1] + dy * len, p0[2] + out[2] * o * len]);
+                blades.ribbon(pts, [0.06, 0.05, 0.012], [-out[2], 0, out[0]]);
+              }
+              // The ear in its husk, bent down from about the middle.
+              if (r() < 0.85) {
+                const p0 = at(0.5 + 0.08 * r()), a = r() * Math.PI * 2;
+                ears.tube([p0, [p0[0] + Math.cos(a) * 0.12, p0[1] - 0.04, p0[2] + Math.sin(a) * 0.12], [p0[0] + Math.cos(a) * 0.2, p0[1] - 0.2, p0[2] + Math.sin(a) * 0.2]], [0.012, 0.03, 0.012], 3, true);
+              }
+            }
+            continue;
+          }
           // The hill: a low mound of earth heaped round the stalks.
           const hr = 0.16 + 0.07 * r(), hh = 0.05 + 0.05 * r();
           hills.mound(c, hr, hh, r);
@@ -733,17 +764,92 @@ export function pumatallisParts() {
       }
     });
   }
+
+  // The fronts: reapers crouched at the standing maize, the cut stalks laid
+  // in handfuls behind them, heaps of ears on cloths with people husking.
+  for (const fl of flights) {
+    fl.walls.forEach((w, k) => {
+      if (stateOf(w) !== 'working') return;
+      const next = fl.walls.slice(k + 1).find((o) => o.uFrom < w.uTo && o.uTo > w.uFrom);
+      const deep = next ? Math.min(MAX_TREAD, next.vAt((w.uFrom + w.uTo) / 2) - w.vAt((w.uFrom + w.uTo) / 2)) : TOP_TREAD;
+      const c = fronts.get(w.key), back = c.low ? -1 : 1; // +u is standing when the cut side is low
+      const r = random(Math.floor(hash(w.key + '#work') * 1e9));
+      const ok = (u, v) => { const L = designed(u, v); return L && !L.stair && L.w === w && !blocked(u, v) ? L : null; };
+      for (let o = BODY + 0.7; o < deep - 0.5; o += 1.6 + 0.8 * r()) {
+        const u = c.u - back * (0.45 + 0.2 * r()), v = w.vAt(u) + o;
+        if (ok(u, v)) workers.push({ role: 'reap', u, v, du: back, dv: 0 });
+      }
+      // Handfuls laid in rows across the cut ground behind the reapers.
+      for (let d = 1; d < 7; d += 0.9 + 0.5 * r()) {
+        for (let o = BODY + 0.6; o < deep - 0.5; o += 1.1 + 0.5 * r()) {
+          const u = c.u - back * d, v = w.vAt(u) + o, L = ok(u, v);
+          if (!L || r() < 0.3) continue;
+          const a = (r() - 0.5) * 0.5, dx = dirUV(Math.cos(a), Math.sin(a)), side = [-dx.z, 0, dx.x];
+          const p = S3(u, L.y + 0.03, v);
+          for (let i = 0, n = 5 + Math.floor(r() * 4); i < n; i++) {
+            const off = (i - n / 2) * 0.035, len = 1.5 + 0.5 * r(), y = p[1] + 0.02 * (i % 2);
+            const a0 = [p[0] + side[0] * off - dx.x * len * 0.3, y, p[2] + side[2] * off - dx.z * len * 0.3];
+            laid.tube([a0, [a0[0] + dx.x * len, y + 0.02, a0[2] + dx.z * len]], [0.014, 0.006], 3);
+          }
+        }
+      }
+      // Heaps of ears on cloths, further back, with huskers round them.
+      for (let i = 0; i < 2; i++) {
+        const u = c.u - back * (8 + 5 * i + 2 * r()), v = w.vAt(u) + BODY + (deep - BODY) * (0.4 + 0.2 * r()), L = ok(u, v);
+        if (!L) continue;
+        const p = S3(u, L.y, v);
+        cloths.mound(p, 0.75, 0.015, r);
+        heaps.mound([p[0], p[1] + 0.01, p[2]], 0.5, 0.25 + 0.1 * r(), r);
+        workers.push({ role: 'husk', u: u - 0.9, v, du: 1, dv: 0 }, { role: 'husk', u: u + 0.9, v, du: -1, dv: 0 }, { role: 'husk', u, v: v + 0.95, du: 0, dv: -1 });
+      }
+    });
+  }
+  // Cut the crew to its number: the reapers first, then the huskers.
+  workers.sort((a, b) => (a.role === b.role ? 0 : a.role === 'reap' ? -1 : 1));
+  const rw = random(1520);
+  for (const q of workers.slice(0, nWork)) {
+    if (!designed(q.u, q.v)) continue;
+    if (q.role === 'reap') person(rw() < 0.45 ? 'woman' : 'man', rw() < 0.6 ? 'squat' : 'stoop', q.u, q.v, q.du, q.dv, 'harvesters', { hold: 'stalks' });
+    else person(rw() < 0.6 ? 'woman' : rw() < 0.5 ? 'old' : 'man', rw() < 0.5 ? 'sit' : 'kneel', q.u, q.v, q.du, q.dv, 'huskers', { hold: 'cobs' });
+  }
+  // Carriers on the stairs, going down with back-loads; llamas at the foot.
+  {
+    const r = random(1153);
+    for (let i = 0; i < nCarry; i++) {
+      const st = stairs[i % stairs.length], v = st.v0 + 4 + (st.v1 - st.v0 - 8) * ((i >> 1) + 0.5 + 0.3 * (r() - 0.5)) / Math.ceil(nCarry / 2);
+      const u = (st.lo(v) + st.hi(v)) / 2 + (r() - 0.5) * 0.3;
+      person(r() < 0.6 ? 'woman' : 'boy', 'carry', u, v, 0, -1, 'carriers', { load: 'bundle' });
+    }
+    const st = central, v = st.v0 - 4;
+    const u0 = (st.lo(st.v0) + st.hi(st.v0)) / 2;
+    for (let i = 0; i < nLlama; i++) {
+      const u = u0 - 4 + 2.4 * i + (r() - 0.5) * 0.6, vv = v - 1.5 * (i % 2) - r();
+      const q = xzOf(u, vv);
+      crew.push({ kind: 'llama', x: q.x, z: q.z, y: groundUV(u, vv), f: dirUV(1, (r() - 0.5) * 0.4), load: true, rest: r() < 0.5 });
+    }
+    person('man', 'stand', u0 + 6, v - 1, -1, 0, 'carriers');
+  }
   const stubbleC = collector();
   const add = (bld, colour, key) => { const g2 = bld.geometry(); if (g2) stubbleC.add(g2, colour, key); };
   add(hills, (x, y, z) => scale3(soil, 0.8 + 0.2 * noise(x * 3, z * 3, 31)), stubbleKey);
   add(stumps, (x, y, z) => scale3(stalk, 0.9 + 0.3 * noise(x * 13, z * 13 + y * 7, 37)), stubbleKey);
   add(litter, (x, y, z) => scale3(stalk, 1.0 + 0.25 * noise(x * 7, z * 7, 41)), stubbleKey);
-  add(ridges, (x, y, z) => scale3(soil, 0.62 + 0.12 * noise(x * 2, z * 2, 43)), furrowKey);
+  add(laid, (x, y, z) => scale3(stalk, 1.05 + 0.25 * noise(x * 11, z * 11, 47)), laidKey);
+  add(heaps, (x, y, z) => scale3([0.62, 0.45, 0.16], 0.85 + 0.3 * noise(x * 19, z * 19 + y * 9, 53)), laidKey);
+  add(cloths, () => [0.36, 0.27, 0.19], laidKey);
+  const maizeC = collector();
+  const addM = (bld, colour) => { const g2 = bld.geometry(); if (g2) maizeC.add(g2, colour, maizeKey); };
+  addM(stems, (x, y, z) => scale3(stalk, 0.85 + 0.25 * noise(x * 13, z * 13 + y * 3, 59)));
+  addM(blades, (x, y, z) => scale3(stalk, 1.0 + 0.25 * noise(x * 7, z * 7 + y * 5, 61)));
+  addM(ears, (x, y, z) => scale3(stalk, 1.2 + 0.15 * noise(x * 17, z * 17, 67)));
 
-  const W = wallsC.build(), D = details.build(), C = crop.build(), K = rockC.build(), SB = stubbleC.build();
+  const W = wallsC.build(), D = details.build(), C = crop.build(), K = rockC.build(), SB = stubbleC.build(), M = maizeC.build();
+  const tally = {}; for (const x of treadState.values()) tally[x] = (tally[x] ?? 0) + 1;
+  console.log(`pumatallis: treads ${Object.entries(tally).map(([k, n]) => `${n} ${k}`).join(', ')}; harvest crew ${crew.length}`);
   const NW = colN.build('walls'), NR = colN.build('roofs'), NF = colN.build('fringe'), NT = colN.build('timber');
   return {
     holes,
+    crew,
     groundAt: (x, z) => { const { u, v } = uvOf(x, z); return groundUV(u, v); },
     parts: [
       groundPart,
@@ -754,6 +860,7 @@ export function pumatallisParts() {
       { name: 'pumatallis-rock', label: 'Rock flanks of the Pumatallis', article: ARTICLE, evidence: 'sourced', ...K, surface: 'stone', collide: 'solid',
         footprint: 0.2, bias: 0.02, sky: 1 / 3, atlas: { texel: 0.15, k: 2 } },
       { name: 'pumatallis-stooks', label: 'Maize stooks', article: ARTICLE, evidence: 'choice', ...C, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 4 },
+      { name: 'pumatallis-maize', label: 'Ripe maize standing', article: ARTICLE, evidence: 'choice', ...M, collide: false, footprint: 0.04, bias: 0.01, sky: 1 / 6 },
       { name: 'pumatallis-stubble', label: 'Maize stubble', article: ARTICLE, evidence: 'choice', ...SB, collide: false, footprint: 0.04, bias: 0.01, sky: 1 / 4,
         group: 'life', tile: 25, step: [0.002, 0.002, 0.002], minor: true },
       { name: 'pumatallis-n-walls', label: 'Building N', article: ARTICLE, evidence: 'sourced', ...NW, surface: 'plaster', collide: 'solid',

@@ -30,12 +30,15 @@ export function siteParts({ LOD }) {
   const storehouses = storehouseParts({ townHole });
   anchors.push(...town.anchors);
   // The life layer seats people in the 09:00 sun: it tests the town's walls and roofs for shade.
-  const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry));
+  // Work outside the town (the Temple works, the harvest) is placed by its
+  // part and drawn by the life layer with the town's people.
+  const crews = [...temple.crew, ...(pumatallis.crew ?? [])];
+  const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry), crews);
   const parts = [
     ...terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes] }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
     ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-    ...temple.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...temple.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...water.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     // The stubble is near detail, with the life layer.
     ...pumatallis.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),

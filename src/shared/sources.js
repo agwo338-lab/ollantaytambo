@@ -79,6 +79,22 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).',
   },
+  sarmiento1572: {
+    kind: 'work',
+    cite: 'Sarmiento de Gamboa, Pedro (1907 [1572]). *History of the Incas*, trans. and ed. Clements R. Markham. Hakluyt Society, 2nd series 22. London. (Spanish text: *Historia índica*.)',
+  },
+  polo1571: {
+    kind: 'work',
+    cite: 'Polo de Ondegardo, Juan (1873 [1571]). Report on the lineage of the Incas and their conquests, tribute and harvests. In Markham, C. R. (ed. and trans.), *Narratives of the Rites and Laws of the Yncas*. London: Hakluyt Society.',
+  },
+  molina1575: {
+    kind: 'work',
+    cite: 'Molina, Cristóbal de (1873 [c. 1575]). *An Account of the Fables and Rites of the Yncas*. In Markham, C. R. (ed. and trans.), *Narratives of the Rites and Laws of the Yncas*. London: Hakluyt Society.',
+  },
+  gasparini1977es: {
+    kind: 'work',
+    cite: 'Gasparini, Graziano; Margolies, Luise (1977). *Arquitectura inka*. Caracas: Universidad Central de Venezuela, Facultad de Arquitectura y Urbanismo.',
+  },
   rowe1946: {
     kind: 'work',
     cite: 'Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.',

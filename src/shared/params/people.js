@@ -1,8 +1,10 @@
-// The people of the town on the morning of 11 June 1536: how tall, how
-// dressed, how many and doing what. Body sizes are measured on Inca-period
-// skeletons; garments follow Cobo's measurements and Rowe; who is present
-// and what they do follows the accounts of the siege of Cuzco and Guaman
-// Poma's drawings, and is a choice where no count exists. Colours are
+// The people of the town on the morning of 20 May 1520, in the maize
+// harvest: how tall, how dressed, how many and doing what. Body sizes are
+// measured on Inca-period skeletons; garments follow Cobo's measurements and
+// Rowe; who is present and what they do follows Guaman Poma's May pages,
+// Cobo and Rowe on the harvest
+// (research/ollantaytambo/2026-12-10-may-1520-harvest-and-people.md), and
+// is a choice where no count exists. Colours are
 // reflectances, linear RGB; no measured reflectance for skin or Andean
 // cloth was found, so all are choices.
 import { p } from './schema.js';
@@ -21,7 +23,7 @@ export const PEOPLE = {
   tunic: p('Man\'s tunic (uncu), width and drop', [0.73, 0.83], 'm', 'sourced', 'cobo1895',
     'Cobo Bk. 14 ch. 2: woven 3½ palmos wide and two varas long, folded, sleeveless, reaching to three or four fingers above the knee. Met tunics are 0.73–0.87 m wide.'),
   cloak: p('Man\'s cloak (yacolla), length and width', [1.88, 1.46], 'm', 'sourced', 'cobo1895',
-    'Cobo Bk. 14 ch. 2: 2¼ by 1¾ varas, knotted on the left shoulder; Rowe (1946, p. 234) about 1.9 × 1.5 m. Worn at 09:00 in June, when mornings are cold.'),
+    'Cobo Bk. 14 ch. 2: 2¼ by 1¾ varas, knotted on the left shoulder; Rowe (1946, p. 234) about 1.9 × 1.5 m. Worn at 09:00 in May, when mornings are cold (frost on clear nights, about 8–12 °C at nine; May research, low confidence).'),
   shawlOff: p('Share of working women without the shawl (lliclla)', 0.85, '', 'inferred', 'cobo1895',
     'Cobo Bk. 14 ch. 2: women take the lliclla off to work and at home; worn in the street and when travelling.'),
   llautu: p('Headband (llautu) width', [0.05, 0.08], 'm', 'inferred', 'cobo1895',
@@ -31,19 +33,19 @@ export const PEOPLE = {
     champi: p('Star-headed mace (champi), shaft length', 1.0, 'm', 'sourced', 'rowe1946',
       'Rowe 1946, p. 275: about 1 m; Cobo Bk. 14 ch. 9: from cane length to lance length; copper head with six points.'),
     shield: p('Small round back shield, diameter', 0.4, 'm', 'choice', 'cobo1895', 'Cobo Bk. 14 ch. 9: small round rodelas of palm slats and cotton worn on the back; size a choice.'),
-    armed: p('Armed men in the town', [2, 4], 'count', 'choice', 'pizarro1571',
-      'No standing garrison: the adult men were levied to Cuzco (Titu Cusi; Pizarro p. 141). A few sentries and runners. Quilted cotton, sling, mace and round shield after Cobo Bk. 14 ch. 9 and Guaman Poma p. 196.'),
+    armed: p('Armed men in the town', [1, 3], 'count', 'choice', 'rowe1946',
+      'Rowe 1946 p. 278: the only standing army was the Inca\'s bodyguard; no garrison is attested at an estate behind the frontiers, and the court is in the north with Huayna Capac. A few guards of the estate\'s stewards. Quilted cotton, sling, mace and round shield after Cobo Bk. 14 ch. 9 and Guaman Poma p. 196.'),
   },
   density: {
     court: p('People in a kancha court at 09:00', [4, 9], 'count', 'choice', null,
-      'About 26 residents per kancha (Protzen\'s ~1,000 over about 38 kanchas), fewer with the men away; most adults working in the court in the morning.'),
+      'About 26 residents per kancha (Protzen\'s ~1,000 over about 38 kanchas); in the harvest about half the working adults are at the fields at 09:00 (May research).'),
     street: p('People per 100 m of street', [4, 8], 'count', 'choice', null, 'Streets between blank walls are thoroughfares: people carrying, spinning as they walk, herding.'),
-    plaza: p('People in the plaza at 09:00', [15, 30], 'count', 'choice', null, 'Not a market: a few groups talking or seated, a halted llama train and its drivers, one or two officials.'),
+    plaza: p('People in the plaza at 09:00', [15, 30], 'count', 'choice', null, 'Not a market: a few groups talking or seated, a halted llama train and its drivers, one or two officials; in the harvest, loads of maize passing to the houses and stores (Guaman Poma p. [246]: a file of loaded men to the deposit).'),
   },
-  present: p('Shares of the people present: children, women, men, elderly, officials, armed', [0.35, 0.3, 0.15, 0.12, 0.05, 0.03], '', 'choice', 'tituCusi1570',
-    'The adult men mostly with the army at Cuzco or Calca (Titu Cusi; Relación del sitio; Pizarro p. 141). Guaman Poma\'s census age classes (pp. 195–236). No count exists for the town.'),
-  manco: p('Probability that Manco Inca was in the town on 11 June', 0.25, '', 'inferred', 'tituCusi1570',
-    'Titu Cusi and the Relación del sitio place him at Calca through the first siege; Pizarro has the court at Tambo only from about September. The model shows the town without him, and nothing of the fortress works, levy or prisoners of the following months.'),
+  present: p('Shares of the people present: children, women, men, elderly, officials, armed', [0.32, 0.28, 0.22, 0.12, 0.04, 0.02], '', 'choice', 'rowe1946',
+    'In the harvest men and women reap together (Rowe 1946 p. 213), so the town at 09:00 holds those not at the fields: children, the old, women and men husking and storing, carriers bringing loads in. About 15 % of the estate\'s men away on Huayna Capac\'s campaigns or other labour turns (no source gives the share). Guaman Poma\'s census age classes (pp. 195–236). No count exists for the town.'),
+  inca: p('Where the Inca was on 20 May 1520', 'in the north (Quito, Tumipampa) with the court and army; Ollantaytambo held by Pachacuti\'s descent group (Hatun Ayllu, also Iñaca Panaca)', '', 'inferred', 'sarmiento1572',
+    'Sarmiento (chs. LIX–LXII) has Huayna Capac levy from all four quarters and campaign in the north until his death; Betanzos\'s six years at Quito puts the departure near 1520–22. No source fixes his whereabouts that month. The estate stayed with Pachacuti\'s descent group (Protzen). The model shows no royal household.'),
   skin: p('Skin albedo', [0.26, 0.115, 0.055], 'linear RGB', 'choice', null, 'Sun-weathered; no measured reflectance used.'),
   skinTone: p('Spread of skin albedo between people (factor, low and high)', [0.78, 1.12], '', 'choice', null,
     'Lighter and darker individuals, with a slight shift in warmth; lips and cheeks a little redder. No measurement.'),

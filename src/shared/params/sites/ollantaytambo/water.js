@@ -15,8 +15,8 @@ export const WATER = {
   system: {
     fountains: p('Fountains of the Inkamisana, Fountain House and Princess Fountain complexes', 16, 'count', 'sourced', 'doranThesis',
       'Twelve finished and working, four unfinished (4B, 4C, 5A, 5B), in three groups joined by buried conduits, open channels and drop structures (Doran, abstract and p. 5). The model builds all sixteen.'),
-    runningInJune: p('Fountains running at 09:00 on 11 June 1536', 'the twelve finished fountains running, the four unfinished dry', '', 'inferred', 'sollnerThesis',
-      'The supply is river and stream water (the Patacancha by the Huaca and Manyaraki canals, perhaps the Bandolista canal from Media Luna), not rain: June rainfall at Urubamba is about 2 mm, and Sollner found no spring source. The fountains were measured running in the dry-season field seasons of 2011 and 2012. The Inca supply route and its June flow are not demonstrated.'),
+    running: p('Fountains running at 09:00 on 20 May 1520', 'the twelve finished fountains running, the four unfinished dry', '', 'inferred', 'sollnerThesis',
+      'The supply is river and stream water (the Patacancha by the Huaca and Manyaraki canals, perhaps the Bandolista canal from Media Luna), not rain: the rains end in April and May rainfall at Urubamba is small, and Sollner found no spring source. The fountains were measured running in the dry-season field seasons of 2011 and 2012. The Inca supply route and its June flow are not demonstrated.'),
     stone: p('Stone of the fountains', 'light-grey unaltered biotitic andesite, brought from elsewhere', '', 'sourced', 'protzen2014',
       'Ch. 6: no deposit near Ollantaytambo; "sólo se hicieron con ellas fuentes, mas no edificios". A general statement for the fountains of Ollantaytambo; the grey of the Princess Fountain block in photographs agrees.'),
     groundLevel: p('Ground at the fountains', 'the present ground of the elevation model', '', 'choice', 'doranThesis',

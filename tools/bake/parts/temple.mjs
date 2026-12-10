@@ -570,11 +570,109 @@ export function templeParts() {
     }
   }
 
+  // --- The work gang of 20 May 1520 (temple.js, state1520, crew) ---------------
+  // Masons with hammerstones at the reused blocks of the side walls and at
+  // the loose blocks, labourers carrying water and chips, overseers. The
+  // people are drawn by the life layer (crew spots); the fresh chips at the
+  // foot of the work are near detail and go with it.
+  const crew = [];
+  const chipsC = collector();
+  {
+    const rc = random(1520);
+    const C = T.crew;
+    const clear = (x, z, r = 0.5) => !stoneSpots.some((q) => Math.hypot(q.x - x, q.z - z) < q.r - 0.25)
+      && !crew.some((q) => Math.hypot(q.x - x, q.z - z) < r);
+    const onSite = (x, z) => inRing(platformRing, x, z) || inRing(foreRing, x, z) || ringDistance(foreRing, x, z) < 4;
+    const faceTo = (x, z, tx, tz) => { const l = Math.hypot(tx - x, tz - z) || 1; return { x: (tx - x) / l, z: (tz - z) / l }; };
+    const worksites = [];
+    const addMason = (x, z, f, pose) => {
+      if (!clear(x, z) || !onSite(x, z)) return false;
+      crew.push({ kind: 'man', pose, x, z, y: groundAt(x, z), f, feature: 'masons', hold: 'hammerstone' });
+      return true;
+    };
+    // At the loose blocks: on the long sides, facing the stone.
+    const order = looseFeatures.filter((lf) => lf.id !== 'loose-15').map((lf) => ({ lf, k: rc() })).sort((p, q) => p.k - q.k).map((p) => p.lf);
+    let masons = 0;
+    for (const lf of order) {
+      if (masons >= C.masons * 0.6) break;
+      const c = lf.points[0], len = lf.attr('length'), wid = lf.attr('width'), hgt = lf.attr('height'), br = lf.attr('bearing');
+      const e = { x: Math.sin(br * RAD), z: -Math.cos(br * RAD) }, n = { x: -e.z, z: e.x };
+      const slots = [];
+      for (const side of [-1, 1]) for (const t of len > 2.4 ? [-0.3, 0, 0.3] : [-0.2, 0.2]) slots.push({ side, t });
+      let here = 0;
+      const want = 2 + Math.floor(rc() * Math.min(4, slots.length - 1));
+      for (const { side, t } of slots.sort(() => rc() - 0.5)) {
+        if (here >= want) break;
+        const d = wid / 2 + 0.5 + 0.1 * rc();
+        const x = c.x + e.x * t * len + n.x * side * d, z = c.z + e.z * t * len + n.z * side * d;
+        const pose = hgt < 0.75 ? (rc() < 0.5 ? 'work' : 'squat') : 'stoop';
+        if (addMason(x, z, { x: -n.x * side, z: -n.z * side }, pose)) here++;
+      }
+      if (here) { worksites.push({ x: c.x, z: c.z, r: Math.max(len, wid) / 2 }); masons += here; }
+    }
+    // At the side walls of reused blocks: standing at the outer face.
+    for (const W2 of [SW, NE]) {
+      for (let s2 = 1.2; s2 < W2.len - 0.8 && masons < C.masons; s2 += 1.1 + 0.6 * rc()) {
+        if (rc() < 0.35) continue;
+        const q = W2.at(s2, HALF + 0.55), w = xz(q.u, q.v), o = W2.at(s2, 0), wo = xz(o.u, o.v);
+        if (addMason(w.x, w.z, faceTo(w.x, w.z, wo.x, wo.z), rc() < 0.7 ? 'stand' : 'stoop')) { masons++; worksites.push({ x: wo.x, z: wo.z, r: 0.8 }); }
+      }
+    }
+    // Labourers: water and chicha in jars, chips carried off in sacks.
+    const freeSpot = (tries = 40) => {
+      for (let k = 0; k < tries; k++) {
+        const ring = rc() < 0.6 ? foreRing : platformRing;
+        const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
+        const x = Math.min(...xs) + rc() * (Math.max(...xs) - Math.min(...xs)), z = Math.min(...zs) + rc() * (Math.max(...zs) - Math.min(...zs));
+        if (inRing(ring, x, z) && clear(x, z, 0.9)) return { x, z };
+      }
+      return null;
+    };
+    for (let k = 0; k < C.labourers; k++) {
+      const p = freeSpot(); if (!p) continue;
+      const a = rc() * 2 * Math.PI, jar = k % 3 !== 2;
+      crew.push({ kind: jar && rc() < 0.4 ? 'woman' : 'man', pose: 'carry', x: p.x, z: p.z, y: groundAt(p.x, p.z), f: { x: Math.cos(a), z: Math.sin(a) },
+        feature: 'labourers', load: jar ? 'jar' : 'sack' });
+    }
+    // Overseers: at the forecourt, facing the wall.
+    for (let k = 0; k < C.overseers; k++) {
+      const q = xz(2 + k * 4 + rc() * 2, 3.5 + rc() * 2.5);
+      if (!clear(q.x, q.z, 1.2)) continue;
+      const tgt = xz(6, 0);
+      crew.push({ kind: 'man', pose: k === 0 ? 'talk' : 'stand', x: q.x, z: q.z, y: groundAt(q.x, q.z), f: faceTo(q.x, q.z, tgt.x, tgt.z), feature: 'overseer', role: 'official' });
+    }
+    // Fresh chips and dust round each piece of work.
+    const [nChips, spread] = T.chips;
+    const chipKey = entry('chips', 'Fresh chips of rhyolite from the dressing', 'inferred', 'Protzen ch. 8 and 10: hammerstone dressing; amount a choice');
+    const P2 = [], I2 = [];
+    for (const w of worksites) {
+      for (let k = 0; k < nChips * (w.r > 1 ? 1 : 0.5); k++) {
+        const a = rc() * 2 * Math.PI, d = w.r + 0.1 + spread * Math.pow(rc(), 1.6);
+        const x = w.x + Math.cos(a) * d, z = w.z + Math.sin(a) * d;
+        if (!onSite(x, z) || stoneSpots.some((q) => Math.hypot(q.x - x, q.z - z) < q.r - 0.45)) continue;
+        const y = groundAt(x, z) + 0.012, sz = 0.02 + 0.05 * rc() * rc(), b = rc() * 2 * Math.PI, base = P2.length / 3;
+        for (let j = 0; j < 3; j++) { const t = b + j * 2.1 + 0.4 * rc(); P2.push(x + Math.cos(t) * sz, y + 0.01 * rc(), z + Math.sin(t) * sz); }
+        I2.push(base, base + 2, base + 1);
+      }
+    }
+    if (I2.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(P2.length / 3).fill(0).flatMap(() => [0, 1, 0]), 3));
+      g.setIndex(I2);
+      chipsC.add(g, (x, y, z) => scale3(rh, 1.25 + 0.2 * noise(x * 11, z * 11, 51)), chipKey);
+    }
+    console.log(`temple: work gang of ${crew.length} (${masons} masons) at ${worksites.length} pieces of work`);
+  }
+
   const stone = { surface: 'stone', collide: 'solid', article: ARTICLE };
   return {
     holes: [BOX],
     groundAt,
+    crew,
     parts: [
+      { name: 'temple-chips', label: 'Fresh chips of rhyolite', evidence: 'inferred', ...chipsC.build(), collide: false, article: ARTICLE,
+        group: 'life', tile: 25, step: [0.002, 0.002, 0.002], footprint: 0.04, bias: 0.01, sky: 1 / 4, minor: true },
       groundPart,
       { name: 'temple-monoliths', label: 'Wall of the Six Monoliths', evidence: 'measured', ...wall.build(), ...stone,
         footprint: 0.08, bias: 0.01, sky: 0.5, atlas: { texel: 0.04, k: 2 }, smooth: { radius: 2, vertical: 0.5 } },

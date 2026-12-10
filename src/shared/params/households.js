@@ -1,21 +1,24 @@
-// Households at 09:00 on 11 June 1536: who is at home, what each household is
+// Households at 09:00 on 20 May 1520, in the maize harvest: who is at home, what each household is
 // doing, and the things each task puts on the ground. The courts are built
 // from these, so that every person and object there belongs to a task in
 // progress or just done. Research: research/empire/2026-12-08-daily-round.md (the
 // day and the scene cards), 2026-12-08-activity-traces.md (the steps of each
 // task and what they leave) and 2026-12-08-household-activity-areas.md
-// (where work and refuse sat in excavated courts).
+// (where work and refuse sat in excavated courts); the May values from
+// research/ollantaytambo/2026-12-10-may-1520-harvest-and-people.md.
 import { p } from './schema.js';
 
 export const HOUSEHOLDS = {
   title: 'Households',
   present: {
-    woman: p('Share of households with the woman of the house at home', 0.9, '', 'choice', 'guamanPoma1615',
-      'The rest are at the fields, the water or the stores (Poma\'s June: potatoes dug, stores carried in); their doorway is closed with the cane hurdle and stones (Cobo Bk. 14 ch. 3).'),
+    woman: p('Share of households with the woman of the house at home', 0.5, '', 'choice', 'rowe1946',
+      'In May men and women reap together (Rowe 1946 p. 213) and the women carry the cut stalks (Guaman Poma p. [1154]), so at 09:00 half the households are at the fields (May research: about 45 % with no working adult at the house). The rest shell, sort and store the maize brought in. An absent household\'s doorway is closed with the cane hurdle and stones (Cobo Bk. 14 ch. 3).'),
     children: p('Children at home per household', [0, 3], 'count', 'inferred', 'guamanPoma1615',
-      'Poma pp. 205–236: girls of 5–9 serve at home and mind the small ones, older girls herd, cook and fetch; most boys of 9–12 are out snaring birds and herding. About 26 residents per kancha (Protzen) with the men away.'),
-    old: p('Share of households with an old person at home', 0.55, '', 'inferred', 'guamanPoma1615', 'Poma pp. 199–201, 220–222: the old sit at the door, mind children, keep the guinea pigs and ducks, twist cord.'),
-    man: p('Share of households with an adult man at home', 0.15, '', 'choice', 'tituCusi1570', 'The adult men mostly levied to the siege of Cuzco (people research); the few at home are old, craftsmen or excused.'),
+      'Poma pp. 205–236: girls of 5–9 serve at home and mind the small ones, older girls herd, cook and fetch; most boys of 9–12 are out snaring birds and herding. About 26 residents per kancha (Protzen).'),
+    old: p('Share of households with an old person at home', 0.65, '', 'inferred', 'guamanPoma1615', 'Poma pp. 199–201, 220–222: the old sit at the door, mind children, keep the guinea pigs and ducks, twist cord; in the harvest they keep the house while the adults are at the fields (May research).'),
+    oldHusk: p('Share of households without the woman at home where an old person shells the harvest', 0.7, '', 'choice', 'guamanPoma1615', 'Poma pp. 199–201, 220–222: the old keep the house and do light work; in May the shelling and sorting of the harvest (p. [1153]) is such work.'),
+    man: p('Share of households with an adult man at home', 0.25, '', 'choice', 'rowe1946',
+      'Most men are reaping or carrying (Rowe 1946 p. 213; Guaman Poma p. [1153]); some are away on Huayna Capac\'s northern campaigns or other turns of labour service (about 15 %, range 8–25 %: no source gives the Cuzco-valley share). Those at home are craftsmen, the excused, or men husking and storing the maize brought in.'),
     infant: p('Share of households with an infant', 0.35, '', 'choice', null, 'Infant placement: cradle on the ground (0.5), on the back in the shawl (0.35), toddler in the pit (0.15), after Cobo Bk. 14 ch. 6 and Garcilaso Bk. IV ch. 12.'),
     infantPlace: p('Infant placement: cradle on the ground, on the back, toddler in the pit', [0.5, 0.35, 0.15], '', 'inferred', 'cobo1895',
       'Cobo Bk. 14 ch. 6: the cradle carried on the back and set on its feet by the mother at work; Garcilaso Bk. IV ch. 12: never in arms; the crawling child put in a rag-lined pit with toys.'),
@@ -31,15 +34,15 @@ export const HOUSEHOLDS = {
       'No source gives shares or a gradient. Graded by distance to the plaza, after the Inca practice of ordering rank by nearness to the central space (comparison, not tied to a source read).'),
     north: p('Northern fieldstone blocks: lodging and service compounds, households of the commoner kit', 1, 'flag', 'inferred', 'protzen2014',
       'Protzen pp. 119–120, 474: unwalled, irregular, large buildings, no occupants named; their use against the south is an open question. Read here as service and lodging space.'),
-    northEmpty: p('Share of northern households away from their doors (lodgers, corvée)', 0.3, '', 'choice', null, 'Lodging space stands half empty with the levy away.'),
+    northEmpty: p('Share of northern households away from their doors (lodgers, corvée)', 0.1, '', 'choice', null, 'Lodging and service space is full in the harvest and with the Temple works going on: crews come in to the estate (May research).'),
     band: {
       centre: p('Painted band: height of its middle above the floor (mid-niche)', 1.8, 'm', 'inferred', 'protzen2014',
         'Ch. 13, Fig. 13.24: at Choqana a black band runs across the wall and through a niche at mid-niche height; niche sill 1.35 m and height 0.9 m here.'),
       width: p('Painted band: width', 0.13, 'm', 'choice', 'protzen2014', 'Not given; 0.12–0.15 m proposed in the painted-wares research §2.2.'),
       colour: p('Painted band: black over clay plaster, linear albedo', [0.035, 0.03, 0.027], 'linear RGB', 'choice', null, 'No measurement; a dull carbon black.'),
     },
-    hallLodged: p('Share of bays in the great halls with someone\'s bedding and gear', 0.3, '', 'choice', 'morris2013',
-      'Morris reads the halls of the provincial centres as lodging for soldiers and corvée workers; with the levy away in June 1536 few are lodged.'),
+    hallLodged: p('Share of bays in the great halls with someone\'s bedding and gear', 0.6, '', 'choice', 'morris2013',
+      'Morris reads the halls of the provincial centres as lodging for soldiers and corvée workers; in the harvest of 1520, with the Temple works going on, most bays hold the gear of people doing their turn of labour, who are out at work at 09:00.'),
     servants: p('Servants about a lord: serving girls and women, an old doorkeeper', [2, 3], 'count', 'choice', 'guamanPoma1615',
       'Guaman Poma\'s age grades: girls of about nine serve noblewomen, old men keep doors. No count in any source.'),
     duho: p('Duho, at most one per kancha, in a lord\'s household', 1, 'count', 'sourced', 'cobo1895',
@@ -64,37 +67,37 @@ export const HOUSEHOLDS = {
   cards: {
     meal: p('Meal just ending by the door', 0.22, '', 'sourced', 'cobo1895',
       'Cobo Bk. 14 ch. 5 and Garcilaso Bk. VI ch. 1: the main meal "a las ocho ó nueve de la mañana", eaten on the bare ground, knees drawn up; the woman serves from her pots, behind her husband back to back when he is there. Plates of clay and wood, gourds, cups (kero). Placement at the door is inferred.'),
-    textile: p('Spinning and weaving at the door', 0.26, '', 'sourced', 'cobo1895',
-      'Cobo Bk. 14 ch. 11: the loom set up outside the door or in the patio; spinning seated with the spindle resting in a small dish, or walking; Poma\'s June "la fuerza de texer". Women in company (Garcilaso Bk. IV ch. 13).'),
+    textile: p('Spinning and weaving at the door', 0.2, '', 'sourced', 'cobo1895',
+      'Cobo Bk. 14 ch. 11: the loom set up outside the door or in the patio; spinning seated with the spindle resting in a small dish, or walking; in Poma\'s May (p. [1153]) community cloth is woven. Women in company (Garcilaso Bk. IV ch. 13).'),
     grind: p('Grinding and cooking', 0.08, '', 'sourced', 'cobo1895', 'Cobo Bk. 14 ch. 4: the half-moon rocker on a broad flat stone, rocked by its horns; flour sifted by hand on a cloth (Cobo Bk. 4).'),
-    harvest: p('Shelling and sorting the harvest', 0.14, '', 'inferred', 'guamanPoma1615',
-      'Poma\'s May and June pages: harvest carried in and stored, stores counted in June. Kernels by hand onto a cloth (Cobo Bk. 4: once one kernel is out the rest follow); colours and cob sizes from Cobo; sorting by colour inferred.'),
+    harvest: p('Husking, shelling and sorting the harvest', 0.26, '', 'sourced', 'guamanPoma1615',
+      'Poma p. [1153], May: the maize heaped, husked and shelled and sorted into four lots (seed, first-class, empty, grub-eaten); p. [247]: Aymoray, the food carried to house and store. Rowe 1946 p. 213: the grain taken from the ears and stored in the house. Kernels by hand onto a cloth (Cobo Bk. 4); colours and cob sizes from Cobo.'),
     brew: p('Brewing chicha', 0.05, '', 'inferred', 'cobo1895',
       'Cobo Bk. 14 ch. 4: 4–6 arrobas brewed about weekly, kept in jars, the only liquid in the house; chewed-maize chicha (Cobo Bk. 4), sprouted-maize sora banned by the Incas (Garcilaso Bk. VIII). Outdoor fire after Cane 2011 (a patio hearth in two of 28 Mantaro compounds).'),
     childcare: p('Minding the small children', 0.08, '', 'sourced', 'guamanPoma1615', 'Poma pp. 209, 232: girls of 5–9 rock cradles and amuse the crawling babies; the grandmother helps.'),
-    repair: p('Repairs and cord work', 0.04, '', 'inferred', 'guamanPoma1615', 'Poma p. 1156: June is the month to raise and roof houses; ropes of ichu (Cobo Bk. 4); old men twist cord (Poma p. 199).'),
-    rest: p('Resting and visiting', 0.07, '', 'inferred', 'garcilaso1609', 'Garcilaso Bk. IV ch. 13: women visit each other with their spinning; elders sit through the day (Cobo Bk. 14 ch. 5).'),
+    repair: p('Repairs and cord work', 0.02, '', 'inferred', 'guamanPoma1615', 'Raising and roofing houses is June work (Poma p. 1156), so in May only cord: ropes of ichu (Cobo Bk. 4); old men twist cord (Poma p. 199).'),
+    rest: p('Resting and visiting', 0.04, '', 'inferred', 'garcilaso1609', 'Garcilaso Bk. IV ch. 13: women visit each other with their spinning; elders sit through the day (Cobo Bk. 14 ch. 5).'),
     empty: p('Nobody in front of the house', 0.06, '', 'choice', 'cobo1895', 'Household indoors or away; the doorway shut with the cane hurdle, stones propped against it to show nobody is home (Cobo Bk. 14 ch. 3).'),
-    inspect: p('Officials counting the household\'s stores (per court)', 0.06, '', 'choice', 'guamanPoma1615',
-      'Poma p. 249: in June officials take account of each house\'s food, herbs, firewood, straw, guinea pigs and ducks. One court in about sixteen; the official with a knotted-cord recorder (khipu) at a door, the stores brought out.'),
+    inspect: p('Officials counting the household\'s stores (per court)', 0.04, '', 'choice', 'guamanPoma1615',
+      'Poma p. [247]: in May the communities\' stores and herds are inspected; the count house by house (food, herbs, firewood, straw, guinea pigs, ducks) is his June (p. 249). One court in about twenty-five; the official with a knotted-cord recorder (khipu) at a door, the stores brought out.'),
   },
   // What every household's front shows besides its task: the last steps done.
   traces: {
     water: p('Share of households with a jar of water just carried in, set down by the door', 0.3, '', 'inferred', 'cobo1895',
       'Cobo Bk. 14 ch. 4: no water kept in the house ("ni aun agua"), so water is fetched as needed from the street channels by girls and women (Poma p. 232); a carried jar stands at the door, never a storage tank.'),
-    sweep: p('Share of households whose door front was swept this morning', 0.6, '', 'inferred', 'guamanPoma1615',
-      'Poma pp. 228, 232, 1156: girls clean the house; June the month of cleaning houses, streets and plazas before the inspection. A swept fan before the door and a small heap of sweepings at the wall.'),
+    sweep: p('Share of households whose door front was swept this morning', 0.45, '', 'inferred', 'guamanPoma1615',
+      'Poma pp. 228, 232: girls clean the house each day. A swept fan before the door and a small heap of sweepings at the wall.'),
     broom: p('Ichu broom: length, thickness', [0.8, 0.1], 'm', 'choice', 'cobo1895', 'Material not recorded; Cobo Bk. 4 lists the ichu kinds used for mats and ropes. A handleless bundle tied with cord.'),
-    fodder: p('Share of households with a bundle of cut grass or maize leaves at the door for the guinea pigs', 0.25, '', 'inferred', 'cobo1895',
-      'Cobo Bk. 4: maize leaves "maravilloso pasto"; cuy kept indoors (Cobo Bk. 9 ch. 46), counted in June (Poma p. 249).'),
-    tools: p('Share of households with a foot plough (taclla) leaning by the door', 0.3, '', 'inferred', 'cobo1895',
-      'Cobo (1890–95 ed., vol. IV p. 190): a staff as thick as the wrist and a little over two cubits, hooked handle and footrest; potatoes dug in June (Poma p. 1156).'),
+    fodder: p('Share of households with a bundle of cut grass or maize leaves at the door for the guinea pigs', 0.4, '', 'inferred', 'cobo1895',
+      'Cobo Bk. 4: maize leaves "maravilloso pasto", plentiful in the harvest; cuy kept indoors (Cobo Bk. 9 ch. 46).'),
+    tools: p('Share of households with a foot plough (taclla) leaning by the door', 0.15, '', 'inferred', 'cobo1895',
+      'Cobo (1890–95 ed., vol. IV p. 190): a staff as thick as the wrist and a little over two cubits, hooked handle and footrest; in May most are out at the fields with their owners, so few stand at the door.'),
     taclla: p('Foot plough (taclla) length', 1.1, 'm', 'sourced', 'cobo1895', 'Cobo: "poco más de dos codos" (about 0.9–1.0 m) plus the hooked handle; Rowe gives about 1.8 m.'),
     fuelAtHand: p('Twigs and dung cakes at a cooking door', [4, 8], 'count', 'sourced', 'cobo1895', 'Cobo Bk. 14 ch. 4: never more than two sticks put in by their ends; fuel is scarce, so only a few twigs and cakes lie at hand.'),
   },
   court: {
     midden: p('Ash and sweepings patches per court, at a wall foot or corner', [0, 2], 'count', 'inferred', 'cane2011',
-      'Cane 2011 (Mantaro compounds): middens along patio walls and in corners, never in the middle; ash tipped beside a doorway. Kept small (choice): June is the month of cleaning (Poma p. 1156).'),
+      'Cane 2011 (Mantaro compounds): middens along patio walls and in corners, never in the middle; ash tipped beside a doorway. Kept small (choice).'),
     middenWidth: p('Width of an ash and sweepings patch', [0.5, 1.0], 'm', 'choice', null, 'Not measured anywhere.'),
     outdoorFire: p('Share of courts with a fire burning in a corner', 0.25, '', 'choice', 'cane2011', 'Two of 28 Mantaro patio groups had a patio hearth; here the brewing fire and one cooking corner.'),
     clearPath: p('Width kept clear from the gate to the doors', 2.0, 'm', 'choice', null, 'Courts are the passage to four to eight doors; Cane notes trampled, debris-poor patio centres.'),
