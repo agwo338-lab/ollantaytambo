@@ -545,7 +545,42 @@ surface reflectances in red, green and blue.
 | Rock and scree | (0.1, 0.087, 0.072) | Measured[^sentinel2] |  |
 | Wooded river margins | (0.048, 0.05, 0.034) | Inferred[^sentinel2] |  |
 | High-altitude bog | (0.05, 0.062, 0.038) | Inferred[^sentinel2] |  |
+| Montane cloud forest canopy (Machu Picchu) | (0.024, 0.034, 0.019) | Measured[^sentinel2] | Median of the WorldCover tree pixels of the Machu Picchu tile in a June–July 2023 composite (sunlit observations only, 1.5 million pixels); 0.021–0.028 red from 3,200 m to below 2,200 m. |
 | River water | (0.046, 0.056, 0.06) | Inferred[^sentinel2] | Measured body reflectance (0.028, 0.034, 0.022) plus a diffuse equivalent of reflected sky. |
+
+## Ground cover rules: Ollantaytambo
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Reading of modern land cover | dry valley | Modelling choice | Modern built-up land and floor plantations become fields, slope plantations become native scrub woodland, woody growth along watercourses stays as a riparian strip; grass on level floor below the field ceiling becomes fields. |
+| Steepest ground counted as valley floor | 10° | Modelling choice |  |
+| Steepest modern built-up ground that becomes fields | 12° | Modelling choice | Steeper built-up ground becomes slope grass. |
+| Steepest open grass that becomes fields | 6° | Modelling choice |  |
+| Highest valley floor taken as fields | 3300 m | Modelling choice | About the upper limit of the floor and terrace cultivation round the town (research/ollantaytambo/2026-12-07-ground-and-vegetation-appearance.md, terraces to about 3,300 m). |
+| Reach of woody riparian growth from a watercourse: on the valley floor, elsewhere | (50, 30) m | Modelling choice | Shrubs take the second value everywhere. |
+| Height band over which slope grass turns to puna grassland | (3900, 4300) m | Modelling choice |  |
+| River widths by OpenStreetMap name; other rivers | (Río Urubamba, 18); (Río Patacancha, 6); (other, 4) m | Modelling choice | Streams count for distance to water only. Low-water widths are unsourced (the research notes recall the Urubamba at 20–40 m). |
+| Tree crowns on the valley floor lowered to the ground | true | Modelling choice | The groves and tree rows on the fields were planted after the conquest; see Terrain. |
+| Trees, shrubs and cacti placed | true | Modelling choice | The species of the dry valley (Trees and shrubs). |
+
+## Ground cover rules: Machu Picchu
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Reading of modern land cover | cloud forest | Modelling choice | Modern tree cover stays montane forest: the gorge has no valley-floor fields to recover and its forest is taken as native (recollection: the sanctuary has been protected since 1981; plantations were not checked). Modern built-up land (Aguas Calientes, the road, the hydroelectric works) returns to forest, or to riparian growth by the river; inside the outline of the archaeological site (OpenStreetMap way 157376572) everything but water and bare rock (lawns, trees, built-up ground) becomes worked terraces, without the tint of today's mown grass. Grass and shrub outside the site stay as they are. |
+| Steepest ground counted as valley floor | 10° | Modelling choice | Cropland on it stays field; elsewhere terraces. |
+| Reach of woody riparian growth from a watercourse | 30 m | Modelling choice | Trees and shrubs within it, and built-up ground on the floor, become riparian growth. |
+| Height band over which grass turns to puna grassland | (3900, 4300) m | Modelling choice | As at Ollantaytambo. The grass above the forest starts near 3,700 m here; the two albedos differ little. |
+| River widths by OpenStreetMap name; other rivers | (Río Urubamba, 20); (other, 4) m | Modelling choice | WorldCover's water pixels give a mean of 7 m over the 15 km of channel within 2.5 km of the site, an underestimate where the gorge and the forest shade the river; 20 m is a choice for June low water. |
+| Tree crowns on the valley floor lowered to the ground | false | Modelling choice | The elevation model is a surface model, so the forest's crowns are its surface on the slopes and floor. No trees are modelled here yet, so the crowns stay and stand for the forest. |
+| Trees, shrubs and cacti placed | false | Modelling choice | The modelled species are those of the dry valley (willow, molle, kiswar, cacti); the cloud forest's trees are not modelled yet, and the forest shows as the ground's colour on the canopy surface. |
+
+## Terrain: Machu Picchu
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Summits raised to their recorded heights (name, longitude, latitude, height) | (Huayna Picchu, -72.5459857, -13.1566647, 2693); (Machu Picchu mountain, -72.5418769, -13.1747287, 3061); (Putucusi, -72.5347568, -13.1572656, 2620) m | Documented[^osm] | OpenStreetMap nodes 1696000048, 1337820969 and 966961221 and their `ele` tags. Published heights differ by a few tens of metres (Huayna Picchu is often given as about 2,720 m; unsourced recollection); the surface model reads 2,549, 3,000 and 2,519 m at its highest nodes nearby. |
+| Radius of the summit correction | 250 m | Modelling choice | Each summit node is raised to its recorded height and the correction falls off with the square of the distance to nothing at this radius, so the peak sharpens without moving the ridges and saddles round it (the saddle between Huayna Picchu and the llaqta lies about 600 m from the summit). |
 
 ## Trees and shrubs
 
@@ -608,12 +643,12 @@ surface reflectances in red, green and blue.
 [^cobo1895]: Cobo, Bernabé (1890–95 [c. 1653]). *Historia del Nuevo Mundo*, ed. Marcos Jiménez de la Espada, 4 vols. Seville: Sociedad de Bibliófilos Andaluces. Bk. 13 ch. 27 and Bk. 14 chs. 2, 4, 11 (vol. 4).
 [^commonsThatch2014]: RG72 (2014). Photographs on Wikimedia Commons, CC BY-SA 4.0: "Domo kun fragmittegmento en Maĉupikĉuo.jpg" (6 Aug 2014, a reconstructed thatched roof at Machu Picchu) and "Nacia Arkeologia Parko Ollantaytambo 23.jpg" (7 Aug 2014, an aged thatched roof in the Ollantaytambo park). Used as visual reference only.
 [^squier1877]: Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers. Pp. 392–395, the Sondor-huasi at Azángaro, with Garcilaso and Cieza on Inca roofs.
-[^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023, via Earth Search (Element 84).
+[^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023 (six scenes per site), via Earth Search (Element 84).
 [^hanzalova2014]: Hanzalová, K.; Klokočník, J.; Kostelecký, J. (2014). "New knowledge in determining the astronomical orientation of Incas object in Ollantaytambo, Peru". *The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences* XL-5: 273–278. doi:10.5194/isprsarchives-XL-5-273-2014.
 [^doranThesis]: Doran, B. *The Hydraulic Analysis and Simulation of the Inkamisana at Ollantaytambo, Peru*. MS thesis, University of Virginia (fieldwork 2011–2012). https://libraetd.lib.virginia.edu/public_view/4t64gn39h
 [^sollnerThesis]: Sollner, J. *Paleohydrology of the Incamisana Watershed and Mountain Canal System at Ollantaytambo, Peru*. MS thesis, University of Virginia. https://libraetd.lib.virginia.edu/public_view/9019s265v
 [^commonsStevage]: Stevage (2009). "Ollantaytambo bath of the princess Stevage.jpg", photograph, 12 January 2009. Wikimedia Commons, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Ollantaytambo_bath_of_the_princess_Stevage.jpg
-[^osm]: OpenStreetMap contributors. Streets and waterways of Ollantaytambo, retrieved 2026.
+[^osm]: OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, walls and the site outline of Machu Picchu; retrieved 2026.
 [^copernicusDem]: Copernicus GLO-30 Digital Elevation Model, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM.
 [^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
 [^wright1999]: Wright, Kenneth R.; Valencia Zegarra, Alfredo; Lorah, William L. (1999). Ancient Machu Picchu Drainage Engineering. *Journal of Irrigation and Drainage Engineering* (ASCE). As quoted at waterhistory.org; volume and pages not checked.

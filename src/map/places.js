@@ -24,7 +24,7 @@ export const SITES = [
   { id: 'ollantaytambo', name: 'Ollantaytambo', lat: -13.2581, lon: -72.2633,
     text: 'Royal estate of Pachacuti on the Urubamba: the town of kanchas, Temple Hill and the terraces.' },
   { id: 'machu-picchu', name: 'Machu Picchu', lat: -13.1633, lon: -72.5456,
-    text: 'Royal estate of Pachacuti on a ridge above the Urubamba, two days from Ollantaytambo by the Inca road.' },
+    text: 'Royal estate of Pachacuti on a ridge above the Urubamba gorge, two days from Ollantaytambo by the Inca road. The model shows the ridge, its peaks and the gorge so far; the terraces and buildings are still to come.' },
 ];
 
 // Orientation only. minScale/maxScale: px per degree between which the

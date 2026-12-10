@@ -1,5 +1,6 @@
-// Albedo of each 1536 ground-cover class (linear surface reflectance). The
-// measured values are June class medians in Sentinel-2 imagery; 10 m pixel
+// Albedo of each ground-cover class of the model's date (linear surface
+// reflectance), shared by the sites. The measured values are June class
+// medians in Sentinel-2 imagery, at Ollantaytambo unless named; 10 m pixel
 // means, so they include the shadows of tussocks and stones the bake cannot
 // resolve.
 import { p } from './schema.js';
@@ -21,6 +22,7 @@ export const LANDCOVER = {
     rock: m('Rock and scree', [0.100, 0.087, 0.072]),
     riparian: e('Wooded river margins', [0.048, 0.050, 0.034]),
     wetland: e('High-altitude bog', [0.050, 0.062, 0.038]),
+    forest: m('Montane cloud forest canopy (Machu Picchu)', [0.024, 0.034, 0.019], 'Median of the WorldCover tree pixels of the Machu Picchu tile in a June–July 2023 composite (sunlit observations only, 1.5 million pixels); 0.021–0.028 red from 3,200 m to below 2,200 m.'),
     water: e('River water', [0.046, 0.056, 0.060], 'Measured body reflectance (0.028, 0.034, 0.022) plus a diffuse equivalent of reflected sky.'),
   },
 };

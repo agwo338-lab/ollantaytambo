@@ -1,24 +1,24 @@
-// Fetches modern land cover and dry-season surface reflectance for the terrain
-// tile and resamples both onto a 10 m scene grid aligned with the terrain
-// grid. Output (committed to the repo, gzip-compressed):
-//   data/sites/ollantaytambo/landcover/worldcover.u8.gz  ESA WorldCover 2021 class codes
-//   data/sites/ollantaytambo/landcover/s2-rgb.u8.gz      Sentinel-2 June 2023 median reflectance,
+// Fetches modern land cover and dry-season surface reflectance for the active
+// site's terrain tile (BAKE_SITE) and resamples both onto a 10 m scene grid
+// aligned with the terrain grid. Output (committed to the repo, gzip-compressed):
+//   data/sites/<site>/landcover/worldcover.u8.gz  ESA WorldCover 2021 class codes
+//   data/sites/<site>/landcover/s2-rgb.u8.gz      Sentinel-2 June-July 2023 median reflectance,
 //                                    B04/B03/B02 as sRGB-encoded bytes (0 = none)
-//   data/sites/ollantaytambo/landcover/s2-ndvi.u8.gz     NDVI of the same composite, (ndvi+1)*127 (255 = none)
-//   data/sites/ollantaytambo/landcover/landcover.json    grid, sources, scenes, attribution
+//   data/sites/<site>/landcover/s2-ndvi.u8.gz     NDVI of the same composite, (ndvi+1)*127 (255 = none)
+//   data/sites/<site>/landcover/landcover.json    grid, sources, scenes, attribution
 //
 // This is the modern landscape. The bake (tools/bake/landcover.mjs) turns it
-// into the landscape of 1536. Raster windows are cached in data/raw/landcover/,
-// which is not committed.
+// into the landscape the model shows. Raster windows are cached in
+// data/raw/<site>/landcover/, which is not committed.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
+import { SITE, sceneToLonLat, SITE_DATA } from '../src/shared/config.js';
 import { HeightField } from '../src/shared/heightfield.js';
 import { curl, openRemoteTiff } from './lib/curl-geotiff.mjs';
 import { lonLatToUtm } from './lib/utm.mjs';
 
-const RAW = 'data/raw/landcover';
+const RAW = `data/raw/${SITE.id}/landcover`;
 const OUT = `${SITE_DATA}/landcover`;
 mkdirSync(RAW, { recursive: true });
 mkdirSync(OUT, { recursive: true });
@@ -94,16 +94,33 @@ for (let i = 0; i < N * N; i++) {
 }
 
 // --- Sentinel-2 L2A ----------------------------------------------------------
-// Clear June/early-July 2023 scenes of MGRS tile 18LYL (scene cloud cover
-// below 3%), from the Earth Search STAC catalogue (Element 84).
-const SCENES = [
-  'S2A_18LYL_20230603_0_L2A',
-  'S2B_18LYL_20230608_0_L2A',
-  'S2B_18LYL_20230618_0_L2A',
-  'S2B_18LYL_20230621_0_L2A',
-  'S2A_18LYL_20230623_0_L2A',
-  'S2A_18LYL_20230703_0_L2A',
-];
+// Clear dry-season 2023 scenes of MGRS tile 18LYL, from the Earth Search
+// STAC catalogue (Element 84), per site.
+const SCENES = {
+  // June and early July, scene cloud cover below 3%.
+  ollantaytambo: [
+    'S2A_18LYL_20230603_0_L2A',
+    'S2B_18LYL_20230608_0_L2A',
+    'S2B_18LYL_20230618_0_L2A',
+    'S2B_18LYL_20230621_0_L2A',
+    'S2A_18LYL_20230623_0_L2A',
+    'S2A_18LYL_20230703_0_L2A',
+  ],
+  // The eastern orbit's swath (the 3 June scene, with Ollantaytambo's
+  // others) ends at about 72.54° W at this latitude, across the site, so
+  // the western orbit's scenes of June and July carry the tile, with scene
+  // cloud cover up to 11% (the cloud forest is rarely clear; clouds are
+  // masked per pixel).
+  'machu-picchu': [
+    'S2B_18LYL_20230601_0_L2A',
+    'S2B_18LYL_20230621_0_L2A',
+    'S2A_18LYL_20230626_0_L2A',
+    'S2B_18LYL_20230711_0_L2A',
+    'S2B_18LYL_20230721_0_L2A',
+    'S2B_18LYL_20230731_0_L2A',
+  ],
+}[SITE.id];
+if (!SCENES) throw new Error(`No Sentinel-2 scenes chosen for ${SITE.id}`);
 const STAC = 'https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items';
 const BANDS = { red: 'B04', green: 'B03', blue: 'B02', nir: 'B08', scl: 'SCL' };
 // Scene classification values kept: vegetation, not vegetated, water,
@@ -132,6 +149,7 @@ const utmPixel = (image, lon, lat) => {
 // are dropped where the slope faced away from the sun (cos i < 0.22) or lay in
 // a cast shadow of the terrain, widened by one cell.
 const HALF = grid.spacing * 2;
+const HALF_TILE = -terrain.originX;
 const slopeNormal = new Float32Array(N * N * 3);
 for (let i = 0; i < N * N; i++) {
   const { x, z } = cellXZ(i);
@@ -156,7 +174,7 @@ function illuminationMask(azimuthDeg, elevationDeg) {
     let shadow = false;
     while (y < maxH) {
       x += sun[0] / Math.cos(el) * step; z += sun[2] / Math.cos(el) * step; y += rise;
-      if (Math.abs(x) > 5010 || Math.abs(z) > 5010) break;
+      if (Math.abs(x) > HALF_TILE || Math.abs(z) > HALF_TILE) break;
       if (hf.heightAt(x, z) > y) { shadow = true; break; }
     }
     if (!shadow) lit[i] = 1;

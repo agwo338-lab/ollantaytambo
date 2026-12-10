@@ -3,7 +3,7 @@
 Walkable, flyable reconstructions of Inca sites in the browser, with lighting
 baked ahead of time (three.js); the browser only combines stored light with
 surface colour. The first site is Ollantaytambo in Peru's Sacred Valley;
-Machu Picchu is next. Each site is its own scene, and the map (M) travels
+Machu Picchu, the second, shows so far its ridge, peaks and gorge. Each site is its own scene, and the map (M) travels
 between them. The [encyclopedia](encyclopedia/README.md), published with the
 site at `/encyclopedia/`, documents the sites and the model; `ART-DIRECTION.md`
 states the visual rules.
@@ -55,7 +55,7 @@ Append `#stats` to the URL for frame time, draw calls and triangle counts.
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
 | L | Show or hide the floating names over the sites (town, plazas, Temple of the Sun, fountains, storehouses) |
-| M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo; Machu Picchu, planned) and where you stand; drag to pan, wheel to zoom, M or Esc to close |
+| M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo; Machu Picchu, so far its ground) and where you stand; drag to pan, wheel to zoom, M or Esc to close |
 | Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |
 
 Flight is close to Minecraft's creative mode: horizontal movement ignores the
@@ -78,7 +78,7 @@ drawn from above, and widens while you fly.
 | `src/map/` | The map (M): base images, places, roads and sites |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/sites/<site>/terrain/` |
 | `tools/make-map.py` | Makes the map's base images in `src/map/` (Natural Earth relief, and the Urubamba valley from the DEM); run by hand, output committed |
-| `tools/fetch-osm.mjs` | Downloads OpenStreetMap streets and waterways for the town to `data/sites/<site>/osm/` |
+| `tools/fetch-osm.mjs` | Downloads OpenStreetMap features of the site's core (streets, walls, ruins, land use) to `data/sites/<site>/osm/` |
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/sites/<site>/osm/waterways.json` |
 | `tools/fetch-landcover.mjs` | Downloads ESA WorldCover and a June Sentinel-2 composite, resampled to `data/sites/<site>/landcover/` |
 | `tools/bake-sites.mjs` | Runs the bake for each site (what `npm run bake` calls) |
@@ -89,7 +89,7 @@ drawn from above, and widens while you fly.
 | `tools/bake/vegetation/` | Where trees, shrubs and cacti stand |
 | `tools/bake/town/` | Street grid from OpenStreetMap; building geometry |
 | `data/sites/<site>/terrain/` | Resampled heightmap (committed) |
-| `data/sites/<site>/osm/` | OpenStreetMap extracts: the town, and waterways over the tile (committed; ODbL) |
+| `data/sites/<site>/osm/` | OpenStreetMap extracts: the town or llaqta, and waterways over the tile (committed; ODbL) |
 | `data/sites/<site>/landcover/` | Land cover and surface reflectance on a 10 m grid (committed) |
 | `data/sites/<site>/features/` | Surveyed and traced features (GeoJSON), each with source and evidence; see its README |
 | `research/` | Working notes from research runs, in folders: `empire/` (shared and empire-wide), one per site |
@@ -114,4 +114,7 @@ Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; CC BY
 4.0) and six clear Sentinel-2 L2A scenes of June and July 2023 (contains
 modified Copernicus Sentinel data 2023), read from the Earth Search catalogue.
 `npm run fetch-waterways` regenerates `data/sites/<site>/osm/waterways.json` (© OpenStreetMap
-contributors, ODbL 1.0). Raw downloads are cached in `data/raw/`.
+contributors, ODbL 1.0). Raw downloads are cached in `data/raw/` (per site
+under `data/raw/<site>/`; the DEM tile is shared). Each fetch works on the
+site `BAKE_SITE` names (default: the first). At Machu Picchu the land cover
+is read by cloud-forest rules (`src/shared/params/sites/machu-picchu/landcover.js`).

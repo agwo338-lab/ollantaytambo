@@ -1,7 +1,9 @@
 // Fetches OpenStreetMap waterways (rivers, streams, canals, drains) over the
-// whole terrain tile into data/sites/ollantaytambo/osm/waterways.json, in the format of
-// data/sites/ollantaytambo/osm/town.json. Uses the main OSM API's map call (the tile is within its
-// area and node limits); the raw response (~8 MB) is cached in data/raw/.
+// active site's whole terrain tile (BAKE_SITE) into
+// data/sites/<site>/osm/waterways.json, in the format of
+// data/sites/ollantaytambo/osm/town.json. Uses the main OSM API's map call
+// (a tile is within its area and node limits); the raw response (~8 MB) is
+// cached in data/raw/<site>/.
 // OSM data © OpenStreetMap contributors, ODbL 1.0.
 
 import { spawnSync } from 'node:child_process';
@@ -13,13 +15,13 @@ const sw = sceneToLonLat(-half, half), ne = sceneToLonLat(half, -half);
 // West, south, east, north.
 const BBOX = [sw.lon, sw.lat, ne.lon, ne.lat].map((v) => Math.round(v * 1e4) / 1e4);
 const URL = `https://api.openstreetmap.org/api/0.6/map.json?bbox=${BBOX.join(',')}`;
-const RAW = 'data/raw/osm-tile.json';
+const RAW = `data/raw/${SITE.id}/osm-tile.json`;
 
-mkdirSync('data/raw', { recursive: true });
+mkdirSync(`data/raw/${SITE.id}`, { recursive: true });
 if (!existsSync(RAW)) {
   console.log(`GET ${URL}`);
   // curl honours HTTPS_PROXY; Node's fetch does not by default.
-  const r = spawnSync('curl', ['-sSf', '-m', '300', '--retry', '2', '-A', 'ollantaytambo-1536-model/0.1', '-o', RAW, URL], { stdio: 'inherit' });
+  const r = spawnSync('curl', ['-sSf', '-m', '300', '--retry', '2', '-A', 'tawantinsuyu-model/0.1', '-o', RAW, URL], { stdio: 'inherit' });
   if (r.status !== 0) throw new Error('OSM API request failed');
 }
 const data = JSON.parse(readFileSync(RAW, 'utf8'));
