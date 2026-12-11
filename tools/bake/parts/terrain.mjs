@@ -178,6 +178,31 @@ export function nearHeightAt(x, z) {
   return H(c + 1, r + 1) + (1 - u) * (H(c, r + 1) - H(c + 1, r + 1)) + (1 - v) * (H(c + 1, r) - H(c + 1, r + 1));
 }
 
+/**
+ * The near mesh's ground cover ([up, wet, hollow, rock], groundCover) at
+ * (x, z), interpolated over its triangles as the mesh draws it: for parts
+ * that replace a hole in it and must carry the same soil.
+ */
+export function nearCover() {
+  const t = loadTerrain(), st = NEAR.step, memo = new Map();
+  const nx = Math.round((NEAR.x1 - NEAR.x0) / st) + 1;
+  const C = (c, r) => {
+    const k = r * nx + c;
+    if (!memo.has(k)) {
+      const x = NEAR.x0 + c * st, z = NEAR.z0 + r * st;
+      const n = t.ground.touches(x, z) ? t.ground.normalAt(x, z) : t.normalAt(x, z);
+      memo.set(k, groundCover(t.ground, x, z, n[1], t.classAt));
+    }
+    return memo.get(k);
+  };
+  return (x, z) => {
+    const fc = (x - NEAR.x0) / st, fr = (z - NEAR.z0) / st;
+    const c = Math.floor(fc), r = Math.floor(fr), u = fc - c, v = fr - r;
+    const tri = u + v <= 1 ? [[C(c, r), 1 - u - v], [C(c + 1, r), u], [C(c, r + 1), v]] : [[C(c + 1, r + 1), u + v - 1], [C(c, r + 1), 1 - u], [C(c + 1, r), 1 - v]];
+    return [0, 1, 2, 3].map((k) => tri.reduce((a, [q, w]) => a + q[k] * w, 0));
+  };
+}
+
 function cellIndices(nx, nz, isHole) {
   const out = [];
   for (let row = 0; row < nz - 1; row++) {

@@ -101,7 +101,11 @@ export const KINDS = {
   path: {
     geometry: ['LineString'],
     doc: 'A road, path or staircase outside the town grid.',
-    attributes: { width: num('m', ''), surface: str(['earth', 'paved', 'steps', 'unknown'], '') },
+    attributes: {
+      width: num('m', ''),
+      surface: str(['earth', 'paved', 'steps', 'unknown'], ''),
+      structure: str(['tunnel'], 'Where the way leaves the ground: through the rock.'),
+    },
   },
   block: {
     geometry: ['Point'],

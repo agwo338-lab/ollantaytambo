@@ -138,8 +138,13 @@ const t0 = Date.now();
 //   must share a step.
 // - occluder: traced against but neither traced nor written (a region's
 //   corridor stands the members' ground in its holes this way).
-// - copyLight { part, index }: not traced; vertex i takes the traced light
-//   of vertex index[i] of the named part (the corridor's skirts).
+// - copyLight { part, index, weight? }: not traced; vertex i takes the traced light
+//   of vertex index[i] of the named part (the corridor's skirts), or with
+//   `weight` the sum of three vertices' light, index[3i..3i+2] weighted by
+//   weight[3i..3i+2] (a strip draped on that part's triangles, bake/drape.mjs).
+// - decal: neither traced nor traced against nor in the light cache's cells
+//   (a draped strip with copyLight weights): adding or changing it relights
+//   nothing. The viewer draws it a little nearer the camera than it is.
 // Add structures here as they are built.
 // Parts are written in groups, one file each, which the viewer loads in this
 // order: it starts once the groups marked `required` are in.
@@ -428,7 +433,7 @@ async function bakeMoment(MOMENT) {
   };
   const albedoKey = digest((h) => { for (const p of parts) h.update(bytes(p.albedo)); });
   const cacheStart = Date.now();
-  const cells = cellTable(parts);
+  const cells = cellTable(parts.filter((p) => !p.decal));
   const texOf = parts.map((_, pi) => textures.findIndex((t) => t.pi === pi));
   const rawSize = (t) => t.width * t.height * t.k * t.k;
 
@@ -651,7 +656,8 @@ async function bakeMoment(MOMENT) {
 
   let tracedSamples = samples;
   if (work.v > 0 || work.t > 0 || texJobs.some((t) => !t.atlasTodo || t.atlasTodo.length)) {
-    const merged = mergeGeometries(parts.map((p) => {
+    const solid = parts.filter((p) => !p.decal);
+    const merged = mergeGeometries(solid.map((p) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', p.geometry.attributes.position);
       g.setIndex(p.geometry.index);
@@ -659,7 +665,7 @@ async function bakeMoment(MOMENT) {
     }));
     const mergedAlbedo = new Float32Array(merged.attributes.position.count * 3);
     let o = 0;
-    for (const p of parts) { mergedAlbedo.set(p.albedo, o); o += p.albedo.length; }
+    for (const p of solid) { mergedAlbedo.set(p.albedo, o); o += p.albedo.length; }
     const bvh = new MeshBVH(merged, { maxDepth: 64 });
     const scene = {
       positions: merged.attributes.position.array,
@@ -725,7 +731,15 @@ async function bakeMoment(MOMENT) {
       const L = new Float32Array(j.out), c = parts[pi].copyLight;
       if (c) {
         const src = new Float32Array(jobs[parts.findIndex((q) => q.name === c.part)].out);
-        for (let i = 0; i < c.index.length; i++) L.set(src.subarray(c.index[i] * 5, c.index[i] * 5 + 5), i * 5);
+        if (c.weight) {
+          for (let i = 0; i < c.index.length / 3; i++) {
+            for (let k = 0; k < 5; k++) {
+              let v = 0;
+              for (let j = 0; j < 3; j++) v += c.weight[i * 3 + j] * src[c.index[i * 3 + j] * 5 + k];
+              L[i * 5 + k] = v;
+            }
+          }
+        } else for (let i = 0; i < c.index.length; i++) L.set(src.subarray(c.index[i] * 5, c.index[i] * 5 + 5), i * 5);
       }
       return L;
     }),

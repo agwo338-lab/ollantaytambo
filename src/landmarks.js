@@ -50,6 +50,14 @@ const LANDMARKS = {
     { name: 'Sun Gate (Intipunku)', lat: -13.16964, lon: -72.53393, rank: 1, near: 30, lift: 10 }, // OSM node 257715976
     { name: 'Inca bridge', lat: -13.17078, lon: -72.54383, rank: 1, near: 25, lift: 8 }, // OSM node 2283176602
     { name: 'Putucusi', lat: -13.15727, lon: -72.53476, rank: 2, near: 80, lift: 25 }, // OSM node 966961221
+    // On the Inca Trail (tools/osm-roads.mjs, research/empire/2026-12-10-urubamba-inca-roads.md §4.1);
+    // the last three stand on the corridor's terrain, beyond the tile.
+    { name: 'Wiñay Wayna', lat: -13.192952, lon: -72.536558, rank: 1, near: 40, lift: 14 }, // OSM way 153870610 (centre)
+    { name: 'Phuyupatamarka', lat: -13.206222, lon: -72.531681, rank: 1, near: 40, lift: 14 }, // OSM way 770646875 (centre)
+    { name: 'Sayacmarca', lat: -13.227991, lon: -72.516989, rank: 1, near: 40, lift: 14 }, // OSM node 1112551949
+    { name: 'Runkurakay', lat: -13.228401, lon: -72.501455, rank: 1, near: 30, lift: 12 }, // OSM way 474039357 (centre)
+    { name: 'Abra Warmiwañusca', lat: -13.2430205, lon: -72.4839996, rank: 1, near: 60, lift: 20 }, // OSM node 10278519440
+    { name: 'Patallaqta', lat: -13.231227, lon: -72.425032, rank: 1, near: 60, lift: 18 }, // OSM way 157865854 (centre)
   ],
 };
 const FAR = 3500; // labels fade out towards this distance (m)

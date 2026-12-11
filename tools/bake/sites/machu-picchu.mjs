@@ -6,7 +6,9 @@
 // (src/shared/params/sites/machu-picchu/landcover.js); and the llaqta's
 // terraces, platforms, plazas and stairs (../parts/llaqta.mjs) on a ground
 // patch cut into it; and the buildings on the outlines OpenStreetMap traces,
-// each on its pad (../parts/llaqta-houses.mjs). The hanan core's temples,
+// each on its pad (../parts/llaqta-houses.mjs); and the Inca roads that reach
+// it, the Inca Trail over Intipunku, the Inca bridge road and the Huayna
+// Picchu stair (../parts/inca-roads.mjs). The hanan core's temples,
 // water works and life are the next stages
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
@@ -16,6 +18,7 @@ import { MP_TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing } from '../features.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
+import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { configureTerrain, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the archaeological site in OpenStreetMap ("Ciudadela de
@@ -85,15 +88,18 @@ export function siteParts({ LOD }) {
   });
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt });
+  // The Inca Trail, the Inca bridge road and the Huayna Picchu stair (../parts/inca-roads.mjs).
+  const roads = incaRoadParts({ holes: llaqta.holes, LOD });
   const parts = [
-    ...terrainParts({ holes: llaqta.holes, label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
+    ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
       .map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
     ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...roads.parts,
   ];
   // On the terrace below the Guardhouse (OSM way 1591393591), looking
   // north-north-west over the llaqta to Huayna Picchu (OSM node 1696000048).
   const at = lonLatToScene(-72.54468, -13.16536);
   const peak = lonLatToScene(-72.54599, -13.15666);
   const spawn = { x: at.x, z: at.z, yaw: Math.atan2(-(peak.x - at.x), -(peak.z - at.z)) };
-  return { parts, spawn, llaqta, houses };
+  return { parts, spawn, llaqta, houses, roads };
 }

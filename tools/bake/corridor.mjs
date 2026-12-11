@@ -21,7 +21,9 @@
 import * as THREE from 'three';
 import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITE_DATA, SITES } from '../../src/shared/config.js';
 import { HeightField } from '../../src/shared/heightfield.js';
-import { COVER_RULES, values } from '../../src/shared/params/index.js';
+import { COVER_RULES, MP_TERRACES, ROADS, TOWN, values } from '../../src/shared/params/index.js';
+import { drape, gridLocator } from './drape.mjs';
+import { loadFeatures } from './features.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
 import { border, memberEdge, readHeights, zip } from './region.mjs';
 
@@ -152,6 +154,7 @@ export function siteParts() {
     }
   }
   // Rings: the hole's grid border (outer) to the tile's edge (inner).
+  const gridTriangles = index.length;
   const seams = [];
   edges.forEach(({ loop, tile }, k) => {
     const h = holes[k];
@@ -222,6 +225,56 @@ export function siteParts() {
   occluder.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(oNor), 3));
   occluder.setIndex(new THREE.BufferAttribute(new Uint32Array(oIdx), 1));
 
+  // --- The Inca Trail (features/inca-roads.geojson, tools/osm-roads.mjs): a
+  // strip draped on the corridor's triangles, lit by them (./drape.mjs).
+  const R = values(ROADS);
+  const trail = loadFeatures().byKind('path').filter((f) => f.attr('structure') !== 'tunnel');
+  let trailPart = null;
+  if (trail.length) {
+    // The rings' triangles, bucketed by grid cell, for points between a hole's border and its tile.
+    const ringTris = new Map();
+    for (let t = gridTriangles; t < index.length; t += 3) {
+      const v = [index[t], index[t + 1], index[t + 2]];
+      const xs = v.map((i) => pos[i * 3]), zs = v.map((i) => pos[i * 3 + 2]);
+      for (let c = Math.floor((Math.min(...xs) - X0) / s); c <= Math.floor((Math.max(...xs) - X0) / s); c++) {
+        for (let r = Math.floor((Math.min(...zs) - Z0) / s); r <= Math.floor((Math.max(...zs) - Z0) / s); r++) {
+          const k = r * nx + c;
+          if (!ringTris.has(k)) ringTris.set(k, []);
+          ringTris.get(k).push(v);
+        }
+      }
+    }
+    const onGrid = gridLocator(hf, (c, r) => (c >= 0 && r >= 0 && c < nx && r < nz ? keep[vid(c, r)] : -1));
+    const locate = (x, z) => {
+      const { col, row } = hf.cell(x, z);
+      if (inHole(col, row) < 0) return onGrid(x, z);
+      for (const [a, b, c] of ringTris.get(row * nx + col) ?? []) {
+        const ax = pos[a * 3], az = pos[a * 3 + 2], bx = pos[b * 3] - ax, bz = pos[b * 3 + 2] - az, cx = pos[c * 3] - ax, cz = pos[c * 3 + 2] - az;
+        const det = bx * cz - bz * cx;
+        if (Math.abs(det) < 1e-9) continue;
+        const u = ((x - ax) * cz - (z - az) * cx) / det, v = (bx * (z - az) - bz * (x - ax)) / det;
+        if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+        const w = [1 - u - v, u, v];
+        return { ids: [a, b, c], w, y: w[0] * pos[a * 3 + 1] + w[1] * pos[b * 3 + 1] + w[2] * pos[c * 3 + 1] };
+      }
+      return null;
+    };
+    const clsAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
+    const paved = values(MP_TERRACES).albedo.granite, earth = values(TOWN).albedo.earth;
+    const D = drape({
+      lines: trail.map((f) => ({ points: f.points, hw: R.width.trail / 2, verge: R.verge, entry: { key: f.key }, tread: f.attr('surface') === 'paved' ? paved : earth })),
+      grid: { x0: X0, z0: Z0, s, heightAt: (x, z) => hf.heightAt(x, z), locate },
+      vertexAlbedo: mainAlbedo, vertexNormal: main.attributes.normal.array,
+      canopy: (x, z) => (clsAt(x, z) === COVER.FOREST ? 1 : 0), lift: 0.1, step: 5,
+    });
+    if (D) {
+      console.log(`Inca Trail on the corridor: ${trail.length} lines, ${D.geometry.attributes.position.count} vertices`);
+      trailPart = { name: 'trail-drape', label: 'Inca Trail', article: 'inca-trail', evidence: 'inferred', geometry: D.geometry, albedo: D.albedo,
+        features: { keys: D.features.keys.map((k) => k.key), ids: D.features.ids }, collide: false, footprint: 0, decal: true,
+        copyLight: { part: 'corridor', ...D.copyLight }, tile: 2000, step: [0.05, 0.05, 0.05], group: 'terrain' };
+    }
+  }
+
   // Simplified levels: about half a pixel of error at their distance
   // (tools/bake.mjs, LOD); tiles of 2 km, positions on a 5 cm grid (a tile's
   // relief stays within 16 bits of it).
@@ -234,6 +287,7 @@ export function siteParts() {
       collide: false, footprint: 0, tile: 2000, step, group: 'terrain', copyLight: { part: 'corridor', index: Uint32Array.from(from) } },
     { name: 'corridor-holes', label: SITE.name, evidence: 'measured', geometry: occluder, albedo: new Float32Array(oAlb),
       collide: false, footprint: 0, occluder: true },
-  ];
+    trailPart,
+  ].filter(Boolean);
   return { parts, spawn: { x: 0, z: 0, yaw: 0 } };
 }

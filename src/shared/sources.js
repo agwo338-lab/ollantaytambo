@@ -277,9 +277,17 @@ export const SOURCES = {
   },
   osm: {
     kind: 'dataset',
-    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, retaining walls, stairs and the site outline of Machu Picchu; retrieved 2026.',
+    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, retaining walls, stairs and the site outline of Machu Picchu; the Inca Trail (route relation 15703494), the Inca bridge road and the Huayna Picchu stair; retrieved 2026.',
     licence: 'ODbL 1.0',
-    attribution: 'Streets, waterways, walls and stairs: © OpenStreetMap contributors (ODbL).',
+    attribution: 'Streets, waterways, walls, stairs and the Inca Trail: © OpenStreetMap contributors (ODbL).',
+  },
+  fejos1944: {
+    kind: 'work',
+    cite: 'Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund. The roads of the Machu Picchu estate, pp. 54–57.',
+  },
+  quispecusi2025: {
+    kind: 'work',
+    cite: 'Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura (excavated sections of the Vitkus to Machupicchu road).',
   },
 };
 

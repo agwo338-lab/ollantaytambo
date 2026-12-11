@@ -29,10 +29,14 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, granite: 6, sward: 7 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, granite: 6, sward: 7, flags: 8 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
+import { ROADS } from '../shared/params/roads.js';
+
+// Granite blocks of the roads beyond the towns (pattern `flags`), m.
+const FLAG_SIZE = ROADS.paving.value;
 
 const NO_SUN_MAP = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 NO_SUN_MAP.needsUpdate = true;
@@ -93,7 +97,7 @@ export function featureColorTexture(table, colorOf, patternOf = () => 0) {
  *   (linear RGB, entry i at texel (i % width, i / width)), shown when the
  *   `evidenceMix` uniform is above 0 (src/render/evidence.js).
  */
-export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0], rock = [0.13, 0.11, 0.09] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0], rock = [0.13, 0.11, 0.09] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0, decal = false) {
   if (sunMap) {
     sunMap.texture.colorSpace = THREE.NoColorSpace; // visibility, not colour
     sunMap.texture.needsUpdate = true;
@@ -101,7 +105,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
   const b = sunMap?.bounds ?? [0, 0, 1, 1];
   return new THREE.ShaderMaterial({
     // SUN_UV: the part's shadow texture is an atlas addressed per vertex.
-    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5 }[surface] ?? 0, ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}) },
+    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5 }[surface] ?? 0, ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}), ...(decal ? { DECAL: 1 } : {}) },
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
@@ -180,6 +184,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec2 d = world.xz - cameraPosition.xz;
         world.y -= dot(d, d) * curvature;
         vec4 mv = viewMatrix * world;
+        #ifdef DECAL
+        // A strip draped on the terrain (tools/bake/drape.mjs): drawn 2 mm a
+        // metre of distance nearer the camera, along the line of sight (the
+        // same pixel), so it stays on top of the terrain's simplified levels.
+        mv.xyz *= 0.998;
+        #endif
         vDepth = -mv.z;
         gl_Position = projectionMatrix * mv;
       }`,
@@ -217,8 +227,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // about pavingSize with joints of the darker mortar. The pattern's mean
       // is close to the stored albedo, which the bounce light was traced
       // with, and it fades to that mean where cells shrink to a few pixels.
-      vec3 paving(vec3 albedo, vec2 xz) {
-        vec2 p = xz / pavingSize;
+      vec3 paving(vec3 albedo, vec2 xz, float size) {
+        vec2 p = xz / size;
         vec2 i = floor(p), f = fract(p);
         float d1 = 8.0, d2 = 8.0;
         vec2 id = vec2(0.0);
@@ -670,14 +680,17 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec4 entry = texelFetch(featureColors, ivec2(vFeature % w, vFeature / w), 0);
         vec3 albedo = vAlbedo;
         int pattern = int(entry.a * 255.0 + 0.5);
-        if (pattern == 1) albedo = paving(albedo, vWorldXZ);
+        if (pattern == 1) albedo = paving(albedo, vWorldXZ, pavingSize);
+        // Flags: the larger granite blocks of the roads beyond the towns
+        // (src/shared/params/roads.js, paving), on their treads.
+        if (pattern == 8) albedo = paving(albedo, vWorldXZ, ${FLAG_SIZE.toFixed(3)});
         float tilt = 0.0; // added to n·S by relief finer than the mesh
         #if SURFACE == 3
-        if (pattern != 1) albedo = earth(albedo, vWorldXZ, pattern == 7 ? 0.0 : 1.0, tilt);
+        if (pattern != 1 && pattern != 8) albedo = earth(albedo, vWorldXZ, pattern == 7 ? 0.0 : 1.0, tilt);
         #elif SURFACE == 4
         albedo = soil(albedo, vWorldXZ, vCover, tilt);
         #elif SURFACE > 0
-        if (pattern != 1) {
+        if (pattern != 1 && pattern != 8) {
           // The face's normal from the screen derivatives (faces are flat),
           // taken on camera-relative positions: at 2,850 m the absolute ones
           // carry too few bits and the normal would jitter per pixel.

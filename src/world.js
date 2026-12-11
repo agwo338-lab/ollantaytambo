@@ -88,14 +88,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
 
   // Parts with a shadow texture get their own material carrying it.
   function materialFor(rec, o, own) {
-    const { sunMap, sunTexel = null, part, surface = null } = o.userData;
-    const key = `${sunMap ? part : ''}|${surface ?? ''}`;
+    const { sunMap, sunTexel = null, part, surface = null, decal = false } = o.userData;
+    const key = `${sunMap ? part : ''}|${surface ?? ''}${decal ? '|decal' : ''}`;
     if (!rec.materials.has(key)) {
       // sunMap: the top-down texture's bounds, or 'uv' for a sun atlas whose
       // vertices carry their texture coordinates.
       const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
       const material = createBakedMaterial({ ...rec.info.lighting, sunDirection: rec.info.sun.direction }, fog, map, rec.featureColors,
-        TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE);
+        TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE, decal);
       material.uniforms.evidenceMix.value = evidenceMix;
       material.uniforms.exposure.value = exposure;
       rec.materials.set(key, material);

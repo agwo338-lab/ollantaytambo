@@ -55,9 +55,10 @@ export function inputHash(site = SITE.id) {
     const others = SITE_IDS.filter((id) => id !== site);
     // A region's member reads the region's heights and reflectance for the
     // ground round its tile (tools/bake/parts/surroundings.mjs), not the
-    // rest of the region's data.
+    // rest of the region's data (its OpenStreetMap extracts and feature
+    // layers are the corridor's).
     const region = regionOf(site);
-    const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/osm(/|$)` : '(^|/)regions(/|$)';
+    const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/(osm|features)(/|$)` : '(^|/)regions(/|$)';
     const skip = new RegExp(`${regions}|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
     list = ROOTS.flatMap((r) => files(r, [], skip));
   }
