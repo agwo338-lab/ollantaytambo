@@ -865,6 +865,8 @@ async function bakeMoment(MOMENT) {
         // along the face, taken about the scene origin hundreds of metres
         // away, would jump by metres from one triangle to the next.
         ...(p.surface === 'stone' || p.surface === 'plaster' ? { _FACING: facingOf(p.geometry) } : {}),
+        // A draped strip: each vertex's offset across it (drape.mjs), for widening far off.
+        ...(p.decal && p.across ? { _FACING: Uint16Array.from(p.across, (v) => u16(v * 0.5 + 0.5)) } : {}),
         // Soil: steepness, gully floors, hollows and bare rock (terrain.mjs,
         // groundCover), which the pattern's cover follows.
         ...(p.surface === 'soil' ? { _COVER: Uint8Array.from(p.cover ?? Array.from({ length: p.geometry.attributes.position.count * 4 }, (_, i) => i % 4 === 0 ? p.geometry.attributes.normal.array[(i >> 2) * 3 + 1] : i % 4 === 2 ? 0.5 : 0), (v) => Math.round(Math.min(1, Math.max(0, v)) * 255)) } : {}),

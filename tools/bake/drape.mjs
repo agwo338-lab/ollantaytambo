@@ -16,7 +16,9 @@
 // changes no other part's light and costs no trace. The viewer draws decal
 // parts a little nearer the camera than they are (src/render/bakedMaterial.js,
 // DECAL), so the strip stays on top where the terrain's simplified levels
-// lie a few metres off the full mesh.
+// lie a few metres off the full mesh, and widens it where it would be
+// narrower than about a pixel and a half, so that far off it stays a thread
+// rather than breaking into dashes.
 //
 // In cloud forest the elevation model is the canopy's top, not the ground
 // (research/empire/2026-12-10-urubamba-slopes-surface.md): the strip is
@@ -71,7 +73,7 @@ function crossings(a, b, grid) {
  * @returns { geometry, albedo, features, copyLight: { index, weight } } or null if nothing lies on the grid
  */
 export function drape({ lines, grid, vertexAlbedo, vertexNormal, canopy = () => 0, lift = 0.05, step = 4 }) {
-  const pos = [], nor = [], alb = [], ids = [], index = [], cIndex = [], cWeight = [];
+  const pos = [], nor = [], alb = [], ids = [], index = [], cIndex = [], cWeight = [], acr = [];
   const keys = [];
   const keyId = new Map();
   const idOf = (e) => { if (!keyId.has(e.key)) { keyId.set(e.key, keys.length); keys.push(e); } return keyId.get(e.key); };
@@ -101,11 +103,11 @@ export function drape({ lines, grid, vertexAlbedo, vertexNormal, canopy = () => 
         const nl = Math.hypot(...n) || 1;
         // In forest the strip is mostly the canopy's colour: the gap a cleared road leaves.
         const k = t * (1 - 0.55 * canopy(x, z));
-        section.push({ x, y: (L.y ?? grid.heightAt(x, z)) + lift, z, n: n.map((c) => c / nl), a: lerp3(ground, line.tread, k), L });
+        section.push({ x, y: (L.y ?? grid.heightAt(x, z)) + lift, z, n: n.map((c) => c / nl), a: lerp3(ground, line.tread, k), L, ac: [nx * o / w, nz * o / w] });
       }
       if (section.length !== across.length) { prev = null; continue; }
       const cur = section.map((v) => {
-        pos.push(v.x, v.y, v.z); nor.push(...v.n); alb.push(...v.a); ids.push(id);
+        pos.push(v.x, v.y, v.z); nor.push(...v.n); alb.push(...v.a); ids.push(id); acr.push(...v.ac);
         cIndex.push(...v.L.ids); cWeight.push(...v.L.w);
         return pos.length / 3 - 1;
       });
@@ -130,6 +132,10 @@ export function drape({ lines, grid, vertexAlbedo, vertexNormal, canopy = () => 
   return {
     geometry: g, albedo: new Float32Array(alb), features: { keys, ids: Uint16Array.from(ids) },
     copyLight: { index: Uint32Array.from(cIndex), weight: Float32Array.from(cWeight) }, strips,
+    // Each vertex's offset from the centreline over the strip's half width
+    // (hw + verge), as a vector: the viewer widens the strip along it far
+    // off (src/render/bakedMaterial.js, DECAL).
+    across: Float32Array.from(acr),
   };
 }
 

@@ -15,6 +15,7 @@ import { drape, gridLocator } from '../drape.mjs';
 import { loadFeatures } from '../features.mjs';
 import { COVER } from '../landcover.mjs';
 import { buildRoads, gather, planRoads, roadGround } from '../road.mjs';
+import { smooth } from '../terraces.mjs';
 import { loadTerrain, NEAR, nearCover } from './terrain.mjs';
 
 export const ROAD_LAYER = 'inca-roads';
@@ -84,6 +85,8 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
       ref: `${FEJOS}: mountainside roads built up on the outer side with a well-built wall, 8 m or more high on the steepest ground; heights here from the elevation model, the masonry the coursed granite fieldstone of the llaqta's terraces` },
     culvert: { key: 'roads:culvert', label: 'Culvert under the Inca road', kind: 'part', evidence: 'inferred', source: 'wright2021', pattern: 'granite',
       ref: 'Drains run under Inca roads and trails (Wright 2021); one at the low point of each causeway' },
+    cliff: { key: 'roads:cliff', label: 'Cliff face at the Inca bridge', kind: 'part', evidence: 'inferred', source: 'wrightValencia2000', pattern: 'pecked',
+      ref: 'Machupicchu. Investigaciones interdisciplinarias, Tomo I pp. 335–337: the bridge road runs on a built facing along a sheer cliff; here the rock face beside the log crossing, where the elevation model does not resolve the cliff' },
     logs: { key: 'roads:logs', label: 'Log crossing of the Inca bridge road', kind: 'part', evidence: 'sourced', source: 'wrightValencia2000',
       ref: 'Machupicchu. Investigaciones interdisciplinarias, Tomo I pp. 335–337: a gap in the stone facing crossed by movable logs; their number and size a choice' },
   };
@@ -100,7 +103,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
     { key: 'roads:shoulder', label: 'Shoulder of the Inca road', kind: 'part', evidence: 'choice', ref: 'Trodden earth between the paving and the bank (src/shared/params/roads.js, shoulder)' },
     { key: 'roads:bank', label: 'Bank of the Inca road', kind: 'part', evidence: 'inferred', source: 'fejos1944', ref: `${FEJOS}: the road built up on its outer side rather than cut in; the cut and fill here are the bench its profile needs` },
     { key: 'roads:gap', label: 'Break in the facing of the Inca bridge road', kind: 'part', evidence: 'sourced', source: 'wrightValencia2000', article: ARTICLE,
-      ref: 'Machupicchu. Investigaciones interdisciplinarias, Tomo I pp. 335–337: the stone facing breaks off and logs span the gap; on the elevation model\'s slope, which does not resolve the cliff, a notch open downhill' },
+      ref: 'Machupicchu. Investigaciones interdisciplinarias, Tomo I pp. 335–337: the stone facing breaks off and logs span the gap; here a level slot under the logs, open downhill, where the elevation model does not resolve the cliff' },
   ];
 
   // --- The roads in the near terrain -------------------------------------
@@ -110,19 +113,25 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
     .sort((a, b) => (a.id === 'gate') - (b.id === 'gate') || a.id.localeCompare(b.id));
   const trailLine = trailFeatures.flatMap(dense);
   const specs = [];
-  runs(trailLine, keepNear).forEach((pts, i) => specs.push({ name: `trail${i}`, points: pts, hw: RD.width.trail / 2, gmax: RD.gradient.trail, shift: SHIFT, span: 400 }));
+  runs(trailLine, keepNear).forEach((pts, i) => specs.push({ name: `trail${i}`, points: pts, hw: RD.width.trail / 2, gmax: RD.gradient.trail, shift: SHIFT, span: 400, crossings: true }));
   const bridge = mine.find((f) => f.id === 'inca-bridge');
+  // The bridge road's facing and gap stand on a cliff of the fault face,
+  // which the 7.5 m terrain does not resolve: round the gap the ground is
+  // taken as the granite (cut faces, rock-cut steps, rock cover).
+  let cliff = () => 0;
   if (bridge) {
     const pts = dense(bridge);
-    // Run on 4 m past the bridge, so the gap is crossed onto a stretch of road.
+    const node = pts[pts.length - 1];
+    cliff = (x, z) => 1 - smooth((Math.hypot(x - node.x, z - node.z) - 7) / 7);
+    // Run on 12 m past the bridge, so the gap is crossed onto a stretch of road.
     const a = pts[pts.length - 2], b = pts[pts.length - 1], l = Math.hypot(b.x - a.x, b.z - a.z);
-    for (let k = 1; k <= 4; k++) pts.push({ x: b.x + ((b.x - a.x) / l) * k, z: b.z + ((b.z - a.z) / l) * k, key: b.key });
-    runs(pts, keepNear).forEach((q, i, all) => specs.push({ name: `bridge${i}`, points: q, hw: RD.width.bridge / 2, gmax: RD.gradient.trail, shift: 20, freeEnd: true, gap: i === all.length - 1 ? 4 : 0 }));
+    for (let k = 1; k <= 12; k++) pts.push({ x: b.x + ((b.x - a.x) / l) * k, z: b.z + ((b.z - a.z) / l) * k, key: b.key });
+    runs(pts, keepNear).forEach((q, i, all) => specs.push({ name: `bridge${i}`, points: q, hw: RD.width.bridge / 2, gmax: RD.gradient.trail, shift: 20, freeEnd: true, crossings: true, gap: i === all.length - 1 ? 12 : 0 }));
   }
   const wayna = mine.find((f) => f.id === 'wayna-stair');
-  if (wayna) runs(dense(wayna), keepNear).forEach((q, i) => specs.push({ name: `wayna${i}`, points: q, hw: RD.width.wayna / 2, gmax: RD.gradient.wayna, passes: 6, zigzag: { g: RD.switchback.gradient, half: RD.switchback.half } }));
+  if (wayna) runs(dense(wayna), keepNear).forEach((q, i) => specs.push({ name: `wayna${i}`, points: q, hw: RD.width.wayna / 2, gmax: RD.gradient.wayna, passes: 6, landing: RD.switchback.landing / 2, wallMax: RD.switchback.wall, openEnd: true, zigzag: { g: RD.switchback.gradient, half: RD.switchback.half } }));
 
-  const plan = planRoads({ roads: specs, nat, rockAt: (x, z) => cover(x, z)[3] });
+  const plan = planRoads({ roads: specs, nat, rockAt: (x, z) => Math.max(cover(x, z)[3], cliff(x, z)) });
   const skipBox = box(7.5);
   const G = roadGround(plan, { terrain: t, nat, entries: groundKeys, skip: (x, z) => inLlaqta(x, z) || !inBox(skipBox, x, z) });
   // The soil pattern's cover: the near mesh's on the hillside, none on the
@@ -134,6 +143,8 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
       const x = pos[i * 3], z = pos[i * 3 + 2], L = plan.designed(x, z), q = cover(x, z);
       if (!L || (L.kind === 'bank' && L.cut < 0.05 && L.fill < 0.05)) c.set(q, i * 4);
       else c.set([nor[i * 3 + 1], L.kind === 'bank' ? q[1] * 0.5 : 0, 0.5, L.kind === 'bank' && L.cut > 0.05 && L.rock > 0.5 ? q[3] : 0], i * 4);
+      // The slot under the log crossing: the cliff's rock.
+      if (L?.kind === 'gap') c[i * 4 + 3] = Math.max(c[i * 4 + 3], cliff(x, z));
     }
     G.cover = c;
   }
@@ -143,7 +154,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
   const built = buildRoads(plan, { ground: groundAt, nat, rand, entry });
   for (const r of plan.roads) {
     const p = r.profile, stairs = p.pieces.filter((q) => q.type === 'stair');
-    console.log(`${r.name}: ${r.L.toFixed(0)} m (moved up to ${r.moved.toFixed(0)} m across), ${p.risers.length} steps in ${stairs.length} flights, ${p.corners.length} landings, walls ${r.stats.wallLength.toFixed(0)} m (up to ${r.stats.maxWall.toFixed(1)} m at ${r.stats.maxWallAt.toFixed(0)}), ${r.stats.culverts} culverts`);
+    console.log(`${r.name}: ${r.L.toFixed(0)} m (moved up to ${r.moved.toFixed(0)} m across, bent up to ${r.bent.toFixed(1)} m into gullies), ${p.risers.length} steps in ${stairs.length} flights, ${p.corners.length} landings, walls ${r.stats.wallLength.toFixed(0)} m (up to ${r.stats.maxWall.toFixed(1)} m at ${r.stats.maxWallAt.toFixed(0)}), ${r.stats.culverts} culverts`);
   }
   const paving = gather(built.paving), walls = gather(built.walls), timber = gather(built.timber);
 
@@ -169,7 +180,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
     walls && { name: 'road-walls', label: 'Retaining walls of the Inca roads', evidence: 'inferred', ...walls, surface: 'stone', collide: 'solid', footprint: 0.3, bias: 0.02, sky: 1 / 4, ...common },
     timber && { name: 'road-logs', label: 'Log crossing of the Inca bridge road', evidence: 'sourced', ...timber, collide: 'ground', footprint: 0.1, bias: 0.01, sky: 1 / 4, ...common },
     D && { name: 'trail-drape', label: 'Inca Trail', article: ARTICLE, evidence: 'inferred', geometry: D.geometry, albedo: D.albedo, features: D.features,
-      collide: false, footprint: 0, decal: true, copyLight: { part: 'terrain', ...D.copyLight }, group: 'terrain', tile: 1000 },
+      collide: false, footprint: 0, decal: true, across: D.across, copyLight: { part: 'terrain', ...D.copyLight }, group: 'terrain', tile: 1000 },
   ].filter(Boolean);
   return { holes: G.holes, parts, plan };
 }

@@ -12,12 +12,15 @@
 // uphill edge at the hillside's level, so it is built up on the downhill
 // side rather than cut in (Fejos 1944): where the hill falls away more
 // than ROADS.wall.drop below the tread a battered retaining wall holds the
-// edge, elsewhere an earth fill; where it falls away on both sides (across
-// a gully or a hollow) both sides are walled and a culvert passes under at
-// the lowest ground. On the uphill side, a shoulder of trodden earth and a
-// bank cut up to the hillside, steep where the near terrain is rock (the
-// granite cut down, Fejos). Stairs carry a stone drain channel along their
-// uphill edge; steps on rock are cut in it.
+// edge, elsewhere an earth fill. A gully is crossed as a contouring road
+// crosses one: the line bends a little way up into it and the profile steps
+// down to its floor, its wall held to ROADS.crossing.wall, a culvert in the
+// wall at the floor; where the ground still falls away on both sides both
+// are walled, a culvert under at the lowest ground. On the uphill side, a
+// shoulder of trodden earth and a bank cut up to the hillside, steep where
+// the near terrain is rock (the granite cut down, Fejos). Stairs carry a
+// stone drain channel along their uphill edge; steps on rock are cut in it.
+// The Inca bridge road's log crossing is level, over a stone-faced slot.
 //
 // The ground is a patch (./patch.mjs) that replaces the near mesh's cells
 // along the road: the designed levels where the road defines them, banks
@@ -36,6 +39,12 @@ const RD = values(ROADS);
 const R = RD.riser;
 const WALL = RD.wall.thickness, BATTER = RD.wall.batter, DROP = RD.wall.drop, WALL_MAX = RD.wall.max;
 const CAUSEWAY = DROP + 0.8;
+const CROSS_WALL = RD.crossing.wall, CROSS_BEND = RD.crossing.bend, CROSS_FILL = RD.crossing.fill;
+// The log crossing: the slot under it runs SLOT m under the road at each
+// end, inside the stone that holds the ends (a step in the ground patch
+// smears over one 0.75 m cell diagonal), and the landing over it LAND_GAP m
+// past the gap each side.
+const SLOT = 1.1, LAND_GAP = 0.6;
 const DRAIN = RD.drain;
 const SHOULDER = RD.shoulder;
 const REACH = 5; // m beyond the tread's edge within which the road shapes the ground
@@ -300,11 +309,57 @@ function snap(pts, nat, hw, shift, gmax, { holdEnd = true, span = 120 } = {}) {
 }
 
 /**
+ * Where road r, on its profile, would stand more than CROSS_FILL above the
+ * hill at its uphill edge or hold a wall of more than CROSS_WALL (a gully
+ * it bridges), the line moves uphill, up into the gully, to where the
+ * ground meets both, at most CROSS_BEND; tapered out either side, held at
+ * the ends, at `holds` and in `keep(s)`. Returns the new points
+ * ({x, z, key}, with .moved) or null where nothing needs to move.
+ */
+function intoGullies(r, nat, { holds = [], keep = () => false } = {}) {
+  const { level, upAt } = r.profile, L = r.L, hw = r.hw, ns = Math.max(2, Math.ceil(L));
+  const at = (q) => nat(q.x, q.z);
+  const need = new Float64Array(ns + 1);
+  let any = false;
+  for (let k = 0; k <= ns; k++) {
+    const s = (L * k) / ns, y = level(s), up = upAt(s);
+    if (keep(s)) continue;
+    const ok = (o) => y - at(r.xz(s, up * (o + hw * 0.6))) <= CROSS_FILL && y - at(r.xz(s, up * (o - hw - WALL - 0.9))) <= CROSS_WALL;
+    if (ok(0)) continue;
+    for (let o = 0.5; o <= CROSS_BEND; o += 0.5) if (ok(o)) { need[k] = o; any = true; break; }
+  }
+  if (!any) return null;
+  // Over the whole crossing (a maximum over ±4 m), then eased in and out
+  // over about ±10 m: a re-entrant bend, not a kink.
+  const wide = need.map((_, k) => { let v = 0; for (let j = Math.max(0, k - 4); j <= Math.min(ns, k + 4); j++) v = Math.max(v, need[j]); return v; });
+  const box = (arr, w) => Array.from(arr, (_, k) => { let a = 0, c = 0; for (let j = Math.max(0, k - w); j <= Math.min(ns, k + w); j++) { a += arr[j]; c++; } return a / c; });
+  const d = box(box(wide, 5), 5);
+  const out = [];
+  let moved = 0;
+  for (let k = 0; k <= ns; k++) {
+    const s = (L * k) / ns;
+    let held = Math.min(s, L - s);
+    for (const h of holds) held = Math.min(held, Math.abs(s - h));
+    const o = d[k] * smooth(held / 15) * (keep(s) ? 0 : 1);
+    const q = r.xz(s, upAt(s) * o);
+    const last = out[out.length - 1];
+    if (last) {
+      const a = r.xz(s - 1), b = r.xz(s + 1), tx = b.x - a.x, tz = b.z - a.z, dx = q.x - last.x, dz = q.z - last.z;
+      if (dx * tx + dz * tz <= 0.3 * Math.hypot(dx, dz) * Math.hypot(tx, tz)) continue;
+    }
+    moved = Math.max(moved, o);
+    out.push({ x: q.x, z: q.z, key: r.key(s) });
+  }
+  out.moved = moved;
+  return moved > 0.25 ? out : null;
+}
+
+/**
  * The profile: knots every ~flight and at sharp turns (with a level landing
  * either side), levels from the hillside at the uphill edge, smoothed, each
  * piece held to gmax. Returns { level(s), tread(s), pieces, risers }.
  */
-function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, dip = DIP }) {
+function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, dip = DIP, landing: LAND = LANDING, wallMax = WALL_MAX, openEnd = false, gap = null }) {
   const { L, hw } = road;
   // Which side is uphill, from the hill across the road, smoothed over ±6 m.
   const ns = Math.max(2, Math.ceil(L));
@@ -332,8 +387,12 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   const closed = win(win(target, dip, Math.max), dip, Math.min), opened = win(win(target, dip, Math.min), dip, Math.max);
   // No higher than a wall of WALL_MAX can hold: the hill beyond the
   // downhill edge, where a wall would stand, bounds the tube from above.
-  const foot = target.map((_, k) => { const q = road.xz((L * k) / ns, -upArr[k] * (hw + WALL + 0.6)); return nat(q.x, q.z); });
-  const upper = target.map((y, k) => Math.min(foot[k] + WALL_MAX - 0.5, y + DIP_MAX, Math.max(y + BAND_UP, closed[k] + 0.3)));
+  // (Where the wall's battered face meets the ground, as buildRoads seats it.)
+  const foot = target.map((_, k) => Math.min(...[0.3, 0.9].map((o) => { const q = road.xz((L * k) / ns, -upArr[k] * (hw + WALL + o)); return nat(q.x, q.z); })));
+  // In a dip of the hillside (a gully the road crosses) the wall is held
+  // lower, and the fill over the floor too: the road steps down into it.
+  const dipAt = (k) => closed[k] - target[k] > 1;
+  const upper = target.map((y, k) => Math.min(foot[k] + Math.min(wallMax, dipAt(k) ? CROSS_WALL : WALL_MAX) - 0.5, y + (dipAt(k) ? CROSS_FILL + 1 : DIP_MAX), Math.max(y + BAND_UP, closed[k] + 0.3)));
   const lower = target.map((y, k) => Math.min(upper[k], Math.max(y - CREST_MAX, Math.min(y - BAND_DOWN, opened[k] - 0.3))));
   const string = target.slice();
   if (y0 !== null) string[0] = y0;
@@ -347,16 +406,31 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   for (let s = 4; s < L - 4; s += 1) {
     let dh = Math.abs(heading(s + 1.5) - heading(s - 1.5));
     if (dh > Math.PI) dh = 2 * Math.PI - dh;
-    if (dh * 180 / Math.PI > TURN && (!corners.length || s - corners[corners.length - 1] > 2 * LANDING + 3)) corners.push(s);
+    if (dh * 180 / Math.PI > TURN && (!corners.length || s - corners[corners.length - 1] > 2 * LAND + 3)) corners.push(s);
   }
-  // Knots: the ends, each corner's landing, and evenly between.
-  const fixed = [0];
-  for (const c of corners) fixed.push(c - LANDING, c + LANDING);
-  fixed.push(L);
+  // Knots: the ends, each corner's landing, the lowest point of each dip
+  // the road crosses (so a flight steps down to the gully's floor rather
+  // than spanning it), and evenly between.
+  const dips = [];
+  for (let k = 0; k <= ns; k++) {
+    if (!dipAt(k)) continue;
+    let low = true;
+    for (let j = Math.max(0, k - 6); j <= Math.min(ns, k + 6) && low; j++) if (string[j] < string[k] || (string[j] === string[k] && j < k)) low = false;
+    const s = (L * k) / ns;
+    if (low && s > 3 && s < L - 3 && !corners.some((c) => Math.abs(s - c) < LAND + 3)) dips.push(s);
+  }
+  // The log crossing is level, its logs and the road's ends either side at
+  // one height: a landing over the gap and a little past it.
+  const nearGap = (s) => gap && s > gap.s0 - LAND_GAP - 3 && s < gap.s1 + LAND_GAP + 3;
+  const fixed = [{ s: 0 }, { s: L }, ...dips.filter((s) => !nearGap(s)).map((s) => ({ s }))];
+  for (const c of corners) if (!nearGap(c)) fixed.push({ s: c - LAND, landing: true }, { s: c + LAND });
+  if (gap) fixed.push({ s: Math.max(0, gap.s0 - LAND_GAP), landing: true }, { s: Math.min(L, gap.s1 + LAND_GAP) });
+  fixed.sort((a, b) => a.s - b.s);
   const S = [], landing = [];
   for (let i = 0; i + 1 < fixed.length; i++) {
-    const a = fixed[i], b = fixed[i + 1];
-    const isLanding = i % 2 === 1 && i < fixed.length - 2; // between c - LANDING and c + LANDING
+    const a = fixed[i].s, b = fixed[i + 1].s;
+    if (b - a < 0.5) continue;
+    const isLanding = !!fixed[i].landing; // between c - LANDING and c + LANDING
     const m = isLanding ? 1 : Math.max(1, Math.round((b - a) / flight));
     for (let k = 0; k < m; k++) { S.push(a + ((b - a) * k) / m); landing.push(isLanding); }
   }
@@ -365,14 +439,23 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   const Y = S.map((s) => targetAt(s));
   if (y0 !== null) Y[0] = y0;
   if (y1 !== null) Y[K] = y1;
+  // The log crossing's landing at the mean of the string at its ends: built
+  // up on the lower side as much as it is cut in on the higher.
+  const pinned = S.map((s) => !!gap && s > gap.s0 - LAND_GAP - 1e-6 && s < gap.s1 + LAND_GAP + 1e-6);
+  if (gap) { const ym = (targetAt(gap.s0 - LAND_GAP) + targetAt(Math.min(L, gap.s1 + LAND_GAP))) / 2; S.forEach((_, k) => { if (pinned[k]) Y[k] = ym; }); }
   // Hold each piece to gmax (landings level), several passes.
   for (let pass = 0; pass < 12; pass++) {
     for (let k = 1; k < K; k++) {
+      if (pinned[k]) continue;
       const ga = landing[k - 1] ? 0 : gmax, gb = landing[k] ? 0 : gmax;
-      const lo = Math.max(Y[k - 1] - ga * (S[k] - S[k - 1]), Y[k + 1] - gb * (S[k + 1] - S[k]));
+      const lo = Math.max(Y[k - 1] - ga * (S[k] - S[k - 1]), openEnd && k === K - 1 ? -Infinity : Y[k + 1] - gb * (S[k + 1] - S[k]));
       const hi = Math.min(Y[k - 1] + ga * (S[k] - S[k - 1]), Y[k + 1] + gb * (S[k + 1] - S[k]));
       Y[k] = lo <= hi ? Math.min(hi, Math.max(lo, Y[k])) : (lo + hi) / 2;
     }
+    // A road that ends on a face steeper than it can climb (`openEnd`)
+    // stops below the ground there, cut into it, rather than lifting the
+    // flights before it.
+    if (openEnd) { const g = landing[K - 1] ? 0 : gmax; Y[K] = Math.min(Y[K], Y[K - 1] + g * (S[K] - S[K - 1])); }
   }
   const pieces = [];
   const risers = []; // { s, y0, y1 }: the tread level before and after
@@ -398,7 +481,7 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
     return y;
   };
   road.debug = { target, upper, lower, string, S, Y, foot };
-  return { level, tread, pieces, pieceAt, risers, upAt, corners };
+  return { level, tread, pieces, pieceAt, risers, upAt, corners, dips };
 }
 
 /**
@@ -412,14 +495,34 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
     let moved = 0;
     if (sp.zigzag) pts = centreline(zigzag(pts, nat, sp.zigzag), 1, 3);
     if (sp.shift) { pts = snap(pts, nat, sp.hw, sp.shift, sp.gmax, { holdEnd: !sp.freeEnd, span: sp.span }); moved = pts.moved; const dbg = pts.debug; pts = centreline(pts, 1, 6); pts.snapDebug = dbg; }
-    const road = makeRoad(sp.name, pts, sp.hw);
+    const gapOf = (L) => (sp.gap ? { s0: L - sp.gap - RD.gap / 2, s1: L - sp.gap + RD.gap / 2 } : null);
+    const build = (p) => { const r = makeRoad(sp.name, p, sp.hw); r.profile = profileOf(r, nat, { gmax: sp.gmax, dip: sp.dip, landing: sp.landing, wallMax: sp.wallMax, openEnd: sp.openEnd, gap: gapOf(r.L) }); return r; };
+    let road = build(pts);
+    // Gully crossings: the line bends up into each gully it would bridge,
+    // and the profile is found again on the new line.
+    let bent = 0;
+    if (sp.crossings) {
+      for (let round = 0; round < 3; round++) {
+        const holds = [];
+        for (let s = 1; s <= road.L; s += 1) if (road.key(s) !== road.key(s - 1)) holds.push(s);
+        const gapAt = sp.gap ? road.L - sp.gap : null;
+        const q = intoGullies(road, nat, { holds, keep: (s) => gapAt !== null && Math.abs(s - gapAt) < RD.gap / 2 + 10 });
+        if (!q) break;
+        bent = Math.max(bent, q.moved);
+        road = build(centreline(q, 1, 2));
+      }
+    }
     road.spec = sp;
     road.moved = moved;
+    road.bent = bent;
     road.snapDebug = pts.snapDebug;
-    road.profile = profileOf(road, nat, { gmax: sp.gmax, dip: sp.dip });
-    road.gap = sp.gap ? { s0: road.L - sp.gap - RD.gap / 2, s1: road.L - sp.gap + RD.gap / 2 } : null;
+    road.gap = gapOf(road.L);
     const inGap = (s) => road.gap && s > road.gap.s0 && s < road.gap.s1;
     road.inGap = inGap;
+    // Under the logs a slot GAP_DROP m deep, level, open downhill where the
+    // hill falls below its floor; its ends and uphill side faced in stone
+    // (buildRoads), which hide the steps in the ground.
+    road.slot = road.gap ? { s0: road.gap.s0 - SLOT, s1: road.gap.s1 + SLOT, floor: road.profile.level((road.gap.s0 + road.gap.s1) / 2) - RD.gapDrop } : null;
     // Walls, per side (1 left, -1 right), every 0.5 m: where the hill beyond
     // the edge falls more than DROP below the level on the downhill side, or
     // more than CAUSEWAY on the uphill side.
@@ -472,13 +575,10 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
         const s = Math.min(r.L, Math.max(0, q.s));
         near = true;
         const y = level(s), sgn = q.d > 0 ? 1 : -1, up = upAt(s) === sgn;
-        // The log crossing: a notch 3.5 m below the tread, its uphill side
-        // the cut face of the hill (the bank, from the tread's level), and
-        // open downhill, where its floor falls away and meets the hillside
-        // within a few metres: a break in the built facing, not a ditch.
-        if (r.inGap(s) && !(up && ad > r.hw + 0.3)) {
-          const o = Math.max(0, ad - r.hw), h = nat(x, z), f = up ? 0 : smooth((o - 1.5) / 3.5);
-          gapY = Math.min(gapY, Math.min(h, y - 3.5 - (up ? 0 : 1.2 * o)) * (1 - f) + h * f);
+        // The slot under the log crossing: a level floor, open downhill where
+        // the hill falls below it; its stone faces stand over the steps.
+        if (r.slot && q.s > r.slot.s0 && q.s < r.slot.s1 && !(up && ad > r.hw + SLOT + 0.1)) {
+          gapY = Math.min(gapY, Math.min(nat(x, z), r.slot.floor));
           continue;
         }
         if (ad <= r.hw) {
@@ -602,7 +702,13 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
       for (const [s0, s1] of spans) {
         if (p.type !== 'stair') {
           // A paved slope or landing: a strip across the tread, its edges turned down.
-          out.paving.push({ g: ribbon(r, s0, s1, level), colour: (x, y, z) => granite(0.82 + 0.2 * hash(`${Math.round(x * 3)},${Math.round(z * 3)}`)), entry: entry('tread', key((s0 + s1) / 2)) });
+          // Worn paler along the middle, where feet fall, and greened toward
+          // the edges, where moss and soil hold in the joints.
+          const g = ribbon(r, s0, s1, level), across = g.userData.across;
+          out.paving.push({ g, colour: (x, y, z, k) => {
+            const c = scale3(GRANITE, 0.82 + 0.2 * hash(`${Math.round(x * 3)},${Math.round(z * 3)}`)), e = across[k];
+            return [c[0] * (1.07 - 0.15 * e), c[1] * (1.07 - 0.12 * e), c[2] * (1.07 - 0.2 * e)];
+          }, entry: entry('tread', key((s0 + s1) / 2)) });
           continue;
         }
         // A stair: one slab a tread, from riser to riser, its top paved and
@@ -610,15 +716,20 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
         // leaves room for the drain.
         const up = upAt((s0 + s1) / 2);
         const cuts = [s0, ...p.risers.map((x) => x.s).filter((c) => c > s0 + 0.01 && c < s1 - 0.01), s1];
+        // Where the ground beside the stair lies below its steps (a fill
+        // bank), each step's stone goes down to it: the flight's side is
+        // the steps' stepped ends, not their undersides.
+        const side = (s) => Math.min(...[1, -1].map((g) => { const q = r.xz(s, g * (hw + 0.1)); return ground(q.x, q.z); })) - 0.15;
         for (let i = 0; i + 1 < cuts.length; i++) {
           const u = cuts[i], v = cuts[i + 1], y = tread((u + v) / 2);
           const rocky = r.rock((u + v) / 2) > 0.5;
-          const g = block(-up, u - 0.01, v + 0.01, -hw + DRAIN, hw, () => y - R - 0.12, () => y, v - u > 1.5 ? 0.75 : 1e9);
+          const sf = Math.min(side(u), side(v));
+          const g = block(-up, u - 0.01, v + 0.01, -hw + DRAIN, hw, () => Math.min(y - R - 0.12, sf), () => y, v - u > 1.5 ? 0.75 : 1e9);
           const shade = 0.85 + 0.25 * rand();
           out.paving.push({ g, colour: granite(rocky ? 0.8 * shade : shade), entry: entry(rocky ? 'rockStep' : 'tread', key((u + v) / 2)), side: entry(rocky ? 'rockStep' : 'riser', key((u + v) / 2)) });
         }
         // The drain: a stone bed along the uphill edge, falling with the flight.
-        out.paving.push({ g: block(up, s0, s1, hw - DRAIN, hw + 0.04, (s) => level(s) - 0.35, (s) => level(s) - 0.1, 1, 1), colour: granite(0.75), entry: entry('drain', key((s0 + s1) / 2)) });
+        out.paving.push({ g: block(up, s0, s1, hw - DRAIN, hw + 0.04, (s) => Math.min(level(s) - 0.35, side(s)), (s) => level(s) - 0.1, 0.5, 1), colour: granite(0.75), entry: entry('drain', key((s0 + s1) / 2)) });
       }
     }
 
@@ -639,9 +750,10 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
           if (s1 - s0 < 0.8) continue;
           const shade = 0.82 + 0.12 * rand();
           const foot = (s) => Math.min(footAt(r.xz(s, sgn * (hw + WALL + 0.3))), footAt(r.xz(s, sgn * (hw + WALL + 0.9)))) - 0.35;
-          // The top at the tread's level; on a stair at the lower tread of
-          // each step, so the steps stand proud of it.
-          const top = (s) => level(s) + (pieceAt(s).type === 'stair' ? 0.04 - R / 2 : 0.06);
+          // The top at the tread's level; on a stair just below the lowest
+          // tread of each step, so the steps stand proud of it and no lip of
+          // it shades their treads.
+          const top = (s) => level(s) + (pieceAt(s).type === 'stair' ? -R / 2 - 0.03 : 0.06);
           const extra = (s) => Math.min(0.6, 0.12 * Math.max(0, top(s) - foot(s) - 2));
           const face = (s, y) => hw + WALL + extra(s) + (top(s) - y) * BATTER;
           for (let s = s0; s < s1; s += 0.5) { const h = top(s) - foot(s) - 0.35; if (h > maxH) { maxH = h; maxS = s; } }
@@ -659,7 +771,9 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
 
     // --- Culverts -----------------------------------------------------------
     // Where both sides are walled (a causeway over a hollow or gully), at
-    // the lowest ground: a dark mouth under a lintel in each face.
+    // the lowest ground: a dark mouth under a lintel in each face; where
+    // the road steps down across a gully on one wall, at the gully's floor,
+    // its mouth in that wall.
     let run = null;
     const culverts = [];
     for (let s = 0.5; s <= r.L - 0.5 + 0.25; s += 0.25) {
@@ -670,10 +784,17 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
         if (!run || low < run.low) run = { s, low, start: run?.start ?? s };
       } else if (run) { if (s - run.start > 1.5) culverts.push(run.s); run = null; }
     }
-    for (const cs of culverts) {
-      for (const sgn of [1, -1]) {
+    const mouths = culverts.map((cs) => ({ cs, sides: [1, -1] }));
+    for (const ds of r.profile.dips) {
+      const dn = -upAt(ds);
+      if (r.walls[dn](ds) && !culverts.some((c) => Math.abs(c - ds) < 3)) { mouths.push({ cs: ds, sides: [dn] }); culverts.push(ds); }
+    }
+    for (const { cs, sides } of mouths) {
+      for (const sgn of sides) {
         const q = r.xz(cs, sgn * (hw + WALL + 0.6)), y0 = footAt(q) + 0.37, y1 = y0 + 0.4;
-        const top = level(cs) + 0.06, f = (y) => hw + WALL + (top - y) * BATTER;
+        // The wall's face as built: its foot below the hill, thickened when tall.
+        const top = level(cs) + 0.06, wf = Math.min(footAt(r.xz(cs, sgn * (hw + WALL + 0.3))), footAt(r.xz(cs, sgn * (hw + WALL + 0.9)))) - 0.35;
+        const ex = Math.min(0.6, 0.12 * Math.max(0, top - wf - 2)), f = (y) => hw + WALL + ex + (top - y) * BATTER;
         if (y1 + 0.16 > top - 0.05) continue;
         out.walls.push({ g: block(sgn, cs - 0.2, cs + 0.2, f(y0) - 0.02, f(y0) + 0.03, () => y0, () => y1), colour: [0.012, 0.011, 0.01], entry: entry('culvert', key(cs)) });
         out.walls.push({ g: block(sgn, cs - 0.38, cs + 0.38, f(y1) - 0.1, f(y1) + 0.08, () => y1, () => y1 + 0.16), colour: granite(0.95), entry: entry('culvert', key(cs)) });
@@ -683,7 +804,25 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
 
     // --- The log crossing ---------------------------------------------------
     if (r.gap) {
-      const y = level((r.gap.s0 + r.gap.s1) / 2);
+      const y = level((r.gap.s0 + r.gap.s1) / 2), up = upAt((r.gap.s0 + r.gap.s1) / 2), foot = () => r.slot.floor - 0.4;
+      // The facing's ends, across the road and its wall, under the tread
+      // back to past the slot's end; and the rock face on the uphill side,
+      // standing a little above the road.
+      const ends = [[r.slot.s0 - 1.1, r.gap.s0], [r.gap.s1, Math.min(r.L + 1.5, r.slot.s1 + 1.1)]];
+      for (const [a, b] of ends) {
+        const S = chords(a, b), f = chordFrame(r, up, S);
+        // Under the landing just below its paving; beyond, below the steps.
+        const top = (s) => (s > r.gap.s0 - LAND_GAP - 0.01 && s < r.gap.s1 + LAND_GAP + 0.01 ? y - 0.06 : tread(s) - R - 0.13);
+        const g = mergeGeometries(S.slice(0, -1).map((u, k) => prism(u, S[k + 1], { frame: f(k), foot, top, outer: () => r.hw + SLOT + 0.6, inner: () => -(r.hw + WALL + 0.3), step: 0.25, rise: 1.2 })));
+        out.walls.push({ g, colour: granite(0.84), entry: entry('wall', key(a)) });
+      }
+      {
+        const S = chords(r.gap.s0 - 0.05, r.gap.s1 + 0.05), f = chordFrame(r, up, S);
+        // Its top with the bank behind it, up to 2 m above the road.
+        const top = (s) => { const q = r.xz(s, up * (r.hw + SLOT + 0.3)); return Math.max(y + 0.05, Math.min(y + 2, ground(q.x, q.z))); };
+        const g = mergeGeometries(S.slice(0, -1).map((u, k) => flatFaces(prism(u, S[k + 1], { frame: f(k), foot, top, outer: () => r.hw + SLOT + 1.3, inner: () => r.hw + 0.05, step: 1, rise: 1.2 }), f.outward(k), 0)));
+        out.walls.push({ g, colour: granite(0.8), entry: entry('cliff', key(r.gap.s0)) });
+      }
       for (const o of [-0.35, 0, 0.35].slice(0, r.hw > 0.5 ? 3 : 2)) {
         const g = prism(r.gap.s0 - 0.7, r.gap.s1 + 0.7, { frame: frame(1), foot: () => y - 0.26, top: () => y - 0.01, outer: () => o + 0.13, inner: () => o - 0.13, step: 1e9, rise: 1 });
         out.timber.push({ g, colour: scale3(TIMBER, 0.85 + 0.3 * rand()), entry: entry('logs', key(r.gap.s0)) });
@@ -700,11 +839,12 @@ function ribbon(r, s0, s1, level) {
   // Rows of vertices along the strip: the tread (three across), and each
   // edge's face (top and bottom).
   const rows = [[[-r.hw, 0], [0, 0], [r.hw, 0]], [[-r.hw, -0.12], [-r.hw, 0]], [[r.hw, 0], [r.hw, -0.12]]];
+  const across = [];
   for (const row of rows) {
     const base = pos.length / 3, m = row.length;
     for (let i = 0; i <= n; i++) {
       const s = s0 + ((s1 - s0) * i) / n, y = level(s) + 0.03;
-      for (const [o, dy] of row) { const q = r.xz(s, o); pos.push(q.x, y + dy, q.z); }
+      for (const [o, dy] of row) { const q = r.xz(s, o); pos.push(q.x, y + dy, q.z); across.push(Math.abs(o) / r.hw); }
     }
     for (let i = 0; i < n; i++) for (let j = 0; j + 1 < m; j++) {
       const a = base + i * m + j, b = a + 1, c = a + m, d = c + 1;
@@ -722,6 +862,7 @@ function ribbon(r, s0, s1, level) {
     for (let t = 0; t < I.length; t += 3) { const k = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = k; }
     g.computeVertexNormals();
   }
+  g.userData.across = across; // per vertex, |offset| / half-width
   return g;
 }
 
@@ -748,7 +889,7 @@ export function gather(items) {
   for (const it of items) {
     const m = it.g.attributes.position.count, main = id(it.entry), side = it.side ? id(it.side) : main;
     for (let i = o; i < o + m; i++) {
-      albedo.set(typeof it.colour === 'function' ? it.colour(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]) : it.colour, i * 3);
+      albedo.set(typeof it.colour === 'function' ? it.colour(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], i - o) : it.colour, i * 3);
       ids[i] = nor[i * 3 + 1] > 0.7 ? main : side;
     }
     o += m;

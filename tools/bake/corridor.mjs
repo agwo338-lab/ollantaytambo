@@ -270,7 +270,7 @@ export function siteParts() {
     if (D) {
       console.log(`Inca Trail on the corridor: ${trail.length} lines, ${D.geometry.attributes.position.count} vertices`);
       trailPart = { name: 'trail-drape', label: 'Inca Trail', article: 'inca-trail', evidence: 'inferred', geometry: D.geometry, albedo: D.albedo,
-        features: { keys: D.features.keys.map((k) => k.key), ids: D.features.ids }, collide: false, footprint: 0, decal: true,
+        features: { keys: D.features.keys.map((k) => k.key), ids: D.features.ids }, collide: false, footprint: 0, decal: true, across: D.across,
         copyLight: { part: 'corridor', ...D.copyLight }, tile: 2000, step: [0.05, 0.05, 0.05], group: 'terrain' };
     }
   }

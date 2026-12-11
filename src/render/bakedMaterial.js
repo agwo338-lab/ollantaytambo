@@ -143,6 +143,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #if SURFACE == 1 || SURFACE == 5
       attribute vec2 facing;     // the normal's horizontal direction (xz, 0..1): the masonry pattern's frame
       varying vec2 vFacing;
+      #elif defined(DECAL)
+      attribute vec2 facing;     // a draped strip's offset across it over its half width (xz, 0..1; tools/bake/drape.mjs)
       #endif
       uniform vec4 sunBounds;    // x0, z0, 1/width, 1/height
       uniform vec4 siteFrame;
@@ -181,6 +183,15 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vWorldXZ = local.xz;
         vWorld = local;
         vRel = world.xyz - cameraPosition; // small, so its screen derivatives are precise
+        #if defined(DECAL) && SURFACE == 0
+        // Far off, a strip whose tread is narrower than a pixel breaks into
+        // dashes: there it is widened about its centreline, tread and verges
+        // alike, so the tread stays about a pixel and a half wide (metres a
+        // pixel for a 720-pixel-high view). Not from the minimap's
+        // orthographic camera (projectionMatrix[3][3] = 1).
+        float mpp = (1.0 - projectionMatrix[3][3]) * length(vRel) * 2.0 / (projectionMatrix[1][1] * 720.0);
+        world.xz += (facing * 2.0 - 1.0) * ${(ROADS.width.trail.value / 2 + ROADS.verge.value).toFixed(3)} * max(0.0, 0.75 * mpp / ${(ROADS.width.trail.value / 2).toFixed(3)} - 1.0);
+        #endif
         vec2 d = world.xz - cameraPosition.xz;
         world.y -= dot(d, d) * curvature;
         vec4 mv = viewMatrix * world;
@@ -253,6 +264,48 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #else
         return texture2D(noiseMap, (i + u + 0.5) / 256.0).r; // the same interpolation, by the filter
         #endif
+      }
+      // The granite blocks of the roads beyond the towns (pattern flags):
+      // flat stones of uneven size about \`size\` across (Fejos: a third of a
+      // metre), fitted close and bedded in earth, with soil and moss in the
+      // narrow joints, each stone its own tone, its arrises worn round, its
+      // face speckled and patched with lichen. The middle of the tread is
+      // worn paler in the vertex albedo (tools/bake/road.mjs). Fades to the
+      // stored albedo, its mean, as the stones shrink to a few pixels.
+      vec3 flags(vec3 albedo, vec2 xz, float size) {
+        vec2 p = xz / size;
+        vec2 i = floor(p), f = fract(p);
+        float d1 = 8.0, d2 = 8.0;
+        vec2 id = vec2(0.0), id2 = vec2(0.0);
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+          vec2 g = vec2(float(x), float(y));
+          vec2 h = hash2(i + g);
+          // Stones of uneven size: each cell's distance less its own weight.
+          float d = length(g + 0.1 + 0.8 * h - f) - 0.3 * hash2(i + g + 31.0).x;
+          if (d < d1) { d2 = d1; id2 = id; d1 = d; id = i + g; } else if (d < d2) { d2 = d; id2 = i + g; }
+        }
+        float px = length(fwidth(xz)); // metres a pixel
+        float e = 0.5 * (d2 - d1) * size; // metres to the joint, roughly
+        // Each joint its own width: most stones laid close, some apart with
+        // soil between, wobbling along the edge.
+        float w = hash2(id + id2 + 53.0).x;
+        float jw = 0.002 + 0.016 * w * w + 0.004 * vnoise(xz * 9.0); // half the joint's width, m
+        float joint = 1.0 - smoothstep(jw - 0.5 * px, jw + 0.5 * px, e);
+        vec2 h = hash2(id + 17.0);
+        // Weathered granite: grey, each stone its own shade and mottling,
+        // rounded at the edges, worn smooth and paler where feet go.
+        vec3 stone = albedo * (0.7 + 0.36 * h.x) * vec3(1.0 + 0.05 * (h.y - 0.5), 1.0, 1.0 - 0.08 * (h.y - 0.5));
+        stone *= 0.88 + 0.24 * vnoise(xz * 6.0 + id * 3.1);
+        stone *= mix(0.72, 1.0, smoothstep(0.0, 0.05, e - jw)); // rounded arrises
+        float fine = 1.0 - smoothstep(0.004, 0.012, px);
+        stone *= 1.0 + 0.16 * (vnoise(xz * 37.0) - 0.5) * fine; // grain
+        float lichen = smoothstep(0.62, 0.8, vnoise(xz * 5.0 + id * 1.37));
+        stone = mix(stone, stone * vec3(0.62, 0.64, 0.58), 0.7 * lichen * smoothstep(0.0, 0.08, e)); // dark crust lichen
+        float moss = smoothstep(0.45, 0.75, vnoise(xz * 1.9 + 7.0));
+        vec3 soil = albedo * mix(vec3(0.34, 0.29, 0.23), vec3(0.24, 0.29, 0.16), moss);
+        vec3 c = mix(stone, soil, joint);
+        // Far off, the mean of stone and joint.
+        return mix(c, albedo * 0.86, smoothstep(0.03, 0.09, px));
       }
       // Value noise and its gradient from the same four corners: x value
       // (0..1), yz d/dp. Four lookups where a gradient by differences takes
@@ -523,7 +576,17 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec2 gr = (h2 - 0.5) * 0.36 + (vnoise(q * 3.0 + h * 7.0) - 0.5) * 0.14 * vec2(1.0, -1.0);
         tilt = faceTilt(gr * inStone * (1.0 - 0.6 * round_) * (1.0 - smoothstep(0.05, 0.15, px)), T, B);
         // The mean stays the stored albedo (gaps and lichen are part of the measured rock).
-        return mix(col * 1.08, albedo, smoothstep(0.05, 0.15, px));
+        // Further off, where the blocks fall below a few pixels, the face keeps
+        // a mottling a few blocks across, as weathering and lichen give it,
+        // so a long wall does not read as rendered.
+        // Seen along the face, the courses stay: each its own tone, the bed
+        // joints dark, faded by the vertical footprint alone.
+        float far = 1.0 + 0.16 * (vnoise(q * vec2(0.9, 1.4) + 5.0) - 0.5) * (1.0 - smoothstep(0.25, 0.6, px))
+                  + 0.12 * (vnoise(q * 0.3 + 11.0) - 0.5) * (1.0 - smoothstep(0.8, 2.0, px));
+        float fy = fwidth(q.y), jd = min(fract(p.y), 1.0 - fract(p.y)) * cs.y;
+        float bed = 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.015 + 0.5 * fy, jd));
+        far *= mix(1.0, (1.0 + 0.18 * (vnoise(vec2(q.x * 0.35, c.y * 3.7 + 1.0)) - 0.5)) * bed, 1.0 - smoothstep(0.08, 0.2, fy));
+        return mix(col * 1.08, albedo * far, smoothstep(0.05, 0.15, px));
       }
       // A scatter of stones on trodden earth: one cell in every (count) of
       // size metres holds a stone of radius rmin..rmax (share of the cell),
@@ -683,7 +746,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         if (pattern == 1) albedo = paving(albedo, vWorldXZ, pavingSize);
         // Flags: the larger granite blocks of the roads beyond the towns
         // (src/shared/params/roads.js, paving), on their treads.
-        if (pattern == 8) albedo = paving(albedo, vWorldXZ, ${FLAG_SIZE.toFixed(3)});
+        if (pattern == 8) albedo = flags(albedo, vWorldXZ, ${FLAG_SIZE.toFixed(3)});
         float tilt = 0.0; // added to n·S by relief finer than the mesh
         #if SURFACE == 3
         if (pattern != 1 && pattern != 8) albedo = earth(albedo, vWorldXZ, pattern == 7 ? 0.0 : 1.0, tilt);

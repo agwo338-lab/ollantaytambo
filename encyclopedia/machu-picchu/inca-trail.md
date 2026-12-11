@@ -66,15 +66,18 @@ flights of one gradient: a paved slope where the flight is gentle, a stair
 of even 0.20 m risers where it is steep, a level landing at each sharp turn.
 The road keeps its uphill edge at the hillside's level and stands on a
 battered retaining wall of coursed granite fieldstone on the downhill side,
-mostly 1 to 3 m high and up to about 10 m where it crosses the steepest
-gullies; where the ground falls away on both sides it crosses on a causeway
-with a culvert. The ground along it is cut into a bench with a bank above
-and a fill below. Where the elevation model and a traced line disagree by
+mostly 1 to 3 m high and nowhere much over 5 m. Where it crosses a gully the
+line turns a little way up into the gully's head and the road steps down to
+its floor and up again, over a culvert in the wall, rather than bridging the
+hollow on a high fill. The ground along it is cut into a bench with a bank
+above and a fill below. Where the elevation model and a traced line disagree by
 more than the road can absorb, the line is moved across the slope onto the
 ground's own line, by up to about 70 m below Intipunku on the Wiñay Wayna side; on
 Huayna Picchu, whose faces the terrain steepens to the peak's surveyed
-height, the stair climbs in switchbacks at about 45°. The log crossing of
-the bridge road is shown as a 6 m gap spanned by three logs. Intipunku's
+height, the stair climbs in switchbacks at about 45°. The terrain does not
+resolve the cliff the bridge road runs along; at the log crossing the road
+is level, and three logs span a 6 m gap over a slot 3 m deep, faced in
+granite at its ends and on the cliff side and open downhill. Intipunku's
 gate structure is not built. Farther out, over the terrain drawn at 30 and
 45 m, the trail is a strip of its tread with a worn verge, lit with the
 ground beneath it; the tunnel is not shown. Values and their sources are
