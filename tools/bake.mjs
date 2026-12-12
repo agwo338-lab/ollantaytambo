@@ -36,6 +36,7 @@ import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
 import { encodeGreyPng } from './bake/png.mjs';
 import { EMPTY, shadowField } from './bake/shadowfield.mjs';
 import { buildAtlas } from './bake/atlas.mjs';
+import { adoptFacets } from './bake/adopt.mjs';
 import { smoothIndirect, smoothSoft } from './bake/smooth.mjs';
 import { CELL as CELL_M, CELLS_VERSION, cellTable, diffCells, dirtyTester, packCells, partId as partIdOf, unpackCells } from './bake/dirty.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
@@ -118,10 +119,12 @@ const t0 = Date.now();
 //   part's upward faces comes from a top-down shadow texture at this
 //   resolution instead of from the vertices, for sharp shadows. The texture
 //   stores a signed distance to the shadow edge (bake/shadowfield.mjs).
-// - atlas { texel (m), k?, bias? (m, default 0.05) }: direct sun on the part's other flat, sun-facing
+// - atlas { texel (m), k?, bias? (m, default 0.05), adopt? (m) }: direct sun on the part's other flat, sun-facing
 //   faces (walls, jambs, the gable ends of the thatch) comes from a texture
 //   too, one chart per plane (bake/atlas.mjs), for sharp eave and doorway
-//   shadows on walls; k follows sunTexture's where both are set.
+//   shadows on walls; k follows sunTexture's where both are set. `adopt`:
+//   faces too narrow to chart within this of a charted face (the facets of
+//   rounded arrises) read its chart (bake/adopt.mjs).
 // - minor: its changes alter only the sun of other parts (the life layer's
 //   people and things); their sky and bounce wait for a full trace
 // - soft: { radius, cos }: all light, sun included, averaged over vertices
@@ -328,12 +331,13 @@ async function bakeMoment(MOMENT) {
     const tex = { pi, part: p.name, k, top: top + 1, bias: p.bias ?? LIGHTING.bias, block };
     if (p.atlas) {
       const a = buildAtlas(p.geometry, S, { texel: p.atlas.texel, skip: (n) => !!block && n[1] > UP, block });
+      const adopted = p.atlas.adopt ? adoptFacets(p.geometry, S, p.atlas.texel, p.atlas.adopt, a) : 0;
       atlases[pi] = a;
       // A larger ray offset than the vertices': surveyed walls overlap a
       // centimetre or two at their joints, and the atlas would draw the
       // overlaps' slivers of shadow sharply.
       Object.assign(tex, { width: a.width, height: a.height, tris: a.tris, atlasBias: p.atlas.bias ?? 0.05 });
-      console.log(`${p.name}: sun atlas ${a.width}×${a.height}, ${a.charts} charts, ${a.area.toFixed(0)} m²`);
+      console.log(`${p.name}: sun atlas ${a.width}×${a.height}, ${a.charts} charts, ${a.area.toFixed(0)} m²${adopted ? `; ${adopted} facet vertices read it` : ''}`);
     } else Object.assign(tex, { width: block.width, height: block.height, tris: null });
     textures.push(tex);
   });

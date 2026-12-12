@@ -4,6 +4,7 @@
 // the result with place().
 
 import * as THREE from 'three';
+import { extrudeArris, taggedOutline } from './arris.mjs';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -178,9 +179,13 @@ export function fromTriangles(points) {
  *   its end.
  * pegs: [{ at, y, face: 'inner' | 'outer', length, radius }] cylindrical
  *   stone pegs; rings: [{ at, y, face }] stone rings (argollas).
+ * arris: { radius, wander, entasis, ends: [start, end] } rounds the arrises
+ *   of doorways, holes and niches on the faces where they show, and of the
+ *   wall's ends on its outer face where `ends` says they stand free, and
+ *   bows the jambs (./arris.mjs); null keeps them sharp.
  */
 export function wall({ a, b, inward, thickness, floor, height, gable = 0, foundation = 1.5, doors = [],
-  niches = [], holes = [], batter = null, taper = [0, 0], pegs = [], rings = [] }) {
+  niches = [], holes = [], batter = null, taper = [0, 0], pegs = [], rings = [], arris = null }) {
   const dx = b.x - a.x, dz = b.z - a.z;
   const length = Math.hypot(dx, dz);
   const s = { x: dx / length, z: dz / length };
@@ -209,17 +214,31 @@ export function wall({ a, b, inward, thickness, floor, height, gable = 0, founda
   // The niche layer and the solid layer behind it meet in a hidden plane;
   // both faces there are dropped and only the niche backs are built.
   const hidden = nd > 0 ? [thickness - nd] : [];
-  const layer = (c0, depth, doorList, holeList) => {
+  // `front`, `back`: what the layer rounds on its faces, if arris is set:
+  // 'door', 'gate' (double-jambed), 'hole', 'ends' (the wall's free ends).
+  const seed = Math.round(a.x * 31 + a.z * 17 + b.x * 7 + b.z * 3);
+  const layer = (c0, depth, doorList, holeList, front = [], back = []) => {
     for (const [x0, x1] of pieces) {
-      const g = extrude(outline(length, height, gable, foundation, within(doorList, x0, x1), within(holeList, x0, x1), x0, x1),
-        depth, at(c0), s, inward);
+      let g;
+      if (arris) {
+        const tags = (list) => new Set(list.flatMap((t) => (t === 'ends'
+          ? [x0 === 0 && arris.ends?.[0] ? 'end0' : null, x1 === length && arris.ends?.[1] ? 'end1' : null] : [t])).filter(Boolean));
+        g = extrudeArris(taggedOutline(length, height, gable, foundation, within(doorList, x0, x1), within(holeList, x0, x1), x0, x1, arris.entasis, seed),
+          depth, at(c0), s, inward, { front: tags(front), back: tags(back), radius: arris.radius, wander: arris.wander, seed });
+      } else {
+        g = extrude(outline(length, height, gable, foundation, within(doorList, x0, x1), within(holeList, x0, x1), x0, x1),
+          depth, at(c0), s, inward);
+      }
       parts.push(dropInternal(g, a, s, inward, [x0, x1].filter((x) => x > 0 && x < length), hidden));
     }
   };
-  if (recess > 0) layer(0, recess, outerDoors, holes);
-  layer(recess, thickness - recess - nd, doors, holes);
+  // Faces that show: the outer face of the first layer, the step of the
+  // main layer round a recessed doorway, and the inner face of the last.
+  const outer = ['door', 'gate', 'hole', 'ends'], inner = ['door', 'gate', 'hole'];
+  if (recess > 0) layer(0, recess, outerDoors, holes, outer, []);
+  layer(recess, thickness - recess - nd, doors, holes, recess > 0 ? ['gate'] : outer, nd > 0 ? [] : inner);
   if (nd > 0) {
-    layer(thickness - nd, nd, doors, [...holes, ...nicheHoles]);
+    layer(thickness - nd, nd, doors, [...holes, ...nicheHoles], [], inner);
     const back = (x, y) => V3(a.x + s.x * x + inward.x * (thickness - nd), floor + y, a.z + s.z * x + inward.z * (thickness - nd));
     const tris = [];
     for (const n of nicheHoles) {

@@ -19,7 +19,7 @@
 import { TOWN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures } from '../features.mjs';
 import { wall } from '../town/shapes.mjs';
-import { addBuilding, baseHeight, Collector, coping, nicheRow, SCENE_FRAME, streetFaces } from './town.mjs';
+import { addBuilding, ARRIS, baseHeight, Collector, nicheRow, SCENE_FRAME, streetFaces } from './town.mjs';
 import { loadTerrain } from './terrain.mjs';
 import { TEMPLE_LAYER } from './temple.mjs';
 import { WATER_LAYER } from './water.mjs';
@@ -223,9 +223,12 @@ export function surveyedParts({ anchors = null } = {}) {
         });
         const batter = seg.symmetric ? { outer: LEAN / 2, inner: -LEAN / 2 } : { outer: LEAN, inner: 0 };
         const taper = [u0 < 0 && !seg.symmetric ? LEAN : 0, u1 > seg.l && !seg.symmetric ? LEAN : 0];
-        col.add('walls', SCENE_FRAME, wall({ a, b, inward: n, thickness, floor: 0, height, foundation, doors: local, niches, batter, taper }),
+        // Ends drawn through a corner round it, with the wall across (their
+        // radii follow the position, so the two agree).
+        const arris = { ...ARRIS, ends: taper.map((t) => t > 0) };
+        col.add('walls', SCENE_FRAME, wall({ a, b, inward: n, thickness, floor: 0, height, foundation, doors: local, niches, batter, taper, arris }),
           color, 'terrain', f.key, streetFaces({ a, b, inward: n, doors: local, base: seg.symmetric ? 0 : baseHeight(Math.floor(hash(f.key) * 1000)) }));
-        col.add('walls', SCENE_FRAME, coping({ a, b, inward: n, thickness, height, batter }), color.map((v) => v * 0.85), 'terrain', f.key);
+        col.addCap(SCENE_FRAME, { a, b, inward: n, thickness, height, batter, taper }, color.map((v) => v * 0.85), f.key);
       }
     }
   }
@@ -290,7 +293,7 @@ export function surveyedParts({ anchors = null } = {}) {
   const builtFringe = col.build('fringe');
   const article = 'inca-town-of-ollantaytambo';
   return [
-    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
+    builtWalls && { name: 'surveyed-walls', label: 'Surveyed walls', article, evidence: 'sourced', ...builtWalls, surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2, adopt: 0.06 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
     builtRoofs && { name: 'surveyed-roofs', label: 'Roofs of surveyed buildings', article, evidence: 'inferred', ...builtRoofs, surface: 'thatch', collide: 'solid', footprint: 1.25,
       bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
     builtFringe && { name: 'surveyed-fringe', label: 'Roofs of surveyed buildings', article, evidence: 'inferred', ...builtFringe, surface: 'thatch', collide: false, footprint: 0.05,

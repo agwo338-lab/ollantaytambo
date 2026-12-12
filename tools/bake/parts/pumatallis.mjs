@@ -864,7 +864,7 @@ export function pumatallisParts() {
       { name: 'pumatallis-stubble', label: 'Maize stubble', article: ARTICLE, evidence: 'choice', ...SB, collide: false, footprint: 0.04, bias: 0.01, sky: 1 / 4,
         group: 'life', tile: 25, step: [0.002, 0.002, 0.002], minor: true },
       { name: 'pumatallis-n-walls', label: 'Building N', article: ARTICLE, evidence: 'sourced', ...NW, surface: 'plaster', collide: 'solid',
-        footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
+        footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2, adopt: 0.06 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       { name: 'pumatallis-n-roof', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NR, surface: 'thatch', collide: 'solid',
         footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
       NF && { name: 'pumatallis-n-fringe', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NF, surface: 'thatch', collide: false,

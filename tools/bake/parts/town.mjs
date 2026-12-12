@@ -24,6 +24,7 @@ import { levelGround } from '../town/platforms.mjs';
 import { buildStreets } from '../town/streets.mjs';
 import { eaveHead, eaveSection, gableFrame, hipFrame, place, pole, sliceY, subdivide, wall, wall as shapeWall } from '../town/shapes.mjs';
 import { gableRoof, hipRoof } from '../town/thatch.mjs';
+import { joinedCaps } from '../town/coping.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
 import { fieldPathDistance, TRAIL_TOWN_RECT } from '../trail.mjs';
@@ -37,6 +38,9 @@ const DIM = {
   gate: { ...T.gate, doubleJamb: true },
 };
 const PLASTER = T.albedo.plaster;
+// Rounded, hand-pressed arrises and bowed jambs of the plastered walls
+// (./town/arris.mjs); `ends` says which ends of a wall stand free.
+export const ARRIS = { radius: T.wall.arris[0], wander: T.wall.arris[1], entasis: T.door.entasis };
 // Dressed stone faces of the compound walls and gateways, for the feature
 // table (the readout and the evidence overlay) and the shader's pattern.
 const STONE = {
@@ -230,6 +234,7 @@ export class Collector {
     this.claimed = claimed;
     this.nearestWall = nearestWall;
     this.items = { walls: [], roofs: [], timber: [], fringe: [] };
+    this.caps = [];
     // Where the life layer (./life.mjs) furnishes: houses and courtyards.
     this.anchors = [];
   }
@@ -260,22 +265,43 @@ export class Collector {
   }
 
   /**
+   * A clay cap over the head of a free-standing wall a→b (as wall() takes
+   * it). Caps are built at build('walls'), all of a frame together, so that
+   * caps that meet join (../town/coping.mjs).
+   */
+  addCap(frame, spec, color, feature = null) {
+    this.caps.push({ frame, spec: { ...spec, skip: [...(spec.skip ?? [])] }, color, feature });
+  }
+
+  /**
    * Leaves the clay cap off a compound wall where a building placed at `pl`
    * (length `L`, its back on the wall's outer face) roofs it over.
    */
   uncap(frame, pl, L) {
     const [ex, ez] = rotY(1, 0, pl.theta);
     const P0 = { x: pl.x, z: pl.z }, P1 = { x: pl.x + ex * L, z: pl.z + ez * L };
-    for (const item of this.items.walls) {
-      const c = item.g.userData.coping;
-      if (!c || item.frame !== frame) continue;
+    for (const { frame: f, spec: c } of this.caps) {
+      if (f !== frame) continue;
       const l = dist(c.a, c.b), s = { x: (c.b.x - c.a.x) / l, z: (c.b.z - c.a.z) / l };
       if (Math.abs(s.x * ex + s.z * ez) < 0.98) continue;
       const off = (p) => Math.abs((p.x - c.a.x) * -s.z + (p.z - c.a.z) * s.x);
       if (off(P0) > 0.4 || off(P1) > 0.4) continue;
       const u0 = (P0.x - c.a.x) * s.x + (P0.z - c.a.z) * s.z, u1 = (P1.x - c.a.x) * s.x + (P1.z - c.a.z) * s.z;
       if (Math.max(u0, u1) < 0 || Math.min(u0, u1) > l) continue;
-      item.g = coping({ ...c, skip: [...c.skip, [Math.min(u0, u1), Math.max(u0, u1)]] });
+      c.skip.push([Math.min(u0, u1), Math.max(u0, u1)]);
+    }
+  }
+
+  /** Turns the caps into wall geometry, joined frame by frame. */
+  buildCaps() {
+    const frames = new Map();
+    for (const cap of this.caps.splice(0)) {
+      if (!frames.has(cap.frame)) frames.set(cap.frame, []);
+      frames.get(cap.frame).push(cap);
+    }
+    for (const [frame, caps] of frames) {
+      const geos = joinedCaps(caps.map((cap) => ({ ...cap.spec, key: cap })), DIM.wall.coping);
+      for (const [cap, g] of geos) this.add('walls', frame, g, cap.color, 'terrain', cap.feature);
     }
   }
 
@@ -297,6 +323,7 @@ export class Collector {
   }
 
   build(kind) {
+    if (kind === 'walls') this.buildCaps();
     const keys = [null];
     const geos = this.items[kind].map(({ frame, g, color, floor, feature, zones }) => {
       // Flat normals and vertex sharing are settled in the block frame, where
@@ -465,7 +492,9 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const hasBack = !!(back || frontBoth);
   const z0 = hasBack ? 0 : 0.05; // keep clear of the compound wall's face
   const batter = { outer: LEAN.outer, inner: LEAN.inner };
-  const common = { thickness: t, floor: 0, height: eave, foundation, batter };
+  // Plastered walls (the town's own dimensions) take rounded arrises.
+  const arris = D === DIM ? ARRIS : null;
+  const common = { thickness: t, floor: 0, height: eave, foundation, batter, arris };
 
   // End (gable) walls run from z0 to depth; their ends draw in where the
   // battered front and back walls meet them. Niches in each room.
@@ -498,7 +527,9 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   }
   const parted = divider ? (at) => Math.abs(at + z0 - depth / 2) < divider.thickness / 2 + 0.2 : null;
   const endWall = (x, inward, k) => wall({ ...common, a: { x, z: z0 }, b: { x, z: depth }, inward, gable, parted,
-    taper: [hasBack ? LEAN.outer : 0, LEAN.outer], doors: endDoors(k), niches: endNiches(k), holes: windows, pegs: gablePegs });
+    taper: [hasBack ? LEAN.outer : 0, LEAN.outer], doors: endDoors(k), niches: endNiches(k), holes: windows, pegs: gablePegs,
+    // The building's corners are the end walls' ends.
+    arris: arris && { ...arris, ends: [hasBack, true] } });
   walls.push(...endWall(0, { x: 1, z: 0 }, 0), ...endWall(L, { x: -1, z: 0 }, 1));
 
   const runLength = L - 2 * t;
@@ -690,7 +721,8 @@ export function streetFaces({ a, b, inward, doors = [], base = 0 }) {
       for (const d of gates) {
         if (Math.abs(along - d.at) < (d.width + 0.5) / 2 + 0.01 && c.y < d.height + 0.31 && c.y > -0.3) return STONE.gate;
       }
-      if (exposed && c.y < base && n.x * inward.x + n.z * inward.z < -0.6) return STONE.base;
+      // (Below -0.3, so that both facets of a rounded arris on the face are stone.)
+      if (exposed && c.y < base && n.x * inward.x + n.z * inward.z < -0.3) return STONE.base;
       return null;
     },
   };
@@ -708,66 +740,10 @@ function addCompoundWall(col, frame, a, b, inward, thickness, doors, color, extr
   const across = { x: -inward.x * (STREET_WIDTH + thickness), z: -inward.z * (STREET_WIDTH + thickness) };
   if (col.isTraced(frame, { x: a.x + c.x, z: a.z + c.z }, { x: b.x + c.x, z: b.z + c.z }, across)) return;
   const batter = extra.batter ?? LEAN;
+  const { ends = [false, false], ...rest } = extra;
   col.add('walls', frame, wall({ a, b, inward, thickness, floor: 0, height: DIM.perimeter.height, foundation: 0.3, doors,
-    batter: LEAN, ...extra }), color, 'terrain', null, base >= 0 ? streetFaces({ a, b, inward, doors, base }) : null);
-  col.add('walls', frame, coping({ a, b, inward, thickness, height: DIM.perimeter.height, batter }), color.map((v) => v * 0.85), 'terrain');
-}
-
-/**
- * A cap of clay over the head of a free-standing wall, a little proud of
- * both faces, so the rain runs off (modelling choice; no evidence at the
- * site). Under roofs it is hidden in the thatch. It is laid by hand: a
- * rounded crown whose height and overhang wander along the wall, so the
- * wall head does not read as a ruled edge against the sky. Its normals are
- * smooth (the crown is round, and its small faces keep vertex light).
- * `skip`: stretches [from, to] (m along a→b) left uncapped, under roofs.
- */
-export function coping({ a, b, inward, thickness, height, batter, skip = [] }) {
-  const h = DIM.wall.coping, L = dist(a, b);
-  const c0 = height * (batter?.outer ?? 0), c1 = thickness + height * (batter?.inner ?? 0);
-  const seed = Math.round(a.x * 7.3 + a.z * 13.1 + b.x * 3.7 + b.z * 5.9);
-  const ph = [0, 1, 2, 3, 4, 5].map((k) => rand(seed * 11 + k) * 2 * Math.PI);
-  // Smooth wander along the wall, in [-1, 1].
-  const wave = (s, k) => 0.6 * Math.sin(s / 1.7 + ph[k]) + 0.4 * Math.sin(s / 0.63 + ph[k + 1]);
-  const y0 = height - 0.03;
-  // Cross-section, outer edge to inner edge: (fraction across, fraction of crown height).
-  const prof = [[0, 0], [0.04, 0.45], [0.16, 0.82], [0.5, 1], [0.84, 0.82], [0.96, 0.45], [1, 0]];
-  const n = prof.length;
-  const ring = (s) => {
-    const t = s / L;
-    const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
-    const crown = h * (1 + 0.28 * wave(s, 0));
-    const lip = 0.05 + 0.02 * wave(s, 2);
-    const shift = 0.015 * wave(s, 4);
-    const lo = c0 - lip + shift, hi = c1 + lip + shift;
-    return prof.map(([f, k]) => new THREE.Vector3(p.x + inward.x * (lo + f * (hi - lo)), y0 + k * crown, p.z + inward.z * (lo + f * (hi - lo))));
-  };
-  // The stretches to cap: [0, L] less the skipped ones.
-  let runs = [[0, L]];
-  for (const [u0, u1] of skip) runs = runs.flatMap(([s0, s1]) => [[s0, Math.min(s1, u0)], [Math.max(s0, u1), s1]]).filter(([s0, s1]) => s1 - s0 > 0.05);
-  const pts = [];
-  const quad = (w, x, y, z) => pts.push(w, x, y, w, y, z);
-  for (const [s0, s1] of runs) {
-    const m = Math.max(1, Math.ceil((s1 - s0) / 0.45));
-    const rings = Array.from({ length: m + 1 }, (_, i) => ring(s0 + ((s1 - s0) * i) / m));
-    for (let i = 0; i < m; i++) {
-      const r = rings[i], q = rings[i + 1];
-      for (let j = 0; j < n - 1; j++) quad(r[j], r[j + 1], q[j + 1], q[j]);
-      quad(r[n - 1], r[0], q[0], q[n - 1]); // underside
-    }
-    // End caps, fanned from the middle of the base.
-    for (const [r, flip] of [[rings[0], false], [rings[m], true]]) {
-      const c = r[0].clone().add(r[n - 1]).multiplyScalar(0.5);
-      for (let j = 0; j < n - 1; j++) flip ? pts.push(c, r[j], r[j + 1]) : pts.push(c, r[j + 1], r[j]);
-    }
-  }
-  // Faces wind outward whichever side of a→b the wall's inside lies.
-  if ((b.z - a.z) * inward.x - (b.x - a.x) * inward.z > 0) for (let i = 0; i < pts.length; i += 3) [pts[i + 1], pts[i + 2]] = [pts[i + 2], pts[i + 1]];
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.flatMap((v) => [v.x, v.y, v.z])), 3));
-  g.userData.smooth = true;
-  g.userData.coping = { a, b, inward, thickness, height, batter, skip };
-  return g;
+    batter: LEAN, arris: { ...ARRIS, ends }, ...rest }), color, 'terrain', null, base >= 0 ? streetFaces({ a, b, inward, doors, base }) : null);
+  col.addCap(frame, { a, b, inward, thickness, height: DIM.perimeter.height, batter, taper: extra.taper }, color.map((v) => v * 0.85));
 }
 
 /**
@@ -859,10 +835,10 @@ function kanchaBlock(col, frame, seed) {
   // kancha can be claimed), west and east between them. Outer faces lean
   // in; the ends at the block's corners draw in with the walls they meet.
   const o = LEAN.outer;
-  addCompoundWall(col, frame, { x: 0, z: 0 }, { x: half, z: 0 }, { x: 0, z: -1 }, T, [], colors[0], { ...backs.s0, taper: [o, 0] }, base);
-  addCompoundWall(col, frame, { x: half, z: 0 }, { x: W, z: 0 }, { x: 0, z: -1 }, T, [], colors[1], { ...backs.s1, taper: [0, o] }, base);
-  addCompoundWall(col, frame, { x: W, z: -D }, { x: half, z: -D }, { x: 0, z: 1 }, T, [], colors[1], { ...backs.n1, taper: [o, 0] }, base);
-  addCompoundWall(col, frame, { x: half, z: -D }, { x: 0, z: -D }, { x: 0, z: 1 }, T, [], colors[0], { ...backs.n0, taper: [0, o] }, base);
+  addCompoundWall(col, frame, { x: 0, z: 0 }, { x: half, z: 0 }, { x: 0, z: -1 }, T, [], colors[0], { ...backs.s0, taper: [o, 0], ends: [true, false] }, base);
+  addCompoundWall(col, frame, { x: half, z: 0 }, { x: W, z: 0 }, { x: 0, z: -1 }, T, [], colors[1], { ...backs.s1, taper: [0, o], ends: [false, true] }, base);
+  addCompoundWall(col, frame, { x: W, z: -D }, { x: half, z: -D }, { x: 0, z: 1 }, T, [], colors[1], { ...backs.n1, taper: [o, 0], ends: [true, false] }, base);
+  addCompoundWall(col, frame, { x: half, z: -D }, { x: 0, z: -D }, { x: 0, z: 1 }, T, [], colors[0], { ...backs.n0, taper: [0, o], ends: [false, true] }, base);
   // West and east walls run north→south; positions along them are -T - z.
   const gateAt = -T - zGate, gw = DIM.gate.width / 2 + 0.55;
   const aNiches = hallA ? nicheRow(6, gateAt + gw, -T - zN - t - 0.4) : [];
@@ -945,8 +921,8 @@ function northBlock(col, frame, seed) {
     const street = k ? x1 : x0, alley = k ? x0 : x1, out = k ? 1 : -1; // street side, alley side
     const color = PLASTER[clay];
     // South and north walls across the compound, street and alley walls between them.
-    addCompoundWall(col, frame, { x: x0, z: 0 }, { x: x1, z: 0 }, { x: 0, z: -1 }, T, [], color, {}, base);
-    addCompoundWall(col, frame, { x: x1, z: -D }, { x: x0, z: -D }, { x: 0, z: 1 }, T, [], color, {}, base);
+    addCompoundWall(col, frame, { x: x0, z: 0 }, { x: x1, z: 0 }, { x: 0, z: -1 }, T, [], color, { ends: [true, true] }, base);
+    addCompoundWall(col, frame, { x: x1, z: -D }, { x: x0, z: -D }, { x: 0, z: 1 }, T, [], color, { ends: [true, true] }, base);
     addCompoundWall(col, frame, { x: street, z: -T }, { x: street, z: -D + T }, { x: -out, z: 0 }, T, gate, color, {}, base);
     addCompoundWall(col, frame, { x: alley, z: -T }, { x: alley, z: -D + T }, { x: out, z: 0 }, T, [], color, {}, base);
     const xi0 = x0 + T, xi1 = x1 - T;
@@ -1156,7 +1132,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
         geometry: streets.geometry, albedo: streets.albedo, features: streets.features, collide: 'ground', footprint: 0.3, bias: 0.02,
         sunTexture: { texel: 0.25, k: 3 }, step: [0.005, 0.005, 0.005] },
       { name: 'town-walls', label: 'Kancha walls', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...walls, surface: 'plaster', collide: 'solid', footprint: MAX_EDGE.walls * 0.5, bias: 0.02, sky: 0.5,
-        atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
+        atlas: { texel: 0.1, k: 2, adopt: 0.06 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
         bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
       // The cut eaves, ridge and hip caps and loose straws: small, busy pieces with fewer sky rays.

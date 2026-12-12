@@ -118,6 +118,8 @@ export const TOWN = {
     topWidth: p('Doorway width under the lintel', 0.8, 'm', 'choice'),
     height: p('Doorway height', 2.1, 'm', 'choice', null,
       'Gasparini and Margolies give 2.70 m; Protzen describes doors as not much taller than modern ones.'),
+    entasis: p('Convex bow of the door jambs (entasis) at mid-height', 0.015, 'm', 'inferred', 'protzen2014',
+      'Doorways are trapezoidal, their jambs of cut stone often slightly curved (ch. 13, "Entradas", Fig. 13.2); the amount is not given. Applied to every doorway and gate of the town, plastered jambs included (their stones are cut the same way): 1.5 cm into the opening at mid-height, nothing at sill and lintel.'),
   },
   hall: {
     span: p('Great hall span', 7.55, 'm', 'sourced', 'protzen2014', 'Hall of block 15.'),
@@ -162,6 +164,8 @@ export const TOWN = {
       skyTilt: p('Response of the sky and bounce light to the tilt of a plastered face', 0.35, 'per unit slope', 'choice', null,
         'A face tilted upwards sees more sky and less ground: for sky about twice as bright as the ground the irradiance changes by about a third of the tilt\'s sine. Lets the undulation read in shade as well as in sun; the sun term follows the tilt exactly.'),
     },
+    arris: p('Rounded arrises of plastered corners, jambs, lintels and niches: radius, and its wander along the edge', [0.035, 0.012], 'm', 'choice', 'protzen2014',
+      'A coat of 2–4 cm of clay (ch. 12) is pressed round a corner by hand and does not keep a sharp arris. No radius is recorded: 3.5 cm, wandering by about a centimetre along the edge as a hand-laid edge does. The dressed jambs of the gateways take the same radius (cut blocks have eased arrises; a choice). Ollantaytambo only: Machu Picchu\'s houses are drawn as bare fieldstone and keep their sharp edges.'),
   },
   // Roof frame and thatch (research/empire/2026-12-08-roof-structure-and-thatch.md).
   // No Inca roof survives; the frame follows Lee's reconstruction of the
