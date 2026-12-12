@@ -47,6 +47,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.',
   },
+  hawker2022: {
+    kind: 'work',
+    cite: 'Hawker, L.; Uhe, P.; Paulo, L.; Sosa, J.; Savage, J.; Sampson, C.; Neal, J. (2022). "A 30 m global map of elevation with forests and buildings removed". *Environmental Research Letters* 17 (2): 024016. doi:10.1088/1748-9326/ac4d4f.',
+  },
   copernicusDem: {
     kind: 'dataset',
     cite: 'Copernicus GLO-30 Digital Elevation Model, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM.',

@@ -316,7 +316,7 @@ function snap(pts, nat, hw, shift, gmax, { holdEnd = true, span = 120 } = {}) {
  * the ends, at `holds` and in `keep(s)`. Returns the new points
  * ({x, z, key}, with .moved) or null where nothing needs to move.
  */
-function intoGullies(r, nat, { holds = [], keep = () => false } = {}) {
+function intoGullies(r, nat, { holds = [], keep = () => false, fill: crossFill = CROSS_FILL, wall: crossWall = CROSS_WALL, bend: crossBend = CROSS_BEND } = {}) {
   const { level, upAt } = r.profile, L = r.L, hw = r.hw, ns = Math.max(2, Math.ceil(L));
   const at = (q) => nat(q.x, q.z);
   const need = new Float64Array(ns + 1);
@@ -324,9 +324,9 @@ function intoGullies(r, nat, { holds = [], keep = () => false } = {}) {
   for (let k = 0; k <= ns; k++) {
     const s = (L * k) / ns, y = level(s), up = upAt(s);
     if (keep(s)) continue;
-    const ok = (o) => y - at(r.xz(s, up * (o + hw * 0.6))) <= CROSS_FILL && y - at(r.xz(s, up * (o - hw - WALL - 0.9))) <= CROSS_WALL;
+    const ok = (o) => y - at(r.xz(s, up * (o + hw * 0.6))) <= crossFill && y - at(r.xz(s, up * (o - hw - WALL - 0.9))) <= crossWall;
     if (ok(0)) continue;
-    for (let o = 0.5; o <= CROSS_BEND; o += 0.5) if (ok(o)) { need[k] = o; any = true; break; }
+    for (let o = 0.5; o <= crossBend; o += 0.5) if (ok(o)) { need[k] = o; any = true; break; }
   }
   if (!any) return null;
   // Over the whole crossing (a maximum over ±4 m), then eased in and out
@@ -359,7 +359,8 @@ function intoGullies(r, nat, { holds = [], keep = () => false } = {}) {
  * either side), levels from the hillside at the uphill edge, smoothed, each
  * piece held to gmax. Returns { level(s), tread(s), pieces, risers }.
  */
-function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, dip = DIP, landing: LAND = LANDING, wallMax = WALL_MAX, openEnd = false, gap = null }) {
+function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, dip = DIP, landing: LAND = LANDING, wallMax = WALL_MAX, openEnd = false, gap = null, crossing = null }) {
+  const crossWall = crossing?.wall ?? CROSS_WALL, crossFill = crossing?.fill ?? CROSS_FILL;
   const { L, hw } = road;
   // Which side is uphill, from the hill across the road, smoothed over ±6 m.
   const ns = Math.max(2, Math.ceil(L));
@@ -392,7 +393,7 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   // In a dip of the hillside (a gully the road crosses) the wall is held
   // lower, and the fill over the floor too: the road steps down into it.
   const dipAt = (k) => closed[k] - target[k] > 1;
-  const upper = target.map((y, k) => Math.min(foot[k] + Math.min(wallMax, dipAt(k) ? CROSS_WALL : WALL_MAX) - 0.5, y + (dipAt(k) ? CROSS_FILL + 1 : DIP_MAX), Math.max(y + BAND_UP, closed[k] + 0.3)));
+  const upper = target.map((y, k) => Math.min(foot[k] + Math.min(wallMax, dipAt(k) ? crossWall : WALL_MAX) - 0.5, y + (dipAt(k) ? crossFill + 1 : DIP_MAX), Math.max(y + BAND_UP, closed[k] + 0.3)));
   const lower = target.map((y, k) => Math.min(upper[k], Math.max(y - CREST_MAX, Math.min(y - BAND_DOWN, opened[k] - 0.3))));
   const string = target.slice();
   if (y0 !== null) string[0] = y0;
@@ -496,7 +497,7 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
     if (sp.zigzag) pts = centreline(zigzag(pts, nat, sp.zigzag), 1, 3);
     if (sp.shift) { pts = snap(pts, nat, sp.hw, sp.shift, sp.gmax, { holdEnd: !sp.freeEnd, span: sp.span }); moved = pts.moved; const dbg = pts.debug; pts = centreline(pts, 1, 6); pts.snapDebug = dbg; }
     const gapOf = (L) => (sp.gap ? { s0: L - sp.gap - RD.gap / 2, s1: L - sp.gap + RD.gap / 2 } : null);
-    const build = (p) => { const r = makeRoad(sp.name, p, sp.hw); r.profile = profileOf(r, nat, { gmax: sp.gmax, dip: sp.dip, landing: sp.landing, wallMax: sp.wallMax, openEnd: sp.openEnd, gap: gapOf(r.L) }); return r; };
+    const build = (p) => { const r = makeRoad(sp.name, p, sp.hw); r.profile = profileOf(r, nat, { gmax: sp.gmax, dip: sp.dip, landing: sp.landing, wallMax: sp.wallMax, openEnd: sp.openEnd, gap: gapOf(r.L), crossing: sp.crossing }); return r; };
     let road = build(pts);
     // Gully crossings: the line bends up into each gully it would bridge,
     // and the profile is found again on the new line.
@@ -506,7 +507,7 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
         const holds = [];
         for (let s = 1; s <= road.L; s += 1) if (road.key(s) !== road.key(s - 1)) holds.push(s);
         const gapAt = sp.gap ? road.L - sp.gap : null;
-        const q = intoGullies(road, nat, { holds, keep: (s) => gapAt !== null && Math.abs(s - gapAt) < RD.gap / 2 + 10 });
+        const q = intoGullies(road, nat, { holds, keep: (s) => gapAt !== null && Math.abs(s - gapAt) < RD.gap / 2 + 10, ...(sp.crossing ?? {}) });
         if (!q) break;
         bent = Math.max(bent, q.moved);
         road = build(centreline(q, 1, 2));
@@ -901,20 +902,26 @@ export function gather(items) {
  * The ground patch for the roads (./patch.mjs): rings and designed levels
  * from the plan; `skip(x, z)` for cells another mesh covers.
  */
+/**
+ * The colour of the road's ground at (x, z) where the plan designs it (L,
+ * plan.designed) over the terrain's own albedo (`base`), weighted by w: {
+ * albedo, id } with id 0 hillside, 1 tread or shoulder, 2 bank, 3 gap.
+ */
+export function roadColour(base, x, z, L, w = 1) {
+  if (!L) return { albedo: base, id: 0 };
+  const jit = 0.9 + 0.2 * hash(`${Math.round(x * 2)},${Math.round(z * 2)}`);
+  if (L.kind === 'tread' || L.kind === 'wall') return { albedo: mix3(base, scale3(EARTH, 0.8 * jit), w), id: 1 };
+  // The notch under the log crossing: broken granite.
+  if (L.kind === 'gap') return { albedo: mix3(base, scale3(GRANITE, 0.6 * jit), w), id: 3 };
+  if (L.kind === 'shoulder') return { albedo: mix3(base, scale3(EARTH, 0.9 * jit), 0.75 * w), id: 1 };
+  // Banks: the hillside's own cover, kept clear and worn where cut deep,
+  // grassed over where filled.
+  const cut = smooth(L.cut / 1.2) * (L.rock > 0.5 ? 0.12 : 0.3), fill = smooth(L.fill / 0.8) * 0.1;
+  return { albedo: mix3(base, scale3(EARTH, 0.75 * jit), (cut + fill) * w), id: L.cut > 0.1 || L.fill > 0.1 ? 2 : 0 };
+}
+
 export function roadGround(plan, { terrain, nat, skip, entries }) {
-  const colour = (x, z, L, w) => {
-    const base = terrain.albedoAt(x, z, NEAR.step, true);
-    if (!L) return { albedo: base, id: 0 };
-    const jit = 0.9 + 0.2 * hash(`${Math.round(x * 2)},${Math.round(z * 2)}`);
-    if (L.kind === 'tread' || L.kind === 'wall') return { albedo: mix3(base, scale3(EARTH, 0.8 * jit), w), id: 1 };
-    // The notch under the log crossing: broken granite.
-    if (L.kind === 'gap') return { albedo: mix3(base, scale3(GRANITE, 0.6 * jit), w), id: 3 };
-    if (L.kind === 'shoulder') return { albedo: mix3(base, scale3(EARTH, 0.9 * jit), 0.75 * w), id: 1 };
-    // Banks: the hillside's own cover, kept clear and worn where cut deep,
-    // grassed over where filled.
-    const cut = smooth(L.cut / 1.2) * (L.rock > 0.5 ? 0.12 : 0.3), fill = smooth(L.fill / 0.8) * 0.1;
-    return { albedo: mix3(base, scale3(EARTH, 0.75 * jit), (cut + fill) * w), id: L.cut > 0.1 || L.fill > 0.1 ? 2 : 0 };
-  };
+  const colour = (x, z, L, w) => roadColour(terrain.albedoAt(x, z, NEAR.step, true), x, z, L, w);
   const patch = groundPatch({ terrain, rings: plan.rings, margin: 4, step: 0.75, edge: 3.5, designed: plan.designed, natural: nat, colour, skip, relax: 3 });
   return { ...patch, features: { keys: entries, ids: patch.ids } };
 }

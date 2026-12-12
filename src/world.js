@@ -11,10 +11,11 @@
 // lighting and materials; vertices stay in their scene's own coordinates and
 // three.js places them.
 import * as THREE from 'three';
-import { memberTile, regionOf, SITE, SITES, siteFrame } from './shared/config.js';
+import { bakeDir, memberTile, regionOf, SITE, SITES, siteFrame, TERRAIN_V2 } from './shared/config.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
+import { createTerrain2 } from './terrain2/index.js';
 
 const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
 const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
@@ -47,7 +48,9 @@ function releaseArray() { this.array = null; }
  */
 export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
-  const loaded = await Promise.all(ids.map((id) => manifests[`../baked/${id}/manifest.json`]?.() ?? null));
+  // ?terrain=v2: a site with terrain v2 loads that bake (baked/<id>-t2/; src/terrain2/).
+  const manifestOf = (id) => manifests[`../baked/${bakeDir(id, TERRAIN_V2)}/manifest.json`] ?? manifests[`../baked/${id}/manifest.json`];
+  const loaded = await Promise.all(ids.map((id) => manifestOf(id)?.() ?? null));
   if (!loaded[ids.indexOf(SITE.id)]) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
   const records = new Map();
   const tiles = new Map(); // `${scene}/${group}/${part}/${tile}` -> { levels, centre, radius, cull }
@@ -85,6 +88,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   const home = records.get(SITE.id);
   exposure = home.info.lighting.exposure;
   const fog = { color: home.info.sky.horizon, range: fogRange };
+  // Terrain v2: the ground drawn by a clipmap from image tiles, in place of the terrain group.
+  for (const rec of records.values()) {
+    if (!rec.info.terrain2) continue;
+    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id });
+    rec.terrain2.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; rec.materials.set(`terrain2:${i}`, m); });
+    colliders.push(rec.terrain2.object);
+    pickables.push(rec.terrain2.object);
+  }
 
   // Parts with a shadow texture get their own material carrying it.
   function materialFor(rec, o, own) {
@@ -277,6 +288,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         await loadGroup(rec, g.name, (e) => progress((done + e.loaded) / total));
         done += g.bytes;
       }
+      // Terrain v2's tiles round the starting point.
+      await Promise.all([...records.values()].filter((r) => r.terrain2).map((r) => r.terrain2.ready(world.toLocal(r, p.x, p.z))));
       // Near things first (the queue goes by distance), and every member's terrain.
       world.update(p);
       for (const rec of sites) if (rec.groups.has('terrain')) enqueue(rec, 'terrain');
@@ -302,6 +315,9 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         }
       }
     },
+
+    /** Before each frame: terrain v2's rings follow the camera. */
+    frame(camera) { for (const rec of records.values()) rec.terrain2?.update(camera); },
 
     /** Distance from (x, z) to the nearest site's near region, m (0 inside one). */
     nearestNear(x, z) {

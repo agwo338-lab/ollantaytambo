@@ -13,8 +13,8 @@
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
 import { readFileSync } from 'node:fs';
-import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
-import { MP_TERRAIN, values } from '../../../src/shared/params/index.js';
+import { lonLatToScene, SITE, SITE_DATA, TERRAIN_V2 } from '../../../src/shared/config.js';
+import { MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
 import { inRing } from '../features.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
@@ -40,6 +40,9 @@ function estateOutline() {
 }
 
 const TERRAIN = values(MP_TERRAIN);
+// Terrain v2 (BAKE_TERRAIN=v2): the ground as images (../terrain2/); loaded
+// only for that bake, so the site's own bake does not read it.
+const T2 = TERRAIN_V2 ? await import('../terrain2/index.mjs') : null;
 
 // The 30 m surface model flattens the needle summits round the llaqta. Each
 // summit is raised to its recorded height by a correction that falls off
@@ -79,8 +82,14 @@ function raisePeaks(heights, meta) {
 export function siteParts({ LOD }) {
   const estate = estateOutline();
   const { box } = estate;
+  const keepBox = { x0: box.x0 - 20, x1: box.x1 + 20, z0: box.z0 - 20, z1: box.z1 + 20 };
+  // Terrain v2: the forest's ground (the surface model lowered under the
+  // canopy) before the summits are raised, and relief over the whole tile.
+  let forest = null;
+  const half = SITE.extent / 2 - 30;
   configureTerrain({
-    heights: raisePeaks,
+    heights: T2 ? (h, meta) => raisePeaks((forest = T2.forestCorrection(h, meta, keepBox)).heights, meta) : raisePeaks,
+    ...(T2 ? { reliefRegion: { x0: -half, x1: half, z0: -half, z1: half } } : {}),
     // The llaqta keeps the measured surface, free of sub-grid relief, for
     // the terraces and platforms to come; so does the ground 20 m round it.
     keep: () => [{ x0: box.x0 - 20, x1: box.x1 + 20, z0: box.z0 - 20, z1: box.z1 + 20 }],
@@ -89,6 +98,18 @@ export function siteParts({ LOD }) {
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt });
   // The Inca Trail, the Inca bridge road and the Huayna Picchu stair (../parts/inca-roads.mjs).
+  if (T2) {
+    const detail = SITE.terrain2.detail;
+    const C = values(ROADS).causeway;
+    const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall }, dip: C.dip } });
+    const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest });
+    const parts = [
+      ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+      ...roads.parts,
+      ...t2.parts,
+    ];
+    return { parts, spawn: spawnPoint(), llaqta, houses, roads, afterLight: t2.afterLight, t2 };
+  }
   const roads = incaRoadParts({ holes: llaqta.holes, LOD });
   const parts = [
     ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
@@ -96,10 +117,13 @@ export function siteParts({ LOD }) {
     ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
   ];
-  // On the terrace below the Guardhouse (OSM way 1591393591), looking
-  // north-north-west over the llaqta to Huayna Picchu (OSM node 1696000048).
+  return { parts, spawn: spawnPoint(), llaqta, houses, roads };
+}
+
+// On the terrace below the Guardhouse (OSM way 1591393591), looking
+// north-north-west over the llaqta to Huayna Picchu (OSM node 1696000048).
+function spawnPoint() {
   const at = lonLatToScene(-72.54468, -13.16536);
   const peak = lonLatToScene(-72.54599, -13.15666);
-  const spawn = { x: at.x, z: at.z, yaw: Math.atan2(-(peak.x - at.x), -(peak.z - at.z)) };
-  return { parts, spawn, llaqta, houses, roads };
+  return { x: at.x, z: at.z, yaw: Math.atan2(-(peak.x - at.x), -(peak.z - at.z)) };
 }

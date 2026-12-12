@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
-import { REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS } from '../../src/shared/config.js';
+import { REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS, SITES, TERRAIN_V2 } from '../../src/shared/config.js';
 
 // A site's inputs: bake code, shared runtime code it imports, data (but not
 // raw downloads), and the locked dependency versions. Folders of other sites
@@ -47,8 +47,15 @@ function regionFiles(region) {
   return [...code, ...files(`data/regions/${region.id}`, [], /$^/), ...members, 'package-lock.json'];
 }
 
-/** The input hash of a site's bake, or of a region's corridor (default: the active one). */
-export function inputHash(site = SITE.id) {
+// Terrain v2's code (tools/bake/terrain2/, src/shared/terrain2.js) is read
+// only by a site's terrain v2 target, so it is left out of the other hashes.
+const T2 = /(^|\/)terrain2(\/|\.m?js$)/;
+
+/**
+ * The input hash of a site's bake (with `v2`, of its terrain v2 target), or
+ * of a region's corridor (default: the active one).
+ */
+export function inputHash(site = SITE.id, v2 = site === SITE.id && TERRAIN_V2) {
   let list;
   if (REGIONS[site]) list = regionFiles(REGIONS[site]);
   else {
@@ -60,9 +67,9 @@ export function inputHash(site = SITE.id) {
     const region = regionOf(site);
     const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/(osm|features)(/|$)` : '(^|/)regions(/|$)';
     const skip = new RegExp(`${regions}|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
-    list = ROOTS.flatMap((r) => files(r, [], skip));
+    list = ROOTS.flatMap((r) => files(r, [], skip)).filter((f) => v2 || !T2.test(f));
   }
-  const h = createHash('sha256').update(site).update('\0');
+  const h = createHash('sha256').update(site).update(v2 ? '\0terrain v2\0' : '\0');
   for (const f of list) h.update(f).update('\0').update(readFileSync(f)).update('\0');
   return h.digest('hex').slice(0, 16);
 }
@@ -70,6 +77,7 @@ export function inputHash(site = SITE.id) {
 /** One hash over every site's and region's inputs: the CI cache key for all of baked/. */
 export function allSitesHash() {
   const h = createHash('sha256');
-  for (const id of [...SITE_IDS, ...REGION_IDS]) h.update(id).update(inputHash(id));
+  for (const id of [...SITE_IDS, ...REGION_IDS]) h.update(id).update(inputHash(id, false));
+  for (const id of SITE_IDS.filter((s) => SITES[s].terrain2)) h.update(`${id} v2`).update(inputHash(id, true));
   return h.digest('hex').slice(0, 16);
 }

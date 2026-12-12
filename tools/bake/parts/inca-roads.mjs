@@ -61,9 +61,14 @@ function runs(points, keep, min = 20) {
 
 /**
  * @param holes the llaqta's ground patch cells (../parts/llaqta.mjs): the roads stop short of them
- * @returns { holes, parts } — holes for the near mesh; parts with their groups
+ * @param v2 terrain v2 (../terrain2/): { box, crossing, dip }: the roads are
+ *   built in full inside `box` (the detail box) and their ground is left to
+ *   the height images (no patch, no draped strip); trail specs take the
+ *   crossing limits and dip window given
+ * @returns { holes, parts, plan, groundKeys, lines } — holes for the near
+ *   mesh; parts with their groups; for v2 the trail's lines beyond the box
  */
-export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
+export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null }) {
   const t = loadTerrain();
   const F = loadFeatures();
   const mine = F.features.filter((f) => f.layer === ROAD_LAYER);
@@ -107,13 +112,14 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
   ];
 
   // --- The roads in the near terrain -------------------------------------
-  const inner = box(NEAR_START);
+  const inner = v2 ? { x0: v2.box.x0 + 30, x1: v2.box.x1 - 30, z0: v2.box.z0 + 30, z1: v2.box.z1 - 30 } : box(NEAR_START);
   const keepNear = (p) => inBox(inner, p.x, p.z) && !inLlaqta(p.x, p.z, 2);
   const trailFeatures = mine.filter((f) => (f.id.startsWith('trail-') || f.id === 'gate') && f.attr('structure') !== 'tunnel')
     .sort((a, b) => (a.id === 'gate') - (b.id === 'gate') || a.id.localeCompare(b.id));
   const trailLine = trailFeatures.flatMap(dense);
   const specs = [];
-  runs(trailLine, keepNear).forEach((pts, i) => specs.push({ name: `trail${i}`, points: pts, hw: RD.width.trail / 2, gmax: RD.gradient.trail, shift: SHIFT, span: 400, crossings: true }));
+  const trailCrossing = v2 ? { crossing: v2.crossing, dip: v2.dip } : {};
+  runs(trailLine, keepNear).forEach((pts, i) => specs.push({ name: `trail${i}`, points: pts, hw: RD.width.trail / 2, gmax: RD.gradient.trail, shift: SHIFT, span: 400, crossings: true, ...trailCrossing }));
   const bridge = mine.find((f) => f.id === 'inca-bridge');
   // The bridge road's facing and gap stand on a cliff of the fault face,
   // which the 7.5 m terrain does not resolve: round the gap the ground is
@@ -132,6 +138,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
   if (wayna) runs(dense(wayna), keepNear).forEach((q, i) => specs.push({ name: `wayna${i}`, points: q, hw: RD.width.wayna / 2, gmax: RD.gradient.wayna, passes: 6, landing: RD.switchback.landing / 2, wallMax: RD.switchback.wall, openEnd: true, zigzag: { g: RD.switchback.gradient, half: RD.switchback.half } }));
 
   const plan = planRoads({ roads: specs, nat, rockAt: (x, z) => Math.max(cover(x, z)[3], cliff(x, z)) });
+  if (v2) return v2Roads();
   const skipBox = box(7.5);
   const G = roadGround(plan, { terrain: t, nat, entries: groundKeys, skip: (x, z) => inLlaqta(x, z) || !inBox(skipBox, x, z) });
   // The soil pattern's cover: the near mesh's on the hillside, none on the
@@ -173,6 +180,32 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD }) {
   console.log(`Inca Trail on the coarse terrain: ${lines.length} lines, ${D ? D.geometry.attributes.position.count : 0} vertices`);
 
   const common = { article: ARTICLE, group: 'town', tile: 50, lod: LOD.town };
+  // Terrain v2: the road's ground is the height images' (the designed
+  // levels written into them); the paving, steps, walls and logs as before,
+  // and the trail's lines beyond the box for the images' material.
+  function v2Roads() {
+    const groundAt = (x, z) => { const L = plan.designed(x, z); return L ? L.y : nat(x, z); };
+    let seed = 1520;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const built = buildRoads(plan, { ground: groundAt, nat, rand, entry });
+    for (const r of plan.roads) {
+      const p = r.profile, stairs = p.pieces.filter((q) => q.type === 'stair');
+      console.log(`${r.name}: ${r.L.toFixed(0)} m (moved up to ${r.moved.toFixed(0)} m across, bent up to ${r.bent.toFixed(1)} m into gullies), ${p.risers.length} steps in ${stairs.length} flights, walls ${r.stats.wallLength.toFixed(0)} m (up to ${r.stats.maxWall.toFixed(1)} m), ${r.stats.culverts} culverts`);
+    }
+    const paving = gather(built.paving), walls = gather(built.walls), timber = gather(built.timber);
+    const common = { article: ARTICLE, group: 'town', tile: 50, lod: LOD.town };
+    const outer = { x0: v2.box.x0 + 40, x1: v2.box.x1 - 40, z0: v2.box.z0 + 40, z1: v2.box.z1 - 40 };
+    const lines = mine.filter((f) => f.id.startsWith('trail-') && f.attr('structure') !== 'tunnel').flatMap((f) => runs(dense(f), (p) => !inBox(outer, p.x, p.z), 2)
+      .map((points) => ({ points, hw: RD.width.trail / 2, verge: RD.verge, key: f.key, tread: f.attr('surface') === 'paved' ? GRANITE : EARTH })));
+    return {
+      holes: [], plan, groundKeys, lines, cliff,
+      parts: [
+        paving && { name: 'road-paving', label: 'Inca roads', evidence: 'inferred', ...paving, surface: 'stone', collide: 'ground', footprint: 0.2, bias: 0.02, sky: 1 / 4, ...common },
+        walls && { name: 'road-walls', label: 'Retaining walls of the Inca roads', evidence: 'inferred', ...walls, surface: 'stone', collide: 'solid', footprint: 0.3, bias: 0.02, sky: 1 / 4, ...common },
+        timber && { name: 'road-logs', label: 'Log crossing of the Inca bridge road', evidence: 'sourced', ...timber, collide: 'ground', footprint: 0.1, bias: 0.01, sky: 1 / 4, ...common },
+      ].filter(Boolean),
+    };
+  }
   const parts = [
     { name: 'road-ground', label: 'Inca roads', article: ARTICLE, evidence: 'inferred', geometry: G.geometry, albedo: G.albedo, features: G.features, cover: G.cover,
       collide: 'ground', footprint: 0.3, bias: 0.05, sky: 1 / 3, surface: 'soil', group: 'terrain', tile: 1000 },

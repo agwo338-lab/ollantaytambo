@@ -29,7 +29,7 @@ import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { IS_REGION, MOMENTS, regionBox, SITE, SITE_IDS } from '../src/shared/config.js';
+import { bakeDir, IS_REGION, MOMENTS, regionBox, SITE, SITE_IDS, TERRAIN_V2 } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { inputHash } from './bake/cache.mjs';
 import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
@@ -44,8 +44,11 @@ import { loadFeatures } from './bake/features.mjs';
 import { surroundingsPart } from './bake/parts/surroundings.mjs';
 import { TERRAIN, values } from '../src/shared/params/index.js';
 
-// Each site bakes to its own folder; tools/bake-sites.mjs runs this once per site.
-const OUT = `baked/${SITE.id}`;
+// Each site bakes to its own folder; tools/bake-sites.mjs runs this once per
+// site, and again for a site's terrain v2 target (BAKE_TERRAIN=v2, baked/<site>-t2/).
+if (TERRAIN_V2 && !SITE.terrain2) throw new Error(`${SITE.id} has no terrain v2 (SITES[id].terrain2)`);
+const DIR_ID = bakeDir(SITE.id, TERRAIN_V2);
+const OUT = `baked/${DIR_ID}`;
 const MANIFEST = `${OUT}/manifest.json`;
 const argv = process.argv.slice(2);
 const args = new Set(argv);
@@ -79,7 +82,7 @@ function cpuLimit() {
   return n;
 }
 
-const hash = inputHash();
+const hash = inputHash(SITE.id, TERRAIN_V2);
 if (args.has('--if-stale') && existsSync(MANIFEST)) {
   const last = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const complete = last.moments?.every((m) => m.groups.every((g) => existsSync(`baked/${g.file}`)));
@@ -142,6 +145,12 @@ const t0 = Date.now();
 //   of vertex index[i] of the named part (the corridor's skirts), or with
 //   `weight` the sum of three vertices' light, index[3i..3i+2] weighted by
 //   weight[3i..3i+2] (a strip draped on that part's triangles, bake/drape.mjs).
+// - points: vertices without triangles (the light images of terrain v2,
+//   tools/bake/terrain2/): traced for sky and bounce only (their sun comes
+//   from a shadow texture), never traced against, not in the cells; their
+//   geometry carries an empty index.
+// - sunTexture.origin [x0, z0]: the shadow texture's corner, where it must
+//   fall on a given grid (default: the part's bounds on the texel grid).
 // - decal: neither traced nor traced against nor in the light cache's cells
 //   (a draped strip with copyLight weights): adding or changing it relights
 //   nothing. The viewer draws it a little nearer the camera than it is.
@@ -167,7 +176,9 @@ const LOD = {
 };
 // The active site's parts (tools/bake/sites/<site>.mjs), or a region's corridor.
 const { siteParts } = await import(IS_REGION ? './bake/corridor.mjs' : `./bake/sites/${SITE.id}.mjs`);
-const { parts, spawn } = siteParts({ LOD });
+// A site may also write outputs of its own from the traced light (`afterLight`,
+// terrain v2's image tiles), which it returns for the moment's manifest entry.
+const { parts, spawn, afterLight = null } = siteParts({ LOD });
 // A region's member also traces against the ground round its tile, which
 // it never draws (tools/bake/parts/surroundings.mjs).
 if (!IS_REGION) { const around = surroundingsPart(); if (around) parts.push(around); }
@@ -320,7 +331,7 @@ async function bakeMoment(MOMENT) {
     let block = null;
     if (p.sunTexture) {
       const { texel } = p.sunTexture;
-      const x0 = Math.floor(minX / texel) * texel, z0 = Math.floor(minZ / texel) * texel;
+      const [x0, z0] = p.sunTexture.origin ?? [Math.floor(minX / texel) * texel, Math.floor(minZ / texel) * texel];
       const width = Math.ceil((maxX - x0) / texel), height = Math.ceil((maxZ - z0) / texel);
       if (width > 4096 || height > 4096) throw new Error(`${p.name}: shadow texture ${width}×${height} exceeds 4096`);
       block = { x0, z0, texel, width, height };
@@ -338,6 +349,7 @@ async function bakeMoment(MOMENT) {
     textures.push(tex);
   });
   const textured = parts.map((p, pi) => {
+    if (p.points) return new Uint8Array(p.geometry.attributes.position.count).fill(1);
     if (!p.sunTexture && !p.atlas) return null;
     const n = p.geometry.attributes.normal.array;
     const flags = new Uint8Array(n.length / 3);
@@ -433,7 +445,7 @@ async function bakeMoment(MOMENT) {
   };
   const albedoKey = digest((h) => { for (const p of parts) h.update(bytes(p.albedo)); });
   const cacheStart = Date.now();
-  const cells = cellTable(parts.filter((p) => !p.decal));
+  const cells = cellTable(parts.filter((p) => !p.decal && !p.points));
   const texOf = parts.map((_, pi) => textures.findIndex((t) => t.pi === pi));
   const rawSize = (t) => t.width * t.height * t.k * t.k;
 
@@ -656,7 +668,7 @@ async function bakeMoment(MOMENT) {
 
   let tracedSamples = samples;
   if (work.v > 0 || work.t > 0 || texJobs.some((t) => !t.atlasTodo || t.atlasTodo.length)) {
-    const solid = parts.filter((p) => !p.decal);
+    const solid = parts.filter((p) => !p.decal && !p.points);
     const merged = mergeGeometries(solid.map((p) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', p.geometry.attributes.position);
@@ -847,9 +859,17 @@ async function bakeMoment(MOMENT) {
     sunDisc: LIGHTING.sunColor.map((c) => c * LIGHTING.sunIntensity * 6),
   };
 
+  // Outputs a site writes from the light itself (terrain v2's image tiles).
+  const extra = afterLight ? await afterLight({
+    moment: MOMENT, dir: `${OUT}/${MOMENT.id}`, base: `${DIR_ID}/${MOMENT.id}`, S, irradianceScale, sunRadiance,
+    light: (name) => light.vertices[parts.findIndex((q) => q.name === name)],
+    sunMap: (name) => { const ti = textures.findIndex((t) => parts[t.pi].name === name); return ti < 0 ? null : { map: light.maps[ti], ...textures[ti].block, k: textures[ti].k }; },
+    feature: (key) => featureIndex.get(key),
+  }) : null;
+
   const files = [];
   for (const group of GROUPS) {
-    const file = `${SITE.id}/${MOMENT.id}/${group.name}.glb`;
+    const file = `${DIR_ID}/${MOMENT.id}/${group.name}.glb`;
     const members = parts.map((p, pi) => ({ p, pi })).filter(({ p }) => p.group === group.name);
     if (!members.length) continue; // a site without this group (Machu Picchu has no town yet)
     const stats = await writeScene(`baked/${file}`, members.map(({ p, pi }) => ({
@@ -891,6 +911,7 @@ async function bakeMoment(MOMENT) {
     spawn,
     groups: files,
     samples: tracedSamples,
+    ...(extra ?? {}),
   };
 }
 
