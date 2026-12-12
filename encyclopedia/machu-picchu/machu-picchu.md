@@ -154,7 +154,21 @@ before the houses:[^astete] the level of the tread or plaza it stands on,
 or, off the traced terraces, a level set into the ground round it.
 Neighbouring buildings with no traced wall between them share one
 platform, 71 platforms for the 99 outlines, and a wall holds a platform
-where the ground before it lies lower. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
+where the ground before it lies lower, including where two platforms meet
+at different levels, as where houses stand back to back on the slope.
+Astete has the plazas, passages and the layout of the compounds fixed
+before the walls were built,[^astete] so the open ground the works enclose
+is worked ground too: lanes and courts narrower than about 8 m between the
+treads and platforms, and up to about 20 m between groups of buildings, are
+levelled across between the floors on either side and follow the slope
+along their length, the higher floor standing on its wall over them. Where
+that would cut more than 3 m into the hillside the ground is left as
+hillside, held by the cut wall of the platform beside it. These widths and
+depths are the model's choices; no plan of the passages has been
+published. The ground within 1.2 m of a wall's face is kept level with the
+floor before it, so that faces show their full height down to a walk at
+their foot, and where a wall is capped and the step below it is taken up by
+an earth bank, the bank begins beyond that walk. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
 little over half the treads are cut to stubble, the rest still carry the
 dry crop, after the pollen of potato, a legume and maize recovered from the
 terraces.[^burger2020] Platforms and plazas are short grass worn to earth,
