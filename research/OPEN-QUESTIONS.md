@@ -284,6 +284,14 @@ history), **dropped**.
 | MP28 | A ground model under the forest canopy (Fletcher et al. lidar DTM, canopy-height product) | mp-build-scope 6 | open | Related to MP11 |
 | MP29 | The Urubamba below the site: channel width and state in May, boulder bed below Puente Ruinas | mp-build-scope 7 | open | |
 | MP30 | A light-cache dirty check that scales with texels (97 s for a terrain-only relight) | mp-build-scope 8 | open | Engineering, not research |
+| MP40 | Coordinates of the canal intake and line, and the 16 fountain positions (trace Wright 2021 Fig. 7, Wright & Valencia Figs 6–8, Fernández Figs 9–11, 17) | mp-water 1 | open | |
+| MP41 | Spring discharge by month, May in particular (Wright 2021 Fig. 6; Wright et al. 1997) | mp-water 2 | open | |
+| MP42 | Basin sizes, spout heights and drops of each fountain (Fernández's typology; Fernández & Chávez 2013) | mp-water 3 | open | |
+| MP43 | Canal lining and any covered stretch; the section inside the wall | mp-water 4 | open | |
+| MP44 | Dry Moat dimensions and how the canal crosses it | mp-water 5 | open | |
+| MP45 | Which fountain lacks a front wall (2 or 3, Fernández text vs. Fig. 18) and her sector counts (7+9+1 ≠ 16) | mp-water 6 | open | |
+| MP46 | Who fetched water at the fountains; vessels found there | mp-water 7 | open | |
+| MP47 | Whether Fernández's 150 L/min and Wright's 300 L/min maximum refer to the same channel | mp-water 8 | open | |
 
 ## Slopes and surface (Urubamba corridor)
 
