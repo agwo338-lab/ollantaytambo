@@ -118,6 +118,8 @@ export const TOWN = {
     topWidth: p('Doorway width under the lintel', 0.8, 'm', 'choice'),
     height: p('Doorway height', 2.1, 'm', 'choice', null,
       'Gasparini and Margolies give 2.70 m; Protzen describes doors as not much taller than modern ones.'),
+    entasis: p('Convex bow of the door jambs (entasis) at mid-height', 0.015, 'm', 'inferred', 'protzen2014',
+      'Doorways are trapezoidal, their jambs of cut stone often slightly curved (ch. 13, "Entradas", Fig. 13.2); the amount is not given. Applied to every doorway and gate of the town, plastered jambs included (their stones are cut the same way): 1.5 cm into the opening at mid-height, nothing at sill and lintel.'),
   },
   hall: {
     span: p('Great hall span', 7.55, 'm', 'sourced', 'protzen2014', 'Hall of block 15.'),
@@ -147,6 +149,23 @@ export const TOWN = {
       'Rain washes mortar and plaster from the base (ch. 12); no measurement. The plaster is darkened rather than lost: a maintained royal estate in the dry season.'),
     paintedBands: p('Painted bands on the town plaster', 0, 'flag', 'inferred', 'protzen2014',
       'None recorded in the town; a black band at Choqana and the Qorikancha, red paint at Soq\'amarka and Raqchi (ch. 6, 13).'),
+    // The face of the finish coat, drawn by the viewer's plaster pattern
+    // (src/render/bakedMaterial.js); it shades through the normal only, so
+    // the baked light is untouched.
+    finish: {
+      undulation: p('Undulation of a plastered face: amplitude and length of the swells', [0.02, 0.4], 'm', 'choice', 'protzen2014',
+        'Two coats of 2–4 cm laid by hand over fieldstone, the first filling the voids, the second the finish (ch. 12): the face follows the stones under it loosely, not a plane. Not measured; ±2 cm over swells about 0.4 m across, which shows in raking sun and hardly head-on.'),
+      strokes: p('Marks of the float in the finish coat: length of a stroke, height and width of the ridge at its edge', [0.32, 0.0007, 0.02], 'm', 'choice', 'protzen2014',
+        'The fine plasters are "very smooth, with an oily texture" (ch. 7), smoothed wet by hand or with a float; such a coat keeps faint overlapping arcs where each sweep ended. No Inca record of the tool; arcs about a third of a metre long, the size of a palm or a small board, with a lip under a millimetre: at 1.5 mm the face read as crumpled paper in raking sun.'),
+      cracks: p('Hairline shrinkage cracks: width, and the share of the face that has any', [0.0008, 0.2], 'm, share', 'choice', 'protzen2014',
+        'Betanzos (via Protzen ch. 12) has the builders smear thistle juice on the wall so that the plaster would hold and not crack: cracking was the known fault of clay plaster. Drawn as hairlines under a millimetre where the coat is thickest, none in renewed patches.'),
+      patches: p('Patches of renewed and of older, darker plaster: share of the face each', [0.12, 0.12], 'share', 'inferred', 'protzen2014',
+        'Protzen suspects the third coat at store P4 is a repair of a damaged outer coat, and has the plaster of the bases renewed by periodic maintenance (ch. 12); a maintained estate shows patches of fresher clay among weathered ones. Shares a choice.'),
+      skyTilt: p('Response of the sky and bounce light to the tilt of a plastered face', 0.35, 'per unit slope', 'choice', null,
+        'A face tilted upwards sees more sky and less ground: for sky about twice as bright as the ground the irradiance changes by about a third of the tilt\'s sine. Lets the undulation read in shade as well as in sun; the sun term follows the tilt exactly.'),
+    },
+    arris: p('Rounded arrises of plastered corners, jambs, lintels and niches: radius, and its wander along the edge', [0.035, 0.012], 'm', 'choice', 'protzen2014',
+      'A coat of 2–4 cm of clay (ch. 12) is pressed round a corner by hand and does not keep a sharp arris. No radius is recorded: 3.5 cm, wandering by about a centimetre along the edge as a hand-laid edge does. The dressed jambs of the gateways take the same radius (cut blocks have eased arrises; a choice). Ollantaytambo only: Machu Picchu\'s houses are drawn as bare fieldstone and keep their sharp edges.'),
   },
   // Roof frame and thatch (research/empire/2026-12-08-roof-structure-and-thatch.md).
   // No Inca roof survives; the frame follows Lee's reconstruction of the
