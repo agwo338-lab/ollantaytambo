@@ -55,6 +55,8 @@ export function llaqtaParts({ area }) {
   const hillKey = entry('hillside', 'Hillside between the works', 'choice', 'copernicusDem', 'The ground of the elevation model where no tread or platform is traced, grassed as the platforms are', SWARD);
   const padKey = entry('pads', 'Building platform', 'inferred', 'osm',
     'Levelled under a traced building outline (OpenStreetMap): the level of the tread or plaza it stands on, or fitted to the ground and shared with the buildings beside it', SWARD);
+  const laneKey = entry('lanes', 'Lane or court between the platforms', 'inferred', 'astete2020',
+    'Open ground enclosed by the traced terraces and building platforms (Astete, Tomo I pp. 315–316: passages laid out before the walls), levelled across between the floors on either side, so that the platforms round it stand on their walls; trodden earth, swept');
   const rockKey = entry('rock', 'Bank cut into the granite', 'inferred', 'astete2020', 'The llaqta stands on a granite boulder field cleared by burning (Astete, Tomo I pp. 315–316); banks cut steeply into it show the rock', SWARD);
 
   // Crop state per agricultural tread (the wall below it): cut, or standing.
@@ -71,7 +73,13 @@ export function llaqtaParts({ area }) {
     const jit = 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7);
     let a, fid;
     const run = L.wall;
-    if (L.stair) {
+    if (L.kind === KIND.LANE) {
+      // Lanes and courts: trodden earth, swept, the grass worn away but
+      // for a fringe along the walls.
+      a = scale3(grassy(x, z, 0.3), jit);
+      if (L.masonry < 0.8) a = mix3(a, LAWN, 0.3 * (1 - L.masonry / 0.8));
+      fid = id(laneKey);
+    } else if (L.stair) {
       a = scale3(mix3(LC.bareSoil, P.albedo.granite, 0.4), 0.95 * jit);
       fid = id(entryOf(byKey.get(L.stair.key)));
     } else if (L.kind === KIND.BANK) {
@@ -113,7 +121,7 @@ export function llaqtaParts({ area }) {
       step: P.ground.step, head: P.walls.top[0], body: P.walls.top[1], batter: P.walls.batter, riser: P.walls.riser,
       fieldRiserMax: P.walls.fieldRiserMax, platformRiserMin: P.walls.platformRiserMin, riserAim: P.walls.riserAim, platformRiserSoft: P.walls.platformRiserSoft, capMin: P.walls.slopeCapFrom,
       riserAimWeight: P.walls.riserAimWeight, slopeCap: P.walls.slopeCap, cut: P.ground.cut, side: P.walls.side,
-      apron: P.walls.apron, relax: P.ground.relax,
+      apron: P.walls.apron, relax: P.ground.relax, lane: P.ground.lane[0], court: P.ground.lane[1], laneCut: P.ground.lane[2], foot: P.ground.foot, patch: [28, 3],
       pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cutWall: P.ground.pad[4], cut: P.ground.padFill },
       stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
     },

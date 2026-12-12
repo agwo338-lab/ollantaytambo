@@ -381,7 +381,7 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
     report.built[kind]++;
     // Where each doorway is (scene x, z, the way out), for checks and the life layer.
     const out = pick.side === 'front' ? r.d : pick.side === 'end0' ? { x: -r.e.x, z: -r.e.z } : r.e;
-    report.houses.push({ id: f.id, kind, y: fl.y, L: r.L, depth: r.depth, doors: [
+    report.houses.push({ id: f.id, kind, y: fl.y, L: r.L, depth: r.depth, frame: { origin: r.origin, e: r.e, d: r.d }, doors: [
       ...front.map((d) => ({ ...add(add(r.origin, r.e, t + d.at), r.d, r.depth), out })),
       ...endDoors.flatMap((ds, k) => ds.map((d) => ({ ...add(add(r.origin, r.d, t + d.at), r.e, k ? r.L : 0), out }))),
     ] });
