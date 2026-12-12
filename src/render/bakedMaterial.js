@@ -34,9 +34,15 @@ export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
 import { ROADS } from '../shared/params/roads.js';
+import { TOWN } from '../shared/params/town.js';
 
 // Granite blocks of the roads beyond the towns (pattern `flags`), m.
 const FLAG_SIZE = ROADS.paving.value;
+// The face of the plaster (src/shared/params/town.js, wall.finish).
+const FINISH = Object.fromEntries(Object.entries(TOWN.wall.finish).map(([k, e]) => [k, e.value]));
+const f3 = (v) => v.toFixed(4);
+// The level a value noise exceeds over `share` of a face (a fit to its distribution).
+const above = (share) => 0.5 + 0.5 * (1 - (2 * share) ** 0.6);
 
 const NO_SUN_MAP = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 NO_SUN_MAP.needsUpdate = true;
@@ -332,30 +338,100 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       vec2 noiseGrad(vec2 p) {
         return vec2(vnoise(p + vec2(0.05, 0.0)) - vnoise(p - vec2(0.05, 0.0)), vnoise(p + vec2(0.0, 0.05)) - vnoise(p - vec2(0.0, 0.05))) * 10.0;
       }
-      // Clay plaster laid by hand: broad unevenness of the coat and a fine
-      // grain of sand and ichu temper; rain has washed streaks down it, paler
-      // where it ran and darker at their edges, and the coat undulates by a
-      // few millimetres (trowel strokes, the stones under it), which shows
-      // in raking sun. (s, y): along the wall and up, metres.
+      // Two independent value noises for the price of one: the texture's
+      // red and green channels, or the two halves of the hash.
+      vec2 vnoise2(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        #ifdef NOISE_HASH
+        vec2 a = hash2(i), b = hash2(i + vec2(1.0, 0.0)), c = hash2(i + vec2(0.0, 1.0)), d = hash2(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        #else
+        return texture2D(noiseMap, (i + u + 0.5) / 256.0).rg;
+        #endif
+      }
+      // Relief of a plastered face that tilts it towards the sky (+) or the
+      // ground (-), for the sky and bounce light (wall.finish.skyTilt).
+      float skyTilt = 0.0;
+      // One sweep of the float per cell of a row (cells \`cell\` m long, rows
+      // offset by half a cell): the ridge of clay left along the arc where
+      // the sweep ended, \`ridge\` = (height, width) m, fading out towards
+      // the cell's edges so that neighbouring sweeps do not join into rows.
+      // Arcs bow upwards or downwards, turned up to 50° either way. Adds the
+      // ridge's gradient (per m) to g and returns its share (0..1).
+      float floatMark(vec2 q, float cell, vec2 ridge, float seed, inout vec2 g) {
+        vec2 c = vec2(cell, cell * 0.75);
+        vec2 p = q / c;
+        float row = floor(p.y);
+        p.x += 0.5 * row;
+        vec2 i = floor(p);
+        vec2 h = hash2(i + seed);
+        // Centre of the cell in metres, and of the arc through it.
+        vec2 m = (i + 0.5 - vec2(0.5 * row, 0.0)) * c;
+        float a = (h.y - 0.5) * 1.75 + (h.x > 0.5 ? 3.1416 : 0.0);
+        float R = cell * (0.7 + 0.6 * fract(h.x * 7.0));
+        vec2 o = m - R * vec2(sin(a), cos(a));
+        vec2 r = q - o;
+        float lr = max(length(r), 1e-4);
+        float d = lr - R;
+        float w = ridge.y;
+        float k = exp(-(d * d) / (w * w)) * (1.0 - smoothstep(0.2 * cell, 0.5 * cell, length(q - m)));
+        float amp = ridge.x * (0.5 + 0.5 * fract(h.y * 13.0));
+        g += amp * (-2.0 * d / (w * w)) * k * (r / lr);
+        return k;
+      }
+      // Clay plaster laid by hand (Protzen ch. 12: two coats of 2–4 cm, the
+      // second the finish, inside and out): the coat swells over the stones
+      // under it by a centimetre or two; the float has left faint arcs; there
+      // are hairline cracks where it lies thickest; patches of fresher and of
+      // older clay; broad unevenness, a grain of sand and ichu temper, and the
+      // streaks of rain. Relief shades through the normal only (tilt for the
+      // sun, skyTilt for the sky). (s, y): along the wall and up, metres.
+      // Cost: 11 value-noise lookups (4 for the swells with their gradient)
+      // and 2 cell hashes; the earlier pattern took 15 lookups.
       vec3 plaster(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
         float px = length(fwidth(q));
-        float broad = vnoise(q * 1.3) + 0.5 * vnoise(q * 3.1 + 7.0) - 0.75;
-        float grain = vnoise(q * 37.0) - 0.5;
-        float v = 1.0 + 0.12 * broad * (1.0 - smoothstep(0.3, 1.0, px * 1.3)) + fade(1.0 + 0.1 * grain, px * 37.0) - 1.0;
-        // Streaks: narrow in s, long in y, only where the wash ran.
-        float run = smoothstep(0.45, 0.8, vnoise(vec2(q.x * 0.9, q.y * 0.12) + 23.0));
+        // Swells of the coat, with their gradient from the same four corners.
+        vec3 sw = vnoiseD(q * ${f3(1 / FINISH.undulation[1])} + 3.0);
+        vec2 g = ${f3(2 * FINISH.undulation[0] / FINISH.undulation[1])} * sw.yz * (1.0 - smoothstep(0.15, 0.45, px * ${f3(1 / FINISH.undulation[1])}));
+        // Broad unevenness of tone, and patches of renewed and of older clay
+        // with ragged edges: two octaves, two channels each.
+        vec2 b1 = vnoise2(q * 0.75 + 51.0), b2 = vnoise2(q * 3.1 + 7.0);
+        float near = 1.0 - smoothstep(0.3, 1.0, px * 1.3);
+        float v = 1.0 + 0.11 * (b1.y + 0.5 * b2.x - 0.75) * near;
+        float patchv = b1.x + 0.12 * (b2.y - 0.5);
+        float fresh = smoothstep(${f3(above(FINISH.patches[0]))} - 0.03, ${f3(above(FINISH.patches[0]))} + 0.02, patchv);
+        float old = 1.0 - smoothstep(${f3(1 - above(FINISH.patches[1]))} - 0.02, ${f3(1 - above(FINISH.patches[1]))} + 0.03, patchv);
+        float pfar = 1.0 - smoothstep(0.4, 1.2, px * 0.75);
+        v *= 1.0 + (0.06 * fresh - 0.07 * old) * pfar;
+        albedo *= mix(vec3(1.0), vec3(1.03, 0.99, 0.96), fresh * pfar);
+        albedo *= mix(vec3(1.0), vec3(0.98, 0.99, 1.02), old * pfar);
+        // Grain of sand and temper.
+        v += fade(1.0 + 0.1 * (vnoise(q * 37.0) - 0.5), px * 37.0) - 1.0;
+        // Streaks: narrow in s, long in y, only where the wash ran; fewer on
+        // renewed clay.
+        float run = smoothstep(0.45, 0.8, vnoise(vec2(q.x * 0.9, q.y * 0.12) + 23.0)) * (1.0 - 0.7 * fresh);
         float streak = vnoise(vec2(q.x * 9.0, q.y * 0.35) + 5.0) - 0.5;
         v *= fade(1.0 + 0.16 * streak * run, px * 9.0);
-        // Patches where the coat was renewed: a little fresher and redder,
-        // with a soft edge of a few centimetres.
-        float renew = smoothstep(0.66, 0.7, vnoise(q * vec2(0.7, 0.9) + 51.0) + 0.06 * vnoise(q * 6.0));
-        v *= 1.0 + 0.07 * renew * (1.0 - smoothstep(0.3, 1.0, px * 0.7));
-        albedo *= mix(vec3(1.0), vec3(1.03, 0.99, 0.96), renew);
-        // Undulation: about a centimetre over half a metre (hand-laid over
-        // fieldstone), 3 mm at 0.15 m (the trowel).
-        vec2 g = 0.012 * 1.4 * noiseGrad(q * 1.4 + 3.0) * (1.0 - smoothstep(0.2, 0.5, px * 1.4))
-               + 0.003 * 6.0 * noiseGrad(q * 6.0 + 9.0) * (1.0 - smoothstep(0.2, 0.5, px * 6.0));
+        // Float marks, in two overlapping layers of sweeps; crisper on
+        // renewed clay, worn on old.
+        vec2 gm = vec2(0.0);
+        vec2 ridge = vec2(${f3(FINISH.strokes[1])}, ${f3(FINISH.strokes[2])});
+        float mk = floatMark(q, ${f3(FINISH.strokes[0])}, ridge, 71.0, gm) + floatMark(q + vec2(0.13, 0.09), ${f3(FINISH.strokes[0] * 1.3)}, ridge, 113.0, gm);
+        float mfar = 1.0 - smoothstep(0.4, 1.0, px / ridge.y);
+        g += gm * mfar * mix(1.0, 0.5, old);
+        v *= 1.0 - 0.025 * min(mk, 1.0) * mfar;
+        // Hairline cracks: a wandering line of a noise's half-level, jagged by
+        // a finer one, where the coat swells (thickest) and not on renewed clay.
+        vec2 jit = vnoise2(q * 14.0 + 17.0) - 0.5;
+        float cn = vnoise(q * 3.3 + jit * 0.5 + 29.0);
+        float dist = abs(cn - 0.5) / 5.0; // m to the line, roughly (the noise's slope is about 5 a metre)
+        float reach = smoothstep(${f3(above(FINISH.cracks[1]))} - 0.03, ${f3(above(FINISH.cracks[1]))} + 0.05, sw.x) * (1.0 - fresh);
+        float lw = max(${f3(FINISH.cracks[0])}, px * 0.7);
+        float crack = (1.0 - smoothstep(0.5 * lw, lw, dist)) * ${f3(FINISH.cracks[0])} / lw * reach;
+        v *= 1.0 - 0.6 * crack * (1.0 - smoothstep(0.004, 0.012, px));
         tilt = faceTilt(g, T, B);
+        skyTilt = -(g.x * T.y + g.y * B.y) * ${f3(FINISH.skyTilt)};
         return albedo * v;
       }
       // Ichu thatch (research/empire/2026-12-08-thatch-appearance.md): stalks
@@ -409,7 +485,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec2 qe = q * 160.0;
         float pxE = length(fwidth(qe));
         float ends = mix(0.7, 1.08, smoothstep(0.25, 0.55, vnoise(qe)));
-        return albedo * fade(bunch, pxB) * fade(ends, pxE);
+        // Faded sooner than the other patterns: the cut faces are narrow
+        // strips seen edge-on, where dashes of a few pixels shimmer.
+        return albedo * fade(bunch, pxB * 1.6) * fade(ends, pxE * 1.6);
       }
       // The underside of the roof: a mat of canes woven across the rafters
       // in bands a lath apart, blackened by smoke.
@@ -789,13 +867,16 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec2 g = fl > 1e-3 ? fall / fl : h;
           float sl = fl > 1e-3 ? fl : length(n.xz);
           vec2 qt = vec2(dot(P.xz, vec2(-g.y, g.x)), P.y);
-          if (n.y > 0.25) albedo = thatch(albedo, vec2(qt.x, P.y / max(0.3, sl)), vSlope.z, vSlope.w * 64.0);
+          // The slope's top (course > 0, ../../tools/bake/town/thatch.mjs) is
+          // straw lying down the slope wherever its mounds tilt; elsewhere
+          // (cut eave, caps, underside) the face's own normal decides.
+          if (vSlope.w > 0.004 || n.y > 0.25) albedo = thatch(albedo, vec2(qt.x, P.y / max(0.3, sl)), vSlope.z, vSlope.w * 64.0);
           else if (n.y < -0.25) albedo = mat(albedo, vec2(qt.x, P.y / max(0.3, sl)));
           else albedo = stalkEnds(albedo, qt);
           #endif
         }
         #endif
-        vec3 E = vIrradiance.rgb * irradianceScale;
+        vec3 E = vIrradiance.rgb * irradianceScale * (1.0 + skyTilt);
         if (vIrradiance.a > 0.0) E += sunRadiance * max(0.0, vIrradiance.a + tilt) * sunVisibility(vSunUv);
         // Haze: the light of the ground dims and the horizon sky's takes its place along the line of sight (Beer-Lambert).
         vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
