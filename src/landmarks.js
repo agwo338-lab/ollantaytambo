@@ -121,9 +121,14 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
       for (const it of [...items].sort((a, b) => a.rank - b.rank)) {
         if (Number.isNaN(it.pos.y)) { show(it, false); continue; }
         const d = it.pos.distanceTo(eye);
-        v.copy(it.pos).project(camera);
+        // In front of the eye, tested in view space: with a reversed depth
+        // buffer the projected z of a point behind the camera is not > 1,
+        // and such points would land mirrored on the screen.
+        v.copy(it.pos).applyMatrix4(camera.matrixWorldInverse);
+        const ahead = v.z < -camera.near;
+        v.applyMatrix4(camera.projectionMatrix);
         const x = (v.x * 0.5 + 0.5) * width, y = (0.5 - v.y * 0.5) * height;
-        let ok = v.z < 1 && d > it.near && d < FAR && !HIDE.has(it) && x > -50 && x < width + 50 && y > 0 && y < height;
+        let ok = ahead && d > it.near && d < FAR && !HIDE.has(it) && x > -50 && x < width + 50 && y > 0 && y < height;
         if (ok) {
           const r = { x0: x - it.width / 2, x1: x + it.width / 2, y0: y - 22, y1: y };
           ok = !taken.some((t) => r.x0 < t.x1 && r.x1 > t.x0 && r.y0 < t.y1 && r.y1 > t.y0);
