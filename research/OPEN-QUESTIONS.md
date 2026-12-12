@@ -255,7 +255,7 @@ history), **dropped**.
 | MP8 | Quarry and stone-cutting area: location, relation to conjuntos 12–13 | mp-sources 9 | open | |
 | MP9 | Missing coordinates: Machu Picchu mountain, canal intake, the 16 fountains, main plaza outline, Huayna Picchu terraces | mp-sources 10 | partial | mp-build-scope: Machu Picchu mountain summit is OSM node 1337820969 (`ele` 3061.28) |
 | MP10 | House roof pitch (Puelles's 55° is for gable ends) | mp-sources 11 | answered in the model (buildings, 2026-12-10) | The gable's raking edge carries the roof, so the gable angle is the pitch: 55° on every house (`mp.buildings.roof.pitch`); the Mortars wayrana doble takes its own 5.00 m rise (about 52°). A pitch measured on a rebuilt roof would still check it |
-| MP11 | Finer open DEM for Machu Picchu (IGN Peru, ALOS, TanDEM-X, Geoportal) | mp-sources 12 | open | |
+| MP11 | Finer open DEM for Machu Picchu (IGN Peru, ALOS, TanDEM-X, Geoportal) | mp-sources 12 | partial | measured levels (2026-12-12): none obtainable and committable; only lead a Ministry 1:500 base (PANM-Cusco 2010), not online (MP77) |
 | MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | partial | Stage 1 shows maize in harvest as a choice (`mp.terraces` cover: about 55 % cut, the rest standing dry), after the Pumatallis and the pollen record (Burger, Tomo I p. 95); timing at this altitude still unsourced; life (2026-12-12): maize, coca, arracacha pollen; Sacred Valley maize matures April–early June |
 | MP13 | Bingham 1913 plates and map: visual read | mp-sources 14 | open | |
 | MP14 | How Burger et al. 2021 reach 1532 in the paper's body (modelled or conventional) | mp-dating 1 | open | |
@@ -281,7 +281,7 @@ history), **dropped**.
 | MP38 | Which `building=yes` ways inside the outline are ruins (Guardhouse and five others) | mp-stage1-audit 8 | partly answered (ground fix and buildings, 2026-12-10) | Taken as ruins (claims, `inferred`): 1591393591 Guardhouse, 1436032059 Torreón, 1436032058 Temple of the Condor, 1436032057, 844863623, 844863644; left out as modern: shelters 136131090, 136131091 and 840960221. The three unnamed ones want a plan or photograph. Buildings stage: the Guardhouse is built as a three-walled wayrana, 844863644 as a house; 1436032057 (Principal Temple), 1436032059 (Torreón), 1436032058 (Condor) and 844863623 (Torreón group) wait for stage 3 |
 | MP39 | Confirm the Intihuatana-flank wall directions from a plate or photograph | mp-stage1-audit 9 | open | Flips supported by nesting about the summit, not by the DEM (MP24 answered on the DEM alone) |
 | MP27 | Shapes and dimensions of the carved outcrops (Intihuatana, Sacred Rock, Condor, the Torreón's rock, Royal Tomb) | mp-build-scope 5 | partial | Sacred core (2026-12-12): descriptions and Torreón azimuths; dimensions still missing (MP56–MP63) |
-| MP28 | A ground model under the forest canopy (Fletcher et al. lidar DTM, canopy-height product) | mp-build-scope 6 | open | Related to MP11 |
+| MP28 | A ground model under the forest canopy (Fletcher et al. lidar DTM, canopy-height product) | mp-build-scope 6 | open | Related to MP11. Measured levels (2026-12-12): Fletcher DTM not released, resolution unstated (MP78) |
 | MP29 | The Urubamba below the site: channel width and state in May, boulder bed below Puente Ruinas | mp-build-scope 7 | open | |
 | MP30 | A light-cache dirty check that scales with texels (97 s for a terrain-only relight) | mp-build-scope 8 | open | Engineering, not research |
 | MP40 | Coordinates of the canal intake and line, and the 16 fountain positions (trace Wright 2021 Fig. 7, Wright & Valencia Figs 6–8, Fernández Figs 9–11, 17) | mp-water 1 | open | |
@@ -321,6 +321,20 @@ history), **dropped**.
 | MP74 | Whether coca, cotton and chilli grew on the llaqta's terraces in quantity | mp-life 10 | open | |
 | MP75 | Whether quarrying and building went on in the rainy season or only the dry months | mp-life 11 | open | |
 | MP76 | Use of the 16 fountains: jar sizes, who carried water (with MP46) | mp-life 12 | open | |
+| MP77 | Does the Ministry's 1:500 PANM-Cusco 2010 base cover the llaqta, at what contour interval, and can DDC Cusco release it or its numbers? | mp-levels 1 | open | |
+| MP78 | Where is the Sanctuary lidar DTM, at what density, and will Fletcher or the Ministry release it? | mp-levels 2 | open | |
+| MP79 | Wall heights in Castro et al. 2017 (EPJ WoC 140, 06012) and Fontanese 2010 (Pittsburgh MSc) | mp-levels 3 | open | |
+| MP80 | Erdis's step counts per numbered stair (Tomo I p. 35, Yale diary) | mp-levels 4 | open | |
+| MP81 | Does Bingham 1930's town plan carry contours or levels; is a full-view scan available (public domain from 2026)? | mp-levels 5 | open | |
+| MP82 | Is Wright's 2,437 m for Fountain #1 levelled; elevations of the spring, intake and fountain #16 (Wright 1997, 2000) | mp-levels 6 | open | |
+| MP83 | Main Plaza level below Fountain #1; drop from the Sun Temple terrace to the plaza | mp-levels 7 | open | |
+| MP84 | Are the CAST point clouds georeferenced; may numbers be traced from them under CC BY-NC 3.0 (written query to CAST)? | mp-levels 8 | open | |
+| MP85 | Plan Maestro annex coordinates (E 767079, N 8543566?) against the INGEMMET lines | mp-levels 9 | open | |
+| MP86 | Location of the 2,433 msnm figure; national levelling datum against EGM2008 at Cusco benchmarks | mp-levels 10 | open | |
+| MP87 | Fill depth and levels under the Main Plaza (Masini et al. 2023 GPR) | mp-levels 11 | open | |
+| MP88 | Are the CAST meshes of the Principal Temple, Sun Temple and Intihuatana in one frame, to measure the Sacred Plaza steps? | mp-levels 12 | open | |
+| MP89 | The 3D-Sacura survey (October 2026): coverage of the llaqta and release | mp-levels 13 | open | |
+| MP90 | Licence checks for Commons photo rows 8, 10, 11; pose-fit the reference viewpoints | mp-levels 14 | open | |
 
 ## Slopes and surface (Urubamba corridor)
 
