@@ -75,9 +75,10 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       bounds: { value: new THREE.Vector4(bounds.x0, bounds.z0, bounds.x1, bounds.z1) },
       siteFrame: { value: new THREE.Vector4(frame.x, frame.z, frame.scaleX, 0) },
       curvature: { value: curvature },
-      // Per ring (set by src/terrain2/clipmap.js):
+      // Per ring (set by src/terrain2/index.js):
       spacing: { value: 1 }, // m between this ring's vertices
       shadeSpacing: { value: 1 }, // m between the nodes of the images it is shaded from (half its spacing, but on the finest ring)
+      debugRings: { value: typeof location !== 'undefined' && new URLSearchParams(location.search).has('t2rings') ? 1 : 0 },
       centre: { value: new THREE.Vector2() }, // this ring's centre, in its nodes
       eye: { value: new THREE.Vector2() }, // the clipmap's centre, site m
       morphs: { value: 1 }, // 0 for the outermost ring
@@ -131,7 +132,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize, spacing, shadeSpacing;
+      uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize, spacing, shadeSpacing, debugRings;
       uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
       uniform sampler2D sunMap, featureColors, noiseMap, codeTable, holeMask;
       uniform sampler2D aFine, aCoarse, nFine, nCoarse, lFine, lCoarse, sFine, sCoarse;
@@ -181,6 +182,12 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         if (evidenceMix > 0.0) {
           float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
           color = mix(color, entry.rgb * (0.3 + 1.2 * l), evidenceMix);
+        }
+        // ?t2rings: each ring tinted by its level, the morph zone darker.
+        if (debugRings > 0.0) {
+          float k = log2(spacing);
+          vec3 hue = 0.5 + 0.5 * cos(6.2832 * (k / 6.0 + vec3(0.0, 0.33, 0.67)));
+          color = mix(color, hue * (1.0 - 0.5 * vMorph), 0.6);
         }
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>

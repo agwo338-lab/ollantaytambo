@@ -129,7 +129,11 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       tN: tex(n, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'),
       tL: tex(l, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'),
       tS: tex(s, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter),
-      changed: false,
+      // What changed since the last upload: node rectangles [i0, i1, j0, j1]
+      // (or `all` before the first). Uploaded as sub-images of the arrays,
+      // through staging textures that wrap them and are never bound.
+      rects: [], all: true,
+      staging: [h, a, n, l, s].map((d) => ({ isDataTexture: true, image: { data: d, width: N, height: N } })),
     });
   }
   const wrap = (i) => ((i % N) + N) % N;
@@ -145,6 +149,41 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     let left = w * hgt;
     for (const k of order(layer, L)) {
       if (!left) break;
+      if (k < L && layer !== 'h') {
+        // A finer level, filtered down ([1 2 1]² about each node, as the
+        // bake filters its coarse levels) so thin features such as a road's
+        // paint do not alias into dots; the feature code is the node's own.
+        const st = 2 ** (L - k), d = st >> 1, acc = new Float32Array(ch);
+        let ktx = null, ktz = null, tile = null;
+        const base = (gi, gj) => { // offset of node (gi, gj) of level k, or -1
+          const tx = Math.floor(gi / TILE), tz = Math.floor(gj / TILE);
+          if (tx !== ktx || tz !== ktz) { tile = store.get(layer, k, tx, tz); ktx = tx; ktz = tz; }
+          return tile ? ((gj - tz * TILE) * TILE + gi - tx * TILE) * ch : -1;
+        };
+        for (let j = 0; j < hgt; j++) {
+          for (let i = 0; i < w; i++) {
+            const o = (j * w + i) * ch;
+            if (!Number.isNaN(out[o])) continue;
+            const gi = (i0 + i) * st, gj = (j0 + j) * st;
+            const c0 = base(gi, gj);
+            if (c0 < 0) continue;
+            const code = tile[c0 + 3];
+            acc.fill(0);
+            let wsum = 0;
+            for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+              const b = base(gi + di * d, gj + dj * d);
+              if (b < 0) continue;
+              const wt = (2 - (di & 1)) * (2 - (dj & 1));
+              for (let c = 0; c < ch; c++) acc[c] += wt * tile[b + c];
+              wsum += wt;
+            }
+            for (let c = 0; c < ch; c++) out[o + c] = acc[c] / wsum;
+            if (layer === 'm') out[o + 3] = code;
+            left--;
+          }
+        }
+        continue;
+      }
       if (k <= L) {
         const st = 2 ** (L - k);
         let tile = null, ktx = null, ktz = null;
@@ -234,7 +273,35 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
         V.n[t * 4 + 1] = Number.isFinite(gz) ? -gz / l : 0;
       }
     }
-    V.changed = true;
+    V.rects.push([Math.max(lo(ci), i0 - 1), Math.min(hi(ci), i1) + 1, Math.max(lo(cj), j0 - 1), Math.min(hi(cj), j1) + 1]);
+  }
+
+  // Uploads what changed in level V's arrays: whole textures the first time
+  // (or when most changed), else each rectangle, split where it wraps.
+  const box = new THREE.Box2(), at2 = new THREE.Vector2();
+  let uploaded = 0;
+  function upload(V, renderer) {
+    const texs = [V.tH, V.tA, V.tN, V.tL, V.tS];
+    const area = V.rects.reduce((s, [i0, i1, j0, j1]) => s + (i1 - i0) * (j1 - j0), 0);
+    if (V.all || !renderer || area > (N * N) / 2) {
+      for (const t of texs) t.needsUpdate = true;
+      uploaded += N * N;
+    } else {
+      for (const [i0, i1, j0, j1] of V.rects) {
+        for (const [a0, a1] of splitWrap(i0, i1)) for (const [b0, b1] of splitWrap(j0, j1)) {
+          box.min.set(a0, b0); box.max.set(a1, b1); at2.set(a0, b0);
+          texs.forEach((t, k) => renderer.copyTextureToTexture(V.staging[k], t, box, at2));
+          uploaded += (a1 - a0) * (b1 - b0);
+        }
+      }
+    }
+    V.rects.length = 0; V.all = false;
+  }
+  // [i0, i1) in nodes as ranges of texels [a, b) that do not wrap.
+  function splitWrap(i0, i1) {
+    if (i1 - i0 >= N) return [[0, N]];
+    const a = wrap(i0), b = a + (i1 - i0);
+    return b <= N ? [[a, b]] : [[a, N], [0, b - N]];
   }
 
   /** Moves level L's window to centre c (its nodes), filling what came in. */
@@ -384,7 +451,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   // --- Per frame -------------------------------------------------------------------
   let Lmin = 0, lastEye = null;
   const local = new THREE.Vector3();
-  function update(camera) {
+  function update(camera, renderer = null) {
     local.copy(camera.position).applyMatrix4(inv.copy(root.matrixWorld).invert());
     const eye = { x: Math.min(bounds.x1, Math.max(bounds.x0, local.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, local.z)) };
     const out = Math.hypot(local.x - eye.x, local.z - eye.z);
@@ -410,7 +477,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       const V = lv[L], s = spacing(L);
       const c = [Math.round(eye.x / (2 * s)) * 2, Math.round(eye.z / (2 * s)) * 2];
       if (L >= Lmin - 1 && (!V.c || c[0] !== V.c[0] || c[1] !== V.c[1])) recentre(V, c);
-      if (V.changed) { for (const t of [V.tH, V.tA, V.tN, V.tL, V.tS]) t.needsUpdate = true; V.changed = false; }
+      if (V.rects.length) upload(V, renderer);
       const mesh = rings[L];
       mesh.visible = L >= Lmin && !!V.c;
       if (!mesh.visible) continue;
@@ -439,7 +506,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   return {
     object, materials, update, heightAt, featureAt, ready, LMAX,
     get Lmin() { return Lmin; },
-    stats: () => ({ tiles: loadedCount, bytes: loadedBytes, Lmin, eye: lastEye,
+    stats: () => ({ tiles: loadedCount, bytes: loadedBytes, Lmin, eye: lastEye, uploaded,
       triangles: rings.reduce((s, m) => s + (m.visible ? m.geometry.drawRange.count / 3 : 0), 0),
       gpuBytes: lv.length * N * N * (4 + 4 + 8 + 8 + 1) + gridAttr.byteLength + indices.length * 2 }),
   };

@@ -56,7 +56,7 @@ export const ROADS = {
   // Terrain v2 (tools/bake/terrain2/): the trail over its re-entrants.
   causeway: {
     fill: p('Fill over a gully\'s floor on the Inca Trail (terrain v2)', 4, 'm', 'choice', null,
-      'With ROADS.crossing the trail followed the hillside down into every re-entrant wider than about 16 m and climbed straight out of it: a V in the profile up to 7 m deep within 40 m, which no contouring Inca road makes. Terrain v2 lets the trail stand up to this much above a re-entrant\'s floor, on a causeway walled on both sides with a culvert at the lowest point (Fejos 1944; Wright 2021), after bending up into it as far as ROADS.crossing.bend allows.'),
+      'With ROADS.crossing the trail followed the hillside down into every re-entrant wider than about 16 m and climbed straight out of it: a V in the profile up to 7 m deep within 40 m, which no contouring Inca road makes. Terrain v2 judges each crossing by the line the trail would take from rim to rim: it bends up into the re-entrant (as far as ROADS.crossing.bend allows) until that line stands no more than this above the floor, and keeps its grade across on a causeway walled on both sides with a culvert at the lowest point (Fejos 1944; Wright 2021). Its profile no longer steps down to the floor; in the bake the trail\'s worst dip within 30 m fell from 7 m to under 1 m.'),
     wall: p('Highest wall where the Inca Trail crosses a gully (terrain v2)', 6, 'm', 'choice', null,
       'The causeway\'s wall on its downhill side; below Fejos\'s 8 m on mountainsides (1944, pp. 54–57).'),
     dip: p('Widest re-entrant the trail crosses on its line (terrain v2)', 20, 'm', 'choice', null,

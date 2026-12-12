@@ -136,22 +136,25 @@ layout.
   128² nodes, level k every 2^k m: heights (1 m along the roads, 2 m within
   250 m of them and the llaqta, 4 m over `SITES[id].terrain2.detail`, 8 m
   over the tile, coarser levels filtered), material (albedo, feature code,
-  soil cover), sky and bounce light (traced at `points` parts every 8/32 m)
-  and the sun as a distance field (from the shadow textures of two
-  occluder meshes, `t2-ground` 4 m/1 m and `t2-ground-far` 16 m, which the
-  buildings are traced against). Each level is feathered into the next
-  coarser at its edge (`fillNode`), files are rewritten only when their
-  bytes change. The ground is the site's with the forest lowered
-  (`forestCorrection`, MP_TERRAIN.forest), relief over the whole tile, the
-  roads' designed levels written in (no road patch or drape; the trail
-  takes ROADS.causeway over re-entrants) and the near mesh's surface round
-  the llaqta's patch, which the viewer discards through a mask. The viewer
-  (`src/terrain2/`) streams tiles by distance and draws a clipmap: rings of
-  128 quads, 2^L m apart about the camera, morphing to the next ring at
-  their edge (anti-diagonal triangles; tested in `tests/export.test.js`),
-  level textures addressed modulo N and filled row by row as the camera
-  moves; shading per pixel in `src/render/terrainMaterial.js` (reuses
-  bakedMaterial's soil pattern without editing it). Walking, picking and
+  soil cover; coarse nodes near a road take their cell's mean), sky and
+  bounce light (traced at `points` parts every 8/32 m) and the sun as a
+  distance field (from the shadow textures of two occluder meshes,
+  `t2-ground` 4 m/1 m and `t2-ground-far` 16 m, which the buildings are
+  traced against). Each level is feathered into the next coarser at its
+  edge (`fillNode`); files are rewritten only when their bytes change. The
+  ground is the site's with the forest lowered (`forestCorrection`,
+  MP_TERRAIN.forest), relief over the whole tile, the roads' designed levels
+  written in (no road patch or drape; the trail's crossings `span`: judged
+  rim to rim, bent into the re-entrant, ROADS.causeway) and the near mesh's
+  surface round the llaqta's patch, which the viewer discards through a
+  mask. The viewer (`src/terrain2/`) streams tiles by distance and draws a
+  clipmap: rings of 160 quads, 2^L m apart about the camera, morphing to the
+  next ring at their edge (anti-diagonal triangles; tested in
+  `tests/export.test.js`), each shaded from the level below its own; level
+  textures addressed modulo N, filled row by row as the camera moves and
+  uploaded as sub-rectangles; shading per pixel in
+  `src/render/terrainMaterial.js` (reuses bakedMaterial's soil pattern
+  without editing it; `?t2rings` tints the rings). Walking, picking and
   labels read `heightAt`, the finest ring's surface from the same values,
   through a pseudo-collider whose raycast marches over it. v1 stays the
   default until v2 is accepted; Ollantaytambo and the corridor are v1.

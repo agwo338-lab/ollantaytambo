@@ -101,7 +101,7 @@ export function siteParts({ LOD }) {
   if (T2) {
     const detail = SITE.terrain2.detail;
     const C = values(ROADS).causeway;
-    const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall }, dip: C.dip } });
+    const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip } });
     const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest });
     const parts = [
       ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),

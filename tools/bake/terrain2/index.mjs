@@ -216,9 +216,9 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, article = 'mac
   // --- Feature codes (layer m's fourth channel) -------------------------------
   const codes = [
     { key: 't2:hillside', label: 'Ridge and gorge of Machu Picchu', kind: 'part', evidence: 'measured', source: 'copernicusDem', article,
-      ref: 'The elevation model\'s surface, with relief finer than its 30 m grid drawn from its drainage (tools/bake/relief.mjs)' },
+      ref: 'GLO-30 with drainage relief' },
     { key: 't2:forest-ground', label: 'Ground under the cloud forest', kind: 'part', evidence: 'inferred', source: 'hawker2022', article: 'terrain-model',
-      ref: 'The elevation model reads the top of the forest; the ground is taken 13 m below it under closed canopy, less at the forest\'s edge (src/shared/params/sites/machu-picchu/terrain.js, forest)' },
+      ref: 'GLO-30 less the canopy height' },
     ...roads.groundKeys.slice(1),
   ];
   const ROAD_CODE = [null, 2, 3, 4]; // roadColour ids: hillside, tread/shoulder, bank, gap
@@ -293,7 +293,23 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, article = 'mac
   ], F);
   const nodeM = (k, tx, tz) => {
     const out = new Uint8Array(TILE * TILE * 7), s = spacing(k);
-    for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) out.set(material((tx * TILE + i) * s, (tz * TILE + j) * s, s), (j * TILE + i) * 7);
+    // Nodes coarser than the roads' tread take the mean over their cell (1–2 m
+    // samples), so a road reads as a continuous band, not dots.
+    const sub = Math.min(s, 8), st = s / sub, acc = new Float32Array(7), votes = new Map();
+    for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) {
+      const x = (tx * TILE + i) * s, z = (tz * TILE + j) * s;
+      if (k < 2 || !inBox(D, x, z) || roadDist(x, z) > ROAD_BAND + s) { out.set(material(x, z, s), (j * TILE + i) * 7); continue; }
+      acc.fill(0); votes.clear();
+      for (let b = 0; b < sub; b++) for (let a = 0; a < sub; a++) {
+        const m = material(x + (a + 0.5) * st - s / 2, z + (b + 0.5) * st - s / 2, st);
+        for (let c = 0; c < 7; c++) if (c !== 3) acc[c] += m[c];
+        votes.set(m[3], (votes.get(m[3]) ?? 0) + 1);
+      }
+      for (let c = 0; c < 7; c++) out[(j * TILE + i) * 7 + c] = Math.round(acc[c] / (sub * sub));
+      let best = 0, code = 0;
+      for (const [c, n] of votes) if (n > best || (n === best && c < code)) { best = n; code = c; }
+      out[(j * TILE + i) * 7 + 3] = code;
+    }
     return out;
   };
   // 2 m material only along the roads (their tread and banks); the llaqta's surroundings take 4 m.
@@ -429,10 +445,10 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, article = 'mac
   const parts = [
     { name: 't2-ground', label: 'Ridge and gorge of Machu Picchu', article, evidence: 'measured', geometry: A.geometry, albedo: A.albedo,
       features: { keys: codes, ids: A.ids }, occluder: true, collide: false, footprint: 0,
-      bias: 0.2, sunTexture: { texel: 2, k: 1, origin: [D.x0 - 1, D.z0 - 1] } },
+      bias: 0.2, sunTexture: { texel: 2, k: 2, origin: [D.x0 - 1, D.z0 - 1] } },
     { name: 't2-ground-far', label: 'Ridge and gorge of Machu Picchu', article, evidence: 'measured', geometry: B.geometry, albedo: B.albedo,
       features: { keys: codes, ids: B.ids }, occluder: true, collide: false, footprint: 0,
-      bias: 0.5, sunTexture: { texel: 8, k: 1, origin: [B.x0 - 4, B.z0 - 4] } },
+      bias: 0.5, sunTexture: { texel: 8, k: 2, origin: [B.x0 - 4, B.z0 - 4] } },
     pointsPart('t2-light-3', g3),
     pointsPart('t2-light-5', g5),
   ];

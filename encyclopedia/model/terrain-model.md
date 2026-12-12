@@ -185,17 +185,20 @@ summits are raised to their recorded heights after the correction.
 The relief finer than the grid, with its drainage gullies, covers the whole
 tile in this model, and the roads are written into the heights: the
 designed tread, shoulders, cut banks and fills of each road replace the
-ground along it. Where the trail crosses a re-entrant up to 40 m wide it
-keeps its line on a causeway up to 4 m above the floor, walled on both
-sides with a culvert at the lowest point, rather than descending into the
-re-entrant and climbing out again.[^fejos][^wright2021]
+ground along it. Where the trail crosses a re-entrant up to 40 m wide, its
+line is judged from rim to rim: it bends into the re-entrant, up to 12 m,
+until that line stands no more than 4 m above the floor, and keeps its
+grade across on a causeway walled on both sides with a culvert at the
+lowest point, rather than descending into the re-entrant and climbing out
+again.[^fejos][^wright2021]
 
-The viewer draws this ground as nested square rings of 128 × 128 cells
+The viewer draws this ground as nested square rings of 160 × 160 cells
 about the camera, each ring's cells twice the size of the one inside it,
-the finest 1 m. Near its outer edge each ring blends its heights into the
+the finest 1 m, and each ring shaded from images twice as fine as its
+cells. Near its outer edge each ring blends its heights into the
 next ring's surface, so the rings meet without gaps and detail changes
-without visible steps. The number of triangles drawn stays near 250,000
-wherever the camera is. Shading is computed per pixel from the images, with
+without visible steps. The number of triangles drawn stays at or below
+about 360,000 wherever the camera is. Shading is computed per pixel from the images, with
 the same soil pattern and atmospheric haze as the baked ground. Walking and
 picking read the heights the finest ring draws.
 

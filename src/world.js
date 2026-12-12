@@ -317,7 +317,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     },
 
     /** Before each frame: terrain v2's rings follow the camera. */
-    frame(camera) { for (const rec of records.values()) rec.terrain2?.update(camera); },
+    frame(camera, renderer) { for (const rec of records.values()) rec.terrain2?.update(camera, renderer); },
 
     /** Distance from (x, z) to the nearest site's near region, m (0 inside one). */
     nearestNear(x, z) {

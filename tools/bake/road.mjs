@@ -322,7 +322,9 @@ function intoGullies(r, nat, { holds = [], keep = () => false, fill: crossFill =
   const need = new Float64Array(ns + 1);
   let any = false;
   for (let k = 0; k <= ns; k++) {
-    const s = (L * k) / ns, y = level(s), up = upAt(s);
+    // With a spanning crossing the line is judged by where the road would
+    // run (rim to rim), not by its profile, which already steps down.
+    const s = (L * k) / ns, y = (r.profile.contour ?? level)(s), up = upAt(s);
     if (keep(s)) continue;
     const ok = (o) => y - at(r.xz(s, up * (o + hw * 0.6))) <= crossFill && y - at(r.xz(s, up * (o - hw - WALL - 0.9))) <= crossWall;
     if (ok(0)) continue;
@@ -400,6 +402,17 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   if (y1 !== null) string[ns] = y1;
   taut(string, lower, upper);
   const targetAt = (s) => { const f = Math.min(ns, Math.max(0, (s / L) * ns)), k = Math.min(ns - 1, Math.floor(f)); return lerp(string[k], string[k + 1], f - k); };
+  // A crossing that spans (`crossing.span`): the line the road would take
+  // rim to rim over every dip, which decides how far it bends into a gully;
+  // and no knot at a dip's floor, so the profile does not step down to it.
+  let contour = null;
+  if (crossing?.span) {
+    const c = target.slice();
+    if (y0 !== null) c[0] = y0;
+    if (y1 !== null) c[ns] = y1;
+    taut(c, lower, target.map((y, k) => Math.max(upper[k], y + BAND_UP, closed[k] + 0.3)));
+    contour = (s) => { const f = Math.min(ns, Math.max(0, (s / L) * ns)), k = Math.min(ns - 1, Math.floor(f)); return lerp(c[k], c[k + 1], f - k); };
+  }
 
   // Corners: where the heading turns more than TURN within ±3 m.
   const heading = (s) => { const a = road.xz(s - 1.5), b = road.xz(s + 1.5); return Math.atan2(b.x - a.x, b.z - a.z); };
@@ -423,7 +436,7 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   // The log crossing is level, its logs and the road's ends either side at
   // one height: a landing over the gap and a little past it.
   const nearGap = (s) => gap && s > gap.s0 - LAND_GAP - 3 && s < gap.s1 + LAND_GAP + 3;
-  const fixed = [{ s: 0 }, { s: L }, ...dips.filter((s) => !nearGap(s)).map((s) => ({ s }))];
+  const fixed = [{ s: 0 }, { s: L }, ...(contour ? [] : dips).filter((s) => !nearGap(s)).map((s) => ({ s }))];
   for (const c of corners) if (!nearGap(c)) fixed.push({ s: c - LAND, landing: true }, { s: c + LAND });
   if (gap) fixed.push({ s: Math.max(0, gap.s0 - LAND_GAP), landing: true }, { s: Math.min(L, gap.s1 + LAND_GAP) });
   fixed.sort((a, b) => a.s - b.s);
@@ -482,7 +495,7 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
     return y;
   };
   road.debug = { target, upper, lower, string, S, Y, foot };
-  return { level, tread, pieces, pieceAt, risers, upAt, corners, dips };
+  return { level, tread, pieces, pieceAt, risers, upAt, corners, dips, contour };
 }
 
 /**
