@@ -300,7 +300,7 @@ history), **dropped**.
 | MP53 | Foliage and bark reflectance of Hieronyma, Meliosma, Weinmannia, Cyathea; a May Sentinel-2 composite (extends SL9) | mp-forest 6 | open | |
 | MP54 | Whether the Inca kept forest above the terraces for timber and fuel; how wood reached the llaqta | mp-forest 7 | open | |
 | MP55 | How much of the forest near the llaqta is secondary (Alfaro et al. read the 2,653 m plot as young) | mp-forest 8 | open | |
-| MP56 | Torreón plan, wall height and thickness from Ziółkowski & Kościuk's scan sections (Figs 3–4) or the Park plan | mp-core 1 | open | |
+| MP56 | Torreón plan, wall height and thickness from Ziółkowski & Kościuk's scan sections (Figs 3–4) or the Park plan | mp-core 1 | partly answered (mp-cast-levels) | CAST 2009 mesh: wall tops 2.65 m (p90) to 3.2 m above the floor inside; the curved wall's outer foot 3.6 m below that floor. Thickness and plan not yet taken from it |
 | MP57 | Müller 1929 niche sizes for the Torreón's nine niches | mp-core 2 | open | |
 | MP58 | Whether the Torreón was roofed, and how (no peg, ledge or socket found for the curved wall) | mp-core 3 | open | |
 | MP59 | Plan and wall dimensions of the Three Windows, Royal Residence and Condor group (Bingham 1930 plates; Wright & Valencia; Gavazzi) | mp-core 4 | open | |
@@ -328,13 +328,17 @@ history), **dropped**.
 | MP81 | Does Bingham 1930's town plan carry contours or levels; is a full-view scan available (public domain from 2026)? | mp-levels 5 | open | |
 | MP82 | Is Wright's 2,437 m for Fountain #1 levelled; elevations of the spring, intake and fountain #16 (Wright 1997, 2000) | mp-levels 6 | open | |
 | MP83 | Main Plaza level below Fountain #1; drop from the Sun Temple terrace to the plaza | mp-levels 7 | open | |
-| MP84 | Are the CAST point clouds georeferenced; may numbers be traced from them under CC BY-NC 3.0 (written query to CAST)? | mp-levels 8 | open | |
+| MP84 | Are the CAST point clouds georeferenced; may numbers be traced from them under CC BY-NC 3.0 (written query to CAST)? | mp-levels 8 | partly answered (mp-cast-levels) | The 2009 meshes are in unlevelled scanner-local frames (not georeferenced); the project took numbers from them with the credit (user's decision, 2026-12-12). The served whole-site cloud is corrupted; whether the 2005 cloud or tDAR's registered ASCII cloud carries survey control is open |
 | MP85 | Plan Maestro annex coordinates (E 767079, N 8543566?) against the INGEMMET lines | mp-levels 9 | open | |
 | MP86 | Location of the 2,433 msnm figure; national levelling datum against EGM2008 at Cusco benchmarks | mp-levels 10 | open | |
 | MP87 | Fill depth and levels under the Main Plaza (Masini et al. 2023 GPR) | mp-levels 11 | open | |
-| MP88 | Are the CAST meshes of the Principal Temple, Sun Temple and Intihuatana in one frame, to measure the Sacred Plaza steps? | mp-levels 12 | open | |
+| MP88 | Are the CAST meshes of the Principal Temple, Sun Temple and Intihuatana in one frame, to measure the Sacred Plaza steps? | mp-levels 12 | answered (mp-cast-levels) | No: separate frames. Only the Water Mirrors and Knob rooms share one. The Principal Temple's floor is level with the scanned Sacred Plaza before it (+0.07 m) |
 | MP89 | The 3D-Sacura survey (October 2026): coverage of the llaqta and release | mp-levels 13 | open | |
 | MP90 | Licence checks for Commons photo rows 8, 10, 11; pose-fit the reference viewpoints | mp-levels 14 | open | |
+| MP91 | Fetch the uncorrupted `MP_entiresite.pwk.pwzip` (Wayback capture 2020-09-25 or earlier; 229,455,058 bytes) on a machine that reaches web.archive.org, or ask CAST to repair the served files; then decode the PolyWorks project | mp-cast-levels 1 | open | The served copy (since 2024-10-07) and the two other .pwzip files are gzip streams re-encoded as UTF-8: unrecoverable |
+| MP92 | Survey control in tDAR's 1.7 GB Machu_Picchu_2005.zip ("registered" ASCII cloud) | mp-cast-levels 2 | open | tDAR behind a login and a Cloudflare challenge |
+| MP93 | Which rooms the Knob Room (tDAR: conjunto 16 room 4) and the Water Mirrors Room are in the PIAISHM numbering, and which of the Knob scan's two floors (1.65 m below, 0.75 m above the Water Room's) is the room's | mp-cast-levels 3 | open | |
+| MP94 | Principal Temple: are its floors' tilt in the scan frame (6-7.6° against 4.3° from its walls) partly the settlement at its corner? | mp-cast-levels 4 | open | |
 
 ## Slopes and surface (Urubamba corridor)
 

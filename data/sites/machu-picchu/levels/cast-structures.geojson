@@ -1,0 +1,195 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Retaining walls, platform edges and walls the CAST scans show that OpenStreetMap does not trace",
+  "source": "cast2009",
+  "ref": "CAST Machu Picchu meshes (2009; tools/cast), registered to OpenStreetMap outlines (data/sites/machu-picchu/levels/cast-levels.json, meshes)",
+  "method": "Steps of over 0.8 m across 1 m in the measured ground, and wall tops with no ground seen, more than 2.5 m from any OpenStreetMap wall, outline or stair; chained, averaged across in 1 m bins and simplified to 0.4 m. Terraces have their lower side on the right.",
+  "georeference": {
+   "transform": "none",
+   "note": "Positions carry the meshes' registration (0.3-0.7 m to the OSM outlines they were fitted to, plus OSM's own 3-5 m)."
+  },
+  "notes": "Not read by the bake yet: for the level-network stage. Data: Instituto Nacional de Cultura, Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC 3.0."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545592,
+      -13.1631327
+     ],
+     [
+      -72.5455854,
+      -13.1631423
+     ],
+     [
+      -72.5455662,
+      -13.1631423
+     ],
+     [
+      -72.5455568,
+      -13.1631487
+     ],
+     [
+      -72.545549,
+      -13.1631695
+     ],
+     [
+      -72.5455247,
+      -13.1631611
+     ],
+     [
+      -72.5455177,
+      -13.163168
+     ],
+     [
+      -72.5455162,
+      -13.1631853
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-1",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2009",
+    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 1, z -19",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.62,
+      "status": "measured",
+      "source": "cast2009",
+      "note": "ground 1.5 m either side: 2441.16 above, 2439.54 below (datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454913,
+      -13.1631722
+     ],
+     [
+      -72.5454885,
+      -13.1631599
+     ],
+     [
+      -72.5454639,
+      -13.1631378
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-2",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2009",
+    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 9, z -19",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.48,
+      "status": "measured",
+      "source": "cast2009",
+      "note": "ground 1.5 m either side: 2440.12 above, 2437.64 below (datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5444829,
+      -13.1634928
+     ],
+     [
+      -72.5444857,
+      -13.163467
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-3",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2009",
+    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 117, z 17",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.48,
+      "status": "measured",
+      "source": "cast2009",
+      "note": "ground 1.5 m either side: 2428.77 above, 2427.29 below (datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447505,
+      -13.1636126
+     ],
+     [
+      -72.5447781,
+      -13.1636352
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-4",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2009",
+    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 86, z 32",
+    "evidence": "measured",
+    "attributes": {}
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5445221,
+      -13.1636126
+     ],
+     [
+      -72.5444979,
+      -13.1636262
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-5",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2009",
+    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 114, z 32",
+    "evidence": "measured",
+    "attributes": {}
+   }
+  }
+ ]
+}

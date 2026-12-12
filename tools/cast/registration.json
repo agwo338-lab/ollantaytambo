@@ -1,0 +1,446 @@
+{
+ "Intiwatana": {
+  "unit": 1.0,
+  "flip": false,
+  "year": 2009,
+  "what": "Intihuatana hilltop (2009)",
+  "level": [
+   [
+    0.9999447960393241,
+    5.924261145283704e-06,
+    -0.010507370688131594
+   ],
+   [
+    5.9242611452837045e-06,
+    0.9999993642327527,
+    0.0011276076416362848
+   ],
+   [
+    0.010507370688131594,
+    -0.0011276076416362848,
+    0.9999441602720768
+   ]
+  ],
+  "plan": {
+   "theta": 181.6322293169264,
+   "t": [
+    1.9499307568651725,
+    29.609104772528493
+   ],
+   "c0": [
+    -111.97745643501422,
+    219.68677773148306
+   ],
+   "mirror": false,
+   "score": 1461.4732666015625,
+   "second": null,
+   "second_theta": null,
+   "peaks": [
+    [
+     1460.7,
+     184.0
+    ],
+    [
+     1431.4,
+     14.0
+    ],
+    [
+     1409.6,
+     205.0
+    ],
+    [
+     1311.1,
+     35.0
+    ]
+   ],
+   "dist_median": 0.7110301066215771,
+   "dist_p75": 2.252016920246013,
+   "within1m": 0.6573009791400596,
+   "within2m": 0.7407407407407407
+  },
+  "dz": 2410.666423443856,
+  "check": {
+   "up_from": "walls",
+   "tilt_applied_deg": 0.6054960271395285,
+   "floor_tilt_deg": 2.7555435104756194,
+   "floor2_tilt_deg": 3.251010001297703,
+   "wall_tilt_deg": 0.6054960271395285,
+   "floor_vs_wall_deg": 2.494547824721879,
+   "mirror_score": 1.0171178672314791
+  },
+  "choice": {
+   "around": 181.6,
+   "confidence": "medium",
+   "reason": "All candidates lie along the ridge (the OSM walls round the summit are parallel); 181.6 deg correlates with the elevation model (r = 0.38 on 2 m cells) where the half turn does not (r = -0.07). Position along the ridge axis uncertain by a few metres."
+  }
+ },
+ "Main_Temple": {
+  "unit": 1.0,
+  "flip": false,
+  "year": 2009,
+  "what": "Principal Temple (2009)",
+  "level": [
+   [
+    0.9997869188358232,
+    -0.0007491790285490473,
+    -0.020629000352766706
+   ],
+   [
+    -0.0007491790285490473,
+    0.9973659369706102,
+    -0.07253017648896233
+   ],
+   [
+    0.020629000352766706,
+    0.07253017648896233,
+    0.9971528558064333
+   ]
+  ],
+  "plan": {
+   "theta": 111.64758050603344,
+   "t": [
+    16.918106840431278,
+    -26.82219059378802
+   ],
+   "c0": [
+    -65.48702434620867,
+    113.78642619529407
+   ],
+   "mirror": false,
+   "score": 391.5849304199219,
+   "second": null,
+   "second_theta": null,
+   "peaks": [
+    [
+     395.5,
+     293.0
+    ],
+    [
+     391.0,
+     109.0
+    ],
+    [
+     376.2,
+     130.0
+    ],
+    [
+     355.7,
+     314.0
+    ]
+   ],
+   "dist_median": 0.3530900853850222,
+   "dist_p75": 0.6629752302613485,
+   "within1m": 0.8671875,
+   "within2m": 0.9875
+  },
+  "dz": 2440.8303222686845,
+  "check": {
+   "up_from": "walls",
+   "tilt_applied_deg": 4.3245951500109,
+   "floor_tilt_deg": 6.016833390211044,
+   "floor2_tilt_deg": 7.5526922360464095,
+   "wall_tilt_deg": 4.3245951500109,
+   "floor_vs_wall_deg": 1.6925958858294887,
+   "mirror_score": 1.0013848783416093
+  },
+  "choice": {
+   "around": 116.0,
+   "confidence": "medium",
+   "reason": "The two best peaks (294 and 112-120 deg) differ by a half turn; the open side of the three-walled temple faces the Sacred Plaza (south-east of it), which only the second gives."
+  }
+ },
+ "Water_Room": {
+  "unit": 1.0,
+  "flip": false,
+  "year": null,
+  "what": "Water Mirrors Room",
+  "level": [
+   [
+    0.9999985149231239,
+    2.273042100922192e-05,
+    -0.0017232628571117957
+   ],
+   [
+    2.2730421009221925e-05,
+    0.9996520907115499,
+    0.026376069065638847
+   ],
+   [
+    0.0017232628571117957,
+    -0.026376069065638847,
+    0.9996506056346738
+   ]
+  ],
+  "plan": {
+   "theta": 20.02505771542406,
+   "t": [
+    109.48087939677949,
+    3.7093997132767282
+   ],
+   "c0": [
+    -9.611138560438624,
+    156.28424603130378
+   ],
+   "mirror": false,
+   "score": 356.21539306640625,
+   "second": null,
+   "second_theta": null,
+   "peaks": [
+    [
+     356.0,
+     24.0
+    ],
+    [
+     352.8,
+     202.0
+    ],
+    [
+     318.5,
+     3.0
+    ],
+    [
+     315.5,
+     181.0
+    ]
+   ],
+   "dist_median": 0.6547820631896223,
+   "dist_p75": 0.9853916600491983,
+   "within1m": 0.7528830313014827,
+   "within2m": 0.9538714991762768
+  },
+  "dz": 2430.5144434572276,
+  "check": {
+   "up_from": "floors",
+   "tilt_applied_deg": 1.5146358239420141,
+   "floor_tilt_deg": 1.52888440547218,
+   "floor2_tilt_deg": 1.4752581366079658,
+   "wall_tilt_deg": 1.4277234464466872,
+   "floor_vs_wall_deg": 2.3767554899065138,
+   "mirror_score": 1.007272902752279
+  },
+  "choice": {
+   "around": 20.0,
+   "confidence": "medium",
+   "reason": "Half-turn ambiguity (20 and 202 deg, scores 356 and 353). The Knob Room mesh shares this mesh's frame (both in metres, 23 m apart, floors tilted alike); at 20 deg it falls among the Mortars group buildings (ways 844865417, 844865418) and its own best fit is 27 deg; at 202 deg it falls 14 m from any building."
+  }
+ },
+ "Temple_Sun": {
+  "unit": 0.001,
+  "flip": false,
+  "year": 2009,
+  "what": "Temple of the Sun (2009)",
+  "level": [
+   [
+    0.9999849783503021,
+    1.799629839371199e-05,
+    0.00548112669795483
+   ],
+   [
+    1.799629839371199e-05,
+    0.999978440000773,
+    -0.006566521891675837
+   ],
+   [
+    -0.00548112669795483,
+    0.006566521891675837,
+    0.999963418351075
+   ]
+  ],
+  "plan": {
+   "theta": 26.524880996309378,
+   "t": [
+    87.29026579013563,
+    -85.39318643132734
+   ],
+   "c0": [
+    -64.68533756651703,
+    85.01671302319427
+   ],
+   "mirror": false,
+   "score": 600.9998168945312,
+   "second": null,
+   "second_theta": null,
+   "peaks": [
+    [
+     600.0,
+     29.0
+    ],
+    [
+     527.7,
+     50.0
+    ],
+    [
+     525.3,
+     8.0
+    ],
+    [
+     478.6,
+     224.0
+    ]
+   ],
+   "dist_median": 0.5437879880127612,
+   "dist_p75": 0.9254276062224356,
+   "within1m": 0.7813807531380753,
+   "within2m": 0.9592050209205021
+  },
+  "dz": 2428.9417060316227,
+  "check": {
+   "up_from": "walls",
+   "tilt_applied_deg": 0.49008407763654505,
+   "floor_tilt_deg": 2.6380414286761025,
+   "floor2_tilt_deg": 6.5079299414338765,
+   "wall_tilt_deg": 0.49008407763654505,
+   "floor_vs_wall_deg": 2.634406153654614,
+   "mirror_score": 0.9237953514148153
+  },
+  "choice": {
+   "around": 26.5,
+   "confidence": "high",
+   "reason": "Clear best peak (score 600 against 528): the enclosure on the outline, the curved wall in its cut-off corner."
+  }
+ },
+ "Temple_Condor": {
+  "unit": 0.001,
+  "flip": true,
+  "year": null,
+  "what": "Temple of the Condor",
+  "level": [
+   [
+    0.9940853804365086,
+    0.002460212676986664,
+    0.10857349472125334
+   ],
+   [
+    0.002460212676986664,
+    0.9989766634436869,
+    -0.0451616346969742
+   ],
+   [
+    -0.10857349472125334,
+    0.0451616346969742,
+    0.9930620438801955
+   ]
+  ],
+  "plan": {
+   "theta": 341.0342292701184,
+   "t": [
+    111.58203441525531,
+    -33.123316850173865
+   ],
+   "c0": [
+    -28.247568560738397,
+    -89.33224537196641
+   ],
+   "mirror": false,
+   "score": 917.2191162109375,
+   "second": null,
+   "second_theta": null,
+   "peaks": [
+    [
+     964.7,
+     127.0
+    ],
+    [
+     940.6,
+     323.0
+    ],
+    [
+     917.0,
+     346.0
+    ],
+    [
+     887.0,
+     206.0
+    ]
+   ],
+   "dist_median": 4.07179166301267,
+   "dist_p75": 8.24015813063956,
+   "within1m": 0.18466666666666667,
+   "within2m": 0.30433333333333334
+  },
+  "dz": 2336.558254798305,
+  "check": {
+   "up_from": "floors",
+   "tilt_applied_deg": 6.753125451720017,
+   "floor_tilt_deg": 6.758786711069372,
+   "floor2_tilt_deg": 6.739766960768067,
+   "wall_tilt_deg": 4.089546841570708,
+   "floor_vs_wall_deg": 3.0307532353153888,
+   "mirror_score": 1.012004630184717
+  },
+  "choice": {
+   "around": 341.0,
+   "confidence": "medium-low",
+   "reason": "The OSM outline (way 1436032058) does not constrain the 44 x 47 m scan; of the outline fit peaks, 341 deg correlates best with the elevation model (r = 0.76; 326 deg 0.66; the others negative). Check: the scan's level lawn with its tree (533 m2; Astete gives the Plaza del Pisonay, named for its tree, as 35 x 17 m) then covers two thirds of the Pisonay outline. Plan position uncertain by about 5 m."
+  }
+ },
+ "Knob_Room": {
+  "unit": 1.0,
+  "flip": false,
+  "year": null,
+  "what": "Knob Room",
+  "level": [
+   [
+    0.9999985149231239,
+    2.273042100922192e-05,
+    -0.0017232628571117957
+   ],
+   [
+    2.2730421009221925e-05,
+    0.9996520907115499,
+    0.026376069065638847
+   ],
+   [
+    0.0017232628571117957,
+    -0.026376069065638847,
+    0.9996506056346738
+   ]
+  ],
+  "plan": {
+   "theta": 20.02505771542406,
+   "t": [
+    109.48087939677949,
+    3.7093997132767282
+   ],
+   "c0": [
+    -9.611138560438624,
+    156.28424603130378
+   ],
+   "mirror": false,
+   "score": 356.21539306640625,
+   "second": null,
+   "second_theta": null,
+   "peaks": [
+    [
+     356.0,
+     24.0
+    ],
+    [
+     352.8,
+     202.0
+    ],
+    [
+     318.5,
+     3.0
+    ],
+    [
+     315.5,
+     181.0
+    ]
+   ],
+   "dist_median": 0.6547820631896223,
+   "dist_p75": 0.9853916600491983,
+   "within1m": 0.7528830313014827,
+   "within2m": 0.9538714991762768
+  },
+  "dz": 2430.5144434572276,
+  "choice": {
+   "frame": "Water_Room",
+   "confidence": "medium-low",
+   "reason": "Placed with the Water Mirrors Room's transform (a shared scanner frame, see Water_Room); which OSM outline it is, is not known."
+  },
+  "check": {
+   "shares_frame_with": "Water_Room"
+  }
+ }
+}

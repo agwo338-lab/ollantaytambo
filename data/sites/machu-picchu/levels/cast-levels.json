@@ -1,0 +1,1592 @@
+{
+ "title": "Measured built levels of the Machu Picchu llaqta from the CAST laser scans",
+ "source": "cast2009",
+ "credit": "Instituto Nacional de Cultura, Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA); CC BY-NC 3.0",
+ "made_by": "python3 -I tools/cast/read_obj.py; register.py; measure.py <scratch> <model-dir> (README.md in this folder)",
+ "grid": {
+  "x0": -9.0,
+  "z0": -47.5,
+  "res": 0.5,
+  "width": 281,
+  "height": 284,
+  "rowOrder": "north to south (row j spans z0 + j res .. z0 + (j + 1) res)",
+  "base": 2380.0,
+  "encoding": "PNG 16-bit grey; 0 = no data; height = base + value / 100 (m, EGM2008 by way of the elevation model, see datum)",
+  "files": {
+   "ground": "cast-ground.png",
+   "top": "cast-top.png",
+   "mask": "cast-mask.png"
+  },
+  "mask": {
+   "0": "no data",
+   "1": "ground",
+   "2": "edge: a wall foot or step in the cell, ground is its lowest dense surface",
+   "3": "wall top, no ground seen",
+   "4": "vegetation or overhang"
+  }
+ },
+ "datum": "Each mesh is shifted to the median of the Copernicus model (30 m, EGM2008) under its lowest surface per 1 m cell. Relative levels within one mesh are measured (about 0.05 m, plus the levelling error over its extent); between meshes and against the sea they carry the elevation model's error at that place (a few metres; more on the Intihuatana hill, which the 30 m model does not resolve).",
+ "meshes": {
+  "Intiwatana": {
+   "what": "Intihuatana hilltop (2009)",
+   "year": 2009,
+   "points": 738837,
+   "transform": {
+    "level": [
+     [
+      0.999945,
+      6e-06,
+      -0.010507
+     ],
+     [
+      6e-06,
+      0.999999,
+      0.001128
+     ],
+     [
+      0.010507,
+      -0.001128,
+      0.999944
+     ]
+    ],
+    "centre": [
+     -111.977,
+     219.687
+    ],
+    "theta_deg": 181.63,
+    "to": [
+     1.95,
+     29.609
+    ],
+    "dz": 2410.67,
+    "note": "scene (E, N) = Rot(theta) . (level . v)[xy] - centre) + to, with Rot(theta) = [[cos, -sin], [sin, cos]] applied as row vector . [[c, s], [-s, c]]; y = (level . v)[z] + dz; v = the OBJ vertex in metres, z up (tools/cast/common.py MESHES, register.py apply)"
+   },
+   "plan_fit": {
+    "peaks": [
+     [
+      1460.7,
+      184.0
+     ],
+     [
+      1431.4,
+      14.0
+     ],
+     [
+      1409.6,
+      205.0
+     ],
+     [
+      1311.1,
+      35.0
+     ]
+    ],
+    "dist_median": 0.71,
+    "dist_p75": 2.25,
+    "within1m": 0.66,
+    "within2m": 0.74
+   },
+   "levelling": {
+    "up_from": "walls",
+    "tilt_applied_deg": 0.6054960271395285,
+    "floor_tilt_deg": 2.7555435104756194,
+    "floor2_tilt_deg": 3.251010001297703,
+    "wall_tilt_deg": 0.6054960271395285,
+    "floor_vs_wall_deg": 2.494547824721879,
+    "mirror_score": 1.0171178672314791
+   },
+   "choice": {
+    "around": 181.6,
+    "confidence": "medium",
+    "reason": "All candidates lie along the ridge (the OSM walls round the summit are parallel); 181.6 deg correlates with the elevation model (r = 0.38 on 2 m cells) where the half turn does not (r = -0.07). Position along the ridge axis uncertain by a few metres."
+   },
+   "extent": {
+    "x": [
+     -8.3,
+     12.9
+    ],
+    "z": [
+     -47.0,
+     -14.9
+    ],
+    "y": [
+     2435.86,
+     2444.26
+    ]
+   }
+  },
+  "Main_Temple": {
+   "what": "Principal Temple (2009)",
+   "year": 2009,
+   "points": 342743,
+   "transform": {
+    "level": [
+     [
+      0.999787,
+      -0.000749,
+      -0.020629
+     ],
+     [
+      -0.000749,
+      0.997366,
+      -0.07253
+     ],
+     [
+      0.020629,
+      0.07253,
+      0.997153
+     ]
+    ],
+    "centre": [
+     -65.487,
+     113.786
+    ],
+    "theta_deg": 111.65,
+    "to": [
+     16.918,
+     -26.822
+    ],
+    "dz": 2440.83,
+    "note": "scene (E, N) = Rot(theta) . (level . v)[xy] - centre) + to, with Rot(theta) = [[cos, -sin], [sin, cos]] applied as row vector . [[c, s], [-s, c]]; y = (level . v)[z] + dz; v = the OBJ vertex in metres, z up (tools/cast/common.py MESHES, register.py apply)"
+   },
+   "plan_fit": {
+    "peaks": [
+     [
+      395.5,
+      293.0
+     ],
+     [
+      391.0,
+      109.0
+     ],
+     [
+      376.2,
+      130.0
+     ],
+     [
+      355.7,
+      314.0
+     ]
+    ],
+    "dist_median": 0.35,
+    "dist_p75": 0.66,
+    "within1m": 0.87,
+    "within2m": 0.99
+   },
+   "levelling": {
+    "up_from": "walls",
+    "tilt_applied_deg": 4.3245951500109,
+    "floor_tilt_deg": 6.016833390211044,
+    "floor2_tilt_deg": 7.5526922360464095,
+    "wall_tilt_deg": 4.3245951500109,
+    "floor_vs_wall_deg": 1.6925958858294887,
+    "mirror_score": 1.0013848783416093
+   },
+   "choice": {
+    "around": 116.0,
+    "confidence": "medium",
+    "reason": "The two best peaks (294 and 112-120 deg) differ by a half turn; the open side of the three-walled temple faces the Sacred Plaza (south-east of it), which only the second gives."
+   },
+   "extent": {
+    "x": [
+     10.4,
+     26.4
+    ],
+    "z": [
+     21.6,
+     37.9
+    ],
+    "y": [
+     2441.33,
+     2445.34
+    ]
+   }
+  },
+  "Water_Room": {
+   "what": "Water Mirrors Room",
+   "year": null,
+   "points": 728766,
+   "transform": {
+    "level": [
+     [
+      0.999999,
+      2.3e-05,
+      -0.001723
+     ],
+     [
+      2.3e-05,
+      0.999652,
+      0.026376
+     ],
+     [
+      0.001723,
+      -0.026376,
+      0.999651
+     ]
+    ],
+    "centre": [
+     -9.611,
+     156.284
+    ],
+    "theta_deg": 20.03,
+    "to": [
+     109.481,
+     3.709
+    ],
+    "dz": 2430.51,
+    "note": "scene (E, N) = Rot(theta) . (level . v)[xy] - centre) + to, with Rot(theta) = [[cos, -sin], [sin, cos]] applied as row vector . [[c, s], [-s, c]]; y = (level . v)[z] + dz; v = the OBJ vertex in metres, z up (tools/cast/common.py MESHES, register.py apply)"
+   },
+   "plan_fit": {
+    "peaks": [
+     [
+      356.0,
+      24.0
+     ],
+     [
+      352.8,
+      202.0
+     ],
+     [
+      318.5,
+      3.0
+     ],
+     [
+      315.5,
+      181.0
+     ]
+    ],
+    "dist_median": 0.65,
+    "dist_p75": 0.99,
+    "within1m": 0.75,
+    "within2m": 0.95
+   },
+   "levelling": {
+    "up_from": "floors",
+    "tilt_applied_deg": 1.5146358239420141,
+    "floor_tilt_deg": 1.52888440547218,
+    "floor2_tilt_deg": 1.4752581366079658,
+    "wall_tilt_deg": 1.4277234464466872,
+    "floor_vs_wall_deg": 2.3767554899065138,
+    "mirror_score": 1.007272902752279
+   },
+   "choice": {
+    "around": 20.0,
+    "confidence": "medium",
+    "reason": "Half-turn ambiguity (20 and 202 deg, scores 356 and 353). The Knob Room mesh shares this mesh's frame (both in metres, 23 m apart, floors tilted alike); at 20 deg it falls among the Mortars group buildings (ways 844865417, 844865418) and its own best fit is 27 deg; at 202 deg it falls 14 m from any building."
+   },
+   "extent": {
+    "x": [
+     103.6,
+     115.0
+    ],
+    "z": [
+     -11.6,
+     2.9
+    ],
+    "y": [
+     2427.88,
+     2430.93
+    ]
+   }
+  },
+  "Knob_Room": {
+   "what": "Knob Room",
+   "year": null,
+   "points": 497113,
+   "transform": {
+    "level": [
+     [
+      0.999999,
+      2.3e-05,
+      -0.001723
+     ],
+     [
+      2.3e-05,
+      0.999652,
+      0.026376
+     ],
+     [
+      0.001723,
+      -0.026376,
+      0.999651
+     ]
+    ],
+    "centre": [
+     -9.611,
+     156.284
+    ],
+    "theta_deg": 20.03,
+    "to": [
+     109.481,
+     3.709
+    ],
+    "dz": 2430.51,
+    "note": "scene (E, N) = Rot(theta) . (level . v)[xy] - centre) + to, with Rot(theta) = [[cos, -sin], [sin, cos]] applied as row vector . [[c, s], [-s, c]]; y = (level . v)[z] + dz; v = the OBJ vertex in metres, z up (tools/cast/common.py MESHES, register.py apply)"
+   },
+   "plan_fit": {
+    "peaks": [
+     [
+      356.0,
+      24.0
+     ],
+     [
+      352.8,
+      202.0
+     ],
+     [
+      318.5,
+      3.0
+     ],
+     [
+      315.5,
+      181.0
+     ]
+    ],
+    "dist_median": 0.65,
+    "dist_p75": 0.99,
+    "within1m": 0.75,
+    "within2m": 0.95
+   },
+   "levelling": {
+    "shares_frame_with": "Water_Room"
+   },
+   "choice": {
+    "frame": "Water_Room",
+    "confidence": "medium-low",
+    "reason": "Placed with the Water Mirrors Room's transform (a shared scanner frame, see Water_Room); which OSM outline it is, is not known."
+   },
+   "extent": {
+    "x": [
+     81.1,
+     91.7
+    ],
+    "z": [
+     -4.2,
+     7.1
+    ],
+    "y": [
+     2426.16,
+     2431.57
+    ]
+   }
+  },
+  "Temple_Sun": {
+   "what": "Temple of the Sun (2009)",
+   "year": 2009,
+   "points": 824889,
+   "transform": {
+    "level": [
+     [
+      0.999985,
+      1.8e-05,
+      0.005481
+     ],
+     [
+      1.8e-05,
+      0.999978,
+      -0.006567
+     ],
+     [
+      -0.005481,
+      0.006567,
+      0.999963
+     ]
+    ],
+    "centre": [
+     -64.685,
+     85.017
+    ],
+    "theta_deg": 26.52,
+    "to": [
+     87.29,
+     -85.393
+    ],
+    "dz": 2428.94,
+    "note": "scene (E, N) = Rot(theta) . (level . v)[xy] - centre) + to, with Rot(theta) = [[cos, -sin], [sin, cos]] applied as row vector . [[c, s], [-s, c]]; y = (level . v)[z] + dz; v = the OBJ vertex in metres, z up (tools/cast/common.py MESHES, register.py apply)"
+   },
+   "plan_fit": {
+    "peaks": [
+     [
+      600.0,
+      29.0
+     ],
+     [
+      527.7,
+      50.0
+     ],
+     [
+      525.3,
+      8.0
+     ],
+     [
+      478.6,
+      224.0
+     ]
+    ],
+    "dist_median": 0.54,
+    "dist_p75": 0.93,
+    "within1m": 0.78,
+    "within2m": 0.96
+   },
+   "levelling": {
+    "up_from": "walls",
+    "tilt_applied_deg": 0.49008407763654505,
+    "floor_tilt_deg": 2.6380414286761025,
+    "floor2_tilt_deg": 6.5079299414338765,
+    "wall_tilt_deg": 0.49008407763654505,
+    "floor_vs_wall_deg": 2.634406153654614,
+    "mirror_score": 0.9237953514148153
+   },
+   "choice": {
+    "around": 26.5,
+    "confidence": "high",
+    "reason": "Clear best peak (score 600 against 528): the enclosure on the outline, the curved wall in its cut-off corner."
+   },
+   "extent": {
+    "x": [
+     80.7,
+     91.9
+    ],
+    "z": [
+     78.8,
+     93.9
+    ],
+    "y": [
+     2435.22,
+     2441.51
+    ]
+   }
+  },
+  "Temple_Condor": {
+   "what": "Temple of the Condor",
+   "year": null,
+   "points": 3103122,
+   "transform": {
+    "level": [
+     [
+      0.994085,
+      0.00246,
+      0.108573
+     ],
+     [
+      0.00246,
+      0.998977,
+      -0.045162
+     ],
+     [
+      -0.108573,
+      0.045162,
+      0.993062
+     ]
+    ],
+    "centre": [
+     -28.248,
+     -89.332
+    ],
+    "theta_deg": 341.03,
+    "to": [
+     111.582,
+     -33.123
+    ],
+    "dz": 2336.56,
+    "note": "scene (E, N) = Rot(theta) . (level . v)[xy] - centre) + to, with Rot(theta) = [[cos, -sin], [sin, cos]] applied as row vector . [[c, s], [-s, c]]; y = (level . v)[z] + dz; v = the OBJ vertex in metres, z up (tools/cast/common.py MESHES, register.py apply)"
+   },
+   "plan_fit": {
+    "peaks": [
+     [
+      964.7,
+      127.0
+     ],
+     [
+      940.6,
+      323.0
+     ],
+     [
+      917.0,
+      346.0
+     ],
+     [
+      887.0,
+      206.0
+     ]
+    ],
+    "dist_median": 4.07,
+    "dist_p75": 8.24,
+    "within1m": 0.18,
+    "within2m": 0.3
+   },
+   "levelling": {
+    "up_from": "floors",
+    "tilt_applied_deg": 6.753125451720017,
+    "floor_tilt_deg": 6.758786711069372,
+    "floor2_tilt_deg": 6.739766960768067,
+    "wall_tilt_deg": 4.089546841570708,
+    "floor_vs_wall_deg": 3.0307532353153888,
+    "mirror_score": 1.012004630184717
+   },
+   "choice": {
+    "around": 341.0,
+    "confidence": "medium-low",
+    "reason": "The OSM outline (way 1436032058) does not constrain the 44 x 47 m scan; of the outline fit peaks, 341 deg correlates best with the elevation model (r = 0.76; 326 deg 0.66; the others negative). Check: the scan's level lawn with its tree (533 m2; Astete gives the Plaza del Pisonay, named for its tree, as 35 x 17 m) then covers two thirds of the Pisonay outline. Plan position uncertain by about 5 m."
+   },
+   "extent": {
+    "x": [
+     84.1,
+     130.7
+    ],
+    "z": [
+     14.1,
+     61.8
+    ],
+    "y": [
+     2418.03,
+     2438.89
+    ]
+   }
+  }
+ },
+ "features": [
+  {
+   "key": "llaqta-terraces:w844988191",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 12,
+    "measured": 5,
+    "coverage": 0.42,
+    "upper": {
+     "median": 2422.48,
+     "p10": 2422.44,
+     "p90": 2424.32,
+     "n": 5
+    },
+    "lower": {
+     "median": 2418.96,
+     "p10": 2418.72,
+     "p90": 2421.07,
+     "n": 5
+    },
+    "riser": {
+     "median": 3.48,
+     "p10": 3.17,
+     "p90": 3.85,
+     "n": 5
+    },
+    "offset": -0.25,
+    "found": true,
+    "top_above_lower": {
+     "median": 4.01,
+     "p10": 1.98,
+     "p90": 4.15,
+     "n": 5
+    },
+    "top_above_upper": {
+     "median": 0.25,
+     "p10": -1.21,
+     "p90": 0.48,
+     "n": 5
+    }
+   },
+   "model": {
+    "stations": 12,
+    "measured": 12,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2421.29,
+     "p10": 2421.29,
+     "p90": 2421.29,
+     "n": 12
+    },
+    "lower": {
+     "median": 2415.39,
+     "p10": 2415.39,
+     "p90": 2418.43,
+     "n": 12
+    },
+    "riser": {
+     "median": 5.91,
+     "p10": 4.08,
+     "p90": 5.91,
+     "n": 12
+    },
+    "offset": -3.75,
+    "found": false
+   },
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-terraces:w844988209",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 26,
+    "measured": 16,
+    "coverage": 0.62,
+    "upper": {
+     "median": 2430.85,
+     "p10": 2428.53,
+     "p90": 2431.84,
+     "n": 16
+    },
+    "lower": {
+     "median": 2427.78,
+     "p10": 2426.62,
+     "p90": 2428.58,
+     "n": 16
+    },
+    "riser": {
+     "median": 3.0,
+     "p10": 0.29,
+     "p90": 4.1,
+     "n": 16
+    },
+    "offset": -0.38,
+    "found": true,
+    "top_above_lower": {
+     "median": 2.17,
+     "p10": 0.22,
+     "p90": 4.21,
+     "n": 16
+    },
+    "top_above_upper": {
+     "median": -0.01,
+     "p10": -2.37,
+     "p90": 0.76,
+     "n": 16
+    }
+   },
+   "model": {
+    "stations": 26,
+    "measured": 26,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2431.41,
+     "p10": 2430.05,
+     "p90": 2432.6,
+     "n": 26
+    },
+    "lower": {
+     "median": 2429.43,
+     "p10": 2429.15,
+     "p90": 2429.72,
+     "n": 26
+    },
+    "riser": {
+     "median": 2.13,
+     "p10": 1.09,
+     "p90": 2.86,
+     "n": 26
+    },
+    "offset": 2.0,
+    "found": true
+   },
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-terraces:w844988210",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 58,
+    "measured": 28,
+    "coverage": 0.48,
+    "upper": {
+     "median": 2425.64,
+     "p10": 2425.51,
+     "p90": 2427.85,
+     "n": 28
+    },
+    "lower": {
+     "median": 2425.56,
+     "p10": 2425.51,
+     "p90": 2427.03,
+     "n": 28
+    },
+    "riser": {
+     "median": 0.06,
+     "p10": -0.02,
+     "p90": 1.35,
+     "n": 28
+    },
+    "offset": -1.5,
+    "found": false,
+    "top_above_lower": {
+     "median": 0.06,
+     "p10": 0.02,
+     "p90": 1.73,
+     "n": 28
+    },
+    "top_above_upper": {
+     "median": 0.02,
+     "p10": -0.06,
+     "p90": 0.31,
+     "n": 28
+    }
+   },
+   "model": {
+    "stations": 58,
+    "measured": 58,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2429.45,
+     "p10": 2429.15,
+     "p90": 2430.11,
+     "n": 58
+    },
+    "lower": {
+     "median": 2429.15,
+     "p10": 2426.26,
+     "p90": 2429.45,
+     "n": 58
+    },
+    "riser": {
+     "median": 0.65,
+     "p10": 0.3,
+     "p90": 2.97,
+     "n": 58
+    },
+    "offset": 0.0,
+    "found": true
+   },
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-terraces:w844988211",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 17,
+    "measured": 12,
+    "coverage": 0.71,
+    "upper": {
+     "median": 2425.61,
+     "p10": 2425.55,
+     "p90": 2425.71,
+     "n": 12
+    },
+    "lower": {
+     "median": 2425.56,
+     "p10": 2425.52,
+     "p90": 2425.64,
+     "n": 12
+    },
+    "riser": {
+     "median": 0.04,
+     "p10": 0.03,
+     "p90": 0.09,
+     "n": 12
+    },
+    "offset": -3.75,
+    "found": false,
+    "top_above_lower": {
+     "median": 6.12,
+     "p10": 0.04,
+     "p90": 13.32,
+     "n": 12
+    },
+    "top_above_upper": {
+     "median": 6.08,
+     "p10": -0.0,
+     "p90": 13.23,
+     "n": 12
+    }
+   },
+   "model": {
+    "stations": 17,
+    "measured": 17,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2429.15,
+     "p10": 2429.15,
+     "p90": 2429.15,
+     "n": 17
+    },
+    "lower": {
+     "median": 2426.78,
+     "p10": 2425.81,
+     "p90": 2426.78,
+     "n": 17
+    },
+    "riser": {
+     "median": 2.37,
+     "p10": 2.25,
+     "p90": 3.13,
+     "n": 17
+    },
+    "offset": -0.75,
+    "found": true
+   },
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-terraces:w844988213",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 23,
+    "measured": 20,
+    "coverage": 0.87,
+    "upper": {
+     "median": 2425.59,
+     "p10": 2425.5,
+     "p90": 2425.7,
+     "n": 20
+    },
+    "lower": {
+     "median": 2423.12,
+     "p10": 2422.64,
+     "p90": 2425.7,
+     "n": 20
+    },
+    "riser": {
+     "median": 2.44,
+     "p10": -0.07,
+     "p90": 2.87,
+     "n": 20
+    },
+    "offset": 0.12,
+    "found": true,
+    "top_above_lower": {
+     "median": 2.57,
+     "p10": 0.0,
+     "p90": 5.05,
+     "n": 19
+    },
+    "top_above_upper": {
+     "median": 0.06,
+     "p10": -0.02,
+     "p90": 2.84,
+     "n": 19
+    }
+   },
+   "model": {
+    "stations": 23,
+    "measured": 23,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2426.78,
+     "p10": 2423.92,
+     "p90": 2426.78,
+     "n": 23
+    },
+    "lower": {
+     "median": 2424.44,
+     "p10": 2421.42,
+     "p90": 2425.78,
+     "n": 23
+    },
+    "riser": {
+     "median": 2.34,
+     "p10": 1.0,
+     "p90": 2.63,
+     "n": 23
+    },
+    "offset": -0.75,
+    "found": true
+   },
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-terraces:w1460878298",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 44,
+    "measured": 28,
+    "coverage": 0.64,
+    "upper": {
+     "median": 2440.28,
+     "p10": 2439.72,
+     "p90": 2441.8,
+     "n": 28
+    },
+    "lower": {
+     "median": 2438.09,
+     "p10": 2437.69,
+     "p90": 2439.61,
+     "n": 28
+    },
+    "riser": {
+     "median": 2.3,
+     "p10": 1.77,
+     "p90": 2.96,
+     "n": 28
+    },
+    "offset": 1.0,
+    "found": true,
+    "top_above_lower": {
+     "median": 2.1,
+     "p10": 1.65,
+     "p90": 2.53,
+     "n": 28
+    },
+    "top_above_upper": {
+     "median": -0.03,
+     "p10": -0.88,
+     "p90": 0.23,
+     "n": 28
+    }
+   },
+   "model": {
+    "stations": 44,
+    "measured": 44,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2438.55,
+     "p10": 2438.18,
+     "p90": 2438.64,
+     "n": 44
+    },
+    "lower": {
+     "median": 2436.97,
+     "p10": 2436.97,
+     "p90": 2437.48,
+     "n": 44
+    },
+    "riser": {
+     "median": 1.58,
+     "p10": 1.05,
+     "p90": 1.58,
+     "n": 44
+    },
+    "offset": 1.75,
+    "found": true
+   },
+   "meshes": [
+    "Intiwatana"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-terraces:w1460878299",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 41,
+    "measured": 27,
+    "coverage": 0.66,
+    "upper": {
+     "median": 2440.24,
+     "p10": 2439.65,
+     "p90": 2441.74,
+     "n": 27
+    },
+    "lower": {
+     "median": 2438.08,
+     "p10": 2437.7,
+     "p90": 2439.61,
+     "n": 27
+    },
+    "riser": {
+     "median": 2.19,
+     "p10": 1.62,
+     "p90": 2.98,
+     "n": 27
+    },
+    "offset": -1.25,
+    "found": true,
+    "top_above_lower": {
+     "median": 1.87,
+     "p10": 1.52,
+     "p90": 2.4,
+     "n": 27
+    },
+    "top_above_upper": {
+     "median": -0.07,
+     "p10": -1.26,
+     "p90": 0.34,
+     "n": 27
+    }
+   },
+   "model": {
+    "stations": 41,
+    "measured": 41,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2438.55,
+     "p10": 2438.15,
+     "p90": 2438.55,
+     "n": 41
+    },
+    "lower": {
+     "median": 2436.97,
+     "p10": 2436.97,
+     "p90": 2436.97,
+     "n": 41
+    },
+    "riser": {
+     "median": 1.58,
+     "p10": 1.18,
+     "p90": 1.58,
+     "n": 41
+    },
+    "offset": -0.75,
+    "found": true
+   },
+   "meshes": [
+    "Intiwatana"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-terraces:w1460878300",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 32,
+    "measured": 26,
+    "coverage": 0.81,
+    "upper": {
+     "median": 2440.35,
+     "p10": 2439.97,
+     "p90": 2441.59,
+     "n": 26
+    },
+    "lower": {
+     "median": 2438.07,
+     "p10": 2437.79,
+     "p90": 2439.59,
+     "n": 26
+    },
+    "riser": {
+     "median": 2.24,
+     "p10": 1.46,
+     "p90": 3.23,
+     "n": 26
+    },
+    "offset": -3.5,
+    "found": false,
+    "top_above_lower": {
+     "median": 1.84,
+     "p10": 1.47,
+     "p90": 2.95,
+     "n": 26
+    },
+    "top_above_upper": {
+     "median": -0.17,
+     "p10": -1.2,
+     "p90": 0.34,
+     "n": 26
+    }
+   },
+   "model": {
+    "stations": 32,
+    "measured": 32,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2438.55,
+     "p10": 2438.55,
+     "p90": 2439.45,
+     "n": 32
+    },
+    "lower": {
+     "median": 2436.97,
+     "p10": 2436.97,
+     "p90": 2437.97,
+     "n": 32
+    },
+    "riser": {
+     "median": 1.58,
+     "p10": 1.48,
+     "p90": 1.58,
+     "n": 32
+    },
+    "offset": -3.0,
+    "found": true
+   },
+   "meshes": [
+    "Intiwatana"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-terraces:w1460878301",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 29,
+    "measured": 24,
+    "coverage": 0.83,
+    "upper": {
+     "median": 2441.09,
+     "p10": 2440.25,
+     "p90": 2441.76,
+     "n": 24
+    },
+    "lower": {
+     "median": 2439.6,
+     "p10": 2438.75,
+     "p90": 2439.72,
+     "n": 24
+    },
+    "riser": {
+     "median": 1.51,
+     "p10": 0.94,
+     "p90": 2.07,
+     "n": 24
+    },
+    "offset": -4.0,
+    "found": false,
+    "top_above_lower": {
+     "median": 2.23,
+     "p10": 1.11,
+     "p90": 3.95,
+     "n": 24
+    },
+    "top_above_upper": {
+     "median": 0.25,
+     "p10": 0.03,
+     "p90": 2.41,
+     "n": 24
+    }
+   },
+   "model": {
+    "stations": 29,
+    "measured": 29,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2439.45,
+     "p10": 2439.45,
+     "p90": 2439.45,
+     "n": 29
+    },
+    "lower": {
+     "median": 2437.97,
+     "p10": 2437.97,
+     "p90": 2437.97,
+     "n": 29
+    },
+    "riser": {
+     "median": 1.48,
+     "p10": 1.48,
+     "p90": 1.48,
+     "n": 29
+    },
+    "offset": -3.0,
+    "found": true
+   },
+   "meshes": [
+    "Intiwatana"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-terraces:w1460878302",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 23,
+    "measured": 22,
+    "coverage": 0.96,
+    "upper": {
+     "median": 2441.11,
+     "p10": 2439.88,
+     "p90": 2441.84,
+     "n": 22
+    },
+    "lower": {
+     "median": 2440.46,
+     "p10": 2440.22,
+     "p90": 2441.12,
+     "n": 22
+    },
+    "riser": {
+     "median": 0.09,
+     "p10": -0.45,
+     "p90": 1.35,
+     "n": 22
+    },
+    "offset": -4.0,
+    "found": false,
+    "top_above_lower": {
+     "median": 0.43,
+     "p10": 0.04,
+     "p90": 2.86,
+     "n": 22
+    },
+    "top_above_upper": {
+     "median": 0.29,
+     "p10": 0.01,
+     "p90": 2.25,
+     "n": 22
+    }
+   },
+   "model": {
+    "stations": 23,
+    "measured": 23,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2440.96,
+     "p10": 2439.45,
+     "p90": 2441.48,
+     "n": 23
+    },
+    "lower": {
+     "median": 2439.75,
+     "p10": 2437.97,
+     "p90": 2440.18,
+     "n": 23
+    },
+    "riser": {
+     "median": 1.32,
+     "p10": 1.2,
+     "p90": 1.48,
+     "n": 23
+    },
+    "offset": 2.0,
+    "found": true
+   },
+   "meshes": [
+    "Intiwatana"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-terraces:w1460878303",
+   "kind": "terrace",
+   "label": "Platform wall, urban sector",
+   "measured": {
+    "stations": 22,
+    "measured": 13,
+    "coverage": 0.59,
+    "upper": {
+     "median": 2441.17,
+     "p10": 2438.57,
+     "p90": 2441.88,
+     "n": 13
+    },
+    "lower": {
+     "median": 2441.21,
+     "p10": 2440.7,
+     "p90": 2441.77,
+     "n": 13
+    },
+    "riser": {
+     "median": 0.01,
+     "p10": -2.53,
+     "p90": 0.21,
+     "n": 13
+    },
+    "offset": -4.0,
+    "found": false,
+    "top_above_lower": {
+     "median": 0.66,
+     "p10": 0.23,
+     "p90": 1.7,
+     "n": 13
+    },
+    "top_above_upper": {
+     "median": 0.92,
+     "p10": 0.13,
+     "p90": 3.19,
+     "n": 13
+    }
+   },
+   "model": {
+    "stations": 22,
+    "measured": 22,
+    "coverage": 1.0,
+    "upper": {
+     "median": 2441.07,
+     "p10": 2440.87,
+     "p90": 2441.53,
+     "n": 22
+    },
+    "lower": {
+     "median": 2439.75,
+     "p10": 2439.75,
+     "p90": 2440.23,
+     "n": 22
+    },
+    "riser": {
+     "median": 1.26,
+     "p10": 1.12,
+     "p90": 1.44,
+     "n": 22
+    },
+    "offset": 0.0,
+    "found": true
+   },
+   "meshes": [
+    "Intiwatana"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-buildings:b844865406",
+   "kind": "claim",
+   "label": "Building",
+   "measured": {
+    "median": 2441.46,
+    "p10": 2441.39,
+    "p90": 2441.59,
+    "n": 189
+   },
+   "coverage": 0.88,
+   "model": {
+    "median": 2442.54,
+    "p10": 2442.54,
+    "p90": 2442.54,
+    "n": 217
+   },
+   "model_floor": 2442.54,
+   "wall_top_max": 2445.21,
+   "meshes": [
+    "Main_Temple"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-buildings:b844865415",
+   "kind": "claim",
+   "label": "Espejos de Agua",
+   "measured": {
+    "median": 2427.9,
+    "p10": 2427.88,
+    "p90": 2427.93,
+    "n": 232
+   },
+   "coverage": 0.93,
+   "model": {
+    "median": 2427.29,
+    "p10": 2427.29,
+    "p90": 2427.29,
+    "n": 251
+   },
+   "model_floor": 2427.29,
+   "wall_top_max": 2430.68,
+   "meshes": [
+    "Water_Room"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-buildings:b844865417",
+   "kind": "claim",
+   "label": "Building",
+   "measured": {
+    "median": 2429.59,
+    "p10": 2428.64,
+    "p90": 2430.91,
+    "n": 13
+   },
+   "coverage": 0.1,
+   "model": {
+    "median": 2433.79,
+    "p10": 2433.79,
+    "p90": 2433.79,
+    "n": 127
+   },
+   "model_floor": 2433.79,
+   "wall_top_max": 2431.35,
+   "meshes": [
+    "Knob_Room"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-buildings:b844865418",
+   "kind": "claim",
+   "label": "Building",
+   "measured": {
+    "median": 2428.53,
+    "p10": 2428.47,
+    "p90": 2428.81,
+    "n": 35
+   },
+   "coverage": 0.28,
+   "model": {
+    "median": 2430.45,
+    "p10": 2430.45,
+    "p90": 2430.45,
+    "n": 126
+   },
+   "model_floor": 2430.45,
+   "wall_top_max": 2431.58,
+   "meshes": [
+    "Knob_Room"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-buildings:b844865422",
+   "kind": "claim",
+   "label": "Building",
+   "measured": {
+    "median": 2421.82,
+    "p10": 2421.68,
+    "p90": 2424.8,
+    "n": 136
+   },
+   "coverage": 0.6,
+   "model": {
+    "median": 2420.0,
+    "p10": 2420.0,
+    "p90": 2420.0,
+    "n": 218
+   },
+   "model_floor": 2420.0,
+   "wall_top_max": 2427.09,
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-buildings:b844988194",
+   "kind": "claim",
+   "label": "Building",
+   "measured": {
+    "median": 2425.5,
+    "p10": 2425.44,
+    "p90": 2426.0,
+    "n": 47
+   },
+   "coverage": 0.73,
+   "model": {
+    "median": 2423.79,
+    "p10": 2423.79,
+    "p90": 2423.79,
+    "n": 65
+   },
+   "model_floor": 2423.79,
+   "wall_top_max": 2427.89,
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-buildings:b844863644",
+   "kind": "claim",
+   "label": "Building",
+   "measured": {
+    "median": 2440.54,
+    "p10": 2438.36,
+    "p90": 2441.11,
+    "n": 9
+   },
+   "coverage": 0.19,
+   "model": {
+    "median": 2438.68,
+    "p10": 2438.68,
+    "p90": 2438.68,
+    "n": 63
+   },
+   "model_floor": 2438.68,
+   "wall_top_max": 2441.58,
+   "meshes": [
+    "Temple_Sun"
+   ],
+   "confidence": "high"
+  },
+  {
+   "key": "llaqta-buildings:b1436032057",
+   "kind": "claim",
+   "label": "Building",
+   "measured": {
+    "median": 2442.08,
+    "p10": 2441.38,
+    "p90": 2443.84,
+    "n": 29
+   },
+   "coverage": 0.28,
+   "model": {
+    "median": 2442.54,
+    "p10": 2442.54,
+    "p90": 2442.54,
+    "n": 104
+   },
+   "model_floor": 2442.54,
+   "wall_top_max": 2445.26,
+   "meshes": [
+    "Main_Temple"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "key": "llaqta-buildings:b1436032058",
+   "kind": "claim",
+   "label": "Temple of the Condor",
+   "measured": {
+    "median": 2425.12,
+    "p10": 2421.93,
+    "p90": 2427.24,
+    "n": 417
+   },
+   "coverage": 0.51,
+   "model": {
+    "median": 2423.79,
+    "p10": 2423.79,
+    "p90": 2423.79,
+    "n": 808
+   },
+   "model_floor": 2423.79,
+   "wall_top_max": 2428.88,
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  },
+  {
+   "key": "llaqta-buildings:b1436032059",
+   "kind": "claim",
+   "label": "Temple of the Sun (Torre\u00f3n)",
+   "measured": {
+    "median": 2438.55,
+    "p10": 2438.4,
+    "p90": 2438.96,
+    "n": 186
+   },
+   "coverage": 0.91,
+   "model": {
+    "median": 2436.88,
+    "p10": 2436.88,
+    "p90": 2436.88,
+    "n": 203
+   },
+   "model_floor": 2436.88,
+   "wall_top_max": 2441.21,
+   "meshes": [
+    "Temple_Sun"
+   ],
+   "confidence": "high"
+  },
+  {
+   "key": "llaqta-plazas:plaza-pisonay",
+   "kind": "platform",
+   "label": "Plaza del Pisonay",
+   "measured": {
+    "median": 2425.55,
+    "p10": 2425.51,
+    "p90": 2428.0,
+    "n": 1404
+   },
+   "coverage": 0.86,
+   "model": {
+    "median": 2429.15,
+    "p10": 2429.15,
+    "p90": 2429.15,
+    "n": 1632
+   },
+   "meshes": [
+    "Temple_Condor"
+   ],
+   "confidence": "medium-low"
+  }
+ ]
+}
