@@ -249,7 +249,7 @@ history), **dropped**.
 | MP2 | Who owned and visited Machu Picchu in the 1520s (Rowe 1990: Pachacuti's lineage; the sitting Inca a visitor) | mp-sources 2 | open | |
 | MP3 | Gasparini & Margolies, Wright's guidebook and *Machu Picchu Revealed*: plans to trace (borrow-only) | mp-sources 3–4 | open | |
 | MP4 | PIAISHM plates in Tomo I: conjunto names against OSM, the ~80 buildings missing from OSM, kancha count | mp-sources 5 | open | |
-| MP5 | Principal Temple: roofed (Puelles) or never roofed (Bingham) | mp-sources 6 | open | |
+| MP5 | Principal Temple: roofed (Puelles) or never roofed (Bingham) | mp-sources 6 | answered (sacred core, 2026-12-12) | Unroofed and under construction in 1520 (medium-high): Puelles roof deduced from sockets only; Champi: left unfinished after the settlement; inner faces half-dressed (Cabada) |
 | MP6 | Door and niche dimensions at Machu Picchu | mp-sources 7 | partly answered (buildings, 2026-12-10) | The model takes Puelles's jamb angles (doors 87.5°, niches 87°, `measured`); door 0.9 × 1.85 m, niche 0.5 × 0.8 m at 1.1 m, and the counts per wall stay `choice` (`mp.buildings.door`, `mp.buildings.niche`) until a measured plan is read |
 | MP7 | Terrace count and wall heights by group; access to the Fletcher et al. lidar | mp-sources 8 | open | |
 | MP8 | Quarry and stone-cutting area: location, relation to conjuntos 12–13 | mp-sources 9 | open | |
@@ -280,7 +280,7 @@ history), **dropped**.
 | MP37 | Main Plaza: whole open space (OSM lawn about 230 × 35 m) against Astete's filled 90 × 25 m; its levels | mp-stage1-audit 7 | partly answered (ground fix, 2026-12-10) | No source found for a two-level plaza: the model's outline (80 × 38 m, 2,350 m² against Astete's 2,250 m²; OSM lawn 942151344, 8,730 m², takes in terraced lawn and the Intihuatana flank) is one plane at 2,437.0 m with the walls whose treads lie in it. Whether the lower lawn north of it belongs to the filled plaza stays open |
 | MP38 | Which `building=yes` ways inside the outline are ruins (Guardhouse and five others) | mp-stage1-audit 8 | partly answered (ground fix and buildings, 2026-12-10) | Taken as ruins (claims, `inferred`): 1591393591 Guardhouse, 1436032059 Torreón, 1436032058 Temple of the Condor, 1436032057, 844863623, 844863644; left out as modern: shelters 136131090, 136131091 and 840960221. The three unnamed ones want a plan or photograph. Buildings stage: the Guardhouse is built as a three-walled wayrana, 844863644 as a house; 1436032057 (Principal Temple), 1436032059 (Torreón), 1436032058 (Condor) and 844863623 (Torreón group) wait for stage 3 |
 | MP39 | Confirm the Intihuatana-flank wall directions from a plate or photograph | mp-stage1-audit 9 | open | Flips supported by nesting about the summit, not by the DEM (MP24 answered on the DEM alone) |
-| MP27 | Shapes and dimensions of the carved outcrops (Intihuatana, Sacred Rock, Condor, the Torreón's rock, Royal Tomb) | mp-build-scope 5 | open | |
+| MP27 | Shapes and dimensions of the carved outcrops (Intihuatana, Sacred Rock, Condor, the Torreón's rock, Royal Tomb) | mp-build-scope 5 | partial | Sacred core (2026-12-12): descriptions and Torreón azimuths; dimensions still missing (MP56–MP63) |
 | MP28 | A ground model under the forest canopy (Fletcher et al. lidar DTM, canopy-height product) | mp-build-scope 6 | open | Related to MP11 |
 | MP29 | The Urubamba below the site: channel width and state in May, boulder bed below Puente Ruinas | mp-build-scope 7 | open | |
 | MP30 | A light-cache dirty check that scales with texels (97 s for a terrain-only relight) | mp-build-scope 8 | open | Engineering, not research |
@@ -300,6 +300,15 @@ history), **dropped**.
 | MP53 | Foliage and bark reflectance of Hieronyma, Meliosma, Weinmannia, Cyathea; a May Sentinel-2 composite (extends SL9) | mp-forest 6 | open | |
 | MP54 | Whether the Inca kept forest above the terraces for timber and fuel; how wood reached the llaqta | mp-forest 7 | open | |
 | MP55 | How much of the forest near the llaqta is secondary (Alfaro et al. read the 2,653 m plot as young) | mp-forest 8 | open | |
+| MP56 | Torreón plan, wall height and thickness from Ziółkowski & Kościuk's scan sections (Figs 3–4) or the Park plan | mp-core 1 | open | |
+| MP57 | Müller 1929 niche sizes for the Torreón's nine niches | mp-core 2 | open | |
+| MP58 | Whether the Torreón was roofed, and how (no peg, ledge or socket found for the curved wall) | mp-core 3 | open | |
+| MP59 | Plan and wall dimensions of the Three Windows, Royal Residence and Condor group (Bingham 1930 plates; Wright & Valencia; Gavazzi) | mp-core 4 | open | |
+| MP60 | Intihuatana: base plan, post height against the 1.80 m figure, post azimuths, the 1949–50 damage, Cabada's 1956 reconstructions | mp-core 5 | open | |
+| MP61 | Sacred Rock: length, platform and azimuth of its flat face (Reinhard Fig. 10) | mp-core 6 | open | |
+| MP62 | Principal Temple: how far the corner had settled by 1520 (Champi 2007–09 reports) | mp-core 7 | open | |
+| MP63 | Royal Tomb: the stepped central monolith and the cave's niches from a photograph | mp-core 8 | open | |
+| MP64 | Date of the fire damage in the Torreón | mp-core 9 | open | |
 
 ## Slopes and surface (Urubamba corridor)
 
