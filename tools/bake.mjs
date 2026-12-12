@@ -495,8 +495,13 @@ async function bakeMoment(MOMENT) {
       // kilometres high) are not swept cell by cell for the shadows they
       // cast: a sun ray is cast from each receiver against them instead
       // (occluderShadows). Their reach for sky and bounce is the cells'.
-      const occluders = new Set(parts.filter((p) => p.occluder).map((p) => partIdOf(p.name)));
-      const occChanged = parts.filter((p) => p.occluder && changed.some((d) => d.part === partIdOf(p.name)));
+      // An occluder with only a few changed cells (a local edit to terrain
+      // v2's ground, on which the receivers stand) is swept like any part.
+      const SWEEP_MAX = 20000;
+      const changedOf = new Map();
+      for (const d of changed) changedOf.set(d.part, (changedOf.get(d.part) ?? 0) + 1);
+      const occluders = new Set(parts.filter((p) => p.occluder && (changedOf.get(partIdOf(p.name)) ?? 0) > SWEEP_MAX).map((p) => partIdOf(p.name)));
+      const occChanged = parts.filter((p) => occluders.has(partIdOf(p.name)));
       // Of an occluder's changed cells, only those within reach of a receiver
       // (the parts that are traced, in 64 m squares) can change its sky.
       let near = null;
@@ -628,11 +633,27 @@ async function bakeMoment(MOMENT) {
       if (t.block) {
         const { x0, z0, texel, width, height } = t.block, list = [];
         const memo = new Map();
+        // The part's heights by 32 m square (the 3×3 round a texel bound the
+        // surface over it: a ground of kilometres' relief is not one column).
+        const G = 32, span = new Map();
+        for (let i = 0; i < pos.length; i += 3) {
+          const k = (Math.floor(pos[i] / G) + 32768) * 65536 + Math.floor(pos[i + 2] / G) + 32768, r = span.get(k);
+          if (r) { r[0] = Math.min(r[0], pos[i + 1]); r[1] = Math.max(r[1], pos[i + 1]); } else span.set(k, [pos[i + 1], pos[i + 1]]);
+        }
+        const rangeAt = (x, z) => {
+          let a = Infinity, b = -Infinity;
+          const gx = Math.floor(x / G), gz = Math.floor(z / G);
+          for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+            const r = span.get((gx + dx + 32768) * 65536 + gz + dz + 32768);
+            if (r) { a = Math.min(a, r[0]); b = Math.max(b, r[1]); }
+          }
+          return a <= b ? [a, b] : [y0, y1];
+        };
         for (let i = 0; i < width * height; i++) {
           const x = x0 + ((i % width) + 0.5) * texel, z = z0 + (Math.floor(i / width) + 0.5) * texel;
           const k = (Math.floor(x) + 32768) * 65536 + Math.floor(z) + 32768;
           let d = memo.get(k);
-          if (d === undefined) memo.set(k, (d = dirty.column(Math.floor(x) + 0.5, Math.floor(z) + 0.5, y0, y1, 0.71)));
+          if (d === undefined) { const [a, b] = rangeAt(x, z); memo.set(k, (d = dirty.column(Math.floor(x) + 0.5, Math.floor(z) + 0.5, a, b, 0.71))); }
           if (d) list.push(i);
         }
         todo = Uint32Array.from(list);

@@ -45,7 +45,9 @@ layout.
   (traced against, never traced or exported). The light cache treats an
   occluder's changed cells as sky-only and finds sun changes by casting each
   receiver's sun ray against the changed occluders, so a change to the
-  corridor's heightmap retraces only the few thousand points it shades. The viewer
+  corridor's heightmap retraces only the few thousand points it shades (an
+  occluder with at most 20,000 changed cells, such as terrain v2's ground
+  after a local edit, is swept cell by cell like any part). The viewer
   (`src/world.js`) loads the corridor and every member's terrain at the
   start, streams a member's other groups within 3 km of its near region (one
   group at a time) and disposes of them beyond 6 km; the active site (the

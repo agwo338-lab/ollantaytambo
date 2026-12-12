@@ -11,13 +11,14 @@
 // helpers are taken from a soil material's fragment shader, so the two stay
 // one pattern.
 //
-// Cost per pixel: 10 filtered texture reads (5 images × 2 levels; 5 where
-// the ring does not morph), 3 texel fetches (feature code, its entry, the
-// llaqta's mask), and the soil pattern's noise (bakedMaterial.js, soil: 5
-// octaves of relief, 2 outcrop noises, the joint pattern and the lichen,
-// 10 value-noise evaluations of 4 hashes each, or one texture read each with
-// ?noise=tex). Per vertex: 8 texel fetches (3 + 3 heights of two levels'
-// triangles, 2 for the clamp at the tile's edge folded in).
+// Cost per pixel: 8 filtered texture reads (albedo, normal and cover,
+// light, sun: 4 images × 2 levels; 4 where the ring does not morph), 3
+// texel fetches (the feature code, its table entry, its colour), 1 more
+// read inside the llaqta's box (its mask), and the soil pattern's noise
+// (bakedMaterial.js, soil: 5 octaves of relief, 2 outcrop noises, the
+// joint warp and the lichen: 9 value-noise evaluations of 4 hashes each,
+// or one texture read each with ?noise=tex). Per vertex: 3 texel fetches
+// (a triangle of its level's heights), 6 in the ring's morphing band.
 import * as THREE from 'three';
 import { createBakedMaterial } from './bakedMaterial.js';
 import { TONEMAP_GLSL } from './tonemap.js';
