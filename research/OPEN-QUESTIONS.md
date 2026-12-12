@@ -246,7 +246,7 @@ history), **dropped**.
 | ID | Question | Raised in | State | Notes |
 |---|---|---|---|---|
 | MP1 | Date window: Burger 2021 (1420–1532) against Lane & Marsh 2024 (end c. 1495); read both in full | mp-sources 1 | partial | mp-dating: defensible, not safe; Lane & Marsh body unread (MP15) |
-| MP2 | Who owned and visited Machu Picchu in the 1520s (Rowe 1990: Pachacuti's lineage; the sitting Inca a visitor) | mp-sources 2 | open | |
+| MP2 | Who owned and visited Machu Picchu in the 1520s (Rowe 1990: Pachacuti's lineage; the sitting Inca a visitor) | mp-sources 2 | partial | Life (2026-12-12): Pachacuti's panaqa (Rowe; Niles via Millones), the same that held Ollantaytambo; no visit attested |
 | MP3 | Gasparini & Margolies, Wright's guidebook and *Machu Picchu Revealed*: plans to trace (borrow-only) | mp-sources 3–4 | open | |
 | MP4 | PIAISHM plates in Tomo I: conjunto names against OSM, the ~80 buildings missing from OSM, kancha count | mp-sources 5 | open | |
 | MP5 | Principal Temple: roofed (Puelles) or never roofed (Bingham) | mp-sources 6 | answered (sacred core, 2026-12-12) | Unroofed and under construction in 1520 (medium-high): Puelles roof deduced from sockets only; Champi: left unfinished after the settlement; inner faces half-dressed (Cabada) |
@@ -256,7 +256,7 @@ history), **dropped**.
 | MP9 | Missing coordinates: Machu Picchu mountain, canal intake, the 16 fountains, main plaza outline, Huayna Picchu terraces | mp-sources 10 | partial | mp-build-scope: Machu Picchu mountain summit is OSM node 1337820969 (`ele` 3061.28) |
 | MP10 | House roof pitch (Puelles's 55° is for gable ends) | mp-sources 11 | answered in the model (buildings, 2026-12-10) | The gable's raking edge carries the roof, so the gable angle is the pitch: 55° on every house (`mp.buildings.roof.pitch`); the Mortars wayrana doble takes its own 5.00 m rise (about 52°). A pitch measured on a rebuilt roof would still check it |
 | MP11 | Finer open DEM for Machu Picchu (IGN Peru, ALOS, TanDEM-X, Geoportal) | mp-sources 12 | open | |
-| MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | open | Stage 1 shows maize in harvest as a choice (`mp.terraces` cover: about 55 % cut, the rest standing dry), after the Pumatallis and the pollen record (Burger, Tomo I p. 95); timing at this altitude still unsourced |
+| MP12 | Crop state on the Machu Picchu terraces in May–June at 2,430 m | mp-sources 13 | partial | Stage 1 shows maize in harvest as a choice (`mp.terraces` cover: about 55 % cut, the rest standing dry), after the Pumatallis and the pollen record (Burger, Tomo I p. 95); timing at this altitude still unsourced; life (2026-12-12): maize, coca, arracacha pollen; Sacred Valley maize matures April–early June |
 | MP13 | Bingham 1913 plates and map: visual read | mp-sources 14 | open | |
 | MP14 | How Burger et al. 2021 reach 1532 in the paper's body (modelled or conventional) | mp-dating 1 | open | |
 | MP15 | Lane & Marsh 2024 in full: priors, phases, life-history terms, the posterior end | mp-dating 2 | open | |
@@ -265,7 +265,7 @@ history), **dropped**.
 | MP18 | The 1568 'more than fifty years' at Piscobamba: Glave & Remy and the Cusco archive originals | mp-dating 5 | open | |
 | MP19 | The 1912 iron, glass, peach and bovine finds: loci, intrusive or 16th-century occupation (Yale Peabody catalogue, Eaton 1916) | mp-dating 6 | open | |
 | MP20 | Verano's chapter in Tomo I: paleopathology of the c. 1524–28 epidemic | mp-dating 7 | open | |
-| MP21 | Royal presence at Machu Picchu in the 1520s; the estate's management after 1471 and 1493 | mp-dating 8 | open | |
+| MP21 | Royal presence at Machu Picchu in the 1520s; the estate's management after 1471 and 1493 | mp-dating 8 | partial | Life (2026-12-12): no royal party attested in 1520; a visiting party kept as an optional choice |
 | MP22 | Replies to Lane & Marsh 2024 | mp-dating 9 | open | |
 | MP23 | Summit heights from a national 1:25,000 sheet (Huayna Picchu, Machu Picchu mountain, Putucusi), the datum of OSM `ele`, and the 250 m correction radius | mp-build-scope 1 | open | The bake raises the summits to OSM heights (`mp.terrain`) |
 | MP24 | Direction of the OSM retaining walls in the llaqta extract: consistent with the lower side on the right? | mp-build-scope 2 | answered (rechecked in mp-stage1-audit: 2 flips firm, 6 rest on geometry; see MP35) | Wiki convention verified (Tag:barrier=retaining_wall: lower side right). Of 161 walls inside the outline, 138 agree with the DEM's fall, 2 reversed by it (ways 844863603, 844865403); of 21 too flat alone, 10 agree with their flight of parallel walls, 6 reversed with it (1460878298–1460878303, Intihuatana NE flank), 5 kept as drawn (tools/osm-terraces.mjs; layer notes) |
@@ -309,6 +309,18 @@ history), **dropped**.
 | MP62 | Principal Temple: how far the corner had settled by 1520 (Champi 2007–09 reports) | mp-core 7 | open | |
 | MP63 | Royal Tomb: the stepped central monolith and the cave's niches from a photograph | mp-core 8 | open | |
 | MP64 | Date of the fire damage in the Torreón | mp-core 9 | open | |
+| MP65 | Any attestation that Pachacuti's panaqa or his mummy visited Machu Picchu in a given season, or who held it c. 1520 (Rowe 1990 original; Niles 1999; the 1568 inquiry) | mp-life 1 | open | |
+| MP66 | How the 750 cap was computed and the dwelling room count (OSM 99 buildings, Wright 172; Tomo I plates) | mp-life 2 | open | |
+| MP67 | Harvest dates at 2,400–2,500 m in the lower Urubamba (SENAMHI phenology; INIA tables) | mp-life 3 | open | |
+| MP68 | Function of the Group of the Mortars (Wright's guidebook; Valencia & Gibaja 1992) | mp-life 4 | open | |
+| MP69 | Where the stone crews came from, how many, and how they were fed | mp-life 5 | open | |
+| MP70 | Where the yanakuna lived: in the llaqta, on valley lands or in outer sectors | mp-life 6 | open | |
+| MP71 | Dress by origin of the retainers (Titicaca, Chimú, Cañari, Chachapoyas; Rowe 1946, Cobo, Guaman Poma; Bastante 2016b textiles) | mp-life 7 | open | |
+| MP72 | Vessel counts and 1912 object lists (Bingham 1915, Eaton 1916, Burger & Salazar 2012; the INAA pottery paper) | mp-life 8 | open | |
+| MP73 | Form of Inca metal-working furnaces and blowpipes for the casting kit (Lechtman; Rutledge & Gordon 1987) | mp-life 9 | open | |
+| MP74 | Whether coca, cotton and chilli grew on the llaqta's terraces in quantity | mp-life 10 | open | |
+| MP75 | Whether quarrying and building went on in the rainy season or only the dry months | mp-life 11 | open | |
+| MP76 | Use of the 16 fountains: jar sizes, who carried water (with MP46) | mp-life 12 | open | |
 
 ## Slopes and surface (Urubamba corridor)
 
