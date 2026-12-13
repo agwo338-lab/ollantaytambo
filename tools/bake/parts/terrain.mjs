@@ -309,8 +309,11 @@ function rockShows(classAt, x, z) {
   return [s / 9, bare / 9];
 }
 
+// Read once: values() rebuilds the whole group on each call, and groundCover
+// runs for every ground vertex and image node.
+let COVER_PARAMS = null;
 export function groundCover(ground, x, z, up, classAt) {
-  const C = values(TERRAIN).cover;
+  const C = (COVER_PARAMS ??= values(TERRAIN).cover);
   const s = C.curvatureSpan;
   const h = ground.heightAt(x, z);
   const lap = (ground.heightAt(x + s, z) + ground.heightAt(x - s, z) + ground.heightAt(x, z + s) + ground.heightAt(x, z - s) - 4 * h) / (s * s);

@@ -107,11 +107,17 @@ test('a fully morphed clipmap ring lies on the next ring\'s triangles', async ()
 });
 
 test('terrain v2 tiles keep heights to their step and bytes exactly', async () => {
-  const { TILE, encodeHeights, decodeHeights, encodeBytes, decodeBytes } = await import('../src/shared/terrain2.js');
+  const { TILE, encodeHeights, decodeHeights, encodeBytes, decodeBytes, encodeLayerBytes, decodeLayerBytes } = await import('../src/shared/terrain2.js');
   const h = new Float32Array(TILE * TILE), b = new Uint8Array(TILE * TILE * 7);
-  for (let i = 0; i < h.length; i++) h[i] = 2400 + 300 * Math.sin(i * 0.013) + (i % 97) * 0.01;
+  // Smooth ground, noise, and cliffs of most of the 16-bit range (the
+  // zigzagged differences wrap).
+  for (let i = 0; i < h.length; i++) h[i] = 2400 + 300 * Math.sin(i * 0.013) + (i % 97) * 0.01 + (i % 300 < 3 ? 280 : 0);
   for (let i = 0; i < b.length; i++) b[i] = (i * 37) & 255;
   const e = encodeHeights(h), back = decodeHeights(e.planes, e.base, e.step);
   for (let i = 0; i < h.length; i++) assert.ok(Math.abs(back[i] - h[i]) <= e.step / 2 + 1e-4);
   assert.deepEqual(decodeBytes(encodeBytes(b, 7), 7), b);
+  for (const [layer, ch] of [['m', 7], ['l', 4], ['s', 1]]) {
+    const v = b.subarray(0, TILE * TILE * ch);
+    assert.deepEqual(decodeLayerBytes(layer, encodeLayerBytes(layer, v)), v);
+  }
 });

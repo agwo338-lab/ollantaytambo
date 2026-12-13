@@ -2,9 +2,10 @@
 // level a layer stores, their values, the feathering of a level's border
 // into the next coarser one, and the tile files.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
-import { createStore, encodeBytes, encodeHeights, fillNode, header, LAYERS, spacing, TILE } from '../../../src/shared/terrain2.js';
+import { createStore, encodeHeights, encodeLayerBytes, fillNode, header, LAYERS, spacing, TILE } from '../../../src/shared/terrain2.js';
 import { packRGBE } from '../export.mjs';
 
 export { createStore };
@@ -109,7 +110,7 @@ export function encodeTile(layer, k, tx, tz, values) {
     head = header(layer, k, tx, tz, e.base, e.step); planes = e.planes;
   } else {
     head = header(layer, k, tx, tz);
-    planes = layer === 'l' ? encodeBytes(packRGBE(values, 1), 4) : encodeBytes(values, LAYERS[layer].channels);
+    planes = encodeLayerBytes(layer, layer === 'l' ? packRGBE(values, 1) : values);
   }
   return Buffer.concat([head, deflateRawSync(planes, { level: 9 })]);
 }
@@ -118,18 +119,26 @@ export function encodeTile(layer, k, tx, tz, values) {
  * Writes the tiles of `layers` ({ layer: { [k]: [[tx, tz]] } }) from `store`
  * into `dir`, rewriting a file only where its bytes change and removing
  * tiles no longer stored, so unchanged tiles keep their hashed names in the
- * build. Returns { files, bytes, written }.
+ * build. `index` (a Map of file name to the hash of the values it was
+ * encoded from, kept by the caller) spares encoding a tile whose values and
+ * codec (`codec`, a hash of the encoder's code) are unchanged.
+ * Returns { files, bytes, written, encoded }.
  */
-export function writeTiles(store, layers, dir) {
+export function writeTiles(store, layers, dir, { index = new Map(), codec = '' } = {}) {
   mkdirSync(dir, { recursive: true });
   const keep = new Set();
-  let bytes = 0, written = 0;
+  let bytes = 0, written = 0, encoded = 0;
   for (const [layer, levels] of Object.entries(layers)) {
     for (const [k, tiles] of Object.entries(levels)) {
       for (const [tx, tz] of tiles) {
         const name = `${layer}${k}_${tx}_${tz}.bin`, file = `${dir}/${name}`;
-        const buf = encodeTile(layer, +k, tx, tz, store.get(layer, +k, tx, tz));
+        const values = store.get(layer, +k, tx, tz);
+        const hash = createHash('sha256').update(codec).update(name).update(new Uint8Array(values.buffer, values.byteOffset, values.byteLength)).digest('hex').slice(0, 24);
         keep.add(name);
+        if (index.get(file) === hash && existsSync(file)) { bytes += statSync(file).size; continue; }
+        const buf = encodeTile(layer, +k, tx, tz, values);
+        encoded++;
+        index.set(file, hash);
         bytes += buf.length;
         if (existsSync(file) && Buffer.compare(readFileSync(file), buf) === 0) continue;
         writeFileSync(file, buf);
@@ -138,5 +147,5 @@ export function writeTiles(store, layers, dir) {
     }
   }
   for (const name of readdirSync(dir)) if (name.endsWith('.bin') && !keep.has(name)) rmSync(`${dir}/${name}`);
-  return { files: keep.size, bytes, written };
+  return { files: keep.size, bytes, written, encoded };
 }

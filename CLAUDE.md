@@ -132,7 +132,9 @@ layout.
 - Terrain v2 (prototype, Machu Picchu only; `?terrain=v2`): the open ground
   as images instead of a baked mesh. A separate bake target
   (`BAKE_TERRAIN=v2`, `baked/<site>-t2/`, its own input hash and light
-  cache; `npm run bake` bakes it after the site; code under
+  cache; baked only on request: `npm run bake` and CI leave it out, and
+  `allSitesHash` counts it only with `BAKE_TERRAIN=v2`; the viewer falls
+  back to v1 where the v2 bake is absent; code under
   `tools/bake/terrain2/`, `src/shared/terrain2.js` and `src/terrain2/`,
   filtered out of the v1 hash by `cache.mjs`) writes a pyramid of tiles,
   128² nodes, level k every 2^k m: heights (1 m along the roads, 2 m within
@@ -143,7 +145,20 @@ layout.
   distance field (from the shadow textures of two occluder meshes,
   `t2-ground` 4 m/1 m and `t2-ground-far` 16 m, which the buildings are
   traced against). Each level is feathered into the next coarser at its
-  edge (`fillNode`); files are rewritten only when their bytes change. The
+  edge (`fillNode`). The build is cached by its inputs
+  (`tools/bake/terrain2/cache.mjs`, `baked/<site>-t2/cache/`): each tile,
+  occluder block and block of light points is keyed by a global hash (the
+  module's import graph, the DEM, forest, land cover, parameters) and the
+  roads, holes and paint lines within its margin (32 m cells), so a local
+  edit rebuilds only the tiles it reaches; files are re-encoded only when
+  their values change (`tiles.json`) and rewritten only when their bytes
+  do. The occluders keep no vertex light in the light cache and have their
+  own cell size (`cells`: 8 m and 32 m). Codec (`src/shared/terrain2.js`):
+  heights in steps of 1 % of the node spacing (at least 1 cm), zigzag
+  residuals of a plane predictor in two byte planes; material and light
+  with the median predictor, light decorrelated (G, R−G, B−G); then
+  deflate-raw (hollowness, which the shader reads above 0.5 only, is
+  stored in steps of 2/31 from just below 0.5). The
   ground is the site's with the forest lowered (`forestCorrection`,
   MP_TERRAIN.forest), relief over the whole tile, the roads' designed levels
   written in (no road patch or drape; the trail's crossings `span`: judged
@@ -154,7 +169,11 @@ layout.
   next ring at their edge (anti-diagonal triangles; tested in
   `tests/export.test.js`), each shaded from the level below its own; level
   textures addressed modulo N, filled row by row as the camera moves and
-  uploaded as sub-rectangles; shading per pixel in
+  uploaded as sub-rectangles (`src/terrain2/fill.js`, values identical to
+  `fillNode`'s; only the heights stay on the CPU, and each texture takes one
+  layer, so a tile that comes in refills only its own layer, and only where
+  no level read before it covers; decoded heights are kept as 16-bit steps
+  and light as RGBE, read by `tileValue` exactly as decoded); shading per pixel in
   `src/render/terrainMaterial.js` (reuses bakedMaterial's soil pattern
   without editing it; `?t2rings` tints the rings). Walking, picking and
   labels read `heightAt`, the finest ring's surface from the same values,

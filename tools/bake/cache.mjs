@@ -74,10 +74,14 @@ export function inputHash(site = SITE.id, v2 = site === SITE.id && TERRAIN_V2) {
   return h.digest('hex').slice(0, 16);
 }
 
-/** One hash over every site's and region's inputs: the CI cache key for all of baked/. */
+/**
+ * One hash over every site's and region's inputs: the CI cache key for all of
+ * baked/. The terrain v2 targets count only when they are baked
+ * (BAKE_TERRAIN=v2; tools/bake-sites.mjs).
+ */
 export function allSitesHash() {
   const h = createHash('sha256');
   for (const id of [...SITE_IDS, ...REGION_IDS]) h.update(id).update(inputHash(id, false));
-  for (const id of SITE_IDS.filter((s) => SITES[s].terrain2)) h.update(`${id} v2`).update(inputHash(id, true));
+  if (TERRAIN_V2) for (const id of SITE_IDS.filter((s) => SITES[s].terrain2)) h.update(`${id} v2`).update(inputHash(id, true));
   return h.digest('hex').slice(0, 16);
 }

@@ -37,7 +37,7 @@ import { encodeGreyPng } from './bake/png.mjs';
 import { EMPTY, shadowField } from './bake/shadowfield.mjs';
 import { buildAtlas } from './bake/atlas.mjs';
 import { smoothIndirect, smoothSoft } from './bake/smooth.mjs';
-import { CELL as CELL_M, CELLS_VERSION, cellTable, diffCells, dirtyTester, packCells, partId as partIdOf, unpackCells } from './bake/dirty.mjs';
+import { CELL as CELL_M, CELLS_VERSION, cellOf, cellPartId, cellTable, diffCells, dirtyTester, packCells, unpackCells } from './bake/dirty.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { loadFeatures } from './bake/features.mjs';
@@ -140,7 +140,12 @@ const t0 = Date.now();
 // - tile, step: export (see bake/export.mjs); parts that meet at a seam
 //   must share a step.
 // - occluder: traced against but neither traced nor written (a region's
-//   corridor stands the members' ground in its holes this way).
+//   corridor stands the members' ground in its holes this way); the light
+//   cache keeps only its shadow texture, if it has one.
+// - cells (m): the size of the part's cells in the light cache's table
+//   (default 4; bake/dirty.mjs). Kilometres of coarse ground (terrain v2's
+//   occluders) take 8 or 32 m, which keeps the table small; a change then
+//   counts as its whole cell.
 // - copyLight { part, index, weight? }: not traced; vertex i takes the traced light
 //   of vertex index[i] of the named part (the corridor's skirts), or with
 //   `weight` the sum of three vertices' light, index[3i..3i+2] weighted by
@@ -451,7 +456,7 @@ async function bakeMoment(MOMENT) {
 
   // What the cache holds for each part, by name: { vertices, raw } (raw:
   // the shadow texture's samples before the distance field).
-  let cached = null, cachedSamples = 0, dirty = null, dirtyAll = null;
+  let cached = null, cachedSamples = 0, dirty = null, dirtyAll = null, quiet = false;
   // Beyond this many changed cells, or this share of all, everything is
   // traced again rather than checked (see below).
   const RELIGHT_CELLS = 200000, RELIGHT_SHARE = 0.4;
@@ -473,7 +478,9 @@ async function bakeMoment(MOMENT) {
         cached.set(m.name, { key: m.key, settings: m.settings, block: m.block, vertices, raw, map, fp });
       }
       cachedSamples = meta.samples;
-      changed = diffCells(unpackCells(readFileSync(CACHE_CELLS)), cells, { albedo: args.has('--strict') });
+      // Parts with cells coarser than 4 m (now or in the cached table), by id.
+      const sizes = new Map([...meta.parts, ...parts].filter((p) => cellOf(p) !== CELL_M).map((p) => [cellPartId(p), cellOf(p)]));
+      changed = diffCells(unpackCells(readFileSync(CACHE_CELLS)), cells, { albedo: args.has('--strict'), sizes });
       // When most of the scene changed (a site's whole ground, a new layer of
       // buildings), finding what the changes reach costs more time and memory
       // than tracing everything again: 516k changed cells took 438 s to check
@@ -487,7 +494,7 @@ async function bakeMoment(MOMENT) {
       // Changes to `minor` parts (the life layer's people and things) can
       // shade other parts' sun, but their effect on others' sky and bounce
       // is left for the next full trace; their own vertices take every change.
-      const minor = new Set(parts.filter((p) => p.minor).map((p) => partIdOf(p.name)));
+      const minor = new Set(parts.filter((p) => p.minor).map((p) => cellPartId(p)));
       // The lowest receiver: shadows are followed down to it.
       let floor = Infinity;
       for (const p of parts) { if (p.occluder) continue; const a = p.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) if (a[i] < floor) floor = a[i]; }
@@ -500,8 +507,8 @@ async function bakeMoment(MOMENT) {
       const SWEEP_MAX = 20000;
       const changedOf = new Map();
       for (const d of changed) changedOf.set(d.part, (changedOf.get(d.part) ?? 0) + 1);
-      const occluders = new Set(parts.filter((p) => p.occluder && (changedOf.get(partIdOf(p.name)) ?? 0) > SWEEP_MAX).map((p) => partIdOf(p.name)));
-      const occChanged = parts.filter((p) => occluders.has(partIdOf(p.name)));
+      const occluders = new Set(parts.filter((p) => p.occluder && (changedOf.get(cellPartId(p)) ?? 0) > SWEEP_MAX).map((p) => cellPartId(p)));
+      const occChanged = parts.filter((p) => occluders.has(cellPartId(p)));
       // Of an occluder's changed cells, only those within reach of a receiver
       // (the parts that are traced, in 64 m squares) can change its sky.
       let near = null;
@@ -515,8 +522,8 @@ async function bakeMoment(MOMENT) {
       }
       const reaches = (d) => {
         const g = d.ext + 32;
-        for (let cz = Math.floor((d.cz * CELL_M - g) / 64); cz <= Math.floor(((d.cz + 1) * CELL_M + g) / 64); cz++) {
-          for (let cx = Math.floor((d.cx * CELL_M - g) / 64); cx <= Math.floor(((d.cx + 1) * CELL_M + g) / 64); cx++) if (near.has(cx * 65536 + cz)) return true;
+        for (let cz = Math.floor((d.cz * d.cell - g) / 64); cz <= Math.floor(((d.cz + 1) * d.cell + g) / 64); cz++) {
+          for (let cx = Math.floor((d.cx * d.cell - g) / 64); cx <= Math.floor(((d.cx + 1) * d.cell + g) / 64); cx++) if (near.has(cx * 65536 + cz)) return true;
         }
         return false;
       };
@@ -524,11 +531,13 @@ async function bakeMoment(MOMENT) {
       const shade = occChanged.length ? occluderShadows(occChanged, S) : null;
       const withShade = (t) => (shade ? { point: (x, y, z, r = 0) => t.point(x, y, z, r) || shade.point(x, y, z, r),
         column: (x, z, y0, y1, r = 0) => t.column(x, z, y0, y1, r) || shade.point(x, y0, z, r), size: t.size } : t);
+      // Nothing changed: whatever the cache holds stands, unchecked.
+      quiet = !shade && !cellChanges.length;
       dirtyAll = withShade(dirtyTester(cellChanges, S, { floor }));
       dirty = withShade(dirtyTester(cellChanges.map((d) => (minor.has(d.part) ? { ...d, sunOnly: true } : d)), S, { floor }));
       if (shade) console.log(`Light cache: ${occChanged.map((p) => p.name).join(', ')} changed; sun rays cast against ${shade.triangles} occluder triangles.`);
       const albedoNote = meta.albedoKey === albedoKey ? '' : args.has('--strict') ? '; albedo changed: bounce traced again where it did' : '; bounce light from previous albedo';
-      console.log(`Light cache: ${changed.length} changed ${CELL_M} m cells${albedoNote}.`);
+      console.log(`Light cache: ${changed.length} changed cells${albedoNote}.`);
     }
   }
 
@@ -574,7 +583,10 @@ async function bakeMoment(MOMENT) {
         if (j !== undefined && j >= 0 && c.fp[j * 2 + 1] === fp[i * 2 + 1]) matched[i] = j;
       }
     }
-    if (reuse || matched) {
+    if (reuse && quiet) {
+      L.set(c.vertices);
+      todo = new Uint32Array(0);
+    } else if (reuse || matched) {
       if (reuse) L.set(c.vertices);
       const pos = p.geometry.attributes.position.array, list = [];
       // Vertices in the same metre cube share the answer.
@@ -630,7 +642,8 @@ async function bakeMoment(MOMENT) {
       const pos = parts[t.pi].geometry.attributes.position.array;
       let y0 = Infinity, y1 = -Infinity;
       for (let i = 1; i < pos.length; i += 3) { y0 = Math.min(y0, pos[i]); y1 = Math.max(y1, pos[i]); }
-      if (t.block) {
+      if (t.block && quiet) todo = new Uint32Array(0);
+      else if (t.block) {
         const { x0, z0, texel, width, height } = t.block, list = [];
         const memo = new Map();
         // The part's heights by 32 m square (the 3×3 round a texel bound the
@@ -658,7 +671,8 @@ async function bakeMoment(MOMENT) {
         }
         todo = Uint32Array.from(list);
       }
-      if (t.tris) {
+      if (t.tris && quiet) atlasTodo = new Uint32Array(0);
+      else if (t.tris) {
         const list = [];
         for (let i = 0; i < t.tris.length / 18; i++) {
           const f = i * 18;
@@ -784,15 +798,19 @@ async function bakeMoment(MOMENT) {
   {
     const chunks = [], meta = [];
     parts.forEach((p, pi) => {
-      chunks.push(bytes(light.vertices[pi]));
+      // An occluder's vertices are never traced (their light is zero): only
+      // its shadow texture is kept.
+      const own = !p.occluder;
+      if (own) chunks.push(bytes(light.vertices[pi]));
       const ti = texOf[pi];
       const raw = ti >= 0 ? new Uint8Array(texJobs[ti].out) : null, map = ti >= 0 ? light.maps[ti] : null;
       if (raw) chunks.push(raw, map);
-      const len = light.vertices[pi].byteLength + (raw?.length ?? 0) + (map?.length ?? 0);
+      const len = (own ? light.vertices[pi].byteLength : 0) + (raw?.length ?? 0) + (map?.length ?? 0);
       if (len % 4) chunks.push(new Uint8Array(4 - (len % 4)));
-      chunks.push(bytes(fingerprints(p)));
+      if (own) chunks.push(bytes(fingerprints(p)));
       const b = ti >= 0 ? texJobs[ti].block : null;
-      meta.push({ name: p.name, key: partKeys[pi], settings: partSettings[pi], count: p.geometry.attributes.position.count, raw: raw?.length ?? 0, map: map?.length ?? 0, fp: true,
+      meta.push({ name: p.name, key: partKeys[pi], settings: partSettings[pi], count: own ? p.geometry.attributes.position.count : 0, raw: raw?.length ?? 0, map: map?.length ?? 0, fp: own,
+        ...(cellOf(p) !== CELL_M ? { cells: cellOf(p) } : {}),
         block: b ? [b.x0, b.z0, b.texel, b.width, b.height, texJobs[ti].k] : null });
     });
     writeFileSync(CACHE, Buffer.concat(chunks));

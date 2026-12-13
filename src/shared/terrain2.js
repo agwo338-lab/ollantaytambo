@@ -39,10 +39,15 @@ const floorDiv = (a, b) => Math.floor(a / b);
 // A tile file: a 16-byte header (magic, layer, level, tx, tz as int16, then
 // two float32: a height tile's base and step, else 0), then the payload
 // compressed with raw deflate (the bake's zlib, the browser's
-// DecompressionStream). Payloads are planar and predicted: heights as 16-bit
-// steps of `step` above `base`, each node less the plane through its west,
-// north and north-west neighbours, high bytes then low; 8-bit channels and
-// RGBE light the same way, the plane's prediction clamped to 0..255.
+// DecompressionStream). Payloads are planar and predicted:
+// - heights as 16-bit steps of `step` above `base`, each node less the plane
+//   through its west, north and north-west neighbours, the difference
+//   zigzagged (0, −1, 1, −2 ... → 0, 1, 2, 3 ...), high bytes then low;
+// - 8-bit channels each from its own neighbours: the material and the light
+//   by the median edge detector (LOCO-I: the smaller or larger of west and
+//   north at an edge, else the plane), the sun's distance field by the
+//   plane, clamped to 0..255; the light's RGBE as G, R − G + 128, B − G + 128
+//   (mod 256) and E, since its channels move together.
 
 export function header(layer, k, tx, tz, a = 0, b = 0) {
   const buf = new ArrayBuffer(16), v = new DataView(buf);
@@ -62,13 +67,20 @@ export function readHeader(bytes) {
   return { layer: String.fromCharCode(v.getUint8(2)), k: v.getUint8(3), tx: v.getInt16(4, true), tz: v.getInt16(6, true), a: v.getFloat32(8, true), b: v.getFloat32(12, true) };
 }
 
+/**
+ * The height step of level k, m: a hundredth of its spacing (a centimetre
+ * on the 1 m level). No node moves by more than half a centimetre per
+ * metre of spacing, and the gradients the viewer takes from
+ * neighbouring nodes change by at most 0.5 % (0.3°).
+ */
+export const heightStep = (k) => Math.max(0.01, 2 ** k / 100);
+
 /** Heights of level k (Float32Array, TILE²) to { base, step, planes }. */
 export function encodeHeights(h, k = 0) {
   let lo = Infinity, hi = -Infinity;
   for (const v of h) { if (v < lo) lo = v; if (v > hi) hi = v; }
-  // A centimetre up to level 2 (4 m), doubling with each level beyond, and
-  // never finer than 2^-16 of the range.
-  const step = Math.fround(Math.max(0.01 * Math.max(1, 2 ** k / 4), (hi - lo) / 65000)), base = Math.fround(lo);
+  // Never finer than 2^-16 of the range.
+  const step = Math.fround(Math.max(heightStep(k), (hi - lo) / 65000)), base = Math.fround(lo);
   const n = TILE, q = new Int32Array(n * n);
   for (let i = 0; i < n * n; i++) q[i] = Math.round((h[i] - base) / step);
   const out = new Uint8Array(n * n * 2);
@@ -76,52 +88,89 @@ export function encodeHeights(h, k = 0) {
     const i = r * n + c;
     const w = c ? q[i - 1] : 0, nn = r ? q[i - n] : 0, nw = c && r ? q[i - n - 1] : 0;
     const p = c && r ? w + nn - nw : c ? w : nn;
-    const d = (q[i] - p) & 0xffff;
-    out[i] = d >> 8; out[n * n + i] = d & 0xff;
+    const d = ((q[i] - p + 32768) & 0xffff) - 32768, z = ((d << 1) ^ (d >> 31)) & 0xffff; // the difference mod 2^16, in −2^15 .. 2^15 − 1
+    out[i] = z >> 8; out[n * n + i] = z & 0xff;
   }
   return { base, step, planes: out };
 }
 
-export function decodeHeights(planes, base, step) {
-  const n = TILE, q = new Int32Array(n * n), h = new Float32Array(n * n);
+/** Heights back as 16-bit steps (Uint16Array, TILE²): the height is base + q · step, rounded to float32. */
+export function decodeHeightSteps(planes) {
+  const n = TILE, q = new Uint16Array(n * n);
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     const i = r * n + c;
     const w = c ? q[i - 1] : 0, nn = r ? q[i - n] : 0, nw = c && r ? q[i - n - 1] : 0;
     const p = c && r ? w + nn - nw : c ? w : nn;
-    const d = (planes[i] << 8) | planes[n * n + i];
-    q[i] = (p + d) & 0xffff;
-    h[i] = base + q[i] * step;
+    const z = (planes[i] << 8) | planes[n * n + i];
+    q[i] = p + ((z >>> 1) ^ -(z & 1));
   }
+  return q;
+}
+
+export function decodeHeights(planes, base, step) {
+  const q = decodeHeightSteps(planes), h = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++) h[i] = base + q[i] * step;
   return h;
 }
 
 // The prediction of node (x, r) of channel c from its west, north and
-// north-west neighbours in `v` (interleaved, ch channels).
-function predict(v, ch, c, x, r) {
+// north-west neighbours in `v` (interleaved, ch channels): the plane through
+// them clamped to 0..255, or with `med` the median edge detector.
+function predict(v, ch, c, x, r, med) {
   const n = TILE, i = r * n + x;
   if (!x && !r) return 0;
   if (!r) return v[(i - 1) * ch + c];
   if (!x) return v[(i - n) * ch + c];
-  return Math.min(255, Math.max(0, v[(i - 1) * ch + c] + v[(i - n) * ch + c] - v[(i - n - 1) * ch + c]));
+  const a = v[(i - 1) * ch + c], b = v[(i - n) * ch + c], d = v[(i - n - 1) * ch + c];
+  if (med) return d >= (a > b ? a : b) ? (a < b ? a : b) : d <= (a < b ? a : b) ? (a > b ? a : b) : a + b - d;
+  return Math.min(255, Math.max(0, a + b - d));
 }
 
-/** Interleaved 8-bit channels (TILE² × ch) to planar residuals. */
-export function encodeBytes(data, ch) {
+/** Interleaved 8-bit channels (TILE² × ch) to planar residuals (`med`: the median predictor). */
+export function encodeBytes(data, ch, med = false) {
   const n = TILE, out = new Uint8Array(n * n * ch);
   for (let c = 0; c < ch; c++) for (let r = 0; r < n; r++) for (let x = 0; x < n; x++) {
     const i = r * n + x;
-    out[c * n * n + i] = (data[i * ch + c] - predict(data, ch, c, x, r)) & 0xff;
+    out[c * n * n + i] = (data[i * ch + c] - predict(data, ch, c, x, r, med)) & 0xff;
   }
   return out;
 }
 
-export function decodeBytes(planes, ch) {
+export function decodeBytes(planes, ch, med = false) {
   const n = TILE, out = new Uint8Array(n * n * ch);
   for (let c = 0; c < ch; c++) for (let r = 0; r < n; r++) for (let x = 0; x < n; x++) {
     const i = r * n + x;
-    out[i * ch + c] = (predict(out, ch, c, x, r) + planes[c * n * n + i]) & 0xff;
+    out[i * ch + c] = (predict(out, ch, c, x, r, med) + planes[c * n * n + i]) & 0xff;
   }
   return out;
+}
+
+/** RGBE (interleaved, 4 bytes a node) to G, R − G + 128, B − G + 128, E, and back. */
+export function decorrelateRGBE(rgbe) {
+  const out = new Uint8Array(rgbe.length);
+  for (let i = 0; i < rgbe.length; i += 4) {
+    const g = rgbe[i + 1];
+    out[i] = g; out[i + 1] = (rgbe[i] - g + 128) & 255; out[i + 2] = (rgbe[i + 2] - g + 128) & 255; out[i + 3] = rgbe[i + 3];
+  }
+  return out;
+}
+export function correlateRGBE(t) {
+  const out = new Uint8Array(t.length);
+  for (let i = 0; i < t.length; i += 4) {
+    const g = t[i];
+    out[i] = (t[i + 1] + g - 128) & 255; out[i + 1] = g; out[i + 2] = (t[i + 2] + g - 128) & 255; out[i + 3] = t[i + 3];
+  }
+  return out;
+}
+
+/** The planes of a byte layer's values (m, s: as stored; l: RGBE bytes). */
+export function encodeLayerBytes(layer, bytes) {
+  if (layer === 'l') return encodeBytes(decorrelateRGBE(bytes), 4, true);
+  return encodeBytes(bytes, LAYERS[layer].channels, layer === 'm');
+}
+export function decodeLayerBytes(layer, planes) {
+  if (layer === 'l') return correlateRGBE(decodeBytes(planes, 4, true));
+  return decodeBytes(planes, LAYERS[layer].channels, layer === 'm');
 }
 
 /** A decoded tile's values: Float32Array (h: 1, l: 3 channels) or Uint8Array (m: 7, s: 1). */
@@ -129,7 +178,7 @@ export function decodeTile(head, planes) {
   const { layer, a, b } = head;
   if (layer === 'h') return decodeHeights(planes, a, b);
   if (layer === 'l') {
-    const rgbe = decodeBytes(planes, 4), n = TILE * TILE, out = new Float32Array(n * 3);
+    const rgbe = decodeLayerBytes('l', planes), n = TILE * TILE, out = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
       const e = rgbe[i * 4 + 3];
       if (!e) continue;
@@ -138,10 +187,33 @@ export function decodeTile(head, planes) {
     }
     return out;
   }
-  return decodeBytes(planes, LAYERS[layer].channels);
+  return decodeLayerBytes(layer, planes);
 }
 
 // --- Sampling ---------------------------------------------------------------
+
+// One over 2^(136 − e): RGBE's scale for exponent e, as decodeTile applies it.
+const RGBE_SCALE = Float64Array.from({ length: 256 }, (_, e) => (1 / 256) * 2 ** (e - 128));
+
+/**
+ * Channel c of node `idx` (row-major in its tile) of a tile's values: a
+ * Float32Array or Uint8Array (ch channels interleaved) as decodeTile gives
+ * them, or the viewer's compact forms, { q, base, step } (heights as their
+ * 16-bit steps) and { rgbe } (light as RGBE bytes), read as decodeTile
+ * would have decoded them (to float32).
+ */
+export function tileValue(t, idx, c, ch) {
+  if (t.q) return Math.fround(t.base + t.q[idx] * t.step);
+  if (t.rgbe) { const e = t.rgbe[idx * 4 + 3]; return e ? Math.fround(t.rgbe[idx * 4 + c] * RGBE_SCALE[e]) : 0; }
+  return t[idx * ch + c];
+}
+
+/** A tile's values in the viewer's compact form (see tileValue). */
+export function decodeTileCompact(head, planes) {
+  if (head.layer === 'h') return { q: decodeHeightSteps(planes), base: head.a, step: head.b, byteLength: TILE * TILE * 2 };
+  if (head.layer === 'l') return { rgbe: decodeLayerBytes('l', planes), byteLength: TILE * TILE * 4 };
+  return decodeLayerBytes(head.layer, planes);
+}
 
 /**
  * A set of loaded tiles: get(layer, k, tx, tz) → values or undefined.
@@ -151,8 +223,10 @@ export function decodeTile(head, planes) {
 export function createStore() {
   const tiles = new Map();
   let lastKey = null, lastVal = null;
+  // A number rather than tileKey's string: looked up many times a frame.
+  const keyOf = (layer, k, tx, tz) => ((layer.charCodeAt(0) * 32 + k) * 65536 + tx + 32768) * 65536 + tz + 32768;
   const get = (layer, k, tx, tz) => {
-    const key = tileKey(layer, k, tx, tz);
+    const key = keyOf(layer, k, tx, tz);
     if (key === lastKey) return lastVal;
     lastKey = key; lastVal = tiles.get(key);
     return lastVal;
@@ -160,14 +234,13 @@ export function createStore() {
   return {
     tiles,
     get,
-    set(layer, k, tx, tz, values) { tiles.set(tileKey(layer, k, tx, tz), values); lastKey = null; },
-    delete(layer, k, tx, tz) { tiles.delete(tileKey(layer, k, tx, tz)); lastKey = null; },
-    has(layer, k, tx, tz) { return tiles.has(tileKey(layer, k, tx, tz)); },
+    set(layer, k, tx, tz, values) { tiles.set(keyOf(layer, k, tx, tz), values); lastKey = null; },
+    delete(layer, k, tx, tz) { tiles.delete(keyOf(layer, k, tx, tz)); lastKey = null; },
+    has(layer, k, tx, tz) { return tiles.has(keyOf(layer, k, tx, tz)); },
     node(layer, k, i, j, c = 0) {
       const t = get(layer, k, floorDiv(i, TILE), floorDiv(j, TILE));
       if (!t) return undefined;
-      const ch = LAYERS[layer].channels;
-      return t[((j - floorDiv(j, TILE) * TILE) * TILE + (i - floorDiv(i, TILE) * TILE)) * ch + c];
+      return tileValue(t, (j - floorDiv(j, TILE) * TILE) * TILE + (i - floorDiv(i, TILE) * TILE), c, LAYERS[layer].channels);
     },
   };
 }

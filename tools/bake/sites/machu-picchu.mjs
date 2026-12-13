@@ -13,7 +13,7 @@
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
 import { readFileSync } from 'node:fs';
-import { lonLatToScene, SITE, SITE_DATA, TERRAIN_V2 } from '../../../src/shared/config.js';
+import { bakeDir, lonLatToScene, SITE, SITE_DATA, TERRAIN_V2 } from '../../../src/shared/config.js';
 import { MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
 import { inRing } from '../features.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
@@ -102,7 +102,7 @@ export function siteParts({ LOD }) {
     const detail = SITE.terrain2.detail;
     const C = values(ROADS).causeway;
     const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip } });
-    const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest });
+    const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest, keys: { keepBox, half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
       ...roads.parts,
