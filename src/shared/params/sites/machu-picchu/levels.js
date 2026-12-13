@@ -1,8 +1,9 @@
 // Levels of Machu Picchu's llaqta measured from the CAST laser scans
 // (data/sites/machu-picchu/levels/, made by tools/cast/; research notes
 // research/machu-picchu/2026-12-13-cast-whole-site.md and, for the first
-// mesh-only stage, 2026-12-12-cast-levels.md). Not read by the bake yet:
-// they are for the level-network stage. The registered 2005 cloud gives one
+// mesh-only stage, 2026-12-12-cast-levels.md). The bake's level network
+// (tools/bake/parts/llaqta.mjs, tools/bake/terraces.mjs, tools/bake/measured.mjs)
+// reads them under `network`. The registered 2005 cloud gives one
 // frame for the whole llaqta; its heights above sea level carry the datum
 // taken from the Copernicus model (about ±0.5 m on the whole), differences
 // within it are measured.
@@ -12,6 +13,29 @@ const mesh = (what, value, note) => p(`Correction to the 2009 placement of the C
 
 export const MP_LEVELS = {
   title: 'Measured levels: Machu Picchu',
+  // The level network: one level per tread (the wall below it), plaza and
+  // building platform, solved by weighted least squares with the scan's
+  // levels as data (tools/bake/terraces.mjs).
+  network: {
+    method: p('Levels of the llaqta', 'one level per terrace tread, plaza and building platform; the scan\'s levels of treads, risers, floors and plazas as weighted data, the scan\'s ground (its holes filled from the ground round them) as the data of every tread, the elevation model only where the scan has nothing within reach; solved together by weighted least squares', '', 'measured', 'cast2005',
+      'Each tread is levelled to the scan\'s ground over it (every 1.5 m, from 1 m behind the wall, weight one a sample); a wall the scan measured adds its tread level and riser with weight (weight.value) / σ², σ the measurement\'s p10-p90 spread over 2.56 (at least weight.floor); measured building floors and plaza levels add theirs on the tread that holds them. Treads the scan does not see sit between their measured neighbours by the walls between them (risers held at their range and towards their aimed heights only where neither side is measured). All levels share the cloud\'s frame, so the sectors\' relative levels are measured to the levelling\'s 0.5° (1-2 m between the ends of the llaqta), absolutely to the datum\'s ±0.5 m; no sector is tied to another through the elevation model.'),
+    trust: p('Measured levels used: least coverage of the feature\'s outline or wall, least measured stations along a wall, least ground cells in a floor', [0.3, 5, 15], '(share, count, count)', 'choice', 'cast2005',
+      'Below about 30 % coverage a feature\'s median reads the nearest surface the scan saw rather than the feature (research note 2026-12-13, §9). 127 of the 161 traced walls, 66 of the 99 building floors and the three plazas pass.'),
+    weight: p('Weight of a measured level against one sample of the scan\'s ground over a tread, per (1/σ²); least σ; the most say the ground behind a measured wall keeps, as a share of the measurement\'s', [30, 0.25, 0.2], '(m², m, –)', 'choice', null,
+      'A tread of 30 × 6 m has about 60 samples; a wall measured to 0.25 m (p10-p90 0.6 m) counts as 480 of them and holds its tread. The ground behind a wall reaches up to 10 m back and takes in further platforms and floors that no traced wall separates (beside the dry moat it climbs 5 m to the houses above the 3.55 m wall), so behind a measured wall it counts at most a fifth of the measurement, however much it scatters.'),
+    uneven: p('A drawn plaza whose scanned ground spreads over more than this (p10 to p90) is not built as one plane', 4, 'm', 'choice', 'cast2005',
+      'The Main Plaza reads 2,436.6 to 2,438.9 m (its edge terraces in the upper tenth) and the Plaza del Pisonay 2,427.7 to 2,427.9 m; the platform before the Guardhouse, drawn after Astete as one, reads 2,461.8 to 2,479.2 m: it is the upper agricultural terraces, which their walls build.'),
+    frame: p('Frame of the scan against the traced features', 'the grid read at each point less its sector\'s shift against OpenStreetMap, the ten sectors\' shifts blended by inverse squared distance softened over 40 m', '', 'inferred', 'cast2005',
+      'OpenStreetMap\'s sectors sit up to 3 m off the cloud after the whole-site fit (the Sacred Rock 6-9 m). Read so, the scan\'s wall feet and tops lie nearer the traced walls in eight of the ten sectors (median distance of traced walls and outlines to the scan\'s edges, e.g. Sacred Plaza 2.36 to 1.56 m, Sacred Rock 2.14 to 1.41 m, Main Plaza 0.68 to 0.49 m; eastern agricultural terraces 4.39 to 4.60 m, worse). The shifts and the free-scale fit (0.944) both show the traced llaqta about 5 % smaller than the scan (MP100).'),
+    hillside: p('Ground of the llaqta between the works', 'the scan\'s ground; in its holes the difference between the scan and the elevation model spread from the ground round them (push-pull over the 0.5 m grid), falling to the elevation model away from the outline; the elevation grid itself moved by the same difference on its 30 m nodes round the llaqta, fading out 120 m beyond the outline', '', 'inferred', 'cast2005',
+      'The elevation model lies 10-15 m under the scan on the Intihuatana hill, the southern group and the Guardhouse slope (it smooths the ridge: its regression slope against the cloud is 0.69); left as it is, the hillside round the llaqta would meet the measured works in a cliff. How far the model\'s error reaches beyond the llaqta is not measured: the fade is a choice.'),
+    smooth: p('Ground of the llaqta between the works: smoothing of the scan\'s ground', 1, 'm', 'choice', null,
+      'Two box passes each way over this radius: the scan sees today\'s ground, with rubble, fallen blocks and the bumps of the ruin, which a maintained llaqta of 1520 did not have; the levels of the works come from the profiles and floors, not from this surface.'),
+    split: p('Walls cut where their tread steps: least piece length; least step on a platform, on a field; penalty per cut', [6, 1, 1.5, 6], '(m, m, m, m)', 'choice', 'cast2005',
+      'Along each traced wall the scan\'s levels either side are read every metre (the wall found as the largest drop within 2.5 m of the line, as tools/cast/levels.py does). Where the tread level steps along the wall, the wall is cut into pieces of one level (least absolute deviation from each piece\'s median plus the penalty per cut), pieces that differ by less than the least step merged, and a straight-sided cross wall built at each cut back across the tread. Platforms along a slope step in this way (the urban platforms along the dry moat); field terraces slope 2-4 % along their length (research note 2026-12-13, §2), hence the larger step.'),
+    fade: p('Elevation grid moved onto the scan: distance beyond the llaqta\'s outline over which the move fades out', 120, 'm', 'choice', null,
+      'Four nodes of the 30 m grid: the slopes round the llaqta keep the shape of the elevation model, raised where it lies under the measured edge.'),
+  },
   // The 2005 cloud (MP2005_GR.txt) is in the frame of its first scanner,
   // unlevelled and not georeferenced. scene (E, N, U) = Rz(rotation) .
   // level . p + offset; the full matrices are in

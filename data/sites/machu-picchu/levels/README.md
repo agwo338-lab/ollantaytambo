@@ -1,7 +1,10 @@
 # Measured levels: Machu Picchu
 
 Levels of the llaqta's built surfaces measured from the CAST laser scans, for
-the level-network stage. The bake does not read this folder yet.
+the level network. The bake reads the grids and `cast-levels.json` through
+`tools/bake/measured.mjs` (levels of walls, floors and plazas, the ground
+round the llaqta and profiles across the walls); `cast-structures.geojson`
+enters as the `llaqta-cast` feature layer (`tools/cast/structures.mjs`).
 
 Data: Instituto Nacional de Cultura, Center for Advanced Spatial Technologies
 (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC
@@ -72,8 +75,10 @@ every claim, platform, terrace wall and stair in the site's feature layers:
   scale held at 1 (the 2009 meshes fit the cloud at scale 1.0000–1.0004).
   OSM-to-cloud median distance 0.25–0.7 m in most sectors, 1.1–2.2 m in the
   Sacred Plaza, the north plaza and the eastern terraces; regional shifts up
-  to 3 m (6–9 m at the Sacred Rock): OSM's llaqta is about 5 % larger than the
-  scan.
+  to 3 m (6–9 m at the Sacred Rock). The shifts and a free-scale fit
+  (0.944) put OSM's llaqta about 5 % smaller than the scan, not larger as
+  first written (MP100); the bake reads the grid at each OSM point less its
+  sector's shift (`tools/bake/measured.mjs`).
 - Datum: the median of the Copernicus GLO-30 model at its nodes over open
   ground inside the llaqta (11 nodes, sd 1.7 m): so about ±0.5 m on the
   whole. Fountain #1 (2,437 m, Wright 2021) could not be identified in the

@@ -234,9 +234,10 @@ export const KIND = { NONE: 0, TREAD: 1, APRON: 2, PAD: 3, WALL: 4, SIDE: 5, STA
  *   padWalls: [...], pads: [{ key, ring, y, plaza, members, on }],
  *   floors: Map<claim key, { y, pad, on, claims }>, levelAt, designed, runs, riserInfo, report }}
  */
-export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims = [], area, P, colour, log = 'terraces' }) {
+export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims = [], area, P, colour, log = 'terraces', hill = null, measured = null }) {
   const t0 = Date.now();
-  const N = (x, z) => terrain.ground.heightAt(x, z);
+  const N = hill ?? ((x, z) => terrain.ground.heightAt(x, z));
+  const MW = measured?.walls ?? new Map(), MC = measured?.claims ?? new Map(), MP = measured?.pads ?? new Map();
   const TAN_B = Math.tan((P.batter * Math.PI) / 180);
   const S = P.step;
   const MAX_TREAD = 30, MIN_TREAD = 3, APRON = 2.5, EXT = 0.4, GAP = 2.5, FRONT = 0.9;
@@ -334,8 +335,120 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       i = j;
     }
   });
+  // Measured walls (measured.profile: the scan's levels either side at
+  // stations along the line). A wall whose tread steps along its length
+  // (platforms along a slope, which OpenStreetMap often draws as one way) is
+  // cut into pieces of one level each, with a straight-sided cross wall at
+  // each cut running back across the tread to the next wall; each piece takes
+  // the scan's tread level and riser as data for the solve. Walls the
+  // profile cannot read fall back to the per-feature levels (measured.walls).
+  if (measured?.profile) {
+    const MS = measured.split ?? { min: 6, field: 1.5, platform: 1.0, penalty: 6, coverage: 0.3, stations: 5 };
+    const q = (a, f) => { const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(f * b.length))]; };
+    const slice = (L, s0, s1) => {
+      const pts = [L.at(s0)], keys = [];
+      for (let i = 1; i < L.p.length - 1; i++) if (L.S[i] > s0 + 0.05 && L.S[i] < s1 - 0.05) { pts.push(L.p[i]); keys.push(L.keys[i - 1]); }
+      pts.push(L.at(s1)); keys.push(L.keyAt((s0 + s1) / 2));
+      while (keys.length < pts.length - 1) keys.push(keys.at(-1));
+      return new Line(pts, keys.slice(0, pts.length - 1));
+    };
+    const info = (st, len) => {
+      if (st.length < MS.stations || st.length < MS.coverage * len) return null;
+      const up = st.map((x) => x.upper), rs = st.map((x) => x.upper - x.lower);
+      return { upper: q(up, 0.5), p10: q(up, 0.1), p90: q(up, 0.9), riser: q(rs, 0.5), r10: q(rs, 0.1), r90: q(rs, 0.9), n: st.length, cover: st.length / Math.max(1, len) };
+    };
+    const out = [];
+    for (const r of runs) {
+      if (r.kind !== 'terrace') { out.push(r); continue; }
+      const st = measured.profile(r.line);
+      // Pieces by dynamic programming: least absolute deviation from each
+      // piece's median plus a penalty per cut, pieces at least MS.min long.
+      let cuts = [];
+      if (r.line.length >= 2 * MS.min && st.length >= 2 * MS.stations) {
+        const n = st.length, best = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1).fill(-1);
+        best[0] = 0;
+        const cost = (a, b) => { const v = st.slice(a, b).map((x) => x.upper), m = q(v, 0.5); return v.reduce((c, x) => c + Math.abs(x - m), 0); };
+        for (let b = 1; b <= n; b++) for (let a = 0; a < b; a++) {
+          if (!Number.isFinite(best[a])) continue;
+          if (!(a === 0 && b === n) && st[b - 1].s - st[a].s + 1 < MS.min) continue;
+          const c = best[a] + cost(a, b) + (a > 0 ? MS.penalty : 0);
+          if (c < best[b]) { best[b] = c; from[b] = a; }
+        }
+        const bounds = [];
+        for (let b = n; b > 0; b = from[b]) { if (from[b] < 0) { bounds.length = 0; break; } bounds.unshift(from[b]); }
+        // Neighbouring pieces closer than the step that warrants a cut merge.
+        const step = r.use === 'field' ? MS.field : MS.platform;
+        let pieces = bounds.map((a, i) => [a, i + 1 < bounds.length ? bounds[i + 1] : n]);
+        for (let changed = true; changed && pieces.length > 1;) {
+          changed = false;
+          for (let i = 0; i + 1 < pieces.length; i++) {
+            const m0 = q(st.slice(...pieces[i]).map((x) => x.upper), 0.5), m1 = q(st.slice(...pieces[i + 1]).map((x) => x.upper), 0.5);
+            if (Math.abs(m0 - m1) < step) { pieces.splice(i, 2, [pieces[i][0], pieces[i + 1][1]]); changed = true; break; }
+          }
+        }
+        cuts = pieces.slice(1).map(([a]) => (st[a - 1].s + st[a].s) / 2);
+      }
+      // A stretch at either end that the scan does not see is a piece of its
+      // own, left to the hillside and its neighbours rather than given the
+      // seen part's level.
+      if (st.length >= MS.stations) {
+        const a = st[0].s - 0.5, b = st.at(-1).s + 0.5;
+        if (a >= MS.min && b - a >= MS.min) cuts.unshift(a);
+        if (r.line.length - b >= MS.min && b - a >= MS.min) cuts.push(b);
+      }
+      const ends = [0, ...cuts, r.line.length];
+      for (let i = 0; i + 1 < ends.length; i++) {
+        const s0 = ends[i], s1 = ends[i + 1];
+        const line = cuts.length ? slice(r.line, s0, s1) : r.line;
+        const piece = cuts.length ? { kind: 'terrace', line, use: r.use, key: line.keys[0], parent: r } : r;
+        const mine = st.filter((x) => x.s >= s0 && x.s < s1);
+        const m = info(mine.map((x) => ({ ...x })), s1 - s0);
+        if (m) piece.prof = m;
+        else if (cuts.length && !mine.length) piece.unseen = true;
+        out.push(piece);
+      }
+      // Cross walls at the cuts, back across the tread to the next wall (at most 12 m).
+      for (const c of cuts) {
+        const a = r.line.at(c), i = r.line.seg(c), nn = r.line.n[i];
+        let depth = 12;
+        for (let o = 1; o <= 12; o += 0.5) {
+          const qx = a.x + nn.x * o, qz = a.z + nn.z * o;
+          if (runs.some((o2) => o2 !== r && qx > o2.line.box.x0 - 1 && qx < o2.line.box.x1 + 1 && qz > o2.line.box.z0 - 1 && qz < o2.line.box.z1 + 1 && o2.line.closest(qx, qz).d < 0.6)) { depth = o; break; }
+        }
+        out.push({ kind: 'side', line: new Line([{ x: a.x - nn.x * 0.3, z: a.z - nn.z * 0.3 }, { x: a.x + nn.x * depth, z: a.z + nn.z * depth }], [r.line.keyAt(c)]), use: r.use, key: r.line.keyAt(c), cut: true });
+      }
+    }
+    runs.length = 0; runs.push(...out);
+  }
   runs.forEach((r, i) => { r.i = i; });
-  const riserMax = (i) => (runs[i].use === 'field' ? P.fieldRiserMax : P.riser[1]);
+  // Each measured run's data: its profile, else the per-feature levels of
+  // the traced walls it stands for, weighted by the share of each wall's
+  // length in the run.
+  {
+    const weight = measured?.weight ?? (() => 0);
+    const total = new Map();
+    for (const w of walls) { let l = 0; for (let i = 1; i < w.points.length; i++) l += Math.hypot(w.points[i].x - w.points[i - 1].x, w.points[i].z - w.points[i - 1].z); total.set(w.key, (total.get(w.key) ?? 0) + l); }
+    for (const r of runs) {
+      if (r.kind !== 'terrace') continue;
+      if (r.prof) {
+        const p = r.prof, k = Math.min(1, p.n / 10);
+        r.m = { upper: p.upper, w: k * weight(p.p10, p.p90), riser: p.riser, wr: k * weight(p.r10, p.r90), lower: p.upper - p.riser, riserHi: p.r90, n: p.n };
+        continue;
+      }
+      if (!MW.size || r.unseen) continue;
+      const per = new Map();
+      r.line.L.forEach((L, i) => { const k = r.line.keys[i]; if (MW.has(k)) per.set(k, (per.get(k) ?? 0) + L); });
+      let wu = 0, su = 0, wr = 0, sr = 0, hi = 0, lower = 0;
+      for (const [k, L] of per) {
+        const m = MW.get(k), f = Math.min(1, L / (total.get(k) || L));
+        if (f * (total.get(k) ?? L) < 2) continue;
+        wu += f * m.w; su += f * m.w * m.upper;
+        if (m.riser != null) { wr += f * m.wr; sr += f * m.wr * m.riser; hi = Math.max(hi, m.riserHi ?? m.riser); lower += f * m.wr * (m.upper - m.riser); }
+      }
+      if (wu > 0) r.m = { upper: su / wu, w: wu, riser: wr > 0 ? sr / wr : null, wr, lower: wr > 0 ? lower / wr : null, riserHi: hi };
+    }
+  }
+  const riserMax = (i) => Math.max(runs[i].use === 'field' ? P.fieldRiserMax : P.riser[1], runs[i].m?.riserHi ? runs[i].m.riserHi + 0.5 : 0);
   const terraces = runs.filter((r) => r.kind === 'terrace');
   const index = new SegmentIndex(8);
   for (const r of runs) for (let i = 0; i < r.line.L.length; i++) index.add(r, r.line.p[i], r.line.p[i + 1]);
@@ -435,12 +548,19 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
   const tiedTo = new Int16Array(n).fill(-1);
   for (const [pi, pl] of planes.entries()) {
     // A wall belongs to the plaza when most of its tread lies in it.
-    const mine = [...pl.runs].filter(([r, c]) => c >= 4 && c >= 0.5 * sampled[r]).sort((a, b) => b[1] - a[1]).map(([r]) => r);
+    let mine = [...pl.runs].filter(([r, c]) => c >= 4 && c >= 0.5 * sampled[r]).sort((a, b) => b[1] - a[1]).map(([r]) => r);
+    // On a measured plaza, a measured wall whose tread stands a step above
+    // the plaza's level is a terrace within it (the Main Plaza's raised
+    // edges), its tread left out of the plane.
+    const mp = MP.get(pl.pad.key);
+    pl.apart = new Set(mp ? mine.filter((r) => runs[r].m && Math.abs(runs[r].m.upper - mp.y) > (measured?.split?.platform ?? 1)) : []);
+    mine = mine.filter((r) => !pl.apart.has(r));
     pl.lead = mine.length ? mine[0] : -1;
     for (const r of mine) if (tiedTo[r] < 0) tiedTo[r] = pi;
   }
   for (let j = 0; j < G.nz; j += 3) for (let i = 0; i < G.nx; i += 3) {
     const k = j * G.nx + i;
+    if (up[k] >= 0 && hill && upO[k] < 1) continue; // the wall's foot and head, where the scan's line may lie
     if (up[k] < 0 || upO[k] > 10) {
       // Open ground of a plaza: data for the plaza's walls.
       if (inPlaza[k] >= 0 && planes[inPlaza[k]].lead >= 0) { const r = planes[inPlaza[k]].lead; D[r] += nat[k]; C[r]++; }
@@ -469,6 +589,32 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     }
     prior[r.i] = c0 ? s0 / c0 : N(r.line.p[0].x, r.line.p[0].z);
   }
+  // Measured floors (measured.claims) and plaza levels (measured.pads): data
+  // on the wall whose tread holds most of the outline.
+  const extra = [];
+  if (MC.size || MP.size) {
+    for (const c of claims) {
+      const m = MC.get(c.key);
+      if (!m) continue;
+      const count = new Map();
+      let all = 0;
+      const box = ringBox(c.ring);
+      for (let j = Math.max(0, Math.floor((box.z0 - G.z0) / S)); j <= Math.min(G.nz - 1, Math.ceil((box.z1 - G.z0) / S)); j++) {
+        for (let i = Math.max(0, Math.floor((box.x0 - G.x0) / S)); i <= Math.min(G.nx - 1, Math.ceil((box.x1 - G.x0) / S)); i++) {
+          const k = j * G.nx + i;
+          if (!inArea[k] || !inRing(c.ring, X(i), Z(j))) continue;
+          all++;
+          if (up[k] >= 0 && upO[k] <= 10) count.set(up[k], (count.get(up[k]) ?? 0) + 1);
+        }
+      }
+      const best = [...count].sort((a, b) => b[1] - a[1])[0];
+      // (Not where the wall is measured and the floor stands a step off its
+      // tread: a platform further back that no traced wall separates.)
+      const rm = best && runs[best[0]].m;
+      if (best && best[1] >= 0.5 * all && !(rm && Math.abs(rm.upper - m.y) > (measured?.split?.platform ?? 1))) extra.push({ r: best[0], y: m.y, w: m.w, key: c.key });
+    }
+    planes.forEach((pl) => { const m = MP.get(pl.pad.key); if (m && pl.lead >= 0) extra.push({ r: pl.lead, y: m.y, w: m.w, key: pl.pad.key }); });
+  }
   const T = new Float64Array(n);
   {
     const W_DATA = 1, W_PRIOR = 0.5, W_EQ = 1, W_PEN = 1e5, W_TIE = 1e4, W_AIM = P.riserAimWeight ?? 0, W_HI = 60;
@@ -488,6 +634,9 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       const depth = p.depth / p.w, fall = Math.min(1, p.fall / p.w);
       p.lo = loOf(p.a);
       p.hi = Math.max(p.lo, Math.min(riserMax(p.a), Math.max(P.capMin ?? 0, (P.slopeCap ?? Infinity) * depth * fall)));
+      // A measured wall needs neither the cap nor the aimed heights: its
+      // riser is held to what the scan shows (in the solve below).
+      if (runs[p.a].m) { p.lo = Math.min(p.lo, 0.3); p.hi = Infinity; p.aim = null; p.soft = null; p.measured = true; continue; }
       // Over a tread deeper than 12 m (walls missing from the trace) the cap
       // would hold one wall to another across the gap and sink or float it;
       // there the bank at the wall's foot takes what its face cannot.
@@ -496,6 +645,8 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       // Platforms: below P.platformRiserSoft the ground and that height share the say.
       p.soft = runs[p.a].use !== 'field' && P.platformRiserSoft ? Math.max(p.lo, Math.min(p.hi, P.platformRiserSoft)) : null;
     }
+    const riserW = new Float64Array(n);
+    for (const p of pairs.values()) if (p.kind === 'riser' && p.w >= 2) riserW[p.a] += p.w;
     const ties = [];
     for (let r = 0; r < n; r++) {
       const pl = tiedTo[r] >= 0 ? planes[tiedTo[r]] : null;
@@ -503,17 +654,40 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     }
     const solve = () => {
       const A = Array.from({ length: n }, () => new Float64Array(n)), rhs = new Float64Array(n);
+      const mw = new Float64Array(n);
+      for (let r = 0; r < n; r++) mw[r] = runs[r].m?.w ?? 0;
+      for (const e of extra) mw[e.r] += e.w;
       for (let r = 0; r < n; r++) {
         if (runs[r].kind !== 'terrace') { A[r][r] = 1; rhs[r] = 0; continue; }
-        const wd = W_DATA * C[r], wp = W_PRIOR * (1 + 0.05 * runs[r].line.length);
-        A[r][r] += wd + wp; rhs[r] += W_DATA * D[r] + wp * prior[r];
+        // The hillside behind a wall the scan measures (or over a measured
+        // plaza or floor) is only a prior: it holds further terraces and
+        // floors no traced wall separates, so its say is held to a share of
+        // the measurements'.
+        const m = runs[r].m;
+        const wd = mw[r] > 0 ? Math.min(W_DATA * C[r], (measured?.hillShare ?? 0.2) * mw[r]) : W_DATA * C[r], wp = W_PRIOR * (1 + 0.05 * runs[r].line.length);
+        A[r][r] += wd + wp; rhs[r] += (C[r] ? wd * D[r] / C[r] : 0) + wp * prior[r];
+        // The scan's level of the tread at the wall.
+        if (m) { A[r][r] += m.w; rhs[r] += m.w * m.upper; }
       }
+      for (const e of extra) { A[e.r][e.r] += e.w; rhs[e.r] += e.w * e.y; }
       const addDiff = (a, b, w, target) => { // w (T_a − T_b − target)²
         A[a][a] += w; A[b][b] += w; A[a][b] -= w; A[b][a] -= w; rhs[a] += w * target; rhs[b] -= w * target;
       };
       for (const p of pairs.values()) {
-        if (p.kind === 'eq' && !stepped.has(`${p.a},${p.b}`)) addDiff(p.a, p.b, W_EQ * p.w, 0);
+        // Two walls over one tread share its level; where either is
+        // measured, the tie counts no more than the hillside does.
+        if (p.kind === 'eq' && !stepped.has(`${p.a},${p.b}`)) {
+          const cap = Math.max(mw[p.a], mw[p.b]) > 0 ? (measured?.hillShare ?? 0.2) * Math.max(mw[p.a], mw[p.b]) : Infinity;
+          addDiff(p.a, p.b, Math.min(W_EQ * p.w, cap), 0);
+        }
         if (p.kind === 'riser' && p.aim !== null && p.w >= 2) addDiff(p.a, p.b, W_AIM * p.w, p.aim);
+        // A measured riser holds the tread below at the scan's level under
+        // the wall, by the share of the wall's length over that tread.
+        // (Not where the tread below has its own measured level a step off
+        // the scan's foot: the ground before the wall is then another
+        // surface, a plaza or lane, and the two measured treads stand.)
+        if (p.kind === 'riser' && p.measured && runs[p.a].m.riser != null && p.w >= 2
+          && !(runs[p.b].m && Math.abs(runs[p.a].m.lower - runs[p.b].m.upper) > (measured?.split?.platform ?? 1))) addDiff(p.a, p.b, runs[p.a].m.wr * p.w / riserW[p.a], runs[p.a].m.riser);
       }
       for (const [a, b] of ties) addDiff(a, b, W_TIE, 0);
       for (const c of active.values()) {
@@ -553,7 +727,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
         else if (d > hi + 0.05 && active.get(key)?.target !== hi) { active.set(key, { a: p.a, b: p.b, w: W_HI * p.w, target: hi }); added++; }
       }
       for (const r of terraces) {
-        if (!footN[r.i]) continue;
+        if (!footN[r.i] || r.m) continue;
         const f = foot[r.i] / footN[r.i], key = `f${r.i}`;
         // A wall with no tread below stands at least 1 m above the hillside at its foot (weakly: the risers come first).
         if (x[r.i] - f < 1 - 0.05 && !active.has(key)) { active.set(key, { a: r.i, b: -1, w: 20 * footN[r.i], target: f + 1 }); added++; }
@@ -588,7 +762,8 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     while (queue.length) {
       const a = queue.shift();
       const bs = belowOf.get(a) ?? [];
-      if (bs.length) {
+      // A measured wall keeps its solved level: the scan, not the ranges, holds it.
+      if (bs.length && !runs[a].m) {
         const least = Math.max(...bs.map(({ b, lo }) => x[b] + lo)), most = Math.min(...bs.map(({ b, hi }) => x[b] + hi));
         if (least <= most) x[a] = Math.max(least, Math.min(x[a], most));
         else {
@@ -637,7 +812,12 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       const r = low[k];
       const q = -lowO[k] < (P.foot ?? 0) ? runs[r].line.at(lowS[k], -P.foot) : null;
       const g = q ? N(q.x, q.z) : nat[k];
-      lev[k] = Math.max(Math.min(g, T[r] - 1), T[r] - Math.min(P.apron ?? Infinity, riserMax(r))); kind[k] = KIND.APRON; owner[k] = r;
+      // A measured wall: the ground before it no higher than the scan's level
+      // under it, its face as tall as the scan shows.
+      const m = runs[r].m;
+      if (m) lev[k] = Math.max(Math.min(g, m.lower ?? g, T[r] - 0.3), T[r] - riserMax(r));
+      else lev[k] = Math.max(Math.min(g, T[r] - 1), T[r] - Math.min(P.apron ?? Infinity, riserMax(r)));
+      kind[k] = KIND.APRON; owner[k] = r;
     }
   }
   // --- Pads: plazas and the buildings' platforms ----------------------------------
@@ -678,14 +858,19 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
   planes.forEach((pl, pi) => {
     let y = NaN;
     if (pl.lead >= 0) y = T[pl.lead];
+    else if (MP.has(pl.pad.key)) y = MP.get(pl.pad.key).y;
     else {
       let s = 0, c = 0;
       boxNodes(pl.pad.ring, 0, (k) => { if (inPlaza[k] === pi) { s += nat[k]; c++; } });
       if (c) y = setInto(pl.pad.ring, s / c);
     }
     if (Number.isNaN(y)) return;
-    const id = padList.push({ key: pl.pad.key, ring: pl.pad.ring, y, plaza: true, members: [] }) - 1;
-    boxNodes(pl.pad.ring, 0, (k) => { if (inPlaza[k] === pi) { lev[k] = y; kind[k] = KIND.PAD; owner[k] = -1; padOf[k] = id; } });
+    const id = padList.push({ key: pl.pad.key, ring: pl.pad.ring, y, plaza: true, members: [], rise: MP.has(pl.pad.key) ? (P.pad?.measuredRise ?? P.riser[1]) : P.riser[1] }) - 1;
+    boxNodes(pl.pad.ring, 0, (k) => {
+      if (inPlaza[k] !== pi) return;
+      if (up[k] >= 0 && upO[k] <= 10 && pl.apart.has(up[k])) { inPlaza[k] = -1; return; }
+      lev[k] = y; kind[k] = KIND.PAD; owner[k] = -1; padOf[k] = id;
+    });
   });
   // Buildings: every claimed outline stands on a level pad, its outline
   // grown by P.pad.margin. A claim mostly on a tread or plaza takes its
@@ -699,7 +884,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
   const floors = new Map();
   const lanes = { area: 0 };
   if (claims.length) {
-    const PD = { margin: 1.2, gap: 3, merge: 1, ...P.pad };
+    const PD = { margin: 1.2, gap: 3, merge: 1, snap: 0.5, scanMerge: 0.4, ...P.pad };
     const C = claims.map((c, ci) => {
       const nodes = [];
       boxNodes(c.ring, 0, (k, x, z) => { if (inRing(c.ring, x, z)) nodes.push(k); });
@@ -710,11 +895,16 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
         if (kind[k] === KIND.TREAD || kind[k] === KIND.PAD) on.push(lev[k]);
       }
       on.sort((a, b) => a - b);
-      const anchor = nodes.length && on.length >= 0.5 * nodes.length ? on[Math.floor(on.length / 2)] : null;
-      const plaza = anchor !== null && nodes.some((k) => padOf[k] >= 0);
+      let anchor = nodes.length && on.length >= 0.5 * nodes.length ? on[Math.floor(on.length / 2)] : null;
+      let plaza = anchor !== null && nodes.some((k) => padOf[k] >= 0);
+      // A measured floor stands, unless the tread or plaza it lies on is
+      // within PD.snap of it (then the floor is flush with it).
+      const m = MC.get(c.key);
+      let fromScan = false;
+      if (m && (anchor === null || Math.abs(anchor - m.y) > PD.snap)) { anchor = m.y; plaza = false; fromScan = true; }
       const level = anchor ?? (natC ? natS / natC : N(c.ring[0].x, c.ring[0].z));
       const cx = c.ring.reduce((s, q) => s + q.x, 0) / c.ring.length, cz = c.ring.reduce((s, q) => s + q.z, 0) / c.ring.length;
-      return { ...c, ci, nodes, anchor, plaza, level, area: Math.max(1, nodes.length) * S * S, centre: { x: cx, z: cz }, grown: grow(c.ring, PD.margin) };
+      return { ...c, ci, nodes, anchor, plaza, fromScan, wScan: m?.w ?? 0, level, area: Math.max(1, nodes.length) * S * S, centre: { x: cx, z: cz }, grown: grow(c.ring, PD.margin) };
     });
     // Groups by union-find, nearest levels first.
     const parent = C.map((_, i) => i), find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
@@ -738,7 +928,9 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       const a = find(i), b = find(j);
       if (a === b) continue;
       const A = G2[a], B = G2[b];
-      if (A.anchor !== null && B.anchor !== null && Math.abs(A.anchor - B.anchor) > 0.05) continue;
+      // Two anchored floors share a pad only at one level; measured ones
+      // within PD.scanMerge (the scan's scatter over a ruined floor) do.
+      if (A.anchor !== null && B.anchor !== null && Math.abs(A.anchor - B.anchor) > (C[i].fromScan || C[j].fromScan ? PD.scanMerge : 0.05)) continue;
       if (Math.max(A.hi, B.hi) - Math.min(A.lo, B.lo) > PD.merge) continue;
       parent[b] = a;
       G2[a] = { lo: Math.min(A.lo, B.lo), hi: Math.max(A.hi, B.hi), anchor: A.anchor ?? B.anchor };
@@ -764,6 +956,12 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       const anchored = members.find((c) => c.anchor !== null);
       let y = anchored ? anchored.anchor : members.reduce((s, c) => s + c.level * c.area, 0) / members.reduce((s, c) => s + c.area, 0);
       let on = anchored ? (anchored.plaza ? 'plaza' : 'tread') : 'fitted';
+      // Measured floors on one pad: their mean, weighted by the scan's weight and the floor's area.
+      const scanned = members.filter((c) => c.fromScan);
+      if (scanned.length && !members.some((c) => c.anchor !== null && !c.fromScan)) {
+        y = scanned.reduce((s, c) => s + c.anchor * c.wScan * c.area, 0) / scanned.reduce((s, c) => s + c.wScan * c.area, 0);
+        on = 'measured';
+      }
       if (!anchored) {
         y = setInto(ring, y);
         // Off the terraces: a tread the pad overlaps, within the merge range, gives its level.
@@ -784,7 +982,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
         }
       }
       const key = members.length > 1 ? `pad:${members[0].key}+${members.length - 1}` : `pad:${members[0].key}`;
-      const id = padList.push({ key, ring, y, plaza: false, members: members.map((c) => c.key), on }) - 1;
+      const id = padList.push({ key, ring, y, plaza: false, members: members.map((c) => c.key), on, rise: on === 'measured' ? (P.pad?.measuredRise ?? P.riser[1]) : P.riser[1] }) - 1;
       const own = new Set(members.flatMap((c) => c.nodes));
       boxNodes(ring, 0, (k, x, z) => {
         if (!own.has(k)) {
@@ -941,6 +1139,8 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     const under = new Map();
     for (const p of pairs.values()) if (p.kind === 'riser') { if (!under.has(p.a)) under.set(p.a, new Set()); under.get(p.a).add(p.b); }
     for (const r of terraces) {
+      // A wall the scan measures shows its face down to the ground before it.
+      if (r.m) continue;
       const foot = T[r.i] - riserMax(r.i) - 0.3, reach = 20, mine = under.get(r.i) ?? new Set();
       walk(r, -0.3 - reach, -0.3, (k, c) => {
         if (Number.isNaN(lev[k]) || padOf[k] >= 0) return;
@@ -1011,20 +1211,20 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
         walk({ line: L }, -0.3 - P.foot, -0.3, (k, c) => {
           if (!Number.isNaN(lev[k]) || !pd.edge.spans.some(([a, b]) => c.s >= a - 0.1 && c.s <= b + 0.1)) return;
           const q = L.at(c.s, -0.3 - P.foot);
-          lev[k] = Math.max(Math.min(N(q.x, q.z), pd.y - 0.3), pd.y - P.riser[1] - 0.3); kind[k] = KIND.LANE; owner[k] = -1;
+          lev[k] = Math.max(Math.min(N(q.x, q.z), pd.y - 0.3), pd.y - (pd.rise ?? P.riser[1]) - 0.3); kind[k] = KIND.LANE; owner[k] = -1;
         });
       }
       walk({ line: L }, -0.3, PB, (k, c) => {
         if (kind[k] === KIND.WALL || kind[k] === KIND.SIDE || (claimOf[k] >= 0 && claimOf[k] !== id)) return;
         if (!pd.edge.spans.some(([a, b]) => c.s >= a - 0.1 && c.s <= b + 0.1)) return;
-        if (c.o < PB / 2) lev[k] = Math.max(Math.min(before(c.s), pd.y - 0.3), pd.y - P.riser[1] - 0.3);
+        if (c.o < PB / 2) lev[k] = Math.max(Math.min(before(c.s), pd.y - 0.3), pd.y - (pd.rise ?? P.riser[1]) - 0.3);
         else lev[k] = pd.y;
         kind[k] = KIND.WALL; owner[k] = -1; padOf[k] = id;
       });
       // As for the terrace walls: no face higher than a platform wall's
       // greatest height, the rest in a bank at its foot.
-      const foot = pd.y - P.riser[1] - 0.3, FALL = Math.tan((40 * Math.PI) / 180);
-      walk({ line: L }, -20.3, -0.3, (k, c) => {
+      const foot = pd.y - (pd.rise ?? P.riser[1]) - 0.3, FALL = Math.tan((40 * Math.PI) / 180);
+      if (pd.on !== 'measured') walk({ line: L }, -20.3, -0.3, (k, c) => {
         if (Number.isNaN(lev[k]) || padOf[k] >= 0 || claimOf[k] >= 0) return;
         if (kind[k] !== KIND.TREAD && kind[k] !== KIND.APRON && kind[k] !== KIND.BANK) return;
         if (!pd.edge.spans.some(([a, b]) => c.s >= a - 0.1 && c.s <= b + 0.1)) return;
@@ -1064,7 +1264,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
           const s0 = a + ((b - a) * i) / n, s1 = a + ((b - a) * (i + 1)) / n;
           let top = -Infinity;
           for (let s = s0; s <= s1 + 1e-6; s += 0.25) top = Math.max(top, behind(s));
-          segs.push([s0, s1, Math.min(top, pd.y + P.riser[1])]);
+          segs.push([s0, s1, Math.min(top, pd.y + (pd.rise ?? P.riser[1]))]);
         }
       }
       if (!segs.length) return;
@@ -1360,7 +1560,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     for (let a = -cellReach; a <= cellReach; a++) for (let b = -cellReach; b <= cellReach; b++) cells.add(`${ci + a},${cj + b}`);
   }
   const skip = (x, z) => !cells.has(`${Math.floor((x - NEAR.x0) / NEAR.step)},${Math.floor((z - NEAR.z0) / NEAR.step)}`);
-  const patch = groundPatch({ terrain, rings: [area], margin, step: S, edge: 6, designed, skip,
+  const patch = groundPatch({ terrain, rings: [area], margin, step: S, edge: 6, designed, skip, natural: hill,
     rough: (x, z, L) => (L.kind === KIND.TREAD || L.kind === KIND.PAD ? 0.03 * (noise(x * 0.9, z * 0.9, 3) - 0.5) : 0), colour, relax: P.relax ?? 4 });
   const t3 = Date.now();
 
@@ -1399,7 +1599,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     const L = pd.edge?.line;
     for (const [s0, s1] of pd.edge?.spans ?? []) {
       const lower = (s) => { const a = L.at(s, -FRONT - 0.3), b = L.at(s, -FRONT); return Math.min(ground(a.x, a.z), ground(b.x, b.z)); };
-      const g = facade(L, s0, s1, { top: pd.y + 0.04, foot: (s) => Math.max(Math.min(lower(s), pd.y - 0.3), pd.y - P.riser[1] - 0.3) - 0.45, batter: TAN_B, head: P.head, body: P.pad?.body ?? 0.9, step: 1.0, rise: 1.0 });
+      const g = facade(L, s0, s1, { top: pd.y + 0.04, foot: (s) => Math.max(Math.min(lower(s), pd.y - 0.3), pd.y - (pd.rise ?? P.riser[1]) - 0.3) - 0.45, batter: TAN_B, head: P.head, body: P.pad?.body ?? 0.9, step: 1.0, rise: 1.0 });
       padWalls.push({ geometry: g.geometry, strip: g.strip, pad: pd, key: pd.plaza ? pd.key : pd.members[0], lowY: lower((s0 + s1) / 2), T: pd.y });
     }
     for (const [s0, s1, top] of pd.cut?.segs ?? []) {
@@ -1447,7 +1647,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     + `${stairLines.length} stairs; levels ${Math.min(...terraces.map((r) => r.T)).toFixed(1)}–${Math.max(...terraces.map((r) => r.T)).toFixed(1)} m, `
     + `risers ${sorted.length ? `${sorted[0].toFixed(1)}–${sorted.at(-1).toFixed(1)} m (median ${sorted[Math.floor(sorted.length / 2)].toFixed(1)})` : 'none'}; `
     + `ground ${Object.entries(counts).map(([k, c]) => `${names[k]} ${(c * S * S / 1e4).toFixed(2)} ha`).join(', ')}; `
-    + `${floors.size} claims on ${padList.filter((p) => !p.plaza).length} pads (${['tread', 'plaza', 'fitted'].map((o) => `${[...floors.values()].filter((f) => f.on === o).length} ${o}`).join(', ')}), `
+    + `${floors.size} claims on ${padList.filter((p) => !p.plaza).length} pads (${['tread', 'plaza', 'fitted', 'measured'].map((o) => `${[...floors.values()].filter((f) => f.on === o).length} ${o}`).join(', ')}), `
     + `${padWalls.length} pad walls (${padWalls.filter((w) => w.cut).length} on cuts, to ${Math.max(0, ...padList.map((p) => p.cut?.rise ?? 0)).toFixed(1)} m); plazas ${padList.filter((p) => p.plaza).map((p) => `${p.key.split(':').at(-1)} ${p.y.toFixed(2)}`).join(', ')}; `
     + `${((t1 - t0) / 1e3).toFixed(1)} s assigning, ${((t2 - t1) / 1e3).toFixed(1)} s fitting, ${((t3 - t2) / 1e3).toFixed(1)} s ground, ${((t4 - t3) / 1e3).toFixed(1)} s masonry`;
   console.log(report);

@@ -1,0 +1,252 @@
+// Measured levels of a site's built ground from laser scans
+// (data/sites/<site>/levels/: Machu Picchu's CAST 2005 cloud, made by
+// tools/cast/, format in that folder's README): the 0.5 m ground grid and the
+// per-feature levels, moved into the frame of the traced features, for the
+// level network (./parts/llaqta.mjs, ./terraces.mjs).
+//
+// - Frame. The cloud is registered to OpenStreetMap as a whole (rotation and
+//   offset, scale held at 1), but each sector of OpenStreetMap's llaqta sits
+//   up to 3 m off it (9 m at the Sacred Rock; registration.plan.regions in
+//   cast-levels.json). The features the bake builds are OpenStreetMap's, so
+//   the grid is read where each point of a feature lies in the cloud: the
+//   point less the sector's shift, the shifts blended between sectors by
+//   inverse squared distance (softened over 40 m). The per-feature levels
+//   were measured along each traced feature already and need no move.
+// - Ground. Cells the scan calls ground (mask 1), less those within a cell of
+//   a wall foot, wall top or vegetation (the steps and walls themselves).
+// - Hillside. `hill(base)` fills the grid's holes: the difference between
+//   the measured ground and the elevation model (`base`) is spread into the
+//   holes by push-pull (coarse to fine), so a hole takes the levels of the
+//   ground round it, and falls to the elevation model away from the
+//   outline. `liftHeights` moves the elevation grid itself by the same
+//   difference on the 30 m scale, round the llaqta and fading out beyond it,
+//   so the hillside outside meets the measured edge.
+
+import { existsSync, readFileSync } from 'node:fs';
+import { SITE_DATA } from '../../src/shared/config.js';
+import { inRing, ringDistance } from './features.mjs';
+import { decodeGreyPng } from './png.mjs';
+
+const DIR = `${SITE_DATA}/levels`;
+const MASK = { NONE: 0, GROUND: 1, EDGE: 2, TOP: 3, PLANT: 4, OUT: 5 };
+
+// Sector boxes of the registration report (scene E, N: tools/cast/register_cloud.py).
+const SECTORS = {
+  'Sacred Rock and north plaza': [-60, 120, 30, 220],
+  'Main Plaza': [-10, 30, 60, 130],
+  'Intihuatana and western terraces': [-80, -20, 10, 70],
+  'Sacred Plaza and Principal Temple': [0, -60, 50, -10],
+  'Eastern group (Three Doorways, Mortars)': [50, -10, 140, 150],
+  'Condor and Pisonay': [90, -60, 150, -10],
+  'Royal Residence and Torreon': [40, -120, 100, -60],
+  'Southern group and main gate': [20, -180, 90, -120],
+  'Eastern agricultural terraces': [110, -170, 250, -50],
+  'Guardhouse and upper agricultural terraces': [60, -280, 200, -170],
+};
+export const SECTOR_NAMES = Object.keys(SECTORS);
+/** The sector (registration report's boxes) a scene point lies in, or null; the first box wins. */
+export function sectorOf(x, z) {
+  const N = -z;
+  for (const [name, [E0, N0, E1, N1]] of Object.entries(SECTORS)) if (x >= E0 && x < E1 && N >= N0 && N < N1) return name;
+  return null;
+}
+
+let cached;
+/** The site's measured levels, or null when it has none. */
+export function loadMeasured() {
+  if (cached !== undefined) return cached;
+  if (!existsSync(`${DIR}/cast-levels.json`)) return (cached = null);
+  const json = JSON.parse(readFileSync(`${DIR}/cast-levels.json`, 'utf8'));
+  const G = json.grid;
+  const png = (f) => decodeGreyPng(readFileSync(`${DIR}/${f}`));
+  const ground = png(G.files.ground), mask = png(G.files.mask);
+  const W = G.width, H = G.height, R = G.res;
+  if (ground.width !== W || ground.height !== H || mask.width !== W) throw new Error('measured: grid size does not match cast-levels.json');
+
+  // Sector shifts (scene x, z) of OpenStreetMap against the cloud.
+  const regions = json.registration.plan.regions ?? {};
+  const shifts = Object.entries(regions).filter(([name]) => SECTORS[name]).map(([name, r]) => {
+    const [E0, N0, E1, N1] = SECTORS[name];
+    return { x: (E0 + E1) / 2, z: -(N0 + N1) / 2, sx: r.region_shift_m[0], sz: -r.region_shift_m[1] };
+  });
+  const shiftAt = (x, z) => {
+    let sx = 0, sz = 0, sw = 0;
+    for (const s of shifts) { const w = 1 / ((x - s.x) ** 2 + (z - s.z) ** 2 + 1600); sx += w * s.sx; sz += w * s.sz; sw += w; }
+    return sw ? { x: sx / sw, z: sz / sw } : { x: 0, z: 0 };
+  };
+
+  // The ground grid in the features' frame: each cell reads the cloud's cell
+  // under it less the shift; steps and walls left out.
+  const raw = new Float32Array(W * H).fill(NaN), rawAll = new Float32Array(W * H).fill(NaN), rawMask = mask.data;
+  for (let k = 0; k < W * H; k++) {
+    if ((rawMask[k] === MASK.GROUND || rawMask[k] === MASK.EDGE) && ground.data[k]) rawAll[k] = G.base + ground.data[k] / 100;
+    if (rawMask[k] !== MASK.GROUND || !ground.data[k]) continue;
+    const i = k % W, j = (k - i) / W;
+    let near = false;
+    for (let b = -1; b <= 1 && !near; b++) for (let a = -1; a <= 1; a++) {
+      const ii = i + a, jj = j + b;
+      if (ii < 0 || jj < 0 || ii >= W || jj >= H) continue;
+      const m = rawMask[jj * W + ii];
+      if (m === MASK.EDGE || m === MASK.TOP || m === MASK.PLANT) { near = true; break; }
+    }
+    if (!near) raw[k] = G.base + ground.data[k] / 100;
+  }
+  const cell = (x, z) => { const i = Math.floor((x - G.x0) / R), j = Math.floor((z - G.z0) / R); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; };
+  const grid = new Float32Array(W * H).fill(NaN), all = new Float32Array(W * H).fill(NaN), outside = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const x = G.x0 + (i + 0.5) * R, z = G.z0 + (j + 0.5) * R, s = shiftAt(x, z), k = cell(x - s.x, z - s.z);
+    if (k < 0) continue;
+    grid[j * W + i] = raw[k]; all[j * W + i] = rawAll[k];
+    if (rawMask[k] === MASK.OUT) outside[j * W + i] = 1;
+  }
+  const at = (x, z) => { const k = cell(x, z); return k < 0 ? NaN : grid[k]; };
+  // With the cells at wall feet and steps (their lowest surface), for profiles across walls.
+  const atAll = (x, z) => { const k = cell(x, z); return k < 0 ? NaN : all[k]; };
+
+  const features = new Map(json.features.map((f) => [f.key, f]));
+
+  /**
+   * The hillside of the works: the measured ground, its holes filled from
+   * the ground round them relative to base(x, z) (the elevation model as the
+   * bake has it), falling to base away from the outline.
+   * @param ring the outline of the works (scene x/z)
+   * @returns (x, z) => y, bilinear over the grid; base(x, z) off it
+   */
+  const hill = (base, ring, { smooth = 0 } = {}) => {
+    // Push-pull of the residual: level 0 the grid, each level above sums 2 × 2.
+    const levels = [];
+    let w = W, h = H;
+    const V0 = new Float64Array(W * H), C0 = new Float64Array(W * H);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, x = G.x0 + (i + 0.5) * R, z = G.z0 + (j + 0.5) * R;
+      if (!Number.isNaN(grid[k])) { V0[k] = grid[k] - base(x, z); C0[k] = 1; }
+      // Away from the outline the elevation model holds (a residual of 0).
+      else if (j % 4 === 0 && i % 4 === 0 && !inRing(ring, x, z) && ringDistance(ring, x, z) > 8) { C0[k] = 0.25; }
+    }
+    levels.push({ w, h, V: V0, C: C0 });
+    while (w > 2 || h > 2) {
+      const nw = Math.ceil(w / 2), nh = Math.ceil(h / 2), V = new Float64Array(nw * nh), C = new Float64Array(nw * nh);
+      const P = levels.at(-1);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const k = (j >> 1) * nw + (i >> 1);
+        V[k] += P.V[j * w + i]; C[k] += P.C[j * w + i];
+      }
+      levels.push({ w: nw, h: nh, V, C });
+      w = nw; h = nh;
+    }
+    // Pull: each level's value where it has weight, the coarser level's
+    // (bilinear) where it has less than one cell's.
+    let F = null;
+    for (let l = levels.length - 1; l >= 0; l--) {
+      const L = levels[l], out = new Float32Array(L.w * L.h);
+      const up = F && levels[l + 1];
+      const sample = (i, j) => {
+        if (!up) return 0;
+        const fx = Math.min(up.w - 1, Math.max(0, (i + 0.5) / 2 - 0.5)), fz = Math.min(up.h - 1, Math.max(0, (j + 0.5) / 2 - 0.5));
+        const a = Math.floor(fx), b = Math.floor(fz), a1 = Math.min(up.w - 1, a + 1), b1 = Math.min(up.h - 1, b + 1), u = fx - a, v = fz - b;
+        return (F[b * up.w + a] * (1 - u) + F[b * up.w + a1] * u) * (1 - v) + (F[b1 * up.w + a] * (1 - u) + F[b1 * up.w + a1] * u) * v;
+      };
+      for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) {
+        const k = j * L.w + i, c = L.C[k], m = Math.min(1, c);
+        out[k] = (c > 0 ? m * (L.V[k] / c) : 0) + (1 - m) * sample(i, j);
+      }
+      F = out;
+    }
+    // Smoothed over `smooth` metres (two box passes each way): the scan's
+    // ground carries today's rubble, fallen blocks and the ruin's bumps.
+    const res = F, rad = Math.round(smooth / R);
+    if (rad > 0) {
+      const tmp = new Float32Array(W * H);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let s = 0, c = 0; for (let d = -rad; d <= rad; d++) { const ii = i + d; if (ii >= 0 && ii < W) { s += res[j * W + ii]; c++; } } tmp[j * W + i] = s / c; }
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let s = 0, c = 0; for (let d = -rad; d <= rad; d++) { const jj = j + d; if (jj >= 0 && jj < H) { s += tmp[jj * W + i]; c++; } } res[j * W + i] = s / c; }
+      }
+    }
+    return (x, z) => {
+      const fx = (x - G.x0) / R - 0.5, fz = (z - G.z0) / R - 0.5;
+      if (fx < 0 || fz < 0 || fx > W - 1 || fz > H - 1) return base(x, z);
+      const a = Math.floor(fx), b = Math.floor(fz), a1 = Math.min(W - 1, a + 1), b1 = Math.min(H - 1, b + 1), u = fx - a, v = fz - b;
+      const r = (res[b * W + a] * (1 - u) + res[b * W + a1] * u) * (1 - v) + (res[b1 * W + a] * (1 - u) + res[b1 * W + a1] * u) * v;
+      return base(x, z) + r;
+    };
+  };
+
+  /**
+   * Moves the elevation grid (heights, meta as tools/bake/parts/terrain.mjs
+   * reads them) by the measured ground's mean difference from it round each
+   * node (±15 m), where the scan covers a sixth of that; between and round
+   * those nodes the difference is spread smoothly (a Laplace fill) to nothing
+   * at P.fade metres beyond the outline.
+   * @returns {{ heights: Float32Array, nodes, max }}
+   */
+  const liftHeights = (heights, meta, ring, { fade = 120 } = {}) => {
+    const n = meta.size, s = meta.spacing;
+    const bil = (x, z) => {
+      const fx = (x - meta.originX) / s, fz = (z - meta.originZ) / s, c = Math.floor(fx), r = Math.floor(fz), u = fx - c, v = fz - r;
+      const hh = (rr, cc) => heights[rr * n + cc];
+      return (hh(r, c) * (1 - u) + hh(r, c + 1) * u) * (1 - v) + (hh(r + 1, c) * (1 - u) + hh(r + 1, c + 1) * u) * v;
+    };
+    const xs = ring.map((q) => q.x), zs = ring.map((q) => q.z);
+    const c0 = Math.floor((Math.min(...xs) - fade - 30 - meta.originX) / s), c1 = Math.ceil((Math.max(...xs) + fade + 30 - meta.originX) / s);
+    const r0 = Math.floor((Math.min(...zs) - fade - 30 - meta.originZ) / s), r1 = Math.ceil((Math.max(...zs) + fade + 30 - meta.originZ) / s);
+    const nc = c1 - c0 + 1, nr = r1 - r0 + 1;
+    const off = new Float64Array(nc * nr), fixed = new Uint8Array(nc * nr);
+    let nodes = 0;
+    for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+      const X = meta.originX + (c0 + c) * s, Z = meta.originZ + (r0 + r) * s, k = r * nc + c;
+      const d = inRing(ring, X, Z) ? 0 : ringDistance(ring, X, Z);
+      if (d >= fade || c === 0 || r === 0 || c === nc - 1 || r === nr - 1) { fixed[k] = 1; continue; }
+      const diffs = [];
+      for (let z = Z - 15; z < Z + 15; z += R) for (let x = X - 15; x < X + 15; x += R) { const v = at(x + R / 2, z + R / 2); if (!Number.isNaN(v)) diffs.push(v - bil(x + R / 2, z + R / 2)); }
+      if (diffs.length >= (30 / R) ** 2 / 6) {
+        diffs.sort((a, b) => a - b);
+        off[k] = diffs[diffs.length >> 1]; fixed[k] = 1; nodes++;
+      }
+    }
+    for (let it = 0; it < 400; it++) {
+      for (let r = 1; r < nr - 1; r++) for (let c = 1; c < nc - 1; c++) {
+        const k = r * nc + c;
+        if (!fixed[k]) off[k] = (off[k - 1] + off[k + 1] + off[k - nc] + off[k + nc]) / 4;
+      }
+    }
+    const out = Float32Array.from(heights);
+    let max = 0;
+    for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+      const rr = r0 + r, cc = c0 + c;
+      if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+      out[rr * n + cc] += off[r * nc + c];
+      if (Math.abs(off[r * nc + c]) > Math.abs(max)) max = off[r * nc + c];
+    }
+    return { heights: out, nodes, max };
+  };
+
+  /**
+   * Levels either side of a wall along a line (with `at(s, o)`, o positive
+   * on the upper side, and `length`), as tools/cast/levels.py measures them:
+   * every `step` m, the wall found as the largest drop across the line
+   * within `reach` m, the upper level the median of the ground 0.75-2.5 m
+   * behind it, the lower 0.75-2.5 m before it.
+   * @returns [{ s, upper, lower, off }] at the stations where both sides have ground
+   */
+  const profile = (line, { step = 1, reach = 2.5 } = {}) => {
+    const out = [], offs = [];
+    for (let o = -reach - 2.5; o <= reach + 2.5 + 1e-9; o += 0.25) offs.push(o);
+    const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+    for (let s = step / 2; s < line.length; s += step) {
+      const h = offs.map((o) => { const q = line.at(s, o); return atAll(q.x, q.z); });
+      let best = null;
+      for (let c = -reach; c <= reach + 1e-9; c += 0.25) {
+        const up = [], lo = [];
+        offs.forEach((o, i) => { if (Number.isNaN(h[i])) return; if (o >= c + 0.75 && o <= c + 2.5) up.push(h[i]); else if (o >= c - 2.5 && o <= c - 0.75) lo.push(h[i]); });
+        if (up.length < 3 || lo.length < 3) continue;
+        const u = med(up), l = med(lo);
+        if (!best || u - l > best.upper - best.lower) best = { s, upper: u, lower: l, off: c };
+      }
+      if (best) out.push(best);
+    }
+    return out;
+  };
+
+  cached = { json, grid: { x0: G.x0, z0: G.z0, res: R, width: W, height: H, ground: grid, all, outside }, at, atAll, shiftAt, features, hill, liftHeights, profile, source: json.source };
+  return cached;
+}

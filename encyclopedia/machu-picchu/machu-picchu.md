@@ -102,6 +102,11 @@ ground. Its 30 m cells average the narrow summits of Huayna Picchu, Machu
 Picchu mountain and Putucusi with the slopes round them, reading them 70 to
 220 m low; the model raises each summit to the height OpenStreetMap records
 for it (2,693, 3,061 and 2,620 m) and blends the correction out over 250 m.
+It also smooths the ridge under the llaqta, reading the Intihuatana hill,
+the southern group and the slope below the Guardhouse 10 to 15 m low
+against the laser scan described below; round the llaqta the model is moved
+onto the scan's ground (by up to 13 m) and the correction fades out 120 m
+beyond the site's outline.[^cast]
 
 The terraces and platforms of the llaqta follow the 161 retaining walls that
 OpenStreetMap traces inside the site's outline, about 5.7 km of wall, with
@@ -112,63 +117,90 @@ round and are reversed, and of the 21 walls where the model is too flat to
 tell, those that belong to a flight of parallel walls take the direction the
 flight's summed fall gives. This reverses six walls of the flight on the
 north-east side of the Intihuatana hill, which the map draws facing the Main
-Plaza. Each wall holds one tread level, fitted to the elevation model over
-the tread behind it. Whether a wall holds a field or a platform follows the
+Plaza. Whether a wall holds a field or a platform follows the
 sectors of the Ministry's research programme: the agricultural sector south
 of the town and the eastern terraces (Andenes Orientales) on the flank below
 it are fields, the urban sector platforms.[^bastante2] This gives 59 field
-walls and 102 platform walls; the field treads cover 0.54 ha (0.97 ha with
-the walls), against the 4.9 ha of agricultural terraces Wright and Valencia
-give for the site, most of whose walls OpenStreetMap does not
-trace.[^wright2000] No published height applies to these walls: Burger's
-1.8 to 5.5 m and Wright's "in some places 4 m" describe the terrace that
-carries the canal.[^burger2020][^wright2021] The model draws each
-agricultural riser towards 3 m, after the "ten feet high" Bingham saw on
-the terraces south of the town,[^bingham] and each urban platform wall
-towards 0.8 m, a choice after the walls round the Main Plaza, within what
-the hillside allows: a wall stands at most 1.5 times the fall of the
-elevation model over the tread before it, and shows a face of at most 4 m
-on the fields and 5.5 m on the platforms, with an earth bank at about 40°
-at its foot where its level stands higher than that over the ground before
-it. On treads up to 12 m deep the field risers come out at 1.2 to 3.4 m
-(median 2.2 m) and the platform walls mostly at 0.3 to 2 m (median 0.8 m).
-The lowest wall of a flight shows a face of at most 2.5 m, below which the
-ground banks down to the hillside. The walls are battered 4° from the
-vertical, as Puelles measured on the site's buildings, and built of rough
-granite blocks laid in courses, with small stones in the gaps, in the grey
-of the granite of the gorge measured on satellite imagery.[^puelles] Banks
-cut steeply into the hill show the granite of the boulder field on which
-the llaqta was built.[^astete]
+walls and 102 platform walls, against the 4.9 ha of agricultural terraces
+Wright and Valencia give for the site, most of whose walls OpenStreetMap
+does not trace.[^wright2000]
 
-The Main Plaza, the Plaza del Pisonay and the platform before the
-Guardhouse are each one level plane, with the sizes Astete gives (90 × 25,
-35 × 17 and 60 × 30 m): the Main Plaza at 2,437.0 m, its outline drawn on
-the map between the walls that bound it (about 2,350 m²); the Guardhouse
-platform placed clear of the traced agricultural walls, at 2,458.9 m; the
-Pisonay taken as an OpenStreetMap lawn north-east of the Casa del
-Inka.[^astete][^bastante2] Every building outline OpenStreetMap traces in
-the site, 93 ruins and six outlines it tags only as buildings (among them
-the Guardhouse, the Torreón and the Temple of the Condor), stands on a
-level platform, as Astete describes the platforms and terraces being built
-before the houses:[^astete] the level of the tread or plaza it stands on,
-or, off the traced terraces, a level set into the ground round it.
-Neighbouring buildings with no traced wall between them share one
-platform, 71 platforms for the 99 outlines, and a wall holds a platform
-where the ground before it lies lower, including where two platforms meet
-at different levels, as where houses stand back to back on the slope.
-Astete has the plazas, passages and the layout of the compounds fixed
-before the walls were built,[^astete] so the open ground the works enclose
-is worked ground too: lanes and courts narrower than about 8 m between the
-treads and platforms, and up to about 20 m between groups of buildings, are
-levelled across between the floors on either side and follow the slope
-along their length, the higher floor standing on its wall over them. Where
-that would cut more than 3 m into the hillside the ground is left as
-hillside, held by the cut wall of the platform beside it. These widths and
-depths are the model's choices; no plan of the passages has been
-published. The ground within 1.2 m of a wall's face is kept level with the
+The levels of the treads, plazas and floors come from the terrestrial laser
+scan of the llaqta made in July 2005 by the Instituto Nacional de Cultura,
+the Center for Advanced Spatial Technologies of the University of Arkansas
+and the Cotsen Institute of Archaeology: 79 million points from six
+stations, registered into one cloud.[^cast] Read on a 0.5 m grid, the scan
+sees the ground in 4.2 of the 11.5 ha inside the site's outline, most
+completely on the plazas and least on the lower eastern terraces, the narrow
+stairs and the dry moat. It shows 57 retaining walls and platform edges and
+three stairs that the map does not trace; the model adds them. Along each
+wall the model reads the scan's profile across it every metre and cuts the
+wall where its tread steps along its length, as platforms do that step down
+a slope beside a stair; a short cross wall holds each step. Every tread,
+plaza and building floor is then one level, and all the levels are solved
+together by weighted least squares: each measured level counts by its
+spread, a wall whose two sides the scan sees fixes the drop between them,
+and in the scan's holes the elevation model, moved onto the scan's ground
+round the llaqta, counts as a weak prior. Of 337 wall runs, 289 carry the
+scan's level, and the solved levels lie within 0.24 m of it at the median;
+16 lie between measured neighbours and 32 rest on the hillside alone.
+Before the scan was used, the levels were fitted to the 30 m elevation
+model, which holds none of the steps: the buildings stood a median 4.5 m
+too low, the terraces of the Intihuatana hill 13 m.
+
+The heights of the walls follow from the levels: field walls stand 0.7 to
+5.8 m (median 2.6 m) and platform walls 0.3 to 5.7 m (median 2.6 m), each
+showing its face down to the ground before it. The scan measures the field
+walls of the agricultural sector at about 2.8 m above the tread below, close
+to the "ten feet high" Bingham saw on the terraces south of the
+town.[^bingham] Where the scan sees no wall, the model keeps its earlier
+rules: field risers drawn towards 3 m and urban platform walls towards
+0.8 m, a wall standing at most 1.5 times the fall of the elevation model
+over the tread before it, with an earth bank at about 40° at its foot where
+its level stands higher than 4 m on the fields or 5.5 m on the platforms
+over the ground before it, and the lowest wall of a flight showing a face
+of at most 2.5 m. No published height applies to these walls: Burger's 1.8
+to 5.5 m and Wright's "in some places 4 m" describe the terrace that
+carries the canal.[^burger2020][^wright2021] The walls are battered 4° from
+the vertical, as Puelles measured on the site's buildings, and built of
+rough granite blocks laid in courses, with small stones in the gaps, in the
+grey of the granite of the gorge measured on satellite imagery.[^puelles]
+Banks cut steeply into the hill show the granite of the boulder field on
+which the llaqta was built.[^astete]
+
+The Main Plaza and the Plaza del Pisonay are each one level plane, at the
+scan's levels of 2,436.8 and 2,427.9 m, with the sizes Astete gives (90 × 25
+and 35 × 17 m); the Main Plaza's outline is drawn on the map between the
+walls that bound it (about 2,350 m²), and the walls whose treads stand
+1.7 to 3.2 m above its lawn are built as raised platforms at its edges. The
+platform before the Guardhouse, which Astete gives as 60 × 30 m, spans
+17 m of height in the scan; it is built as the agricultural terraces whose
+walls cross it.[^astete][^bastante2] Every building outline OpenStreetMap
+traces in the site, 93 ruins and six outlines it tags only as buildings
+(among them the Guardhouse, the Torreón and the Temple of the Condor),
+stands on a level platform, as Astete describes the platforms and terraces
+being built before the houses:[^astete] its floor as the scan measures it
+(61 outlines), else the level of the tread or plaza it stands on, or, off
+the traced terraces, a level set into the ground round it. Neighbouring
+buildings with no traced wall between them share one platform, 83
+platforms for the 99 outlines, and a wall holds a platform where the ground
+before it lies lower, including where two platforms meet at different
+levels, as where houses stand back to back on the slope. Beside the dry
+moat the houses of the southern group stand on platforms 5 to 6 m above the
+moat, over a retaining wall the scan measures at 3.55 m. Astete has the
+plazas, passages and the layout of the compounds fixed before the walls
+were built,[^astete] so the open ground the works enclose is worked ground
+too: lanes and courts narrower than about 8 m between the treads and
+platforms, and up to about 20 m between groups of buildings, are levelled
+across between the floors on either side and follow the slope along their
+length, the higher floor standing on its wall over them. Where that would
+cut more than 3 m into the hillside the ground is left as hillside, held by
+the cut wall of the platform beside it. These widths and depths are the
+model's choices; no plan of the passages has been published. Between the
+works the ground is the scan's, smoothed over a metre to take out today's
+rubble. The ground within 1.2 m of a wall's face is kept level with the
 floor before it, so that faces show their full height down to a walk at
-their foot, and where a wall is capped and the step below it is taken up by
-an earth bank, the bank begins beyond that walk. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
+their foot. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
 little over half the treads are cut to stubble, the rest still carry the
 dry crop, after the pollen of potato, a legume and maize recovered from the
 terraces.[^burger2020] Platforms and plazas are short grass worn to earth,
@@ -219,4 +251,5 @@ slope, a retaining wall of the same masonry holds the hillside behind it.
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
 [^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
 [^gibaja]: Gibaja Oviedo, Arminda M. (2020). Chapter on the plasters and paints of the llaqta. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 329–330.
+[^cast]: Instituto Nacional de Cultura; Center for Advanced Spatial Technologies, University of Arkansas; Cotsen Institute of Archaeology, UCLA (2005). Machu Picchu 2005: Optech ILRIS-3D terrestrial laser scans of the llaqta, registered cloud MP2005_GR.txt. tDAR doi:10.6067/XCV8H70GPJ. CC BY-NC 3.0.
 [^osm]: OpenStreetMap contributors. Ways tagged barrier=retaining_wall, highway=steps and building=ruins round Machu Picchu, retrieved 10 December 2026; licensed under the Open Database License 1.0. The convention for retaining walls is on the wiki page Tag:barrier=retaining_wall.

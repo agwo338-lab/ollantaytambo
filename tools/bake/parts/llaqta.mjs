@@ -9,16 +9,18 @@
 // themselves are a later stage, with the life layer). Urban platforms and
 // plazas are trodden earth and short grass.
 
-import { LANDCOVER, MP_TERRACES, PUMATALLIS, values } from '../../../src/shared/params/index.js';
+import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, values } from '../../../src/shared/params/index.js';
 import { loadFeatures } from '../features.mjs';
+import { loadMeasured } from '../measured.mjs';
 import { buildTerraces, hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
 
 /** The feature layers this part builds. */
-export const LLAQTA_LAYERS = ['llaqta-terraces', 'llaqta-buildings', 'llaqta-plazas'];
+export const LLAQTA_LAYERS = ['llaqta-terraces', 'llaqta-buildings', 'llaqta-plazas', 'llaqta-cast'];
 
 const P = values(MP_TERRACES);
+const NET = values(MP_LEVELS).network;
 const LC = values(LANDCOVER).albedo;
 const STALK = values(PUMATALLIS).cover.stalk;
 const ARTICLE = 'machu-picchu';
@@ -39,6 +41,7 @@ export function llaqtaParts({ area }) {
   const plazas = mine.filter((f) => f.kind === 'platform');
   const claims = mine.filter((f) => f.kind === 'claim' && f.ring);
   const byKey = new Map(mine.map((f) => [f.key, f]));
+  const net = measuredLevels(mine, terrain, area);
 
   // Ground features: what the readout names for each kind of ground.
   const keys = [null];
@@ -112,17 +115,18 @@ export function llaqtaParts({ area }) {
   };
 
   const T = buildTerraces({
-    terrain, walls, stairs, area, colour, log: 'llaqta',
+    terrain, walls, stairs, area, colour, log: 'llaqta', hill: net?.hill, measured: net,
     // The plazas are each one plane; every building's outline stands on a
     // level pad (its floor, for the buildings' stage: `floors`).
-    pads: plazas.map((f) => ({ key: f.key, ring: f.ring })),
+    pads: plazas.filter((f) => !net?.uneven.has(f.key)).map((f) => ({ key: f.key, ring: f.ring })),
     claims: claims.map((f) => ({ key: f.key, ring: f.ring })),
     P: {
       step: P.ground.step, head: P.walls.top[0], body: P.walls.top[1], batter: P.walls.batter, riser: P.walls.riser,
       fieldRiserMax: P.walls.fieldRiserMax, platformRiserMin: P.walls.platformRiserMin, riserAim: P.walls.riserAim, platformRiserSoft: P.walls.platformRiserSoft, capMin: P.walls.slopeCapFrom,
       riserAimWeight: P.walls.riserAimWeight, slopeCap: P.walls.slopeCap, cut: P.ground.cut, side: P.walls.side,
       apron: P.walls.apron, relax: P.ground.relax, lane: P.ground.lane[0], court: P.ground.lane[1], laneCut: P.ground.lane[2], foot: P.ground.foot, patch: [28, 3],
-      pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cutWall: P.ground.pad[4], cut: P.ground.padFill },
+      pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cutWall: P.ground.pad[4], cut: P.ground.padFill,
+        snap: P.ground.padMeasured[0], scanMerge: P.ground.padMeasured[1], measuredRise: P.ground.padMeasured[2] },
       stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
     },
   });
@@ -193,6 +197,54 @@ export function llaqtaParts({ area }) {
         footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: 0.15, k: 2 }, smooth: { radius: 3, vertical: 0.4 } },
     ],
   };
+}
+
+/**
+ * The level network's data from the scan (../measured.mjs): the tread level
+ * and riser of each measured wall, each measured floor and plaza level, with
+ * weights from their spread (src/shared/params/sites/machu-picchu/levels.js,
+ * network); and the hillside (the scan's ground, its holes filled).
+ * @returns null where the site has no measured levels
+ */
+function measuredLevels(mine, terrain, area) {
+  const M = loadMeasured();
+  if (!M) return null;
+  const [minCover, minStations, minCells] = NET.trust, [K, sMin, hillShare] = NET.weight;
+  const weight = (p10, p90) => K / Math.max(sMin, (p90 - p10) / 2.56) ** 2;
+  const walls = new Map(), claims = new Map(), pads = new Map(), uneven = new Set(), used = { walls: 0, claims: 0, pads: 0, cast: 0 };
+  for (const f of mine) {
+    const r = M.features.get(f.key), m = r?.measured;
+    if (f.kind === 'terrace' && f.source === M.source) {
+      // Walls the scan traced (llaqta-cast): their levels either side.
+      const top = f.attr('top'), riser = f.attr('riser');
+      if (top == null) continue;
+      walls.set(f.key, { upper: top, w: weight(0, 1), riser: riser ?? null, wr: weight(0, 1), riserHi: riser ?? null });
+      used.cast++;
+      continue;
+    }
+    if (!m || !(r.coverage >= minCover)) continue;
+    if (f.kind === 'terrace' && m.found && m.upper && m.measured >= minStations) {
+      walls.set(f.key, { upper: m.upper.median, w: weight(m.upper.p10, m.upper.p90), riser: m.riser?.median ?? null,
+        wr: m.riser ? weight(m.riser.p10, m.riser.p90) : 0, riserHi: m.riser?.p90 ?? null });
+      used.walls++;
+    } else if (f.kind === 'claim' && m.n >= minCells) {
+      claims.set(f.key, { y: m.median, w: weight(m.p10, m.p90) });
+      used.claims++;
+    } else if (f.kind === 'platform' && m.n >= minCells && m.p90 - m.p10 > NET.uneven) {
+      // Not one plane: the scan shows terraces under the drawn outline,
+      // which the walls there build.
+      uneven.add(f.key);
+    } else if (f.kind === 'platform' && m.n >= minCells) {
+      // A plaza's spread includes the higher terraces at its edge; its own
+      // level is the lower half's, so the spread is read from that side.
+      pads.set(f.key, { y: m.median, w: weight(m.p10, 2 * m.median - m.p10) });
+      used.pads++;
+    }
+  }
+  const hill = M.hill((x, z) => terrain.ground.heightAt(x, z), area, { smooth: NET.smooth });
+  console.log(`llaqta: measured levels (${M.source}) for ${used.walls} traced walls, ${used.cast} walls from the scan, ${used.claims} floors, ${used.pads} plazas${uneven.size ? ` (${[...uneven].map((k) => k.split(':')[1]).join(', ')} not one level)` : ''}`);
+  return { walls, claims, pads, uneven, hill, hillShare, used, M, weight, profile: (line) => M.profile(line),
+    split: { min: NET.split[0], platform: NET.split[1], field: NET.split[2], penalty: NET.split[3], coverage: minCover, stations: minStations } };
 }
 
 function inPoly(ring, x, z) {

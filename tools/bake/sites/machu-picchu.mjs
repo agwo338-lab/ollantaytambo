@@ -14,8 +14,9 @@
 
 import { readFileSync } from 'node:fs';
 import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
-import { MP_TERRAIN, values } from '../../../src/shared/params/index.js';
+import { MP_LEVELS, MP_TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing } from '../features.mjs';
+import { loadMeasured } from '../measured.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
@@ -79,8 +80,18 @@ function raisePeaks(heights, meta) {
 export function siteParts({ LOD }) {
   const estate = estateOutline();
   const { box } = estate;
+  const measured = loadMeasured();
   configureTerrain({
-    heights: raisePeaks,
+    // The summits raised; round the llaqta, the 30 m grid moved onto the
+    // laser scan's ground (../measured.mjs, liftHeights), fading out beyond
+    // the outline, so the hillside meets the measured works.
+    heights: (h, meta) => {
+      const raised = raisePeaks(h, meta);
+      if (!measured) return raised;
+      const { heights, nodes, max } = measured.liftHeights(raised, meta, estate.ring, { fade: values(MP_LEVELS).network.fade });
+      console.log(`Terrain: moved onto the scan's ground round the llaqta (${nodes} nodes measured, up to ${max.toFixed(1)} m)`);
+      return heights;
+    },
     // The llaqta keeps the measured surface, free of sub-grid relief, for
     // the terraces and platforms to come; so does the ground 20 m round it.
     keep: () => [{ x0: box.x0 - 20, x1: box.x1 + 20, z0: box.z0 - 20, z1: box.z1 + 20 }],
@@ -96,9 +107,12 @@ export function siteParts({ LOD }) {
     ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
   ];
-  // On the terrace below the Guardhouse (OSM way 1591393591), looking
-  // north-north-west over the llaqta to Huayna Picchu (OSM node 1696000048).
-  const at = lonLatToScene(-72.54468, -13.16536);
+  // On the slope just north of the Guardhouse, looking north-north-west over
+  // the llaqta to Huayna Picchu (OSM node 1696000048). (The terrace below the
+  // Guardhouse, OSM way 1591393591, where it stood before the level network,
+  // now stands level with the house, which blocks the view, beside the Inca
+  // Trail's last stair.)
+  const at = lonLatToScene(-72.54471, -13.16518);
   const peak = lonLatToScene(-72.54599, -13.15666);
   const spawn = { x: at.x, z: at.z, yaw: Math.atan2(-(peak.x - at.x), -(peak.z - at.z)) };
   return { parts, spawn, llaqta, houses, roads };

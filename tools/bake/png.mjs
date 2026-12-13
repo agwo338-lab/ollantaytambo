@@ -1,6 +1,8 @@
-// Minimal PNG encoder for 8-bit greyscale images (the bake's shadow maps).
+// Minimal PNG encoder for 8-bit greyscale images (the bake's shadow maps), and
+// a decoder for the 8- and 16-bit greyscale grids datasets ship as PNG
+// (data/sites/machu-picchu/levels/).
 
-import { deflateSync } from 'node:zlib';
+import { deflateSync, inflateSync } from 'node:zlib';
 
 const CRC = new Int32Array(256).map((_, n) => {
   let c = n;
@@ -40,4 +42,43 @@ export function encodeGreyPng(pixels, width, height) {
     chunk('IDAT', deflateSync(raw, { level: 9 })),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/**
+ * Decodes a non-interlaced greyscale PNG of 8 or 16 bits.
+ * @returns {{ width, height, depth, data: Uint8Array | Uint16Array }} row-major
+ */
+export function decodeGreyPng(buf) {
+  let pos = 8, width = 0, height = 0, depth = 0;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), type = buf.toString('ascii', pos + 4, pos + 8), body = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') {
+      width = body.readUInt32BE(0); height = body.readUInt32BE(4); depth = body[8];
+      if (body[9] !== 0 || body[12] !== 0 || (depth !== 8 && depth !== 16)) throw new Error('decodeGreyPng: only non-interlaced 8- or 16-bit greyscale');
+    } else if (type === 'IDAT') idat.push(body);
+    else if (type === 'IEND') break;
+    pos += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const bpp = depth / 8, stride = width * bpp;
+  const rows = Buffer.alloc(stride * height);
+  const prev = Buffer.alloc(stride);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)], src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const out = rows.subarray(y * stride, (y + 1) * stride), up = y ? rows.subarray((y - 1) * stride, y * stride) : prev;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? out[i - bpp] : 0, b = up[i], c = i >= bpp ? up[i - bpp] : 0;
+      let v = src[i];
+      if (f === 1) v += a;
+      else if (f === 2) v += b;
+      else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      out[i] = v & 0xff;
+    }
+  }
+  if (depth === 8) return { width, height, depth, data: new Uint8Array(rows) };
+  const data = new Uint16Array(width * height);
+  for (let i = 0; i < data.length; i++) data[i] = rows.readUInt16BE(i * 2);
+  return { width, height, depth, data };
 }
