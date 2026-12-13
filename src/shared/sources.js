@@ -283,14 +283,14 @@ export const SOURCES = {
   },
   cast2005: {
     kind: 'dataset',
-    cite: 'Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), with the Instituto Nacional de Cultura (2005). Machu Picchu, entire site: Optech ILRIS-3D terrestrial laser scans, eight merged scans, about 30 million points at 3–20 cm (PolyWorks project MP_entiresite.pwk). https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/ (tDAR doi:10.6067/XCV8H70GPJ). The copy served since October 2024 is corrupted (a gzip stream re-encoded as UTF-8 text) and was not read; nothing in the model derives from it yet.',
+    cite: 'Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), with the Instituto Nacional de Cultura (2005). Machu Picchu 2005: Optech ILRIS-3D terrestrial laser scans of the llaqta from six scan locations (5–8 July 2005), registered in PolyWorks IMAlign V10 by point pairs and a global registration (error 0.016 m) into one gridded cloud of 78,937,589 points, MP2005_GR.txt, with the single scans (E57), their matrices and a scan plan. tDAR doi:10.6067/XCV8H70GPJ ("Machu_Picchu_2005.zip"). The copy of the PolyWorks project served at https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/ since October 2024 is corrupted; the tDAR package is intact. Levels measured from it: data/sites/machu-picchu/levels/ (tools/cast).',
     licence: 'CC BY-NC 3.0',
+    attribution: 'Laser scans of Machu Picchu (2005, 2009): Instituto Nacional de Cultura, Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC 3.0.',
   },
   cast2009: {
     kind: 'dataset',
-    cite: 'Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), with the Instituto Nacional de Cultura (2009). Machu Picchu: Optech ILRIS-3D scans as OBJ meshes at 50 % resolution of the Principal Temple, Intiwatana, Temple of the Sun (collected 2009), Temple of the Condor, Water Mirrors Room and Knob Room (year not stated). https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/. Levels measured from them: data/sites/machu-picchu/levels/ (tools/cast).',
+    cite: 'Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), with the Instituto Nacional de Cultura (2009). Machu Picchu: Optech ILRIS-3D scans as OBJ meshes at 50 % resolution of the Principal Temple, Intiwatana, Temple of the Sun (collected 2009), Temple of the Condor, Water Mirrors Room and Knob Room (year not stated). https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/. Placed in the 2005 cloud and used with it: data/sites/machu-picchu/levels/ (tools/cast). Credited in the overlay with cast2005.',
     licence: 'CC BY-NC 3.0',
-    attribution: 'Laser scans of Machu Picchu: Instituto Nacional de Cultura, Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC 3.0.',
   },
   fejos1944: {
     kind: 'work',

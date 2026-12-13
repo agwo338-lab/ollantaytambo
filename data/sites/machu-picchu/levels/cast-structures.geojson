@@ -1,13 +1,13 @@
 {
  "type": "FeatureCollection",
  "layer": {
-  "title": "Retaining walls, platform edges and walls the CAST scans show that OpenStreetMap does not trace",
-  "source": "cast2009",
-  "ref": "CAST Machu Picchu meshes (2009; tools/cast), registered to OpenStreetMap outlines (data/sites/machu-picchu/levels/cast-levels.json, meshes)",
-  "method": "Steps of over 0.8 m across 1 m in the measured ground, and wall tops with no ground seen, more than 2.5 m from any OpenStreetMap wall, outline or stair; chained, averaged across in 1 m bins and simplified to 0.4 m. Terraces have their lower side on the right.",
+  "title": "Retaining walls, platform edges, walls and stairs the CAST cloud shows that OpenStreetMap does not trace",
+  "source": "cast2005",
+  "ref": "CAST Machu Picchu 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ), registered to OpenStreetMap (tools/cast/registration-2005.json; data/sites/machu-picchu/levels/cast-levels.json, registration)",
+  "method": "On the 0.5 m ground grid inside the llaqta outline: drops of over 0.8 m within 1 m, and wall tops with no ground seen, more than 2.5 m from any OpenStreetMap wall, outline or stair, chained along their axis, averaged across in 1 m bins and simplified to 0.4 m; kept from 4 m long and where the line turns less than 0.45 rad per metre (ragged lines are the edges of lawns, rock and data holes; confidence high below 0.2), terraces only where the ground 1.5 m either side differs by over 0.5 m. Stairs: strips of ground sloping 25-50 degrees, 3 m or more along the fall line and 0.8-6 m across, more than 2 m from an OpenStreetMap stair, kept where the raw points along the fall line show steps. Terraces have their lower side on the right.",
   "georeference": {
    "transform": "none",
-   "note": "Positions carry the meshes' registration (0.3-0.7 m to the OSM outlines they were fitted to, plus OSM's own 3-5 m)."
+   "note": "Positions carry the cloud's registration to OpenStreetMap (0.3-0.7 m median in most sectors, up to 2 m and a few metres of regional shift; OSM's own 3-5 m)."
   },
   "notes": "Not read by the bake yet: for the level-network stage. Data: Instituto Nacional de Cultura, Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC 3.0."
  },
@@ -18,36 +18,56 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.545592,
-      -13.1631327
+      -72.5458564,
+      -13.1617722
      ],
      [
-      -72.5455854,
-      -13.1631423
+      -72.5457553,
+      -13.1618483
      ],
      [
-      -72.5455662,
-      -13.1631423
+      -72.5457576,
+      -13.161926
      ],
      [
-      -72.5455568,
-      -13.1631487
+      -72.545743,
+      -13.161981
      ],
      [
-      -72.545549,
-      -13.1631695
+      -72.545713,
+      -13.1620491
      ],
      [
-      -72.5455247,
-      -13.1631611
+      -72.5456874,
+      -13.1620862
      ],
      [
-      -72.5455177,
-      -13.163168
+      -72.5456767,
+      -13.1621222
      ],
      [
-      -72.5455162,
-      -13.1631853
+      -72.5456564,
+      -13.1621421
+     ],
+     [
+      -72.545655,
+      -13.1621507
+     ],
+     [
+      -72.5455245,
+      -13.1622619
+     ],
+     [
+      -72.5454947,
+      -13.1622651
+     ],
+     [
+      -72.5454705,
+      -13.1623025
+     ],
+     [
+      -72.5454447,
+      -13.1623066
      ]
     ]
    },
@@ -56,15 +76,16 @@
     "kind": "terrace",
     "label": "Retaining wall or platform edge, from the laser scan",
     "article": "machu-picchu",
-    "source": "cast2009",
-    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 1, z -19",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -10, z -137",
     "evidence": "measured",
+    "confidence": "high",
     "attributes": {
      "riser": {
-      "value": 1.62,
+      "value": 3.15,
       "status": "measured",
-      "source": "cast2009",
-      "note": "ground 1.5 m either side: 2441.16 above, 2439.54 below (datum from the elevation model)"
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2439.85 above, 2436.70 below (m a.s.l., datum from the elevation model)"
      }
     }
    }
@@ -75,16 +96,16 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.5454913,
-      -13.1631722
+      -72.5460443,
+      -13.1618174
      ],
      [
-      -72.5454885,
-      -13.1631599
+      -72.5460251,
+      -13.1618416
      ],
      [
-      -72.5454639,
-      -13.1631378
+      -72.5459936,
+      -13.1618559
      ]
     ]
    },
@@ -93,15 +114,16 @@
     "kind": "terrace",
     "label": "Retaining wall or platform edge, from the laser scan",
     "article": "machu-picchu",
-    "source": "cast2009",
-    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 9, z -19",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -50, z -165",
     "evidence": "measured",
+    "confidence": "high",
     "attributes": {
      "riser": {
-      "value": 2.48,
+      "value": 5.46,
       "status": "measured",
-      "source": "cast2009",
-      "note": "ground 1.5 m either side: 2440.12 above, 2437.64 below (datum from the elevation model)"
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2438.71 above, 2433.26 below (m a.s.l., datum from the elevation model)"
      }
     }
    }
@@ -112,12 +134,16 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.5444829,
-      -13.1634928
+      -72.5458775,
+      -13.1618461
      ],
      [
-      -72.5444857,
-      -13.163467
+      -72.5458059,
+      -13.1619196
+     ],
+     [
+      -72.5457837,
+      -13.1619689
      ]
     ]
    },
@@ -126,15 +152,16 @@
     "kind": "terrace",
     "label": "Retaining wall or platform edge, from the laser scan",
     "article": "machu-picchu",
-    "source": "cast2009",
-    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 117, z 17",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -28, z -157",
     "evidence": "measured",
+    "confidence": "high",
     "attributes": {
      "riser": {
-      "value": 1.48,
+      "value": 1.16,
       "status": "measured",
-      "source": "cast2009",
-      "note": "ground 1.5 m either side: 2428.77 above, 2427.29 below (datum from the elevation model)"
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2436.60 above, 2435.43 below (m a.s.l., datum from the elevation model)"
      }
     }
    }
@@ -145,12 +172,48 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.5447505,
-      -13.1636126
+      -72.545638,
+      -13.16185
      ],
      [
-      -72.5447781,
-      -13.1636352
+      -72.5456407,
+      -13.1618604
+     ],
+     [
+      -72.5456232,
+      -13.1618744
+     ],
+     [
+      -72.5456204,
+      -13.161883
+     ],
+     [
+      -72.5456276,
+      -13.1619122
+     ],
+     [
+      -72.5456172,
+      -13.1619196
+     ],
+     [
+      -72.5456226,
+      -13.1619663
+     ],
+     [
+      -72.5456137,
+      -13.1619824
+     ],
+     [
+      -72.5456161,
+      -13.1619919
+     ],
+     [
+      -72.5455861,
+      -13.1620134
+     ],
+     [
+      -72.5455831,
+      -13.162039
      ]
     ]
    },
@@ -159,10 +222,18 @@
     "kind": "terrace",
     "label": "Retaining wall or platform edge, from the laser scan",
     "article": "machu-picchu",
-    "source": "cast2009",
-    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 86, z 32",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -6, z -154",
     "evidence": "measured",
-    "attributes": {}
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2447.41 above, 2444.08 below (m a.s.l., datum from the elevation model)"
+     }
+    }
    }
   },
   {
@@ -171,12 +242,4734 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.5445221,
-      -13.1636126
+      -72.5457265,
+      -13.1618545
      ],
      [
-      -72.5444979,
-      -13.1636262
+      -72.5457145,
+      -13.161883
+     ],
+     [
+      -72.5457247,
+      -13.1619015
+     ],
+     [
+      -72.5457284,
+      -13.1619644
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-5",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -18, z -158",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.04,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2440.58 above, 2438.54 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455199,
+      -13.161897
+     ],
+     [
+      -72.5455328,
+      -13.1618798
+     ],
+     [
+      -72.5455446,
+      -13.16188
+     ],
+     [
+      -72.5455623,
+      -13.1618898
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-6",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 2, z -160",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 6.15,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2449.53 above, 2443.38 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459555,
+      -13.1619791
+     ],
+     [
+      -72.5459283,
+      -13.162027
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-7",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -41, z -147",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2433.29 above, 2430.31 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455623,
+      -13.1619817
+     ],
+     [
+      -72.5455469,
+      -13.1620021
+     ],
+     [
+      -72.5455277,
+      -13.1620081
+     ],
+     [
+      -72.5455185,
+      -13.1619983
+     ],
+     [
+      -72.5454931,
+      -13.1619938
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-8",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 3, z -147",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 0.85,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2451.49 above, 2450.64 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455791,
+      -13.162061
+     ],
+     [
+      -72.5455476,
+      -13.1620585
+     ],
+     [
+      -72.5455629,
+      -13.1620817
+     ],
+     [
+      -72.5455635,
+      -13.1621056
+     ],
+     [
+      -72.5455368,
+      -13.1621202
+     ],
+     [
+      -72.5455317,
+      -13.1621397
+     ],
+     [
+      -72.5455023,
+      -13.1621611
+     ],
+     [
+      -72.545387,
+      -13.1622741
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-9",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 4, z -133",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2447.34 above, 2444.38 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545302,
+      -13.1620319
+     ],
+     [
+      -72.5452948,
+      -13.162039
+     ],
+     [
+      -72.5452971,
+      -13.1620503
+     ],
+     [
+      -72.5452748,
+      -13.1620692
+     ],
+     [
+      -72.5452735,
+      -13.1620987
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-10",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 29, z -141",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2447.13 above, 2445.00 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454599,
+      -13.1620729
+     ],
+     [
+      -72.5454533,
+      -13.1621068
+     ],
+     [
+      -72.5454429,
+      -13.1621217
+     ],
+     [
+      -72.5454334,
+      -13.1621249
+     ],
+     [
+      -72.5454247,
+      -13.1621418
+     ],
+     [
+      -72.5454074,
+      -13.1621514
+     ],
+     [
+      -72.54537,
+      -13.1621475
+     ],
+     [
+      -72.545363,
+      -13.1621548
+     ],
+     [
+      -72.5453517,
+      -13.1621551
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-11",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 16, z -133",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.61,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2452.28 above, 2449.66 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545889,
+      -13.1620933
+     ],
+     [
+      -72.5458816,
+      -13.1621104
+     ],
+     [
+      -72.5458852,
+      -13.1621249
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-12",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -35, z -135",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2433.52 above, 2430.46 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456693,
+      -13.1622181
+     ],
+     [
+      -72.5456103,
+      -13.1622886
+     ],
+     [
+      -72.54561,
+      -13.1623013
+     ],
+     [
+      -72.5456223,
+      -13.1623239
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-13",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -7, z -116",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.49,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2434.16 above, 2432.68 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54558,
+      -13.162302
+     ],
+     [
+      -72.5456161,
+      -13.1623405
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-14",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -4, z -112",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2435.92 above, 2434.03 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447136,
+      -13.1623578
+     ],
+     [
+      -72.5447289,
+      -13.1623265
+     ],
+     [
+      -72.5447256,
+      -13.1623157
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-15",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 91, z -110",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2443.79 above, 2442.47 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456384,
+      -13.1623352
+     ],
+     [
+      -72.545649,
+      -13.1623393
+     ],
+     [
+      -72.5456569,
+      -13.162361
+     ],
+     [
+      -72.545673,
+      -13.1623705
+     ],
+     [
+      -72.5456882,
+      -13.1623628
+     ],
+     [
+      -72.5456952,
+      -13.1623664
+     ],
+     [
+      -72.5457007,
+      -13.1623895
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-16",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -12, z -107",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2435.80 above, 2432.82 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456926,
+      -13.1624641
+     ],
+     [
+      -72.5457108,
+      -13.1624885
+     ],
+     [
+      -72.5457132,
+      -13.1625435
+     ],
+     [
+      -72.545706,
+      -13.1625626
+     ],
+     [
+      -72.5457084,
+      -13.1625716
+     ],
+     [
+      -72.5457249,
+      -13.1625782
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-17",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -16, z -88",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.16,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2437.80 above, 2435.64 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455592,
+      -13.1625017
+     ],
+     [
+      -72.5455725,
+      -13.1624668
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-18",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -1, z -94",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.22,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2439.65 above, 2436.43 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456177,
+      -13.1625078
+     ],
+     [
+      -72.545613,
+      -13.1625432
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-19",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -6, z -89",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.27,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2439.79 above, 2438.52 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5440954,
+      -13.1626495
+     ],
+     [
+      -72.5441056,
+      -13.1626377
+     ],
+     [
+      -72.5441001,
+      -13.1626171
+     ],
+     [
+      -72.5441035,
+      -13.1626088
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-20",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 158, z -78",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 6.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2412.95 above, 2406.43 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459529,
+      -13.1626223
+     ],
+     [
+      -72.5459485,
+      -13.1626359
+     ],
+     [
+      -72.5459555,
+      -13.162641
+     ],
+     [
+      -72.5459558,
+      -13.1626531
+     ],
+     [
+      -72.5459689,
+      -13.162665
+     ],
+     [
+      -72.5459728,
+      -13.1626902
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-21",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -43, z -75",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.67,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2433.49 above, 2429.82 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5440954,
+      -13.1628846
+     ],
+     [
+      -72.5440964,
+      -13.1628683
+     ],
+     [
+      -72.5440825,
+      -13.162843
+     ],
+     [
+      -72.5440871,
+      -13.1628141
+     ],
+     [
+      -72.5440735,
+      -13.1627625
+     ],
+     [
+      -72.5440753,
+      -13.1627436
+     ],
+     [
+      -72.5440596,
+      -13.1626992
+     ],
+     [
+      -72.5440389,
+      -13.1626766
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-22",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 161, z -60",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.99,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2402.83 above, 2400.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455554,
+      -13.1627195
+     ],
+     [
+      -72.5455715,
+      -13.1626856
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-23",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -0, z -69",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.64,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2438.81 above, 2437.17 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5451256,
+      -13.1626917
+     ],
+     [
+      -72.5450718,
+      -13.1628273
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-24",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 50, z -63",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2443.37 above, 2440.17 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459913,
+      -13.1627052
+     ],
+     [
+      -72.5459758,
+      -13.1627193
+     ],
+     [
+      -72.5459782,
+      -13.1627459
+     ],
+     [
+      -72.5460132,
+      -13.1627463
+     ],
+     [
+      -72.5460233,
+      -13.1627601
+     ],
+     [
+      -72.5460177,
+      -13.1627819
+     ],
+     [
+      -72.5460259,
+      -13.1627874
+     ],
+     [
+      -72.5460126,
+      -13.1628394
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-25",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -48, z -63",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 9.6,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2433.46 above, 2423.86 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443615,
+      -13.1629765
+     ],
+     [
+      -72.544345,
+      -13.1629639
+     ],
+     [
+      -72.5443422,
+      -13.1629087
+     ],
+     [
+      -72.5443534,
+      -13.1628867
+     ],
+     [
+      -72.5443206,
+      -13.1628403
+     ],
+     [
+      -72.5443175,
+      -13.1628122
+     ],
+     [
+      -72.5443064,
+      -13.1627966
+     ],
+     [
+      -72.5443076,
+      -13.1627866
+     ],
+     [
+      -72.5443218,
+      -13.1627741
+     ],
+     [
+      -72.54432,
+      -13.1627641
+     ],
+     [
+      -72.5442984,
+      -13.162762
+     ],
+     [
+      -72.54429,
+      -13.162755
+     ],
+     [
+      -72.544265,
+      -13.1627049
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-26",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 134, z -56",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 5.12,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2427.46 above, 2422.34 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5440585,
+      -13.162862
+     ],
+     [
+      -72.5440576,
+      -13.1628466
+     ],
+     [
+      -72.5440309,
+      -13.1627783
+     ],
+     [
+      -72.5440314,
+      -13.1627499
+     ],
+     [
+      -72.5440097,
+      -13.1627101
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-27",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 165, z -60",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.09,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2400.35 above, 2397.25 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456622,
+      -13.1627467
+     ],
+     [
+      -72.5456845,
+      -13.1627241
+     ],
+     [
+      -72.5457501,
+      -13.162727
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-28",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -15, z -66",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.41,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2444.63 above, 2442.21 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441174,
+      -13.1630971
+     ],
+     [
+      -72.5440622,
+      -13.1629452
+     ],
+     [
+      -72.5440249,
+      -13.1629098
+     ],
+     [
+      -72.544014,
+      -13.1628258
+     ],
+     [
+      -72.5439992,
+      -13.1628135
+     ],
+     [
+      -72.5440039,
+      -13.1627819
+     ],
+     [
+      -72.5439955,
+      -13.1627555
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-29",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 166, z -50",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 4.73,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2399.18 above, 2394.45 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544529,
+      -13.1629404
+     ],
+     [
+      -72.5445129,
+      -13.1628507
+     ],
+     [
+      -72.5445189,
+      -13.1628412
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-30",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 113, z -50",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.61,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2437.96 above, 2434.34 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442984,
+      -13.1629502
+     ],
+     [
+      -72.5443021,
+      -13.1629407
+     ],
+     [
+      -72.5442984,
+      -13.1629049
+     ],
+     [
+      -72.5442884,
+      -13.1628718
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-31",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 137, z -46",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.57,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2421.66 above, 2419.09 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441393,
+      -13.1630677
+     ],
+     [
+      -72.5441062,
+      -13.1629532
+     ],
+     [
+      -72.5440885,
+      -13.1629411
+     ],
+     [
+      -72.5440632,
+      -13.1628736
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-32",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 158, z -41",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.91,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2401.35 above, 2399.44 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545613,
+      -13.163079
+     ],
+     [
+      -72.5456332,
+      -13.1630638
+     ],
+     [
+      -72.5456453,
+      -13.1630626
+     ],
+     [
+      -72.5456444,
+      -13.1630365
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-33",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -8, z -30",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 1.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2461.39 above, 2459.56 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441231,
+      -13.1631695
+     ],
+     [
+      -72.5441031,
+      -13.1631303
+     ],
+     [
+      -72.5441001,
+      -13.163113
+     ],
+     [
+      -72.5440885,
+      -13.1630983
+     ],
+     [
+      -72.5440939,
+      -13.1630873
+     ],
+     [
+      -72.5440862,
+      -13.163079
+     ],
+     [
+      -72.5440871,
+      -13.1630591
+     ],
+     [
+      -72.5440805,
+      -13.163044
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-34",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 159, z -26",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.88,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2399.01 above, 2395.12 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545831,
+      -13.1630892
+     ],
+     [
+      -72.5458747,
+      -13.1631508
+     ],
+     [
+      -72.545877,
+      -13.1631636
+     ],
+     [
+      -72.5458774,
+      -13.1631885
+     ],
+     [
+      -72.5458573,
+      -13.163183
+     ],
+     [
+      -72.5458507,
+      -13.1632015
+     ],
+     [
+      -72.5458385,
+      -13.1632031
+     ],
+     [
+      -72.5458356,
+      -13.1632242
+     ],
+     [
+      -72.5458253,
+      -13.1632281
+     ],
+     [
+      -72.5458359,
+      -13.1632482
+     ],
+     [
+      -72.5458237,
+      -13.1632499
+     ],
+     [
+      -72.5458329,
+      -13.1632694
+     ],
+     [
+      -72.5458135,
+      -13.1632886
+     ],
+     [
+      -72.5458406,
+      -13.163347
+     ],
+     [
+      -72.5458319,
+      -13.1633509
+     ],
+     [
+      -72.545796,
+      -13.1633453
+     ],
+     [
+      -72.5457906,
+      -13.1633635
+     ],
+     [
+      -72.5457726,
+      -13.1633725
+     ],
+     [
+      -72.5457509,
+      -13.1633679
+     ],
+     [
+      -72.5457628,
+      -13.1634121
+     ],
+     [
+      -72.5457523,
+      -13.1634161
+     ],
+     [
+      -72.5457551,
+      -13.1634298
+     ],
+     [
+      -72.5457094,
+      -13.1634157
+     ],
+     [
+      -72.545698,
+      -13.1634187
+     ],
+     [
+      -72.5456962,
+      -13.1634286
+     ],
+     [
+      -72.5456855,
+      -13.1634316
+     ],
+     [
+      -72.5456867,
+      -13.1634447
+     ],
+     [
+      -72.545664,
+      -13.1634609
+     ],
+     [
+      -72.5456172,
+      -13.1634573
+     ],
+     [
+      -72.5455959,
+      -13.1634639
+     ],
+     [
+      -72.5455864,
+      -13.1634911
+     ],
+     [
+      -72.5455675,
+      -13.163511
+     ],
+     [
+      -72.5455792,
+      -13.1635523
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-35",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -22, z 1",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2434.71 above, 2431.46 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5449765,
+      -13.1630926
+     ],
+     [
+      -72.5449626,
+      -13.1631084
+     ],
+     [
+      -72.5449419,
+      -13.1631062
+     ],
+     [
+      -72.544935,
+      -13.1631107
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-36",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 66, z -25",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.56,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2443.47 above, 2440.91 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442723,
+      -13.1635659
+     ],
+     [
+      -72.5442643,
+      -13.1635321
+     ],
+     [
+      -72.5442331,
+      -13.1634739
+     ],
+     [
+      -72.5442058,
+      -13.1634634
+     ],
+     [
+      -72.5442083,
+      -13.1634531
+     ],
+     [
+      -72.5441953,
+      -13.163447
+     ],
+     [
+      -72.5442028,
+      -13.1634264
+     ],
+     [
+      -72.5441927,
+      -13.1634197
+     ],
+     [
+      -72.54418,
+      -13.1633959
+     ],
+     [
+      -72.5442085,
+      -13.1633775
+     ],
+     [
+      -72.5442092,
+      -13.1633669
+     ],
+     [
+      -72.5442085,
+      -13.1633594
+     ],
+     [
+      -72.5441942,
+      -13.163354
+     ],
+     [
+      -72.5441889,
+      -13.1633357
+     ],
+     [
+      -72.544178,
+      -13.1633297
+     ],
+     [
+      -72.5441763,
+      -13.1633118
+     ],
+     [
+      -72.5441838,
+      -13.1632806
+     ],
+     [
+      -72.5441725,
+      -13.1632753
+     ],
+     [
+      -72.5441675,
+      -13.1632582
+     ],
+     [
+      -72.5441567,
+      -13.1632515
+     ],
+     [
+      -72.5441591,
+      -13.1632409
+     ],
+     [
+      -72.544123,
+      -13.1632323
+     ],
+     [
+      -72.5441291,
+      -13.1632221
+     ],
+     [
+      -72.5441739,
+      -13.1631989
+     ],
+     [
+      -72.5441536,
+      -13.1631867
+     ],
+     [
+      -72.5441462,
+      -13.163171
+     ],
+     [
+      -72.5441347,
+      -13.1631062
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-37",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 149, z 1",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 1.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2405.08 above, 2403.10 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453455,
+      -13.1634272
+     ],
+     [
+      -72.5453732,
+      -13.163391
+     ],
+     [
+      -72.5454171,
+      -13.1633902
+     ],
+     [
+      -72.5454284,
+      -13.1633764
+     ],
+     [
+      -72.5454287,
+      -13.1633566
+     ],
+     [
+      -72.5454361,
+      -13.1633402
+     ],
+     [
+      -72.5454329,
+      -13.1633187
+     ],
+     [
+      -72.5454603,
+      -13.1632908
+     ],
+     [
+      -72.5454672,
+      -13.1632243
+     ],
+     [
+      -72.5454754,
+      -13.1632183
+     ],
+     [
+      -72.5454745,
+      -13.1632081
+     ],
+     [
+      -72.5454841,
+      -13.1631924
+     ],
+     [
+      -72.5454956,
+      -13.1631877
+     ],
+     [
+      -72.5454941,
+      -13.1631574
+     ],
+     [
+      -72.5455808,
+      -13.1631363
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-38",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 12, z -5",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.51,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2451.70 above, 2448.19 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5444257,
+      -13.1632879
+     ],
+     [
+      -72.5444034,
+      -13.1631627
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-39",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 124, z -12",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 4.34,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2432.83 above, 2428.49 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458529,
+      -13.1634046
+     ],
+     [
+      -72.5458694,
+      -13.1634201
+     ],
+     [
+      -72.5458549,
+      -13.1634311
+     ],
+     [
+      -72.5458644,
+      -13.1634544
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-40",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -33, z 11",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.07,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2413.83 above, 2411.76 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447193,
+      -13.1634566
+     ],
+     [
+      -72.5446974,
+      -13.1634724
+     ],
+     [
+      -72.5445844,
+      -13.1634363
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-41",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 97, z 14",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.37,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2433.11 above, 2430.74 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455208,
+      -13.1634385
+     ],
+     [
+      -72.5455007,
+      -13.1634589
+     ],
+     [
+      -72.5455023,
+      -13.1634792
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-42",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 6, z 14",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.92,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2448.22 above, 2444.30 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544486,
+      -13.163492
+     ],
+     [
+      -72.5444622,
+      -13.163495
+     ],
+     [
+      -72.5444347,
+      -13.1634696
+     ],
+     [
+      -72.5444137,
+      -13.1634685
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-43",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 120, z 17",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.75,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2431.09 above, 2429.35 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5446328,
+      -13.1634792
+     ],
+     [
+      -72.5445496,
+      -13.1634724
+     ],
+     [
+      -72.544542,
+      -13.1634652
+     ],
+     [
+      -72.54453,
+      -13.1634779
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-44",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 108, z 16",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.01,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2431.44 above, 2428.43 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5448058,
+      -13.1635312
+     ],
+     [
+      -72.5447947,
+      -13.1635186
+     ],
+     [
+      -72.5447382,
+      -13.1634883
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-45",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 85, z 20",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.47,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2431.32 above, 2429.85 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447851,
+      -13.1635346
+     ],
+     [
+      -72.5447043,
+      -13.1635131
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-46",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 88, z 21",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2429.93 above, 2428.10 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443931,
+      -13.1635344
+     ],
+     [
+      -72.5443756,
+      -13.1635431
+     ],
+     [
+      -72.5443492,
+      -13.163581
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-47",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 129, z 25",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.41,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2423.66 above, 2422.25 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5446813,
+      -13.1638116
+     ],
+     [
+      -72.5447497,
+      -13.163645
+     ],
+     [
+      -72.544772,
+      -13.1636043
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-48",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 90, z 39",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.46,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2430.32 above, 2427.86 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458652,
+      -13.1636284
+     ],
+     [
+      -72.5458717,
+      -13.1636422
+     ],
+     [
+      -72.545881,
+      -13.1636411
+     ],
+     [
+      -72.5459037,
+      -13.1636643
+     ],
+     [
+      -72.545914,
+      -13.1636583
+     ],
+     [
+      -72.5459442,
+      -13.1636558
+     ],
+     [
+      -72.545971,
+      -13.1636642
+     ],
+     [
+      -72.5459821,
+      -13.1636759
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-49",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -39, z 36",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 1.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2402.43 above, 2400.44 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457929,
+      -13.1636913
+     ],
+     [
+      -72.5458083,
+      -13.1636884
+     ],
+     [
+      -72.5458126,
+      -13.1636973
+     ],
+     [
+      -72.5458379,
+      -13.1637119
+     ],
+     [
+      -72.5458366,
+      -13.1637245
+     ],
+     [
+      -72.5458581,
+      -13.1637426
+     ],
+     [
+      -72.5458483,
+      -13.1637618
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-50",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -29, z 43",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.26,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2410.01 above, 2406.75 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458587,
+      -13.1636759
+     ],
+     [
+      -72.5458898,
+      -13.1637098
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-51",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -34, z 40",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.65,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2406.14 above, 2403.49 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457653,
+      -13.1637053
+     ],
+     [
+      -72.5457782,
+      -13.163732
+     ],
+     [
+      -72.5458215,
+      -13.1637799
+     ],
+     [
+      -72.5458289,
+      -13.163808
+     ],
+     [
+      -72.5458391,
+      -13.1638116
+     ],
+     [
+      -72.5458429,
+      -13.1638206
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-52",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -27, z 49",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2412.32 above, 2410.46 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442892,
+      -13.1638545
+     ],
+     [
+      -72.5442384,
+      -13.1637262
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-53",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 140, z 51",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2410.68 above, 2406.70 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457514,
+      -13.1637365
+     ],
+     [
+      -72.5457537,
+      -13.163746
+     ],
+     [
+      -72.5457964,
+      -13.1637941
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-54",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -22, z 47",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.57,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2415.27 above, 2412.69 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5449857,
+      -13.163954
+     ],
+     [
+      -72.5449949,
+      -13.163928
+     ],
+     [
+      -72.5450826,
+      -13.1637799
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-55",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 58, z 62",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.07,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2446.65 above, 2444.58 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459558,
+      -13.1638206
+     ],
+     [
+      -72.545942,
+      -13.1638209
+     ],
+     [
+      -72.5459502,
+      -13.1638378
+     ],
+     [
+      -72.5459275,
+      -13.1638888
+     ],
+     [
+      -72.5458873,
+      -13.1639058
+     ],
+     [
+      -72.5458806,
+      -13.1639231
+     ],
+     [
+      -72.5458656,
+      -13.1639348
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-56",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -39, z 60",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2393.36 above, 2389.55 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457923,
+      -13.1638251
+     ],
+     [
+      -72.5458022,
+      -13.16384
+     ],
+     [
+      -72.5458033,
+      -13.1638681
+     ],
+     [
+      -72.5458214,
+      -13.1638613
+     ],
+     [
+      -72.5458342,
+      -13.1638723
+     ],
+     [
+      -72.5458476,
+      -13.1638711
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-57",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -28, z 58",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 5.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2414.33 above, 2408.41 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457413,
+      -13.1638197
+     ],
+     [
+      -72.5457762,
+      -13.1639031
+     ],
+     [
+      -72.5458074,
+      -13.1639382
+     ],
+     [
+      -72.545812,
+      -13.1639676
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-58",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -24, z 64",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.68,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2417.31 above, 2414.64 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5451206,
+      -13.1638794
+     ],
+     [
+      -72.545125,
+      -13.1639147
+     ],
+     [
+      -72.5451345,
+      -13.1639239
+     ],
+     [
+      -72.5451241,
+      -13.1639337
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-59",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 47, z 64",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.18,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2451.63 above, 2449.45 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457323,
+      -13.1639052
+     ],
+     [
+      -72.5457699,
+      -13.1639834
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-60",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -21, z 68",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2419.55 above, 2417.45 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456992,
+      -13.1639096
+     ],
+     [
+      -72.5457199,
+      -13.163951
+     ],
+     [
+      -72.5457131,
+      -13.1639803
+     ],
+     [
+      -72.5457259,
+      -13.1639931
+     ],
+     [
+      -72.545729,
+      -13.1640131
+     ],
+     [
+      -72.5457364,
+      -13.164019
+     ],
+     [
+      -72.5457693,
+      -13.1640175
+     ],
+     [
+      -72.5457759,
+      -13.1640464
+     ],
+     [
+      -72.5458191,
+      -13.1640452
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-61",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -20, z 74",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.17,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2422.19 above, 2420.02 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5449949,
+      -13.1639653
+     ],
+     [
+      -72.5450032,
+      -13.1639635
+     ],
+     [
+      -72.5450411,
+      -13.1639102
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-62",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 59, z 68",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.73,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2448.86 above, 2447.13 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5446628,
+      -13.1639518
+     ],
+     [
+      -72.5446295,
+      -13.1639422
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-63",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 99, z 68",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.43,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2430.78 above, 2429.35 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459562,
+      -13.1639513
+     ],
+     [
+      -72.5459535,
+      -13.1639704
+     ],
+     [
+      -72.5459669,
+      -13.1639744
+     ],
+     [
+      -72.5459786,
+      -13.1640292
+     ],
+     [
+      -72.5459744,
+      -13.1640397
+     ],
+     [
+      -72.5460005,
+      -13.1640527
+     ],
+     [
+      -72.5460005,
+      -13.1640648
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-64",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -45, z 75",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 4.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2386.53 above, 2382.23 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443122,
+      -13.1640331
+     ],
+     [
+      -72.5443353,
+      -13.1640188
+     ],
+     [
+      -72.5443392,
+      -13.1640098
+     ],
+     [
+      -72.5443499,
+      -13.1640068
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-65",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 133, z 76",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.01,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2414.52 above, 2412.50 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459525,
+      -13.1640304
+     ],
+     [
+      -72.5459441,
+      -13.1640644
+     ],
+     [
+      -72.5459043,
+      -13.1640726
+     ],
+     [
+      -72.5458893,
+      -13.1640975
+     ],
+     [
+      -72.5458775,
+      -13.1640995
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-66",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -38, z 82",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 1.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2393.48 above, 2392.40 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5445091,
+      -13.1642623
+     ],
+     [
+      -72.5445275,
+      -13.1642103
+     ],
+     [
+      -72.5446236,
+      -13.1640256
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-67",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 109, z 92",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.34,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2429.45 above, 2427.11 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544815,
+      -13.1641417
+     ],
+     [
+      -72.5448304,
+      -13.1640814
+     ],
+     [
+      -72.5448316,
+      -13.1640549
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-68",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 80, z 84",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.45,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2443.26 above, 2439.81 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5450937,
+      -13.1640757
+     ],
+     [
+      -72.5451076,
+      -13.1640806
+     ],
+     [
+      -72.5451116,
+      -13.1640996
+     ],
+     [
+      -72.5451264,
+      -13.164101
+     ],
+     [
+      -72.5451274,
+      -13.164112
+     ],
+     [
+      -72.5451112,
+      -13.1641281
+     ],
+     [
+      -72.5451173,
+      -13.1641357
+     ],
+     [
+      -72.5451523,
+      -13.1641512
+     ],
+     [
+      -72.545142,
+      -13.1642035
+     ],
+     [
+      -72.5451495,
+      -13.1642109
+     ],
+     [
+      -72.5451633,
+      -13.1642118
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-69",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 47, z 89",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.38,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2458.72 above, 2456.34 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453363,
+      -13.1641394
+     ],
+     [
+      -72.5453483,
+      -13.1641173
+     ],
+     [
+      -72.5453801,
+      -13.1640942
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-70",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 22, z 87",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2453.79 above, 2452.26 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5444599,
+      -13.1642005
+     ],
+     [
+      -72.5444691,
+      -13.1641974
+     ],
+     [
+      -72.5444852,
+      -13.1641756
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-71",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 118, z 95",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2426.67 above, 2423.81 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5452133,
+      -13.1641846
+     ],
+     [
+      -72.5452274,
+      -13.164195
+     ],
+     [
+      -72.545244,
+      -13.1641959
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-72",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 36, z 95",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.77,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2459.27 above, 2457.50 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447643,
+      -13.16437
+     ],
+     [
+      -72.544763,
+      -13.1643432
+     ],
+     [
+      -72.5447828,
+      -13.1642736
+     ],
+     [
+      -72.5447828,
+      -13.1642457
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-73",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 85, z 108",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.41,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2443.06 above, 2439.65 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447708,
+      -13.1644501
+     ],
+     [
+      -72.5447698,
+      -13.1644311
+     ],
+     [
+      -72.5448091,
+      -13.1642735
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-74",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 84, z 117",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.87,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2446.10 above, 2443.23 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5451149,
+      -13.1643022
+     ],
+     [
+      -72.5451545,
+      -13.1642855
+     ],
+     [
+      -72.5451755,
+      -13.164289
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-75",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 45, z 106",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.97,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2464.97 above, 2463.00 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455316,
+      -13.1642909
+     ],
+     [
+      -72.5455262,
+      -13.1643256
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-76",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 3, z 108",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 4.5,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2456.44 above, 2451.94 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441877,
+      -13.1644446
+     ],
+     [
+      -72.5443653,
+      -13.1643745
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-77",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 139, z 119",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.94,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2428.19 above, 2426.25 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5451195,
+      -13.1644559
+     ],
+     [
+      -72.5451133,
+      -13.1644296
+     ],
+     [
+      -72.5450972,
+      -13.1644183
+     ],
+     [
+      -72.5450953,
+      -13.1644096
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-78",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 49, z 121",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.37,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2465.64 above, 2463.26 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456236,
+      -13.1644453
+     ],
+     [
+      -72.545594,
+      -13.1644461
+     ],
+     [
+      -72.5455785,
+      -13.1644553
+     ],
+     [
+      -72.5455673,
+      -13.1644514
+     ],
+     [
+      -72.5455439,
+      -13.1644853
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-79",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -2, z 125",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.65,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2442.96 above, 2439.31 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5452883,
+      -13.1644202
+     ],
+     [
+      -72.5452954,
+      -13.1644479
+     ],
+     [
+      -72.5452902,
+      -13.164465
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-80",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 29, z 123",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2466.13 above, 2464.60 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443445,
+      -13.1645599
+     ],
+     [
+      -72.5444022,
+      -13.1645373
+     ],
+     [
+      -72.544476,
+      -13.1644944
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-81",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 125, z 133",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.29,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2437.80 above, 2435.52 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459942,
+      -13.1645232
+     ],
+     [
+      -72.5459988,
+      -13.1645635
+     ],
+     [
+      -72.5460112,
+      -13.164566
+     ],
+     [
+      -72.5460198,
+      -13.1645822
+     ],
+     [
+      -72.546032,
+      -13.1645851
+     ],
+     [
+      -72.5460337,
+      -13.1645948
+     ],
+     [
+      -72.546057,
+      -13.1646216
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-82",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -50, z 138",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 10.07,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2366.88 above, 2356.81 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545274,
+      -13.1645147
+     ],
+     [
+      -72.5452414,
+      -13.1645519
+     ],
+     [
+      -72.545244,
+      -13.164563
+     ],
+     [
+      -72.545233,
+      -13.1646246
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-83",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 34, z 136",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2467.36 above, 2465.40 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5452855,
+      -13.1645362
+     ],
+     [
+      -72.5452794,
+      -13.1645637
+     ],
+     [
+      -72.5452625,
+      -13.1645746
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-84",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 31, z 136",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.91,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2466.13 above, 2464.22 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453716,
+      -13.1645411
+     ],
+     [
+      -72.5453467,
+      -13.1645611
+     ],
+     [
+      -72.5453276,
+      -13.1645888
+     ],
+     [
+      -72.5453141,
+      -13.1645911
+     ],
+     [
+      -72.5453151,
+      -13.1646038
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-85",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 24, z 138",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 1.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2463.38 above, 2462.18 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54558,
+      -13.1645991
+     ],
+     [
+      -72.5455046,
+      -13.1646866
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-86",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 2, z 145",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 3.82,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2444.52 above, 2440.70 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5452754,
+      -13.164593
+     ],
+     [
+      -72.5452732,
+      -13.1646135
+     ],
+     [
+      -72.5452569,
+      -13.1646264
+     ],
+     [
+      -72.5452579,
+      -13.1646459
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-87",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 32, z 143",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 1.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2465.21 above, 2463.29 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544403,
+      -13.1646813
+     ],
+     [
+      -72.5445106,
+      -13.1646602
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-88",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 120, z 148",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 1.43,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2445.81 above, 2444.38 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5445367,
+      -13.1647657
+     ],
+     [
+      -72.544573,
+      -13.1647615
+     ],
+     [
+      -72.5445803,
+      -13.1647555
+     ],
+     [
+      -72.5445914,
+      -13.1647584
+     ],
+     [
+      -72.5445941,
+      -13.164744
+     ],
+     [
+      -72.5446187,
+      -13.1647302
+     ],
+     [
+      -72.5446206,
+      -13.1647166
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-89",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 105, z 157",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.05,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2453.24 above, 2451.19 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5446198,
+      -13.1647747
+     ],
+     [
+      -72.5446243,
+      -13.1647851
+     ],
+     [
+      -72.5446384,
+      -13.1647784
+     ],
+     [
+      -72.5446517,
+      -13.1647936
+     ],
+     [
+      -72.5446686,
+      -13.1647997
+     ],
+     [
+      -72.5446744,
+      -13.1648098
+     ],
+     [
+      -72.544698,
+      -13.164803
+     ],
+     [
+      -72.5447029,
+      -13.1648364
+     ],
+     [
+      -72.5447348,
+      -13.1648536
+     ],
+     [
+      -72.5447461,
+      -13.1648503
+     ],
+     [
+      -72.5447697,
+      -13.1648875
+     ],
+     [
+      -72.5447858,
+      -13.1648957
+     ],
+     [
+      -72.544791,
+      -13.1649065
+     ],
+     [
+      -72.5448337,
+      -13.164903
+     ],
+     [
+      -72.5448415,
+      -13.1649291
+     ],
+     [
+      -72.5448539,
+      -13.1649247
+     ],
+     [
+      -72.5448803,
+      -13.164933
+     ],
+     [
+      -72.544911,
+      -13.1649323
+     ],
+     [
+      -72.5449353,
+      -13.1649244
+     ],
+     [
+      -72.5449419,
+      -13.1649315
+     ],
+     [
+      -72.5449538,
+      -13.1649283
+     ],
+     [
+      -72.5449877,
+      -13.1649413
+     ],
+     [
+      -72.5450167,
+      -13.1649446
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-90",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 83, z 171",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.05,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2466.89 above, 2463.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453219,
+      -13.1647762
+     ],
+     [
+      -72.5452994,
+      -13.1647838
+     ],
+     [
+      -72.5452952,
+      -13.1647915
+     ],
+     [
+      -72.5452994,
+      -13.1648164
+     ],
+     [
+      -72.5452779,
+      -13.1648124
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-91",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 28, z 162",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2450.56 above, 2446.61 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5445198,
+      -13.164829
+     ],
+     [
+      -72.544536,
+      -13.164829
+     ],
+     [
+      -72.5445506,
+      -13.1648109
+     ],
+     [
+      -72.544562,
+      -13.1648103
+     ],
+     [
+      -72.5445726,
+      -13.1648245
+     ],
+     [
+      -72.5445982,
+      -13.16481
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-92",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 109, z 165",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.73,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2459.95 above, 2457.22 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5445706,
+      -13.1648561
+     ],
+     [
+      -72.5446005,
+      -13.1648395
+     ],
+     [
+      -72.5446081,
+      -13.1648426
+     ],
+     [
+      -72.544608,
+      -13.1648623
+     ],
+     [
+      -72.544619,
+      -13.1648821
+     ],
+     [
+      -72.5446536,
+      -13.1648765
+     ],
+     [
+      -72.5446703,
+      -13.164881
+     ],
+     [
+      -72.5446744,
+      -13.1648878
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-93",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 101, z 170",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 3.48,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2466.11 above, 2462.63 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5437587,
+      -13.1648498
+     ],
+     [
+      -72.5438394,
+      -13.1648644
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-94",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 191, z 169",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.39,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2438.95 above, 2436.56 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5438233,
+      -13.1649194
+     ],
+     [
+      -72.5438334,
+      -13.1649231
+     ],
+     [
+      -72.5438387,
+      -13.1649179
+     ],
+     [
+      -72.5438527,
+      -13.1649189
+     ],
+     [
+      -72.5438659,
+      -13.1648899
+     ],
+     [
+      -72.5438933,
+      -13.1648814
+     ],
+     [
+      -72.5438985,
+      -13.1648742
+     ],
+     [
+      -72.5439121,
+      -13.1648799
+     ],
+     [
+      -72.5439525,
+      -13.1648561
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-95",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 183, z 173",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2444.12 above, 2441.82 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5445097,
+      -13.1648805
+     ],
+     [
+      -72.5445183,
+      -13.1648787
+     ],
+     [
+      -72.544526,
+      -13.1648682
+     ],
+     [
+      -72.5445648,
+      -13.1648731
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-96",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 112, z 171",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 2.42,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2464.09 above, 2461.67 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5446744,
+      -13.164924
+     ],
+     [
+      -72.5446911,
+      -13.1649296
+     ],
+     [
+      -72.5447009,
+      -13.1649217
+     ],
+     [
+      -72.5447243,
+      -13.164933
+     ],
+     [
+      -72.5447366,
+      -13.1649285
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-97",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 93, z 177",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 1.72,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2470.70 above, 2468.98 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5437287,
+      -13.1649533
+     ],
+     [
+      -72.5437375,
+      -13.1649502
+     ],
+     [
+      -72.5437576,
+      -13.1649624
+     ],
+     [
+      -72.5437833,
+      -13.1649515
+     ],
+     [
+      -72.543811,
+      -13.1649484
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-98",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 195, z 179",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 4.56,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2447.76 above, 2443.20 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5449565,
+      -13.1649888
+     ],
+     [
+      -72.5450007,
+      -13.1649782
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-99",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 63, z 183",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2475.89 above, 2472.99 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447274,
+      -13.165028
+     ],
+     [
+      -72.5447701,
+      -13.1650404
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-100",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 88, z 188",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "riser": {
+      "value": 2.49,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2480.07 above, 2477.58 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456961,
+      -13.1657093
+     ],
+     [
+      -72.5457203,
+      -13.1657096
+     ],
+     [
+      -72.5457271,
+      -13.1657145
+     ],
+     [
+      -72.5457334,
+      -13.1657361
+     ],
+     [
+      -72.5457522,
+      -13.1657417
+     ],
+     [
+      -72.5457782,
+      -13.1657632
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-terrace-101",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -19, z 265",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "riser": {
+      "value": 21.24,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 1.5 m either side: 2481.75 above, 2460.51 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458714,
+      -13.1616778
+     ],
+     [
+      -72.5458875,
+      -13.1617021
+     ],
+     [
+      -72.5458737,
+      -13.1617451
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-1",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -34, z -179",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2445.57,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 6.31 m above the ground on the left side; 3.75 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456766,
+      -13.1617322
+     ],
+     [
+      -72.5457007,
+      -13.161736
+     ],
+     [
+      -72.5457076,
+      -13.1617428
+     ],
+     [
+      -72.5457107,
+      -13.1617647
+     ],
+     [
+      -72.5457284,
+      -13.1617948
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-2",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -16, z -174",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2443.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 5.35 m above the ground on the left side; 3.33 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456392,
+      -13.161834
+     ],
+     [
+      -72.5456227,
+      -13.1618464
+     ],
+     [
+      -72.5456207,
+      -13.1618557
+     ],
+     [
+      -72.5455992,
+      -13.1618627
+     ],
+     [
+      -72.5455963,
+      -13.1618828
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-3",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -6, z -163",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2449.27,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 6.36 m above the ground on the left side; 4.46 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455937,
+      -13.1619079
+     ],
+     [
+      -72.5456192,
+      -13.1619229
+     ],
+     [
+      -72.5456015,
+      -13.1619508
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-4",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -5, z -155",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2450.36,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.51 m above the ground on the left side; 4.13 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455317,
+      -13.1619542
+     ],
+     [
+      -72.5455445,
+      -13.1619776
+     ],
+     [
+      -72.5455554,
+      -13.161978
      ]
     ]
    },
@@ -185,10 +4978,2206 @@
     "kind": "wall",
     "label": "Wall, from the laser scan",
     "article": "machu-picchu",
-    "source": "cast2009",
-    "ref": "CAST 2009 scan, traced from the registered mesh (tools/cast/measure.py) near x 114, z 32",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 2, z -150",
     "evidence": "measured",
-    "attributes": {}
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2453.09,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.16 m above the ground on the left side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455134,
+      -13.1619793
+     ],
+     [
+      -72.5455196,
+      -13.1620017
+     ],
+     [
+      -72.5455316,
+      -13.1620164
+     ],
+     [
+      -72.5455451,
+      -13.1620134
+     ],
+     [
+      -72.5455577,
+      -13.1620275
+     ],
+     [
+      -72.5455623,
+      -13.1620435
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-6",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 2, z -146",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2452.26,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.44 m above the ground on the left side; 1.54 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455972,
+      -13.1620119
+     ],
+     [
+      -72.5455953,
+      -13.1620313
+     ],
+     [
+      -72.5455761,
+      -13.1620345
+     ],
+     [
+      -72.5455801,
+      -13.1620642
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-7",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -3, z -143",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2448.24,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 2.04 m above the ground on the left side; 6.66 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455133,
+      -13.1620514
+     ],
+     [
+      -72.5455239,
+      -13.1620571
+     ],
+     [
+      -72.5455193,
+      -13.1620684
+     ],
+     [
+      -72.5455346,
+      -13.162091
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-8",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 4, z -140",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2452.0,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 0.94 m above the ground on the left side; 2.05 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454138,
+      -13.1621114
+     ],
+     [
+      -72.5453997,
+      -13.1621227
+     ],
+     [
+      -72.5453801,
+      -13.1621204
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-9",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 18, z -134",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2454.45,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.90 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459527,
+      -13.1623505
+     ],
+     [
+      -72.5459913,
+      -13.1624098
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-10",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -45, z -105",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2436.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 5.07 m above the ground on the left side; 1.70 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459821,
+      -13.1624166
+     ],
+     [
+      -72.5459705,
+      -13.162446
+     ],
+     [
+      -72.5459728,
+      -13.1624595
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-11",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -45, z -98",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2437.61,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.50 m above the ground on the left side; 3.88 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545899,
+      -13.1624852
+     ],
+     [
+      -72.5459101,
+      -13.1625039
+     ],
+     [
+      -72.5459106,
+      -13.1625172
+     ],
+     [
+      -72.5459212,
+      -13.1625265
+     ],
+     [
+      -72.5459336,
+      -13.1625274
+     ],
+     [
+      -72.5459507,
+      -13.1625509
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-12",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -39, z -90",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2439.42,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.92 m above the ground on the left side; 3.57 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458806,
+      -13.162504
+     ],
+     [
+      -72.5458691,
+      -13.1625364
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-13",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -34, z -90",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2442.09,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 7.98 m above the ground on the left side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459751,
+      -13.1625296
+     ],
+     [
+      -72.5459829,
+      -13.1625541
+     ],
+     [
+      -72.5460036,
+      -13.1625575
+     ],
+     [
+      -72.546019,
+      -13.1625673
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-14",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -47, z -86",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2432.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.91 m above the ground on the left side; 1.90 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456992,
+      -13.1625417
+     ],
+     [
+      -72.5456822,
+      -13.1625748
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-15",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -14, z -85",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2439.38,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.02 m above the ground on the left side; 1.13 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458864,
+      -13.162546
+     ],
+     [
+      -72.5458869,
+      -13.1625534
+     ],
+     [
+      -72.5459156,
+      -13.1625762
+     ],
+     [
+      -72.5459094,
+      -13.1625969
+     ],
+     [
+      -72.5459204,
+      -13.1626121
+     ],
+     [
+      -72.5459037,
+      -13.1626249
+     ],
+     [
+      -72.5459221,
+      -13.1626388
+     ],
+     [
+      -72.5459256,
+      -13.1626575
+     ],
+     [
+      -72.5458967,
+      -13.1626856
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-16",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -38, z -80",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2443.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 7.13 m above the ground on the left side; 9.97 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458732,
+      -13.1625834
+     ],
+     [
+      -72.5458675,
+      -13.1626193
+     ],
+     [
+      -72.5458544,
+      -13.1626253
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-17",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -33, z -80",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2443.54,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 4.58 m above the ground on the left side; 2.03 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457958,
+      -13.1626523
+     ],
+     [
+      -72.5457803,
+      -13.162663
+     ],
+     [
+      -72.5457768,
+      -13.1626811
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-18",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -24, z -73",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2446.09,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 6.97 m above the ground on the left side; -0.05 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5460531,
+      -13.1626847
+     ],
+     [
+      -72.5460151,
+      -13.162709
+     ],
+     [
+      -72.5460097,
+      -13.1627286
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-19",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -51, z -69",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2429.84,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 0.86 m above the ground on the left side; 3.18 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5460497,
+      -13.1627173
+     ],
+     [
+      -72.5460328,
+      -13.1627254
+     ],
+     [
+      -72.5460297,
+      -13.1627369
+     ],
+     [
+      -72.5460051,
+      -13.1627444
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-20",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -51, z -66",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2427.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 2.03 m above the ground on the left side; 4.19 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545612,
+      -13.1631629
+     ],
+     [
+      -72.5456061,
+      -13.1631808
+     ],
+     [
+      -72.5455785,
+      -13.1632079
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-21",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -4, z -16",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2463.36,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 2.36 m above the ground on the left side; 3.94 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459529,
+      -13.1632328
+     ],
+     [
+      -72.5459521,
+      -13.1632441
+     ],
+     [
+      -72.5459359,
+      -13.1632599
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-22",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -42, z -9",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2423.36,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.47 m above the ground on the left side; 2.30 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545899,
+      -13.163261
+     ],
+     [
+      -72.545891,
+      -13.163261
+     ],
+     [
+      -72.5458829,
+      -13.1632723
+     ],
+     [
+      -72.5458557,
+      -13.1632744
+     ],
+     [
+      -72.545846,
+      -13.1632667
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-23",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -34, z -7",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2433.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 5.78 m above the ground on the left side; 11.80 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458675,
+      -13.1633089
+     ],
+     [
+      -72.545866,
+      -13.1633179
+     ],
+     [
+      -72.545832,
+      -13.1633437
+     ],
+     [
+      -72.5458312,
+      -13.1633617
+     ],
+     [
+      -72.5458371,
+      -13.1633891
+     ],
+     [
+      -72.5458593,
+      -13.163399
+     ],
+     [
+      -72.5458491,
+      -13.1634079
+     ],
+     [
+      -72.5458667,
+      -13.1634182
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-24",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -32, z 4",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2422.94,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.53 m above the ground on the left side; 6.97 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457929,
+      -13.1633198
+     ],
+     [
+      -72.5457753,
+      -13.1633292
+     ],
+     [
+      -72.5457745,
+      -13.1633436
+     ],
+     [
+      -72.5457607,
+      -13.1633503
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-25",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -23, z 1",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2438.46,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.82 m above the ground on the left side; 10.27 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457803,
+      -13.1634046
+     ],
+     [
+      -72.5457929,
+      -13.1634182
+     ],
+     [
+      -72.5457987,
+      -13.1634385
+     ],
+     [
+      -72.5458206,
+      -13.1634408
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-26",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -26, z 11",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2422.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.21 m above the ground on the left side; 4.54 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5445424,
+      -13.1634508
+     ],
+     [
+      -72.5445452,
+      -13.1634657
+     ],
+     [
+      -72.5445337,
+      -13.1634815
+     ],
+     [
+      -72.5445083,
+      -13.1634905
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-27",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 111, z 16",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2435.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 2.60 m above the ground on the left side; 4.89 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453286,
+      -13.1634559
+     ],
+     [
+      -72.5453178,
+      -13.1634815
+     ],
+     [
+      -72.545304,
+      -13.1634883
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-28",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 26, z 16",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2448.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 5.53 m above the ground on the left side; 2.34 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544553,
+      -13.1635783
+     ],
+     [
+      -72.544516,
+      -13.163581
+     ],
+     [
+      -72.5444991,
+      -13.1636239
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-29",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 112, z 29",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2431.28,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 6.58 m above the ground on the left side; 1.65 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5452025,
+      -13.1635915
+     ],
+     [
+      -72.5451841,
+      -13.1636149
+     ],
+     [
+      -72.5451587,
+      -13.1636217
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-30",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 41, z 31",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2454.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 8.57 m above the ground on the left side; 4.89 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459555,
+      -13.1639371
+     ],
+     [
+      -72.5459705,
+      -13.1639278
+     ],
+     [
+      -72.5459939,
+      -13.1639408
+     ],
+     [
+      -72.5460082,
+      -13.163957
+     ],
+     [
+      -72.546019,
+      -13.1639484
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-31",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -47, z 68",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2384.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.65 m above the ground on the left side; 5.08 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459692,
+      -13.1640539
+     ],
+     [
+      -72.5459625,
+      -13.1640591
+     ],
+     [
+      -72.5459567,
+      -13.1640852
+     ],
+     [
+      -72.5459152,
+      -13.1640852
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-32",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -42, z 82",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2394.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.56 m above the ground on the left side; 3.86 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458322,
+      -13.1641485
+     ],
+     [
+      -72.5458377,
+      -13.1641715
+     ],
+     [
+      -72.545846,
+      -13.1641801
+     ],
+     [
+      -72.5458575,
+      -13.1641795
+     ],
+     [
+      -72.5458613,
+      -13.1641889
+     ],
+     [
+      -72.5458867,
+      -13.1641959
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-33",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -32, z 94",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2410.23,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 0.61 m above the ground on the left side; 3.04 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457803,
+      -13.1641863
+     ],
+     [
+      -72.5457895,
+      -13.1641835
+     ],
+     [
+      -72.5458145,
+      -13.1641899
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-34",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -25, z 95",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2416.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 5.64 m above the ground on the left side; 6.66 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458913,
+      -13.1642125
+     ],
+     [
+      -72.5458732,
+      -13.1642222
+     ],
+     [
+      -72.5458483,
+      -13.1642163
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-35",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -34, z 98",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2412.11,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.84 m above the ground on the left side; 0.74 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459067,
+      -13.1642638
+     ],
+     [
+      -72.545876,
+      -13.1642655
+     ],
+     [
+      -72.5458598,
+      -13.1642733
+     ],
+     [
+      -72.5458537,
+      -13.1642871
+     ],
+     [
+      -72.5458428,
+      -13.1642737
+     ],
+     [
+      -72.5458327,
+      -13.1642819
+     ],
+     [
+      -72.5458037,
+      -13.1642788
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-36",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -32, z 104",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2419.52,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.78 m above the ground on the left side; 4.53 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5452994,
+      -13.1643022
+     ],
+     [
+      -72.5452694,
+      -13.1643293
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-37",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 30, z 109",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2463.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.14 m above the ground on the left side; 2.20 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545324,
+      -13.164418
+     ],
+     [
+      -72.5453117,
+      -13.1644311
+     ],
+     [
+      -72.5452821,
+      -13.1644367
+     ],
+     [
+      -72.5452779,
+      -13.1644461
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-38",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 28, z 122",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2467.58,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 2.18 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443676,
+      -13.1644367
+     ],
+     [
+      -72.5443353,
+      -13.1644492
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-39",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 131, z 123",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2434.48,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 4.58 m above the ground on the left side; 1.78 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453621,
+      -13.1644474
+     ],
+     [
+      -72.5453916,
+      -13.1644718
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-40",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 20, z 125",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2464.36,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.47 m above the ground on the left side; 2.42 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5450918,
+      -13.1645577
+     ],
+     [
+      -72.5450964,
+      -13.164526
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-41",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 50, z 134",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2466.33,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.20 m above the ground on the left side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453286,
+      -13.1645476
+     ],
+     [
+      -72.5453169,
+      -13.1645604
+     ],
+     [
+      -72.545314,
+      -13.164581
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-42",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 26, z 136",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2466.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 2.11 m above the ground on the left side; 1.08 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453829,
+      -13.1647372
+     ],
+     [
+      -72.5453715,
+      -13.1647516
+     ],
+     [
+      -72.5453593,
+      -13.1647496
+     ],
+     [
+      -72.5453501,
+      -13.1647657
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-43",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 21, z 157",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2449.26,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.10 m above the ground on the left side; 5.33 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5452932,
+      -13.1647657
+     ],
+     [
+      -72.5453163,
+      -13.1647981
+     ],
+     [
+      -72.5453032,
+      -13.1648109
+     ],
+     [
+      -72.5453086,
+      -13.1648169
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-44",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 28, z 162",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2450.51,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 1.88 m above the ground on the left side; 4.45 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5450245,
+      -13.1650234
+     ],
+     [
+      -72.545,
+      -13.1650608
+     ],
+     [
+      -72.5449972,
+      -13.1650777
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-45",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 60, z 191",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2478.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); -0.78 m above the ground on the left side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5450872,
+      -13.165037
+     ],
+     [
+      -72.5450941,
+      -13.1650438
+     ],
+     [
+      -72.5451195,
+      -13.165046
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-46",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 50, z 189",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2468.46,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 8.29 m above the ground on the left side; 4.29 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5449473,
+      -13.1650732
+     ],
+     [
+      -72.5449508,
+      -13.165099
+     ],
+     [
+      -72.544958,
+      -13.1651048
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-47",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 66, z 195",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2477.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 2.64 m above the ground on the left side; 6.08 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455531,
+      -13.1654349
+     ],
+     [
+      -72.5455512,
+      -13.165444
+     ],
+     [
+      -72.5455316,
+      -13.1654575
+     ],
+     [
+      -72.5455462,
+      -13.1654779
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-48",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 2, z 235",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2440.15,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 3.61 m above the ground on the left side; 16.75 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458003,
+      -13.1654648
+     ],
+     [
+      -72.5458186,
+      -13.1654877
+     ],
+     [
+      -72.5458183,
+      -13.165496
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-49",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -27, z 238",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2390.21,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); -0.14 m above the ground on the left side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457348,
+      -13.165481
+     ],
+     [
+      -72.5457172,
+      -13.1654905
+     ],
+     [
+      -72.5457076,
+      -13.1655095
+     ],
+     [
+      -72.5456984,
+      -13.1655118
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-50",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -17, z 240",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2412.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 6.47 m above the ground on the left side; 24.31 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5460436,
+      -13.165556
+     ],
+     [
+      -72.5460374,
+      -13.1655661
+     ],
+     [
+      -72.546042,
+      -13.1655759
+     ],
+     [
+      -72.5460382,
+      -13.1655849
+     ],
+     [
+      -72.546019,
+      -13.1655955
+     ],
+     [
+      -72.5460113,
+      -13.1656098
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-51",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -51, z 249",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2363.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 13.93 m above the ground on the left side; 2.20 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545643,
+      -13.1656226
+     ],
+     [
+      -72.545673,
+      -13.1656407
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-52",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -11, z 254",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2475.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459094,
+      -13.1656339
+     ],
+     [
+      -72.5459175,
+      -13.1656655
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-53",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -38, z 256",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2416.12,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545896,
+      -13.165664
+     ],
+     [
+      -72.5458806,
+      -13.1656881
+     ],
+     [
+      -72.5458714,
+      -13.1656927
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-54",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -35, z 260",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "top": {
+      "value": 2443.49,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 10.22 m above the ground on the left side; 13.17 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459213,
+      -13.1657454
+     ],
+     [
+      -72.5459355,
+      -13.1657343
+     ],
+     [
+      -72.545949,
+      -13.1657575
+     ],
+     [
+      -72.545971,
+      -13.1657469
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-wall-55",
+    "kind": "wall",
+    "label": "Wall, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -42, z 267",
+    "evidence": "measured",
+    "confidence": "medium",
+    "attributes": {
+     "top": {
+      "value": 2420.01,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "median of the wall-top cells, m a.s.l. (2005 state; datum from the elevation model); 15.83 m above the ground on the left side; 20.85 m above the ground on the right side"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454789,
+      -13.1633769
+     ],
+     [
+      -72.5454456,
+      -13.163393
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-stair-1",
+    "kind": "path",
+    "label": "Stair, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 11, z 6",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 2.0,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "width of the sloping strip in the 0.5 m grid"
+     }
+    },
+    "note": "top 2452.10, bottom 2449.88 m a.s.l., length 4.0 m along the fall line; steps not resolved"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442683,
+      -13.1638524
+     ],
+     [
+      -72.5442192,
+      -13.1638899
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-stair-2",
+    "kind": "path",
+    "label": "Stair, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 143, z 60",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 4.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "width of the sloping strip in the 0.5 m grid"
+     }
+    },
+    "note": "top 2409.44, bottom 2408.98 m a.s.l., length 6.8 m along the fall line; steps not resolved"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459844,
+      -13.1644505
+     ],
+     [
+      -72.5460079,
+      -13.1644007
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-stair-3",
+    "kind": "path",
+    "label": "Stair, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x -47, z 121",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 1.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "width of the sloping strip in the 0.5 m grid"
+     }
+    },
+    "note": "top 2368.58, bottom 2363.48 m a.s.l., length 6.1 m along the fall line; 31 steps found, riser 0.2 m, tread 0.16 m"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5447405,
+      -13.1650494
+     ],
+     [
+      -72.54477,
+      -13.1650315
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-stair-4",
+    "kind": "path",
+    "label": "Stair, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from the 0.5 m ground grid (tools/cast/measure_cloud.py) near x 87, z 189",
+    "evidence": "measured",
+    "confidence": "high",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 2.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "width of the sloping strip in the 0.5 m grid"
+     }
+    },
+    "note": "top 2480.54, bottom 2478.87 m a.s.l., length 3.8 m along the fall line; steps not resolved"
    }
   }
  ]

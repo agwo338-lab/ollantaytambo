@@ -1,0 +1,521 @@
+{
+ "level": [
+  [
+   0.9997740960226763,
+   6.360598493766916e-05,
+   -0.021254478970776876
+  ],
+  [
+   6.360598493766916e-05,
+   0.9999820909690577,
+   0.0059844544805698055
+  ],
+  [
+   0.021254478970776876,
+   -0.0059844544805698055,
+   0.999756186991734
+  ]
+ ],
+ "theta": 21.76809771384598,
+ "t": [
+  180.4011575462336,
+  -142.44183711083082,
+  2432.731201171875
+ ],
+ "levelling": {
+  "patches": 17998,
+  "in_mode": 4750,
+  "tilt_deg": 1.2652457612267938,
+  "azimuth_raw_deg": -15.725204556078731,
+  "halves_deg": 0.008896708951956942
+ },
+ "datum": {
+  "method": "Copernicus GLO-30 nodes inside the llaqta, over open ground",
+  "nodes": 11,
+  "median": 2432.73,
+  "sd": 1.66,
+  "p10": 2429.74,
+  "p90": 2433.6,
+  "all_covered_nodes": {
+   "n": 50,
+   "median": 2431.36,
+   "sd": 12.07
+  }
+ },
+ "plan": {
+  "init": {
+   "theta": 20.8,
+   "t": [
+    179.0,
+    -145.5
+   ]
+  },
+  "control": "OSM building outlines, walls and retaining walls inside the llaqta box",
+  "inliers": 26158,
+  "osm_to_cloud_median_m": 0.59,
+  "osm_to_cloud_within_1m": 0.61,
+  "osm_to_cloud_within_2m": 0.74,
+  "buildings_to_cloud_median_m": 0.65,
+  "buildings_to_cloud_within_1m": 0.61,
+  "buildings_only_fit": {
+   "theta": 22.064,
+   "t": [
+    180.89,
+    -142.61
+   ]
+  },
+  "free_scale_fit": {
+   "scale": 0.9441,
+   "theta": 21.018,
+   "t": [
+    173.65,
+    -139.84
+   ],
+   "note": "OSM prefers a cloud shrunk by this factor; the laser scale is held (2009 meshes fit the cloud at 1.0000-1.0003)"
+  },
+  "regions": {
+   "Sacred Rock and north plaza": {
+    "osm_samples": 2896,
+    "ways": 12,
+    "median_m": 1.62,
+    "within_1m": 0.39,
+    "within_2m": 0.59,
+    "region_shift_m": [
+     6.14,
+     -6.36
+    ]
+   },
+   "Main Plaza": {
+    "osm_samples": 11004,
+    "ways": 41,
+    "median_m": 0.45,
+    "within_1m": 0.66,
+    "within_2m": 0.87,
+    "region_shift_m": [
+     -2.21,
+     -1.15
+    ]
+   },
+   "Intihuatana and western terraces": {
+    "osm_samples": 5483,
+    "ways": 23,
+    "median_m": 0.24,
+    "within_1m": 0.94,
+    "within_2m": 0.97,
+    "region_shift_m": [
+     0.46,
+     0.41
+    ]
+   },
+   "Sacred Plaza and Principal Temple": {
+    "osm_samples": 5142,
+    "ways": 20,
+    "median_m": 2.2,
+    "within_1m": 0.38,
+    "within_2m": 0.48,
+    "region_shift_m": [
+     -0.06,
+     -0.72
+    ]
+   },
+   "Eastern group (Three Doorways, Mortars)": {
+    "osm_samples": 19945,
+    "ways": 74,
+    "median_m": 0.72,
+    "within_1m": 0.58,
+    "within_2m": 0.76,
+    "region_shift_m": [
+     -0.17,
+     -0.7
+    ]
+   },
+   "Condor and Pisonay": {
+    "osm_samples": 4825,
+    "ways": 23,
+    "median_m": 0.33,
+    "within_1m": 0.78,
+    "within_2m": 0.94,
+    "region_shift_m": [
+     -1.71,
+     -1.69
+    ]
+   },
+   "Royal Residence and Torreon": {
+    "osm_samples": 6830,
+    "ways": 34,
+    "median_m": 0.29,
+    "within_1m": 0.87,
+    "within_2m": 0.99,
+    "region_shift_m": [
+     -0.24,
+     1.58
+    ]
+   },
+   "Southern group and main gate": {
+    "osm_samples": 3335,
+    "ways": 15,
+    "median_m": 0.31,
+    "within_1m": 0.76,
+    "within_2m": 0.91,
+    "region_shift_m": [
+     -0.63,
+     2.95
+    ]
+   },
+   "Eastern agricultural terraces": {
+    "osm_samples": 21476,
+    "ways": 50,
+    "median_m": 1.1,
+    "within_1m": 0.48,
+    "within_2m": 0.6,
+    "region_shift_m": [
+     0.06,
+     0.22
+    ]
+   },
+   "Guardhouse and upper agricultural terraces": {
+    "osm_samples": 3328,
+    "ways": 10,
+    "median_m": 0.5,
+    "within_1m": 0.77,
+    "within_2m": 0.97,
+    "region_shift_m": [
+     1.05,
+     -1.55
+    ]
+   }
+  }
+ },
+ "meshes": {
+  "Intiwatana": {
+   "ncc": 0.516,
+   "coarse_peaks": [
+    [
+     0.516,
+     200.0
+    ],
+    [
+     0.459,
+     176.0
+    ],
+    [
+     0.401,
+     184.0
+    ]
+   ],
+   "peak_used_deg": 200.0,
+   "correction": {
+    "rotation_deg": -159.94,
+    "shift_E": -5.13,
+    "shift_N": -12.21,
+    "shift_up": 19.77
+   },
+   "tilt_vs_cloud_deg": 0.56,
+   "within_10cm": 0.896,
+   "median_distance_m": 0.031,
+   "free_scale": 1.0004,
+   "free_scale_within_10cm": 0.896,
+   "placed": true,
+   "affine_from_2009_scene_ENU": {
+    "A": [
+     [
+      -0.9392803,
+      0.3430114,
+      -0.0097816
+     ],
+     [
+      -0.3430328,
+      -0.9393232,
+      0.0005512
+     ],
+     [
+      -0.008999,
+      0.0038731,
+      0.999952
+     ]
+    ],
+    "b": [
+     10.1861,
+     47.1947,
+     19.774
+    ],
+    "note": "ENU_cloud = A . ENU_2009 + b, where ENU_2009 = (x, -z, y) of register.apply(registration.json[name], v)"
+   }
+  },
+  "Main_Temple": {
+   "ncc": 0.751,
+   "coarse_peaks": [
+    [
+     0.751,
+     356.0
+    ],
+    [
+     0.463,
+     176.0
+    ],
+    [
+     0.399,
+     262.0
+    ]
+   ],
+   "peak_used_deg": 356.0,
+   "correction": {
+    "rotation_deg": -1.49,
+    "shift_E": -3.01,
+    "shift_N": 8.93,
+    "shift_up": 4.69
+   },
+   "tilt_vs_cloud_deg": 3.84,
+   "within_10cm": 0.804,
+   "median_distance_m": 0.034,
+   "free_scale": 1.00027,
+   "free_scale_within_10cm": 0.804,
+   "placed": true,
+   "affine_from_2009_scene_ENU": {
+    "A": [
+     [
+      0.9978332,
+      0.0278061,
+      0.0596307
+     ],
+     [
+      -0.0260332,
+      0.9992016,
+      -0.0303041
+     ],
+     [
+      -0.0604257,
+      0.0286861,
+      0.9977604
+     ]
+    ],
+    "b": [
+     -147.888,
+     83.3954,
+     11.9955
+    ],
+    "note": "ENU_cloud = A . ENU_2009 + b, where ENU_2009 = (x, -z, y) of register.apply(registration.json[name], v)"
+   }
+  },
+  "Water_Room": {
+   "ncc": 0.607,
+   "coarse_peaks": [
+    [
+     0.772,
+     138.0
+    ],
+    [
+     0.613,
+     10.0
+    ],
+    [
+     0.607,
+     8.0
+    ]
+   ],
+   "peak_used_deg": 8.0,
+   "correction": {
+    "rotation_deg": 7.78,
+    "shift_E": -23.62,
+    "shift_N": -15.24,
+    "shift_up": 3.12
+   },
+   "tilt_vs_cloud_deg": 1.13,
+   "within_10cm": 0.292,
+   "median_distance_m": 0.527,
+   "free_scale": 0.37934,
+   "free_scale_within_10cm": 0.435,
+   "placed": false,
+   "affine_from_2009_scene_ENU": {
+    "A": [
+     [
+      0.9906093,
+      -0.1355104,
+      0.0181695
+     ],
+     [
+      0.1353886,
+      0.9907621,
+      0.0077758
+     ],
+     [
+      -0.0190553,
+      -0.0052429,
+      0.9998047
+     ]
+    ],
+    "b": [
+     -66.2173,
+     -48.878,
+     5.6935
+    ],
+    "note": "ENU_cloud = A . ENU_2009 + b, where ENU_2009 = (x, -z, y) of register.apply(registration.json[name], v)"
+   }
+  },
+  "Knob_Room": {
+   "ncc": 0.84,
+   "coarse_peaks": [
+    [
+     0.84,
+     0.0
+    ],
+    [
+     0.801,
+     150.0
+    ],
+    [
+     0.794,
+     182.0
+    ]
+   ],
+   "peak_used_deg": 0.0,
+   "correction": {
+    "rotation_deg": 1.33,
+    "shift_E": -0.52,
+    "shift_N": 3.91,
+    "shift_up": 4.98
+   },
+   "tilt_vs_cloud_deg": 0.73,
+   "within_10cm": 0.298,
+   "median_distance_m": 0.322,
+   "free_scale": 0.93999,
+   "free_scale_within_10cm": 0.363,
+   "placed": false,
+   "affine_from_2009_scene_ENU": {
+    "A": [
+     [
+      0.9996986,
+      -0.0230776,
+      0.0083687
+     ],
+     [
+      0.0231583,
+      0.999685,
+      -0.0096755
+     ],
+     [
+      -0.0081428,
+      0.0098664,
+      0.9999182
+     ]
+    ],
+    "b": [
+     -20.847,
+     25.4077,
+     5.8922
+    ],
+    "note": "ENU_cloud = A . ENU_2009 + b, where ENU_2009 = (x, -z, y) of register.apply(registration.json[name], v)"
+   }
+  },
+  "Temple_Sun": {
+   "ncc": 0.554,
+   "coarse_peaks": [
+    [
+     0.554,
+     210.0
+    ],
+    [
+     0.499,
+     194.0
+    ],
+    [
+     0.484,
+     36.0
+    ]
+   ],
+   "peak_used_deg": 210.0,
+   "correction": {
+    "rotation_deg": -154.51,
+    "shift_E": 7.75,
+    "shift_N": 49.55,
+    "shift_up": -11.03
+   },
+   "tilt_vs_cloud_deg": 4.27,
+   "within_10cm": 0.079,
+   "median_distance_m": 0.963,
+   "free_scale": 0.0,
+   "free_scale_within_10cm": 1.0,
+   "placed": false,
+   "affine_from_2009_scene_ENU": {
+    "A": [
+     [
+      -0.9007644,
+      0.4322695,
+      0.0420313
+     ],
+     [
+      -0.4295018,
+      -0.9009726,
+      0.0614535
+     ],
+     [
+      0.0644335,
+      0.0373026,
+      0.9972246
+     ]
+    ],
+    "b": [
+     107.6632,
+     -224.8462,
+     -6.7008
+    ],
+    "note": "ENU_cloud = A . ENU_2009 + b, where ENU_2009 = (x, -z, y) of register.apply(registration.json[name], v)"
+   }
+  },
+  "Temple_Condor": {
+   "ncc": 0.595,
+   "coarse_peaks": [
+    [
+     0.595,
+     342.0
+    ],
+    [
+     0.229,
+     256.0
+    ],
+    [
+     0.209,
+     24.0
+    ]
+   ],
+   "peak_used_deg": 342.0,
+   "correction": {
+    "rotation_deg": -18.03,
+    "shift_E": -0.99,
+    "shift_N": 2.59,
+    "shift_up": 2.24
+   },
+   "tilt_vs_cloud_deg": 0.45,
+   "within_10cm": 0.687,
+   "median_distance_m": 0.036,
+   "free_scale": 0.99998,
+   "free_scale_within_10cm": 0.687,
+   "placed": true,
+   "affine_from_2009_scene_ENU": {
+    "A": [
+     [
+      0.9508855,
+      0.3095425,
+      -0.0003571
+     ],
+     [
+      -0.3095356,
+      0.9508552,
+      -0.0078856
+     ],
+     [
+      -0.0021014,
+      0.0076088,
+      0.9999688
+     ]
+    ],
+    "b": [
+     15.8059,
+     54.7283,
+     2.8085
+    ],
+    "note": "ENU_cloud = A . ENU_2009 + b, where ENU_2009 = (x, -z, y) of register.apply(registration.json[name], v)"
+   }
+  }
+ }
+}

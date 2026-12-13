@@ -5,67 +5,92 @@ the level-network stage. The bake does not read this folder yet.
 
 Data: Instituto Nacional de Cultura, Center for Advanced Spatial Technologies
 (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC
-3.0 (`cast2009` in `src/shared/sources.js`). The scans themselves are not
-committed; these are numbers and traced lines derived from them.
+3.0 (`cast2005`, with `cast2009`, in `src/shared/sources.js`). The scans
+themselves are not committed; these are numbers and traced lines derived from
+them. Research notes: `research/machu-picchu/2026-12-13-cast-whole-site.md`
+(this dataset) and `2026-12-12-cast-levels.md` (the first, mesh-only one).
 
 ## What was measured
 
-The six OBJ meshes CAST publishes (Principal Temple, Intiwatana, Temple of the
-Sun, Temple of the Condor with the Plaza del Pisonay, Water Mirrors Room, Knob
-Room; 50 % resolution). They cover about 0.2 ha of the llaqta's 11.5 ha: six
-patches in the hanan core and the Condor/Mortars sector, none of the Main
-Plaza, the fountains, the urban terraces outside them or the agricultural
-sector. The whole-site point cloud (`cast2005`, 2005) could not be read: the
-copy served since 2024 is corrupted (see
-`research/machu-picchu/2026-12-12-cast-levels.md`).
+The registered 2005 cloud from tDAR (doi:10.6067/XCV8H70GPJ,
+`MP2005_GR.txt`: 78,937,589 points from six Optech ILRIS-3D stations, 5–8
+July 2005, registered in PolyWorks with a 0.016 m global error), merged with
+three of the six 2009 OBJ meshes that fit it to within 10 cm (Intiwatana,
+Principal Temple, Temple of the Condor with the Plaza del Pisonay; the Temple
+of the Sun, Water Mirrors and Knob Room meshes did not fit and are left out).
+
+Coverage: the 0.5 m ground grid has ground in 4.2 ha of the 11.5 ha OSM
+outline (37 % of its cells); by sector, the Main Plaza 82 %, Condor and
+Pisonay 76 %, Intihuatana and the western terraces 73 %, Sacred Rock and the
+north plaza 65 %, Royal Residence and Torreón 56 %, Sacred Plaza 48 %,
+southern group and main gate 46 %, Guardhouse and upper agricultural
+terraces 39 %, eastern group 38 %, eastern agricultural terraces 28 %. Inside
+buildings the floors are seen where the scanners looked over the walls; the
+narrow stairs, the dry moat and the lower eastern terraces are mostly holes.
+On the agricultural terraces the cloud sees the risers well and the treads
+in strips.
 
 ## Files
 
 | File | Content |
 |---|---|
-| `cast-ground.png` | 16-bit grey, 0.5 m grid: the built surface per cell (floor, tread, plaza, ground), in cm above `grid.base`; 0 = no data |
+| `cast-ground.png` | 16-bit grey, 0.5 m grid: the built surface per cell (floor, tread, plaza, ground: the lowest dense surface, walls and vegetation removed), in cm above `grid.base`; 0 = no data or outside the outline |
 | `cast-top.png` | the same grid and coding: the highest dense surface per cell (wall tops) |
-| `cast-mask.png` | 8-bit: 0 no data, 1 ground, 2 edge (a wall foot or step inside the cell; the ground value is the lowest dense surface), 3 wall top (no ground seen), 4 vegetation or overhang |
-| `cast-levels.json` | the grid header (`grid`: `x0`, `z0`, `res`, `width`, `height`, `base`), the datum, each mesh's registration (`meshes`: transform, fit residuals, levelling, the rotation chosen and why, confidence) and per-feature levels (`features`) |
-| `cast-structures.geojson` | retaining walls, platform edges and walls the meshes show that OpenStreetMap does not trace; the feature layers' format (`../features/README.md`), source `cast2009` |
+| `cast-mask.png` | 8-bit: 0 no data, 1 ground, 2 edge (a wall foot or step in the cell; ground is its lowest dense surface), 3 wall top (no ground seen), 4 vegetation or overhang, 5 outside the llaqta outline (OSM way 157376572) |
+| `cast-levels.json` | the grid header (`grid`), the cloud's registration (`registration`: levelling, rotation, offset, datum, plan fit and residuals per sector), the 2009 meshes' fit to the cloud (`meshes_2009`), coverage, and per-feature levels (`features`) |
+| `cast-structures.geojson` | retaining walls, platform edges, walls and stairs the cloud shows that OpenStreetMap does not trace, in the feature layers' format (`../features/README.md`), source `cast2005`, each with a `confidence` (high: a clean line; medium: a ragged one) |
 
-Grid: cell `(row j, column i)` covers scene x `x0 + i·res … x0 + (i+1)·res`
-and z `z0 + j·res … z0 + (j+1)·res` (rows north to south). A value `v > 0`
-is the height `base + v / 100` m.
+Grid: 884 × 1272 cells; cell `(row j, column i)` covers scene x
+`x0 + i·res … x0 + (i+1)·res` and z `z0 + j·res … z0 + (j+1)·res` (rows north
+to south), with `x0` −190, `z0` −200, `res` 0.5. A value `v > 0` is the height
+`base + v / 100` m, `base` 2,300.
 
-Per-feature records (`features`), each with `key` (layer:id), `kind`, the
-meshes it lies in and the lowest of their registration confidences:
+Per-feature records (`features`), each with `key` (layer:id) and `kind`, for
+every claim, platform, terrace wall and stair in the site's feature layers:
 
 - `claim`, `platform`: `measured` (median, p10, p90 and count of ground cells
   inside the outline, shrunk 0.6 m for claims to keep off the walls),
   `coverage` (share of the outline with data), `model` (the same statistic on
-  the current build's ground) and, for claims, `model_floor` (the floor the
-  terrace builder gives the claim) and `wall_top_max` (p90 of the tops).
+  the current build's ground), and for claims `model_floor`, `wall_top`
+  (p90 of the tops inside and its height above the floor) and `outside` (the
+  ground in a 1–4 m ring outside each side: a building's platform edge).
 - `terrace`: along the wall at 1 m stations, the wall found as the largest
   drop within 4 m of the traced line; `upper`, `lower`, `riser`, the wall's
-  `offset` from the OSM line (m, positive to the upper side), and the wall
-  top above the ground on each side; `model` the same on the build.
+  `offset` from the OSM line, the wall top above the ground on each side, and
+  `use` (field or platform); `model` the same on the build.
+- `path` (stairs): top, bottom, length, and step count and riser where the
+  raw points along the stair resolve them; `model` the build's ends.
 
-## Datum and accuracy
+## Registration, datum and accuracy
 
-Each mesh was levelled (its floors, or its walls' batter where the floors
-disagree), placed in plan by a fit to the OSM outline of its structure
-(median wall-to-outline distance 0.35-0.65 m; the Condor 4 m) and given the
-median height of the Copernicus model under it. So:
+- Levelled by the mode of the floor normals (1.27° of tilt; the two halves
+  of the cloud agree to 0.01°). Treads and floors left after it show a common
+  residual of about 0.5°, so levels far apart (over 100 m) carry up to about
+  1 m of tilt error; within a sector, relative levels are good to about
+  0.1 m.
+- Plan: rotation and offset fitted to OSM building outlines and walls by ICP,
+  scale held at 1 (the 2009 meshes fit the cloud at scale 1.0000–1.0004).
+  OSM-to-cloud median distance 0.25–0.7 m in most sectors, 1.1–2.2 m in the
+  Sacred Plaza, the north plaza and the eastern terraces; regional shifts up
+  to 3 m (6–9 m at the Sacred Rock): OSM's llaqta is about 5 % larger than the
+  scan.
+- Datum: the median of the Copernicus GLO-30 model at its nodes over open
+  ground inside the llaqta (11 nodes, sd 1.7 m): so about ±0.5 m on the
+  whole. Fountain #1 (2,437 m, Wright 2021) could not be identified in the
+  cloud as a structure; the passage it sits in reads 2,436.6–2,439.5 m on
+  this datum, consistent with it.
 
-- within one mesh, relative levels are measured: about 0.05 m, plus up to
-  about 2° of levelling error over its extent (0.3 m over 10 m);
-- the Water Mirrors and Knob rooms share one scanner frame, so their relative
-  levels are measured too;
-- between meshes, and against sea level, the levels carry the 30 m model's
-  error at that place: a few metres, more on the Intihuatana hill, which the
-  model smooths away.
-
-Regenerate (raw files in `data/raw/cast/`, see `tools/cast/`):
+Regenerate (raw files in `data/raw/cast/`, see `tools/cast/`; the cloud
+reader writes a 1 GB memmap to the scratch directory):
 
 ```sh
-python3 -I tools/cast/read_obj.py data/raw/cast/obj
-python3 -I tools/cast/register.py
+python3 -I tools/cast/read_cloud.py <tdar>/MP2005_GR.txt <scratch>/cloud
+CAST_CLOUD=<scratch>/cloud python3 -I tools/cast/register_cloud.py
+CAST_CLOUD=<scratch>/cloud python3 -I tools/cast/check_meshes.py
 BAKE_SITE=machu-picchu node tools/cast/model-levels.mjs <scratch>/model
-python3 -I tools/cast/measure.py <scratch> <scratch>/model
+CAST_CLOUD=<scratch>/cloud python3 -I tools/cast/measure_cloud.py <scratch> <scratch>/model
+python3 -I tools/cast/review_cloud.py <scratch> <scratch>/model [E0 N0 E1 N1 name ...]
 ```
+
+`check_meshes.py` needs the 2009 meshes (`read_obj.py`, `register.py`, as
+before).

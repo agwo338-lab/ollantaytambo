@@ -327,18 +327,24 @@ history), **dropped**.
 | MP80 | Erdis's step counts per numbered stair (Tomo I p. 35, Yale diary) | mp-levels 4 | open | |
 | MP81 | Does Bingham 1930's town plan carry contours or levels; is a full-view scan available (public domain from 2026)? | mp-levels 5 | open | |
 | MP82 | Is Wright's 2,437 m for Fountain #1 levelled; elevations of the spring, intake and fountain #16 (Wright 1997, 2000) | mp-levels 6 | open | |
-| MP83 | Main Plaza level below Fountain #1; drop from the Sun Temple terrace to the plaza | mp-levels 7 | open | |
-| MP84 | Are the CAST point clouds georeferenced; may numbers be traced from them under CC BY-NC 3.0 (written query to CAST)? | mp-levels 8 | partly answered (mp-cast-levels) | The 2009 meshes are in unlevelled scanner-local frames (not georeferenced); the project took numbers from them with the credit (user's decision, 2026-12-12). The served whole-site cloud is corrupted; whether the 2005 cloud or tDAR's registered ASCII cloud carries survey control is open |
+| MP83 | Main Plaza level below Fountain #1; drop from the Sun Temple terrace to the plaza | mp-levels 7 | partly answered (mp-cast-whole-site) | Lawn 2,436.8 m, 0–2.7 m below the fountains' passage (2,436.6–2,439.5) on one datum; the Torreón floor 2,439.6, 2.7 m above the lawn. Fountain #1's exact place not traced (MP96) | |
+| MP84 | Are the CAST point clouds georeferenced; may numbers be traced from them under CC BY-NC 3.0 (written query to CAST)? | mp-levels 8 | answered (mp-cast-levels, mp-cast-whole-site) | The 2009 meshes and the 2005 registered cloud are in scanner frames, unlevelled and not georeferenced (the tDAR package has no control); registered here to OSM and the DEM. Numbers are taken with the credit (user's decision, 2026-12-12) |
 | MP85 | Plan Maestro annex coordinates (E 767079, N 8543566?) against the INGEMMET lines | mp-levels 9 | open | |
 | MP86 | Location of the 2,433 msnm figure; national levelling datum against EGM2008 at Cusco benchmarks | mp-levels 10 | open | |
 | MP87 | Fill depth and levels under the Main Plaza (Masini et al. 2023 GPR) | mp-levels 11 | open | |
 | MP88 | Are the CAST meshes of the Principal Temple, Sun Temple and Intihuatana in one frame, to measure the Sacred Plaza steps? | mp-levels 12 | answered (mp-cast-levels) | No: separate frames. Only the Water Mirrors and Knob rooms share one. The Principal Temple's floor is level with the scanned Sacred Plaza before it (+0.07 m) |
 | MP89 | The 3D-Sacura survey (October 2026): coverage of the llaqta and release | mp-levels 13 | open | |
 | MP90 | Licence checks for Commons photo rows 8, 10, 11; pose-fit the reference viewpoints | mp-levels 14 | open | |
-| MP91 | Fetch the uncorrupted `MP_entiresite.pwk.pwzip` (Wayback capture 2020-09-25 or earlier; 229,455,058 bytes) on a machine that reaches web.archive.org, or ask CAST to repair the served files; then decode the PolyWorks project | mp-cast-levels 1 | open | The served copy (since 2024-10-07) and the two other .pwzip files are gzip streams re-encoded as UTF-8: unrecoverable |
-| MP92 | Survey control in tDAR's 1.7 GB Machu_Picchu_2005.zip ("registered" ASCII cloud) | mp-cast-levels 2 | open | tDAR behind a login and a Cloudflare challenge |
+| MP91 | Fetch the uncorrupted `MP_entiresite.pwk.pwzip` (Wayback capture 2020-09-25 or earlier; 229,455,058 bytes) on a machine that reaches web.archive.org, or ask CAST to repair the served files; then decode the PolyWorks project | mp-cast-levels 1 | moot (mp-cast-whole-site) | The served copy (since 2024-10-07) and the two other .pwzip files are gzip streams re-encoded as UTF-8: unrecoverable; the tDAR package holds the 2005 cloud intact, so the PolyWorks project is no longer needed |
+| MP92 | Survey control in tDAR's 1.7 GB Machu_Picchu_2005.zip ("registered" ASCII cloud) | mp-cast-levels 2 | answered (mp-cast-whole-site) | None: the registered frame is the locked first scan's; the package holds scan matrices, metadata and a plan of six stations, no control points |
 | MP93 | Which rooms the Knob Room (tDAR: conjunto 16 room 4) and the Water Mirrors Room are in the PIAISHM numbering, and which of the Knob scan's two floors (1.65 m below, 0.75 m above the Water Room's) is the room's | mp-cast-levels 3 | open | |
-| MP94 | Principal Temple: are its floors' tilt in the scan frame (6-7.6° against 4.3° from its walls) partly the settlement at its corner? | mp-cast-levels 4 | open | |
+| MP94 | Principal Temple: are its floors' tilt in the scan frame (6-7.6° against 4.3° from its walls) partly the settlement at its corner? | mp-cast-levels 4 | open | The cloud levels the mesh 3.84° differently from its 2009 floor levelling, in line with settled floors (mp-cast-whole-site) |
+| MP95 | Is the cloud's relief right (southern group 30 m, upper agricultural terraces 30–40 m above the Main Plaza; 10–15 m more than the DEM)? Check against a published section, the Ministry base (MP77) or the reference viewpoints (MP90) | mp-cast-whole-site 1 | open | |
+| MP96 | Scene positions of Fountains #1 and #16 (trace from Wright & Valencia's figures) to fix the datum check and the fountain-stair drop | mp-cast-whole-site 2 | open | |
+| MP97 | Place the Temple of the Sun, Water Mirrors and Knob Room meshes with the nearest single E57 scans (sh_scan, ms_scan) at full density | mp-cast-whole-site 3 | open | |
+| MP98 | The 0.5° residual gradient of the terrace treads after levelling: drainage falls or levelling error? | mp-cast-whole-site 4 | open | |
+| MP99 | Which building between two parallel stairs below the agricultural sector the photographs show (the moat stairs 844863660/629494417 have none in OSM); a positioned photo reference | mp-cast-whole-site 5 | open | |
+| MP100 | OSM's llaqta is about 5 % larger than the laser scan: scale the OSM inputs about the plaza for the level network, or move levels to OSM by sector shifts? | mp-cast-whole-site 6 | open | |
 
 ## Slopes and surface (Urubamba corridor)
 
