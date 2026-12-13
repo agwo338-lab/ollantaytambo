@@ -11,8 +11,8 @@
 // helpers are taken from a soil material's fragment shader, so the two stay
 // one pattern.
 //
-// Cost per pixel: 8 filtered texture reads (albedo, normal and cover,
-// light, sun: 4 images × 2 levels; 4 where the ring does not morph), 3
+// Cost per pixel: 10 filtered texture reads (albedo, normal, cover, light,
+// sun: 5 images × 2 levels; 5 where the ring does not morph), 3
 // texel fetches (the feature code, its table entry, its colour), 1 more
 // read inside the llaqta's box (its mask), and the soil pattern's noise
 // (bakedMaterial.js, soil: 5 octaves of relief, 2 outcrop noises, the
@@ -89,6 +89,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       nFine: { value: null }, nCoarse: { value: null },
       lFine: { value: null }, lCoarse: { value: null },
       sFine: { value: null }, sCoarse: { value: null },
+      wFine: { value: null }, wCoarse: { value: null },
     },
     vertexShader: /* glsl */ `
       uniform float spacing, morphs, curvature;
@@ -136,7 +137,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize, spacing, shadeSpacing, debugRings;
       uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
       uniform sampler2D sunMap, featureColors, noiseMap, codeTable, holeMask;
-      uniform sampler2D aFine, aCoarse, nFine, nCoarse, lFine, lCoarse, sFine, sCoarse;
+      uniform sampler2D aFine, aCoarse, nFine, nCoarse, lFine, lCoarse, sFine, sCoarse, wFine, wCoarse;
       uniform float sunTexel;
       uniform vec4 holeBox;
       uniform int texN;
@@ -152,12 +153,16 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         if (hu.x >= 0.0 && hu.y >= 0.0 && hu.x < 1.0 && hu.y < 1.0 && texture2D(holeMask, hu).r > 0.5) discard;
         float N = float(texN);
         vec2 uf = (vLocal / shadeSpacing + 0.5) / N, uc = (vLocal / spacing + 0.5) / N;
-        vec4 A = texture2D(aFine, uf), Nm = texture2D(nFine, uf), L = texture2D(lFine, uf);
+        // A: sRGB albedo and code; Nm: the normal's x and z; L: sky and
+        // bounce light; W: wetness, rock, hollow; S: the sun's distance field.
+        vec4 A = texture2D(aFine, uf), L = texture2D(lFine, uf), W = texture2D(wFine, uf);
+        vec2 Nm = texture2D(nFine, uf).rg;
         float S = texture2D(sFine, uf).r;
         if (vMorph > 0.0) {
           A = mix(A, texture2D(aCoarse, uc), vMorph);
-          Nm = mix(Nm, texture2D(nCoarse, uc), vMorph);
+          Nm = mix(Nm, texture2D(nCoarse, uc).rg, vMorph);
           L = mix(L, texture2D(lCoarse, uc), vMorph);
+          W = mix(W, texture2D(wCoarse, uc), vMorph);
           S = mix(S, texture2D(sCoarse, uc).r, vMorph);
         }
         // The feature at the nearest node of the finer level.
@@ -172,7 +177,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         vec3 n = vec3(Nm.x, 0.0, Nm.y);
         n.y = sqrt(max(0.0, 1.0 - dot(n.xz, n.xz)));
         float tilt = 0.0;
-        albedo = soil(albedo, vLocal, vec4(n.y, Nm.z, L.a, Nm.w), tilt);
+        albedo = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
         vec3 E = L.rgb * irradianceScale;
         // The shadow: the edge contour of the distance field (128/255 on the edge).
         float s = S - 128.0 / 255.0;

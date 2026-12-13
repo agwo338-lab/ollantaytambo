@@ -4,14 +4,16 @@
 //
 // - Streaming: each layer's tiles are fetched while the camera is within
 //   reach of the rings that read them (coarse levels first, then by
-//   distance) and let go well beyond it.
+//   distance) and let go a little beyond it. Heights are kept as their
+//   16-bit steps and light as RGBE bytes, read through tileValue.
 // - The clipmap: rings L = Lmin ... LMAX, ring L a grid of RING quads 2^L m
 //   apart about the camera (ring L > Lmin leaves a hole for ring L − 1); a
 //   roughly constant number of triangles whatever the view. Each level has
 //   its images in textures of N nodes a side, addressed modulo N, so when
 //   the camera moves only the rows and columns that come into the level are
 //   filled (from the finest loaded level of each layer, as fillNode does)
-//   and the textures uploaded again.
+//   and uploaded as rectangles; a tile that comes in refills its own layer
+//   where no level read before it covers. Only the heights stay on the CPU.
 // - Walking and picking: `heightAt` is the finest ring's surface, from the
 //   same values the textures hold; the terrain also stands in the
 //   colliders and pickables as an object whose raycast marches along the
@@ -19,8 +21,9 @@
 //   find it like any mesh.
 // Instanced rocks and vegetation (the next stage) will read the same store.
 import * as THREE from 'three';
-import { cr, createStore, decodeTile, fillNode, LAYERS, readHeader, RING, spacing, TILE, triangleHeight } from '../shared/terrain2.js';
+import { createStore, decodeTileCompact, fillNode, readHeader, RING, spacing, TILE, triangleHeight } from '../shared/terrain2.js';
 import { createTerrainMaterial } from '../render/terrainMaterial.js';
+import { createFill } from './fill.js';
 
 const tileUrls = {
   ...import.meta.glob('../../baked/*/t2/*.bin', { query: '?url', import: 'default', eager: true }),
@@ -77,7 +80,9 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       const buf = new Uint8Array(await (await fetch(t.url)).arrayBuffer());
       loadedBytes += buf.length;
       const head = readHeader(buf);
-      const values = decodeTile(head, await inflate(buf.subarray(16)));
+      // Heights kept as their 16-bit steps and light as RGBE bytes (read as
+      // decoded by tileValue): half and a third of the decoded floats.
+      const values = decodeTileCompact(head, await inflate(buf.subarray(16)));
       if (t.state !== 'loading') return; // let go meanwhile
       store.set(t.layer, t.k, t.tx, t.tz, values);
       t.state = 'loaded'; loadedCount++;
@@ -94,7 +99,11 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       if (w && t.state === 'idle') want.push(t);
       else if (!w && t.state === 'loaded') {
         const d = Math.max(t.x0 - eye.x, eye.x - t.x1, t.z0 - eye.z, eye.z - t.z1, 0);
-        if (d > 2 * t.reach + 500) { store.delete(t.layer, t.k, t.tx, t.tz); t.state = 'idle'; loadedCount--; }
+        // Let go a little beyond reach. The level windows keep its values
+        // where they hold them (finer than what would replace them); a tile
+        // that comes in later over them refills them, and the finest ring's
+        // heights (heightAt) lie well within reach.
+        if (d > 1.5 * t.reach + 64) { store.delete(t.layer, t.k, t.tx, t.tz); t.state = 'idle'; loadedCount--; }
       }
     }
     // Coarse levels first, then the nearest.
@@ -109,198 +118,152 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
 
   // --- Level textures --------------------------------------------------------
   const order = (layer, L) => [...levels[layer].filter((k) => k <= L).reverse(), ...levels[layer].filter((k) => k > L)];
+  // Only the heights are kept on the CPU (the normals are taken from them);
+  // the other images are written into rectangles that are uploaded and let
+  // go, the textures' storage allocated empty on the GPU.
   const tex = (data, format, type, filter, internal = null) => {
     const t = new THREE.DataTexture(data, N, N, format, type);
     t.magFilter = t.minFilter = filter;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.generateMipmaps = false;
     t.colorSpace = THREE.NoColorSpace;
+    t.unpackAlignment = 1;
     if (internal) t.internalFormat = internal;
+    if (!data) t.source.dataReady = false;
     t.needsUpdate = true;
     return t;
   };
   const lv = [];
   for (let L = 0; L <= LMAX; L++) {
-    const h = new Float32Array(N * N).fill(NaN), a = new Uint8Array(N * N * 4), n = new Float32Array(N * N * 4), l = new Float32Array(N * N * 4), s = new Uint8Array(N * N).fill(255);
+    const h = new Float32Array(N * N).fill(NaN);
     lv.push({
-      L, c: null, h, a, n, l, s,
+      L, c: null, h,
       tH: tex(h, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter, 'R32F'),
-      tA: tex(a, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter),
-      tN: tex(n, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'),
-      tL: tex(l, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'),
-      tS: tex(s, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter),
-      // What changed since the last upload: node rectangles [i0, i1, j0, j1]
-      // (or `all` before the first). Uploaded as sub-images of the arrays,
-      // through staging textures that wrap them and are never bound.
-      rects: [], all: true,
-      staging: [h, a, n, l, s].map((d) => ({ isDataTexture: true, image: { data: d, width: N, height: N } })),
+      tA: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // sRGB albedo, code
+      tN: tex(null, THREE.RGFormat, THREE.FloatType, THREE.LinearFilter, 'RG16F'), // the normal's x, z
+      tL: tex(null, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'), // sky and bounce light
+      tW: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // wet, rock, hollow
+      tS: tex(null, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter), // the sun's distance field
+      // What changed since the last upload: { tex, data, w, i0, i1, j0, j1 }
+      // (data w nodes wide from node (i0, j0); the heights' straight from h).
+      rects: [],
     });
   }
   const wrap = (i) => ((i % N) + N) % N;
 
+  const fillLayer = createFill(store, levels, bounds);
+
   /**
-   * The values of `layer` at level L's nodes i0 ≤ i < i1, j0 ≤ j < j1, as
-   * fillNode would give them, NaN where nothing is loaded (row-major, ch
-   * channels).
+   * Fills level L's textures over its nodes i0 ≤ i < i1, j0 ≤ j < j1 (inside
+   * its window) from `layers` (all by default; the normals follow the
+   * heights).
    */
-  function fillLayer(layer, L, i0, i1, j0, j1) {
-    const ch = LAYERS[layer].channels, w = i1 - i0, hgt = j1 - j0;
-    const out = new Float32Array(w * hgt * ch).fill(NaN);
-    let left = w * hgt;
-    for (const k of order(layer, L)) {
-      if (!left) break;
-      if (k < L && layer !== 'h') {
-        // A finer level, filtered down ([1 2 1]² about each node, as the
-        // bake filters its coarse levels) so thin features such as a road's
-        // paint do not alias into dots; the feature code is the node's own.
-        const st = 2 ** (L - k), d = st >> 1, acc = new Float32Array(ch);
-        let ktx = null, ktz = null, tile = null;
-        const base = (gi, gj) => { // offset of node (gi, gj) of level k, or -1
-          const tx = Math.floor(gi / TILE), tz = Math.floor(gj / TILE);
-          if (tx !== ktx || tz !== ktz) { tile = store.get(layer, k, tx, tz); ktx = tx; ktz = tz; }
-          return tile ? ((gj - tz * TILE) * TILE + gi - tx * TILE) * ch : -1;
-        };
-        for (let j = 0; j < hgt; j++) {
-          for (let i = 0; i < w; i++) {
-            const o = (j * w + i) * ch;
-            if (!Number.isNaN(out[o])) continue;
-            const gi = (i0 + i) * st, gj = (j0 + j) * st;
-            const c0 = base(gi, gj);
-            if (c0 < 0) continue;
-            const code = tile[c0 + 3];
-            acc.fill(0);
-            let wsum = 0;
-            for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-              const b = base(gi + di * d, gj + dj * d);
-              if (b < 0) continue;
-              const wt = (2 - (di & 1)) * (2 - (dj & 1));
-              for (let c = 0; c < ch; c++) acc[c] += wt * tile[b + c];
-              wsum += wt;
-            }
-            for (let c = 0; c < ch; c++) out[o + c] = acc[c] / wsum;
-            if (layer === 'm') out[o + 3] = code;
-            left--;
-          }
-        }
-        continue;
-      }
-      if (k <= L) {
-        const st = 2 ** (L - k);
-        let tile = null, ktx = null, ktz = null;
-        for (let j = 0; j < hgt; j++) {
-          const gj = (j0 + j) * st, tz = Math.floor(gj / TILE), lj = gj - tz * TILE;
-          for (let i = 0; i < w; i++) {
-            const o = (j * w + i) * ch;
-            if (!Number.isNaN(out[o])) continue;
-            const gi = (i0 + i) * st, tx = Math.floor(gi / TILE);
-            if (tx !== ktx || tz !== ktz) { tile = store.get(layer, k, tx, tz); ktx = tx; ktz = tz; }
-            if (!tile) continue;
-            const src = (lj * TILE + gi - tx * TILE) * ch;
-            for (let c = 0; c < ch; c++) out[o + c] = tile[src + c];
-            left--;
-          }
-        }
-        continue;
-      }
-      // A coarser level, interpolated: its nodes over the rectangle gathered first.
-      const f = 2 ** (k - L), m = layer === 'h' ? 2 : 1;
-      const a0 = Math.floor(i0 / f) - m, a1 = Math.floor((i1 - 1) / f) + m + 1, b0 = Math.floor(j0 / f) - m, b1 = Math.floor((j1 - 1) / f) + m + 1;
-      const gw = a1 - a0 + 1, gh = b1 - b0 + 1, g = new Float32Array(gw * gh * ch).fill(NaN);
-      for (let b = 0; b < gh; b++) {
-        const gj = b0 + b, tz = Math.floor(gj / TILE), lj = gj - tz * TILE;
-        let tile = null, ktx = null;
-        for (let a = 0; a < gw; a++) {
-          const gi = a0 + a, tx = Math.floor(gi / TILE);
-          if (tx !== ktx) { tile = store.get(layer, k, tx, tz); ktx = tx; }
-          if (!tile) continue;
-          const src = (lj * TILE + gi - tx * TILE) * ch;
-          for (let c = 0; c < ch; c++) g[(b * gw + a) * ch + c] = tile[src + c];
-        }
-      }
-      const G = (a, b, c) => g[((b - b0) * gw + (a - a0)) * ch + c];
-      for (let j = 0; j < hgt; j++) {
-        const fz = (j0 + j) / f, bj = Math.floor(fz), v = fz - bj;
-        for (let i = 0; i < w; i++) {
-          const o = (j * w + i) * ch;
-          if (!Number.isNaN(out[o])) continue;
-          const fx = (i0 + i) / f, ai = Math.floor(fx), u = fx - ai;
-          let ok = true;
-          for (let c = 0; c < ch && ok; c++) {
-            let val;
-            if (layer === 'h') {
-              const row = (bb) => (u === 0 ? G(ai, bb, c) : cr(G(ai - 1, bb, c), G(ai, bb, c), G(ai + 1, bb, c), G(ai + 2, bb, c), u));
-              val = v === 0 ? row(bj) : cr(row(bj - 1), row(bj), row(bj + 1), row(bj + 2), v);
-            } else {
-              const p = G(ai, bj, c);
-              val = u === 0 && v === 0 ? p : (p * (1 - u) + G(ai + 1, bj, c) * u) * (1 - v) + (G(ai, bj + 1, c) * (1 - u) + G(ai + 1, bj + 1, c) * u) * v;
-            }
-            if (Number.isNaN(val)) ok = false; else out[o + c] = val;
-          }
-          if (ok) left--; else for (let c = 0; c < ch; c++) out[o + c] = NaN;
-        }
-      }
-    }
-    return out;
-  }
-
-  /** Fills level L's textures over its nodes i0 ≤ i < i1, j0 ≤ j < j1 (inside its window). */
-  function fillRect(V, i0, i1, j0, j1) {
+  function fillRect(V, i0, i1, j0, j1, layers = ALL) {
     if (i1 <= i0 || j1 <= j0) return;
-    const w = i1 - i0;
-    const H = fillLayer('h', V.L, i0, i1, j0, j1), M = fillLayer('m', V.L, i0, i1, j0, j1);
-    const Lt = fillLayer('l', V.L, i0, i1, j0, j1), S = fillLayer('s', V.L, i0, i1, j0, j1);
-    for (let j = j0; j < j1; j++) {
-      for (let i = i0; i < i1; i++) {
-        const o = (j - j0) * w + (i - i0), t = wrap(j) * N + wrap(i);
-        V.h[t] = H[o];
-        for (let c = 0; c < 3; c++) V.a[t * 4 + c] = M[o * 7 + c];
-        V.a[t * 4 + 3] = M[o * 7 + 3];
-        V.n[t * 4 + 2] = M[o * 7 + 4] / 255; // wet
-        V.n[t * 4 + 3] = M[o * 7 + 6] / 255; // rock
-        for (let c = 0; c < 3; c++) V.l[t * 4 + c] = Number.isNaN(Lt[o * 3 + c]) ? 0 : Lt[o * 3 + c];
-        V.l[t * 4 + 3] = Number.isNaN(M[o * 7 + 5]) ? 0.5 : M[o * 7 + 5] / 255; // hollow
-        V.s[t] = Number.isNaN(S[o]) ? 255 : S[o];
+    const w = i1 - i0, n = w * (j1 - j0);
+    for (const layer of layers) {
+      const X = fillLayer(layer, V.L, i0, i1, j0, j1);
+      if (layer === 'h') {
+        for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) V.h[wrap(j) * N + wrap(i)] = X[(j - j0) * w + (i - i0)];
+        V.rects.push({ tex: V.tH, data: null, i0, i1, j0, j1 });
+        normals(V, i0, i1, j0, j1);
+      } else if (layer === 'm') {
+        const A = new Uint8Array(n * 4), W = new Uint8Array(n * 4);
+        for (let o = 0; o < n; o++) {
+          for (let c = 0; c < 4; c++) A[o * 4 + c] = X[o * 7 + c];
+          W[o * 4] = X[o * 7 + 4]; W[o * 4 + 1] = X[o * 7 + 6]; // wet, rock
+          W[o * 4 + 2] = Number.isNaN(X[o * 7 + 5]) ? 127 : X[o * 7 + 5]; // hollow (none: below 0.5)
+        }
+        V.rects.push({ tex: V.tA, data: A, w, i0, i1, j0, j1 }, { tex: V.tW, data: W, w, i0, i1, j0, j1 });
+      } else if (layer === 'l') {
+        const D = new Float32Array(n * 4);
+        for (let o = 0; o < n; o++) for (let c = 0; c < 3; c++) D[o * 4 + c] = Number.isNaN(X[o * 3 + c]) ? 0 : X[o * 3 + c];
+        V.rects.push({ tex: V.tL, data: D, w, i0, i1, j0, j1 });
+      } else {
+        const D = new Uint8Array(n);
+        for (let o = 0; o < n; o++) D[o] = Number.isNaN(X[o]) ? 255 : X[o];
+        V.rects.push({ tex: V.tS, data: D, w, i0, i1, j0, j1 });
       }
     }
-    // Normals over the rectangle and a node round it, from the heights.
+  }
+  const ALL = ['h', 'm', 'l', 's'];
+
+  /** The normals over the rectangle and a node round it (inside the window), from the heights. */
+  function normals(V, i0, i1, j0, j1) {
     const s = spacing(V.L), [ci, cj] = V.c, lo = (c) => c - N / 2, hi = (c) => c + N / 2 - 1;
-    for (let j = Math.max(lo(cj), j0 - 1); j <= Math.min(hi(cj), j1); j++) {
-      for (let i = Math.max(lo(ci), i0 - 1); i <= Math.min(hi(ci), i1); i++) {
-        const at = (a, b) => V.h[wrap(Math.min(hi(cj), Math.max(lo(cj), b))) * N + wrap(Math.min(hi(ci), Math.max(lo(ci), a)))];
-        const gx = (at(i + 1, j) - at(i - 1, j)) / (2 * s), gz = (at(i, j + 1) - at(i, j - 1)) / (2 * s);
-        const l = Math.hypot(gx, 1, gz) || 1, t = wrap(j) * N + wrap(i);
-        V.n[t * 4] = Number.isFinite(gx) ? -gx / l : 0;
-        V.n[t * 4 + 1] = Number.isFinite(gz) ? -gz / l : 0;
+    const a0 = Math.max(lo(ci), i0 - 1), a1 = Math.min(hi(ci), i1) + 1, b0 = Math.max(lo(cj), j0 - 1), b1 = Math.min(hi(cj), j1) + 1;
+    const w = a1 - a0, D = new Float32Array(w * (b1 - b0) * 2), h = V.h;
+    // Texel of each column and row offset of each row from a0 − 1 and b0 − 1, clamped to the window.
+    const col = new Int32Array(w + 2), row = new Int32Array(b1 - b0 + 2);
+    for (let i = 0; i < w + 2; i++) col[i] = wrap(Math.min(hi(ci), Math.max(lo(ci), a0 - 1 + i)));
+    for (let j = 0; j < b1 - b0 + 2; j++) row[j] = wrap(Math.min(hi(cj), Math.max(lo(cj), b0 - 1 + j))) * N;
+    for (let j = 0; j < b1 - b0; j++) {
+      const r = row[j + 1], rn = row[j], rs = row[j + 2];
+      for (let i = 0; i < w; i++) {
+        const c = col[i + 1];
+        const gx = (h[r + col[i + 2]] - h[r + col[i]]) / (2 * s), gz = (h[rs + c] - h[rn + c]) / (2 * s);
+        const l = Math.hypot(gx, 1, gz) || 1, o = (j * w + i) * 2;
+        D[o] = Number.isFinite(gx) ? -gx / l : 0;
+        D[o + 1] = Number.isFinite(gz) ? -gz / l : 0;
       }
     }
-    V.rects.push([Math.max(lo(ci), i0 - 1), Math.min(hi(ci), i1) + 1, Math.max(lo(cj), j0 - 1), Math.min(hi(cj), j1) + 1]);
+    V.rects.push({ tex: V.tN, data: D, w, i0: a0, i1: a1, j0: b0, j1: b1 });
   }
 
-  // Uploads what changed in level V's arrays: whole textures the first time
-  // (or when most changed), else each rectangle, split where it wraps.
+  /**
+   * Whether level k of `layer` is all loaded over x0..x1, z0..z1 (site m),
+   * so that nothing coarser in fillLayer's order is read there.
+   */
+  function covered(layer, k, x0, x1, z0, z1) {
+    const w = TILE * spacing(k);
+    for (let tz = Math.floor(z0 / w); tz <= Math.floor(z1 / w); tz++) {
+      for (let tx = Math.floor(x0 / w); tx <= Math.floor(x1 / w); tx++) if (!store.has(layer, k, tx, tz)) return false;
+    }
+    return true;
+  }
+
+  /** Refills the level windows a tile that came or went is read in. */
+  function refill(t) {
+    for (const V of lv) {
+      if (!V.c) continue;
+      const s = spacing(V.L), pad = 3 * spacing(t.k);
+      const i0 = Math.max(V.c[0] - N / 2, Math.floor((t.x0 - pad) / s)), i1 = Math.min(V.c[0] + N / 2, Math.ceil((t.x1 + pad) / s));
+      const j0 = Math.max(V.c[1] - N / 2, Math.floor((t.z0 - pad) / s)), j1 = Math.min(V.c[1] + N / 2, Math.ceil((t.z1 + pad) / s));
+      if (i1 <= i0 || j1 <= j0) continue;
+      // Not where a level read before this one (fillLayer's order) covers
+      // the rectangle (and the filter's reach about it).
+      const ks = order(t.layer, V.L), x0 = i0 * s - s, x1 = (i1 - 1) * s + s, z0 = j0 * s - s, z1 = (j1 - 1) * s + s;
+      let skip = false;
+      for (const k of ks) {
+        if (k === t.k) break;
+        if (covered(t.layer, k, x0, x1, z0, z1)) { skip = true; break; }
+      }
+      if (!skip) fillRect(V, i0, i1, j0, j1, [t.layer]);
+    }
+  }
+
+  // Uploads what changed in level V's images, each rectangle split where it wraps.
   const box = new THREE.Box2(), at2 = new THREE.Vector2();
+  const src = { isDataTexture: true, image: { data: null, width: 0, height: 0 } };
   let uploaded = 0;
   function upload(V, renderer) {
-    const texs = [V.tH, V.tA, V.tN, V.tL, V.tS];
-    const area = V.rects.reduce((s, [i0, i1, j0, j1]) => s + (i1 - i0) * (j1 - j0), 0);
-    if (V.all || !renderer || area > (N * N) / 2) {
-      for (const t of texs) t.needsUpdate = true;
-      uploaded += N * N;
-    } else {
-      for (const [i0, i1, j0, j1] of V.rects) {
-        for (const [a0, a1] of splitWrap(i0, i1)) for (const [b0, b1] of splitWrap(j0, j1)) {
-          box.min.set(a0, b0); box.max.set(a1, b1); at2.set(a0, b0);
-          texs.forEach((t, k) => renderer.copyTextureToTexture(V.staging[k], t, box, at2));
-          uploaded += (a1 - a0) * (b1 - b0);
-        }
+    for (const { tex: t, data, w, i0, i1, j0, j1 } of V.rects) {
+      src.image.data = data ?? V.h; src.image.width = data ? w : N; src.image.height = data ? j1 - j0 : N;
+      for (const [a0, a1] of splitWrap(i0, i1)) for (const [b0, b1] of splitWrap(j0, j1)) {
+        // Where the piece starts in the source: the rectangle's own data, or h itself.
+        if (data) { const da = (a0 - wrap(i0) + N) % N, db = (b0 - wrap(j0) + N) % N; box.min.set(da, db); box.max.set(da + a1 - a0, db + b1 - b0); }
+        else { box.min.set(a0, b0); box.max.set(a1, b1); }
+        at2.set(a0, b0);
+        renderer.copyTextureToTexture(src, t, box, at2);
+        uploaded += (a1 - a0) * (b1 - b0);
       }
     }
-    V.rects.length = 0; V.all = false;
+    V.rects.length = 0;
+    src.image.data = null;
   }
   // [i0, i1) in nodes as ranges of texels [a, b) that do not wrap.
   function splitWrap(i0, i1) {
-    if (i1 - i0 >= N) return [[0, N]];
-    const a = wrap(i0), b = a + (i1 - i0);
+    const a = wrap(i0), b = a + Math.min(N, i1 - i0);
     return b <= N ? [[a, b]] : [[a, N], [0, b - N]];
   }
 
@@ -384,6 +347,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     u.nFine.value = F.tN; u.nCoarse.value = V.tN;
     u.lFine.value = F.tL; u.lCoarse.value = V.tL;
     u.sFine.value = F.tS; u.sCoarse.value = V.tS;
+    u.wFine.value = F.tW; u.wCoarse.value = V.tW;
     u.shadeSpacing.value = spacing(F.L);
     materials.push(material);
     const mesh = new THREE.Mesh(geometry, material);
@@ -463,21 +427,12 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     lastEye = eye;
     stream(eye, Lmin);
     // Tiles that came in: fill the levels they touch.
-    while (dirty.length) {
-      const t = dirty.pop();
-      for (const V of lv) {
-        if (!V.c) continue;
-        const s = spacing(V.L), pad = 3 * spacing(t.k);
-        const i0 = Math.max(V.c[0] - N / 2, Math.floor((t.x0 - pad) / s)), i1 = Math.min(V.c[0] + N / 2, Math.ceil((t.x1 + pad) / s));
-        const j0 = Math.max(V.c[1] - N / 2, Math.floor((t.z0 - pad) / s)), j1 = Math.min(V.c[1] + N / 2, Math.ceil((t.z1 + pad) / s));
-        fillRect(V, i0, i1, j0, j1);
-      }
-    }
+    while (dirty.length) refill(dirty.pop());
     for (let L = 0; L <= LMAX; L++) {
       const V = lv[L], s = spacing(L);
       const c = [Math.round(eye.x / (2 * s)) * 2, Math.round(eye.z / (2 * s)) * 2];
       if (L >= Lmin - 1 && (!V.c || c[0] !== V.c[0] || c[1] !== V.c[1])) recentre(V, c);
-      if (V.rects.length) upload(V, renderer);
+      if (V.rects.length && renderer) upload(V, renderer);
       const mesh = rings[L];
       mesh.visible = L >= Lmin && !!V.c;
       if (!mesh.visible) continue;
@@ -507,7 +462,9 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     object, materials, update, heightAt, featureAt, ready, LMAX,
     get Lmin() { return Lmin; },
     stats: () => ({ tiles: loadedCount, bytes: loadedBytes, Lmin, eye: lastEye, uploaded,
+      storeBytes: [...store.tiles.values()].reduce((s, t) => s + (t.byteLength ?? 0), 0),
+      levelBytes: lv.reduce((s, V) => s + V.h.byteLength, 0),
       triangles: rings.reduce((s, m) => s + (m.visible ? m.geometry.drawRange.count / 3 : 0), 0),
-      gpuBytes: lv.length * N * N * (4 + 4 + 8 + 8 + 1) + gridAttr.byteLength + indices.length * 2 }),
+      gpuBytes: lv.length * N * N * (4 + 4 + 4 + 8 + 4 + 1) + gridAttr.byteLength + indices.length * 2 }),
   };
 }
