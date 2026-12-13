@@ -45,7 +45,9 @@ layout.
   (traced against, never traced or exported). The light cache treats an
   occluder's changed cells as sky-only and finds sun changes by casting each
   receiver's sun ray against the changed occluders, so a change to the
-  corridor's heightmap retraces only the few thousand points it shades. The viewer
+  corridor's heightmap retraces only the few thousand points it shades (an
+  occluder with at most 20,000 changed cells, such as terrain v2's ground
+  after a local edit, is swept cell by cell like any part). The viewer
   (`src/world.js`) loads the corridor and every member's terrain at the
   start, streams a member's other groups within 3 km of its near region (one
   group at a time) and disposes of them beyond 6 km; the active site (the
@@ -127,6 +129,56 @@ layout.
   only what changed; a full bake from nothing takes tens of minutes on its
   2-core runner. The bake prints its trace cost per part; keep an eye on it when
   adding geometry, and give small or busy parts a lower `sky` share.
+- Terrain v2 (prototype, Machu Picchu only; `?terrain=v2`): the open ground
+  as images instead of a baked mesh. A separate bake target
+  (`BAKE_TERRAIN=v2`, `baked/<site>-t2/`, its own input hash and light
+  cache; baked only on request: `npm run bake` and CI leave it out, and
+  `allSitesHash` counts it only with `BAKE_TERRAIN=v2`; the viewer falls
+  back to v1 where the v2 bake is absent; code under
+  `tools/bake/terrain2/`, `src/shared/terrain2.js` and `src/terrain2/`,
+  filtered out of the v1 hash by `cache.mjs`) writes a pyramid of tiles,
+  128² nodes, level k every 2^k m: heights (1 m along the roads, 2 m within
+  250 m of them and the llaqta, 4 m over `SITES[id].terrain2.detail`, 8 m
+  over the tile, coarser levels filtered), material (albedo, feature code,
+  soil cover; coarse nodes near a road take their cell's mean), sky and
+  bounce light (traced at `points` parts every 8/32 m) and the sun as a
+  distance field (from the shadow textures of two occluder meshes,
+  `t2-ground` 4 m/1 m and `t2-ground-far` 16 m, which the buildings are
+  traced against). Each level is feathered into the next coarser at its
+  edge (`fillNode`). The build is cached by its inputs
+  (`tools/bake/terrain2/cache.mjs`, `baked/<site>-t2/cache/`): each tile,
+  occluder block and block of light points is keyed by a global hash (the
+  module's import graph, the DEM, forest, land cover, parameters) and the
+  roads, holes and paint lines within its margin (32 m cells), so a local
+  edit rebuilds only the tiles it reaches; files are re-encoded only when
+  their values change (`tiles.json`) and rewritten only when their bytes
+  do. The occluders keep no vertex light in the light cache and have their
+  own cell size (`cells`: 8 m and 32 m). Codec (`src/shared/terrain2.js`):
+  heights in steps of 1 % of the node spacing (at least 1 cm), zigzag
+  residuals of a plane predictor in two byte planes; material and light
+  with the median predictor, light decorrelated (G, R−G, B−G); then
+  deflate-raw (hollowness, which the shader reads above 0.5 only, is
+  stored in steps of 2/31 from just below 0.5). The
+  ground is the site's with the forest lowered (`forestCorrection`,
+  MP_TERRAIN.forest), relief over the whole tile, the roads' designed levels
+  written in (no road patch or drape; the trail's crossings `span`: judged
+  rim to rim, bent into the re-entrant, ROADS.causeway) and the near mesh's
+  surface round the llaqta's patch, which the viewer discards through a
+  mask. The viewer (`src/terrain2/`) streams tiles by distance and draws a
+  clipmap: rings of 160 quads, 2^L m apart about the camera, morphing to the
+  next ring at their edge (anti-diagonal triangles; tested in
+  `tests/export.test.js`), each shaded from the level below its own; level
+  textures addressed modulo N, filled row by row as the camera moves and
+  uploaded as sub-rectangles (`src/terrain2/fill.js`, values identical to
+  `fillNode`'s; only the heights stay on the CPU, and each texture takes one
+  layer, so a tile that comes in refills only its own layer, and only where
+  no level read before it covers; decoded heights are kept as 16-bit steps
+  and light as RGBE, read by `tileValue` exactly as decoded); shading per pixel in
+  `src/render/terrainMaterial.js` (reuses bakedMaterial's soil pattern
+  without editing it; `?t2rings` tints the rings). Walking, picking and
+  labels read `heightAt`, the finest ring's surface from the same values,
+  through a pseudo-collider whose raycast marches over it. v1 stays the
+  default until v2 is accepted; Ollantaytambo and the corridor are v1.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
   Code reads values from there rather than hard-coding them; after changing

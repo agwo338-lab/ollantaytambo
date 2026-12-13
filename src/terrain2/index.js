@@ -1,0 +1,470 @@
+// Terrain v2 in the viewer (prototype, ?terrain=v2): a site's open ground
+// drawn by a clipmap from the image tiles its bake wrote
+// (src/shared/terrain2.js, tools/bake/terrain2/).
+//
+// - Streaming: each layer's tiles are fetched while the camera is within
+//   reach of the rings that read them (coarse levels first, then by
+//   distance) and let go a little beyond it. Heights are kept as their
+//   16-bit steps and light as RGBE bytes, read through tileValue.
+// - The clipmap: rings L = Lmin ... LMAX, ring L a grid of RING quads 2^L m
+//   apart about the camera (ring L > Lmin leaves a hole for ring L − 1); a
+//   roughly constant number of triangles whatever the view. Each level has
+//   its images in textures of N nodes a side, addressed modulo N, so when
+//   the camera moves only the rows and columns that come into the level are
+//   filled (from the finest loaded level of each layer, as fillNode does)
+//   and uploaded as rectangles; a tile that comes in refills its own layer
+//   where no level read before it covers. Only the heights stay on the CPU.
+// - Walking and picking: `heightAt` is the finest ring's surface, from the
+//   same values the textures hold; the terrain also stands in the
+//   colliders and pickables as an object whose raycast marches along the
+//   ray over those heights, so ground, labels, the crosshair and the reader
+//   find it like any mesh.
+// Instanced rocks and vegetation (the next stage) will read the same store.
+import * as THREE from 'three';
+import { createStore, decodeTileCompact, fillNode, readHeader, RING, spacing, TILE, triangleHeight } from '../shared/terrain2.js';
+import { createTerrainMaterial } from '../render/terrainMaterial.js';
+import { createFill } from './fill.js';
+
+const tileUrls = {
+  ...import.meta.glob('../../baked/*/t2/*.bin', { query: '?url', import: 'default', eager: true }),
+  ...import.meta.glob('../../baked/*/*/t2/*.bin', { query: '?url', import: 'default', eager: true }),
+};
+
+// Nodes a side of a level's textures: twice a ring's, so that ring L + 1
+// is shaded from level L's images, at twice its vertices' density.
+const N = 2 * RING + 8;
+const PARALLEL = 8; // tile fetches in flight
+
+async function inflate(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/**
+ * @param info the moment's manifest entry (with `terrain2`)
+ * @param root the site's group (its frame in the drawn one)
+ * @returns the terrain: { object (pseudo-collider), materials, update(camera), heightAt(x, z), ready, stats() }
+ */
+export function createTerrain2({ info, root, frame, featureColors, fog, curvature, rock, scene: sceneId }) {
+  const T = info.terrain2;
+  const levels = T.levels, bounds = T.bounds;
+  const store = createStore();
+  const LMAX = Math.ceil(Math.log2(Math.max(bounds.x1 - bounds.x0, bounds.z1 - bounds.z0) / (RING / 2)));
+
+  // --- Tiles ----------------------------------------------------------------
+  const catalogue = [];
+  for (const [layer, byLevel] of Object.entries(T.tiles)) {
+    const ks = levels[layer];
+    for (const [kk, list] of Object.entries(byLevel)) {
+      const k = +kk, w = TILE * spacing(k), at = ks.indexOf(k);
+      // The rings that read this level: from just above the next finer stored level to just below the next coarser.
+      const lo = at > 0 ? ks[at - 1] + 1 : 0, hi = at < ks.length - 1 ? ks[at + 1] - 1 : LMAX;
+      for (const [tx, tz] of list) {
+        const url = tileUrls[`../../baked/${T.paths[layer]}/${layer}${k}_${tx}_${tz}.bin`];
+        if (!url) continue;
+        catalogue.push({ layer, k, tx, tz, url, lo, hi, x0: tx * w, x1: (tx + 1) * w, z0: tz * w, z1: (tz + 1) * w, state: 'idle', reach: (RING / 2) * spacing(hi) * 1.25 + spacing(k) * 4 });
+      }
+    }
+  }
+  let inFlight = 0, loadedBytes = 0, loadedCount = 0;
+  const dirty = []; // rects (site m) whose tiles came or went
+  const waiting = new Set();
+  function wanted(t, eye, Lmin) {
+    if (t.hi < Lmin) return false;
+    const d = Math.max(t.x0 - eye.x, eye.x - t.x1, t.z0 - eye.z, eye.z - t.z1, 0);
+    return d < t.reach;
+  }
+  async function load(t) {
+    t.state = 'loading'; inFlight++;
+    try {
+      const buf = new Uint8Array(await (await fetch(t.url)).arrayBuffer());
+      loadedBytes += buf.length;
+      const head = readHeader(buf);
+      // Heights kept as their 16-bit steps and light as RGBE bytes (read as
+      // decoded by tileValue): half and a third of the decoded floats.
+      const values = decodeTileCompact(head, await inflate(buf.subarray(16)));
+      if (t.state !== 'loading') return; // let go meanwhile
+      store.set(t.layer, t.k, t.tx, t.tz, values);
+      t.state = 'loaded'; loadedCount++;
+      dirty.push(t);
+    } catch (e) {
+      console.warn('terrain2: tile', t.url, e);
+      t.state = 'failed';
+    } finally { inFlight--; }
+  }
+  function stream(eye, Lmin) {
+    const want = [];
+    for (const t of catalogue) {
+      const w = wanted(t, eye, Lmin);
+      if (w && t.state === 'idle') want.push(t);
+      else if (!w && t.state === 'loaded') {
+        const d = Math.max(t.x0 - eye.x, eye.x - t.x1, t.z0 - eye.z, eye.z - t.z1, 0);
+        // Let go a little beyond reach. The level windows keep its values
+        // where they hold them (finer than what would replace them); a tile
+        // that comes in later over them refills them, and the finest ring's
+        // heights (heightAt) lie well within reach.
+        if (d > 1.5 * t.reach + 64) { store.delete(t.layer, t.k, t.tx, t.tz); t.state = 'idle'; loadedCount--; }
+      }
+    }
+    // Coarse levels first, then the nearest.
+    want.sort((a, b) => b.k - a.k || (Math.abs((a.x0 + a.x1) / 2 - eye.x) + Math.abs((a.z0 + a.z1) / 2 - eye.z)) - (Math.abs((b.x0 + b.x1) / 2 - eye.x) + Math.abs((b.z0 + b.z1) / 2 - eye.z)));
+    const started = [];
+    for (const t of want) {
+      if (inFlight >= PARALLEL) break;
+      started.push(load(t));
+    }
+    return { pending: want.length, started };
+  }
+
+  // --- Level textures --------------------------------------------------------
+  const order = (layer, L) => [...levels[layer].filter((k) => k <= L).reverse(), ...levels[layer].filter((k) => k > L)];
+  // Only the heights are kept on the CPU (the normals are taken from them);
+  // the other images are written into rectangles that are uploaded and let
+  // go, the textures' storage allocated empty on the GPU.
+  const tex = (data, format, type, filter, internal = null) => {
+    const t = new THREE.DataTexture(data, N, N, format, type);
+    t.magFilter = t.minFilter = filter;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.generateMipmaps = false;
+    t.colorSpace = THREE.NoColorSpace;
+    t.unpackAlignment = 1;
+    if (internal) t.internalFormat = internal;
+    if (!data) t.source.dataReady = false;
+    t.needsUpdate = true;
+    return t;
+  };
+  const lv = [];
+  for (let L = 0; L <= LMAX; L++) {
+    const h = new Float32Array(N * N).fill(NaN);
+    lv.push({
+      L, c: null, h,
+      tH: tex(h, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter, 'R32F'),
+      tA: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // sRGB albedo, code
+      tN: tex(null, THREE.RGFormat, THREE.FloatType, THREE.LinearFilter, 'RG16F'), // the normal's x, z
+      tL: tex(null, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'), // sky and bounce light
+      tW: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // wet, rock, hollow
+      tS: tex(null, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter), // the sun's distance field
+      // What changed since the last upload: { tex, data, w, i0, i1, j0, j1 }
+      // (data w nodes wide from node (i0, j0); the heights' straight from h).
+      rects: [],
+    });
+  }
+  const wrap = (i) => ((i % N) + N) % N;
+
+  const fillLayer = createFill(store, levels, bounds);
+
+  /**
+   * Fills level L's textures over its nodes i0 ≤ i < i1, j0 ≤ j < j1 (inside
+   * its window) from `layers` (all by default; the normals follow the
+   * heights).
+   */
+  function fillRect(V, i0, i1, j0, j1, layers = ALL) {
+    if (i1 <= i0 || j1 <= j0) return;
+    const w = i1 - i0, n = w * (j1 - j0);
+    for (const layer of layers) {
+      const X = fillLayer(layer, V.L, i0, i1, j0, j1);
+      if (layer === 'h') {
+        for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) V.h[wrap(j) * N + wrap(i)] = X[(j - j0) * w + (i - i0)];
+        V.rects.push({ tex: V.tH, data: null, i0, i1, j0, j1 });
+        normals(V, i0, i1, j0, j1);
+      } else if (layer === 'm') {
+        const A = new Uint8Array(n * 4), W = new Uint8Array(n * 4);
+        for (let o = 0; o < n; o++) {
+          for (let c = 0; c < 4; c++) A[o * 4 + c] = X[o * 7 + c];
+          W[o * 4] = X[o * 7 + 4]; W[o * 4 + 1] = X[o * 7 + 6]; // wet, rock
+          W[o * 4 + 2] = Number.isNaN(X[o * 7 + 5]) ? 127 : X[o * 7 + 5]; // hollow (none: below 0.5)
+        }
+        V.rects.push({ tex: V.tA, data: A, w, i0, i1, j0, j1 }, { tex: V.tW, data: W, w, i0, i1, j0, j1 });
+      } else if (layer === 'l') {
+        const D = new Float32Array(n * 4);
+        for (let o = 0; o < n; o++) for (let c = 0; c < 3; c++) D[o * 4 + c] = Number.isNaN(X[o * 3 + c]) ? 0 : X[o * 3 + c];
+        V.rects.push({ tex: V.tL, data: D, w, i0, i1, j0, j1 });
+      } else {
+        const D = new Uint8Array(n);
+        for (let o = 0; o < n; o++) D[o] = Number.isNaN(X[o]) ? 255 : X[o];
+        V.rects.push({ tex: V.tS, data: D, w, i0, i1, j0, j1 });
+      }
+    }
+  }
+  const ALL = ['h', 'm', 'l', 's'];
+
+  /** The normals over the rectangle and a node round it (inside the window), from the heights. */
+  function normals(V, i0, i1, j0, j1) {
+    const s = spacing(V.L), [ci, cj] = V.c, lo = (c) => c - N / 2, hi = (c) => c + N / 2 - 1;
+    const a0 = Math.max(lo(ci), i0 - 1), a1 = Math.min(hi(ci), i1) + 1, b0 = Math.max(lo(cj), j0 - 1), b1 = Math.min(hi(cj), j1) + 1;
+    const w = a1 - a0, D = new Float32Array(w * (b1 - b0) * 2), h = V.h;
+    // Texel of each column and row offset of each row from a0 − 1 and b0 − 1, clamped to the window.
+    const col = new Int32Array(w + 2), row = new Int32Array(b1 - b0 + 2);
+    for (let i = 0; i < w + 2; i++) col[i] = wrap(Math.min(hi(ci), Math.max(lo(ci), a0 - 1 + i)));
+    for (let j = 0; j < b1 - b0 + 2; j++) row[j] = wrap(Math.min(hi(cj), Math.max(lo(cj), b0 - 1 + j))) * N;
+    for (let j = 0; j < b1 - b0; j++) {
+      const r = row[j + 1], rn = row[j], rs = row[j + 2];
+      for (let i = 0; i < w; i++) {
+        const c = col[i + 1];
+        const gx = (h[r + col[i + 2]] - h[r + col[i]]) / (2 * s), gz = (h[rs + c] - h[rn + c]) / (2 * s);
+        const l = Math.hypot(gx, 1, gz) || 1, o = (j * w + i) * 2;
+        D[o] = Number.isFinite(gx) ? -gx / l : 0;
+        D[o + 1] = Number.isFinite(gz) ? -gz / l : 0;
+      }
+    }
+    V.rects.push({ tex: V.tN, data: D, w, i0: a0, i1: a1, j0: b0, j1: b1 });
+  }
+
+  /**
+   * Whether level k of `layer` is all loaded over x0..x1, z0..z1 (site m),
+   * so that nothing coarser in fillLayer's order is read there.
+   */
+  function covered(layer, k, x0, x1, z0, z1) {
+    const w = TILE * spacing(k);
+    for (let tz = Math.floor(z0 / w); tz <= Math.floor(z1 / w); tz++) {
+      for (let tx = Math.floor(x0 / w); tx <= Math.floor(x1 / w); tx++) if (!store.has(layer, k, tx, tz)) return false;
+    }
+    return true;
+  }
+
+  /** Refills the level windows a tile that came or went is read in. */
+  function refill(t) {
+    for (const V of lv) {
+      if (!V.c) continue;
+      const s = spacing(V.L), pad = 3 * spacing(t.k);
+      const i0 = Math.max(V.c[0] - N / 2, Math.floor((t.x0 - pad) / s)), i1 = Math.min(V.c[0] + N / 2, Math.ceil((t.x1 + pad) / s));
+      const j0 = Math.max(V.c[1] - N / 2, Math.floor((t.z0 - pad) / s)), j1 = Math.min(V.c[1] + N / 2, Math.ceil((t.z1 + pad) / s));
+      if (i1 <= i0 || j1 <= j0) continue;
+      // Not where a level read before this one (fillLayer's order) covers
+      // the rectangle (and the filter's reach about it).
+      const ks = order(t.layer, V.L), x0 = i0 * s - s, x1 = (i1 - 1) * s + s, z0 = j0 * s - s, z1 = (j1 - 1) * s + s;
+      let skip = false;
+      for (const k of ks) {
+        if (k === t.k) break;
+        if (covered(t.layer, k, x0, x1, z0, z1)) { skip = true; break; }
+      }
+      if (!skip) fillRect(V, i0, i1, j0, j1, [t.layer]);
+    }
+  }
+
+  // Uploads what changed in level V's images, each rectangle split where it wraps.
+  const box = new THREE.Box2(), at2 = new THREE.Vector2();
+  const src = { isDataTexture: true, image: { data: null, width: 0, height: 0 } };
+  let uploaded = 0;
+  function upload(V, renderer) {
+    for (const { tex: t, data, w, i0, i1, j0, j1 } of V.rects) {
+      src.image.data = data ?? V.h; src.image.width = data ? w : N; src.image.height = data ? j1 - j0 : N;
+      for (const [a0, a1] of splitWrap(i0, i1)) for (const [b0, b1] of splitWrap(j0, j1)) {
+        // Where the piece starts in the source: the rectangle's own data, or h itself.
+        if (data) { const da = (a0 - wrap(i0) + N) % N, db = (b0 - wrap(j0) + N) % N; box.min.set(da, db); box.max.set(da + a1 - a0, db + b1 - b0); }
+        else { box.min.set(a0, b0); box.max.set(a1, b1); }
+        at2.set(a0, b0);
+        renderer.copyTextureToTexture(src, t, box, at2);
+        uploaded += (a1 - a0) * (b1 - b0);
+      }
+    }
+    V.rects.length = 0;
+    src.image.data = null;
+  }
+  // [i0, i1) in nodes as ranges of texels [a, b) that do not wrap.
+  function splitWrap(i0, i1) {
+    const a = wrap(i0), b = a + Math.min(N, i1 - i0);
+    return b <= N ? [[a, b]] : [[a, N], [0, b - N]];
+  }
+
+  /** Moves level L's window to centre c (its nodes), filling what came in. */
+  function recentre(V, c) {
+    const old = V.c;
+    V.c = c;
+    const [ci, cj] = c, i0 = ci - N / 2, i1 = ci + N / 2, j0 = cj - N / 2, j1 = cj + N / 2;
+    if (!old || Math.abs(old[0] - ci) >= N || Math.abs(old[1] - cj) >= N) { fillRect(V, i0, i1, j0, j1); return; }
+    const oi0 = old[0] - N / 2, oi1 = old[0] + N / 2, oj0 = old[1] - N / 2, oj1 = old[1] + N / 2;
+    // Columns that came in (full height), then rows (the remaining width).
+    if (i0 < oi0) fillRect(V, i0, oi0, j0, j1);
+    if (i1 > oi1) fillRect(V, oi1, i1, j0, j1);
+    const ki0 = Math.max(i0, oi0), ki1 = Math.min(i1, oi1);
+    if (j0 < oj0) fillRect(V, ki0, ki1, j0, oj0);
+    if (j1 > oj1) fillRect(V, ki0, ki1, oj1, j1);
+  }
+
+  // --- Rings ------------------------------------------------------------------
+  const G = RING + 1;
+  // The vertex's place in the ring (x, z; 0..RING) as its position.
+  const gridAttr = new Float32Array(G * G * 3);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) gridAttr.set([i, 0, j], (j * G + i) * 3);
+  const variants = [];
+  const indices = [];
+  const quad = (i, j) => { const v = j * G + i; indices.push(v, v + G, v + 1, v + 1, v + G, v + G + 1); };
+  {
+    let start = 0;
+    for (let j = 0; j < RING; j++) for (let i = 0; i < RING; i++) quad(i, j);
+    variants.push({ start, count: indices.length - start });
+    for (let oz = -1; oz <= 1; oz++) for (let ox = -1; ox <= 1; ox++) {
+      start = indices.length;
+      const q = RING / 4;
+      for (let j = 0; j < RING; j++) for (let i = 0; i < RING; i++) {
+        if (i >= q + ox && i < 3 * q + ox && j >= q + oz && j < 3 * q + oz) continue;
+        quad(i, j);
+      }
+      variants.push({ start, count: indices.length - start });
+    }
+  }
+  const gridBuf = new THREE.BufferAttribute(gridAttr, 3);
+  const indexBuf = new THREE.BufferAttribute(new Uint16Array(indices), 1);
+  const holes = T.holes;
+  const holeBits = Uint8Array.from(atob(holes.bits), (ch) => ch.charCodeAt(0));
+  const holeData = new Uint8Array(holes.width * holes.height);
+  for (let i = 0; i < holeData.length; i++) holeData[i] = (holeBits[i >> 3] >> (i & 7)) & 1 ? 255 : 0;
+  const holeTex = new THREE.DataTexture(holeData, holes.width, holes.height, THREE.RedFormat, THREE.UnsignedByteType);
+  holeTex.magFilter = holeTex.minFilter = THREE.NearestFilter;
+  holeTex.needsUpdate = true;
+  const inHole = (x, z) => {
+    const c = Math.floor((x - holes.x0) / holes.cell), r = Math.floor((z - holes.z0) / holes.cell);
+    return c >= 0 && r >= 0 && c < holes.width && r < holes.height && holeData[r * holes.width + c] > 0;
+  };
+  const codeData = new Uint8Array(256 * 4);
+  T.codes.forEach((f, i) => { codeData[i * 4] = f & 255; codeData[i * 4 + 1] = f >> 8; });
+  const codeTex = new THREE.DataTexture(codeData, 256, 1);
+  codeTex.needsUpdate = true;
+
+  const group = new THREE.Group();
+  group.name = 'terrain2';
+  group.matrixAutoUpdate = false;
+  root.add(group);
+  const materials = [];
+  const rings = lv.map((V) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', gridBuf);
+    geometry.setIndex(indexBuf);
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e7);
+    const material = createTerrainMaterial({
+      lighting: info.lighting, sunDirection: info.sun.direction, rock, fog, featureColors, codes: codeTex,
+      holes: { texture: holeTex, ...holes }, bounds, frame, curvature, N,
+    });
+    // Heights: this level's, morphing to the next; images: the level below's
+    // (twice as fine), blending into this level's where the heights morph.
+    const C = lv[Math.min(LMAX, V.L + 1)], F = lv[Math.max(0, V.L - 1)];
+    const u = material.uniforms;
+    u.spacing.value = spacing(V.L);
+    u.morphs.value = V.L < LMAX ? 1 : 0;
+    u.hFine.value = V.tH; u.hCoarse.value = C.tH;
+    u.aFine.value = F.tA; u.aCoarse.value = V.tA;
+    u.nFine.value = F.tN; u.nCoarse.value = V.tN;
+    u.lFine.value = F.tL; u.lCoarse.value = V.tL;
+    u.sFine.value = F.tS; u.sCoarse.value = V.tS;
+    u.wFine.value = F.tW; u.wCoarse.value = V.tW;
+    u.shadeSpacing.value = spacing(F.L);
+    materials.push(material);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.matrixAutoUpdate = false;
+    mesh.name = `terrain2 ring ${V.L}`;
+    mesh.raycast = () => {}; // the pseudo-collider answers for the terrain
+    mesh.visible = false;
+    group.add(mesh);
+    return mesh;
+  });
+  group.updateMatrixWorld(true);
+
+  // --- Heights for walking --------------------------------------------------------
+  const fill0 = (i, j) => fillNode(store, 'h', levels.h, 0, i, j) ?? NaN;
+  const inBounds = (x, z) => x >= bounds.x0 && x <= bounds.x1 && z >= bounds.z0 && z <= bounds.z1;
+  /** The ground at (x, z), site m: the finest ring's surface; null off the tile, in the llaqta's patch, or before its tiles load. */
+  function heightAt(x, z) {
+    if (!inBounds(x, z) || inHole(x, z)) return null;
+    const h = triangleHeight(fill0, x, z, 1);
+    return Number.isFinite(h) ? h : null;
+  }
+  function featureAt(x, z) {
+    const code = fillNode(store, 'm', levels.m, 0, Math.round(x), Math.round(z), 3);
+    return code === undefined ? null : T.codes[Math.round(code)] ?? null;
+  }
+
+  // The terrain among the colliders: a raycast marching over heightAt.
+  const object = new THREE.Object3D();
+  object.name = 'terrain2';
+  object.userData = { scene: sceneId, collide: 'ground' };
+  const inv = new THREE.Matrix4(), o = new THREE.Vector3(), d = new THREE.Vector3(), p = new THREE.Vector3();
+  object.raycast = (raycaster, intersects) => {
+    inv.copy(root.matrixWorld).invert();
+    o.copy(raycaster.ray.origin).applyMatrix4(inv);
+    d.copy(raycaster.ray.direction).transformDirection(inv); // the frame's x scale is within 0.04 %
+    const far = raycaster.far, near = raycaster.near;
+    const at = (t) => p.copy(o).addScaledVector(d, t);
+    let hit = null;
+    if (Math.abs(d.y) > 0.9999) {
+      // Straight down (or up): one look.
+      const h = heightAt(o.x, o.z);
+      if (h !== null && d.y < 0 && o.y >= h && o.y - h <= far && o.y - h >= near) hit = o.y - h;
+    } else {
+      let t = near, prev = near, steps = 0;
+      while (t <= far && steps++ < 800) {
+        at(t);
+        const h = heightAt(p.x, p.z);
+        if (h !== null && p.y <= h) {
+          let a = prev, b = t;
+          for (let k = 0; k < 12; k++) { const m = (a + b) / 2; at(m); const hm = heightAt(p.x, p.z); if (hm !== null && p.y <= hm) b = m; else a = m; }
+          hit = b;
+          break;
+        }
+        prev = t;
+        t += Math.max(0.5, Math.min(200, h === null ? 20 : (p.y - h) * 0.5));
+      }
+    }
+    if (hit === null) return;
+    at(hit);
+    const point = p.clone().applyMatrix4(root.matrixWorld);
+    intersects.push({ distance: point.distanceTo(raycaster.ray.origin), point, object, face: null, feature: featureAt(p.x, p.z) });
+  };
+
+  // --- Per frame -------------------------------------------------------------------
+  let Lmin = 0, lastEye = null;
+  const local = new THREE.Vector3();
+  function update(camera, renderer = null) {
+    local.copy(camera.position).applyMatrix4(inv.copy(root.matrixWorld).invert());
+    const eye = { x: Math.min(bounds.x1, Math.max(bounds.x0, local.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, local.z)) };
+    const out = Math.hypot(local.x - eye.x, local.z - eye.z);
+    const g = heightAt(eye.x, eye.z);
+    const clearance = Math.max(out, g === null ? 0 : local.y - g);
+    // The finest ring drawn: 1 m on the ground, coarser with height (each
+    // ring spans 64 of its spacings either side of the camera).
+    Lmin = Math.max(0, Math.min(LMAX, Math.floor(Math.log2(Math.max(1, clearance) / 100))));
+    lastEye = eye;
+    stream(eye, Lmin);
+    // Tiles that came in: fill the levels they touch.
+    while (dirty.length) refill(dirty.pop());
+    for (let L = 0; L <= LMAX; L++) {
+      const V = lv[L], s = spacing(L);
+      const c = [Math.round(eye.x / (2 * s)) * 2, Math.round(eye.z / (2 * s)) * 2];
+      if (L >= Lmin - 1 && (!V.c || c[0] !== V.c[0] || c[1] !== V.c[1])) recentre(V, c);
+      if (V.rects.length && renderer) upload(V, renderer);
+      const mesh = rings[L];
+      mesh.visible = L >= Lmin && !!V.c;
+      if (!mesh.visible) continue;
+      const u = mesh.material.uniforms;
+      u.centre.value.set(V.c[0], V.c[1]);
+      u.eye.value.set(eye.x, eye.z);
+      let v = variants[0];
+      if (L > Lmin) {
+        const F = lv[L - 1].c, ox = F[0] / 2 - V.c[0], oz = F[1] / 2 - V.c[1];
+        v = variants[1 + (oz + 1) * 3 + (ox + 1)];
+      }
+      mesh.geometry.setDrawRange(v.start, v.count);
+    }
+  }
+
+  /** Resolves when the tiles wanted at `p` (site m) are in. */
+  async function ready(p) {
+    const eye = { x: Math.min(bounds.x1, Math.max(bounds.x0, p.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, p.z)) };
+    for (;;) {
+      const { pending, started } = stream(eye, 0);
+      if (!pending && !inFlight) break;
+      if (started.length) await Promise.race(started); else await new Promise((r) => setTimeout(r, 20));
+    }
+  }
+
+  return {
+    object, materials, update, heightAt, featureAt, ready, LMAX,
+    get Lmin() { return Lmin; },
+    stats: () => ({ tiles: loadedCount, bytes: loadedBytes, Lmin, eye: lastEye, uploaded,
+      storeBytes: [...store.tiles.values()].reduce((s, t) => s + (t.byteLength ?? 0), 0),
+      levelBytes: lv.reduce((s, V) => s + V.h.byteLength, 0),
+      triangles: rings.reduce((s, m) => s + (m.visible ? m.geometry.drawRange.count / 3 : 0), 0),
+      gpuBytes: lv.length * N * N * (4 + 4 + 4 + 8 + 4 + 1) + gridAttr.byteLength + indices.length * 2 }),
+  };
+}

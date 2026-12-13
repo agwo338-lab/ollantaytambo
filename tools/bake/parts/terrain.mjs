@@ -32,10 +32,12 @@ let cached = null;
 // - clear(x, z): ground kept free of trees and shrubs (a town)
 // - estate(x, z): the ground the site's builders worked, which the land-cover
 //   rules may read differently (../landcover.mjs)
+// - reliefRegion: where the sub-grid relief and gullies go (default: the near
+//   region; terrain v2 takes the whole tile, ../terrain2/)
 // Whether tree crowns on the valley floor are lowered (../crowns.mjs) and
 // plants placed at all (../vegetation/place.mjs) are parameters of the site's
 // land-cover rules (lowerCrowns, plants).
-let site = { heights: (h) => h, shape: (g) => g, keep: () => [], clear: () => false, estate: () => false };
+let site = { heights: (h) => h, shape: (g) => g, keep: () => [], clear: () => false, estate: () => false, reliefRegion: null };
 export function configureTerrain(options) {
   if (cached) throw new Error('configureTerrain: the terrain is already loaded');
   site = { ...site, ...options };
@@ -77,7 +79,7 @@ export function loadTerrain() {
   // Levelled ground (surface edits that set a level) keeps no relief.
   const edited = editGround(hf, loadFeatures().surfaceEdits,
     { x0: NEAR.x0 + 60, x1: NEAR.x1 - 60, z0: NEAR.z0 + 60, z1: NEAR.z1 - 60 });
-  const ground = relief(site.shape(edited), hf, NEAR, site.keep(), edited.levelWeight);
+  const ground = relief(site.shape(edited), hf, site.reliefRegion ?? NEAR, site.keep(), edited.levelWeight);
 
   const positions = new Float32Array(n * n * 3);
   for (let row = 0; row < n; row++) {
@@ -307,8 +309,11 @@ function rockShows(classAt, x, z) {
   return [s / 9, bare / 9];
 }
 
-function groundCover(ground, x, z, up, classAt) {
-  const C = values(TERRAIN).cover;
+// Read once: values() rebuilds the whole group on each call, and groundCover
+// runs for every ground vertex and image node.
+let COVER_PARAMS = null;
+export function groundCover(ground, x, z, up, classAt) {
+  const C = (COVER_PARAMS ??= values(TERRAIN).cover);
   const s = C.curvatureSpan;
   const h = ground.heightAt(x, z);
   const lap = (ground.heightAt(x + s, z) + ground.heightAt(x - s, z) + ground.heightAt(x, z + s) + ground.heightAt(x, z - s) - 4 * h) / (s * s);

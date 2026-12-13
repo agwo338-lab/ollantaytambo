@@ -74,3 +74,50 @@ test('the light cache retraces what a change can shade or reach, and nothing els
   assert.ok(!t.point(30, 0, 0), 'towards the sun, out of reach');
   assert.ok(!t.point(-6, 0, 20), 'beside its shadow, out of reach');
 });
+
+// Terrain v2 (src/shared/terrain2.js): the clipmap's rings meet without
+// cracks only if a ring's vertices, fully morphed to the next ring's
+// surface, lie on that surface everywhere between them too, and the morph
+// is complete at the ring's outer edge and absent at its inner one wherever
+// the eye sits within the centres' snapping.
+test('a fully morphed clipmap ring lies on the next ring\'s triangles', async () => {
+  const { triangleHeight, morphWeight, ringCentre, RING, MORPH } = await import('../src/shared/terrain2.js');
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const coarse = new Map();
+  const C = (i, j) => { const k = `${i},${j}`; if (!coarse.has(k)) coarse.set(k, rand() * 50); return coarse.get(k); };
+  const morphed = (i, j) => triangleHeight(C, i / 2, j / 2); // a fine node (1 m) on the coarse (2 m) surface
+  for (let n = 0; n < 2000; n++) {
+    const x = rand() * 40, z = rand() * 40;
+    assert.ok(Math.abs(triangleHeight(morphed, x, z) - triangleHeight(C, x / 2, z / 2)) < 1e-9);
+  }
+  for (let L = 0; L < 6; L++) {
+    const t = 2 ** L;
+    for (let n = 0; n < 200; n++) {
+      const eye = (rand() - 0.5) * 5000;
+      const c = ringCentre(eye, L), inner = ringCentre(eye, L - 1);
+      // The ring's outer edge, and the finer ring's edge (this ring's hole).
+      for (const side of [-1, 1]) {
+        assert.equal(morphWeight(Math.abs(c + side * (RING / 2) * t - eye), L), 1);
+        assert.equal(morphWeight(Math.abs(inner + side * (RING / 4) * t - eye), L), 0);
+      }
+    }
+  }
+  assert.ok(MORPH < RING / 2 - RING / 4 - 2);
+});
+
+test('terrain v2 tiles keep heights to their step and bytes exactly', async () => {
+  const { TILE, encodeHeights, decodeHeights, encodeBytes, decodeBytes, encodeLayerBytes, decodeLayerBytes } = await import('../src/shared/terrain2.js');
+  const h = new Float32Array(TILE * TILE), b = new Uint8Array(TILE * TILE * 7);
+  // Smooth ground, noise, and cliffs of most of the 16-bit range (the
+  // zigzagged differences wrap).
+  for (let i = 0; i < h.length; i++) h[i] = 2400 + 300 * Math.sin(i * 0.013) + (i % 97) * 0.01 + (i % 300 < 3 ? 280 : 0);
+  for (let i = 0; i < b.length; i++) b[i] = (i * 37) & 255;
+  const e = encodeHeights(h), back = decodeHeights(e.planes, e.base, e.step);
+  for (let i = 0; i < h.length; i++) assert.ok(Math.abs(back[i] - h[i]) <= e.step / 2 + 1e-4);
+  assert.deepEqual(decodeBytes(encodeBytes(b, 7), 7), b);
+  for (const [layer, ch] of [['m', 7], ['l', 4], ['s', 1]]) {
+    const v = b.subarray(0, TILE * TILE * ch);
+    assert.deepEqual(decodeLayerBytes(layer, encodeLayerBytes(layer, v)), v);
+  }
+});

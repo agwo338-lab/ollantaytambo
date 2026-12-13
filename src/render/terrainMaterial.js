@@ -1,0 +1,202 @@
+// The material of terrain v2's clipmap rings (src/terrain2/). Each ring is
+// a grid of RING quads, 2^L m apart, about the camera; its vertex shader
+// reads the heights from its level's texture (and, near the ring's edge,
+// from the next level's, morphing to that surface), and its fragment shader
+// shades per pixel from the level's images: albedo, the soil pattern's cover
+// and the normal, the baked sky and bounce light, and the sun's shadow as a
+// distance field, each blended into the next level's where the geometry
+// morphs. Fog, exposure, the tone curve, the evidence overlay and the
+// lowering by the Earth's curvature are those of the baked parts
+// (src/render/bakedMaterial.js), whose soil pattern this reuses: its GLSL
+// helpers are taken from a soil material's fragment shader, so the two stay
+// one pattern.
+//
+// Cost per pixel: 10 filtered texture reads (albedo, normal, cover, light,
+// sun: 5 images × 2 levels; 5 where the ring does not morph), 3
+// texel fetches (the feature code, its table entry, its colour), 1 more
+// read inside the llaqta's box (its mask), and the soil pattern's noise
+// (bakedMaterial.js, soil: 5 octaves of relief, 2 outcrop noises, the
+// joint warp and the lichen: 9 value-noise evaluations of 4 hashes each,
+// or one texture read each with ?noise=tex). Per vertex: 3 texel fetches
+// (a triangle of its level's heights), 6 in the ring's morphing band.
+import * as THREE from 'three';
+import { createBakedMaterial } from './bakedMaterial.js';
+import { TONEMAP_GLSL } from './tonemap.js';
+import { RING, MORPH } from '../shared/terrain2.js';
+
+let helpers = null;
+/** The soil pattern's GLSL (noise, hashes, soil()) and the noise texture, from a soil material. */
+function soilHelpers() {
+  if (helpers) return helpers;
+  const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  const ref = createBakedMaterial({ exposure: 1, irradianceScale: 1 }, { color: [0, 0, 0], range: 1 }, null, blank, 0.2, 'soil');
+  const fs = ref.fragmentShader;
+  const start = fs.indexOf('#ifdef NOISE_HASH'), end = fs.lastIndexOf('void main()');
+  if (start < 0 || end < start) throw new Error('terrainMaterial: the soil pattern was not found in bakedMaterial.js');
+  helpers = { glsl: fs.slice(start, end), defines: { ...ref.defines }, noise: ref.uniforms.noiseMap.value };
+  ref.dispose();
+  return helpers;
+}
+
+/**
+ * @param lighting the moment's lighting ({ exposure, toe, irradianceScale, sunRadiance }) and sun direction
+ * @param fog { color, range }
+ * @param featureColors the scene's feature table texture (bakedMaterial.js, featureColorTexture)
+ * @param codes texture: feature table index per material code (RG8, index = r + 256 g)
+ * @param holes { texture, x0, z0, cell, width, height }: where the llaqta's own ground lies
+ * @param bounds the tile's bounds (site coordinates)
+ * @param frame the site's frame in the drawn one ({ x, z, scaleX })
+ * @param curvature m of drop per m² of horizontal distance
+ * @param N the level textures' size (nodes)
+ */
+export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featureColors, codes, holes, bounds, frame, curvature, N }) {
+  const H = soilHelpers();
+  const dummy = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  dummy.needsUpdate = true;
+  return new THREE.ShaderMaterial({
+    defines: { ...H.defines, SURFACE: 4, RING_N: RING, MORPH_W: MORPH.toFixed(1) },
+    uniforms: {
+      exposure: { value: lighting.exposure },
+      toe: { value: lighting.toe ?? 0.03 },
+      irradianceScale: { value: lighting.irradianceScale },
+      sunRadiance: { value: new THREE.Vector3(...(lighting.sunRadiance ?? [0, 0, 0])) },
+      sunDir: { value: new THREE.Vector3(...sunDirection) },
+      rockAlbedo: { value: new THREE.Vector3(...(rock ?? [0.13, 0.11, 0.09])) },
+      fogColor: { value: new THREE.Color().setRGB(...fog.color) },
+      fogDensity: { value: 3.912 / fog.range },
+      evidenceMix: { value: 0 },
+      pavingSize: { value: 0.2 },
+      featureColors: { value: featureColors },
+      codeTable: { value: codes },
+      noiseMap: { value: H.noise },
+      sunMap: { value: dummy }, // the soil helpers' own sun lookup is not used here
+      sunTexel: { value: 1 },
+      holeMask: { value: holes.texture },
+      holeBox: { value: new THREE.Vector4(holes.x0, holes.z0, 1 / (holes.cell * holes.width), 1 / (holes.cell * holes.height)) },
+      bounds: { value: new THREE.Vector4(bounds.x0, bounds.z0, bounds.x1, bounds.z1) },
+      siteFrame: { value: new THREE.Vector4(frame.x, frame.z, frame.scaleX, 0) },
+      curvature: { value: curvature },
+      // Per ring (set by src/terrain2/index.js):
+      spacing: { value: 1 }, // m between this ring's vertices
+      shadeSpacing: { value: 1 }, // m between the nodes of the images it is shaded from (half its spacing, but on the finest ring)
+      debugRings: { value: typeof location !== 'undefined' && new URLSearchParams(location.search).has('t2rings') ? 1 : 0 },
+      centre: { value: new THREE.Vector2() }, // this ring's centre, in its nodes
+      eye: { value: new THREE.Vector2() }, // the clipmap's centre, site m
+      morphs: { value: 1 }, // 0 for the outermost ring
+      texN: { value: N },
+      hFine: { value: null }, hCoarse: { value: null },
+      aFine: { value: null }, aCoarse: { value: null },
+      nFine: { value: null }, nCoarse: { value: null },
+      lFine: { value: null }, lCoarse: { value: null },
+      sFine: { value: null }, sCoarse: { value: null },
+      wFine: { value: null }, wCoarse: { value: null },
+    },
+    vertexShader: /* glsl */ `
+      uniform float spacing, morphs, curvature;
+      uniform vec2 centre, eye;
+      uniform vec4 bounds, siteFrame;
+      uniform int texN;
+      uniform highp sampler2D hFine, hCoarse;
+      varying vec2 vLocal;
+      varying float vMorph;
+      varying vec3 vRel;
+      varying float vDepth;
+      float node(highp sampler2D t, ivec2 p) {
+        return texelFetch(t, ((p % texN) + texN) % texN, 0).r;
+      }
+      // Height at p (in the level's nodes) on its triangles, split along
+      // each cell's anti-diagonal (as src/shared/terrain2.js, triangleHeight).
+      float surface(highp sampler2D t, vec2 p) {
+        vec2 c = floor(p), f = p - c;
+        ivec2 i = ivec2(c);
+        if (f.x + f.y <= 1.0) {
+          float a = node(t, i), b = node(t, i + ivec2(1, 0)), d = node(t, i + ivec2(0, 1));
+          return a + f.x * (b - a) + f.y * (d - a);
+        }
+        float e = node(t, i + ivec2(1, 1)), b = node(t, i + ivec2(1, 0)), d = node(t, i + ivec2(0, 1));
+        return e + (1.0 - f.x) * (d - e) + (1.0 - f.y) * (b - e);
+      }
+      void main() {
+        vec2 n = centre - float(RING_N / 2) + position.xz; // position: the vertex's place in the ring, 0..RING_N
+        vec2 xz = clamp(n * spacing, bounds.xy, bounds.zw);
+        vec2 d = abs(xz - eye);
+        float a = morphs * clamp((max(d.x, d.y) / spacing - (float(RING_N / 2) - 1.0 - MORPH_W)) / MORPH_W, 0.0, 1.0);
+        float y = surface(hFine, xz / spacing);
+        if (a > 0.0) y = mix(y, surface(hCoarse, xz / (2.0 * spacing)), a);
+        vMorph = a;
+        vLocal = xz;
+        vec4 world = modelMatrix * vec4(xz.x, y, xz.y, 1.0);
+        vRel = world.xyz - cameraPosition;
+        vec2 dc = world.xz - cameraPosition.xz;
+        world.y -= dot(dc, dc) * curvature;
+        vec4 mv = viewMatrix * world;
+        vDepth = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize, spacing, shadeSpacing, debugRings;
+      uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
+      uniform sampler2D sunMap, featureColors, noiseMap, codeTable, holeMask;
+      uniform sampler2D aFine, aCoarse, nFine, nCoarse, lFine, lCoarse, sFine, sCoarse, wFine, wCoarse;
+      uniform float sunTexel;
+      uniform vec4 holeBox;
+      uniform int texN;
+      varying vec2 vLocal;
+      varying float vMorph;
+      varying vec3 vRel;
+      varying float vDepth;
+      ${TONEMAP_GLSL}
+      ${H.glsl}
+      void main() {
+        // The llaqta's own ground patch lies here.
+        vec2 hu = (vLocal - holeBox.xy) * holeBox.zw;
+        if (hu.x >= 0.0 && hu.y >= 0.0 && hu.x < 1.0 && hu.y < 1.0 && texture2D(holeMask, hu).r > 0.5) discard;
+        float N = float(texN);
+        vec2 uf = (vLocal / shadeSpacing + 0.5) / N, uc = (vLocal / spacing + 0.5) / N;
+        // A: sRGB albedo and code; Nm: the normal's x and z; L: sky and
+        // bounce light; W: wetness, rock, hollow; S: the sun's distance field.
+        vec4 A = texture2D(aFine, uf), L = texture2D(lFine, uf), W = texture2D(wFine, uf);
+        vec2 Nm = texture2D(nFine, uf).rg;
+        float S = texture2D(sFine, uf).r;
+        if (vMorph > 0.0) {
+          A = mix(A, texture2D(aCoarse, uc), vMorph);
+          Nm = mix(Nm, texture2D(nCoarse, uc).rg, vMorph);
+          L = mix(L, texture2D(lCoarse, uc), vMorph);
+          W = mix(W, texture2D(wCoarse, uc), vMorph);
+          S = mix(S, texture2D(sCoarse, uc).r, vMorph);
+        }
+        // The feature at the nearest node of the finer level.
+        ivec2 at = ivec2(floor(vLocal / shadeSpacing + 0.5));
+        vec4 code = texelFetch(aFine, ((at % texN) + texN) % texN, 0);
+        vec4 ix = texelFetch(codeTable, ivec2(int(code.a * 255.0 + 0.5), 0), 0);
+        int feature = int(ix.r * 255.0 + 0.5) + 256 * int(ix.g * 255.0 + 0.5);
+        int w = textureSize(featureColors, 0).x;
+        vec4 entry = texelFetch(featureColors, ivec2(feature % w, feature / w), 0);
+        vec3 c = A.rgb;
+        vec3 albedo = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+        vec3 n = vec3(Nm.x, 0.0, Nm.y);
+        n.y = sqrt(max(0.0, 1.0 - dot(n.xz, n.xz)));
+        float tilt = 0.0;
+        albedo = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
+        vec3 E = L.rgb * irradianceScale;
+        // The shadow: the edge contour of the distance field (128/255 on the edge).
+        float s = S - 128.0 / 255.0;
+        float fw = max(fwidth(s), 1e-4);
+        E += sunRadiance * max(0.0, dot(n, sunDir) + tilt) * smoothstep(-fw, fw, s);
+        vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
+        vec3 color = tonemap(radiance, exposure, toe);
+        if (evidenceMix > 0.0) {
+          float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
+          color = mix(color, entry.rgb * (0.3 + 1.2 * l), evidenceMix);
+        }
+        // ?t2rings: each ring tinted by its level, the morph zone darker.
+        if (debugRings > 0.0) {
+          float k = log2(spacing);
+          vec3 hue = 0.5 + 0.5 * cos(6.2832 * (k / 6.0 + vec3(0.0, 0.33, 0.67)));
+          color = mix(color, hue * (1.0 - 0.5 * vMorph), 0.6);
+        }
+        gl_FragColor = vec4(color, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}

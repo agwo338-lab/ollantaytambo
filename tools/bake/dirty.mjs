@@ -30,6 +30,12 @@ const keyOf = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
 // that shares its cell.
 export const partId = (name) => { let h = 0x811c9dc5; for (const ch of name) h = mix(h, ch.codePointAt(0)); return h & 0xffff; };
 const PART = 2 ** 32;
+// A part may take coarser cells (`cells`, m; terrain v2's occluders, kilometres
+// of ground whose cells would fill the table): its entries then go under the
+// id of its name with the cell size, so they never compare with those of
+// another size. Parts with 4 m cells keep the table as it was.
+export const cellOf = (p) => p.cells ?? CELL;
+export const cellPartId = (p) => partId(cellOf(p) === CELL ? p.name : `${p.name}@${cellOf(p)}`);
 
 /**
  * One entry per part and occupied cell, sorted by key: geometry hashes (two, so that
@@ -40,10 +46,10 @@ export function cellTable(parts) {
   const map = new Map();
   for (const p of parts) {
     const pos = p.geometry.attributes.position.array, idx = p.geometry.index.array, alb = p.albedo;
-    const base = partId(p.name) * PART;
+    const base = cellPartId(p) * PART, size = cellOf(p);
     for (let t = 0; t < idx.length; t += 3) {
       const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
-      const cx = Math.floor((pos[a] + pos[b] + pos[c]) / 3 / CELL), cz = Math.floor((pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3 / CELL);
+      const cx = Math.floor((pos[a] + pos[b] + pos[c]) / 3 / size), cz = Math.floor((pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3 / size);
       let h1 = 0x811c9dc5, h2 = 0x2545f491, ha = 0x6a09e667;
       for (const v of [a, b, c]) {
         for (let k = 0; k < 3; k++) {
@@ -88,19 +94,20 @@ export function unpackCells(buf) {
 /**
  * Cells whose geometry (and, with `albedo`, whose albedo) differs between two
  * tables, each with its part's id and the union of its old and new height
- * range and extent: [{ part, cx, cz, y0, y1, ext }]. A change marked
+ * range and extent: [{ part, cx, cz, y0, y1, ext, cell }]; `sizes` maps the
+ * ids of parts with coarser cells to their size (m). A change marked
  * `sunOnly` (by the caller) alters only the sun of what it shades; one
  * marked `skyOnly` only the sky and bounce within its reach (the caller
  * tests its shadows another way).
  */
-export function diffCells(old, cur, { albedo = false } = {}) {
+export function diffCells(old, cur, { albedo = false, sizes = new Map() } = {}) {
   const out = [];
   let i = 0, j = 0;
   const push = (k, ra, rb) => {
-    const cell = k % PART;
+    const cell = k % PART, part = Math.floor(k / PART);
     const cx = Math.floor(cell / 65536) - 32768, cz = (cell % 65536) - 32768;
     const y0 = Math.min(ra?.[0] ?? Infinity, rb?.[0] ?? Infinity), y1 = Math.max(ra?.[1] ?? -Infinity, rb?.[1] ?? -Infinity);
-    out.push({ part: Math.floor(k / PART), cx, cz, y0, y1, ext: Math.max(ra?.[2] ?? 0, rb?.[2] ?? 0) });
+    out.push({ part, cx, cz, y0, y1, ext: Math.max(ra?.[2] ?? 0, rb?.[2] ?? 0), cell: sizes.get(part) ?? CELL });
   };
   const r = (t, n) => t.ranges.subarray(n * 3, n * 3 + 3);
   while (i < old.keys.length || j < cur.keys.length) {
@@ -127,9 +134,9 @@ export function dirtyTester(dirty, S, { floor = 0, rMax = 2 } = {}) {
   // spatial indexes find the boxes near a point: by reach (sky and bounce)
   // and by shadow (the ground a sun ray from the box can come down to, as
   // low as `floor`, for receivers up to `rMax` in radius).
-  const boxes = dirty.map((d) => ({
-    x0: d.cx * CELL - d.ext, x1: (d.cx + 1) * CELL + d.ext,
-    z0: d.cz * CELL - d.ext, z1: (d.cz + 1) * CELL + d.ext,
+  const boxes = dirty.map((d, _, __, c = d.cell ?? CELL) => ({
+    x0: d.cx * c - d.ext, x1: (d.cx + 1) * c + d.ext,
+    z0: d.cz * c - d.ext, z1: (d.cz + 1) * c + d.ext,
     y0: d.y0, y1: d.y1,
     reach: d.sunOnly ? -Infinity : Math.min(REACH_MAX, 2 * (d.y1 - d.y0) + 1),
     skyOnly: !!d.skyOnly,

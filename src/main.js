@@ -278,6 +278,8 @@ function updateLookAt(now) {
 // the player while open. Each scene names its features in its own table, in
 // its own coordinates.
 function featureOf(hit) {
+  // Terrain v2 names its feature in the hit (src/terrain2/).
+  if (hit.feature !== undefined) return hit.feature === null ? null : world.sceneOf(hit.object)?.table[hit.feature] ?? null;
   const id = hit.face ? hit.object.geometry.getAttribute('feature')?.getX(hit.face.a) : undefined;
   return id === undefined ? null : world.sceneOf(hit.object)?.table[id] ?? null;
 }
@@ -486,6 +488,7 @@ renderer.setAnimationLoop(() => {
   camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight - PLAYER.crouchDrop * player.crouch, player.position.z);
   updateTravel(performance.now());
   camera.rotation.set(player.pitch, player.yaw, 0);
+  world.frame(camera, renderer); // terrain v2's rings follow the camera
   sky.position.copy(camera.position);
   sky.updateMatrixWorld();
   updateHud(hud, player, toLonLat, boost);

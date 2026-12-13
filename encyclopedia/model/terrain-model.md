@@ -154,6 +154,54 @@ the distance, out to 250 m, so the ridges and saddles further out keep their
 measured heights. Tree crowns are not removed here: the slopes are forested
 and no trees are modelled yet, so the canopy surface stands for the forest.
 
+### Terrain drawn from images
+
+A second model of the Machu Picchu tile, offered for comparison, replaces
+the baked meshes of the open ground with images held in a pyramid of
+tiles, each 128 × 128 points, the points of level *k* 2<sup>*k*</sup> m
+apart. Heights are stored every metre within 16 m of the Inca roads, every
+2 m within 250 m of the roads and the llaqta, every 4 m over a box from the
+llaqta and the river loop south to Wiñay Wayna, and every 8 m over the
+whole tile, with coarser levels filtered from these. Each level is blended
+into the next coarser one near its edge, so the two agree where one ends.
+Beside the heights the tiles hold the ground's albedo and soil cover, the
+sky and once-reflected light traced at points every 8 m over the box and
+32 m beyond it, and the sun's shadow as a field of signed distances to its
+edge, traced on two meshes of the same ground (4 m, refined to 1 m along the
+roads, and 16 m beyond the box) against which the buildings are also lit.
+
+The surface model records the top of the cloud forest rather than the
+ground beneath it: where canopy cover exceeds half, the median error of
+Copernicus GLO-30 against the ground is about 13 m.[^hawker2022] In this
+model each grid point is lowered by 13 m times the share of WorldCover tree
+pixels within 50 m of it, that share smoothed over about 90 m so that the
+correction tapers at the forest's edge. The correction fades to nothing
+over the last kilometre to the tile's edge, where the corridor joins it,
+and within 60 to 260 m of the llaqta, whose terraces stand on the measured
+surface. The value is an estimate: canopy heights on this flank range from
+about 9 to 25 m, and the radar return lies partly within the canopy. The
+summits are raised to their recorded heights after the correction.
+
+The relief finer than the grid, with its drainage gullies, covers the whole
+tile in this model, and the roads are written into the heights: the
+designed tread, shoulders, cut banks and fills of each road replace the
+ground along it. Where the trail crosses a re-entrant up to 40 m wide, its
+line is judged from rim to rim: it bends into the re-entrant, up to 12 m,
+until that line stands no more than 4 m above the floor, and keeps its
+grade across on a causeway walled on both sides with a culvert at the
+lowest point, rather than descending into the re-entrant and climbing out
+again.[^fejos][^wright2021]
+
+The viewer draws this ground as nested square rings of 160 × 160 cells
+about the camera, each ring's cells twice the size of the one inside it,
+the finest 1 m, and each ring shaded from images twice as fine as its
+cells. Near its outer edge each ring blends its heights into the
+next ring's surface, so the rings meet without gaps and detail changes
+without visible steps. The number of triangles drawn stays at or below
+about 360,000 wherever the camera is. Shading is computed per pixel from the images, with
+the same soil pattern and atmospheric haze as the baked ground. Walking and
+picking read the heights the finest ring draws.
+
 ## Urubamba corridor
 
 Ollantaytambo and Machu Picchu lie 32 km apart in a straight line, joined by
@@ -265,4 +313,6 @@ round Machu Picchu seen from Ollantaytambo about 23%.
 [^holmgren1994]: Holmgren, P. (1994). "Multiple flow direction algorithms for runoff modelling in grid based elevation models: an empirical evaluation". *Hydrological Processes* 8 (4): 327–334. doi:10.1002/hyp.3360080405.
 [^sentinel2]: Copernicus Sentinel-2 Level-2A surface reflectance, tile 18LYL, June–July 2023. Contains modified Copernicus Sentinel data (2023).
 [^carlotto2007]: Carlotto, V.; Cárdenas, J.; Fidel, L. (2007). *La geología en la conservación de Machupicchu*. Boletín, Serie I: Patrimonio y Geoturismo 1. Lima: INGEMMET.
+[^fejos]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund, pp. 54–57.
+[^hawker2022]: Hawker, L.; Uhe, P.; Paulo, L.; Sosa, J.; Savage, J.; Sampson, C.; Neal, J. (2022). "A 30 m global map of elevation with forests and buildings removed". *Environmental Research Letters* 17 (2): 024016. doi:10.1088/1748-9326/ac4d4f.
 [^koschmieder1924]: Koschmieder, H. (1924). "Theorie der horizontalen Sichtweite". *Beiträge zur Physik der freien Atmosphäre* 12.
