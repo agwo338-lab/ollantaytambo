@@ -357,10 +357,31 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       const up = st.map((x) => x.upper), rs = st.map((x) => x.upper - x.lower);
       return { upper: q(up, 0.5), p10: q(up, 0.1), p90: q(up, 0.9), riser: q(rs, 0.5), r10: q(rs, 0.1), r90: q(rs, 0.9), n: st.length, cover: st.length / Math.max(1, len) };
     };
+    // How far the next traced terrace wall stands behind and before a
+    // wall at each station (at most 6 m): the profile reads no further, so
+    // on a flight of narrow terraces each wall reads its own treads.
+    const near = new SegmentIndex(8);
+    for (const r of runs) if (r.kind === 'terrace') for (let i = 0; i < r.line.L.length; i++) near.add(r, r.line.p[i], r.line.p[i + 1]);
+    const hitAlong = (r, p, d, max) => {
+      let best = max;
+      const ex = p.x + d.x * max, ez = p.z + d.z * max;
+      for (const e of near.query(Math.min(p.x, ex), Math.min(p.z, ez), Math.max(p.x, ex), Math.max(p.z, ez))) {
+        if (e.item === r) continue;
+        const sx = e.b.x - e.a.x, sz = e.b.z - e.a.z, den = d.x * sz - d.z * sx;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((e.a.x - p.x) * sz - (e.a.z - p.z) * sx) / den, u = ((e.a.x - p.x) * d.z - (e.a.z - p.z) * d.x) / den;
+        if (t > 0.3 && t < best && u >= 0 && u <= 1) best = t;
+      }
+      return best;
+    };
+    const boundOf = (r) => (s) => {
+      const i = r.line.seg(s), nn = r.line.n[i], p = r.line.at(s);
+      return { up: hitAlong(r, p, nn, MS.bound ?? 6), down: hitAlong(r, p, { x: -nn.x, z: -nn.z }, MS.bound ?? 6) };
+    };
     const out = [];
     for (const r of runs) {
       if (r.kind !== 'terrace') { out.push(r); continue; }
-      const st = measured.profile(r.line);
+      const st = measured.profile(r.line, { bound: boundOf(r), near: MS.near ?? 1 });
       // Pieces by dynamic programming: least absolute deviation from each
       // piece's median plus a penalty per cut, pieces at least MS.min long.
       let cuts = [];
@@ -415,7 +436,9 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
           const qx = a.x + nn.x * o, qz = a.z + nn.z * o;
           if (runs.some((o2) => o2 !== r && qx > o2.line.box.x0 - 1 && qx < o2.line.box.x1 + 1 && qz > o2.line.box.z0 - 1 && qz < o2.line.box.z1 + 1 && o2.line.closest(qx, qz).d < 0.6)) { depth = o; break; }
         }
-        out.push({ kind: 'side', line: new Line([{ x: a.x - nn.x * 0.3, z: a.z - nn.z * 0.3 }, { x: a.x + nn.x * depth, z: a.z + nn.z * depth }], [r.line.keyAt(c)]), use: r.use, key: r.line.keyAt(c), cut: true });
+        // (From just behind the wall's face: its front end stands under the
+        // head, and the ground before the face keeps the lower tread's level.)
+        out.push({ kind: 'side', line: new Line([{ x: a.x + nn.x * 0.05, z: a.z + nn.z * 0.05 }, { x: a.x + nn.x * depth, z: a.z + nn.z * depth }], [r.line.keyAt(c)]), use: r.use, key: r.line.keyAt(c), cut: true });
       }
     }
     runs.length = 0; runs.push(...out);
@@ -480,7 +503,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
   const up = new Int32Array(NN).fill(-1), upO = new Float32Array(NN), up2 = new Int32Array(NN).fill(-1), up2O = new Float32Array(NN);
   const low = new Int32Array(NN).fill(-1), lowS = new Float32Array(NN), lowO = new Float32Array(NN), nat = new Float32Array(NN);
   // below: the node lies in front of a terrace wall (within 8 m), so a tread there runs back to that wall.
-  const below = new Uint8Array(NN);
+  const below = new Uint8Array(NN), belowR = new Int32Array(NN).fill(-1);
   const visible = (x, z, q, r) => {
     for (const e of index.query(Math.min(x, q.x), Math.min(z, q.z), Math.max(x, q.x), Math.max(z, q.z))) {
       if (e.item === r) continue;
@@ -516,7 +539,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       if (n2) { up2[k] = n2.r.i; up2O[k] = n2.c.o; }
       lows.sort((a, b) => b.c.o - a.c.o);
       const l = lows.find((cd) => visible(x, z, cd.r.line.at(cd.c.s), cd.r));
-      if (l) { below[k] = 1; if (!n1 && -l.c.o <= APRON) { low[k] = l.r.i; lowS[k] = l.c.s; lowO[k] = l.c.o; } }
+      if (l) { below[k] = 1; belowR[k] = l.r.i; if (!n1 && -l.c.o <= APRON) { low[k] = l.r.i; lowS[k] = l.c.s; lowO[k] = l.c.o; } }
     }
   }
   const t1 = Date.now();
@@ -801,6 +824,15 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
         y = (y + w * T[up2[k]]) / (1 + w);
       }
       if (upO[k] > MIN_TREAD && !below[k] && Math.abs(nat[k] - y) > P.cut) continue;
+      // Before another wall, a tread runs back to it only at a level that
+      // wall can stand over (no deeper than its greatest riser below its
+      // top, nor above it): else the node lies on that wall's own lower
+      // ground, which this tread does not reach (a tread 15 m off its wall
+      // sank a strip of the southern group 11 m into the hill).
+      if (below[k] && upO[k] > MIN_TREAD && Math.abs(nat[k] - y) > P.cut) {
+        const b = belowR[k];
+        if (T[b] - y > riserMax(b) + 0.5 || y > T[b] + 0.5) continue;
+      }
       lev[k] = y; kind[k] = KIND.TREAD; owner[k] = r;
     } else if (low[k] >= 0) {
       // In front of a wall with no tread below it: the hillside, no deeper
@@ -826,6 +858,8 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
   // claimOf[k]: the pad whose building outline holds the node, or -1.
   const claimOf = new Int32Array(NN).fill(-1);
   const padList = [];
+  // Retaining walls where a tread steps down without a traced wall.
+  const stepWalls = [];
   const boxNodes = (ring, grow, fn) => {
     const box = ringBox(ring);
     for (let j = Math.max(0, Math.floor((box.z0 - grow - G.z0) / S)); j <= Math.min(G.nz - 1, Math.ceil((box.z1 + grow - G.z0) / S)); j++) {
@@ -1158,6 +1192,11 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
   for (const r of runs) {
     if (r.kind !== 'side') continue;
     walk(r, -SH, SH, (k, c) => {
+      // A cross wall at a cut leaves the terrace wall's own body alone
+      // where it holds the level before the face (its front half): taking
+      // the treads' levels there, the ground stood as a wedge of earth
+      // before the face.
+      if (r.cut && c.s < P.body / 2) return;
       const sg = Math.sign(c.o || 1), q = r.line.at(c.s, sg * (SH + 0.5)), p = r.line.at(c.s, -sg * (SH + 0.5));
       const y = designedNear(q.x, q.z) ?? designedNear(p.x, p.z);
       lev[k] = y ?? N(q.x, q.z); kind[k] = KIND.SIDE; owner[k] = r.i; padOf[k] = -1;
@@ -1283,18 +1322,47 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     // margin, a lane or tread against it): the boundary between the nodes
     // becomes a retaining wall as at the pad's edge, its face on the lower
     // side. Without it the step smears into a steep bank of earth.
+    // So, where P.stepWall is set, does a step of more than that between
+    // two treads, or a tread and the lower ground before it, where no
+    // traced wall stands (beyond a wall's end, where the next terrace
+    // carries on at its own level): a retaining wall holds it, as the
+    // Inca terraces end in returns rather than earth slopes.
     if (P.foot) {
       const floorK = (k) => kind[k] === KIND.PAD || kind[k] === KIND.TREAD || kind[k] === KIND.APRON || kind[k] === KIND.LANE || kind[k] === KIND.BANK;
+      const lowerK = (k) => kind[k] === KIND.PAD || kind[k] === KIND.TREAD || kind[k] === KIND.APRON || kind[k] === KIND.LANE || kind[k] === KIND.LANDING;
       const groups = new Map();
+      // Lanes and courts, each its own group: the connected lane nodes.
+      const laneOf = new Int32Array(G.nx * G.nz).fill(-1);
+      if (P.stepWall) {
+        let n = 0;
+        for (let k0 = 0; k0 < laneOf.length; k0++) {
+          if (kind[k0] !== KIND.LANE || laneOf[k0] >= 0) continue;
+          const stack = [k0];
+          laneOf[k0] = n;
+          while (stack.length) {
+            const k = stack.pop(), i = k % G.nx;
+            for (const q of [i > 0 ? k - 1 : -1, i < G.nx - 1 ? k + 1 : -1, k - G.nx, k + G.nx]) {
+              if (q < 0 || q >= laneOf.length || laneOf[q] >= 0 || kind[q] !== KIND.LANE) continue;
+              laneOf[q] = n; stack.push(q);
+            }
+          }
+          n++;
+        }
+      }
       for (let j = 1; j < G.nz - 1; j++) for (let i = 1; i < G.nx - 1; i++) {
         const k = j * G.nx + i;
-        if (padOf[k] < 0 || kind[k] !== KIND.PAD) continue;
+        const isPad = padOf[k] >= 0 && kind[k] === KIND.PAD, isTread = P.stepWall && kind[k] === KIND.TREAD && owner[k] >= 0 && padOf[k] < 0;
+        const isLane = P.stepWall && kind[k] === KIND.LANE && padOf[k] < 0;
+        if (!isPad && !isTread && !isLane) continue;
         for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const q = k + di + dj * G.nx;
-          if (!inArea[q] || Number.isNaN(lev[q]) || !floorK(q) || padOf[q] === padOf[k] || lev[k] - lev[q] <= 0.3) continue;
-          const g = `${padOf[k]}`;
+          if (!inArea[q] || Number.isNaN(lev[q])) continue;
+          if (isPad && (!floorK(q) || padOf[q] === padOf[k] || lev[k] - lev[q] <= 0.3)) continue;
+          if (isTread && (!lowerK(q) || (kind[q] === KIND.TREAD && owner[q] === owner[k]) || lev[k] - lev[q] <= P.stepWall)) continue;
+          if (isLane && (!lowerK(q) || kind[q] === KIND.LANE || lev[k] - lev[q] <= P.stepWall)) continue;
+          const g = isPad ? `${padOf[k]}` : isLane ? `l${laneOf[k]}` : `t${owner[k]}`;
           if (!groups.has(g)) groups.set(g, []);
-          groups.get(g).push({ x: X(i) + (di * S) / 2, z: Z(j) + (dj * S) / 2, ux: -di, uz: -dj });
+          groups.get(g).push({ x: X(i) + (di * S) / 2, z: Z(j) + (dj * S) / 2, ux: -di, uz: -dj, hi: lev[k] });
         }
       }
       // Douglas–Peucker on an ordered chain.
@@ -1310,7 +1378,10 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
         return simplify(pts.slice(0, worst + 1), tol).slice(0, -1).concat(simplify(pts.slice(worst), tol));
       };
       for (const [g, pts] of groups) {
-        const id = +g, pd = padList[id];
+        // A tread's step: its run, level and the test for its own nodes.
+        const lane = g[0] === 'l' ? +g.slice(1) : -1, tr = g[0] === 't' ? +g.slice(1) : -1;
+        const id = tr >= 0 || lane >= 0 ? -1 : +g, pd = tr >= 0 || lane >= 0 ? null : padList[id];
+        const own = (k) => (lane >= 0 ? laneOf[k] === lane : tr >= 0 ? kind[k] === KIND.TREAD && owner[k] === tr : padOf[k] === id);
         // Order the boundary points into chains (neighbours within 0.8 m).
         const left = new Set(pts.keys());
         const near = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
@@ -1330,32 +1401,43 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
             if (best < 0) break;
             chain.push(pts[best]); left.delete(best);
           }
+          // A lane's level can change along its edge: one wall per level.
+          const pieces = [[chain[0]]];
+          for (let i = 1; i < chain.length; i++) {
+            if (Math.abs(chain[i].hi - chain[i - 1].hi) > 0.25) pieces.push([]);
+            pieces.at(-1).push(chain[i]);
+          }
+          for (const chain of pieces) {
           const line = simplify(chain, 0.3);
           if (line.length < 2) continue;
           let L = new Line(line);
-          if (L.length < 1) continue;
+          if (L.length < (pd ? 1 : 0.9)) continue;
           // The pad on the left.
           let side = 0;
           for (const p of chain) side += L.closest(p.x + p.ux * 0.2, p.z + p.uz * 0.2).o;
           if (side < 0) L = new Line(line.slice().reverse());
+          const his = chain.map((p) => p.hi).sort((p, q) => p - q), top = pd ? pd.y : his[his.length >> 1];
           const lowAt = (s) => {
             let y = Infinity;
             for (const o of [-0.25, -0.6]) {
               const q = L.at(s, o), k = nodeAt(q.x, q.z);
-              if (k >= 0 && !Number.isNaN(lev[k]) && padOf[k] !== id && kind[k] !== KIND.WALL) y = Math.min(y, lev[k]);
+              if (k >= 0 && !Number.isNaN(lev[k]) && !own(k) && kind[k] !== KIND.WALL) y = Math.min(y, lev[k]);
             }
-            return Number.isFinite(y) ? Math.min(y, pd.y - 0.3) : pd.y - 0.3;
+            return Number.isFinite(y) ? Math.min(y, top - 0.3) : top - 0.3;
           };
           const lows = [];
           for (let s = 0; s <= L.length; s += 0.25) lows.push(lowAt(s));
           const low = (s) => lows[Math.min(lows.length - 1, Math.max(0, Math.round(s / 0.25)))];
           walk({ line: L }, -0.3, PB, (k, c) => {
             if (kind[k] === KIND.WALL || kind[k] === KIND.SIDE || kind[k] === KIND.STAIR || kind[k] === KIND.LANDING) return;
-            if (c.o >= 0 && padOf[k] !== id) return;
-            lev[k] = c.o < PB / 2 ? low(c.s) : pd.y;
+            if (c.o >= 0 && !own(k)) return;
+            if (!pd && (padOf[k] >= 0 || claimOf[k] >= 0)) return;
+            lev[k] = c.o < PB / 2 ? low(c.s) : top;
             kind[k] = KIND.WALL; owner[k] = -1; padOf[k] = id;
           });
-          (pd.steps ??= []).push({ line: L, low });
+          if (pd) (pd.steps ??= []).push({ line: L, low });
+          else stepWalls.push({ line: L, low, top, run: lane >= 0 ? null : runs[tr], key: lane >= 0 ? null : runs[tr].key });
+          }
         }
       }
     }
@@ -1368,6 +1450,12 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     const L = st.line, m = Math.max(2, Math.ceil(L.length / DS));
     const ds = L.length / m;
     let target = Array.from({ length: m + 1 }, (_, i) => { const q = L.at(i * ds); return levelOf(q.x, q.z); });
+    // A stair given `smooth` (m) follows the ground's running mean: over
+    // open hillside, not its bumps.
+    if (st.smooth) {
+      const h = Math.max(1, Math.round(st.smooth / 2 / ds)), src = target.slice();
+      target = target.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - h); j <= Math.min(m, i + h); j++) { s += src[j]; c++; } return s / c; });
+    }
     // Beyond the ends, the ground the stair arrives on.
     const qa = L.at(0, 0), qb = L.at(L.length);
     const da = L.d[0], db = L.d.at(-1);
@@ -1448,6 +1536,9 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       for (const r of terraces) walk(r, -0.3 - P.foot, -0.3, (k, c) => { if (r.spans.some(([a, b]) => c.s >= a && c.s <= b) && soft(k)) pinned[k] = 1; });
       for (const pd of padList) {
         for (const st of pd.steps ?? []) walk({ line: st.line }, -0.3 - P.foot, -0.3, (k) => { if (soft(k)) pinned[k] = 1; });
+      }
+      for (const st of stepWalls) walk({ line: st.line }, -0.3 - P.foot, -0.3, (k) => { if (soft(k)) pinned[k] = 1; });
+      for (const pd of padList) {
         if (!pd.edge?.spans.length) continue;
         walk({ line: pd.edge.line }, -0.3 - P.foot, -0.3, (k, c) => { if (pd.edge.spans.some(([a, b]) => c.s >= a && c.s <= b) && soft(k)) pinned[k] = 1; });
       }
@@ -1611,6 +1702,10 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
       padWalls.push({ geometry: g.geometry, strip: g.strip, pad: pd, key: pd.plaza ? pd.key : pd.members[0], lowY: st.low(st.line.length / 2), T: pd.y });
     }
   }
+  for (const st of stepWalls) {
+    const g = facade(st.line, 0, st.line.length, { top: st.top + 0.04, foot: (s) => st.low(s) - 0.45, batter: TAN_B, head: P.head, body: P.pad?.body ?? 0.9, step: 1.0, rise: 1.0 });
+    padWalls.push({ geometry: g.geometry, strip: g.strip, pad: null, step: true, run: st.run, key: st.key, lowY: st.low(st.line.length / 2), T: st.top });
+  }
   const stepMeshes = [];
   for (const st of stairLines) {
     const L = st.line, w = st.width / 2;
@@ -1648,7 +1743,7 @@ export function buildTerraces({ terrain, walls, stairs = [], pads = [], claims =
     + `risers ${sorted.length ? `${sorted[0].toFixed(1)}–${sorted.at(-1).toFixed(1)} m (median ${sorted[Math.floor(sorted.length / 2)].toFixed(1)})` : 'none'}; `
     + `ground ${Object.entries(counts).map(([k, c]) => `${names[k]} ${(c * S * S / 1e4).toFixed(2)} ha`).join(', ')}; `
     + `${floors.size} claims on ${padList.filter((p) => !p.plaza).length} pads (${['tread', 'plaza', 'fitted', 'measured'].map((o) => `${[...floors.values()].filter((f) => f.on === o).length} ${o}`).join(', ')}), `
-    + `${padWalls.length} pad walls (${padWalls.filter((w) => w.cut).length} on cuts, to ${Math.max(0, ...padList.map((p) => p.cut?.rise ?? 0)).toFixed(1)} m); plazas ${padList.filter((p) => p.plaza).map((p) => `${p.key.split(':').at(-1)} ${p.y.toFixed(2)}`).join(', ')}; `
+    + `${stepWalls.length} step walls, ${padWalls.length - stepWalls.length} pad walls (${padWalls.filter((w) => w.cut).length} on cuts, to ${Math.max(0, ...padList.map((p) => p.cut?.rise ?? 0)).toFixed(1)} m); plazas ${padList.filter((p) => p.plaza).map((p) => `${p.key.split(':').at(-1)} ${p.y.toFixed(2)}`).join(', ')}; `
     + `${((t1 - t0) / 1e3).toFixed(1)} s assigning, ${((t2 - t1) / 1e3).toFixed(1)} s fitting, ${((t3 - t2) / 1e3).toFixed(1)} s ground, ${((t4 - t3) / 1e3).toFixed(1)} s masonry`;
   console.log(report);
   return { holes: patch.holes, ground: patch, walls: wallMeshes, sides: sideMeshes, steps: stepMeshes, padWalls, pads: padList, floors, designed, levelAt: ground, runs, stairs: stairLines,

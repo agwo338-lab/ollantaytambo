@@ -134,9 +134,12 @@ sees the ground in 4.2 of the 11.5 ha inside the site's outline, most
 completely on the plazas and least on the lower eastern terraces, the narrow
 stairs and the dry moat. It shows 57 retaining walls and platform edges and
 three stairs that the map does not trace; the model adds them. Along each
-wall the model reads the scan's profile across it every metre and cuts the
-wall where its tread steps along its length, as platforms do that step down
-a slope beside a stair; a short cross wall holds each step. Every tread,
+wall the model reads the scan's profile across it every metre, within the
+treads that the next traced walls in front and behind bound, so that a wall
+on a flight of narrow terraces reads its own step rather than the next one
+up, and cuts the wall where its tread steps along its length, as platforms
+do that step down a slope beside a stair; a short cross wall holds each
+step. Every tread,
 plaza and building floor is then one level, and all the levels are solved
 together by weighted least squares: each measured level counts by its
 spread, a wall whose two sides the scan sees fixes the drop between them,
@@ -196,9 +199,18 @@ across between the floors on either side and follow the slope along their
 length, the higher floor standing on its wall over them. Where that would
 cut more than 3 m into the hillside the ground is left as hillside, held by
 the cut wall of the platform beside it. These widths and depths are the
-model's choices; no plan of the passages has been published. Between the
+model's choices; no plan of the passages has been published. Where a
+tread, lane or court ends beyond the traced walls and stands more than
+0.5 m above the ground before it, a retaining wall holds the step, as the
+llaqta's terraces and platforms end in returns of masonry rather than in
+slopes of earth;[^astete] earth banks remain only in small patches at the
+ends of walls and against the open hillside (0.15 ha). Between the
 works the ground is the scan's, smoothed over a metre to take out today's
-rubble. The ground within 1.2 m of a wall's face is kept level with the
+rubble; where the scan has holes, the ground follows the scan round them
+over the elevation model blurred across 15 m, so that the model's 30 m
+facets do not show as mounds. The Inca Trail enters the works below the
+Guardhouse as a stair of its own width on a bed following the slope, to
+the stairs of the llaqta above the main gate. The ground within 1.2 m of a wall's face is kept level with the
 floor before it, so that faces show their full height down to a walk at
 their foot. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
 little over half the treads are cut to stubble, the rest still carry the
