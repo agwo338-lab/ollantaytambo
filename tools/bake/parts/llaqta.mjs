@@ -45,7 +45,7 @@ export function llaqtaParts({ area }) {
   const terrain = loadTerrain();
   const F = loadFeatures();
   const mine = F.features.filter((f) => LLAQTA_LAYERS.includes(f.layer));
-  const walls = mine.filter((f) => f.kind === 'terrace').map((f) => ({ key: f.key, points: f.points, use: f.attr('use', 'platform'), src: f.layer === 'llaqta-cast' ? 'cast' : 'osm', f }));
+  const walls = mine.filter((f) => f.kind === 'terrace').map((f) => ({ key: f.key, points: f.points, use: f.attr('use', 'platform'), above: f.layer === 'llaqta-cast' && f.id.startsWith('cast-foot-') ? 'hillside' : 'tread', src: f.layer === 'llaqta-cast' ? 'cast' : 'osm', f }));
   const stairs = mine.filter((f) => f.kind === 'path' && f.attr('surface') === 'steps')
     .map((f) => ({ key: f.key, points: f.points, width: f.attr('width', P.stairs.width), f }));
   // The Inca Trail's last stretch inside the works (../parts/inca-roads.mjs
@@ -159,7 +159,7 @@ export function llaqtaParts({ area }) {
     P: {
       network: { straighten: PL.straighten, merge: PL.merge, close: PL.close[0], snap: PL.close[1], stub: PL.stub, face: PL.face },
       treads: { cut: P.ground.cut, depth: PL.treads, minOpen: PL.open, shut: PL.shut },
-      faces: { natural: PL.hillside, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
+      faces: { natural: PL.hillside, slope: PL.slope, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
       pads: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], scanMerge: P.ground.padMeasured, snap: PL.floor[0], share: PL.floor[1], fill: P.ground.padFill },
       walls: { min: PL.wall, batter: P.walls.batter, head: P.walls.top[0], body: P.walls.top[1], padBody: P.ground.pad[3], side: P.walls.side, minLength: PL.stub, free: PL.free, join: PL.join, cut: PL.cut },
       stairs: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },

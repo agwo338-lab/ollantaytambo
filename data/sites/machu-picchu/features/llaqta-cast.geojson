@@ -4,7 +4,7 @@
   "title": "Retaining walls, platform edges and stairs from the CAST 2005 laser scan that OpenStreetMap does not trace (high confidence)",
   "source": "cast2005",
   "ref": "CAST Machu Picchu 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ), registered to OpenStreetMap (tools/cast/registration-2005.json; data/sites/machu-picchu/levels/cast-levels.json, registration)",
-  "method": "On the 0.5 m ground grid inside the llaqta outline: drops of over 0.8 m within 1 m, and wall tops with no ground seen, more than 2.5 m from any OpenStreetMap wall, outline or stair, chained along their axis, averaged across in 1 m bins and simplified to 0.4 m; kept from 4 m long and where the line turns less than 0.45 rad per metre (ragged lines are the edges of lawns, rock and data holes; confidence high below 0.2), terraces only where the ground 1.5 m either side differs by over 0.5 m. Stairs: strips of ground sloping 25-50 degrees, 3 m or more along the fall line and 0.8-6 m across, more than 2 m from an OpenStreetMap stair, kept where the raw points along the fall line show steps. Terraces have their lower side on the right. Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it.",
+  "method": "On the 0.5 m ground grid inside the llaqta outline: drops of over 0.8 m within 1 m, and wall tops with no ground seen, more than 2.5 m from any OpenStreetMap wall, outline or stair, chained along their axis, averaged across in 1 m bins and simplified to 0.4 m; kept from 4 m long and where the line turns less than 0.45 rad per metre (ragged lines are the edges of lawns, rock and data holes; confidence high below 0.2), terraces only where the ground 1.5 m either side differs by over 0.5 m. Stairs: strips of ground sloping 25-50 degrees, 3 m or more along the fall line and 0.8-6 m across, more than 2 m from an OpenStreetMap stair, kept where the raw points along the fall line show steps. Terraces have their lower side on the right. Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level.",
   "georeference": {
    "transform": "sector shifts (tools/bake/measured.mjs)",
    "note": "Positions carry the cloud's registration to OpenStreetMap (0.3-0.7 m median in most sectors, up to 2 m and a few metres of regional shift; OSM's own 3-5 m)."
@@ -3014,6 +3014,4770 @@
       "status": "measured",
       "source": "cast2005",
       "note": "width of the sloping strip in the 0.5 m grid"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54551605,
+      -13.16300142
+     ],
+     [
+      -72.54550617,
+      -13.16299594
+     ],
+     [
+      -72.5456259,
+      -13.16277701
+     ],
+     [
+      -72.54561475,
+      -13.16277116
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-2",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -0, z -50; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.37,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.10 above, 2440.73 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2443.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54567706,
+      -13.1633066
+     ],
+     [
+      -72.54568285,
+      -13.16331574
+     ],
+     [
+      -72.54554257,
+      -13.16345056
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-4",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -6, z 6; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.56,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.27 above, 2441.71 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2443.27,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54561799,
+      -13.16291451
+     ],
+     [
+      -72.54562111,
+      -13.16291634
+     ],
+     [
+      -72.54569127,
+      -13.16277954
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-8",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z -54; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.90 above, 2446.97 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2448.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457145,
+      -13.1631867
+     ],
+     [
+      -72.54570958,
+      -13.16317457
+     ],
+     [
+      -72.54557121,
+      -13.16326905
+     ],
+     [
+      -72.54556734,
+      -13.16326469
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-11",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -9, z -12; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.02,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2457.41 above, 2455.39 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2457.41,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54574494,
+      -13.16321982
+     ],
+     [
+      -72.54563456,
+      -13.16329497
+     ],
+     [
+      -72.54563863,
+      -13.1633009
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-13",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -8; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2450.66 above, 2448.80 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2450.66,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54565826,
+      -13.16334449
+     ],
+     [
+      -72.54566445,
+      -13.16335407
+     ],
+     [
+      -72.54557223,
+      -13.16345103
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-14",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -6, z 8; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.04,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2441.15 above, 2439.11 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2441.15,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54564547,
+      -13.16332605
+     ],
+     [
+      -72.54564622,
+      -13.16332718
+     ],
+     [
+      -72.54554424,
+      -13.16342778
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-15",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -4, z 5; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.43,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.69 above, 2443.26 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2445.69,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54576374,
+      -13.16328637
+     ],
+     [
+      -72.54575241,
+      -13.16327988
+     ],
+     [
+      -72.5456262,
+      -13.1633587
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-16",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -1; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2444.18 above, 2441.97 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2444.18,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54568937,
+      -13.16338426
+     ],
+     [
+      -72.54568678,
+      -13.16338036
+     ],
+     [
+      -72.54562271,
+      -13.16346189
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-17",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z 10; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.12,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2436.14 above, 2435.03 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2436.14,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54564792,
+      -13.16295436
+     ],
+     [
+      -72.54564049,
+      -13.162949
+     ],
+     [
+      -72.5457078,
+      -13.16287343
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-18",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -12, z -47; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.4,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.28 above, 2452.88 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2454.28,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54588503,
+      -13.16277688
+     ],
+     [
+      -72.54589323,
+      -13.16290367
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-19",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -36, z -55; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.49 above, 2443.60 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2445.49,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54562771,
+      -13.16293964
+     ],
+     [
+      -72.54563029,
+      -13.1629411
+     ],
+     [
+      -72.54569495,
+      -13.16286341
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-20",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -11, z -48; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.66,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.85 above, 2451.19 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2452.85,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54587001,
+      -13.16277683
+     ],
+     [
+      -72.54587252,
+      -13.16288565
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-21",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -34, z -56; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.74 above, 2445.69 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2447.74,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54567383,
+      -13.16336762
+     ],
+     [
+      -72.54561182,
+      -13.16343736
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-22",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -9, z 8; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2439.06 above, 2437.29 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2439.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455432,
+      -13.16333792
+     ],
+     [
+      -72.54555065,
+      -13.16334685
+     ],
+     [
+      -72.54548123,
+      -13.16340509
+     ],
+     [
+      -72.54548369,
+      -13.16340779
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-23",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 5, z 5; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.78 above, 2449.73 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2451.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54574945,
+      -13.16331035
+     ],
+     [
+      -72.5457501,
+      -13.16331072
+     ],
+     [
+      -72.54565363,
+      -13.16335594
+     ],
+     [
+      -72.5456531,
+      -13.1633477
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-24",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -15, z 0; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.02,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2441.81 above, 2439.79 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2441.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54556586,
+      -13.16336303
+     ],
+     [
+      -72.54555891,
+      -13.16335919
+     ],
+     [
+      -72.54548989,
+      -13.16341374
+     ],
+     [
+      -72.54549149,
+      -13.16341686
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-26",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z 6; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.03,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2449.74 above, 2447.71 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2449.74,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54584352,
+      -13.16277644
+     ],
+     [
+      -72.54586052,
+      -13.16289464
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-27",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -32, z -55; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.71,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2449.63 above, 2447.92 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2449.63,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54582466,
+      -13.16323496
+     ],
+     [
+      -72.54574056,
+      -13.16330898
+     ],
+     [
+      -72.54574779,
+      -13.16331312
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-28",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -24, z -7; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.38,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.52 above, 2441.14 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2442.52,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54548735,
+      -13.16324657
+     ],
+     [
+      -72.54554875,
+      -13.16317305
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-29",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 5, z -14; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 3.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.32 above, 2456.43 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2460.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54571482,
+      -13.16284929
+     ],
+     [
+      -72.54578019,
+      -13.16279781
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-30",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -57; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.19,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.50 above, 2450.32 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2451.5,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54569688,
+      -13.16337915
+     ],
+     [
+      -72.5457052,
+      -13.16338736
+     ],
+     [
+      -72.54562659,
+      -13.16346117
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-31",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -11, z 10; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2435.78 above, 2433.97 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2435.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54565396,
+      -13.16294632
+     ],
+     [
+      -72.54566069,
+      -13.16295117
+     ],
+     [
+      -72.54571917,
+      -13.16288691
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-32",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -46; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.74,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.14 above, 2454.39 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2456.14,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54565085,
+      -13.16340576
+     ],
+     [
+      -72.54559842,
+      -13.16345671
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-34",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -7, z 11; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2438.97 above, 2436.16 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2438.97,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54587399,
+      -13.16279013
+     ],
+     [
+      -72.54589075,
+      -13.16289866
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-35",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -54; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.86 above, 2444.34 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2445.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54570372,
+      -13.16339257
+     ],
+     [
+      -72.5456463,
+      -13.16346018
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-36",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -12, z 10; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.58,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2434.23 above, 2431.65 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2434.23,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54556422,
+      -13.16336589
+     ],
+     [
+      -72.54557294,
+      -13.1633707
+     ],
+     [
+      -72.54552751,
+      -13.16341587
+     ],
+     [
+      -72.54552743,
+      -13.16341091
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-38",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 1, z 7; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.58 above, 2445.81 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2447.58,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54541914,
+      -13.16338017
+     ],
+     [
+      -72.54544648,
+      -13.16331395
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-39",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z 1; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.39,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.17 above, 2445.78 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2447.17,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54570324,
+      -13.16284015
+     ],
+     [
+      -72.54576413,
+      -13.16279507
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-40",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -19, z -57; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.46,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2450.34 above, 2448.88 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2450.34,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54590433,
+      -13.16277673
+     ],
+     [
+      -72.54591061,
+      -13.16286992
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-41",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -38, z -57; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.20 above, 2442.42 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2443.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54573906,
+      -13.16284862
+     ],
+     [
+      -72.54578333,
+      -13.16281348
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-42",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -22, z -56; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.67,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.18 above, 2451.51 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453.18,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54581484,
+      -13.16319791
+     ],
+     [
+      -72.54575743,
+      -13.16326254
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-43",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -11; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.26,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.83 above, 2445.58 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2446.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54538997,
+      -13.16338256
+     ],
+     [
+      -72.54542738,
+      -13.16332241
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-44",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 17, z 2; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.61 above, 2444.65 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2445.61,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54582398,
+      -13.16324106
+     ],
+     [
+      -72.54578223,
+      -13.16328211
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-45",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -26, z -8; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.17 above, 2439.27 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2442.17,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54595568,
+      -13.16288313
+     ],
+     [
+      -72.54591682,
+      -13.16294901
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-46",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -41, z -46; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.31,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2437.98 above, 2436.67 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2437.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54579405,
+      -13.16318404
+     ],
+     [
+      -72.54576067,
+      -13.16324291
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-47",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -24, z -13; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.72 above, 2446.83 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2448.72,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457301,
+      -13.1632166
+     ],
+     [
+      -72.54573668,
+      -13.16320979
+     ],
+     [
+      -72.54568591,
+      -13.16324423
+     ],
+     [
+      -72.54569551,
+      -13.16324974
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-49",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -12; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.29,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.22 above, 2451.93 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453.22,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457355,
+      -13.16333252
+     ],
+     [
+      -72.54573277,
+      -13.16333065
+     ],
+     [
+      -72.5456922,
+      -13.16336101
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-50",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -17, z 1; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2439.63 above, 2437.31 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2439.63,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54570021,
+      -13.16277782
+     ],
+     [
+      -72.54574357,
+      -13.16278049
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-51",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -17, z -62; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.97,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.68 above, 2446.71 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2448.68,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54580455,
+      -13.16277936
+     ],
+     [
+      -72.54583289,
+      -13.16280812
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-52",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -28, z -60; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.21 above, 2449.13 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2451.21,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458395,
+      -13.16284093
+     ],
+     [
+      -72.54584427,
+      -13.16289471
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-53",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -31, z -52; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.38,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.19 above, 2449.81 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2451.19,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54577259,
+      -13.1628529
+     ],
+     [
+      -72.54580106,
+      -13.16287903
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-54",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -52; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.68,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.05 above, 2453.37 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2455.05,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54566699,
+      -13.16296403
+     ],
+     [
+      -72.5456684,
+      -13.16296501
+     ],
+     [
+      -72.54572405,
+      -13.16289631
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-55",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -15, z -45; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2457.14 above, 2456.04 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2457.14,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54542519,
+      -13.16340708
+     ],
+     [
+      -72.54544574,
+      -13.16335055
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-56",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z 5; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2449.12 above, 2446.99 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2449.12,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54582466,
+      -13.16284542
+     ],
+     [
+      -72.54581542,
+      -13.16290853
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-57",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -28, z -51; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.07,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.19 above, 2452.12 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453.19,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54583002,
+      -13.16281215
+     ],
+     [
+      -72.54583022,
+      -13.1628879
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-59",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -29, z -54; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.29 above, 2451.04 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2452.29,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457153,
+      -13.16309911
+     ],
+     [
+      -72.54571125,
+      -13.1630964
+     ],
+     [
+      -72.54570108,
+      -13.16314026
+     ],
+     [
+      -72.5457022,
+      -13.1631408
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-60",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -24; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.17,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2459.32 above, 2458.15 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2459.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54579546,
+      -13.16281508
+     ],
+     [
+      -72.54582102,
+      -13.16283533
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-61",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -27, z -56; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.6,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.05 above, 2451.44 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453.05,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54580115,
+      -13.16321297
+     ],
+     [
+      -72.54577284,
+      -13.16326375
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-63",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -10; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 4.16,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.77 above, 2442.61 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2446.77,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54557517,
+      -13.16302685
+     ],
+     [
+      -72.54556643,
+      -13.16302164
+     ],
+     [
+      -72.54560943,
+      -13.1629486
+     ],
+     [
+      -72.54560046,
+      -13.16294337
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-64",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -3, z -39; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.6,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.98 above, 2451.38 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2452.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454457,
+      -13.16340781
+     ],
+     [
+      -72.54545978,
+      -13.16333733
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-65",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 12, z 4; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.91,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.05 above, 2449.14 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2451.05,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54576161,
+      -13.16291028
+     ],
+     [
+      -72.5457434,
+      -13.16293948
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-68",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -21, z -45; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.80 above, 2455.19 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2456.8,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54574385,
+      -13.16343772
+     ],
+     [
+      -72.54574095,
+      -13.16346505
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-69",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z 13; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.97,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2427.02 above, 2424.05 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2427.02,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54567837,
+      -13.16343423
+     ],
+     [
+      -72.54567039,
+      -13.16346387
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-70",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -12, z 13; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.04,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2431.71 above, 2429.67 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2431.71,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54555009,
+      -13.16326073
+     ],
+     [
+      -72.54554303,
+      -13.16325428
+     ],
+     [
+      -72.54551314,
+      -13.16326395
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-72",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z -8; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.35,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.14 above, 2458.79 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2460.14,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54587164,
+      -13.16293977
+     ],
+     [
+      -72.54584738,
+      -13.16296481
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-73",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -33, z -42; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.88,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2444.32 above, 2442.45 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2444.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54572068,
+      -13.16287991
+     ],
+     [
+      -72.5457619,
+      -13.16286171
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-74",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -51; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.34,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.17 above, 2453.82 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2455.17,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54546675,
+      -13.16333061
+     ],
+     [
+      -72.54545651,
+      -13.16326756
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-75",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 11, z -4; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 3.7,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.00 above, 2449.30 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54594347,
+      -13.16292376
+     ],
+     [
+      -72.5459344,
+      -13.16296182
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-76",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -41, z -43; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.87,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2436.71 above, 2434.85 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2436.71,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455556,
+      -13.16301722
+     ],
+     [
+      -72.54554871,
+      -13.16301319
+     ],
+     [
+      -72.54557867,
+      -13.16295885
+     ],
+     [
+      -72.54558781,
+      -13.16296419
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-77",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -0, z -39; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2450.08 above, 2448.46 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2450.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54570879,
+      -13.16296483
+     ],
+     [
+      -72.5457015,
+      -13.16304499
+     ],
+     [
+      -72.54569238,
+      -13.16303869
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-78",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -36; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.44,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.61 above, 2457.17 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2458.61,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54556553,
+      -13.16332
+     ],
+     [
+      -72.54557142,
+      -13.16332705
+     ],
+     [
+      -72.54553246,
+      -13.16332868
+     ],
+     [
+      -72.54552911,
+      -13.16332544
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-79",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 1, z -1; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.68,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.76 above, 2453.09 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2454.76,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54581159,
+      -13.16285893
+     ],
+     [
+      -72.54581067,
+      -13.1629062
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-80",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -27, z -50; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.79 above, 2452.84 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453.79,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457239,
+      -13.1630861
+     ],
+     [
+      -72.54572188,
+      -13.16308489
+     ],
+     [
+      -72.54572339,
+      -13.16312364
+     ],
+     [
+      -72.54572827,
+      -13.16312686
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-82",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -18, z -25; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.52,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.13 above, 2456.61 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2458.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54585489,
+      -13.16277894
+     ],
+     [
+      -72.54585642,
+      -13.16281233
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-83",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -32, z -60; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.69,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.68 above, 2445.99 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2447.68,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54574309,
+      -13.16315802
+     ],
+     [
+      -72.54575104,
+      -13.16316158
+     ],
+     [
+      -72.54574371,
+      -13.16318907
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-84",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -17; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.76,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.37 above, 2452.61 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453.37,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54573678,
+      -13.16311447
+     ],
+     [
+      -72.54573619,
+      -13.16311408
+     ],
+     [
+      -72.54572893,
+      -13.16314451
+     ],
+     [
+      -72.54573346,
+      -13.1631466
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-86",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -19, z -22; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.83 above, 2454.90 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2456.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54566927,
+      -13.16311904
+     ],
+     [
+      -72.54567653,
+      -13.16312386
+     ],
+     [
+      -72.54563716,
+      -13.16315407
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-87",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z -21; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.51,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2461.50 above, 2460.99 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2461.5,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54592566,
+      -13.16294654
+     ],
+     [
+      -72.54590217,
+      -13.16297548
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-89",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -39, z -41; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.47,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2438.08 above, 2436.61 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2438.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54589999,
+      -13.16283276
+     ],
+     [
+      -72.54591418,
+      -13.16286825
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-90",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -38, z -54; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.44,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.65 above, 2442.21 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2443.65,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54558791,
+      -13.16341868
+     ],
+     [
+      -72.54554954,
+      -13.16345732
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-92",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -1, z 12; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.23,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.18 above, 2440.95 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2443.18,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458131,
+      -13.16315848
+     ],
+     [
+      -72.54581821,
+      -13.1631908
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-93",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -28, z -17; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.35 above, 2443.73 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2446.35,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54576107,
+      -13.16312311
+     ],
+     [
+      -72.54576811,
+      -13.16312777
+     ],
+     [
+      -72.54576067,
+      -13.16316669
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-95",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -22, z -20; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.86 above, 2451.04 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2452.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54579334,
+      -13.16317675
+     ],
+     [
+      -72.5457796,
+      -13.16321889
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-96",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -15; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.75,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.67 above, 2446.92 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2448.67,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54575236,
+      -13.16313809
+     ],
+     [
+      -72.54576454,
+      -13.16314353
+     ],
+     [
+      -72.5457458,
+      -13.16319125
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-97",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -21, z -18; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.11 above, 2451.20 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2453.11,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54547597,
+      -13.16336479
+     ],
+     [
+      -72.54547442,
+      -13.16331931
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-99",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 9, z 1; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.77,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.11 above, 2452.34 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2454.11,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54566765,
+      -13.16296311
+     ],
+     [
+      -72.54567824,
+      -13.16297045
+     ],
+     [
+      -72.54570071,
+      -13.16294281
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-100",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -42; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.35,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.48 above, 2457.13 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2458.48,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54589141,
+      -13.16331456
+     ],
+     [
+      -72.54588019,
+      -13.16335147
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-101",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z 0; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2416.64 above, 2415.69 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2416.64,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54587323,
+      -13.16281266
+     ],
+     [
+      -72.54588791,
+      -13.16284692
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-102",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -56; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.96 above, 2444.34 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2445.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54554368,
+      -13.16331095
+     ],
+     [
+      -72.54553793,
+      -13.16330539
+     ],
+     [
+      -72.54551199,
+      -13.16331881
+     ],
+     [
+      -72.54550282,
+      -13.16331043
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-103",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z -2; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.94,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.78 above, 2454.84 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2456.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54588709,
+      -13.16288816
+     ],
+     [
+      -72.54587852,
+      -13.16292221
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-104",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -47; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.79,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.73 above, 2444.95 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2445.73,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54562584,
+      -13.16301436
+     ],
+     [
+      -72.54563242,
+      -13.16302061
+     ],
+     [
+      -72.5456468,
+      -13.16299387
+     ],
+     [
+      -72.54564592,
+      -13.16299326
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-105",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -9, z -36; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.05,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.59 above, 2457.55 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2458.59,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54590492,
+      -13.16292765
+     ],
+     [
+      -72.54589197,
+      -13.16295508
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-106",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -37, z -43; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 3.87,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.33 above, 2438.46 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2442.33,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54589726,
+      -13.16293752
+     ],
+     [
+      -72.54587528,
+      -13.16295868
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-107",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -36, z -43; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.42 above, 2440.52 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2442.42,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54573661,
+      -13.16287035
+     ],
+     [
+      -72.54576035,
+      -13.16285111
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-108",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -53; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.74,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.11 above, 2453.36 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2455.11,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54570489,
+      -13.16306955
+     ],
+     [
+      -72.54571757,
+      -13.16310579
+     ],
+     [
+      -72.54571285,
+      -13.16310264
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-109",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -27; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2459.20 above, 2457.00 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2459.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455775,
+      -13.16321914
+     ],
+     [
+      -72.54554802,
+      -13.1632373
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-110",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -0, z -12; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.87,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.30 above, 2459.43 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2460.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545877,
+      -13.16323207
+     ],
+     [
+      -72.54585965,
+      -13.16326055
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-111",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -34, z -9; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.75,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2434.95 above, 2432.21 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2434.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54565644,
+      -13.16297866
+     ],
+     [
+      -72.54565982,
+      -13.16298099
+     ],
+     [
+      -72.54570163,
+      -13.16295513
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-112",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -13, z -41; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.16,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.52 above, 2457.37 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2458.52,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54561417,
+      -13.16307122
+     ],
+     [
+      -72.54563964,
+      -13.16305828
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-113",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -7, z -30; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.85 above, 2459.72 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2460.85,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54587259,
+      -13.16339218
+     ],
+     [
+      -72.54587082,
+      -13.16342165
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-114",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -34, z 8; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2415.95 above, 2413.84 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2415.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54588673,
+      -13.16331567
+     ],
+     [
+      -72.54586859,
+      -13.16333867
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-115",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -1; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2417.51 above, 2416.68 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2417.51,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54577065,
+      -13.16326516
+     ],
+     [
+      -72.54574295,
+      -13.16327243
+     ],
+     [
+      -72.54573316,
+      -13.16326716
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-116",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -21, z -7; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.82,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.76 above, 2443.95 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2446.76,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54591548,
+      -13.16279883
+     ],
+     [
+      -72.54591752,
+      -13.16282782
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-117",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -39, z -58; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.79,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.64 above, 2439.85 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2442.64,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458337,
+      -13.1628812
+     ],
+     [
+      -72.54583215,
+      -13.16290854
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-118",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -30, z -49; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.21,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.22 above, 2451.01 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2452.22,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54574886,
+      -13.16331133
+     ],
+     [
+      -72.5457525,
+      -13.16331341
+     ],
+     [
+      -72.54572879,
+      -13.16332917
+     ],
+     [
+      -72.5457349,
+      -13.16333335
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-119",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -1; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 3.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.55 above, 2439.41 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2442.55,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54570368,
+      -13.16311602
+     ],
+     [
+      -72.5456932,
+      -13.16311038
+     ],
+     [
+      -72.54567344,
+      -13.16313901
+     ],
+     [
+      -72.54567455,
+      -13.16313691
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-120",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -13, z -23; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2461.51 above, 2459.65 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2461.51,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54572371,
+      -13.16310894
+     ],
+     [
+      -72.54572866,
+      -13.16311216
+     ],
+     [
+      -72.54572645,
+      -13.16313965
+     ],
+     [
+      -72.54572167,
+      -13.16313649
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-121",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -18, z -23; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.6,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2457.92 above, 2455.33 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2457.92,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455856,
+      -13.1633359
+     ],
+     [
+      -72.54557787,
+      -13.16332951
+     ],
+     [
+      -72.54555294,
+      -13.16334244
+     ],
+     [
+      -72.54554677,
+      -13.16333505
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-122",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -1, z 0; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 2.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.55 above, 2451.56 below (m a.s.l., datum from the elevation model)"
+     },
+     "top": {
+      "value": 2454.55,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "Level of the ground 0.4–1 m behind the edge (the tread it holds), m a.s.l."
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54541257,
+      -13.16323802
+     ],
+     [
+      -72.54544718,
+      -13.16315549
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-1",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z -15; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.64,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2442.26 above, 2441.62 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456733,
+      -13.16315418
+     ],
+     [
+      -72.54566817,
+      -13.16314912
+     ],
+     [
+      -72.54560519,
+      -13.1631934
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-2",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -8, z -18; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 0.57,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2460.06 above, 2459.49 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454336,
+      -13.16329039
+     ],
+     [
+      -72.54543013,
+      -13.16324947
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-3",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z -7; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "measured",
+    "attributes": {
+     "riser": {
+      "value": 1.41,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2443.91 above, 2442.50 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     },
+     "use": {
+      "value": "platform",
+      "status": "inferred",
+      "note": "The use of the nearest traced wall"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54550569,
+      -13.1632634
+     ],
+     [
+      -72.54550563,
+      -13.16331565
+     ],
+     [
+      -72.54549278,
+      -13.16336082
+     ],
+     [
+      -72.54548084,
+      -13.16338433
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-stair-hill-1",
+    "kind": "path",
+    "label": "Stair, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt): axis read off its 0.25 m lowest surface (tools/cast/steps.py, STAIRS), width and profile measured along it; Reinhard 2020, p. 292; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)",
+    "evidence": "inferred",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 1.8,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "band either side of the axis within 0.3 m of its level, median over 0.5 m stations of the 0.25 m surface"
      }
     }
    }

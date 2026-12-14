@@ -21,22 +21,28 @@
 //   at it (within 70°) or within 1.5 m of it, moves onto it, so the scan's
 //   wall meets the traced one rather than stopping short; `use` from the
 //   nearest traced wall within 30 m.
-import { readFileSync, writeFileSync } from 'node:fs';
+// - Then the terrace edges of the denser pass on the Intihuatana hill and its
+//   flanks (../levels/cast-steps.geojson, tools/cast/steps.py), the same way
+//   but for the treads there, 1.5-3 m deep: a duplicate is a line within
+//   1 m and 15° of a traced wall or of a scan line kept above (the wall
+//   network's own merge, plan.merge), and an end is snapped only within
+//   1.5 m of a wall (the network closes the rest, plan.close).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { lonLatToScene, sceneToLonLat, SITE_DATA } from '../../src/shared/config.js';
 import { inRing, loadFeatures, ringDistance } from '../bake/features.mjs';
 import { loadMeasured } from '../bake/measured.mjs';
 import { validateLayer } from '../../src/shared/features/schema.js';
 
-const SRC = `${SITE_DATA}/levels/cast-structures.geojson`, OUT = `${SITE_DATA}/features/llaqta-cast.geojson`;
+const SRC = `${SITE_DATA}/levels/cast-structures.geojson`, STEPS = `${SITE_DATA}/levels/cast-steps.geojson`, OUT = `${SITE_DATA}/features/llaqta-cast.geojson`;
 const M = loadMeasured();
 const cast = JSON.parse(readFileSync(SRC, 'utf8'));
 const F = loadFeatures().features.filter((f) => f.layer.startsWith('llaqta') && f.layer !== 'llaqta-cast');
 const walls = F.filter((f) => f.kind === 'terrace');
 const claims = F.filter((f) => f.kind === 'claim' && f.ring);
 const segs = walls.flatMap((f) => f.points.slice(1).map((b, i) => ({ f, a: f.points[i], b })));
-const nearestSeg = (x, z) => {
+const nearestSeg = (x, z, list = segs) => {
   let best = null;
-  for (const s of segs) {
+  for (const s of list) {
     const ex = s.b.x - s.a.x, ez = s.b.z - s.a.z, l2 = ex * ex + ez * ez || 1;
     const t = Math.min(1, Math.max(0, ((x - s.a.x) * ex + (z - s.a.z) * ez) / l2));
     const qx = s.a.x + ex * t, qz = s.a.z + ez * t, d = Math.hypot(x - qx, z - qz);
@@ -56,50 +62,63 @@ const dense = (p, step = 0.5) => {
 };
 const inside = (q) => claims.some((c) => inRing(c.ring, q.x, q.z) || ringDistance(c.ring, q.x, q.z) < 0.3);
 
-const report = { kept: [], duplicate: [], insideHouse: [], short: [], snapped: 0, medium: 0, walls: 0 };
+const report = { kept: [], duplicate: [], insideHouse: [], short: [], snapped: 0, medium: 0, walls: 0, steps: 0 };
 const out = [];
-for (const f of cast.features) {
-  const pr = f.properties;
-  if (pr.confidence !== 'high') { report.medium++; continue; }
-  if (pr.kind === 'wall') { report.walls++; continue; }
-  const pts = f.geometry.coordinates.map(([lon, lat]) => { const p = lonLatToScene(lon, lat), s = M.shiftAt(p.x, p.z); return { x: p.x + s.x, z: p.z + s.z }; });
-  const d = dense(pts);
-  if (pr.kind === 'path') {
-    if (d.filter(inside).length > d.length / 2) { report.insideHouse.push(pr.id); continue; }
-    out.push({ pr, pieces: [pts] });
-    continue;
-  }
-  // Duplicates of traced walls.
-  let dup = 0;
-  for (let k = 1; k < d.length; k++) {
-    const q = d[k], p = d[k - 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, dir = { x: (q.x - p.x) / l, z: (q.z - p.z) / l };
-    const n = nearestSeg(q.x, q.z);
-    if (n && n.d < 2 && dir.x * n.dir.x + dir.z * n.dir.z > Math.cos((25 * Math.PI) / 180)) dup++;
-  }
-  if (dup > 0.5 * (d.length - 1)) { report.duplicate.push(pr.id); continue; }
-  // Pieces outside the building outlines.
-  const pieces = [];
-  let cur = [];
-  for (const q of d) {
-    if (inside(q)) { if (cur.length) pieces.push(cur); cur = []; } else cur.push({ x: q.x, z: q.z });
-  }
-  if (cur.length) pieces.push(cur);
-  const kept = pieces.filter((p) => p.length > 1 && len(p) >= 3).map((p) => simplify(p, 0.2));
-  if (!kept.length) { (pieces.length > 1 ? report.insideHouse : report.short).push(pr.id); continue; }
-  // Snap ends onto traced walls they point at.
-  for (const p of kept) {
-    for (const end of [0, 1]) {
-      const e = end ? p.at(-1) : p[0], g = end ? p.at(-2) : p[1];
-      const l = Math.hypot(e.x - g.x, e.z - g.z) || 1, dir = { x: (e.x - g.x) / l, z: (e.z - g.z) / l };
-      const n = nearestSeg(e.x, e.z);
-      if (!n || n.d > 4 || n.d < 0.05) continue;
-      const v = { x: (n.q.x - e.x) / n.d, z: (n.q.z - e.z) / n.d };
-      if (n.d > 1.5 && v.x * dir.x + v.z * dir.z < Math.cos((70 * Math.PI) / 180)) continue;
-      if (end) p.push(n.q); else p.unshift(n.q);
-      report.snapped++;
+const toScene = (f) => f.geometry.coordinates.map(([lon, lat]) => { const p = lonLatToScene(lon, lat), s = M.shiftAt(p.x, p.z); return { x: p.x + s.x, z: p.z + s.z }; });
+function take(features, { dup = [2, 25], against = segs, snap = [4, 1.5, 70] } = {}) {
+  for (const f of features) {
+    const pr = f.properties;
+    if (pr.confidence !== 'high') { report.medium++; continue; }
+    if (pr.kind === 'wall') { report.walls++; continue; }
+    const pts = toScene(f);
+    const d = dense(pts);
+    if (pr.kind === 'path') {
+      if (d.filter(inside).length > d.length / 2) { report.insideHouse.push(pr.id); continue; }
+      out.push({ pr, pieces: [pts] });
+      continue;
     }
+    // Duplicates of traced walls.
+    let n2 = 0;
+    for (let k = 1; k < d.length; k++) {
+      const q = d[k], p = d[k - 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, dir = { x: (q.x - p.x) / l, z: (q.z - p.z) / l };
+      const n = nearestSeg(q.x, q.z, against);
+      if (n && n.d < dup[0] && dir.x * n.dir.x + dir.z * n.dir.z > Math.cos((dup[1] * Math.PI) / 180)) n2++;
+    }
+    if (n2 > 0.5 * (d.length - 1)) { report.duplicate.push(pr.id); continue; }
+    // Pieces outside the building outlines.
+    const pieces = [];
+    let cur = [];
+    for (const q of d) {
+      if (inside(q)) { if (cur.length) pieces.push(cur); cur = []; } else cur.push({ x: q.x, z: q.z });
+    }
+    if (cur.length) pieces.push(cur);
+    const kept = pieces.filter((p) => p.length > 1 && len(p) >= 3).map((p) => simplify(p, 0.2));
+    if (!kept.length) { (pieces.length > 1 ? report.insideHouse : report.short).push(pr.id); continue; }
+    // Snap ends onto traced walls they point at.
+    for (const p of kept) {
+      for (const end of [0, 1]) {
+        const e = end ? p.at(-1) : p[0], g = end ? p.at(-2) : p[1];
+        const l = Math.hypot(e.x - g.x, e.z - g.z) || 1, dir = { x: (e.x - g.x) / l, z: (e.z - g.z) / l };
+        const n = nearestSeg(e.x, e.z);
+        if (!n || n.d > snap[0] || n.d < 0.05) continue;
+        const v = { x: (n.q.x - e.x) / n.d, z: (n.q.z - e.z) / n.d };
+        if (n.d > snap[1] && v.x * dir.x + v.z * dir.z < Math.cos((snap[2] * Math.PI) / 180)) continue;
+        if (end) p.push(n.q); else p.unshift(n.q);
+        report.snapped++;
+      }
+    }
+    out.push({ pr, pieces: kept });
   }
-  out.push({ pr, pieces: kept });
+}
+take(cast.features);
+// The denser pass on the Intihuatana hill: duplicates within the network's
+// merge of a traced wall or of a scan line kept above; ends snapped within 1.5 m only.
+if (existsSync(STEPS)) {
+  const steps = JSON.parse(readFileSync(STEPS, 'utf8'));
+  const keptSegs = out.flatMap(({ pieces }) => pieces.flatMap((p) => p.slice(1).map((b, i) => ({ a: p[i], b }))));
+  const n0 = out.length;
+  take(steps.features, { dup: [1, 15], against: [...segs, ...keptSegs], snap: [1.5, 1.5, 0] });
+  report.steps = out.length - n0;
 }
 
 function simplify(pts, tol) {
@@ -119,13 +138,16 @@ for (const { pr, pieces } of out) {
   pieces.forEach((p, i) => {
     const id = pieces.length > 1 ? `${pr.id}-${String.fromCharCode(97 + i)}` : pr.id;
     const coordinates = p.map((q) => { const { lon, lat } = sceneToLonLat(q.x, q.z); return [+lon.toFixed(8), +lat.toFixed(8)]; });
-    const props = { id, kind: pr.kind, label: pr.kind === 'path' ? 'Stair, from the laser scan' : 'Retaining wall or platform edge, from the laser scan', article: pr.article,
+    const foot = pr.id.startsWith('cast-foot-');
+    const props = { id, kind: pr.kind, label: pr.kind === 'path' ? 'Stair, from the laser scan' : foot ? 'Foot of a slope above a terrace, from the laser scan' : 'Retaining wall or platform edge, from the laser scan', article: pr.article,
       source: pr.source, ref: `${pr.ref}; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)`, evidence: pr.evidence };
     const attributes = { ...(pr.attributes ?? {}) };
     if (pr.kind === 'terrace') {
       const note = attributes.riser?.note ?? '';
       const m = note.match(/([\d.]+) above, ([\d.]+) below/);
-      if (m) attributes.top = { value: +m[1], status: 'measured', source: 'cast2005', note: 'Level of the ground 1.5 m behind the edge (the tread it holds), m a.s.l.' };
+      const behind = pr.id.startsWith('cast-step-') ? '0.4–1 m' : '1.5 m';
+      // (A slope's foot holds no tread: the hillside above it keeps its ground.)
+      if (m && !foot) attributes.top = { value: +m[1], status: 'measured', source: 'cast2005', note: `Level of the ground ${behind} behind the edge (the tread it holds), m a.s.l.` };
       const mid = p[Math.floor(p.length / 2)], n = nearestSeg(mid.x, mid.z);
       attributes.use = { value: n && n.d < 30 ? n.s.f.attr('use', 'platform') : 'platform', status: 'inferred', note: 'The use of the nearest traced wall' };
     }
@@ -137,11 +159,11 @@ for (const { pr, pieces } of out) {
 const layer = {
   type: 'FeatureCollection',
   layer: { ...cast.layer, title: 'Retaining walls, platform edges and stairs from the CAST 2005 laser scan that OpenStreetMap does not trace (high confidence)',
-    method: `${cast.layer.method} Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it.`,
+    method: `${cast.layer.method} Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level.`,
     georeference: { transform: 'sector shifts (tools/bake/measured.mjs)', note: cast.layer.georeference?.note }, notes: 'Read by the bake: the llaqta\'s level network (tools/bake/parts/llaqta.mjs).' },
   features,
 };
 const errors = validateLayer(layer, 'llaqta-cast.geojson');
 if (errors.length) throw new Error(errors.join('\n'));
 writeFileSync(OUT, JSON.stringify(layer, null, 1) + '\n');
-console.log(`llaqta-cast: ${features.length} features (${report.kept.filter((k) => k.includes('stair')).length} stairs) from ${cast.features.length}; dropped ${report.medium} medium, ${report.walls} walls, ${report.duplicate.length} duplicates (${report.duplicate.join(', ')}), ${report.insideHouse.length} inside buildings (${report.insideHouse.join(', ')}), ${report.short.length} short; ${report.snapped} ends snapped`);
+console.log(`llaqta-cast: ${features.length} features (${report.kept.filter((k) => k.includes('stair')).length} stairs, ${report.kept.filter((k) => k.startsWith('cast-step-')).length} edges and ${report.kept.filter((k) => k.startsWith('cast-foot-')).length} feet of slopes from the hill's pass) from ${cast.features.length}; dropped ${report.medium} medium, ${report.walls} walls, ${report.duplicate.length} duplicates (${report.duplicate.join(', ')}), ${report.insideHouse.length} inside buildings (${report.insideHouse.join(', ')}), ${report.short.length} short; ${report.snapped} ends snapped`);

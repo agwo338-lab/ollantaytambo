@@ -54,7 +54,7 @@ const quant = (a, f) => { if (!a.length) return NaN; const s = a.slice().sort((p
 const dist2 = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 
 /**
- * @param o.walls [{ key, points, use, src: 'osm' | 'cast' }] traced terrace walls (terrace on the left)
+ * @param o.walls [{ key, points, use, above?, src: 'osm' | 'cast' }] traced terrace walls (terrace on the left; above 'hillside': a slope's foot)
  * @param o.stairs [{ key, points, width, smooth? }]
  * @param o.plazas [{ key, ring, y? }] plazas, each one plane (y: measured level)
  * @param o.claims [{ key, ring }] building outlines
@@ -72,13 +72,15 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   for (const w of walls) {
     const st = M.profile(new Line(w.points));
     const offs = st.map((p) => Math.abs(p.off)).sort((a, b) => a - b);
-    lines.push({ key: w.key, cls: 'terrace', pts: w.points, use: w.use, src: w.src, quality: offs.length >= 5 ? offs[offs.length >> 1] : undefined });
+    lines.push({ key: w.key, cls: 'terrace', pts: w.points, use: w.use, above: w.above, src: w.src, quality: offs.length >= 5 ? offs[offs.length >> 1] : undefined });
   }
   for (const p of plazas) lines.push({ key: p.key, cls: 'plaza', pts: p.ring, closed: true });
   const later = { keep: edits.keep, free: edits.free };
   const N1 = buildNetwork({ lines, P: NP, edits });
-  const tw = N1.pieces.filter((l) => l.cls === 'terrace');
-  const others = [...N1.pieces.filter((l) => l.cls !== 'terrace'), ...N1.links.map((k) => ({ ...k, key: k.keys[0], cls: 'link' }))];
+  // (A slope's foot holds no tread behind it: it bounds the faces only.)
+  const foot = new Set(walls.filter((w) => w.above === 'hillside').map((w) => w.key));
+  const tw = N1.pieces.filter((l) => l.cls === 'terrace' && !foot.has(l.key));
+  const others = [...N1.pieces.filter((l) => l.cls !== 'terrace' || foot.has(l.key)).map((l) => (foot.has(l.key) ? { ...l, foot: true } : l)), ...N1.links.map((k) => ({ ...k, key: k.keys[0], cls: 'link' }))];
   // A tread's level behind a wall: the scan's upper level at the nearest
   // station, else the hillside 1.5 m behind.
   const levelAt = (L, s) => {
@@ -124,7 +126,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     return out;
   };
   const levelFaces = (N, pads) => {
-    const faces = describeFaces(N, { scan: (x, z) => M.at(x, z), hill, plazas, pads, P: { natural: FP.natural } });
+    const faces = describeFaces(N, { scan: (x, z) => M.at(x, z), steep: (x, z) => M.atAll(x, z), hill, plazas, pads, P: { natural: FP.natural, slope: FP.slope, measured: FP.measured } });
     for (const e of edits.level ?? []) {
       const f = faces.find((g) => g.inside(e.x, e.z));
       if (!f) { console.warn(`${log}: edit ${e.key}: no face at ${e.x.toFixed(1)}, ${e.z.toFixed(1)}`); continue; }
@@ -683,7 +685,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   return {
     holes, ground: geometry, walls: out, free, sides, steps, floors, designed, levelAt: groundAt, report, lint,
     runs, pads: [...faces.filter((f) => f.kind === 'plaza').map((f) => ({ key: f.plaza.key, y: levels[f.id], plaza: true })), ...pads.map((p) => ({ key: p.key, y: p.y, plaza: false, members: p.members }))],
-    stairs, faces, levels, network: N, edits, chains, wallEdges, splits,
+    stairs, faces, levels, network: N, edits, chains, wallEdges, splits, hill,
   };
 }
 

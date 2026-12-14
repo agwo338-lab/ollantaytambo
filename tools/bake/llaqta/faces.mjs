@@ -6,7 +6,12 @@
 //   (its tread), where a tread closure (./network.mjs, closeTreads) bounds it,
 //   inside a plaza or a building platform; the rest is hillside, as are
 //   levelled faces larger than P.natural[0] m² over which the ground spreads
-//   more than P.natural[1] m (p10–p90), with no measured level of their own.
+//   more than P.natural[1] m (p10–p90), with no measured level of their own,
+//   and, whatever their size, faces the scan does not measure as ground but
+//   sees whole (its lowest surface, `steep`) falling more than P.slope m
+//   across them (a slope too steep for the scan's cells to read as ground),
+//   and faces above a slope's foot the scan traced (a terrace line marked
+//   above: hillside).
 // - Levels: one unknown per levelled face, solved by weighted least squares:
 //   the scan's ground over the face (its median, weight from its spread and
 //   count) as data, so a measured face keeps the scan's level; plazas and
@@ -55,10 +60,11 @@ function edgeDist(rings, x, z) {
  * read over it.
  * @param N the network ({ V, E, F })
  * @param scan (x, z) => the scan's ground or NaN; hill (x, z) => the ground
+ * @param steep (x, z) => the scan's lowest surface, its steep cells included, or NaN
  * @param plazas [{ key, ring, y?, w? }]; pads [{ key, ring, y, members }]
  * @returns faces [{ id, rings, area, box, level: bool, kind: 'tread'|'plaza'|'pad'|'hill', use, walls: [edge ids below it], scan: { n, median, p10, p90, cover }, hill: {...}, plaza, pad, owners: Set }]
  */
-export function describeFaces(N, { scan, hill, plazas = [], pads = [], P }) {
+export function describeFaces(N, { scan, steep = null, hill, plazas = [], pads = [], P }) {
   const { V, E, F } = N;
   const out = F.faces.map((f) => ({ id: f.id, rings: f.rings, area: f.area, box: f.box, cycles: f.cycles }));
   // Boundary: traced walls with the face above or below, tread closures.
@@ -73,6 +79,7 @@ export function describeFaces(N, { scan, hill, plazas = [], pads = [], P }) {
           // The half-edge runs a → b when h is even; the face is on its left.
           const along = (h & 1) === 0 ? t.fwd : !t.fwd;
           (along ? f.walls : f.below).push({ e: h >> 1, L, key: t.tag.key, use: t.tag.use });
+          if (along && t.tag.line?.above === 'hillside') f.foot = (f.foot ?? 0) + L;
         } else if (t.tag.cls === 'tread' && t.tag.owner) { (f.ownerLines ??= new Map()).set(t.tag.owner, t.tag.line?.ownerPts); f.closures += L; }
       }
     }
@@ -87,7 +94,7 @@ export function describeFaces(N, { scan, hill, plazas = [], pads = [], P }) {
   const S = 0.5;
   for (const f of out) {
     let sc = [], near = [];
-    const hl = [];
+    const hl = [], al = [];
     let n = 0;
     fillRings(f.rings, S, (x, z) => {
       n++;
@@ -95,6 +102,7 @@ export function describeFaces(N, { scan, hill, plazas = [], pads = [], P }) {
       if (Number.isFinite(h)) hl.push(h);
       const d = edgeDist(f.rings, x, z);
       if (d < 0.2) return;
+      if (steep && d >= 0.5) { const a = steep(x, z); if (Number.isFinite(a)) al.push(a); }
       const s = scan(x, z);
       if (Number.isFinite(s)) (d < 0.5 ? near : sc).push(s);
     }, f.box);
@@ -111,6 +119,7 @@ export function describeFaces(N, { scan, hill, plazas = [], pads = [], P }) {
     f.samples = n;
     f.scan = { n: sc.length, median: quant(sc, 0.5), p10: quant(sc, 0.1), p90: quant(sc, 0.9), cover: sc.length / n, values: sc };
     f.hill = { median: quant(hl, 0.5), p10: quant(hl, 0.1), p90: quant(hl, 0.9) };
+    f.steep = { n: al.length, cover: al.length / n, p10: quant(al, 0.1), p90: quant(al, 0.9) };
     f.inside = (x, z) => x >= f.box.x0 && x <= f.box.x1 && z >= f.box.z0 && z <= f.box.z1 && inRings(f.rings, x, z);
     const c = interior(f);
     f.point = c;
@@ -137,6 +146,11 @@ export function describeFaces(N, { scan, hill, plazas = [], pads = [], P }) {
     // A large face over sloping ground, measured as such or not at all, is hillside.
     const spread = (f.scan.cover >= 0.3 ? f.scan.p90 - f.scan.p10 : f.hill.p90 - f.hill.p10);
     if (f.kind === 'tread' && f.area > P.natural[0] && spread > P.natural[1]) f.kind = 'hill';
+    // A slope the scan sees whole but not as ground (too steep for its cells), whatever its size.
+    const seen = f.scan.n >= P.measured[0] && f.scan.cover >= P.measured[1];
+    if (f.kind === 'tread' && !seen && f.steep.cover >= P.measured[1] && f.steep.p90 - f.steep.p10 > P.slope) f.kind = 'hill';
+    // Above a slope's foot the scan traced lies the slope itself.
+    if (f.kind === 'tread' && f.foot >= 1) f.kind = 'hill';
     f.level = f.kind !== 'hill';
   }
   return out;

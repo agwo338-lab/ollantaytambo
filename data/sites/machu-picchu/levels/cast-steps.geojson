@@ -1,0 +1,4686 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Terrace edges on the Intihuatana hill and its flanks from the CAST 2005 cloud",
+  "source": "cast2005",
+  "ref": "CAST Machu Picchu 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ), registered to OpenStreetMap (tools/cast/registration-2005.json)",
+  "method": "- Surface: a 0.25 m grid of the lowest dense surface (measure_cloud.py's lowest_highest), less vegetation (cells over 2 m above the median of the 3.5 m round them), as the whole-site grids. - Heads of risers: cells over 0.8 m above the ground 1-1.5 m ahead and within 0.3 m of the ground 0.75 m behind, along the downhill direction of the surface smoothed over 1 m; each placed half a cell downhill. - Lines: an oriented Hough transform (2 degree, 0.25 m bins; each head votes only for directions within 10 degrees of its own), strongest bin first: the heads within 0.3 m of the line facing its way within 20 degrees, cut where they leave a gap over 1.5 m, refitted by least squares; runs of 3 m or more with heads over at least half their length are kept and their heads removed, until no bin holds a run. Of two lines closer than 0.8 m, within 10 degrees and overlapping over half the shorter, the one with fewer heads is dropped (one edge drawn twice). - Levels: the surface 0.4-1 m behind the line (the tread it holds) and 0.6-1.2 m before it (the tread below), medians at 0.25 m stations; kept where the upper stands at least 0.5 m above the lower. Terraces have their lower side on the right, as in cast-structures.geojson. - Feet of slopes: cells with the ground over 0.8 m higher 1-1.5 m behind (uphill) and within 0.3 m 0.75 m ahead, none of them within 1 m of a riser's head (an ordinary riser's foot lies under its head), are drawn into lines the same way; levels 0.2-0.6 m behind and 0.2-0.8 m before. They are the edges where a tread meets a slope the scan shows as such (the Intihuatana's east face above the Main Plaza's west terraces): written as terraces with ids cast-foot-N, which the build reads as having the hillside above them, so it closes no tread behind them. - Stairs (STAIRS): axes read off the surface by eye where a band a few metres wide falls evenly between the treads (evidence inferred); width (the band within 0.3 m of the axis's level) and steps (measure_cloud.py's stair_steps on the raw points within 0.5 m of each leg) measured.",
+  "georeference": {
+   "transform": "none",
+   "note": "The cloud's own positions, as cast-structures.geojson."
+  },
+  "notes": "Taken on by tools/cast/structures.mjs into ../features/llaqta-cast.geojson. Data: Instituto Nacional de Cultura, Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC 3.0."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454463,
+      -13.1630607
+     ],
+     [
+      -72.5456045,
+      -13.1627689
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-1",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z -46",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 337,
+    "cover": 0.99,
+    "attributes": {
+     "riser": {
+      "value": 1.39,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2440.80 above, 2439.41 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455037,
+      -13.1629902
+     ],
+     [
+      -72.5456234,
+      -13.1627691
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-2",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -0, z -50",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 243,
+    "cover": 1.0,
+    "attributes": {
+     "riser": {
+      "value": 2.37,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.10 above, 2440.73 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457022,
+      -13.1631388
+     ],
+     [
+      -72.5455533,
+      -13.163261
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-3",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -7, z -14",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 193,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 1.82,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2459.36 above, 2457.54 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545683,
+      -13.1633131
+     ],
+     [
+      -72.5455417,
+      -13.1634472
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-4",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -6, z 6",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 191,
+    "cover": 0.99,
+    "attributes": {
+     "riser": {
+      "value": 1.56,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.27 above, 2441.71 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455186,
+      -13.1629941
+     ],
+     [
+      -72.5456508,
+      -13.1627689
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-5",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -3, z -50",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 181,
+    "cover": 0.85,
+    "attributes": {
+     "riser": {
+      "value": 1.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.19 above, 2443.30 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455937,
+      -13.1629067
+     ],
+     [
+      -72.5456742,
+      -13.1627691
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-6",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -8, z -54",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 167,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 1.64,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.86 above, 2445.22 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457601,
+      -13.1632365
+     ],
+     [
+      -72.5456051,
+      -13.1633241
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-7",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -13, z -5",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 166,
+    "cover": 0.95,
+    "attributes": {
+     "riser": {
+      "value": 2.02,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.70 above, 2446.68 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456195,
+      -13.1629106
+     ],
+     [
+      -72.54569,
+      -13.1627721
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-8",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z -54",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 150,
+    "cover": 0.99,
+    "attributes": {
+     "riser": {
+      "value": 1.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.90 above, 2446.97 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457465,
+      -13.1632606
+     ],
+     [
+      -72.5456072,
+      -13.1633462
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-9",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -13, z -3",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 140,
+    "cover": 0.95,
+    "attributes": {
+     "riser": {
+      "value": 2.09,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.59 above, 2444.50 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457064,
+      -13.1631865
+     ],
+     [
+      -72.5455956,
+      -13.1632877
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-10",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z -10",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 138,
+    "cover": 0.97,
+    "attributes": {
+     "riser": {
+      "value": 2.22,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.29 above, 2453.07 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457101,
+      -13.163172
+     ],
+     [
+      -72.5455706,
+      -13.1632656
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-11",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -9, z -12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 131,
+    "cover": 0.9,
+    "attributes": {
+     "riser": {
+      "value": 2.02,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2457.41 above, 2455.39 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457314,
+      -13.1631967
+     ],
+     [
+      -72.5456021,
+      -13.1632984
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-12",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -12, z -9",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 123,
+    "cover": 0.89,
+    "attributes": {
+     "riser": {
+      "value": 2.35,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.07 above, 2450.72 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457457,
+      -13.1632176
+     ],
+     [
+      -72.5456344,
+      -13.163292
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-13",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -8",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 123,
+    "cover": 0.99,
+    "attributes": {
+     "riser": {
+      "value": 1.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2450.66 above, 2448.80 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456644,
+      -13.1633513
+     ],
+     [
+      -72.5455715,
+      -13.1634478
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-14",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -6, z 8",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 123,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 2.04,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2441.15 above, 2439.11 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456461,
+      -13.1633243
+     ],
+     [
+      -72.5455434,
+      -13.1634244
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-15",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -4, z 5",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 117,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 2.43,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.69 above, 2443.26 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457531,
+      -13.1632777
+     ],
+     [
+      -72.5456259,
+      -13.1633557
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-16",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -1",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 116,
+    "cover": 0.91,
+    "attributes": {
+     "riser": {
+      "value": 2.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2444.18 above, 2441.97 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456868,
+      -13.1633777
+     ],
+     [
+      -72.5456222,
+      -13.1634589
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-17",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z 10",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 102,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 1.12,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2436.14 above, 2435.03 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456394,
+      -13.1629439
+     ],
+     [
+      -72.5457072,
+      -13.1628678
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-18",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -12, z -47",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 102,
+    "cover": 0.98,
+    "attributes": {
+     "riser": {
+      "value": 1.4,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.28 above, 2452.88 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458866,
+      -13.1627704
+     ],
+     [
+      -72.5458948,
+      -13.1628997
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-19",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -36, z -55",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 102,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 1.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.49 above, 2443.60 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545629,
+      -13.1629358
+     ],
+     [
+      -72.5456941,
+      -13.1628575
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-20",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -11, z -48",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 101,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 1.66,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.85 above, 2451.19 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458714,
+      -13.1627703
+     ],
+     [
+      -72.5458739,
+      -13.1628813
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-21",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -34, z -56",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 99,
+    "cover": 0.98,
+    "attributes": {
+     "riser": {
+      "value": 2.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.74 above, 2445.69 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456738,
+      -13.1633649
+     ],
+     [
+      -72.5456113,
+      -13.1634343
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-22",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -9, z 8",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 93,
+    "cover": 1.03,
+    "attributes": {
+     "riser": {
+      "value": 1.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2439.06 above, 2437.29 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455499,
+      -13.1633434
+     ],
+     [
+      -72.5454801,
+      -13.1634014
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-23",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 5, z 5",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 91,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 2.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.78 above, 2449.73 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457507,
+      -13.1633085
+     ],
+     [
+      -72.5456535,
+      -13.1633531
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-24",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -15, z 0",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 89,
+    "cover": 0.97,
+    "attributes": {
+     "riser": {
+      "value": 2.02,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2441.81 above, 2439.79 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457247,
+      -13.1631427
+     ],
+     [
+      -72.5456505,
+      -13.1632177
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-25",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -17",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 87,
+    "cover": 1.0,
+    "attributes": {
+     "riser": {
+      "value": 1.8,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2457.29 above, 2455.49 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455582,
+      -13.1633558
+     ],
+     [
+      -72.5454888,
+      -13.1634101
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-26",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z 6",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 86,
+    "cover": 1.04,
+    "attributes": {
+     "riser": {
+      "value": 2.03,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2449.74 above, 2447.71 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458446,
+      -13.1627698
+     ],
+     [
+      -72.5458618,
+      -13.1628904
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-27",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -32, z -55",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 86,
+    "cover": 0.85,
+    "attributes": {
+     "riser": {
+      "value": 1.71,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2449.63 above, 2447.92 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458259,
+      -13.1632332
+     ],
+     [
+      -72.5457411,
+      -13.1633067
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-28",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -24, z -7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 85,
+    "cover": 0.9,
+    "attributes": {
+     "riser": {
+      "value": 1.38,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.52 above, 2441.14 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454861,
+      -13.1632425
+     ],
+     [
+      -72.5455478,
+      -13.1631691
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-29",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 5, z -14",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 83,
+    "cover": 0.93,
+    "attributes": {
+     "riser": {
+      "value": 3.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.32 above, 2456.43 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457142,
+      -13.1628433
+     ],
+     [
+      -72.5457804,
+      -13.1627913
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-30",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -57",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 82,
+    "cover": 1.03,
+    "attributes": {
+     "riser": {
+      "value": 1.19,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.50 above, 2450.32 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457053,
+      -13.1633848
+     ],
+     [
+      -72.5456261,
+      -13.1634582
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-31",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -11, z 10",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 82,
+    "cover": 0.91,
+    "attributes": {
+     "riser": {
+      "value": 1.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2435.78 above, 2433.97 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456599,
+      -13.1629463
+     ],
+     [
+      -72.5457188,
+      -13.1628816
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-32",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -46",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 77,
+    "cover": 0.96,
+    "attributes": {
+     "riser": {
+      "value": 1.74,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.14 above, 2454.39 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456257,
+      -13.1629238
+     ],
+     [
+      -72.5456782,
+      -13.162842
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-33",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z -49",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 76,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 1.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.10 above, 2449.11 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456506,
+      -13.1634029
+     ],
+     [
+      -72.5455978,
+      -13.1634536
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-34",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -7, z 11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 68,
+    "cover": 0.97,
+    "attributes": {
+     "riser": {
+      "value": 2.81,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2438.97 above, 2436.16 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458754,
+      -13.1627839
+     ],
+     [
+      -72.5458923,
+      -13.1628946
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-35",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -54",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 67,
+    "cover": 0.93,
+    "attributes": {
+     "riser": {
+      "value": 1.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.86 above, 2444.34 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457038,
+      -13.16339
+     ],
+     [
+      -72.5456459,
+      -13.1634573
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-36",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -12, z 10",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 64,
+    "cover": 0.92,
+    "attributes": {
+     "riser": {
+      "value": 2.58,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2434.23 above, 2431.65 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457366,
+      -13.1631704
+     ],
+     [
+      -72.5456781,
+      -13.1632246
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-37",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -15",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 62,
+    "cover": 0.97,
+    "attributes": {
+     "riser": {
+      "value": 1.99,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.30 above, 2453.31 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455723,
+      -13.1633674
+     ],
+     [
+      -72.5455266,
+      -13.1634124
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-38",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 1, z 7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 62,
+    "cover": 1.03,
+    "attributes": {
+     "riser": {
+      "value": 1.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.58 above, 2445.81 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454177,
+      -13.1633762
+     ],
+     [
+      -72.5454451,
+      -13.1633099
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-39",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z 1",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 59,
+    "cover": 0.98,
+    "attributes": {
+     "riser": {
+      "value": 1.39,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.17 above, 2445.78 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457024,
+      -13.1628339
+     ],
+     [
+      -72.5457641,
+      -13.1627884
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-40",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -19, z -57",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 58,
+    "cover": 0.93,
+    "attributes": {
+     "riser": {
+      "value": 1.46,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2450.34 above, 2448.88 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459061,
+      -13.1627703
+     ],
+     [
+      -72.5459123,
+      -13.1628654
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-41",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -38, z -57",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 57,
+    "cover": 0.85,
+    "attributes": {
+     "riser": {
+      "value": 0.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.20 above, 2442.42 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457388,
+      -13.1628428
+     ],
+     [
+      -72.5457836,
+      -13.1628073
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-42",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -22, z -56",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 56,
+    "cover": 1.04,
+    "attributes": {
+     "riser": {
+      "value": 1.67,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.18 above, 2451.51 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458161,
+      -13.1631961
+     ],
+     [
+      -72.5457582,
+      -13.1632604
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-43",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 55,
+    "cover": 0.71,
+    "attributes": {
+     "riser": {
+      "value": 1.26,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.83 above, 2445.58 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5453884,
+      -13.1633785
+     ],
+     [
+      -72.5454259,
+      -13.1633183
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-44",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 17, z 2",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 53,
+    "cover": 0.93,
+    "attributes": {
+     "riser": {
+      "value": 0.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.61 above, 2444.65 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458252,
+      -13.1632393
+     ],
+     [
+      -72.5457831,
+      -13.1632801
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-45",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -26, z -8",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 51,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 2.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.17 above, 2439.27 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459577,
+      -13.1628789
+     ],
+     [
+      -72.5459186,
+      -13.1629458
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-46",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -41, z -46",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 51,
+    "cover": 0.88,
+    "attributes": {
+     "riser": {
+      "value": 1.31,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2437.98 above, 2436.67 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457952,
+      -13.1631821
+     ],
+     [
+      -72.5457615,
+      -13.1632408
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-47",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -24, z -13",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 49,
+    "cover": 0.84,
+    "attributes": {
+     "riser": {
+      "value": 1.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.72 above, 2446.83 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457363,
+      -13.1633515
+     ],
+     [
+      -72.5456811,
+      -13.1634013
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-48",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z 5",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 49,
+    "cover": 0.89,
+    "attributes": {
+     "riser": {
+      "value": 2.12,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2436.96 above, 2434.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457374,
+      -13.1632075
+     ],
+     [
+      -72.5456862,
+      -13.1632416
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-49",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 49,
+    "cover": 0.97,
+    "attributes": {
+     "riser": {
+      "value": 1.29,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.22 above, 2451.93 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457332,
+      -13.1633283
+     ],
+     [
+      -72.5456923,
+      -13.1633584
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-50",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -17, z 1",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 45,
+    "cover": 1.08,
+    "attributes": {
+     "riser": {
+      "value": 2.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2439.63 above, 2437.31 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456991,
+      -13.1627704
+     ],
+     [
+      -72.5457432,
+      -13.1627734
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-51",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -17, z -62",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 44,
+    "cover": 1.05,
+    "attributes": {
+     "riser": {
+      "value": 1.97,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.68 above, 2446.71 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458051,
+      -13.1627726
+     ],
+     [
+      -72.5458338,
+      -13.1628021
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-52",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -28, z -60",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 44,
+    "cover": 1.05,
+    "attributes": {
+     "riser": {
+      "value": 2.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.21 above, 2449.13 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458405,
+      -13.1628356
+     ],
+     [
+      -72.5458454,
+      -13.1628904
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-53",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -31, z -52",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 43,
+    "cover": 0.9,
+    "attributes": {
+     "riser": {
+      "value": 1.38,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.19 above, 2449.81 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457728,
+      -13.1628474
+     ],
+     [
+      -72.5458017,
+      -13.1628742
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-54",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -52",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 43,
+    "cover": 1.04,
+    "attributes": {
+     "riser": {
+      "value": 1.68,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.05 above, 2453.37 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456678,
+      -13.1629604
+     ],
+     [
+      -72.5457238,
+      -13.1628912
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-55",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -15, z -45",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 38,
+    "cover": 0.69,
+    "attributes": {
+     "riser": {
+      "value": 1.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2457.14 above, 2456.04 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454238,
+      -13.1634032
+     ],
+     [
+      -72.5454444,
+      -13.1633466
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-56",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z 5",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 36,
+    "cover": 0.9,
+    "attributes": {
+     "riser": {
+      "value": 2.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2449.12 above, 2446.99 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458255,
+      -13.1628401
+     ],
+     [
+      -72.5458163,
+      -13.1629043
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-57",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -28, z -51",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 35,
+    "cover": 0.7,
+    "attributes": {
+     "riser": {
+      "value": 1.07,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.19 above, 2452.12 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455857,
+      -13.1630051
+     ],
+     [
+      -72.5456158,
+      -13.1629505
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-58",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -4, z -39",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 34,
+    "cover": 0.87,
+    "attributes": {
+     "riser": {
+      "value": 1.47,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.30 above, 2452.83 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458309,
+      -13.1628062
+     ],
+     [
+      -72.5458312,
+      -13.1628834
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-59",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -29, z -54",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 34,
+    "cover": 0.67,
+    "attributes": {
+     "riser": {
+      "value": 1.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.29 above, 2451.04 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457117,
+      -13.1630935
+     ],
+     [
+      -72.5457015,
+      -13.1631375
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-60",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -24",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 32,
+    "cover": 0.9,
+    "attributes": {
+     "riser": {
+      "value": 1.17,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2459.32 above, 2458.15 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457959,
+      -13.162809
+     ],
+     [
+      -72.5458218,
+      -13.1628298
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-61",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -27, z -56",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 32,
+    "cover": 1.1,
+    "attributes": {
+     "riser": {
+      "value": 1.6,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.05 above, 2451.44 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455914,
+      -13.1630201
+     ],
+     [
+      -72.545624,
+      -13.162959
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-62",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -5, z -38",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 31,
+    "cover": 0.82,
+    "attributes": {
+     "riser": {
+      "value": 1.3,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.47 above, 2454.17 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458023,
+      -13.1632111
+     ],
+     [
+      -72.5457737,
+      -13.1632617
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-63",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -10",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 30,
+    "cover": 0.74,
+    "attributes": {
+     "riser": {
+      "value": 4.16,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.77 above, 2442.61 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455649,
+      -13.1630167
+     ],
+     [
+      -72.5456079,
+      -13.1629432
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-64",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -3, z -39",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 30,
+    "cover": 0.69,
+    "attributes": {
+     "riser": {
+      "value": 1.6,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.98 above, 2451.38 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454444,
+      -13.163404
+     ],
+     [
+      -72.5454585,
+      -13.1633334
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-65",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 12, z 4",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 30,
+    "cover": 0.69,
+    "attributes": {
+     "riser": {
+      "value": 1.91,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2451.05 above, 2449.14 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457519,
+      -13.1631255
+     ],
+     [
+      -72.5457424,
+      -13.1631554
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-66",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -21",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 28,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 1.85,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.96 above, 2453.11 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457423,
+      -13.1631439
+     ],
+     [
+      -72.5457236,
+      -13.1631711
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-67",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -19, z -19",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 28,
+    "cover": 1.03,
+    "attributes": {
+     "riser": {
+      "value": 1.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.31 above, 2454.18 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457619,
+      -13.1629057
+     ],
+     [
+      -72.5457436,
+      -13.1629352
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-68",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -21, z -45",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 28,
+    "cover": 0.98,
+    "attributes": {
+     "riser": {
+      "value": 1.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.80 above, 2455.19 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545744,
+      -13.1634353
+     ],
+     [
+      -72.545741,
+      -13.1634626
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-69",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z 13",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 27,
+    "cover": 1.07,
+    "attributes": {
+     "riser": {
+      "value": 2.97,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2427.02 above, 2424.05 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456782,
+      -13.1634315
+     ],
+     [
+      -72.5456701,
+      -13.1634611
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-70",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -12, z 13",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 26,
+    "cover": 0.81,
+    "attributes": {
+     "riser": {
+      "value": 2.04,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2431.71 above, 2429.67 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457186,
+      -13.1631208
+     ],
+     [
+      -72.5456969,
+      -13.1631563
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-71",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -21",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 24,
+    "cover": 0.82,
+    "attributes": {
+     "riser": {
+      "value": 2.15,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2459.28 above, 2457.13 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455422,
+      -13.1632506
+     ],
+     [
+      -72.5455121,
+      -13.1632601
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-72",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z -8",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 24,
+    "cover": 1.02,
+    "attributes": {
+     "riser": {
+      "value": 1.35,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.14 above, 2458.79 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458731,
+      -13.1629363
+     ],
+     [
+      -72.5458487,
+      -13.1629616
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-73",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -33, z -42",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 23,
+    "cover": 0.97,
+    "attributes": {
+     "riser": {
+      "value": 1.88,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2444.32 above, 2442.45 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457203,
+      -13.1628745
+     ],
+     [
+      -72.545762,
+      -13.1628563
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-74",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -51",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 23,
+    "cover": 0.76,
+    "attributes": {
+     "riser": {
+      "value": 1.34,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.17 above, 2453.82 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454655,
+      -13.1633267
+     ],
+     [
+      -72.5454551,
+      -13.1632634
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-75",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 11, z -4",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 22,
+    "cover": 0.63,
+    "attributes": {
+     "riser": {
+      "value": 3.7,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.00 above, 2449.30 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459454,
+      -13.1629202
+     ],
+     [
+      -72.5459363,
+      -13.1629588
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-76",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -41, z -43",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 22,
+    "cover": 0.86,
+    "attributes": {
+     "riser": {
+      "value": 1.87,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2436.71 above, 2434.85 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455469,
+      -13.163008
+     ],
+     [
+      -72.5455768,
+      -13.1629533
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-77",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -0, z -39",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 22,
+    "cover": 0.8,
+    "attributes": {
+     "riser": {
+      "value": 1.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2450.08 above, 2448.46 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457087,
+      -13.1629606
+     ],
+     [
+      -72.5457017,
+      -13.1630416
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-78",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -36",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 21,
+    "cover": 0.56,
+    "attributes": {
+     "riser": {
+      "value": 1.44,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.61 above, 2457.17 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455708,
+      -13.1633237
+     ],
+     [
+      -72.5455316,
+      -13.1633251
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-79",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 1, z -1",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 21,
+    "cover": 0.7,
+    "attributes": {
+     "riser": {
+      "value": 1.68,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.76 above, 2453.09 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458123,
+      -13.1628538
+     ],
+     [
+      -72.5458115,
+      -13.1629019
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-80",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -27, z -50",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 21,
+    "cover": 0.8,
+    "attributes": {
+     "riser": {
+      "value": 0.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.79 above, 2452.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455274,
+      -13.1634268
+     ],
+     [
+      -72.5455117,
+      -13.1634516
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-81",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z 12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 20,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 1.76,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.44 above, 2444.67 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457224,
+      -13.163082
+     ],
+     [
+      -72.545724,
+      -13.163121
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-82",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -18, z -25",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 19,
+    "cover": 0.7,
+    "attributes": {
+     "riser": {
+      "value": 1.52,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.13 above, 2456.61 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458561,
+      -13.1627724
+     ],
+     [
+      -72.5458576,
+      -13.1628065
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-83",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -32, z -60",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 19,
+    "cover": 0.8,
+    "attributes": {
+     "riser": {
+      "value": 1.69,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.68 above, 2445.99 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457519,
+      -13.1631593
+     ],
+     [
+      -72.5457445,
+      -13.1631868
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-84",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -17",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 18,
+    "cover": 0.87,
+    "attributes": {
+     "riser": {
+      "value": 0.76,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.37 above, 2452.61 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455281,
+      -13.1629988
+     ],
+     [
+      -72.5455532,
+      -13.162953
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-85",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 2, z -39",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 18,
+    "cover": 0.74,
+    "attributes": {
+     "riser": {
+      "value": 1.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.04 above, 2445.11 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457369,
+      -13.1631115
+     ],
+     [
+      -72.5457296,
+      -13.163142
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-86",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -19, z -22",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 18,
+    "cover": 0.8,
+    "attributes": {
+     "riser": {
+      "value": 1.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.83 above, 2454.90 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456767,
+      -13.1631208
+     ],
+     [
+      -72.545637,
+      -13.1631508
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-87",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -10, z -21",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 17,
+    "cover": 0.6,
+    "attributes": {
+     "riser": {
+      "value": 0.51,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2461.50 above, 2460.99 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456134,
+      -13.1630051
+     ],
+     [
+      -72.545633,
+      -13.1629669
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-88",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -7, z -38",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 17,
+    "cover": 0.69,
+    "attributes": {
+     "riser": {
+      "value": 1.28,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.66 above, 2455.38 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459275,
+      -13.1629433
+     ],
+     [
+      -72.5459039,
+      -13.1629726
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-89",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -39, z -41",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 17,
+    "cover": 0.73,
+    "attributes": {
+     "riser": {
+      "value": 1.47,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2438.08 above, 2436.61 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459016,
+      -13.1628275
+     ],
+     [
+      -72.5459159,
+      -13.1628637
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-90",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -38, z -54",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 17,
+    "cover": 0.76,
+    "attributes": {
+     "riser": {
+      "value": 1.44,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.65 above, 2442.21 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455692,
+      -13.1629303
+     ],
+     [
+      -72.5455896,
+      -13.1628916
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-91",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -2, z -46",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 17,
+    "cover": 0.78,
+    "attributes": {
+     "riser": {
+      "value": 1.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2447.11 above, 2445.28 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455873,
+      -13.1634155
+     ],
+     [
+      -72.5455487,
+      -13.163454
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-92",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -1, z 12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 16,
+    "cover": 0.63,
+    "attributes": {
+     "riser": {
+      "value": 2.23,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2443.18 above, 2440.95 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458144,
+      -13.1631566
+     ],
+     [
+      -72.5458195,
+      -13.163189
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-93",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -28, z -17",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 16,
+    "cover": 0.62,
+    "attributes": {
+     "riser": {
+      "value": 2.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.35 above, 2443.73 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457678,
+      -13.1632805
+     ],
+     [
+      -72.5457507,
+      -13.1633068
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-94",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -22, z -4",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 15,
+    "cover": 0.65,
+    "attributes": {
+     "riser": {
+      "value": 2.26,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.61 above, 2440.35 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457691,
+      -13.1631255
+     ],
+     [
+      -72.5457616,
+      -13.1631645
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-95",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -22, z -20",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 15,
+    "cover": 0.63,
+    "attributes": {
+     "riser": {
+      "value": 1.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.86 above, 2451.04 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457945,
+      -13.1631748
+     ],
+     [
+      -72.5457806,
+      -13.1632169
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-96",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -25, z -15",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.51,
+    "attributes": {
+     "riser": {
+      "value": 1.75,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.67 above, 2446.92 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457655,
+      -13.1631413
+     ],
+     [
+      -72.5457466,
+      -13.163189
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-97",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -21, z -18",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.57,
+    "attributes": {
+     "riser": {
+      "value": 1.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2453.11 above, 2451.20 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455373,
+      -13.1630033
+     ],
+     [
+      -72.5455651,
+      -13.1629532
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-98",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 1, z -39",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.52,
+    "attributes": {
+     "riser": {
+      "value": 1.67,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2448.60 above, 2446.93 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454748,
+      -13.163361
+     ],
+     [
+      -72.5454732,
+      -13.1633154
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-99",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 9, z 1",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.6,
+    "attributes": {
+     "riser": {
+      "value": 1.77,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.11 above, 2452.34 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456778,
+      -13.162966
+     ],
+     [
+      -72.5457004,
+      -13.1629382
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-100",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -14, z -42",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.51,
+    "attributes": {
+     "riser": {
+      "value": 1.35,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.48 above, 2457.13 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458927,
+      -13.1633129
+     ],
+     [
+      -72.5458813,
+      -13.1633497
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-101",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z 0",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.65,
+    "attributes": {
+     "riser": {
+      "value": 0.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2416.64 above, 2415.69 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458746,
+      -13.1628069
+     ],
+     [
+      -72.5458894,
+      -13.1628419
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-102",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -56",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.66,
+    "attributes": {
+     "riser": {
+      "value": 1.62,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.96 above, 2444.34 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455371,
+      -13.1633018
+     ],
+     [
+      -72.545511,
+      -13.1633151
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-103",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 4, z -2",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 13,
+    "cover": 0.71,
+    "attributes": {
+     "riser": {
+      "value": 1.94,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2456.78 above, 2454.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458886,
+      -13.1628839
+     ],
+     [
+      -72.54588,
+      -13.1629185
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-104",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -47",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 12,
+    "cover": 0.7,
+    "attributes": {
+     "riser": {
+      "value": 0.79,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2445.73 above, 2444.95 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456317,
+      -13.1630163
+     ],
+     [
+      -72.5456461,
+      -13.1629894
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-105",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -9, z -36",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 12,
+    "cover": 0.6,
+    "attributes": {
+     "riser": {
+      "value": 1.05,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.59 above, 2457.55 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459066,
+      -13.1629241
+     ],
+     [
+      -72.5458936,
+      -13.1629519
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-106",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -37, z -43",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 12,
+    "cover": 0.67,
+    "attributes": {
+     "riser": {
+      "value": 3.87,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.33 above, 2438.46 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458989,
+      -13.1629341
+     ],
+     [
+      -72.5458768,
+      -13.1629555
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-107",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -36, z -43",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 12,
+    "cover": 0.81,
+    "attributes": {
+     "riser": {
+      "value": 1.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.42 above, 2440.52 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457364,
+      -13.1628649
+     ],
+     [
+      -72.5457604,
+      -13.1628455
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-108",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -53",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 12,
+    "cover": 0.74,
+    "attributes": {
+     "riser": {
+      "value": 1.74,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2455.11 above, 2453.36 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457052,
+      -13.1630664
+     ],
+     [
+      -72.5457181,
+      -13.163103
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-109",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -16, z -27",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 12,
+    "cover": 0.64,
+    "attributes": {
+     "riser": {
+      "value": 2.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2459.20 above, 2457.00 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455769,
+      -13.1632156
+     ],
+     [
+      -72.5455472,
+      -13.1632336
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-110",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -0, z -12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 11,
+    "cover": 0.66,
+    "attributes": {
+     "riser": {
+      "value": 0.87,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.30 above, 2459.43 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458785,
+      -13.1632305
+     ],
+     [
+      -72.545861,
+      -13.1632589
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-111",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -34, z -9",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 11,
+    "cover": 0.61,
+    "attributes": {
+     "riser": {
+      "value": 2.75,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2434.95 above, 2432.21 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456592,
+      -13.1629765
+     ],
+     [
+      -72.5457014,
+      -13.1629507
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-112",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -13, z -41",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 11,
+    "cover": 0.51,
+    "attributes": {
+     "riser": {
+      "value": 1.16,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2458.52 above, 2457.37 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456135,
+      -13.1630672
+     ],
+     [
+      -72.5456392,
+      -13.1630544
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-113",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -7, z -30",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 11,
+    "cover": 0.64,
+    "attributes": {
+     "riser": {
+      "value": 1.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2460.85 above, 2459.72 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458735,
+      -13.1633903
+     ],
+     [
+      -72.5458716,
+      -13.1634197
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-114",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -34, z 8",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 10,
+    "cover": 0.69,
+    "attributes": {
+     "riser": {
+      "value": 2.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2415.95 above, 2413.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.545888,
+      -13.163314
+     ],
+     [
+      -72.5458697,
+      -13.1633369
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-115",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -35, z -1",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 10,
+    "cover": 0.7,
+    "attributes": {
+     "riser": {
+      "value": 0.83,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2417.51 above, 2416.68 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457715,
+      -13.1632631
+     ],
+     [
+      -72.5457436,
+      -13.1632702
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-116",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -21, z -7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 10,
+    "cover": 0.64,
+    "attributes": {
+     "riser": {
+      "value": 2.82,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2446.76 above, 2443.95 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5459173,
+      -13.1627929
+     ],
+     [
+      -72.5459193,
+      -13.1628225
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-117",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -39, z -58",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 9,
+    "cover": 0.69,
+    "attributes": {
+     "riser": {
+      "value": 2.79,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.64 above, 2439.85 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5458347,
+      -13.1628766
+     ],
+     [
+      -72.5458332,
+      -13.1629044
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-118",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -30, z -49",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 9,
+    "cover": 0.57,
+    "attributes": {
+     "riser": {
+      "value": 1.21,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2452.22 above, 2451.01 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457531,
+      -13.1633112
+     ],
+     [
+      -72.5457292,
+      -13.1633268
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-119",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -20, z -1",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 9,
+    "cover": 0.56,
+    "attributes": {
+     "riser": {
+      "value": 3.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2442.55 above, 2439.41 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456935,
+      -13.1631074
+     ],
+     [
+      -72.5456736,
+      -13.163136
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-120",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -13, z -23",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 9,
+    "cover": 0.52,
+    "attributes": {
+     "riser": {
+      "value": 1.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2461.51 above, 2459.65 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5457293,
+      -13.1631095
+     ],
+     [
+      -72.5457271,
+      -13.1631371
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-121",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -18, z -23",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 8,
+    "cover": 0.65,
+    "attributes": {
+     "riser": {
+      "value": 2.6,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2457.92 above, 2455.33 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455773,
+      -13.1633262
+     ],
+     [
+      -72.5455522,
+      -13.163339
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-122",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -1, z 0",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 8,
+    "cover": 0.57,
+    "attributes": {
+     "riser": {
+      "value": 2.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2454.55 above, 2451.56 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454108,
+      -13.1632335
+     ],
+     [
+      -72.5454453,
+      -13.1631507
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-1",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z -15",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 73,
+    "cover": 0.96,
+    "attributes": {
+     "riser": {
+      "value": 0.64,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2442.26 above, 2441.62 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5456683,
+      -13.1631461
+     ],
+     [
+      -72.5456048,
+      -13.16319
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-2",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x -8, z -18",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 45,
+    "cover": 0.86,
+    "attributes": {
+     "riser": {
+      "value": 0.57,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2460.06 above, 2459.49 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5454321,
+      -13.1632862
+     ],
+     [
+      -72.5454285,
+      -13.1632451
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-3",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 14, z -7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "heads": 40,
+    "cover": 1.04,
+    "attributes": {
+     "riser": {
+      "value": 1.41,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2443.91 above, 2442.50 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5455046,
+      -13.1632595
+     ],
+     [
+      -72.5455046,
+      -13.1633119
+     ],
+     [
+      -72.5454917,
+      -13.1633571
+     ],
+     [
+      -72.5454797,
+      -13.1633806
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-stair-hill-1",
+    "kind": "path",
+    "label": "Stair from the Sacred Plaza to the Intihuatana",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt): axis read off its 0.25 m lowest surface (tools/cast/steps.py, STAIRS), width and profile measured along it; Reinhard 2020, p. 292",
+    "evidence": "inferred",
+    "confidence": "high",
+    "region": "Intihuatana hill and western flank",
+    "note": "top 2460.08, bottom 2452.28 m a.s.l., 13.9 m along its axis; on the raw points along its legs 12, 11, 11 steps found, risers 0.13, 0.11, 0.17 m",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 1.8,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "band either side of the axis within 0.3 m of its level, median over 0.5 m stations of the 0.25 m surface"
+     }
+    }
+   }
+  }
+ ]
+}

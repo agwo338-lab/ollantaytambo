@@ -339,6 +339,8 @@ export function pruneStubs({ V, E }, min) {
  * first line it meets; it stops sooner where the ground stands more than
  * `cut` above or below the tread's level (from `MIN` m back), and the
  * tread is open there if that comes first or nothing is met within `MAX`.
+ * A line marked `foot` (the foot of a slope the scan traced) closes the
+ * tread where the ray meets it, whatever the ground does before it.
  * - At a wall's end whose ray meets a line, a straight return runs back
  *   along the end's normal to it.
  * - Each open stretch of at least `minOpen` m becomes a tread of its own: a
@@ -346,7 +348,7 @@ export function pruneStubs({ V, E }, min) {
  *   return), and across at the stretch's median depth parallel to the wall
  *   (the tread's back, where it runs into the hillside).
  * @param walls [{ key, pts, use }] the terrace walls after merging and closing
- * @param others [{ pts }] every other line
+ * @param others [{ pts, foot? }] every other line
  * @param levelAt (line, s) => the tread's level at arc length s of the wall
  * @param hill (x, z) => the ground
  * @returns [{ key, cls: 'tread', why: 'return' | 'back', owner, pts }]
@@ -357,13 +359,13 @@ export function closeTreads(walls, others, { levelAt, hill, cut, closed = () => 
   all.forEach((l, li) => { for (let k = 1; k < l.pts.length; k++) grid.add({ li, a: l.pts[k - 1], b: l.pts[k] }, l.pts[k - 1], l.pts[k]); });
   const out = [];
   const ray = (wi, p, v) => {
-    let hit = Infinity;
+    let hit = Infinity, foot = false;
     for (const e of grid.query(Math.min(p.x, p.x + v.x * MAX), Math.min(p.z, p.z + v.z * MAX), Math.max(p.x, p.x + v.x * MAX), Math.max(p.z, p.z + v.z * MAX))) {
       if (e.li === wi) continue;
       const t = rayHit(p, v, e.a, e.b);
-      if (t > 0.05 && t < hit) hit = t;
+      if (t > 0.05 && t < hit) { hit = t; foot = !!all[e.li].foot; }
     }
-    return hit;
+    return { hit, foot };
   };
   walls.forEach((w, wi) => {
     const L = new Line(w.pts);
@@ -372,9 +374,10 @@ export function closeTreads(walls, others, { levelAt, hill, cut, closed = () => 
     for (let i = 0; i <= n; i++) {
       const s = (L.length * i) / n, k = Math.min(L.seg(s), L.n.length - 1);
       const v = { x: L.n[k].x, z: L.n[k].z }, p = L.at(s);
-      const hit = ray(wi, p, v), y = levelAt(L, s);
+      const { hit, foot } = ray(wi, p, v), y = levelAt(L, s);
       let d = Math.min(hit, MAX);
-      for (let t = MIN; t < d; t += 0.5) if (Math.abs(hill(p.x + v.x * t, p.z + v.z * t) - y) > cut) { d = t; break; }
+      // (A slope's foot the scan traced closes the tread where it lies, however the hillside runs before it.)
+      if (!(foot && hit <= MAX)) for (let t = MIN; t < d; t += 0.5) if (Math.abs(hill(p.x + v.x * t, p.z + v.z * t) - y) > cut) { d = t; break; }
       // (Not where the tread already lies in a closed face.)
       const shut = closed(p.x + v.x, p.z + v.z);
       st.push({ s, p, v, d, open: !shut && !(hit <= d + 1e-6), shut });

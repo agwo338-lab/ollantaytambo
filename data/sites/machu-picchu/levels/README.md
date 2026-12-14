@@ -4,7 +4,8 @@ Levels of the llaqta's built surfaces measured from the CAST laser scans, for
 the level network. The bake reads the grids and `cast-levels.json` through
 `tools/bake/measured.mjs` (levels of walls, floors and plazas, the ground
 round the llaqta and profiles across the walls); `cast-structures.geojson`
-enters as the `llaqta-cast` feature layer (`tools/cast/structures.mjs`).
+and `cast-steps.geojson` enter as the `llaqta-cast` feature layer
+(`tools/cast/structures.mjs`).
 
 Data: Instituto Nacional de Cultura, Center for Advanced Spatial Technologies
 (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), CC BY-NC
@@ -42,6 +43,7 @@ in strips.
 | `cast-mask.png` | 8-bit: 0 no data, 1 ground, 2 edge (a wall foot or step in the cell; ground is its lowest dense surface), 3 wall top (no ground seen), 4 vegetation or overhang, 5 outside the llaqta outline (OSM way 157376572) |
 | `cast-levels.json` | the grid header (`grid`), the cloud's registration (`registration`: levelling, rotation, offset, datum, plan fit and residuals per sector), the 2009 meshes' fit to the cloud (`meshes_2009`), coverage, and per-feature levels (`features`) |
 | `cast-structures.geojson` | retaining walls, platform edges, walls and stairs the cloud shows that OpenStreetMap does not trace, in the feature layers' format (`../features/README.md`), source `cast2005`, each with a `confidence` (high: a clean line; medium: a ragged one) |
+| `cast-steps.geojson` | on the Intihuatana hill and its flanks, where the risers stand 1.5–3 m apart and the 0.5 m grids hold the edges only in pieces: the heads of the risers (`cast-step-N`), the feet of slopes with no riser above them (`cast-foot-N`) and the stair from the Sacred Plaza to the Intihuatana (`cast-stair-hill-1`), traced from a 0.25 m lowest surface of the cloud (`tools/cast/steps.py`; method in the file's `layer`) |
 
 Grid: 884 × 1272 cells; cell `(row j, column i)` covers scene x
 `x0 + i·res … x0 + (i+1)·res` and z `z0 + j·res … z0 + (j+1)·res` (rows north
@@ -94,6 +96,8 @@ CAST_CLOUD=<scratch>/cloud python3 -I tools/cast/register_cloud.py
 CAST_CLOUD=<scratch>/cloud python3 -I tools/cast/check_meshes.py
 BAKE_SITE=machu-picchu node tools/cast/model-levels.mjs <scratch>/model
 CAST_CLOUD=<scratch>/cloud python3 -I tools/cast/measure_cloud.py <scratch> <scratch>/model
+CAST_CLOUD=<scratch>/cloud python3 -I tools/cast/steps.py <scratch>
+BAKE_SITE=machu-picchu node tools/cast/structures.mjs
 python3 -I tools/cast/review_cloud.py <scratch> <scratch>/model [E0 N0 E1 N1 name ...]
 ```
 
