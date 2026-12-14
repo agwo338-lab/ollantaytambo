@@ -340,14 +340,22 @@ window.addEventListener('resize', () => {
 // Dynamic resolution: when frames run long, the drawing buffer shrinks in
 // steps (down to 60% of the screen's density) and grows back when there is
 // headroom, measured over half a second at a time.
-const resolution = { scale: 1, frames: 0, time: 0 };
+const resolution = { scale: 1, frames: 0, time: 0, hold: 0 };
 function adaptResolution(dt) {
   resolution.frames++;
   resolution.time += dt;
   if (resolution.time < 0.5) return;
   const ms = (resolution.time / resolution.frames) * 1000;
   resolution.frames = 0; resolution.time = 0;
-  const next = ms > 24 ? Math.max(0.6, resolution.scale - 0.1) : ms < 14 ? Math.min(1, resolution.scale + 0.05) : resolution.scale;
+  // Each change reallocates the drawing buffer (a hitch, and the image
+  // sharpens or softens), so it changes rarely: down after a slow half
+  // second, up only after 4 s of fast frames, and never up within 10 s of
+  // going down (so it does not swing between two scales).
+  const now = performance.now();
+  let next = resolution.scale;
+  if (ms > 24) { next = Math.max(0.6, resolution.scale - 0.1); resolution.fast = 0; resolution.hold = now + 10000; }
+  else if (ms < 14 && now > resolution.hold) { resolution.fast = (resolution.fast || 0) + 1; if (resolution.fast >= 8) { next = Math.min(1, resolution.scale + 0.05); resolution.fast = 0; } }
+  else resolution.fast = 0;
   if (next !== resolution.scale) { resolution.scale = next; renderer.setPixelRatio(DPR * next); }
 }
 // Five times a second: each tile shows the level for its distance (from the
@@ -364,8 +372,13 @@ function placeTile(t) {
 // ?stream=all shows a streamed group at once, as before (for comparisons).
 const STREAM_ALL = new URLSearchParams(location.search).get('stream') === 'all';
 const REVEAL_BYTES = STREAM_ALL ? Infinity : 6e6;
+let revealing = false;
 function revealTiles() {
   let budget = REVEAL_BYTES;
+  // Once a streamed group is all in, the minimap redraws with it (its
+  // tiles were still held back when the group arrived).
+  if (world.pending.length) revealing = true;
+  else if (revealing) { revealing = false; mapDirty = true; }
   while (world.pending.length && budget > 0) {
     const t = world.pending.shift();
     if (t.texture) { renderer.initTexture(t.texture); budget -= t.bytes; continue; }
@@ -423,6 +436,10 @@ const andesMap = createAndesMap(document.getElementById('map'), {
   travel: (id) => { toggleMap(); travelTo(id); },
   onClose: () => toggleMap(),
 });
+// Until the destination's groups have come in, the player is held at its
+// starting point (the ground under it may not be loaded yet), then put down
+// on the ground.
+let arrival = null;
 function travelTo(id) {
   const s = world.spawnOf(id);
   world.update(s);
@@ -431,7 +448,25 @@ function travelTo(id) {
   player.velocity.x = player.velocity.y = player.velocity.z = 0;
   player.yaw = s.yaw; player.pitch = 0;
   player.flying = false; player.flyScale = 1;
+  arrival = { id, x: s.x, z: s.z, since: performance.now() };
+  document.body.classList.add('arriving');
   lastCull = 0;
+}
+function holdArrival(now) {
+  const rec = world.records.get(arrival.id);
+  const loaded = [...rec.groups.values()].every((e) => e.state === 'loaded');
+  const g = groundAt(arrival.x, arrival.z, 10000);
+  player.position.x = arrival.x; player.position.z = arrival.z;
+  player.velocity.x = player.velocity.y = player.velocity.z = 0;
+  if (g !== null) player.position.y = g;
+  if (g !== null && (loaded || now - arrival.since > 30000)) {
+    arrival = null;
+    flySpeed.classList.remove('shown');
+    document.body.classList.remove('arriving');
+  } else {
+    flySpeed.textContent = `Arriving at ${rec.site.name}…`;
+    flySpeed.classList.add('shown');
+  }
 }
 function toggleMap() {
   if (andesMap.open) {
@@ -470,18 +505,22 @@ function updateTravel(now) {
   }
 }
 
-let lastFrame = performance.now();
+// Motion is stepped by the animation frame's own timestamp (when the frame
+// began, in step with the display), not the time this callback happens to
+// run, which wanders with the work before it and made motion uneven.
+let lastFrame = null;
 let wasFlying = false;
-renderer.setAnimationLoop(() => {
+renderer.setAnimationLoop((time) => {
   const frameStart = performance.now();
   renderer.info.reset();
-  const raw = (frameStart - lastFrame) / 1000;
-  lastFrame = frameStart;
+  const raw = lastFrame === null ? 1 / 60 : Math.max(0, (time - lastFrame) / 1000);
+  lastFrame = time;
   const dt = Math.min(raw, 0.05);
   adaptResolution(raw);
   // Flight ends on landing (in stepPlayer) or by a double-tap of Space
   // between frames: compare with the last frame's state.
-  stepPlayer(player, controls.input, dt, groundAt, bounds, collide, boost);
+  if (arrival) holdArrival(frameStart);
+  else stepPlayer(player, controls.input, dt, groundAt, bounds, collide, boost);
   if (wasFlying && !player.flying) leaveWalls();
   wasFlying = player.flying;
   if (player.flyScale !== shownScale) showFlySpeed(player.flyScale);
@@ -502,10 +541,20 @@ renderer.setAnimationLoop(() => {
     const area = minimap.setArea(mapArea.x, mapArea.z, mapArea.span);
     minimap.snapshot(renderer, scene, (all) => {
       sky.visible = !all;
-      // Only the tiles over the map's ground, at full detail.
+      // Only the tiles over the map's ground: each at the level it shows
+      // now (already on the GPU), else at the one it would show from the
+      // distance where a screen pixel is as wide as a map pixel (so the
+      // snapshot does not upload every tile's full mesh at once); the
+      // small things culled within a few hundred metres (life) left out.
+      const D = area.span / 2048 / 1.2e-3;
       for (const t of tiles.values()) {
-        const over = all && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius;
-        t.levels.forEach((l, i) => { l.o.visible = over && i === 0 && !t.pending; });
+        const over = all && !t.pending && t.cull > 300 && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius;
+        let pick = -1;
+        if (over) {
+          pick = t.levels.findIndex((l) => l?.o.visible);
+          if (pick < 0) { pick = 0; for (let i = 1; i < t.levels.length; i++) if (t.levels[i] && D >= t.levels[i].far) pick = i; }
+        }
+        t.levels.forEach((l, i) => { if (l) l.o.visible = i === pick; });
       }
       if (!all) lastCull = 0;
     });

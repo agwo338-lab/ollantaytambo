@@ -25,6 +25,8 @@ export function createMinimap(el) {
   // site's origin in the drawn frame (setArea).
   let SPAN = 1536, cx = 0, cz = 0;
   let lastText = '';
+  let box = null;
+  window.addEventListener('resize', () => { box = null; });
   let drawn = '';
 
   // Mipmapped, so the wider flying view does not shimmer.
@@ -107,8 +109,11 @@ export function createMinimap(el) {
 
     /** Draws the disc over the frame just rendered, then the compass on top. */
     draw(renderer, x, z, yaw, flying) {
-      const px = el.clientWidth;
-      if (!px) return;
+      // The disc's place on the page, measured once and again on resizing:
+      // reading it every frame forced the page's layout every frame.
+      if (!box) { const r = el.getBoundingClientRect(); box = { px: el.clientWidth, left: r.left, top: r.top }; }
+      const px = box.px;
+      if (!px) { box = null; return; }
       const bearing = ((-yaw * 180) / Math.PI % 360 + 360) % 360;
       view += ((flying ? FLYING_VIEW : VIEW) - view) * 0.08;
       const b = (bearing * Math.PI) / 180;
@@ -117,7 +122,7 @@ export function createMinimap(el) {
       uniforms.radius.value = view / 2 / SPAN;
       uniforms.edge.value = 2 / px;
 
-      const rect = el.getBoundingClientRect();
+      const rect = box;
       renderer.getSize(size);
       const autoClear = renderer.autoClear;
       renderer.autoClear = false;

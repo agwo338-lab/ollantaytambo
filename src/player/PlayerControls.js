@@ -154,7 +154,7 @@ export class PlayerControls {
     if (!this.active) return;
     e.preventDefault();
     const p = this.player;
-    const f = e.deltaY < 0 ? 1.25 : 0.8;
+    const f = e.deltaY < 0 ? 1.375 : 1 / 1.375; // 37.5 % a notch
     p.flyScale = Math.min(PLAYER.maxFlyScale, Math.max(PLAYER.minFlyScale, p.flyScale * f));
     this.onFlySpeed(p.flyScale);
   }
