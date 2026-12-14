@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "layer": {
+    "title": "Corrections to the llaqta's wall network",
+    "method": "The few cases the network's rules (tools/bake/llaqta/network.mjs) cannot settle: drop a traced line, keep a line's geometry in a merge, stand a line free, or set a face's level. Format in tools/bake/llaqta/edits.mjs and README.md; each edit gives its reason in ref. Not a feature layer: the bake reads it only for the llaqta's plan.",
+    "licence": "as the features they correct"
+  },
+  "features": []
+}

@@ -10,6 +10,7 @@ import { loadMeasured, SECTOR_NAMES, sectorOf } from '../bake/measured.mjs';
 import { decodeGreyPng } from '../bake/png.mjs';
 import { siteParts } from '../bake/sites/machu-picchu.mjs';
 import { loadFeatures } from '../bake/features.mjs';
+import { Line } from '../bake/terraces.mjs';
 
 const LOD = { town: [{ far: 60, error: 0.03 }], vegetation: [{ far: 150, error: 0.08 }], life: [{ far: 20, error: 0.015 }] };
 const { llaqta } = siteParts({ LOD });
@@ -36,11 +37,6 @@ for (let j = 0; j < G.height; j += 2) for (let i = 0; i < G.width; i += 2) {
 // 2. Features with coverage of 30 % or more.
 const F = new Map(loadFeatures().features.map((f) => [f.key, f]));
 const floors = bySector(), treads = bySector(), risers = bySector(), stairs = [];
-const runOf = (key) => {
-  let best = null, n = 0;
-  for (const r of T.runs) { if (r.kind !== 'terrace') continue; const c = r.line.keys.filter((k) => k === key).length; if (c > n) { n = c; best = r; } }
-  return best;
-};
 const rows = [];
 for (const [key, rec] of M.features) {
   const f = F.get(key);
@@ -60,17 +56,20 @@ for (const [key, rec] of M.features) {
     floors[sec].push(d); floors.All.push(d);
     rows.push({ key, kind: 'plaza', sector: sec, measured: rec.measured.median, model: +pd.y.toFixed(2), d: +d.toFixed(2) });
   } else if (rec.kind === 'terrace') {
-    const r = runOf(key);
-    if (!r || !rec.measured.upper) continue;
-    const d = rec.measured.upper.median - r.T;
+    if (!rec.measured.upper) continue;
+    // The model's tread: the built ground 1-2.5 m behind the traced line (its
+    // left), median along it; its riser: that over the ground 1.5-2.1 m before it.
+    const L = new Line(f.points), ups = [], lows = [];
+    for (let s = 0.5; s < L.length; s += 1) {
+      for (const o of [1, 1.75, 2.5]) { const p = L.at(s, o); ups.push(llaqta.groundAt(p.x, p.z)); }
+      const p = L.at(s, -1.8); lows.push(llaqta.groundAt(p.x, p.z));
+    }
+    const mt = q(ups, 0.5), mr = mt - q(lows, 0.5);
+    const d = rec.measured.upper.median - mt;
     treads[sec].push(d); treads.All.push(d);
-    // The model's riser: its level over the built ground 1.5 m before the wall's foot (on the traced line's right).
-    const L = r.line, lows = [];
-    for (let s = 0.5; s < L.length; s += 1) { const p = L.at(s, -1.5 - 0.3); lows.push(llaqta.groundAt(p.x, p.z)); }
-    const mr = r.T - q(lows, 0.5);
     const dr = rec.measured.riser.median - mr;
     risers[sec].push(dr); risers.All.push(dr);
-    rows.push({ key, kind: 'tread', sector: sec, measured: rec.measured.upper.median, model: +r.T.toFixed(2), d: +d.toFixed(2), riser: rec.measured.riser.median, modelRiser: +mr.toFixed(2) });
+    rows.push({ key, kind: 'tread', sector: sec, measured: rec.measured.upper.median, model: +mt.toFixed(2), d: +d.toFixed(2), riser: rec.measured.riser.median, modelRiser: +mr.toFixed(2) });
   } else if (rec.kind === 'path' && rec.measured.top) {
     const st = T.stairs.find((s) => s.key === key);
     if (!st) continue;
@@ -81,7 +80,6 @@ for (const [key, rec] of M.features) {
 // 3. Every traced wall at the scan's stations (../bake/measured.mjs, profile:
 // the wall found within 2.5 m of the line): the built ground behind and
 // before the scan's wall against the scan's upper and lower levels.
-const { Line } = await import('../bake/terraces.mjs');
 const wUp = bySector(), wLo = bySector(), wRise = bySector();
 for (const f of F.values()) {
   if (f.kind !== 'terrace' || !f.layer.startsWith('llaqta')) continue;

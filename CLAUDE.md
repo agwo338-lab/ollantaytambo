@@ -108,6 +108,12 @@ layout.
   features with label, evidence, source, ref, article); the readout and
   evidence overlay read it. Parts built from features return
   `features: { keys, ids }`. Do not commit scans; traced coordinates only.
+  Machu Picchu's llaqta (`tools/bake/llaqta/`) is drawn as a plan first: the
+  traced lines cleaned into one planar wall network (merged, closed,
+  straightened; exceptions in `features/llaqta-edits.json`), one level per
+  face from the scan, a wall on every edge between faces of different
+  levels, the ground triangulated to the faces; the bake prints a lint of
+  the network and walls and writes `baked/machu-picchu/llaqta-plan.svg`.
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.

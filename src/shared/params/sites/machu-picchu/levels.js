@@ -2,7 +2,7 @@
 // (data/sites/machu-picchu/levels/, made by tools/cast/; research notes
 // research/machu-picchu/2026-12-13-cast-whole-site.md and, for the first
 // mesh-only stage, 2026-12-12-cast-levels.md). The bake's level network
-// (tools/bake/parts/llaqta.mjs, tools/bake/terraces.mjs, tools/bake/measured.mjs)
+// (tools/bake/parts/llaqta.mjs, tools/bake/llaqta/, tools/bake/measured.mjs)
 // reads them under `network`. The registered 2005 cloud gives one
 // frame for the whole llaqta; its heights above sea level carry the datum
 // taken from the Copernicus model (about ±0.5 m on the whole), differences
@@ -13,9 +13,9 @@ const mesh = (what, value, note) => p(`Correction to the 2009 placement of the C
 
 export const MP_LEVELS = {
   title: 'Measured levels: Machu Picchu',
-  // The level network: one level per tread (the wall below it), plaza and
-  // building platform, solved by weighted least squares with the scan's
-  // levels as data (tools/bake/terraces.mjs).
+  // The level network: one level per face of the wall network (terrace, court,
+  // plaza, building platform), solved by weighted least squares with the scan's
+  // levels as data (tools/bake/llaqta/faces.mjs).
   network: {
     method: p('Levels of the llaqta', 'one level per terrace tread, plaza and building platform; the scan\'s levels of treads, risers, floors and plazas as weighted data, the scan\'s ground (its holes filled from the ground round them) as the data of every tread, the elevation model only where the scan has nothing within reach; solved together by weighted least squares', '', 'measured', 'cast2005',
       'Each tread is levelled to the scan\'s ground over it (every 1.5 m, from 1 m behind the wall, weight one a sample); a wall the scan measured adds its tread level and riser with weight (weight.value) / σ², σ the measurement\'s p10-p90 spread over 2.56 (at least weight.floor); measured building floors and plaza levels add theirs on the tread that holds them. Treads the scan does not see sit between their measured neighbours by the walls between them (risers held at their range and towards their aimed heights only where neither side is measured). All levels share the cloud\'s frame, so the sectors\' relative levels are measured to the levelling\'s 0.5° (1-2 m between the ends of the llaqta), absolutely to the datum\'s ±0.5 m; no sector is tied to another through the elevation model.'),

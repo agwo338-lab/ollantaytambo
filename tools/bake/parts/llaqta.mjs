@@ -1,7 +1,10 @@
 // The terraces and platforms of Machu Picchu's llaqta: the walls OpenStreetMap
 // traces (data/sites/machu-picchu/features/llaqta-terraces.geojson) and the
-// plazas (llaqta-plazas.geojson), built by the shared terrace builder
-// (../terraces.mjs) over the surface model inside the site's outline.
+// scan shows (llaqta-cast.geojson), the plazas (llaqta-plazas.geojson) and
+// the building outlines (llaqta-buildings.geojson), built from their plan
+// (../llaqta/build.mjs: a cleaned wall network, one level per face, walls
+// on its edges, ground cut to its faces), with the few corrections rules
+// cannot settle in llaqta-edits.json (../llaqta/edits.mjs).
 // Parameters: src/shared/params/sites/machu-picchu/terraces.js (MP_TERRACES).
 //
 // The agricultural treads show the maize harvest of 20 May 1520: stubble on
@@ -12,7 +15,9 @@
 import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures, ringDistance } from '../features.mjs';
 import { loadMeasured } from '../measured.mjs';
-import { buildTerraces, hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
+import { buildLlaqta } from '../llaqta/build.mjs';
+import { loadEdits } from '../llaqta/edits.mjs';
+import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
 
@@ -40,7 +45,7 @@ export function llaqtaParts({ area }) {
   const terrain = loadTerrain();
   const F = loadFeatures();
   const mine = F.features.filter((f) => LLAQTA_LAYERS.includes(f.layer));
-  const walls = mine.filter((f) => f.kind === 'terrace').map((f) => ({ key: f.key, points: f.points, use: f.attr('use', 'platform'), f }));
+  const walls = mine.filter((f) => f.kind === 'terrace').map((f) => ({ key: f.key, points: f.points, use: f.attr('use', 'platform'), src: f.layer === 'llaqta-cast' ? 'cast' : 'osm', f }));
   const stairs = mine.filter((f) => f.kind === 'path' && f.attr('surface') === 'steps')
     .map((f) => ({ key: f.key, points: f.points, width: f.attr('width', P.stairs.width), f }));
   // The Inca Trail's last stretch inside the works (../parts/inca-roads.mjs
@@ -92,10 +97,11 @@ export function llaqtaParts({ area }) {
 
   // Crop state per agricultural tread (the wall below it): cut, or standing.
   const cutShare = P.cover.shares[0];
-  const isCut = (run) => hash(`${run.key}#crop`) < cutShare;
+  const isCut = (key) => hash(`${key}#crop`) < cutShare;
   const padOf = (x, z) => plazas.find((p) => inPoly(p.ring, x, z)) ?? null;
   const LAWN = P.albedo.lawn;
   const grassy = (x, z, k) => mix3(LC.bareSoil, LAWN, k + 0.25 * (noise(x * 0.35, z * 0.35, 21) - 0.5));
+  // L: the designed ground at (x, z) (../llaqta/build.mjs, designed), or null on the open hillside.
   const colour = (x, z, L, blend) => {
     const base = terrain.albedoAt(x, z, NEAR.step, true);
     // The open hillside inside the works: grass, as the platforms (the near
@@ -103,7 +109,6 @@ export function llaqtaParts({ area }) {
     if (!L) return { albedo: mix3(base, scale3(grassy(x, z, 0.65), 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7)), blend), id: id(hillKey) };
     const jit = 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7);
     let a, fid;
-    const run = L.wall;
     if (L.kind === KIND.LANE) {
       // Lanes and courts: trodden earth, swept, the grass worn away but
       // for a fringe along the walls.
@@ -116,24 +121,23 @@ export function llaqtaParts({ area }) {
     } else if (L.kind === KIND.BANK) {
       a = scale3(grassy(x, z, 0.65), jit);
       fid = id(bankKey);
-    } else if (L.kind === KIND.PAD && L.pad && !L.pad.plaza) {
+    } else if (L.kind === KIND.PAD && L.pad) {
       // Round the houses: trodden earth, the grass worn away.
       a = scale3(grassy(x, z, 0.5), jit);
       fid = id(padKey);
     } else if (L.kind === KIND.PAD) {
-      const plaza = padOf(x, z);
       a = scale3(grassy(x, z, 0.75), jit);
-      fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
-    } else if (run?.use === 'field' && (L.kind === KIND.TREAD || L.kind === KIND.WALL)) {
+      fid = L.plaza ? id(entryOf(byKey.get(L.plaza.key), SWARD)) : id(platformKey);
+    } else if (L.use === 'field') {
       // Stubble: earth flecked with straw; under standing maize the earth is
       // littered with dead leaves and shaded.
-      a = isCut(run) ? scale3(mix3(LC.bareSoil, STALK, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
+      a = isCut(L.crop) ? scale3(mix3(LC.bareSoil, STALK, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
         : scale3(mix3(LC.bareSoil, STALK, 0.45 + 0.15 * noise(x * 0.8, z * 0.8, 8)), 0.6 * jit);
       // Cured grass along the walls.
       if (L.masonry < 1.2) a = mix3(a, LAWN, 0.6 * (1 - L.masonry / 1.2));
       fid = id(fieldKey);
     } else {
-      // Platforms, aprons and the plazas: trodden earth and short grass.
+      // Platforms and the treads inside the plazas: trodden earth and short grass.
       const plaza = padOf(x, z);
       a = scale3(grassy(x, z, plaza ? 0.75 : 0.7), jit);
       if (L.masonry < 1) a = mix3(a, LAWN, 0.4 * (1 - L.masonry));
@@ -142,20 +146,25 @@ export function llaqtaParts({ area }) {
     return { albedo: mix3(base, a, blend), id: fid };
   };
 
-  const T = buildTerraces({
-    terrain, walls, stairs, area, colour, log: 'llaqta', hill: net?.hill, measured: net,
+  // The edits file: corrections to the network the rules cannot settle.
+  const edits = loadEdits();
+  for (const e of edits.list) console.log(`llaqta: edit ${e.id}: ${e.action}${e.target ? ` ${e.target}` : ''}${e.level != null ? ` at ${e.level} m` : ''} (${e.evidence}: ${e.ref})`);
+  const PL = P.plan;
+  const T = buildLlaqta({
+    terrain, area, walls, stairs, colour, log: 'llaqta', net, edits,
     // The plazas are each one plane; every building's outline stands on a
-    // level pad (its floor, for the buildings' stage: `floors`).
-    pads: plazas.filter((f) => !net?.uneven.has(f.key)).map((f) => ({ key: f.key, ring: f.ring })),
+    // level face or pad (its floor, for the buildings' stage: `floors`).
+    plazas: plazas.filter((f) => !net.uneven.has(f.key)).map((f) => ({ key: f.key, ring: f.ring, y: net.pads.get(f.key)?.y })),
     claims: claims.map((f) => ({ key: f.key, ring: f.ring })),
     P: {
-      step: P.ground.step, head: P.walls.top[0], body: P.walls.top[1], batter: P.walls.batter, riser: P.walls.riser,
-      fieldRiserMax: P.walls.fieldRiserMax, platformRiserMin: P.walls.platformRiserMin, riserAim: P.walls.riserAim, platformRiserSoft: P.walls.platformRiserSoft, capMin: P.walls.slopeCapFrom,
-      riserAimWeight: P.walls.riserAimWeight, slopeCap: P.walls.slopeCap, cut: P.ground.cut, side: P.walls.side,
-      apron: P.walls.apron, relax: P.ground.relax, lane: P.ground.lane[0], court: P.ground.lane[1], laneCut: P.ground.lane[2], foot: P.ground.foot, patch: [28, 3],
-      pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cutWall: P.ground.pad[4], cut: P.ground.padFill,
-        snap: P.ground.padMeasured[0], scanMerge: P.ground.padMeasured[1], measuredRise: P.ground.padMeasured[2] },
-      stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width }, stepWall: P.ground.stepWall,
+      network: { straighten: PL.straighten, merge: PL.merge, close: PL.close[0], snap: PL.close[1], stub: PL.stub, face: PL.face },
+      treads: { cut: P.ground.cut, depth: PL.treads, minOpen: PL.open, shut: PL.shut },
+      faces: { natural: PL.hillside, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
+      pads: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], scanMerge: P.ground.padMeasured, snap: PL.floor[0], share: PL.floor[1], fill: P.ground.padFill },
+      walls: { min: PL.wall, batter: P.walls.batter, head: P.walls.top[0], body: P.walls.top[1], padBody: P.ground.pad[3], side: P.walls.side, minLength: PL.stub, free: PL.free, join: PL.join, cut: PL.cut },
+      stairs: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
+      split: { area: PL.split[0], minN: PL.split[1], spread: PL.split[2], step: PL.split[3], explain: PL.split[4], share: 0.15, least: 2, rounds: 2 },
+      ground: { step: P.ground.step, relax: P.ground.relax, patch: [28, 3], edge: 6 },
     },
   });
 
@@ -187,27 +196,26 @@ export function llaqtaParts({ area }) {
     return scale3(granite, k * (0.84 + 0.16 * smooth((y - low) / 0.6)));
   };
   const masonry = collector();
+  const WALLS = {
+    step: entry('step-walls', 'Retaining wall where a terrace steps', 'inferred', 'astete2020',
+      'Where two faces of the wall network meet at levels more than a step apart along a line no traced wall follows (a tread closed by a return or a back line, a lane before a platform), a retaining wall holds the step: the llaqta\'s terraces and platforms end in returns of masonry, not in slopes of earth (Astete, Tomo I pp. 315–316, 322: retaining walls built before the houses throughout the works)', { pattern: 'granite' }),
+    link: entry('link-walls', 'Retaining wall run on to the next wall', 'inferred', 'osm',
+      'A traced wall that stops short of another (within 2.5 m) is run on to it along its direction, or joined to the corner both make, or returned to the nearest wall behind it: a gap in the trace, not in the masonry', { pattern: 'granite' }),
+    split: entry('step-lines', 'Retaining wall where the scan shows a step', 'inferred', 'cast2005',
+      'Where the 2005 laser scan shows the ground of one face of the wall network on two levels at least half a metre apart along a straight line no traced wall follows, a wall is fitted along that line (one straight line per step)', { pattern: 'granite' }),
+    pad: entry('pad-walls', 'Retaining wall of a building platform', 'inferred', 'osm',
+      'Holds the level platform under a traced building outline where the ground or the face before it lies lower', { pattern: 'granite' }),
+    cut: entry('cut-walls', 'Retaining wall of a platform cut into the slope', 'inferred', 'osm',
+      'Holds the hillside behind a traced platform or terrace where it stands above the level before it', { pattern: 'granite' }),
+  };
   for (const w of T.walls) {
-    const f = byKey.get(w.key);
-    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), entryOf(f, { pattern: 'granite' }));
-    // The fill behind the head: the tread's soil.
-    masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.run.use === 'field' ? fieldKey : platformKey);
+    const f = w.tag && byKey.get(w.tag.key);
+    const key = (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'granite' }) : WALLS[w.kind] ?? WALLS.step;
+    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), key);
+    // The fill behind the head: the ground of the face above.
+    masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.kind === 'pad' ? padKey : w.use === 'field' ? fieldKey : platformKey);
   }
-  const stepKey = entry('step-walls', 'Retaining wall where a terrace steps', 'inferred', 'astete2020',
-    'Where a terrace\'s tread steps down to the next beyond the end of a traced wall, a retaining wall holds the step: the llaqta\'s terraces and platforms end in returns of masonry, not in slopes of earth (Astete, Tomo I pp. 315–316, 322: retaining walls built before the houses throughout the works)', { pattern: 'granite' });
-  for (const w of T.padWalls) {
-    const f = byKey.get(w.key);
-    if (w.step) {
-      masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), stepKey);
-      masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.run?.use === 'field' ? fieldKey : w.run ? platformKey : laneKey);
-      continue;
-    }
-    const wallKey = w.pad.plaza && !w.cut ? entryOf(f, { pattern: 'granite' })
-      : w.cut ? entry('cut-walls', 'Retaining wall of a platform cut into the slope', 'inferred', 'osm', 'Holds the hillside behind the level pad of a traced building outline where the pad is cut into the ground', { pattern: 'granite' })
-        : entry('pad-walls', 'Retaining wall of a building platform', 'inferred', 'osm', 'Holds the level pad under a traced building outline where the ground falls away before it', { pattern: 'granite' });
-    masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), wallKey);
-    masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.cut ? bankKey : w.pad.plaza ? entryOf(f, SWARD) : padKey);
-  }
+  for (const w of T.free) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), entryOf(byKey.get(w.key), { pattern: 'granite' }));
   for (const w of T.sides) {
     const f = byKey.get(w.key);
     masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), entryOf(f, { pattern: 'granite' }));
@@ -219,7 +227,7 @@ export function llaqtaParts({ area }) {
     holes: T.holes,
     groundAt: T.levelAt,
     // Each building claim's floor: claim key -> { y (m a.s.l.), pad (key of
-    // the pad it shares), on ('tread', 'plaza' or 'fitted'), claims (on the pad) }.
+    // the pad or face it shares), on ('tread', 'plaza', 'measured' or 'fitted'), claims (on it) }.
     floors: T.floors,
     report: T.report,
     debug: T,

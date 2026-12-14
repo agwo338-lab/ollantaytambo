@@ -2,7 +2,7 @@
 // (data/sites/<site>/levels/: Machu Picchu's CAST 2005 cloud, made by
 // tools/cast/, format in that folder's README): the 0.5 m ground grid and the
 // per-feature levels, moved into the frame of the traced features, for the
-// level network (./parts/llaqta.mjs, ./terraces.mjs).
+// level network (./parts/llaqta.mjs, ./llaqta/).
 //
 // - Frame. The cloud is registered to OpenStreetMap as a whole (rotation and
 //   offset, scale held at 1), but each sector of OpenStreetMap's llaqta sits

@@ -2,7 +2,7 @@
 // research/machu-picchu/2026-12-10-build-scope.md): a house on every building
 // outline OpenStreetMap traces (data/sites/machu-picchu/features/
 // llaqta-buildings.geojson), standing on the level pad the terrace builder
-// gives it (../terraces.mjs, `floors`), with the shared building, roof and
+// gives it (../llaqta/build.mjs, `floors`), with the shared building, roof and
 // thatch code of Ollantaytambo's town (./town.mjs addBuilding). What differs
 // here is in the parameters (src/shared/params/sites/machu-picchu/
 // buildings.js): granite fieldstone walls 0.85 m thick, battered 4°, eaves
@@ -155,7 +155,7 @@ function gapBetween(A, B) {
 }
 
 /**
- * @param floors Map claim key -> { y, pad, on, claims } (../terraces.mjs)
+ * @param floors Map claim key -> { y, pad, on, claims } (../llaqta/build.mjs)
  * @param designed (x, z) -> { y, kind, ... } | null: the designed ground
  * @param groundAt (x, z) -> y: designed ground, else the surface model
  * @returns {{ parts, report }}

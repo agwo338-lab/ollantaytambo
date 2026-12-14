@@ -133,46 +133,69 @@ stations, registered into one cloud.[^cast] Read on a 0.5 m grid, the scan
 sees the ground in 4.2 of the 11.5 ha inside the site's outline, most
 completely on the plazas and least on the lower eastern terraces, the narrow
 stairs and the dry moat. It shows 57 retaining walls and platform edges and
-three stairs that the map does not trace; the model adds them. Along each
-wall the model reads the scan's profile across it every metre, within the
-treads that the next traced walls in front and behind bound, so that a wall
-on a flight of narrow terraces reads its own step rather than the next one
-up, and cuts the wall where its tread steps along its length, as platforms
-do that step down a slope beside a stair; a short cross wall holds each
-step. Every tread,
-plaza and building floor is then one level, and all the levels are solved
-together by weighted least squares: each measured level counts by its
-spread, a wall whose two sides the scan sees fixes the drop between them,
-and in the scan's holes the elevation model, moved onto the scan's ground
-round the llaqta, counts as a weak prior. Of 337 wall runs, 289 carry the
-scan's level, and the solved levels lie within 0.24 m of it at the median;
-16 lie between measured neighbours and 32 rest on the hillside alone.
+three stairs that the map does not trace; the model adds them.
+
+The model draws the llaqta as a plan before it builds anything. The traced
+walls, the outlines of the plazas and buildings, the stairs and the site's
+outline are cleaned into one network of straight walls by fixed rules: two
+traced walls that run side by side within 1 m and 15° of each other for at
+least 1 m are one wall drawn twice, and the one the scan's step edge follows
+more closely is kept, else the map's; a wall's end that stops up to 2.5 m
+short of another wall is carried on to it, as a corner or a T; pieces
+shorter than 1.5 m past a junction are dropped; and each trace is
+straightened to within 0.3 m, the scatter of the scan on the wall edges, so
+that walls run straight between corners. Nine
+stretches (82 m) are merged in this way. A terrace whose tread is open at
+its end is closed by a return to the next wall, as the llaqta's terraces
+end in returns of masonry.[^astete] These joins are the model's choices.
+The network, 309 walls and 6.4 km, divides the worked area into 640 faces:
+516 treads, courts and lanes, 7 pieces of the two plazas and 117 building
+platforms.
+
+Every face is one level. Where the scan sees a face, it takes the median of
+the scan's ground over it; each plaza is one plane at its measured level;
+a building platform takes its floor as the scan measures it. The levels are
+solved together by weighted least squares: each measured level counts by its
+spread, the profile across a wall whose two sides the scan sees fixes the
+drop between them, and in the scan's holes the elevation model, moved onto
+the scan's ground round the llaqta, counts as a weak prior. A face the scan
+does not see stands at least 1.2 m above the next field terrace below it, or
+0.3 m above the next platform, on the side the traced wall holds up; only
+the unmeasured face moves to meet that. Neighbouring faces whose levels lie
+within 0.25 m of each other are made one level. Of the 640 faces, 424 carry
+the scan's level, and the model stands within 0.06 m of it at the median.
+Where the scan shows a step inside a face that no traced wall explains (at
+least 0.5 m, and splitting the face's ground into two levels that explain at
+least 60 % of its spread), one straight wall is fitted along it and the face
+is split: 78 such walls, about 1 km, recorded as inferred from the scan.
 Before the scan was used, the levels were fitted to the 30 m elevation
 model, which holds none of the steps: the buildings stood a median 4.5 m
 too low, the terraces of the Intihuatana hill 13 m.
 
-The heights of the walls follow from the levels: field walls stand 0.7 to
-5.8 m (median 2.6 m) and platform walls 0.3 to 5.7 m (median 2.6 m), each
-showing its face down to the ground before it. The scan measures the field
-walls of the agricultural sector at about 2.8 m above the tread below, close
-to the "ten feet high" Bingham saw on the terraces south of the
-town.[^bingham] Where the scan sees no wall, the model keeps its earlier
-rules: field risers drawn towards 3 m and urban platform walls towards
-0.8 m, a wall standing at most 1.5 times the fall of the elevation model
-over the tread before it, with an earth bank at about 40° at its foot where
-its level stands higher than 4 m on the fields or 5.5 m on the platforms
-over the ground before it, and the lowest wall of a flight showing a face
-of at most 2.5 m. No published height applies to these walls: Burger's 1.8
-to 5.5 m and Wright's "in some places 4 m" describe the terrace that
-carries the canal.[^burger2020][^wright2021] The walls are battered 4° from
-the vertical, as Puelles measured on the site's buildings, and built of
-rough granite blocks laid in courses, with small stones in the gaps, in the
-grey of the granite of the gorge measured on satellite imagery.[^puelles]
-Banks cut steeply into the hill show the granite of the boulder field on
-which the llaqta was built.[^astete]
+Walls follow from the plan: every wall of the network between two faces
+whose levels differ by more than 0.25 m is a retaining wall exactly that
+high, its face towards the lower side, and walls meet at corners and Ts
+with their heads joined. A traced wall between two faces at one level is not
+built. Most platform walls stand 0.4 to 4.8 m (median 1.9 m) and most field
+walls 0.4 to 7 m (median 2.3 m). The scan measures the field walls of the
+agricultural sector at about 2.8 m above the tread below, close to the "ten
+feet high" Bingham saw on the terraces south of the town.[^bingham] No
+published height applies to the other walls: Burger's 1.8 to 5.5 m and
+Wright's "in some places 4 m" describe the terrace that carries the
+canal.[^burger2020][^wright2021] Where a face meets the open hillside along
+no traced wall, a cut wall holds the hillside where it stands more than 1 m
+above the face; elsewhere at the edge of the works the ground meets the
+hillside in an earth bank of about 50°. The walls
+are battered 4° from the vertical, as Puelles measured on the site's
+buildings, and built of rough granite blocks laid in courses, with small
+stones in the gaps, in the grey of the granite of the gorge measured on
+satellite imagery.[^puelles] Banks cut steeply into the hill show the
+granite of the boulder field on which the llaqta was built.[^astete] The
+ground of each face is flat, cut exactly to its outline, so that it meets
+its walls without steps.
 
 The Main Plaza and the Plaza del Pisonay are each one level plane, at the
-scan's levels of 2,436.8 and 2,427.9 m, with the sizes Astete gives (90 × 25
+scan's levels of 2,436.8 and 2,427.7 m, with the sizes Astete gives (90 × 25
 and 35 × 17 m); the Main Plaza's outline is drawn on the map between the
 walls that bound it (about 2,350 m²), and the walls whose treads stand
 1.7 to 3.2 m above its lawn are built as raised platforms at its edges. The
@@ -183,36 +206,24 @@ traces in the site, 93 ruins and six outlines it tags only as buildings
 (among them the Guardhouse, the Torreón and the Temple of the Condor),
 stands on a level platform, as Astete describes the platforms and terraces
 being built before the houses:[^astete] its floor as the scan measures it
-(61 outlines), else the level of the tread or plaza it stands on, or, off
-the traced terraces, a level set into the ground round it. Neighbouring
-buildings with no traced wall between them share one platform, 83
-platforms for the 99 outlines, and a wall holds a platform where the ground
-before it lies lower, including where two platforms meet at different
-levels, as where houses stand back to back on the slope. Beside the dry
-moat the houses of the southern group stand on platforms 5 to 6 m above the
-moat, over a retaining wall the scan measures at 3.55 m. Astete has the
-plazas, passages and the layout of the compounds fixed before the walls
-were built,[^astete] so the open ground the works enclose is worked ground
-too: lanes and courts narrower than about 8 m between the treads and
-platforms, and up to about 20 m between groups of buildings, are levelled
-across between the floors on either side and follow the slope along their
-length, the higher floor standing on its wall over them. Where that would
-cut more than 3 m into the hillside the ground is left as hillside, held by
-the cut wall of the platform beside it. These widths and depths are the
-model's choices; no plan of the passages has been published. Where a
-tread, lane or court ends beyond the traced walls and stands more than
-0.5 m above the ground before it, a retaining wall holds the step, as the
-llaqta's terraces and platforms end in returns of masonry rather than in
-slopes of earth;[^astete] earth banks remain only in small patches at the
-ends of walls and against the open hillside (0.15 ha). Between the
-works the ground is the scan's, smoothed over a metre to take out today's
-rubble; where the scan has holes, the ground follows the scan round them
-over the elevation model blurred across 15 m, so that the model's 30 m
-facets do not show as mounds. The Inca Trail enters the works below the
-Guardhouse as a stair of its own width on a bed following the slope, to
-the stairs of the llaqta above the main gate. The ground within 1.2 m of a wall's face is kept level with the
-floor before it, so that faces show their full height down to a walk at
-their foot. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
+(72 outlines), else a level fitted to the scan or the ground round it.
+Neighbouring buildings with no traced wall between them share one platform,
+81 platforms for 98 of the 99 outlines; each platform is a face of the plan,
+its outline the buildings' grown by up to 1.2 m and kept clear of its
+neighbours, and a wall holds it wherever the face beside it lies lower.
+Beside the dry moat the houses of the southern group stand on platforms 5 to
+6 m above the moat, over a retaining wall the scan measures at 3.55 m.
+Astete has the plazas, passages and the layout of the compounds fixed before
+the walls were built,[^astete] so the open ground the walls enclose is
+worked ground too: each lane and court between the treads and platforms is
+a face of the plan, one level. Between the works the ground is the scan's,
+smoothed over a metre to take out today's rubble; where the scan has holes,
+the ground follows the scan round them over the elevation model blurred
+across 15 m, so that the model's 30 m facets do not show as mounds. The Inca
+Trail enters the works below the Guardhouse as a stair of its own width on a
+bed following the slope, to the stairs of the llaqta above the main gate.
+The stairs of the llaqta run between the faces they join, with landings at
+their levels. On the agricultural terraces the maize harvest of 20 May 1520 is under way: a
 little over half the treads are cut to stubble, the rest still carry the
 dry crop, after the pollen of potato, a legume and maize recovered from the
 terraces.[^burger2020] Platforms and plazas are short grass worn to earth,
@@ -241,11 +252,11 @@ outline OpenStreetMap names the Mortars group is the *wayrana doble* Puelles
 measured there: two three-walled rooms back to back under one roof,
 7.10 m across the front and 7.70 m from one open front to the other, with a
 divider carried to the ridge 7.50 m above the floor and a pillar 1.10 m square in the middle of each
-open front.[^puelles] Of the 99 outlines, 87 are built: 83 houses, two halls
+open front.[^puelles] Of the 99 outlines, 86 are built: 82 houses, two halls
 and the two *wayranas*. The Torreón, the Principal Temple, the Temple of
 the Three Windows, the Temple of the Condor and the Royal Residence, with
-six outlines of their groups, are left for a later stage, as is one narrow
-outline that overlaps its neighbours. Where a platform is cut into the
+six outlines of their groups, are left for a later stage, as are two
+outlines that a step of the ground crosses. Where a platform is cut into the
 slope, a retaining wall of the same masonry holds the hillside behind it.
 
 ## References

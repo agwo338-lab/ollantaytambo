@@ -33,5 +33,5 @@ writeFileSync(`${out}/model-kind.u8`, Buffer.from(kind.buffer));
 const floors = Object.fromEntries([...llaqta.floors].map(([k, f]) => [k, { y: f.y, pad: f.pad, on: f.on }]));
 const pads = T.pads.map((p) => ({ key: p.key, y: p.y, plaza: !!p.plaza }));
 const runs = T.runs.map((r) => ({ key: r.key, kind: r.kind, use: r.use, T: r.T ?? null }));
-writeFileSync(`${out}/model-levels.json`, JSON.stringify({ x0, z0, step, W, H, rowOrder: 'north-to-south (z increasing)', kinds: 'tools/bake/terraces.mjs KIND', floors, pads, runs }, null, 1));
+writeFileSync(`${out}/model-levels.json`, JSON.stringify({ x0, z0, step, W, H, rowOrder: 'north-to-south (z increasing)', kinds: 'tools/bake/terraces.mjs KIND (ground colour classes of tools/bake/llaqta/build.mjs)', floors, pads, runs }, null, 1));
 console.log(`model levels: ${W}x${H} at ${step} m -> ${out}`);

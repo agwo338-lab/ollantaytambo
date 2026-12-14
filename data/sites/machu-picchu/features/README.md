@@ -12,16 +12,30 @@ source, method and licence.
 | `llaqta-cast` | `terrace` (57) and `path` with `surface: steps` (3): retaining walls, platform edges and stairs the CAST 2005 scan shows and OpenStreetMap lacks, each with `top` (the measured upper level) and `use` (from the nearest OSM wall) | `node tools/cast/structures.mjs` from `../levels/cast-structures.geojson` (`cast2005`, CC BY-NC 3.0): high-confidence lines only, moved into OSM's frame by the sector shifts, cut out of building outlines, duplicates of OSM walls dropped and ends snapped to the OSM walls they meet (MP100) |
 | `inca-roads` | `path` (11: the Inca Trail by section from the tile's edge to the city gate, its tunnel with `structure: tunnel`, the Inca bridge road and the Huayna Picchu stair) | `node tools/osm-roads.mjs` from `../../../regions/urubamba/osm/inca-trail.json` (`node tools/fetch-roads.mjs`, OpenStreetMap API, ODbL): the route relation's members with roles main, approach and alternative, cut at the waystations; sections from Runkurakay on and the bridge road `sourced` (Fejos 1944; Wright and Valencia), the rest `inferred` |
 
-Build order: the terrace builder (`tools/bake/terraces.mjs`, through
-`tools/bake/parts/llaqta.mjs`) solves the llaqta's levels as one network:
-each wall is cut where the scan shows its upper level step, every tread,
-plaza and building floor is one level, measured ones (`../levels/`,
-`tools/bake/measured.mjs`) weighted by their spread, walls with both sides
-measured fix the drop between them, and the hillside (the 30 m model moved
-onto the scan's ground) is a weak prior where the scan has holes. It then
-puts every claim on a level pad (its measured floor, or the tread's or
-plaza's level, or set into the ground round it, neighbours sharing one), and
-cuts its ground into the near terrain.
+Build order: the llaqta is built from its plan (`tools/bake/llaqta/`,
+through `tools/bake/parts/llaqta.mjs`). The traced terrace walls of
+`llaqta-terraces` and `llaqta-cast` and the plazas' outlines are drawn as one
+wall network and cleaned by fixed rules (straightened, lines drawn twice
+merged, loose ends run on into corners, Ts and returns, stubs dropped); the
+treads the walls hold are closed where no line does. Each face of the
+network is one level, solved as one least-squares network from the scan's
+ground over it, the scan's profiles across its walls and the measured
+plazas and floors (`../levels/`, `tools/bake/measured.mjs`); faces of open
+hillside keep the measured ground. Each building outline stands on its face
+where that is level within 0.25 m of its measured floor, otherwise on a
+platform of its own (neighbours on one level sharing one), whose outline
+joins the network before the faces are levelled again. Every edge between
+faces that differ in level is a retaining wall as tall as the step; the
+ground is cut to the faces and into the near terrain.
+
+`llaqta-edits.json` (not a feature layer: the loader skips it) holds the few
+corrections the network's rules cannot settle, as GeoJSON features with
+`properties: { id, action, target?, level?, evidence, source?, ref }`:
+`drop` leaves the traced line `target` (a feature key, `layer:id`) out,
+`keep` makes it win every merge, `free` stands it as a free-standing wall,
+and `level` (a Point) sets the level of the face at the point; `ref` gives
+the reason and `evidence` is `inferred` or `choice`. Format and loader:
+`tools/bake/llaqta/edits.mjs`.
 
 The roads are built after the llaqta and stop short of its ground patch
 (`tools/bake/parts/inca-roads.mjs`, `tools/bake/road.mjs`): in the near
