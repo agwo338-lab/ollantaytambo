@@ -9,8 +9,8 @@
 // themselves are a later stage, with the life layer). Urban platforms and
 // plazas are trodden earth and short grass.
 
-import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, values } from '../../../src/shared/params/index.js';
-import { loadFeatures } from '../features.mjs';
+import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, values } from '../../../src/shared/params/index.js';
+import { inRing, loadFeatures, ringDistance } from '../features.mjs';
 import { loadMeasured } from '../measured.mjs';
 import { buildTerraces, hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
@@ -20,6 +20,11 @@ import { loadTerrain, NEAR } from './terrain.mjs';
 export const LLAQTA_LAYERS = ['llaqta-terraces', 'llaqta-buildings', 'llaqta-plazas', 'llaqta-cast'];
 
 const P = values(MP_TERRACES);
+const RD = values(ROADS);
+// The Inca Trail's line through the main gate (data/sites/machu-picchu/features/inca-roads.geojson)
+// and how far beyond the site's outline its stretch in the works begins
+// (the designed ground reaches 12 m past it).
+const TRAIL_KEY = 'inca-roads:gate', TRAIL_IN = 11;
 const NET = values(MP_LEVELS).network;
 const LC = values(LANDCOVER).albedo;
 const STALK = values(PUMATALLIS).cover.stalk;
@@ -38,9 +43,32 @@ export function llaqtaParts({ area }) {
   const walls = mine.filter((f) => f.kind === 'terrace').map((f) => ({ key: f.key, points: f.points, use: f.attr('use', 'platform'), f }));
   const stairs = mine.filter((f) => f.kind === 'path' && f.attr('surface') === 'steps')
     .map((f) => ({ key: f.key, points: f.points, width: f.attr('width', P.stairs.width), f }));
+  // The Inca Trail's last stretch inside the works (../parts/inca-roads.mjs
+  // builds it up to the llaqta's ground): from where the designed ground
+  // begins to the first stair of the llaqta it meets, as a stair of the
+  // trail's width on a profile smoothed over P.stairs.trailSmooth, so it
+  // reaches the works on a built bed rather than over the hillside.
+  const trail = F.features.find((f) => f.key === TRAIL_KEY);
+  if (trail) {
+    const ends = stairs.flatMap((s) => [s.points[0], s.points.at(-1)]);
+    const pts = [];
+    for (let i = 0; i < trail.points.length; i++) {
+      const q = trail.points[i], d = inRing(area, q.x, q.z) ? 0 : ringDistance(area, q.x, q.z);
+      if (!pts.length) {
+        if (d > TRAIL_IN || i === 0) continue;
+        // Enter where the line comes within TRAIL_IN of the outline.
+        const a = trail.points[i - 1], da = inRing(area, a.x, a.z) ? 0 : ringDistance(area, a.x, a.z), t = Math.max(0, Math.min(1, (da - TRAIL_IN) / Math.max(1e-6, da - d)));
+        pts.push({ x: a.x + (q.x - a.x) * t, z: a.z + (q.z - a.z) * t });
+      }
+      pts.push({ x: q.x, z: q.z });
+      if (ends.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < 1)) break;
+    }
+    if (pts.length >= 2) stairs.push({ key: trail.key, points: pts, width: RD.width.trail, smooth: P.stairs.trailSmooth, f: trail });
+  }
   const plazas = mine.filter((f) => f.kind === 'platform');
   const claims = mine.filter((f) => f.kind === 'claim' && f.ring);
   const byKey = new Map(mine.map((f) => [f.key, f]));
+  if (trail) byKey.set(trail.key, trail);
   const net = measuredLevels(mine, terrain, area);
 
   // Ground features: what the readout names for each kind of ground.
@@ -127,7 +155,7 @@ export function llaqtaParts({ area }) {
       apron: P.walls.apron, relax: P.ground.relax, lane: P.ground.lane[0], court: P.ground.lane[1], laneCut: P.ground.lane[2], foot: P.ground.foot, patch: [28, 3],
       pad: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], body: P.ground.pad[3], cutWall: P.ground.pad[4], cut: P.ground.padFill,
         snap: P.ground.padMeasured[0], scanMerge: P.ground.padMeasured[1], measuredRise: P.ground.padMeasured[2] },
-      stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
+      stair: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width }, stepWall: P.ground.stepWall,
     },
   });
 
@@ -165,8 +193,15 @@ export function llaqtaParts({ area }) {
     // The fill behind the head: the tread's soil.
     masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.run.use === 'field' ? fieldKey : platformKey);
   }
+  const stepKey = entry('step-walls', 'Retaining wall where a terrace steps', 'inferred', 'astete2020',
+    'Where a terrace\'s tread steps down to the next beyond the end of a traced wall, a retaining wall holds the step: the llaqta\'s terraces and platforms end in returns of masonry, not in slopes of earth (Astete, Tomo I pp. 315–316, 322: retaining walls built before the houses throughout the works)', { pattern: 'granite' });
   for (const w of T.padWalls) {
     const f = byKey.get(w.key);
+    if (w.step) {
+      masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), stepKey);
+      masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.run?.use === 'field' ? fieldKey : w.run ? platformKey : laneKey);
+      continue;
+    }
     const wallKey = w.pad.plaza && !w.cut ? entryOf(f, { pattern: 'granite' })
       : w.cut ? entry('cut-walls', 'Retaining wall of a platform cut into the slope', 'inferred', 'osm', 'Holds the hillside behind the level pad of a traced building outline where the pad is cut into the ground', { pattern: 'granite' })
         : entry('pad-walls', 'Retaining wall of a building platform', 'inferred', 'osm', 'Holds the level pad under a traced building outline where the ground falls away before it', { pattern: 'granite' });
@@ -222,7 +257,9 @@ function measuredLevels(mine, terrain, area) {
       used.cast++;
       continue;
     }
-    if (!m || !(r.coverage >= minCover)) continue;
+    // (A floor with less coverage stands where what the scan saw of it is tight.)
+    const tight = f.kind === 'claim' && m && r.coverage >= NET.trustTight[0] && m.p90 - m.p10 <= NET.trustTight[1];
+    if (!m || !(r.coverage >= minCover || tight)) continue;
     if (f.kind === 'terrace' && m.found && m.upper && m.measured >= minStations) {
       walls.set(f.key, { upper: m.upper.median, w: weight(m.upper.p10, m.upper.p90), riser: m.riser?.median ?? null,
         wr: m.riser ? weight(m.riser.p10, m.riser.p90) : 0, riserHi: m.riser?.p90 ?? null });
@@ -241,10 +278,10 @@ function measuredLevels(mine, terrain, area) {
       used.pads++;
     }
   }
-  const hill = M.hill((x, z) => terrain.ground.heightAt(x, z), area, { smooth: NET.smooth });
+  const hill = M.hill((x, z) => terrain.ground.heightAt(x, z), area, { smooth: NET.smooth, blur: NET.holeBlur });
   console.log(`llaqta: measured levels (${M.source}) for ${used.walls} traced walls, ${used.cast} walls from the scan, ${used.claims} floors, ${used.pads} plazas${uneven.size ? ` (${[...uneven].map((k) => k.split(':')[1]).join(', ')} not one level)` : ''}`);
-  return { walls, claims, pads, uneven, hill, hillShare, used, M, weight, profile: (line) => M.profile(line),
-    split: { min: NET.split[0], platform: NET.split[1], field: NET.split[2], penalty: NET.split[3], coverage: minCover, stations: minStations } };
+  return { walls, claims, pads, uneven, hill, hillShare, used, M, weight, profile: (line, o) => M.profile(line, o),
+    split: { min: NET.split[0], platform: NET.split[1], field: NET.split[2], penalty: NET.split[3], coverage: minCover, stations: minStations, bound: NET.profile[0], near: NET.profile[1] } };
 }
 
 function inPoly(ring, x, z) {
