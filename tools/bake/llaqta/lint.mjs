@@ -107,3 +107,39 @@ export function lintFaces(faces, { minArea = 4, minWidth = 0.8 } = {}) {
 }
 
 export const lintText = (l) => `${l.count} walls, ${l.length.toFixed(0)} m; doubled ${l.doubled.toFixed(0)} m (${l.doubledPairs} pairs), gaps ${l.gaps} ahead (${l.gapsNear} within reach), stubs ${l.stubs}, ${l.corners10.toFixed(2)} corners per 10 m, ${l.steps} stepped runs`;
+
+/**
+ * The hillside against the walls and its surface classes:
+ * - above: length of wall (sampled every 0.5 m) with the hillside 0.3 or
+ *   0.9 m before its face standing more than 5 cm above its top;
+ * - heaped: length of wall whose ground 0.3 m before its face stands more
+ *   than `heap` above the foot it was designed to (the face before it, or
+ *   the measured ground where the scan sees the hillside; footAt NaN where
+ *   there is no foot to measure against);
+ * - unclassified: hillside inside the site's outline that no rule gives a
+ *   surface (grass, bank, rock, lane), m²; of hillside m².
+ * @param o.spans [{ line, a, b, top(s) → y or null (a cut wall: its top is the ground's) }], the high side on the line's left
+ */
+export function lintHillside({ spans, ownerAt, groundAt, footAt, classified, inside, nodes, heap = 0.5 }) {
+  let above = 0, heaped = 0, unclassified = 0, area = 0;
+  const where = [];
+  for (const { line, a, b, top } of spans) {
+    for (let s = a + 0.25; s < b; s += 0.5) {
+      const T = top(s), p = line.at(s, -0.3), q = line.at(s, -0.9);
+      const op = ownerAt(p.x, p.z), oq = ownerAt(q.x, q.z), gp = groundAt(p.x, p.z);
+      if (T !== null && ((op === -1 && gp > T + 0.05) || (oq === -1 && groundAt(q.x, q.z) > T + 0.05))) { above += 0.5; where.push({ kind: 'above', x: p.x, z: p.z, by: Math.max(gp, groundAt(q.x, q.z)) - T }); }
+      if (op >= -1 && gp - footAt(op, p.x, p.z) > heap) { heaped += 0.5; where.push({ kind: "heaped", x: p.x, z: p.z, by: gp - footAt(op, p.x, p.z), owner: op, end: Math.min(s - a, b - s) }); }
+    }
+  }
+  const { nx, nz, X, Z, S, hill } = nodes;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    if (!hill(j * nx + i)) continue;
+    const x = X(i), z = Z(j);
+    if (!inside(x, z)) continue;
+    area += S * S;
+    if (!classified(x, z)) unclassified += S * S;
+  }
+  return { above, heaped, unclassified, area, heap, where };
+}
+
+export const lintHillsideText = (l) => `${l.above.toFixed(0)} m of wall with the hillside above its top, ${l.heaped.toFixed(0)} m with ground heaped over ${l.heap} m above its foot; ${l.unclassified.toFixed(0)} m² of ${l.area.toFixed(0)} m² of hillside in the outline unclassified`;

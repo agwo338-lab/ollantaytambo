@@ -184,13 +184,23 @@ published height applies to the other walls: Burger's 1.8 to 5.5 m and
 Wright's "in some places 4 m" describe the terrace that carries the
 canal.[^burger2020][^wright2021] Where a face meets the open hillside along
 no traced wall, a cut wall holds the hillside where it stands more than 1 m
-above the face; elsewhere at the edge of the works the ground meets the
-hillside in an earth bank of about 50°. The walls
+above the face; where the scan sees the ground more than 2 m below the face,
+a return wall ends the terrace; elsewhere at the edge of the works the ground
+meets the hillside in a bank of grass and scrub. The walls
 are battered 4° from the vertical, as Puelles measured on the site's
 buildings, and built of rough granite blocks laid in courses, with small
 stones in the gaps, in the grey of the granite of the gorge measured on
-satellite imagery.[^puelles] Banks cut steeply into the hill show the
-granite of the boulder field on which the llaqta was built.[^astete] The
+satellite imagery.[^puelles] The hillside between the works is one
+surface fitted to the scan's ground where the scan sees it and, over its
+holes, the smoothest surface between the ground round them, so the facets of
+the elevation model do not show as mounds. It stays below the head of every
+wall that stands above it and above the foot of every wall it stands behind,
+except where the scan sees the ground otherwise. Gentle ground is grass, in
+the colour of the llaqta's lawns measured on satellite imagery; steeper
+ground and the ground near a face's open edge are grass and scrub; where the
+scan sees ground steeper than 45° over at least 10 m², it is granite outcrop
+in jointed sheets and blocks, part of the boulder field on which the llaqta
+was built.[^astete] The
 ground of each face is flat, cut exactly to its outline, so that it meets
 its walls without steps.
 
