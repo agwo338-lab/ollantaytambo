@@ -112,8 +112,12 @@ layout.
   traced lines cleaned into one planar wall network (merged, closed,
   straightened; exceptions in `features/llaqta-edits.json`), one level per
   face from the scan, a wall on every edge between faces of different
-  levels, the ground triangulated to the faces; the bake prints a lint of
-  the network and walls and writes `baked/machu-picchu/llaqta-plan.svg`.
+  levels, the ground triangulated to the faces; the hillside between them is
+  one membrane fitted to the scan (`llaqta/hillside.mjs`), bounded by the
+  walls' heads and feet and classed grass, bank, rock (with jointed blocks,
+  `llaqta/outcrop.mjs`) or lane; the bake prints a lint of the network,
+  walls and hillside (ground over heads, heaped at feet, unclassified) and
+  writes `baked/machu-picchu/llaqta-plan.svg`.
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.

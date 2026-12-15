@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, granite: 6, sward: 7, flags: 8 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, granite: 6, sward: 7, flags: 8, outcrop: 9 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -666,6 +666,74 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         far *= mix(1.0, (1.0 + 0.18 * (vnoise(vec2(q.x * 0.35, c.y * 3.7 + 1.0)) - 0.5)) * bed, 1.0 - smoothstep(0.08, 0.2, fy));
         return mix(col * 1.08, albedo * far, smoothstep(0.05, 0.15, px));
       }
+      // Granite left as it lies (the outcrops of Machu Picchu, pattern
+      // outcrop): sheet joints roughly along the face, 0.5-1.4 m apart and
+      // wavy, cut by cross joints 1-3 m apart (some closed), into blocks
+      // each on its own plane and a little lighter or darker; the joints
+      // thin and dark, opening in places to soil; crusts of lichen in
+      // patches, dark grey-green and pale; dark streaks down the face where
+      // water runs off the ledges; crystals up close. The mean stays the
+      // stored albedo (the measured rock is lichened and jointed). (s, y)
+      // metres along the face and up.
+      vec3 outcrop(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
+        float px = length(fwidth(q));
+        float wy = q.y + 0.7 * (vnoise(vec2(q.x * 0.21, 3.7)) - 0.5) + 0.25 * (vnoise(vec2(q.x * 0.9, 8.1)) - 0.5);
+        float ry = floor(wy / 0.85);
+        vec2 hr = hash2(vec2(ry, 17.0));
+        float rh = 0.85, fy = fract(wy / rh);
+        float cw = 1.0 + 2.0 * hr.x;
+        float cx = (q.x + hr.y * 9.0 + 0.35 * (vnoise(vec2(q.y * 0.7, ry * 3.1)) - 0.5)) / cw;
+        float ci = floor(cx), fx = fract(cx);
+        vec2 hb = hash2(vec2(ci, ry) + 5.0), hc = hash2(vec2(ci, ry) + 31.0);
+        // Joints: metres to the nearest; a cross joint closed in two blocks of five.
+        float dSheet = min(fy, 1.0 - fy) * rh;
+        float dCross = mix(min(fx, 1.0 - fx) * cw, 9.0, step(0.6, hc.x));
+        float dj = min(dSheet, dCross);
+        float jw = 0.008 + 0.02 * hb.x * hb.x;
+        float inRock = smoothstep(jw - px * 0.5, jw + px * 0.5 + 0.004, dj);
+        // The block: its own tone, weathered broadly over a few metres.
+        float broad = 1.0 + 0.22 * (vnoise(q * 0.28 + 4.0) - 0.5) + 0.12 * (vnoise(q * 0.9 + 9.0) - 0.5);
+        vec3 rock = albedo * (0.84 + 0.32 * hb.y) * broad * 1.12;
+        // Lichen: dark crusts over about a third of the face and pale ones
+        // over a tenth, in patches of a decimetre to a metre (the bare grain
+        // between lighter, so the mean stays the measured rock's).
+        float l1 = vnoise(q * 1.6 + hb * 11.0) + 0.35 * vnoise(q * 6.0) + 0.3 * vnoise(q * 0.4 + 2.0);
+        float lf = 1.0 - smoothstep(0.3, 1.0, px * 1.6);
+        float dark = smoothstep(0.68, 0.86, l1), pale = smoothstep(0.7, 0.85, vnoise(q * 2.4 + 21.0) + 0.3 * vnoise(q * 9.0 + 3.0));
+        rock = mix(rock, albedo * vec3(0.46, 0.5, 0.44), dark * 0.9 * lf);
+        rock = mix(rock, albedo * vec3(1.3, 1.31, 1.27), pale * 0.6 * (1.0 - smoothstep(0.3, 1.0, px * 2.4)));
+        // Streaks below the ledges: narrow, long down the face, fading down from the sheet's head.
+        float st = smoothstep(0.55, 0.75, vnoise(vec2(q.x * 2.2 + ry * 5.0, q.y * 0.12))) * (0.4 + 0.6 * fy);
+        rock *= 1.0 - 0.3 * st * (1.0 - smoothstep(0.1, 0.5, px * 2.2));
+        // Crystals of a few millimetres: pale feldspar, dark mica.
+        float g = vnoise(q * 140.0 + hb * 3.0);
+        rock *= fade(1.0 + 0.16 * (smoothstep(0.72, 0.82, g) - 1.4 * smoothstep(0.3, 0.18, g)), px * 140.0);
+        // The joints: dark, some open to soil and grass.
+        vec3 joint = mix(albedo * 0.25, albedo * vec3(0.45, 0.55, 0.32), step(0.7, hb.x));
+        vec3 col = mix(joint, rock, inRock);
+        // Each block on its own plane, rounding into its joints.
+        float round_ = 1.0 - smoothstep(jw, jw + 0.08, dj);
+        vec2 gr = (hc - 0.5) * 0.5 + (vnoise(q * 1.3 + hb * 7.0) - 0.5) * 0.25 * vec2(1.0, -1.0);
+        tilt = faceTilt(gr * inRock * (1.0 - 0.7 * round_) * (1.0 - smoothstep(0.1, 0.3, px)), T, B);
+        // Far off, the blocks' tones and the broad weathering only.
+        // Far off, the blocks' tones, the broad weathering and the lichen's patches only.
+        float farLichen = mix(1.0, 0.72, smoothstep(0.75, 0.95, vnoise(q * 0.4 + 2.0) + 0.3 * vnoise(q * 1.6)));
+        return mix(col, albedo * broad * (0.9 + 0.24 * hb.y) * farLichen * 1.08, smoothstep(0.1, 0.3, px));
+      }
+      // The outcrop pattern on a heightfield (the ground's steep rock): three
+      // projections blended by the face's normal, so a face curving round
+      // does not shear the pattern.
+      vec3 outcropTri(vec3 albedo, vec3 P, vec3 n, out float tilt) {
+        vec3 w = pow(abs(n), vec3(4.0));
+        w /= w.x + w.y + w.z;
+        float tx, ty, tz;
+        vec3 c = vec3(0.0);
+        if (w.x > 0.01) c += w.x * outcrop(albedo, vec2(P.z, P.y), vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 0.0), tx); else tx = 0.0;
+        if (w.z > 0.01) c += w.z * outcrop(albedo, vec2(P.x, P.y) + 31.0, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), tz); else tz = 0.0;
+        if (w.y > 0.01) c += w.y * outcrop(albedo, P.xz + 57.0, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), ty); else ty = 0.0;
+        tilt = w.x * tx + w.y * ty + w.z * tz;
+        return c / max(1e-4, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
+      }
       // A scatter of stones on trodden earth: one cell in every (count) of
       // size metres holds a stone of radius rmin..rmax (share of the cell),
       // half buried and irregular, domed (it tilts the sun's n·S across its
@@ -827,7 +895,28 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         if (pattern == 8) albedo = flags(albedo, vWorldXZ, ${FLAG_SIZE.toFixed(3)});
         float tilt = 0.0; // added to n·S by relief finer than the mesh
         #if SURFACE == 3
-        if (pattern != 1 && pattern != 8) albedo = earth(albedo, vWorldXZ, pattern == 7 ? 0.0 : 1.0, tilt);
+        if (pattern == 9) {
+          // Rock on the ground: the outcrop pattern projected three ways
+          // (face normal from the derivatives of camera-relative positions).
+          vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
+          albedo = outcropTri(albedo, vWorld - vec3(0.0, 2850.0, 0.0), nr, tilt);
+        } else if (pattern != 1 && pattern != 8) {
+          // On steep ground (banks) the earth is drawn on the vertical
+          // planes too, so it does not smear down the fall line.
+          vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
+          float stony = pattern == 7 ? 0.0 : 1.0;
+          if (abs(nr.y) > 0.8) albedo = earth(albedo, vWorldXZ, stony, tilt);
+          else {
+            vec3 P = vWorld - vec3(0.0, 2850.0, 0.0), w = pow(abs(nr), vec3(4.0));
+            w /= w.x + w.y + w.z;
+            float t1, t2, t3;
+            vec3 c = w.y * earth(albedo, P.xz, stony, t1);
+            c += w.x * earth(albedo, vec2(P.z, P.y) + 17.0, stony, t2);
+            c += w.z * earth(albedo, vec2(P.x, P.y) + 41.0, stony, t3);
+            albedo = c;
+            tilt = w.y * t1 + (w.x * t2 + w.z * t3) * 0.5;
+          }
+        }
         #elif SURFACE == 4
         albedo = soil(albedo, vWorldXZ, vCover, tilt);
         #elif SURFACE > 0
@@ -855,7 +944,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 B = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
           if (level) q = P.xz;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 ? granite(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 ? granite(albedo, q, T, B, tilt) : pattern == 9 ? outcrop(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
           #else
           albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 ? granite(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
           #endif
