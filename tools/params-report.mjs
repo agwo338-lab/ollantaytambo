@@ -4,8 +4,16 @@
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { entries, GROUPS, STATUS } from '../src/shared/params/index.js';
-import { SOURCES } from '../src/shared/sources.js';
+import { entries, GROUPS as BASE_GROUPS, STATUS } from '../src/shared/params/index.js';
+import { MP_VEGETATION } from '../src/shared/params/sites/machu-picchu/terrain2/vegetation.js';
+import { SOURCES as BASE_SOURCES } from '../src/shared/sources.js';
+import { T2_SOURCES } from '../src/shared/terrain2/sources.js';
+
+// Terrain v2's parameters and sources are kept out of the registry's index and
+// sources.js until v2 becomes the default, so the v1 bakes' inputs do not
+// change (tools/bake/cache.mjs); the list includes them.
+const GROUPS = [...BASE_GROUPS, MP_VEGETATION];
+const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES };
 
 export const ARTICLE = 'encyclopedia/model/model-parameters.md';
 

@@ -113,12 +113,12 @@ export function createBuildCache(dir, global) {
   };
 }
 
-/** The relative imports of `entries`, followed (files, sorted). */
-export function importGraph(entries) {
+/** The relative imports of `entries`, followed (files, sorted), but not into files `skip` matches. */
+export function importGraph(entries, skip = null) {
   const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)/g;
   const seen = new Set();
   const visit = (f) => {
-    if (seen.has(f) || !existsSync(f)) return;
+    if (seen.has(f) || !existsSync(f) || skip?.test(f)) return;
     seen.add(f);
     for (const m of readFileSync(f, 'utf8').matchAll(IMPORT)) visit(new URL(m[1] ?? m[2], `file://${f}`).pathname);
   };

@@ -19,7 +19,9 @@
 //   colliders and pickables as an object whose raycast marches along the
 //   ray over those heights, so ground, labels, the crosshair and the reader
 //   find it like any mesh.
-// Instanced rocks and vegetation (the next stage) will read the same store.
+// - The forest (./vegetation/, layer v): the trees are placed from the same
+//   tiles in a worker; the rings raise the ground into the canopy with
+//   distance (src/render/terrainMaterial.js) and darken it under cover.
 import * as THREE from 'three';
 import { createStore, decodeTileCompact, fillNode, readHeader, RING, spacing, TILE, triangleHeight } from '../shared/terrain2.js';
 import { createTerrainMaterial } from '../render/terrainMaterial.js';
@@ -45,15 +47,20 @@ async function inflate(bytes) {
  * @param root the site's group (its frame in the drawn one)
  * @returns the terrain: { object (pseudo-collider), materials, update(camera), heightAt(x, z), ready, stats() }
  */
-export function createTerrain2({ info, root, frame, featureColors, fog, curvature, rock, scene: sceneId }) {
+export function createTerrain2({ info, root, frame, featureColors, fog, curvature, rock, scene: sceneId, vegetation = true }) {
   const T = info.terrain2;
   const levels = T.levels, bounds = T.bounds;
+  const tileUrl = (layer, k, tx, tz) => tileUrls[`../../baked/${T.paths[layer]}/${layer}${k}_${tx}_${tz}.bin`] ?? null;
+  // The vegetation's images (cover and canopy height) for raising the far ground into the canopy.
+  const withV = vegetation && !!levels.v && !!T.tiles.v;
+  const ALL = withV ? ['h', 'm', 'l', 's', 'v'] : ['h', 'm', 'l', 's'];
   const store = createStore();
   const LMAX = Math.ceil(Math.log2(Math.max(bounds.x1 - bounds.x0, bounds.z1 - bounds.z0) / (RING / 2)));
 
   // --- Tiles ----------------------------------------------------------------
   const catalogue = [];
   for (const [layer, byLevel] of Object.entries(T.tiles)) {
+    if (!ALL.includes(layer)) continue;
     const ks = levels[layer];
     for (const [kk, list] of Object.entries(byLevel)) {
       const k = +kk, w = TILE * spacing(k), at = ks.indexOf(k);
@@ -144,6 +151,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       tL: tex(null, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'), // sky and bounce light
       tW: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // wet, rock, hollow
       tS: tex(null, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter), // the sun's distance field
+      tV: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // canopy cover, height, class
       // What changed since the last upload: { tex, data, w, i0, i1, j0, j1 }
       // (data w nodes wide from node (i0, j0); the heights' straight from h).
       rects: [],
@@ -152,6 +160,8 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   const wrap = (i) => ((i % N) + N) % N;
 
   const fillLayer = createFill(store, levels, bounds);
+  // The stands' height is stored on the vegetation's coarsest level only (src/shared/terrain2/forest.js).
+  const fillHeight = withV ? createFill(store, { ...levels, v: levels.v.slice(-1) }, bounds) : null;
 
   /**
    * Fills level L's textures over its nodes i0 ≤ i < i1, j0 ≤ j < j1 (inside
@@ -179,6 +189,15 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
         const D = new Float32Array(n * 4);
         for (let o = 0; o < n; o++) for (let c = 0; c < 3; c++) D[o * 4 + c] = Number.isNaN(X[o * 3 + c]) ? 0 : X[o * 3 + c];
         V.rects.push({ tex: V.tL, data: D, w, i0, i1, j0, j1 });
+      } else if (layer === 'v') {
+        // Cover (r), the stand's height (g), class (b).
+        const Hs = fillHeight('v', V.L, i0, i1, j0, j1), D = new Uint8Array(n * 4);
+        for (let o = 0; o < n; o++) {
+          D[o * 4] = Number.isNaN(X[o * 3 + 1]) ? 0 : Math.round(X[o * 3 + 1]);
+          D[o * 4 + 1] = Number.isNaN(Hs[o * 3 + 2]) ? 0 : Math.round(Hs[o * 3 + 2]);
+          D[o * 4 + 2] = Number.isNaN(X[o * 3]) ? 0 : Math.round(X[o * 3]);
+        }
+        V.rects.push({ tex: V.tV, data: D, w, i0, i1, j0, j1 });
       } else {
         const D = new Uint8Array(n);
         for (let o = 0; o < n; o++) D[o] = Number.isNaN(X[o]) ? 255 : X[o];
@@ -186,7 +205,6 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       }
     }
   }
-  const ALL = ['h', 'm', 'l', 's'];
 
   /** The normals over the rectangle and a node round it (inside the window), from the heights. */
   function normals(V, i0, i1, j0, j1) {
@@ -234,7 +252,8 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       // the rectangle (and the filter's reach about it).
       const ks = order(t.layer, V.L), x0 = i0 * s - s, x1 = (i1 - 1) * s + s, z0 = j0 * s - s, z1 = (j1 - 1) * s + s;
       let skip = false;
-      for (const k of ks) {
+      // (The vegetation's height comes from its coarsest level whatever covers it.)
+      for (const k of t.layer === 'v' ? [] : ks) {
         if (k === t.k) break;
         if (covered(t.layer, k, x0, x1, z0, z1)) { skip = true; break; }
       }
@@ -335,6 +354,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     const material = createTerrainMaterial({
       lighting: info.lighting, sunDirection: info.sun.direction, rock, fog, featureColors, codes: codeTex,
       holes: { texture: holeTex, ...holes }, bounds, frame, curvature, N,
+      vegetation: withV ? T.vegetation.params : null,
     });
     // Heights: this level's, morphing to the next; images: the level below's
     // (twice as fine), blending into this level's where the heights morph.
@@ -348,6 +368,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     u.lFine.value = F.tL; u.lCoarse.value = V.tL;
     u.sFine.value = F.tS; u.sCoarse.value = V.tS;
     u.wFine.value = F.tW; u.wCoarse.value = V.tW;
+    u.vHere.value = V.tV; u.vNext.value = C.tV;
     u.shadeSpacing.value = spacing(F.L);
     materials.push(material);
     const mesh = new THREE.Mesh(geometry, material);
@@ -459,12 +480,12 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   }
 
   return {
-    object, materials, update, heightAt, featureAt, ready, LMAX,
+    object, materials, update, heightAt, featureAt, ready, LMAX, tileUrl,
     get Lmin() { return Lmin; },
     stats: () => ({ tiles: loadedCount, bytes: loadedBytes, Lmin, eye: lastEye, uploaded,
       storeBytes: [...store.tiles.values()].reduce((s, t) => s + (t.byteLength ?? 0), 0),
       levelBytes: lv.reduce((s, V) => s + V.h.byteLength, 0),
       triangles: rings.reduce((s, m) => s + (m.visible ? m.geometry.drawRange.count / 3 : 0), 0),
-      gpuBytes: lv.length * N * N * (4 + 4 + 4 + 8 + 4 + 1) + gridAttr.byteLength + indices.length * 2 }),
+      gpuBytes: lv.length * N * N * (4 + 4 + 4 + 8 + 4 + 1 + (withV ? 4 : 0)) + gridAttr.byteLength + indices.length * 2 }),
   };
 }

@@ -121,3 +121,18 @@ test('terrain v2 tiles keep heights to their step and bytes exactly', async () =
     assert.deepEqual(decodeLayerBytes(layer, encodeLayerBytes(layer, v)), v);
   }
 });
+
+test('tree placement is the same whether a stretch is placed whole or in chunks', async () => {
+  // The viewer places trees per chunk; the bake will place them over larger areas (crown shadows).
+  const { placeTrees, VEG } = await import('../src/shared/terrain2/forest.js');
+  const { MP_VEGETATION } = await import('../src/shared/params/sites/machu-picchu/terrain2/vegetation.js');
+  const { values } = await import('../src/shared/params/schema.js');
+  const V = values(MP_VEGETATION);
+  const at = (x, z) => ({ cls: x + z > 40 ? VEG.FOREST : VEG.EDGE, cover: 0.5 + 0.4 * Math.sin(x / 30) * Math.cos(z / 20), height: 12 + (x % 7) });
+  const key = (t) => { const k = []; for (let i = 0; i < t.length; i += 8) k.push(t.slice(i, i + 8).map((v) => v.toFixed(4)).join(',')); return k.sort(); };
+  const whole = placeTrees(-100, -60, 156, 196, at, V);
+  const parts = [];
+  for (const [x0, z0] of [[-100, -60], [28, -60], [-100, 68], [28, 68]]) parts.push(...placeTrees(x0, z0, x0 + 128, z0 + 128, at, V));
+  assert.ok(whole.length > 8 * 500);
+  assert.deepEqual(key(parts), key(whole));
+});

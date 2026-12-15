@@ -1,0 +1,25 @@
+// Works cited by terrain v2's parameters only (the vegetation of
+// src/shared/params/sites/machu-picchu/terrain2/). They live beside v2's
+// code rather than in src/shared/sources.js so that the v1 bakes' inputs
+// stay as they are (tools/bake/cache.mjs leaves terrain2 paths out of their
+// hashes); they move into SOURCES when v2 becomes the default. The parameter
+// list (tools/params-report.mjs) and the viewer's readout read both.
+
+export const T2_SOURCES = {
+  planMaestroShm: {
+    kind: 'work',
+    cite: 'SERNANP; Ministerio de Cultura (2024). *Plan Maestro del Santuario Histórico de Machupicchu*, diagnóstico y anexos: sistemas ecológicos del Santuario (Cuadro 2). Cusco. https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-11-DIAGNOSTICO-Y-ANEXOS-PLAN-MAESTRO-DEL-SHM.pdf',
+  },
+  monteagudo2021: {
+    kind: 'work',
+    cite: 'Monteagudo, A. et al. (2021). "Diversidad, estructura y dinámica de dos parcelas permanentes en el Santuario Histórico de Machupicchu". *Q\'EUÑA* 12(1): 21–43. https://eprints.whiterose.ac.uk/179695/',
+  },
+  breon2002: {
+    kind: 'work',
+    cite: 'Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.',
+  },
+  asner2014: {
+    kind: 'work',
+    cite: 'Asner, G. P. et al. (2014). "Landscape-scale changes in forest structure and functional traits along an Andes-to-Amazon elevation gradient". *Biogeosciences* 11: 843–856. doi:10.5194/bg-11-843-2014.',
+  },
+};
