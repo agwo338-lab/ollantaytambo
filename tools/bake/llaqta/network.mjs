@@ -13,6 +13,22 @@
 //    whose line the scan's step edge follows more closely, else
 //    OpenStreetMap's, else the longer). Lines the build draws itself
 //    (building platforms' outlines, tread closures) yield within P.merge[3].
+//    An OpenStreetMap line and a scan line that cross at P.oblique[0]–[1]°
+//    are one wall drawn twice where they run within P.oblique[2] (the walls
+//    of one flight run parallel): the worse yields there, as above.
+//    Two terrace walls within P.tread[0] of each other and P.tread[1]° of
+//    parallel are read against the scan across them (Inca design: a tread
+//    is deep enough to use, and a flight's drop is taken in whole risers):
+//    where the ground beside one line and the strip between them lie level
+//    (within P.tread[2]) while the other line holds a riser (at least
+//    P.tread[3]), the first is that wall drawn twice and yields, whatever
+//    the ranking; where the scan shows a riser at both, both stand. Where
+//    the scan says nothing the ranking decides; between lines the scan fits
+//    equally (or not at all) it prefers the line that runs with its flight
+//    (the length-weighted direction of the terrace lines within P.flight[0],
+//    compared in steps of P.flight[1]°), then the straighter one (the traced
+//    points' deviation from the straightened line, in steps of P.flight[2]).
+//    Each merge records the rule that decided it.
 // 3. Close. An end that stops short of another line (P.close m) is
 //    snapped onto it (within P.snap), run on along its direction to meet it,
 //    joined to another loose end at the corner their directions make, or
@@ -38,7 +54,7 @@ const DEG = Math.PI / 180;
  * @param o.edits { drop: Set<key>, keep: Set<key> (never yields in a merge), free: Set<key> }
  * @returns {{ V, E, F, lines, merges, links, report }}
  */
-export function buildNetwork({ lines: input, P, edits = {} }) {
+export function buildNetwork({ lines: input, P, edits = {}, scan = null }) {
   const drop = edits.drop ?? new Set(), keep = edits.keep ?? new Set();
   // 1. Straighten.
   const lines = input.filter((l) => !drop.has(l.key)).map((l, i) => {
@@ -46,15 +62,35 @@ export function buildNetwork({ lines: input, P, edits = {} }) {
     if (l.closed) {
       if (Math.hypot(pts[0].x - pts.at(-1).x, pts[0].z - pts.at(-1).z) > 1e-6) pts.push({ ...pts[0] });
     }
+    const raw = pts;
     pts = l.closed ? simplifyRing(pts, P.straighten) : simplify(pts, P.straighten);
-    return { ...l, i, pts };
+    // How far the traced points waver about the straightened line (RMS).
+    let w2 = 0;
+    for (const q of raw) { let m = Infinity; for (let k = 1; k < pts.length; k++) m = Math.min(m, closestOnSeg(q, pts[k - 1], pts[k]).d); if (Number.isFinite(m)) w2 += m * m; }
+    return { ...l, i, pts, waver: raw.length > 2 ? Math.sqrt(w2 / raw.length) : 0 };
   });
   const CLS = { terrace: 0, split: 0, plaza: 1, pad: 1, link: 2, tread: 3 };
-  const rankOf = (l) => [CLS[l.cls] ?? 1, keep.has(l.key) ? -1 : 0, l.quality ?? Infinity, l.src === 'osm' ? 0 : 1, -length(l.pts)];
-  const better = (a, b) => { const ra = rankOf(a), rb = rankOf(b); for (let k = 0; k < ra.length; k++) if (ra[k] !== rb[k]) return ra[k] < rb[k]; return a.i < b.i; };
+  const walled = (l) => l.cls === 'terrace' || l.cls === 'split';
+  // The ranking, criterion by criterion; a criterion either line lacks is passed over.
+  const FL = P.flight ?? null;
+  const RULES = [
+    ['class', (l) => CLS[l.cls] ?? 1],
+    ['edit', (l) => (keep.has(l.key) ? -1 : 0)],
+    ['scan', (l) => l.quality ?? Infinity],
+    ['flight', (l) => (FL && walled(l) && l.flight !== undefined ? Math.round(l.flight / FL[1]) : undefined)],
+    ['straight', (l) => (FL && walled(l) ? Math.round(l.waver / FL[2]) : undefined)],
+    ['osm', (l) => (l.src === 'osm' ? 0 : 1)],
+    ['length', (l) => -length(l.pts)],
+  ];
+  const decide = (a, b) => {
+    for (const [rule, f] of RULES) { const x = f(a), y = f(b); if (x === undefined || y === undefined || x === y) continue; return { win: x < y, rule }; }
+    return { win: a.i < b.i, rule: 'order' };
+  };
+  const better = (a, b) => decide(a, b).win;
 
   // 2. Merge near-parallel duplicates.
   const [MD, MA, MIN] = P.merge, cosA = Math.cos(MA * DEG);
+  const OB = P.oblique ?? null, cosO = OB ? Math.cos(OB[1] * DEG) : 1, cosO0 = OB ? Math.cos(OB[0] * DEG) : 1;
   const segOf = (lines) => {
     const g = new SegGrid(4);
     for (const l of lines) for (let k = 1; k < l.pts.length; k++) {
@@ -66,11 +102,61 @@ export function buildNetwork({ lines: input, P, edits = {} }) {
   const merges = [];
   {
     const grid = segOf(lines);
+    // Each wall's flight: the mean direction (axial, length-weighted) of the
+    // other terrace lines within FL[0]; the line's mean deviation from it.
+    if (FL) for (const l of lines) {
+      if (!walled(l)) continue;
+      let dev = 0, wsum = 0;
+      for (let k = 1; k < l.pts.length; k++) {
+        const a = l.pts[k - 1], b = l.pts[k], L = Math.hypot(b.x - a.x, b.z - a.z);
+        if (L < 1e-6) continue;
+        const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+        let c2 = 0, s2 = 0, n = 0;
+        const seen = new Set();
+        for (const e of grid.near(m, FL[0])) {
+          if (e.l === l || !walled(e.l) || seen.has(e)) continue;
+          seen.add(e);
+          if (closestOnSeg(m, e.a, e.b).d > FL[0]) continue;
+          const t = 2 * Math.atan2(e.uz, e.ux);
+          c2 += e.L * Math.cos(t); s2 += e.L * Math.sin(t); n += e.L;
+        }
+        if (n < FL[0]) continue;
+        const mean = Math.atan2(s2, c2) / 2, own = Math.atan2(b.z - a.z, b.x - a.x);
+        let d = Math.abs(own - mean) % Math.PI; if (d > Math.PI / 2) d = Math.PI - d;
+        dev += L * d / DEG; wsum += L;
+      }
+      if (wsum > 0.5 * length(l.pts)) l.flight = dev / wsum;
+    }
+    // The scan across a pair of walls: 'dup' where l's side and the strip
+    // between lie level and the other holds a riser (l drawn twice), 'kept'
+    // the other way round, 'both' where each holds one.
+    const TR = scan && P.tread ? P.tread : null, cosT = TR ? Math.cos(TR[1] * DEG) : 1;
+    // Medians of the scan over a band 4 m along the pair: beyond each line
+    // (0.5–1 m out) and in the strip between them (0.3 m clear of both).
+    const band = (p, ux, uz, nx, nz, o0, o1) => {
+      const v = [];
+      for (let t = -2; t <= 2; t += 0.25) for (let o = o0; o <= o1 + 1e-9; o += 0.25) {
+        const y = scan(p.x + ux * t + nx * o, p.z + uz * t + nz * o);
+        if (Number.isFinite(y)) v.push(y);
+      }
+      v.sort((a, b) => a - b);
+      return v.length >= 3 ? v[v.length >> 1] : NaN;
+    };
+    const verdict = (p, c, ux, uz) => {
+      const nx = (c.x - p.x) / c.d, nz = (c.z - p.z) / c.d;
+      const a = band(p, ux, uz, nx, nz, -1, -0.5), m = band(p, ux, uz, nx, nz, 0.3, Math.max(0.3, c.d - 0.3)), b = band(p, ux, uz, nx, nz, c.d + 0.5, c.d + 1);
+      if (!(Number.isFinite(a) && Number.isFinite(m) && Number.isFinite(b))) return null;
+      const sl = Math.abs(a - m), se = Math.abs(m - b);
+      if (sl < TR[2] && se >= TR[3]) return 'dup';
+      if (se < TR[2] && sl >= TR[3]) return 'kept';
+      if (sl >= TR[3] && se >= TR[3]) return 'both';
+      return null;
+    };
     // Per line, the stretches (arc length) another, better line covers.
     for (const l of lines) {
       // Lines drawn by the build (platform outlines, tread closures) yield over a wider reach.
       const MDl = l.cls === 'pad' || l.cls === 'tread' ? P.merge[3] ?? MD : MD;
-      const S = 0.25, total = length(l.pts), covered = [];
+      const S = 0.25, total = length(l.pts), covered = [], votes = new Map();
       let s0 = 0;
       for (let k = 1; k < l.pts.length; k++) {
         const a = l.pts[k - 1], b = l.pts[k], L = Math.hypot(b.x - a.x, b.z - a.z);
@@ -79,16 +165,40 @@ export function buildNetwork({ lines: input, P, edits = {} }) {
         for (let t = 0; t <= L; t += S) {
           const p = { x: a.x + ux * t, z: a.z + uz * t };
           let by = null;
-          for (const e of grid.near(p, MDl)) {
-            if (e.l === l || Math.abs(e.ux * ux + e.uz * uz) < cosA) continue;
+          const pairs = [];
+          for (const e of grid.near(p, Math.max(MDl, OB ? OB[2] : 0, TR ? TR[0] : 0))) {
+            if (e.l === l) continue;
+            const dot = Math.abs(e.ux * ux + e.uz * uz);
             const c = closestOnSeg(p, e.a, e.b);
-            if (c.d > MDl || (c.t <= 0 && Math.hypot(p.x - e.a.x, p.z - e.a.z) > 1e-3) || (c.t >= 1 && Math.hypot(p.x - e.b.x, p.z - e.b.z) > 1e-3)) continue;
-            if (!better(e.l, l)) continue;
-            if (!by || c.d < by.d) by = { l: e.l, d: c.d };
+            if ((c.t <= 0 && Math.hypot(p.x - e.a.x, p.z - e.a.z) > 1e-3) || (c.t >= 1 && Math.hypot(p.x - e.b.x, p.z - e.b.z) > 1e-3)) continue;
+            // Beyond MDl, a pair of walls in one flight is settled by the scan across them.
+            if (TR && dot >= cosT && c.d > MDl && c.d <= TR[0] && walled(l) && walled(e.l)) {
+              const v = verdict(p, c, ux, uz);
+              if (!votes.has(e.l)) votes.set(e.l, { dup: 0, other: 0 });
+              if (v) votes.get(e.l)[v === 'dup' ? 'dup' : 'other']++;
+              pairs.push({ l: e.l, d: c.d });
+              continue;
+            }
+            // Near parallel within MDl; or an OpenStreetMap line and a scan
+            // line crossing at a small angle, within OB[2] (one wall drawn twice).
+            const reach = dot >= cosA ? MDl : OB && dot >= cosO && dot < cosO0 && l.cls === 'terrace' && e.l.cls === 'terrace' && l.src && e.l.src && l.src !== e.l.src ? OB[2] : -1;
+            if (reach < 0 || c.d > reach) continue;
+            const dc = decide(e.l, l);
+            if (!dc.win) continue;
+            if (!by || c.d < by.d) by = { l: e.l, d: c.d, rule: dot >= cosA ? dc.rule : `oblique/${dc.rule}` };
           }
-          covered.push({ s: s0 + t, by: by?.l ?? null });
+          covered.push({ s: s0 + t, by: by?.l ?? null, rule: by?.rule, pairs });
         }
         s0 += L;
+      }
+      // A pair the scan reads as one riser along their shared stretch (two
+      // verdicts or more, at least twice as many as against): l yields all
+      // along it.
+      for (const q of covered) {
+        if (q.by) continue;
+        let best = null;
+        for (const c of q.pairs) { const v = votes.get(c.l); if (v.dup >= 2 && v.dup >= 2 * v.other && (!best || c.d < best.d)) best = c; }
+        if (best) { q.by = best.l; q.rule = 'riser'; }
       }
       // Runs covered by one line for at least MIN metres.
       const runs = [];
@@ -96,13 +206,17 @@ export function buildNetwork({ lines: input, P, edits = {} }) {
         const by = covered[k].by;
         let j = k;
         while (j < covered.length && covered[j].by === by) j++;
-        if (by && covered[j - 1].s - covered[k].s >= MIN) runs.push({ s0: covered[k].s, s1: covered[j - 1].s, by });
+        if (by && covered[j - 1].s - covered[k].s >= MIN) {
+          const votes = new Map();
+          for (let q = k; q < j; q++) votes.set(covered[q].rule, (votes.get(covered[q].rule) ?? 0) + 1);
+          runs.push({ s0: covered[k].s, s1: covered[j - 1].s, by, rule: [...votes].sort((a, b) => b[1] - a[1])[0][0] });
+        }
         k = j;
       }
       // A cover reaching to within MIN of an end takes the end too.
       for (const r of runs) { if (r.s0 < MIN) r.s0 = 0; if (total - r.s1 < MIN) r.s1 = total; }
       l.cut = runs;
-      for (const r of runs) merges.push({ kept: r.by.key, yielded: l.key, length: r.s1 - r.s0, at: pointAt(l.pts, (r.s0 + r.s1) / 2) });
+      for (const r of runs) merges.push({ kept: r.by.key, yielded: l.key, length: r.s1 - r.s0, at: pointAt(l.pts, (r.s0 + r.s1) / 2), rule: r.rule });
     }
   }
   // The yielding lines lose their covered stretches; what is left of them

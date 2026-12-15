@@ -69,11 +69,12 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
 
   // --- 1. Network ------------------------------------------------------------------
   const lines = [];
-  for (const w of walls) {
-    const st = M.profile(new Line(w.points));
-    const offs = st.map((p) => Math.abs(p.off)).sort((a, b) => a - b);
-    lines.push({ key: w.key, cls: 'terrace', pts: w.points, use: w.use, above: w.above, src: w.src, quality: offs.length >= 5 ? offs[offs.length >> 1] : undefined });
-  }
+  // How closely the scan's step edge follows a line (median offset; lower is better).
+  const qualityOf = (pts) => {
+    const offs = M.profile(new Line(pts)).map((p) => Math.abs(p.off)).sort((a, b) => a - b);
+    return offs.length >= 5 ? offs[offs.length >> 1] : undefined;
+  };
+  for (const w of walls) lines.push({ key: w.key, cls: 'terrace', pts: w.points, use: w.use, above: w.above, src: w.src, quality: qualityOf(w.points) });
   for (const p of plazas) lines.push({ key: p.key, cls: 'plaza', pts: p.ring, closed: true });
   const later = { keep: edits.keep, free: edits.free };
   const N1 = buildNetwork({ lines, P: NP, edits });
@@ -95,7 +96,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const shut = N1.F.faces.filter((f) => f.area < TP.shut);
   const closed = (x, z) => plazas.some((p) => inRing(p.ring, x, z)) || shut.some((f) => x >= f.box.x0 && x <= f.box.x1 && z >= f.box.z0 && z <= f.box.z1 && inRings(f.rings, x, z));
   const treads = closeTreads(tw, others, { levelAt, hill, cut: TP.cut, closed, MIN: TP.depth[0], MAX: TP.depth[1], minOpen: TP.minOpen[0] });
-  const N2 = buildNetwork({ lines: [...tw, ...others, ...treads], P: NP, edits: later });
+  const N2 = buildNetwork({ lines: [...tw, ...others, ...treads], P: NP, edits: later, scan: (x, z) => M.at(x, z) });
   // Walls still open above (dangling, or the outside on their upper side): closed again, down to short stretches.
   const openKeys = new Set();
   N2.E.forEach((e, ei) => {
@@ -107,7 +108,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const more = closeTreads(tw.filter((w) => openKeys.has(w.key)), [...others, ...tw.filter((w) => !openKeys.has(w.key)), ...treads],
     { levelAt, hill, cut: TP.cut, MIN: TP.depth[0], MAX: TP.depth[1], minOpen: TP.minOpen[1] });
   const base = [...tw, ...others, ...treads, ...more];
-  let N = buildNetwork({ lines: base, P: NP, edits: later });
+  let N = buildNetwork({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
 
   // --- 2. Faces and levels ------------------------------------------------------------
   const FP = P.faces;
@@ -126,7 +127,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     return out;
   };
   const levelFaces = (N, pads) => {
-    const faces = describeFaces(N, { scan: (x, z) => M.at(x, z), steep: (x, z) => M.atAll(x, z), hill, plazas, pads, P: { natural: FP.natural, slope: FP.slope, measured: FP.measured } });
+    const faces = describeFaces(N, { scan: (x, z) => M.at(x, z), steep: (x, z) => M.atAll(x, z), hill, plazas, pads, P: { natural: FP.natural, slope: FP.slope, measured: FP.measured, rock: FP.rock, least: FP.least } });
     for (const e of edits.level ?? []) {
       const f = faces.find((g) => g.inside(e.x, e.z));
       if (!f) { console.warn(`${log}: edit ${e.key}: no face at ${e.x.toFixed(1)}, ${e.z.toFixed(1)}`); continue; }
@@ -141,11 +142,27 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   // P.split.rounds rounds.
   const splits = [];
   for (let round = 0; round < P.split.rounds; round++) {
-    const more = fitSteps(faces, (x, z) => M.at(x, z), P.split).map((l) => ({ ...l, key: `${round}-${l.key}`, use: faces[l.face].use ?? 'platform' }));
+    const more = fitSteps(faces, (x, z) => M.at(x, z), P.split).map((l) => ({ ...l, key: `${round}-${l.key}`, use: faces[l.face].use ?? 'platform', quality: qualityOf(l.pts) }));
     if (!more.length) break;
     splits.push(...more); base.push(...more);
-    N = buildNetwork({ lines: base, P: NP, edits: later });
+    N = buildNetwork({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
     ({ faces, levels } = levelFaces(N, []));
+  }
+  // A face beside the rock that runs out over it: split where the scan's
+  // lowest surface (the scan does not see the rock as ground) drops, the
+  // lower part left to the rock (faces.mjs).
+  {
+    const nextToRock = new Set();
+    N.E.forEach((e, ei) => {
+      const a = N.F.faceOf[2 * ei], b = N.F.faceOf[2 * ei + 1];
+      if (a >= 0 && b >= 0 && faces[a].rock !== faces[b].rock) nextToRock.add(faces[a].rock ? b : a);
+    });
+    const more = fitSteps(faces.filter((f) => nextToRock.has(f.id)), (x, z) => M.atAll(x, z), P.split).map((l) => ({ ...l, key: `rock-${l.key}`, use: faces[l.face].use ?? 'platform' }));
+    if (more.length) {
+      splits.push(...more); base.push(...more);
+      N = buildNetwork({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
+      ({ faces, levels } = levelFaces(N, []));
+    }
   }
   const t1 = Date.now();
 
@@ -208,9 +225,42 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     return { key: g[0].key, rings: [ring], claims: g.map((c) => c.ring), y, members: g.map((c) => c.key), measured: m.length > 0 };
   });
   const padLines = pads.map((p) => ({ key: p.key, cls: 'pad', pts: p.rings[0], closed: true }));
-  N = buildNetwork({ lines: [...base, ...padLines], P: NP, edits: later });
+  N = buildNetwork({ lines: [...base, ...padLines], P: NP, edits: later, scan: (x, z) => M.at(x, z) });
   ({ faces, levels } = levelFaces(N, pads));
   faceAt = faceIndex(faces);
+  // The rock (faces.mjs, describeFaces: f.rock) keeps the scan's lowest
+  // surface (bilinear over its cells, holes filled from the cells within
+  // 1.5 m, else the hillside); the rest of the hillside the filled hill.
+  // (Each cell the lower quartile of the 3 × 3 round it: cells catching a wall's head or a block are not the rock.)
+  const medCache = new Map();
+  const cellMed = (i, j) => {
+    const key = i * 100003 + j;
+    let y = medCache.get(key);
+    if (y === undefined) {
+      const a = [];
+      for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const q = M.atAll((i + c + 0.5) * 0.5, (j + b + 0.5) * 0.5); if (Number.isFinite(q)) a.push(q); }
+      y = a.length >= 3 && Number.isFinite(M.atAll((i + 0.5) * 0.5, (j + 0.5) * 0.5)) ? quant(a, 0.25) : NaN;
+      medCache.set(key, y);
+    }
+    return y;
+  };
+  const rockSurf = (x, z) => {
+    const R = 0.5, fx = x / R - 0.5, fz = z / R - 0.5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    let s = 0, w = 0;
+    for (const [a, b, k] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) {
+      const y = cellMed(i + a, j + b);
+      if (Number.isFinite(y) && k > 0) { s += k * y; w += k; }
+    }
+    if (w > 0.2) return s / w;
+    for (const r of [0.5, 1, 1.5]) {
+      s = 0; w = 0;
+      for (let a = -r; a <= r; a += 0.5) for (let b = -r; b <= r; b += 0.5) { const y = M.atAll(x + a, z + b); if (Number.isFinite(y)) { s += y; w++; } }
+      if (w) return s / w;
+    }
+    return hill(x, z);
+  };
+  const isRock = (x, z) => !!faceAt(x, z)?.rock;
+  const natAt = (x, z) => (isRock(x, z) ? rockSurf(x, z) : hill(x, z));
   const t2 = Date.now();
   // Each claim's floor.
   const floors = new Map();
@@ -246,16 +296,20 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     } else {
       const natLeft = !Number.isFinite(yl), y = natLeft ? yr : yl;
       const nx = (B.z - A.z) / len, nz = -(B.x - A.x) / len, sg = natLeft ? 1 : -1, ds = [];
-      for (let t = 0.1; t < 0.95; t += 0.2) ds.push(hill(A.x + (B.x - A.x) * t + nx * 0.6 * sg, A.z + (B.z - A.z) * t + nz * 0.6 * sg) - y);
-      const d = quant(ds, 0.5);
+      for (let t = 0.1; t < 0.95; t += 0.2) ds.push(natAt(A.x + (B.x - A.x) * t + nx * 0.6 * sg, A.z + (B.z - A.z) * t + nz * 0.6 * sg) - y);
+      const d = quant(ds, 0.5), rock = !!faces[natLeft ? fl : fr]?.rock;
+      // Rock standing above a face holds itself: no wall.
+      if (rock && d > 0) return;
       // An untraced edge is a bank, unless the hillside stands well above the
-      // face there: a cut, held by a wall as the platforms' uphill sides are.
-      if (!traced && !(d > WP.cut)) return;
+      // face there (a cut, held by a wall as the platforms' uphill sides
+      // are) or the face stands well above the rock (fill does not bank down
+      // a rock face: a wall founded on the rock holds it).
+      if (!traced && !(d > WP.cut) && !(rock && -d > WP.cut)) return;
       if (Math.abs(d) <= WP.min) return;
       // The face above the hillside, or the hillside above the face (a cut).
       const faceHigh = d < 0;
       hiLeft = faceHigh ? !natLeft : natLeft;
-      yHi = faceHigh ? y : null; kind = faceHigh ? traced.cls : 'cut';
+      yHi = faceHigh ? y : null; kind = faceHigh ? (traced ? traced.cls : 'rock') : 'cut';
     }
     wallEdges.push({ ei, a: hiLeft ? e.a : e.b, b: hiLeft ? e.b : e.a, hi: hiLeft ? fl : fr, lo: hiLeft ? fr : fl, yHi, kind, tag: traced, tags: e.tags });
   });
@@ -459,21 +513,36 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   });
   const carry = new Float32Array(seed);
   const bankD = chamfer((k) => !Number.isNaN(seed[k]), carry);
+  // The rock's share of the hillside: 1 on it, falling to 0 over GP.rockBlend beyond it.
+  const rockD = chamfer((k) => own[k] === -1 && isRock(X(k % nx), Z((k - (k % nx)) / nx)));
+  const rockW = new Float32Array(nx * nz);
+  for (let k = 0; k < rockW.length; k++) rockW[k] = 1 - smooth(rockD[k] / GP.rockBlend);
   const Hn = new Float32Array(nx * nz), bank = new Uint8Array(nx * nz), natural = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i;
-    const x = X(i), z = Z(j), h = hill(x, z), t = carry[k];
+    const x = X(i), z = Z(j), t = carry[k], r = rockW[k];
+    const h = r > 0 ? lerp(hill(x, z), rockSurf(x, z), r) : hill(x, z);
     natural[k] = h;
     if (Number.isNaN(t)) { Hn[k] = h; continue; }
-    const reach = Math.min(10, Math.max(1.5, Math.abs(t - h) * 0.8));
+    // (Against the rock the bank is short: the rock comes down to the face.)
+    const reach = Math.min(lerp(10, GP.rockBlend, r), Math.max(lerp(1.5, 0.5, r), Math.abs(t - h) * 0.8));
     Hn[k] = lerp(t, h, smooth(bankD[k] / reach));
     bank[k] = bankD[k] < reach + S && Number.isNaN(seed[k]) ? 1 : 0;
+  }
+  // Beside the rock, nodes under the faces and stairs carry the rock's
+  // nearest node, so the rock stops at their edges (at a wall's foot)
+  // instead of climbing it between the grid's nodes.
+  {
+    const near = new Float32Array(nx * nz).fill(NaN);
+    for (let k = 0; k < near.length; k++) if (own[k] === -1) near[k] = Hn[k];
+    chamfer((k) => own[k] === -1, near);
+    for (let k = 0; k < near.length; k++) if (own[k] !== -1 && rockW[k] > 0 && Number.isFinite(near[k])) Hn[k] = lerp(Hn[k], near[k], rockW[k]);
   }
   for (let it = 0; it < GP.relax; it++) {
     const prev = Hn.slice();
     for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
       const k = j * nx + i;
-      if (!bank[k]) continue;
+      if (!bank[k] || rockW[k] > 0.5) continue;
       Hn[k] = 0.5 * prev[k] + 0.125 * (prev[k - 1] + prev[k + 1] + prev[k - nx] + prev[k + nx]);
     }
   }
@@ -504,7 +573,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     st.ds = ds; st.ramp = ramp;
     st.rampAt = (s) => { const f = Math.min(m, Math.max(0, s / ds)), i = Math.min(m - 1, Math.floor(f)); return lerp(ramp[i], ramp[i + 1], f - i); };
     st.slopeAt = (s) => { const i = Math.min(m - 1, Math.max(0, Math.floor(s / ds))); return Math.abs(ramp[i + 1] - ramp[i]) / ds; };
-    st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * SH + 0.5)); return levelOf(q.x, q.z); };
+    // The ground just behind the side walls (what they hold or stand above).
+    st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * SH + 0.15)); return levelOf(q.x, q.z); };
     st.heightAt = (x, z) => {
       const c = L.closest(x, z), y = st.rampAt(c.s), flight = st.slopeAt(c.s) > 0.02;
       if (Math.abs(c.o) <= st.w + SH) return flight ? y - 0.3 : y;
@@ -542,6 +612,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       return { kind, y, face: f, use: f.use, crop: f.walls[0]?.key ?? `face:${f.id}`, plaza: f.kind === 'plaza' ? f.plaza : null, pad: f.kind === 'pad' ? f.pad : null, masonry: masonryAt(x, z) };
     }
     const h = inBox(x, z) ? bilinear(natural, x, z) : y;
+    // The rock (its surface, the short banks against it).
+    if (inBox(x, z) && bilinear(rockW, x, z) > 0.5) return { kind: KIND.BANK, y, rock: true, masonry: masonryAt(x, z) };
     if (Math.abs(y - h) > 0.15) return { kind: KIND.BANK, y, masonry: masonryAt(x, z) };
     const f = faceAt(x, z);
     // Hillside the works enclose (a court or lane among the platforms): trodden.
@@ -617,10 +689,26 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const sides = [], steps = [];
   for (const st of stairs) {
     const L = st.line, w = st.w;
+    // The side walls run the stair's band to its ends, 0.3 m past the line,
+    // where the walls it crosses stop (their spans clear of the band), so
+    // the two meet: each as high as the higher of the stair and the ground
+    // just behind it, holding that ground or carrying the stair.
+    const E0 = 0.3, d0 = L.d[0], d1 = L.d.at(-1), pa = L.p[0], pb = L.p.at(-1);
+    const LX = new Line([{ x: pa.x - d0.x * E0, z: pa.z - d0.z * E0 }, ...L.p.slice(1, -1), { x: pb.x + d1.x * E0, z: pb.z + d1.z * E0 }]);
     for (const sg of [-1, 1]) {
-      const top = (s) => Math.max(st.rampAt(s), st.outside(s, sg)) + 0.08, foot = (s) => Math.min(st.rampAt(s), st.outside(s, sg)) - 0.5;
-      const frame = (s, o, y) => { const q = L.at(s, o); return [q.x, y, q.z]; };
-      sides.push({ key: st.key, geometry: prism(0, L.length, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * SH : -w), inner: () => (sg > 0 ? w : -(w + 2 * SH)), step: 1, rise: 1, breaks: L.breaks }) });
+      // What the wall holds behind it: the ground (its median over a metre
+      // along the stair), unless that is the rock, which stands by itself.
+      const behind = (s) => {
+        const a = [];
+        for (const d of [-0.5, -0.25, 0, 0.25, 0.5]) {
+          const q = L.at(Math.min(L.length, Math.max(0, s + d)), sg * (st.w + 2 * SH + 0.15));
+          a.push(isRock(q.x, q.z) && !faceAt(q.x, q.z)?.level ? -Infinity : st.outside(s + d, sg));
+        }
+        return quant(a, 0.5);
+      };
+      const top = (s) => Math.max(st.rampAt(s - E0), behind(s - E0)) + 0.08, foot = (s) => Math.min(st.rampAt(s - E0), st.outside(s - E0, sg)) - 0.5;
+      const frame = (s, o, y) => { const q = LX.at(s, o); return [q.x, y, q.z]; };
+      sides.push({ key: st.key, geometry: prism(0, LX.length, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * SH : -w), inner: () => (sg > 0 ? w : -(w + 2 * SH)), step: 1, rise: 1, breaks: LX.breaks }) });
     }
     const m = st.ramp.length - 1, R = SP.riser, y0 = st.ramp[0];
     const frame = (s, o, yy) => { const p = L.at(s, o); return [p.x, yy, p.z]; };
@@ -657,12 +745,13 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const wallLen = (k) => out.filter((w) => w.kind === k).reduce((s, w) => s + w.length, 0);
   const report = `${log}: network of ${walls.length} traced walls and ${plazas.length} plazas: ${N1.merges.length} merged stretches (${N1.merges.reduce((s, m) => s + m.length, 0).toFixed(0)} m), `
     + `links ${Object.entries(byWhy).map(([k, v]) => `${v} ${k}`).join(', ')}, ${treads.length + more.length} tread closures, ${splits.length} step lines fitted to the scan (${splits.reduce((a, l) => a + length(l.pts), 0).toFixed(0)} m), ${pads.length} building platforms for ${need.length} of ${claims.length} outlines (${Object.entries(why).map(([k, v]) => `${v} ${k}`).join(', ')}); `
-    + `${V.length} vertices, ${E.length} edges, ${faces.filter((f) => f.level).length} levelled faces (${count('tread')} treads, ${count('plaza')} plazas, ${count('pad')} pads), ${faces.filter((f) => !f.level).length} hillside; `
-    + `walls ${out.length} pieces, ${(['terrace', 'split', 'plaza', 'pad', 'step', 'link', 'cut'].map((k) => `${k} ${wallLen(k).toFixed(0)} m`)).join(', ')}; ${stairs.length} stairs; `
+    + `${V.length} vertices, ${E.length} edges, ${faces.filter((f) => f.level).length} levelled faces (${count('tread')} treads, ${count('plaza')} plazas, ${count('pad')} pads), ${faces.filter((f) => !f.level).length} hillside (${faces.filter((f) => f.rock).length} rock, ${faces.filter((f) => f.rock).reduce((a, f) => a + f.area, 0).toFixed(0)} m²); `
+    + `walls ${out.length} pieces, ${(['terrace', 'split', 'plaza', 'pad', 'step', 'link', 'cut', 'rock'].map((k) => `${k} ${wallLen(k).toFixed(0)} m`)).join(', ')}; ${stairs.length} stairs; `
     + `floors ${['tread', 'plaza', 'measured', 'fitted'].map((o) => `${[...floors.values()].filter((f) => f.on === o).length} ${o}`).join(', ')}; plazas ${[...new Set(faces.filter((f) => f.kind === 'plaza').map((f) => `${f.plaza.key.split(':').at(-1)} ${levels[f.id].toFixed(2)}`))].join(', ')}; `
     + `${((t1 - t0) / 1e3).toFixed(1)} s network, ${((t2 - t1) / 1e3).toFixed(1)} s platforms, ${((t3 - t2) / 1e3).toFixed(1)} s walls, ${((t4 - t3) / 1e3).toFixed(1)} s ground, ${((t5 - t4) / 1e3).toFixed(1)} s masonry\n`
     + `${log}: lint: traced ${lintText(lint.traced)}\n${log}: lint: network ${lintText(lint.network)}\n${log}: lint: built ${lintText(lint.built)}, ${lint.short} under ${WP.minLength} m (${alone} short pieces standing alone dropped)\n`
-    + `${log}: lint: faces ${lint.faces.count}, ${lint.faces.small} under 4 m², ${lint.faces.slivers} slivers`;
+    + `${log}: lint: faces ${lint.faces.count}, ${lint.faces.small} under 4 m², ${lint.faces.slivers} slivers\n`
+    + `${log}: merges by deciding rule: ${Object.entries(N.merges.reduce((o, m) => { const r = (o[m.rule] ??= [0, 0]); r[0]++; r[1] += m.length; return o; }, {})).sort((a, b) => b[1][1] - a[1][1]).map(([k, [n, L]]) => `${k} ${n} (${L.toFixed(0)} m)`).join(', ')}`;
   console.log(report);
   try {
     mkdirSync(`baked/${SITE.id}`, { recursive: true });

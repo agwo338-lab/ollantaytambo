@@ -93,6 +93,8 @@ export function llaqtaParts({ area }) {
     'Levelled under a traced building outline (OpenStreetMap): the level of the tread or plaza it stands on, or fitted to the ground and shared with the buildings beside it', SWARD);
   const laneKey = entry('lanes', 'Lane or court between the platforms', 'inferred', 'astete2020',
     'Open ground enclosed by the traced terraces and building platforms (Astete, Tomo I pp. 315–316: passages laid out before the walls), levelled across between the floors on either side, so that the platforms round it stand on their walls; trodden earth, swept');
+  const outcropKey = entry('outcrop', 'Granite of the hill, left bare', 'inferred', 'cast2005',
+    'Where the 2005 laser scan sees a slope of the works whole but nowhere as ground, falling steeper than earth or fill can lie (55–75° on the Intihuatana hill\'s east face above the Main Plaza, with no tread in it, no vegetation and the strongest returns of any surface), the ground is the rock itself, kept at the scan\'s surface: the granite the llaqta is built on (Astete, Tomo I pp. 315–316), grass on its ledges', SWARD);
   const rockKey = entry('rock', 'Bank cut into the granite', 'inferred', 'astete2020', 'The llaqta stands on a granite boulder field cleared by burning (Astete, Tomo I pp. 315–316); banks cut steeply into it show the rock', SWARD);
 
   // Crop state per agricultural tread (the wall below it): cut, or standing.
@@ -118,6 +120,10 @@ export function llaqtaParts({ area }) {
     } else if (L.stair) {
       a = scale3(mix3(LC.bareSoil, P.albedo.granite, 0.4), 0.95 * jit);
       fid = id(entryOf(byKey.get(L.stair.key)));
+    } else if (L.kind === KIND.BANK && L.rock) {
+      // The rock: grass on its ledges here; its steep faces take the granite below.
+      a = scale3(grassy(x, z, 0.65), jit);
+      fid = id(outcropKey);
     } else if (L.kind === KIND.BANK) {
       a = scale3(grassy(x, z, 0.65), jit);
       fid = id(bankKey);
@@ -157,14 +163,14 @@ export function llaqtaParts({ area }) {
     plazas: plazas.filter((f) => !net.uneven.has(f.key)).map((f) => ({ key: f.key, ring: f.ring, y: net.pads.get(f.key)?.y })),
     claims: claims.map((f) => ({ key: f.key, ring: f.ring })),
     P: {
-      network: { straighten: PL.straighten, merge: PL.merge, close: PL.close[0], snap: PL.close[1], stub: PL.stub, face: PL.face },
+      network: { straighten: PL.straighten, merge: PL.merge, oblique: PL.oblique, tread: PL.tread, flight: PL.flight, close: PL.close[0], snap: PL.close[1], stub: PL.stub, face: PL.face },
       treads: { cut: P.ground.cut, depth: PL.treads, minOpen: PL.open, shut: PL.shut },
-      faces: { natural: PL.hillside, slope: PL.slope, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
+      faces: { natural: PL.hillside, slope: PL.slope, rock: PL.rock, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
       pads: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], scanMerge: P.ground.padMeasured, snap: PL.floor[0], share: PL.floor[1], fill: P.ground.padFill },
       walls: { min: PL.wall, batter: P.walls.batter, head: P.walls.top[0], body: P.walls.top[1], padBody: P.ground.pad[3], side: P.walls.side, minLength: PL.stub, free: PL.free, join: PL.join, cut: PL.cut },
       stairs: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
       split: { area: PL.split[0], minN: PL.split[1], spread: PL.split[2], step: PL.split[3], explain: PL.split[4], share: 0.15, least: 2, rounds: 2 },
-      ground: { step: P.ground.step, relax: P.ground.relax, patch: [28, 3], edge: 6 },
+      ground: { step: P.ground.step, relax: P.ground.relax, patch: [28, 3], edge: 6, rockBlend: P.ground.rock },
     },
   });
 
@@ -178,13 +184,27 @@ export function llaqtaParts({ area }) {
       const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
       const L = T.designed(x, z);
       if (L && L.kind !== KIND.BANK && Math.abs(L.y - y) < 0.4) continue; // a tread, a stair or under a wall
-      const cut = terrain.ground.heightAt(x, z) - y;
+      // The bare rock (L.rock) whatever the cut; elsewhere a bank cut into the hill.
+      const cut = L?.rock ? 2 : terrain.ground.heightAt(x, z) - y;
       if (cut < 0.3) continue; // fill: grass
       // Rock only on the steep cuts (over about 45°, a metre deep); gentler banks stay grass.
       const t = smooth((0.72 - ny) / 0.2) * smooth((cut - 0.5) / 1.5) * (0.7 + 0.3 * noise(x * 0.6, z * 0.6, 11));
-      const tint = 0.8 + 0.35 * noise(x * 0.3 + y * 0.2, z * 0.3, 12);
-      for (let k = 0; k < 3; k++) alb[i * 3 + k] += (P.albedo.granite[k] * tint - alb[i * 3 + k]) * t;
-      if (t > 0.5) ids[i] = rock;
+      let c = scale3(P.albedo.granite, 0.8 + 0.35 * noise(x * 0.3 + y * 0.2, z * 0.3, 12));
+      if (L?.rock) {
+        // The weathered face, greyer and darker than the dressed stone (a
+        // choice; no reflectance of the lichened rock is measured): the
+        // granite's surface greyed by weathering, crusts of dark lichen over
+        // about half of it in patches, dark streaks where water runs down it
+        // (along the fall line).
+        const nx = nor[i * 3], nz = nor[i * 3 + 2], nh = Math.hypot(nx, nz) || 1, u = (x * -nz + z * nx) / nh;
+        const g = P.albedo.granite, grey = (g[0] + g[1] + g[2]) / 3;
+        const weathered = scale3(mix3(g, [grey, grey, grey], 0.5), 0.85 + 0.3 * (noise(x * 1.1, y * 1.1 + z, 15) - 0.5));
+        const lichen = smooth((noise(x * 0.45 + y * 0.3, z * 0.45 - y * 0.2, 13) - 0.45) / 0.14);
+        const streak = smooth((noise(u * 1.1, y * 0.1, 14) - 0.55) / 0.12);
+        c = scale3(mix3(weathered, mul3(weathered, [0.36, 0.4, 0.34]), lichen), 1 - 0.55 * streak);
+      }
+      for (let k = 0; k < 3; k++) alb[i * 3 + k] += (c[k] - alb[i * 3 + k]) * t;
+      if (t > 0.5 && !L?.rock) ids[i] = rock;
     }
   }
 
@@ -207,6 +227,8 @@ export function llaqtaParts({ area }) {
       'Holds the level platform under a traced building outline where the ground or the face before it lies lower', { pattern: 'granite' }),
     cut: entry('cut-walls', 'Retaining wall of a platform cut into the slope', 'inferred', 'osm',
       'Holds the hillside behind a traced platform or terrace where it stands above the level before it', { pattern: 'granite' }),
+    rock: entry('rock-walls', 'Retaining wall founded on the rock', 'inferred', 'cast2005',
+      'Where a face of the plan stands more than a metre above the bare rock beside it (the scan\'s lowest surface, steeper than fill can lie) along a line no traced wall follows, a wall founded on the rock holds its edge: the fill cannot bank down the rock face', { pattern: 'granite' }),
   };
   for (const w of T.walls) {
     const f = w.tag && byKey.get(w.tag.key);
@@ -291,6 +313,8 @@ function measuredLevels(mine, terrain, area) {
   return { walls, claims, pads, uneven, hill, hillShare, used, M, weight, profile: (line, o) => M.profile(line, o),
     split: { min: NET.split[0], platform: NET.split[1], field: NET.split[2], penalty: NET.split[3], coverage: minCover, stations: minStations, bound: NET.profile[0], near: NET.profile[1] } };
 }
+
+const mul3 = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
 
 function inPoly(ring, x, z) {
   let inside = false;

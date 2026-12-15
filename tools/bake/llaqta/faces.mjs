@@ -94,7 +94,7 @@ export function describeFaces(N, { scan, steep = null, hill, plazas = [], pads =
   const S = 0.5;
   for (const f of out) {
     let sc = [], near = [];
-    const hl = [], al = [];
+    const hl = [], al = [], gl = [], ql = [];
     let n = 0;
     fillRings(f.rings, S, (x, z) => {
       n++;
@@ -103,6 +103,13 @@ export function describeFaces(N, { scan, steep = null, hill, plazas = [], pads =
       const d = edgeDist(f.rings, x, z);
       if (d < 0.2) return;
       if (steep && d >= 0.5) { const a = steep(x, z); if (Number.isFinite(a)) al.push(a); }
+      // The lowest surface's gradient here (central differences over 1 m).
+      if (steep) {
+        const a = steep(x, z);
+        if (Number.isFinite(a)) ql.push(a);
+        const e = steep(x + 0.5, z), w = steep(x - 0.5, z), s = steep(x, z + 0.5), n = steep(x, z - 0.5);
+        if (Number.isFinite(e) && Number.isFinite(w) && Number.isFinite(s) && Number.isFinite(n)) gl.push(Math.hypot(e - w, s - n));
+      }
       const s = scan(x, z);
       if (Number.isFinite(s)) (d < 0.5 ? near : sc).push(s);
     }, f.box);
@@ -119,7 +126,7 @@ export function describeFaces(N, { scan, steep = null, hill, plazas = [], pads =
     f.samples = n;
     f.scan = { n: sc.length, median: quant(sc, 0.5), p10: quant(sc, 0.1), p90: quant(sc, 0.9), cover: sc.length / n, values: sc };
     f.hill = { median: quant(hl, 0.5), p10: quant(hl, 0.1), p90: quant(hl, 0.9) };
-    f.steep = { n: al.length, cover: al.length / n, p10: quant(al, 0.1), p90: quant(al, 0.9) };
+    f.steep = { n: al.length, cover: al.length / n, p10: quant(al, 0.1), p90: quant(al, 0.9), grad: quant(gl, 0.5), graded: gl.length, gcover: gl.length / n, median: quant(ql, 0.5), seenAll: ql.length };
     f.inside = (x, z) => x >= f.box.x0 && x <= f.box.x1 && z >= f.box.z0 && z <= f.box.z1 && inRings(f.rings, x, z);
     const c = interior(f);
     f.point = c;
@@ -151,7 +158,37 @@ export function describeFaces(N, { scan, steep = null, hill, plazas = [], pads =
     if (f.kind === 'tread' && !seen && f.steep.cover >= P.measured[1] && f.steep.p90 - f.steep.p10 > P.slope) f.kind = 'hill';
     // Above a slope's foot the scan traced lies the slope itself.
     if (f.kind === 'tread' && f.foot >= 1) f.kind = 'hill';
+    f.seen = seen;
+    // Rock: a slope seen whole whose lowest surface stands steeper than earth
+    // or fill can lie (P.rock[0], as a gradient over 1 m), the bare granite
+    // of the hill the works are built round.
+    f.rock = !!P.rock && f.kind === 'hill' && !seen && f.steep.cover >= P.measured[1] && f.steep.p90 - f.steep.p10 > P.natural[1] && f.steep.grad >= P.rock[0];
     f.level = f.kind !== 'hill';
+  }
+  // The rock runs on into the small faces beside it that no traced wall
+  // holds (at least P.least of line on their lower side) and that the scan
+  // does not see as ground but sees whole, steeper than that: no tread is
+  // levelled on them (their 'treads' are the rock's sheet joints).
+  if (P.rock) {
+    const { V, E } = N, adj = new Map();
+    E.forEach((e, ei) => {
+      const a = F.faceOf[2 * ei], b = F.faceOf[2 * ei + 1];
+      if (a < 0 || b < 0 || a === b) return;
+      const L = Math.hypot(V[e.a].x - V[e.b].x, V[e.a].z - V[e.b].z);
+      for (const [p, q] of [[a, b], [b, a]]) { const m = adj.get(p) ?? adj.set(p, new Map()).get(p); m.set(q, (m.get(q) ?? 0) + L); }
+    });
+    const takes = (f) => f.kind === 'tread' && !f.seen && !f.forced && f.area <= P.rock[2] && f.upLength < P.least && f.steep.gcover >= P.rock[1] && f.steep.graded >= 4 && f.steep.grad >= P.rock[0];
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const f of out) {
+        if (!takes(f)) continue;
+        if (![...(adj.get(f.id) ?? [])].some(([g, L]) => out[g].rock && L >= 1)) continue;
+        f.kind = 'hill'; f.rock = true; f.level = false; changed = true;
+      }
+    }
+    // The faces left beside the rock that the scan does not see as ground
+    // take its lowest surface as their data (faces.mjs, solveLevels).
+    for (const f of out) if (f.level && !f.seen && [...(adj.get(f.id) ?? [])].some(([g, L]) => out[g].rock && L >= 1)) f.nearRock = true;
   }
   return out;
 }
@@ -200,6 +237,12 @@ export function solveLevels(faces, N, { profiles = new Map(), weight, P }) {
     if ((s.n >= P.measured[0] && (s.cover >= P.measured[1] || s.n >= 5 * P.measured[0])) || (s.n >= 3 && s.p90 - s.p10 < 0.5)) {
       const w = Math.min(1, s.n / 40) * weight(s.p10, s.p90);
       data(i, s.median, w); measured[i] += w; scanned[i] = 1;
+    }
+    // Beside the rock, unseen as ground: the lowest surface over the face
+    // (as a measurement spreading a metre).
+    else if (f.nearRock && s.n < 3 && f.steep.seenAll >= P.measured[0] / 2 && Number.isFinite(f.steep.median)) {
+      const w = Math.min(1, f.steep.seenAll / 40) * weight(f.steep.median - 0.5, f.steep.median + 0.5);
+      data(i, f.steep.median, w); measured[i] += w; scanned[i] = 1;
     }
     // The hillside, weakly.
     if (Number.isFinite(f.hill.median)) data(i, f.hill.median, P.prior * Math.sqrt(Math.max(1, f.samples)));
