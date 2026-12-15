@@ -16,6 +16,7 @@ import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bak
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
 import { createTerrain2 } from './terrain2/index.js';
+import { createVegetation } from './terrain2/vegetation/index.js';
 
 const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
 const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
@@ -34,6 +35,8 @@ const UNLOAD_BEYOND = 6000;
 // Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
 // carries the woods' colour there.
 const CULL_DISTANCE = { life: 90, vegetation: 4000 };
+// Terrain v2's forest (src/terrain2/vegetation/); ?t2veg=0 leaves it out, ground included.
+const T2_VEGETATION = typeof location === 'undefined' || new URLSearchParams(location.search).get('t2veg') !== '0';
 function releaseArray() { this.array = null; }
 
 /**
@@ -91,8 +94,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   // Terrain v2: the ground drawn by a clipmap from image tiles, in place of the terrain group.
   for (const rec of records.values()) {
     if (!rec.info.terrain2) continue;
-    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id });
+    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION });
     rec.terrain2.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; rec.materials.set(`terrain2:${i}`, m); });
+    rec.vegetation = T2_VEGETATION ? createVegetation({ info: rec.info, root: rec.root, fog, curvature: CURVATURE, featureColors: rec.featureColors, tileUrl: rec.terrain2.tileUrl }) : null;
+    if (rec.vegetation) {
+      const add = (m, i) => { m.uniforms.exposure.value = exposure; m.uniforms.evidenceMix.value = evidenceMix; rec.materials.set(`vegetation:${i}`, m); };
+      rec.vegetation.materials.forEach(add);
+      rec.vegetation.onMaterial = (m) => add(m, rec.vegetation.materials.length - 1);
+    }
     colliders.push(rec.terrain2.object);
     pickables.push(rec.terrain2.object);
   }
@@ -317,7 +326,12 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     },
 
     /** Before each frame: terrain v2's rings follow the camera. */
-    frame(camera, renderer) { for (const rec of records.values()) rec.terrain2?.update(camera, renderer); },
+    frame(camera, renderer) {
+      for (const rec of records.values()) {
+        rec.terrain2?.update(camera, renderer);
+        rec.vegetation?.update(camera, renderer);
+      }
+    },
 
     /** Distance from (x, z) to the nearest site's near region, m (0 inside one). */
     nearestNear(x, z) {

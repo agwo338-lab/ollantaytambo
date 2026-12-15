@@ -63,7 +63,7 @@ export function cellRegion(box, cell, mark) {
  * Returns { [k]: [[tx, tz]] }.
  */
 export function buildLayer(store, layer, levels, feather = 16) {
-  const ch = LAYERS[layer].channels, round = layer === 'm' || layer === 's';
+  const ch = LAYERS[layer].channels, round = layer === 'm' || layer === 's' || layer === 'v';
   const sorted = [...levels].sort((a, b) => b.k - a.k);
   const out = {};
   for (let li = 0; li < sorted.length; li++) {

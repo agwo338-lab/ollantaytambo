@@ -10,7 +10,8 @@ import { createSky } from './render/sky.js';
 import { createAdaptation } from './render/adaptation.js';
 import { createBVHPool } from './render/bvhPool.js';
 import { formatMoment, updateHud } from './hud.js';
-import { attributions, SOURCES } from './shared/sources.js';
+import { attributions, SOURCES as BASE_SOURCES } from './shared/sources.js';
+import { T2_SOURCES } from './shared/terrain2/sources.js';
 import { STATUS } from './shared/params/schema.js';
 import { createStats } from './render/stats.js';
 import { createReader } from './reader.js';
@@ -19,6 +20,8 @@ import { createLandmarks } from './landmarks.js';
 import { createAndesMap } from './map/andesMap.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 import { createWorld, FRAME, REGION } from './world.js';
+// Terrain v2's sources live beside its code until v2 becomes the default (src/shared/terrain2/sources.js).
+const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES };
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;

@@ -21,6 +21,8 @@
 // - l: sky and bounce irradiance (r, g, b, / irradianceScale; stored RGBE)
 // - s: the sun's shadow as a signed distance field (8 bits, 128 on the
 //   edge, more in sun; tools/bake/shadowfield.mjs)
+// - v: vegetation, 8 bits each: class, canopy cover, canopy height
+//   (src/shared/terrain2/forest.js; tools/bake/terrain2/vegetation.mjs)
 
 export const TILE = 128;
 export const LAYERS = {
@@ -28,6 +30,7 @@ export const LAYERS = {
   m: { channels: 7, interp: 'linear' },
   l: { channels: 3, interp: 'linear' },
   s: { channels: 1, interp: 'linear' },
+  v: { channels: 3, interp: 'linear' },
 };
 export const MAGIC = 0x3254; // 'T2'
 
@@ -43,8 +46,8 @@ const floorDiv = (a, b) => Math.floor(a / b);
 // - heights as 16-bit steps of `step` above `base`, each node less the plane
 //   through its west, north and north-west neighbours, the difference
 //   zigzagged (0, −1, 1, −2 ... → 0, 1, 2, 3 ...), high bytes then low;
-// - 8-bit channels each from its own neighbours: the material and the light
-//   by the median edge detector (LOCO-I: the smaller or larger of west and
+// - 8-bit channels each from its own neighbours: the material, the
+//   vegetation and the light by the median edge detector (LOCO-I: the smaller or larger of west and
 //   north at an edge, else the plane), the sun's distance field by the
 //   plane, clamped to 0..255; the light's RGBE as G, R − G + 128, B − G + 128
 //   (mod 256) and E, since its channels move together.
@@ -166,14 +169,14 @@ export function correlateRGBE(t) {
 /** The planes of a byte layer's values (m, s: as stored; l: RGBE bytes). */
 export function encodeLayerBytes(layer, bytes) {
   if (layer === 'l') return encodeBytes(decorrelateRGBE(bytes), 4, true);
-  return encodeBytes(bytes, LAYERS[layer].channels, layer === 'm');
+  return encodeBytes(bytes, LAYERS[layer].channels, layer === 'm' || layer === 'v');
 }
 export function decodeLayerBytes(layer, planes) {
   if (layer === 'l') return correlateRGBE(decodeBytes(planes, 4, true));
-  return decodeBytes(planes, LAYERS[layer].channels, layer === 'm');
+  return decodeBytes(planes, LAYERS[layer].channels, layer === 'm' || layer === 'v');
 }
 
-/** A decoded tile's values: Float32Array (h: 1, l: 3 channels) or Uint8Array (m: 7, s: 1). */
+/** A decoded tile's values: Float32Array (h: 1, l: 3 channels) or Uint8Array (m: 7, s: 1, v: 3). */
 export function decodeTile(head, planes) {
   const { layer, a, b } = head;
   if (layer === 'h') return decodeHeights(planes, a, b);

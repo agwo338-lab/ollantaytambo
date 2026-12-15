@@ -11,6 +11,18 @@
 // helpers are taken from a soil material's fragment shader, so the two stay
 // one pattern.
 //
+// The forest (with vegetation maps, src/terrain2/vegetation/): each vertex
+// is raised into the canopy by the canopy height where the cover is closed,
+// in step with distance: not at all within 120 m, where the trees are
+// drawn standing on the ground; to 60 % of it at 600 m, under the crowns
+// of the nearer trees; to 95 % at 2.4 km, beyond which no trees are drawn
+// and the surface is the canopy's (the surface model, before its forest
+// was lowered, is the canopy too). The raised ground drops the soil pattern
+// and keeps its albedo, the canopy's as Sentinel-2 measured it. Where it is
+// not raised, the ground under the canopy loses sun and sky by the cover
+// (MP_VEGETATION.light.floor), a stand-in until the crowns are drawn into
+// the bake's sun field.
+//
 // Cost per pixel: 10 filtered texture reads (albedo, normal, cover, light,
 // sun: 5 images × 2 levels; 5 where the ring does not morph), 3
 // texel fetches (the feature code, its table entry, its colour), 1 more
@@ -49,7 +61,11 @@ function soilHelpers() {
  * @param curvature m of drop per m² of horizontal distance
  * @param N the level textures' size (nodes)
  */
-export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featureColors, codes, holes, bounds, frame, curvature, N }) {
+// Distances (m) at which the ground reaches 0, CANOPY_RAISE[1] and CANOPY_RAISE[3] of the canopy height.
+const CANOPY_RAISE = [120, 0.6, 600, 0.95, 2400];
+const HEIGHT_STEP = 0.5; // the vegetation layer's height unit (src/shared/terrain2/forest.js)
+
+export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featureColors, codes, holes, bounds, frame, curvature, N, vegetation = null }) {
   const H = soilHelpers();
   const dummy = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   dummy.needsUpdate = true;
@@ -90,15 +106,24 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       lFine: { value: null }, lCoarse: { value: null },
       sFine: { value: null }, sCoarse: { value: null },
       wFine: { value: null }, wCoarse: { value: null },
+      // The forest: this level's and the next's cover and height (vertex), raising and floor shade.
+      vHere: { value: dummy }, vNext: { value: dummy },
+      vegetationOn: { value: vegetation ? 1 : 0 },
+      canopyRaise: { value: new THREE.Vector4(CANOPY_RAISE[0], CANOPY_RAISE[2], CANOPY_RAISE[4], CANOPY_RAISE[1]) },
+      canopyFull: { value: CANOPY_RAISE[3] },
+      floorShade: { value: new THREE.Vector2(...(vegetation?.light.floor ?? [0, 0])) },
+      hotspot: { value: vegetation?.light.hotspot ?? 0 },
     },
     vertexShader: /* glsl */ `
-      uniform float spacing, morphs, curvature;
+      uniform float spacing, morphs, curvature, vegetationOn, canopyFull;
       uniform vec2 centre, eye;
-      uniform vec4 bounds, siteFrame;
+      uniform vec4 bounds, siteFrame, canopyRaise;
       uniform int texN;
       uniform highp sampler2D hFine, hCoarse;
+      uniform sampler2D vHere, vNext;
       varying vec2 vLocal;
       varying float vMorph;
+      varying vec2 vCanopy; // cover, share of the canopy height raised
       varying vec3 vRel;
       varying float vDepth;
       float node(highp sampler2D t, ivec2 p) {
@@ -126,6 +151,18 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         vMorph = a;
         vLocal = xz;
         vec4 world = modelMatrix * vec4(xz.x, y, xz.y, 1.0);
+        vCanopy = vec2(0.0);
+        if (vegetationOn > 0.0) {
+          // Cover and canopy height from this level's images, morphing as the heights do.
+          float N = float(texN);
+          vec4 g = textureLod(vHere, (xz / spacing + 0.5) / N, 0.0);
+          if (a > 0.0) g = mix(g, textureLod(vNext, (xz / (2.0 * spacing) + 0.5) / N, 0.0), a);
+          float d = distance(world.xyz, cameraPosition);
+          float f = d < canopyRaise.y ? canopyRaise.w * smoothstep(canopyRaise.x, canopyRaise.y, d) : mix(canopyRaise.w, canopyFull, smoothstep(canopyRaise.y, canopyRaise.z, d));
+          float raise = g.g * 255.0 * ${HEIGHT_STEP.toFixed(2)} * smoothstep(0.25, 0.75, g.r) * f;
+          world.y += raise;
+          vCanopy = vec2(g.r, raise > 0.0 ? f * smoothstep(0.25, 0.75, g.r) : 0.0);
+        }
         vRel = world.xyz - cameraPosition;
         vec2 dc = world.xz - cameraPosition.xz;
         world.y -= dot(dc, dc) * curvature;
@@ -139,6 +176,9 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       uniform sampler2D sunMap, featureColors, noiseMap, codeTable, holeMask;
       uniform sampler2D aFine, aCoarse, nFine, nCoarse, lFine, lCoarse, sFine, sCoarse, wFine, wCoarse;
       uniform float sunTexel;
+      uniform vec2 floorShade;
+      uniform float hotspot;
+      varying vec2 vCanopy;
       uniform vec4 holeBox;
       uniform int texN;
       varying vec2 vLocal;
@@ -177,12 +217,20 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         vec3 n = vec3(Nm.x, 0.0, Nm.y);
         n.y = sqrt(max(0.0, 1.0 - dot(n.xz, n.xz)));
         float tilt = 0.0;
-        albedo = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
-        vec3 E = L.rgb * irradianceScale;
+        vec3 soiled = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
+        // Raised into the canopy: the canopy's albedo, no soil pattern; on the
+        // ground under it, sun and sky lost by the cover.
+        float canopy = smoothstep(0.0, 0.3, vCanopy.y);
+        albedo = mix(soiled, albedo, canopy);
+        tilt *= 1.0 - canopy;
+        float under = vCanopy.x * (1.0 - canopy);
+        vec3 E = L.rgb * irradianceScale * (1.0 - floorShade.y * under);
         // The shadow: the edge contour of the distance field (128/255 on the edge).
         float s = S - 128.0 / 255.0;
         float fw = max(fwidth(s), 1e-4);
-        E += sunRadiance * max(0.0, dot(n, sunDir) + tilt) * smoothstep(-fw, fw, s);
+        // On the canopy, the share of sunlit crown seen falls as the view turns towards the sun (relative to nadir).
+        float seen = (1.0 - hotspot * (1.0 + dot(normalize(vRel), sunDir)) * 0.5) / (1.0 - hotspot * (1.0 - sunDir.y) * 0.5);
+        E += sunRadiance * max(0.0, dot(n, sunDir) + tilt) * smoothstep(-fw, fw, s) * (1.0 - floorShade.x * under) * mix(1.0, seen, canopy);
         vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
         vec3 color = tonemap(radiance, exposure, toe);
         if (evidenceMix > 0.0) {

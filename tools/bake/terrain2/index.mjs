@@ -20,27 +20,33 @@
 //   box, a 4 m mesh refined to 1 m along the roads, its texture at 2 m; and
 //   `t2-ground-far` over the rest of the tile, 16 m, its texture at 8 m.
 //   The buildings and roads are traced against the same two meshes.
+// - Vegetation (v): class, canopy cover and canopy height (./vegetation.mjs),
+//   at the material's levels; the viewer places its trees on them
+//   (src/shared/terrain2/forest.js, src/terrain2/vegetation/).
 
 import * as THREE from 'three';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spacing, TILE, sampleLevel } from '../../../src/shared/terrain2.js';
 import { SITE_DATA } from '../../../src/shared/config.js';
-import { MP_TERRAIN, values } from '../../../src/shared/params/index.js';
+import { MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
 import { linearToSrgb } from '../export.mjs';
 import { coverage, loadWorldCover } from '../landcover.mjs';
 import { groundCover, loadTerrain, nearHeightAt } from '../parts/terrain.mjs';
 import { roadColour } from '../road.mjs';
 import { boxesRegion, buildLayer, cellRegion, createStore, presentTiles, writeTiles } from './pyramid.mjs';
 import { createBuildCache, createLocalIndex, importGraph } from './cache.mjs';
+import { VEGETATION, vegetationLayer } from './vegetation.mjs';
 
 const FOREST = values(MP_TERRAIN).forest;
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 // Levels each layer stores (k: nodes every 2^k m).
-export const LEVELS = { h: [0, 1, 2, 3, 4, 5, 6, 7], m: [1, 2, 4], l: [3, 5], s: [1, 3] };
+export const LEVELS = { h: [0, 1, 2, 3, 4, 5, 6, 7], m: [1, 2, 4], l: [3, 5], s: [1, 3], v: [2, 4] };
+// The vegetation's own code and parameters, left out of the ground's build key (./vegetation.mjs keeps its own).
+const VEGETATION_CODE = /\/(terrain2\/vegetation\.mjs|terrain2\/forest\.js|terrain2\/vegetation\.js)$/;
 const ROAD_BAND = 16; // m round a road's centreline with 1 m heights
 const NEAR_BAND = 250; // m round the roads and the llaqta with 2 m heights and material
 const FINE = 10; // m round a road's centreline where the occluder is refined to 1 m
@@ -236,6 +242,10 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     return lineCodes.get(key);
   };
   for (const l of roads.lines ?? []) codeOfLine(l.key);
+  // The trees of the forest (src/terrain2/vegetation/), for the readout and the evidence overlay.
+  const vegetationCode = codes.length;
+  codes.push({ key: 't2:cloud-forest', label: 'Cloud forest (trees placed by rule)', kind: 'part', evidence: 'inferred', source: 'planMaestroShm', article,
+    ref: 'Canopy 15–25 m (Plan Maestro); trees placed on the vegetation maps by a seeded pattern' });
   const u8 = (v) => Math.round(Math.min(1, Math.max(0, v)) * 255);
 
   /** Material at (x, z) for nodes s m apart: [r, g, b (sRGB), code, wet, hollow, rock], 0..255. */
@@ -279,7 +289,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   // site passes in `keys`), and the local ones within their window: the
   // roads' design, the llaqta's patch and the painted trail.
   const global = createHash('sha256');
-  for (const f of importGraph([fileURLToPath(import.meta.url)])) global.update(relative(process.cwd(), f)).update('\0').update(readFileSync(f));
+  for (const f of importGraph([fileURLToPath(import.meta.url)], VEGETATION_CODE)) global.update(relative(process.cwd(), f)).update('\0').update(readFileSync(f));
   const raw = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
   global.update(raw(t.hf.h)).update(raw(forest.delta)).update(raw(t.albedo));
   global.update(raw(t.landcover.albedo)).update(raw(t.landcover.cls));
@@ -383,6 +393,15 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     { k: 2, tiles: tilesOf(2, inDetail), compute: cachedTile('m', nodeM) },
     { k: 4, tiles: tilesOf(4, all), compute: cachedTile('m', nodeM) },
   ], F);
+  // Vegetation: cleared along the roads' tread and verge (the trail beyond the box by its painted line).
+  const roadReach = Math.max(...plan.roads.map((r) => r.hw)) + values(ROADS).verge;
+  const roadClear = (x, z) => {
+    if (inBox(D, x, z)) return roadDist(x, z) - roadReach;
+    const p = paintAt(x, z);
+    return p ? p.d - p.l.hw - p.l.verge : 1e9;
+  };
+  const vTiles = vegetationLayer({ t, TB, inHole, HB, estate: keys.estate, roadClear, distanceGrid, store, buildLayer, tilesOf,
+    regions: { near2: (x0, x1, z0, z1) => inDetail(x0, x1, z0, z1) || paintRegion(x0, x1, z0, z1), all }, local: (r, margin) => idx.local(r.x0 - margin, r.x1 + margin, r.z0 - margin, r.z1 + margin), cacheDir });
   const count = (tl) => Object.values(tl).reduce((s, l) => s + l.length, 0);
   console.log(`Terrain v2: heights in ${count(hTiles)} tiles (${Object.entries(hTiles).map(([k, l]) => `${k}: ${l.length}`).join(', ')}), material in ${count(mTiles)}, ${codes.length} codes, ${((Date.now() - tStart) / 1000).toFixed(1)} s`);
 
@@ -641,18 +660,22 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     const codec = createHash('sha256');
     for (const f of [new URL('./pyramid.mjs', import.meta.url), new URL('../../../src/shared/terrain2.js', import.meta.url), new URL('../export.mjs', import.meta.url)]) codec.update(readFileSync(f));
     const opts = { index, codec: codec.digest('hex') };
-    const ground = writeTiles(store, { h: hTiles, m: mTiles }, `${root}/t2`, opts);
+    const ground = writeTiles(store, { h: hTiles, m: mTiles, v: vTiles }, `${root}/t2`, opts);
     const lit = writeTiles(store, { l: lTiles, s: sTiles }, `${dir}/t2`, opts);
     writeFileSync(indexFile, `${JSON.stringify(Object.fromEntries([...index].sort()))}\n`);
     console.log(`Terrain v2: ${ground.files + lit.files} tiles, ${((ground.bytes + lit.bytes) / 1e6).toFixed(2)} MB (heights and material ${(ground.bytes / 1e6).toFixed(2)} MB), ${ground.encoded + lit.encoded} encoded, ${ground.written + lit.written} rewritten, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    const vBytes = Object.entries(vTiles).reduce((a, [k, l]) => a + l.reduce((b, [tx, tz]) => b + statSync(`${root}/t2/v${k}_${tx}_${tz}.bin`).size, 0), 0);
+    console.log(`Terrain v2: vegetation tiles ${(vBytes / 1e3).toFixed(0)} kB`);
     // The llaqta's patch, where the images' ground is not drawn: 7.5 m cells, a bit per cell.
     const bits = new Uint8Array(Math.ceil((hx * hz) / 8));
     for (let i = 0; i < hx * hz; i++) if (holeMask[i]) bits[i >> 3] |= 1 << (i & 7);
     return {
       terrain2: {
         levels: LEVELS,
-        tiles: { h: hTiles, m: mTiles, l: lTiles, s: sTiles },
-        paths: { h: `${rootBase}/t2`, m: `${rootBase}/t2`, l: `${base}/t2`, s: `${base}/t2` },
+        tiles: { h: hTiles, m: mTiles, l: lTiles, s: sTiles, v: vTiles },
+        paths: { h: `${rootBase}/t2`, m: `${rootBase}/t2`, l: `${base}/t2`, s: `${base}/t2`, v: `${rootBase}/t2` },
+        // The forest's parameters (src/shared/terrain2/forest.js reads them) and its feature code.
+        vegetation: { params: VEGETATION, code: vegetationCode },
         codes: codes.map((c) => feature(typeof c === 'string' ? c : c.key) ?? 0),
         bounds: TB, detail: D,
         holes: { x0: HB.x0, z0: HB.z0, cell: HC, width: hx, height: hz, bits: Buffer.from(bits).toString('base64') },

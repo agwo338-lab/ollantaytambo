@@ -183,7 +183,24 @@ layout.
   `src/render/terrainMaterial.js` (reuses bakedMaterial's soil pattern
   without editing it; `?t2rings` tints the rings). Walking, picking and
   labels read `heightAt`, the finest ring's surface from the same values,
-  through a pseudo-collider whose raycast marches over it. v1 stays the
+  through a pseudo-collider whose raycast marches over it. Vegetation
+  (prototype): a third tile layer `v` (levels 2 and 4: canopy cover, stand
+  height at level 4 only, class; `tools/bake/terrain2/vegetation.mjs` from
+  land cover, the llaqta's cleared ring, terrace margins and road verges;
+  params in `src/shared/params/sites/machu-picchu/terrain2/vegetation.js`,
+  its sources in `src/shared/terrain2/sources.js`, both under terrain2 paths
+  so v1's hashes do not see them). The viewer places trees from it in a
+  worker (`src/terrain2/vegetation/`) with the pure `placeTrees`
+  (`src/shared/terrain2/forest.js`, a jittered grid per 6.4 m cell plus an
+  understory tree; the bake is to call the same function for crown
+  shadows): one species in three levels (near mesh, mid mesh, a cut-out
+  impostor atlas rendered at start), one instanced draw each, dithered
+  hand-overs, no blending; beyond 120 m the terrain is raised towards the
+  canopy height (the canopy surface stands for the far forest). Trees are
+  not traced: each instance takes sky and bounce from the light tiles and
+  sun from the sun field at its foot, times occlusion baked once per model
+  (a choice recorded in the params). `?t2veg=0` turns it off, `?t2lod=near|
+  mid|far` forces one level. v1 stays the
   default until v2 is accepted; Ollantaytambo and the corridor are v1.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
