@@ -1,0 +1,302 @@
+# Reconstructing Machu Picchu
+
+The **reconstruction of Machu Picchu** is the model's rendering of the Inca
+llaqta (town) of [Machu Picchu](machu-picchu.md) as it stood in 1520, built
+from three datasets and the published record: a terrestrial laser scan of the
+site made in July 2005, the walls, stairs and buildings that OpenStreetMap
+contributors have traced from aerial imagery, and the Copernicus GLO-30
+elevation model.[^cast][^osm][^copdem] None of them describes the llaqta
+alone. The scan measures the ground in about a third of the site and draws
+none of its walls as lines; the traces draw the walls but carry no heights
+and lie up to several metres off the scan; the elevation model covers
+everything but cannot resolve a terrace. The model therefore draws the
+llaqta as a plan before it builds anything. The traced lines are cleaned into
+one network of walls; each face of the network is given one level, from the
+scan where it sees the face; a retaining wall stands on every edge between
+faces at different levels; and the hillside between the works is fitted to
+the scan's ground. Where the sources disagree the scan prevails over a
+trace, and where two traced lines stand for one wall and the scan cannot
+choose between them, rules drawn from Inca building decide. In the current
+build, 565 of the 721 levelled faces carry a level measured by the scan, and
+the built ground lies within 0.31 m of the scan's ground at the median.
+
+![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
+
+## Sources
+
+### Laser scan
+
+The Instituto Nacional de Cultura, the Center for Advanced Spatial
+Technologies of the University of Arkansas and the Cotsen Institute of
+Archaeology of the University of California, Los Angeles scanned the llaqta
+from six stations on 5–8 July 2005 with an Optech ILRIS-3D scanner. The
+registered cloud holds 78,937,589 points, joined with a global registration
+error of 0.016 m, in the frame of the first scan: it is neither levelled nor
+georeferenced, and the package holds no survey control.[^cast] The model
+levels it by the most common orientation of its floor patches, a tilt of
+1.27°; the two halves of the cloud give the same tilt to within 0.01°, and
+the treads left after it share a residual fall of about 0.5°, so levels more
+than 100 m apart may differ by up to about a metre while levels within one
+sector agree to about 0.1 m. Its plan position is fitted to the traced walls
+and buildings with the scale held at one, since three meshes scanned
+independently in 2009 fit the cloud at scales of 1.0000 to 1.0004. Its
+heights are tied to the elevation model at eleven nodes over open ground
+(standard deviation 1.7 m); on that datum the passage of the first fountain,
+which Wright gives at 2,437 m, reads 2,436.6 to 2,439.5 m.[^wright2021]
+
+Read on a 0.5 m grid, with walls, wall heads and vegetation removed, the scan
+sees the ground in 4.2 of the 11.5 ha inside the site's outline: 82 % of the
+Main Plaza sector, 73 % of the Intihuatana and western terraces, 28 % of the
+eastern agricultural terraces. The plazas and most building floors are seen;
+the dry moat, the narrow stairs, the lower eastern terraces and the
+Torreón's interior are mostly holes. On the agricultural terraces it sees
+the risers well and the treads in strips. Besides the ground, the cloud
+yields the drop across each traced wall at one-metre stations, the floor of
+each building it looks into, and 57 retaining walls and platform edges and
+three stairs that the traces lack. On the Intihuatana hill, where the
+terraces stand 1.5 to 3 m apart, a finer 0.25 m surface yields the heads of
+99 risers, the feet of three slopes and the stair from the Sacred Plaza to
+the summit.
+
+### OpenStreetMap
+
+OpenStreetMap's contributors trace 161 retaining walls inside the site's
+outline, about 5.7 km of wall, 18 stairs, 93 ruined buildings and six other
+building outlines (among them the Guardhouse and the Torreón), and the
+outline of the site itself.[^osm] The traces are drawn from imagery, and
+their placement against the scan varies by sector: the median distance from
+the traced walls and buildings to the scan's wall points is 0.25 to 0.7 m in
+most sectors but 1.1 to 2.2 m in the Sacred Plaza, by the Sacred Rock and on
+the eastern terraces; the sectors are displaced by up to 3 m, and by 6 to
+9 m at the Sacred Rock, in a pattern that makes the traced llaqta about 5 %
+smaller than the scan. The model keeps the traces' frame and reads the scan
+at each point of a trace less its sector's displacement, blended between
+sectors. By OpenStreetMap's convention a retaining wall has its lower side
+on the right of its line. The model checks each wall against the fall of the
+elevation model across it and reverses two drawn the wrong way round; where
+the model is too flat to tell, a wall of a flight of parallel walls takes the
+direction of the flight's summed fall, which reverses six walls on the
+north-east side of the Intihuatana hill that the map draws facing the Main
+Plaza. Most walls of the agricultural terraces, which Wright and
+Valencia give as 4.9 ha, are not traced.[^wright2000]
+
+### Elevation model
+
+The Copernicus GLO-30 model has cells of one arc-second, about 30 m, and is
+a surface model: it records the forest canopy as ground.[^copdem] It smooths
+the ridge under the llaqta, reading the Intihuatana hill, the southern group
+and the slope below the Guardhouse 10 to 15 m below the scan, and against
+the scan its relief is compressed to about 0.69 of the measured relief. In
+the reconstruction it supplies the height datum, the ground beyond the plan
+(moved onto the scan's ground by up to 13 m round the llaqta and fading out
+120 m beyond its outline), and the shape of the ground in the scan's holes,
+where the difference between the scan and the model, blurred over 15 m, is
+carried in from the ground round each hole.
+
+### Published descriptions
+
+Fernando Astete's account of the construction gives the model its premise
+that the plan came before the masonry: the builders cleared the ridge, fixed
+the line of the canal, the plazas and the compounds, kept the largest
+boulders as foundations or shrines, and then built the retaining walls from
+the bottom up, followed by the platforms and terraces, the canal and the
+buildings.[^astete] The sizes of
+the Main Plaza and the Plaza del Pisonay, 90 × 25 m and 35 × 17 m, are his;
+the model draws the Main Plaza's outline to his size between the traced
+walls that bound it, and takes the Pisonay's from OpenStreetMap's
+lawn.[^astete] The batter of the walls, 4° from the vertical, is Puelles's
+measurement on the site's buildings.[^puelles]
+
+## The plan
+
+### Wall network
+
+The 161 traced walls, the 159 lines traced from the scan and the two plaza
+outlines are straightened to within 0.3 m, the scatter of the scan on the
+wall edges, so that walls run straight between corners. Two lines that run
+within 1 m and 15° of each other for at least a metre are one wall drawn
+twice: the line that the scan's step edge follows more closely keeps the
+stretch, and the other yields it. A line that stops up to 2.5 m short of
+another is carried on to it, joined to another loose end at the corner their
+directions make, or returned to the nearest wall behind it; Astete describes
+the llaqta's terraces as ending in returns of masonry, not in slopes of
+earth.[^astete] A tread that no line closes behind its wall is closed by a
+return at each end and a back line where it runs into the hillside, 2 to
+12 m behind the wall. The first pass merges 56 stretches of double-drawn
+wall, 260 m in all; the network draws 57 corners, 166 runs-on and 288
+returns, and 617 tread closures.
+
+Where the scan cannot rank two lines for one wall, three rules decide, each
+a reading of how Inca terraces were laid out. An OpenStreetMap line that
+crosses a line traced from the scan at 5 to 25° stands for the same wall
+where the two lie within 1.5 m, since the walls of one flight run parallel.
+Two terrace walls within 1.6 m and 25° of each other are read against the
+scan across them: where the ground beside one line and the strip between
+them lie level (within 0.25 m) while the other line holds a riser of at least
+0.5 m, the first line is the same wall drawn twice and yields, since a tread
+is laid deep enough to use and a flight takes its drop in whole risers;
+where the scan shows a riser at both, both stand, as on the narrow treads of
+the western flank. Where the scan says nothing, the line nearer the
+direction of the terrace lines within 6 m round it is kept, then the
+straighter one. These rules decide only between candidate lines that already
+stand for one wall: they never move a line, add a wall, or remove one the
+scan shows. In the current build they settle 11 stretches by the scan's
+risers (89 m) and three by the flight's direction (15 m), and decide the
+course of 125 m of built wall.
+
+### Faces and levels
+
+The network divides the worked area into faces: 599 treads, lanes and
+courts, 7 pieces of the two plazas, 115 faces of building platforms, and 17
+faces of open hillside, five of them bare rock. Each of the 99 traced
+buildings stands on a level platform, as Astete describes the platforms
+being built before the houses:[^astete] on the face it lies in, where the
+face is one level within 0.25 m of the floor the scan measures, or else on a
+platform of its own, its outline grown by up to 1.2 m and drawn into the
+network (81 platforms of their own, for 96 of the 99 outlines).
+
+Every levelled face has one level, solved for all faces together by weighted
+least squares. A face the scan sees takes the median of the scan's ground
+over it, weighted by its spread; each plaza is one plane at its measured
+level, and a building platform stands at the floor the scan measures. A face
+the scan does not see is placed by the profiles across its walls, where the
+scan sees the ground on the other side; failing that, by the model's design
+rules: a face stands at least 1.2 m above the field terrace below it, or
+0.3 m above the platform below it, on the side its traced wall holds up, and
+faces behind one wall share its level; only the unmeasured face moves to meet
+a rule. The hillside under a face, which in the scan's holes is the
+elevation model's shape, counts as a weak prior. Neighbouring faces within
+0.25 m of each other are made one level. Where the scan shows one face on two
+levels at least 0.5 m apart along a line no trace draws, and the split
+explains at least 60 % of the face's spread, a straight line is fitted along
+the step and the face is divided: 79 such lines, about 1 km. Of the 721
+levelled faces, 565 take their level from the scan, 89 from the design
+rules and 67 from the prior alone.
+
+### Walls and stairs
+
+Every edge of the network between two faces whose levels differ by more than
+0.25 m is a retaining wall exactly as high as the step, its face to the lower
+side; a traced edge between two faces at one level is not built. Where a face
+meets the hillside along an edge no line traces, a cut wall holds the
+hillside where it stands more than 1 m above the face, and a return wall ends
+the face where the scan sees the ground more than 2 m below it; elsewhere the
+face meets the hillside in a bank. A face more than 1 m above bare rock is
+held by a wall founded on the rock; rock standing above a face holds itself.
+The walls are battered 4° and built of coursed granite.[^puelles] The
+build has 1,132 wall pieces, 11.4 km of wall; of their length about 2.7 km
+is under 1 m high, 3.5 km 1 to 2 m, 2.6 km 2 to 3 m, 1.5 km 3 to 4 m,
+0.9 km 4 to 6 m and 0.3 km higher.
+
+The 23 stairs (the 18 traced, the four from the scan and the last stretch of
+the Inca Trail inside the works) follow their traced axes, with landings on
+the treads they cross and flights at the walls, no steeper than 0.75 in rise
+over run, in steps of 0.2 m, and a coursed side wall each side.
+
+### Hillside and rock
+
+The ground between the works is one surface fitted on the 0.5 m grid. Each
+node is drawn to the scan's ground, smoothed over a metre, with a weight of 8
+where the scan sees the ground and 0.15 three metres into a hole, and tied to
+its neighbours as a membrane, so that a hole is filled by the smoothest
+surface between the measured ground round it and the elevation model's
+facets do not stand as mounds. The walls bound it: the surface stays below
+the head of every wall it lies before and above the face below every cut
+wall it lies behind, except where the scan sees the ground otherwise.
+
+The surface is then classed. Where the scan sees ground steeper than 45°
+over 10 m² or more, clear of the masonry, it is granite outcrop, on the
+reasoning that earth and rubble fill do not stand that steep. A face the
+scan sees whole but never as ground, whose lowest surface is that steep, is
+rock too; the east face of the Intihuatana hill above the Main Plaza, which
+falls at 63° with no treads, no vegetation and the strongest laser returns
+on the hill, is the largest. The llaqta was built on a granite boulder field.[^astete] Ground
+within a bank's reach of a face's open edge, or steeper than about 31°, is
+grass and scrub; gentler ground is grass; small courts the works enclose are
+trodden lanes. Inside the site's outline the hillside covers 4.3 ha: 1.76 ha
+of grass, 2.35 ha of banks, 0.18 ha of rock and 0.01 ha of lanes.
+
+## Provenance and fit
+
+![Plan of the llaqta, its walls coloured by what placed each line and its ground by what set each level](figures/llaqta-sources.svg "Figure 2. The source plan of the current build. Walls are coloured by what placed their line (OpenStreetMap, the scan, a line fitted to a step in the scan, a design tie-break, a closure, the hillside and rock rules, or an outline of a platform or plaza); faces and hillside by what set their level. Shares are of the built wall and of the area inside the site's outline. The bake draws the plan from the build itself, so it changes with the model.")
+
+Of the 11.4 km of built wall, 42 % follows an OpenStreetMap trace, 10 % an
+edge traced in the scan and 6 % a line fitted to a step in the scan; 21 % is
+the outline of a building platform or plaza, 12 % a closure drawn by the
+network, 8 % a cut, return or rock wall set by the hillside and rock rules,
+and 1 % a line chosen by a design tie-break. Of the 11.5 ha inside the
+site's outline, 27 % carries a level measured by the scan and 18 % is
+hillside on the scan's own ground; 4 % is levelled by the design rules,
+19 % takes the elevation model's shape in the scan's holes, 3 % is rock and
+banks, 2 % stairs, and 27 % lies beyond the worked plan, on the elevation
+model moved onto the scan.
+
+Measured against the scan, the built ground lies within 0.31 m of the scan's
+ground cells at the median (28,414 cells; 10 % of them more than 1.0 m above
+the scan and 10 % more than 1.5 m below), from 0.15 m in the Sacred Plaza
+sector to 0.68 m in the southern group. The 68 building floors and plazas the
+scan measures stand at their measured levels. Along the traced walls, at the
+scan's 5,113 stations, the ground above a wall lies within 0.60 m of the scan
+and the ground below within 0.56 m at the median. Measured at the positions
+of the traced lines, the treads above them are 0.86 m off at the median and
+the risers 1.3 m lower than the scan's: a traced line that yields to the
+scan's riser beside it is scored where it was drawn, not where the wall
+stands.
+
+The network's own quality is measured on its lines. The 320 traced lines
+run side by side, one wall drawn twice, for 300 m; after cleaning the
+network keeps 133 m of such doubling and the built walls 150 m, in 76 pairs.
+Of the built walls' ends, 92 stop short of another wall ahead of them, and
+64 pieces are shorter than 1.5 m. The hillside stands above the head of the
+wall before it along 67 m of wall, everywhere on ground the scan measures,
+and nowhere is it heaped more than 0.5 m above a wall's foot.
+
+## Open questions and known faults
+
+**Registration.** The traced walls lie more than a metre from the scan's
+wall edges for about half of them, and by 2.2 m at the median in the Sacred
+Plaza; readings across those walls mix two levels. Whether the 0.5° fall
+left in the treads after levelling is drainage or an error of levelling is
+not known, and the relief of the scan as a whole, which puts the southern
+group 30 m and the upper agricultural terraces 30 to 40 m above the Main
+Plaza, 10 to 15 m more than the elevation model, has no independent check.
+
+**The scan's holes.** In the dry moat, the lower eastern terraces, the
+ground below the Guardhouse and the narrow ridges between the eastern
+houses, the levels rest on the design rules and the elevation model's shape,
+and the hillside keeps the model's relief, which may be rock, fill or slope.
+Between the main gate and the Guardhouse the scan shows terrace steps that
+neither source traces; those its ground cells leave out, under plants and on
+the flights, are not fitted as lines.
+
+**The Intihuatana hill.** The tier east of the stair to the summit falls in
+steps of 0.5 to 0.8 m every half metre; it is modelled as bare rock, and
+whether it was a second stair, a revetment or rubble is unresolved. How many
+terraces the hill's truncated pyramid has on each side is not known, nor
+whether the two flights Reinhard shows, one to the enclosure's main entrance
+and a wider one lower and to the right, are both the stair the scan
+shows.[^reinhard]
+
+**Walls and levels.** Along 67 m of wall the scan sees the hillside above
+the wall's head; whether the face's level, the wall's direction or a low
+parapet is at fault is open. The raised terraces at the Main Plaza's edges,
+whose treads stand 1.7 to 3.2 m above its lawn, are built as platforms inside
+the plaza's outline; how many levels the plaza had is not settled. A strip
+about 3 m wide between the platforms of the southern group, which the scan
+shows about 5 m below the platform edge beside it, is built as a passage;
+whether it was a passage, a drain or a terrace is not known.
+
+**Cover.** What covered the open ground between the works in May 1520, kept
+grass, scrub or trodden earth, is not recorded; the model grasses it in the
+colour of the site's lawns today.
+
+## References
+
+[^cast]: Instituto Nacional de Cultura; Center for Advanced Spatial Technologies, University of Arkansas; Cotsen Institute of Archaeology, UCLA (2005). Machu Picchu 2005: Optech ILRIS-3D terrestrial laser scans of the llaqta, registered cloud MP2005_GR.txt, with the scan matrices and metadata. tDAR doi:10.6067/XCV8H70GPJ. CC BY-NC 3.0.
+[^osm]: OpenStreetMap contributors. Ways tagged barrier=retaining_wall, highway=steps, building=ruins and building=yes, and the site outline (way 157376572), round Machu Picchu, retrieved 10 December 2026; licensed under the Open Database License 1.0. The convention for retaining walls is on the wiki page Tag:barrier=retaining_wall.
+[^copdem]: Copernicus DEM GLO-30. European Space Agency and Airbus. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model
+[^astete]: Astete Victoria, José Fernando (2020). "Llaqta de Machupicchu: sacralidad y proceso constructivo". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 313–325.
+[^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
+[^wright2000]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil" (chs. 2 and 5). In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–352.
+[^reinhard]: Reinhard, Johan (2020). "Machu Picchu: el centro sagrado". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 289–311; fig. 8, p. 296.
+[^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.

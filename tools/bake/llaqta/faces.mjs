@@ -224,25 +224,27 @@ export function solveLevels(faces, N, { profiles = new Map(), weight, P }) {
   const data = (i, y, w) => { A[i][i] += w; rhs[i] += w * y; };
   const diff = (a, b, w, t) => { A[a][a] += w; A[b][b] += w; A[a][b] -= w; A[b][a] -= w; rhs[a] += w * t; rhs[b] -= w * t; };
   const measured = new Float64Array(n), scanned = new Uint8Array(n);
+  // (Each face records what set its level, for the source plan, ./sources.mjs:
+  // levelFrom, and riserHeld or tied where a rule placed it from a neighbour.)
   lv.forEach((f, i) => {
-    f.fixed = null;
+    f.fixed = null; f.levelFrom = null; f.riserHeld = false; f.tied = false;
     // A level the edits file sets (data/sites/machu-picchu/features/llaqta-edits.json).
-    if (Number.isFinite(f.forced)) { f.fixed = f.forced; data(i, f.forced, 1e6); measured[i] = 1e6; return; }
-    if (f.kind === 'pad' && Number.isFinite(f.pad.y)) { f.fixed = f.pad.y; data(i, f.pad.y, 1e6); measured[i] = 1e6; return; }
+    if (Number.isFinite(f.forced)) { f.fixed = f.forced; data(i, f.forced, 1e6); measured[i] = 1e6; f.levelFrom = 'edit'; return; }
+    if (f.kind === 'pad' && Number.isFinite(f.pad.y)) { f.fixed = f.pad.y; data(i, f.pad.y, 1e6); measured[i] = 1e6; f.levelFrom = f.pad.measured ? 'pad-measured' : 'pad-fitted'; return; }
     // A plaza is one plane: every face of it at the plaza's measured level.
-    if (f.kind === 'plaza' && Number.isFinite(f.plaza.y)) { f.fixed = f.plaza.y; data(i, f.plaza.y, 1e6); measured[i] = 1e6; return; }
+    if (f.kind === 'plaza' && Number.isFinite(f.plaza.y)) { f.fixed = f.plaza.y; data(i, f.plaza.y, 1e6); measured[i] = 1e6; f.levelFrom = 'plaza'; return; }
     // The scan over the face.
     const s = f.scan;
     // (A small face the scan sees tightly counts too: the narrow treads of the flanks.)
     if ((s.n >= P.measured[0] && (s.cover >= P.measured[1] || s.n >= 5 * P.measured[0])) || (s.n >= 3 && s.p90 - s.p10 < 0.5)) {
       const w = Math.min(1, s.n / 40) * weight(s.p10, s.p90);
-      data(i, s.median, w); measured[i] += w; scanned[i] = 1;
+      data(i, s.median, w); measured[i] += w; scanned[i] = 1; f.levelFrom = 'scan';
     }
     // Beside the rock, unseen as ground: the lowest surface over the face
     // (as a measurement spreading a metre).
     else if (f.nearRock && s.n < 3 && f.steep.seenAll >= P.measured[0] / 2 && Number.isFinite(f.steep.median)) {
       const w = Math.min(1, f.steep.seenAll / 40) * weight(f.steep.median - 0.5, f.steep.median + 0.5);
-      data(i, f.steep.median, w); measured[i] += w; scanned[i] = 1;
+      data(i, f.steep.median, w); measured[i] += w; scanned[i] = 1; f.levelFrom = 'rock-surface';
     }
     // The hillside, weakly.
     if (Number.isFinite(f.hill.median)) data(i, f.hill.median, P.prior * Math.sqrt(Math.max(1, f.samples)));
@@ -260,7 +262,7 @@ export function solveLevels(faces, N, { profiles = new Map(), weight, P }) {
       const pr = profiles.get(ei);
       // The profile across the wall where the scan does not see the face itself
       // (on the narrow flights a profile can read the next tread behind).
-      if (iu !== undefined && pr && !scanned[iu]) data(iu, pr.upper, pr.w * L / 10);
+      if (iu !== undefined && pr && !scanned[iu]) { data(iu, pr.upper, pr.w * L / 10); faces[up].levelFrom ??= 'profile'; }
       if (iu !== undefined && id !== undefined) {
         pairs.push({ iu, id, L, use: t.tag.use, pr });
         // The scan's riser, where the ground before the wall agrees with the face below.
@@ -268,7 +270,10 @@ export function solveLevels(faces, N, { profiles = new Map(), weight, P }) {
         // Where the scan sees one of the two, the riser places the other: it
         // counts at most a share of that face's own measurement (as the ties).
         const seen = scanned[iu] ? measured[iu] : scanned[id] ? measured[id] : Infinity;
-        if (pr?.riser != null && !(scanned[iu] && scanned[id]) && !(fd.scan.n >= P.measured[0] && Math.abs(fd.scan.median - pr.lower) > 1)) diff(iu, id, Math.min(pr.wr * L / 10, P.tie[1] * seen), pr.riser);
+        if (pr?.riser != null && !(scanned[iu] && scanned[id]) && !(fd.scan.n >= P.measured[0] && Math.abs(fd.scan.median - pr.lower) > 1)) {
+          diff(iu, id, Math.min(pr.wr * L / 10, P.tie[1] * seen), pr.riser);
+          if (scanned[iu] !== scanned[id]) faces[scanned[iu] ? down : up].levelFrom ??= 'profile';
+        }
       }
       break;
     }
@@ -288,6 +293,7 @@ export function solveLevels(faces, N, { profiles = new Map(), weight, P }) {
     const L = Math.hypot(N.V[e.a].x - N.V[e.b].x, N.V[e.a].z - N.V[e.b].z);
     const cap = Math.max(measured[a], measured[b]) > 0 ? P.tie[1] * Math.max(measured[a], measured[b]) : Infinity;
     diff(a, b, Math.min(P.tie[0] * L, cap), 0);
+    if ((measured[a] > 0) !== (measured[b] > 0)) faces[measured[a] > 0 ? fr : fl].tied = true;
   });
   // Least risers, where the scan does not measure both faces: penalties added
   // while broken, moving only the face it does not measure.
@@ -322,6 +328,7 @@ export function solveLevels(faces, N, { profiles = new Map(), weight, P }) {
         added++; }
     }
     if (!added) break;
+    for (const c of active.values()) for (const j of c.one !== undefined ? [c.one] : [c.a, c.b]) lv[j].riserHeld = true;
     for (let k = 0; k < 10; k++) {
       for (const c of active.values()) if (c.one !== undefined) c.t = x[c.by] + c.d;
       const y = solve([...active.values()]);

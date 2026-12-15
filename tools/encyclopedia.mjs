@@ -1,11 +1,15 @@
 // Publishes encyclopedia/**/*.md as static HTML with the site, at
 // /encyclopedia/<article>.html (README.md becomes index.html). Articles sit in
 // subfolders by subject (a site, the Inca, the model) but publish flat, so
-// their names must be unique; links between them are rewritten to match. A
-// Vite plugin: the dev server renders articles on request; the build emits
-// them as files.
+// their names must be unique; links between them are rewritten to match.
+// Images an article embeds (`![alt](figures/x.svg "caption")`, a relative
+// path) publish flat too, at /encyclopedia/figures/<name>, so their names
+// must be unique as well; an image alone in its paragraph becomes a figure,
+// its title the caption. A Vite plugin: the dev server renders articles and
+// serves their images on request; the build emits them as files.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename } from 'node:path';
 import MarkdownIt from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 
@@ -25,6 +29,32 @@ md.renderer.rules.link_open = (tokens, i, options, env, self) => {
   }
   return defaultLink(tokens, i, options, env, self);
 };
+// Images: relative sources point at the published figures; an image alone in
+// its paragraph is a figure with its title as the caption, linked to the
+// image at full size.
+const IMAGE = /\.(svg|png|jpe?g|webp)$/i;
+const figureSrc = (src) => {
+  if (!src || /^[a-z]+:|^\//i.test(src)) return src;
+  if (!images().has(basename(src))) throw new Error(`encyclopedia: image ${src} not found under encyclopedia/`);
+  return `figures/${basename(src)}`;
+};
+md.core.ruler.push('figures', (state) => {
+  const t = state.tokens;
+  for (let i = 1; i + 1 < t.length; i++) {
+    if (t[i].type !== 'inline' || t[i - 1].type !== 'paragraph_open' || t[i + 1].type !== 'paragraph_close') continue;
+    const kids = t[i].children ?? [];
+    if (kids.length !== 1 || kids[0].type !== 'image') continue;
+    kids[0].meta = { figure: true };
+    t[i - 1].hidden = true; t[i + 1].hidden = true;
+  }
+});
+md.renderer.rules.image = (tokens, i, options, env, self) => {
+  const tk = tokens[i], src = figureSrc(tk.attrGet('src')), alt = self.renderInlineAsText(tk.children, options, env), title = tk.attrGet('title');
+  const e = md.utils.escapeHtml;
+  const img = `<img src="${e(src)}" alt="${e(alt)}" loading="lazy" />`;
+  if (!tk.meta?.figure) return img;
+  return `<figure><a href="${e(src)}">${img}</a>${title ? `<figcaption>${e(title)}</figcaption>` : ''}</figure>\n`;
+};
 
 const STYLE = `
   body { margin: 0; background: #f7f4ee; color: #222; font: 17px/1.6 Georgia, 'Times New Roman', serif; }
@@ -41,6 +71,9 @@ const STYLE = `
   code { font-size: .88em; background: #ebe5da; padding: 0 .2em; }
   pre code { display: block; padding: .6rem; overflow-x: auto; }
   .footnotes { font-size: .9rem; }
+  figure { margin: 1.5rem 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid #ddd6ca; background: #fff; }
+  figcaption { font-size: .88rem; line-height: 1.45; color: #444; margin-top: .45rem; }
 `;
 
 /** Article slug → path under encyclopedia/, README included. */
@@ -59,6 +92,23 @@ function index() {
   walk('');
   return out;
 }
+
+/** Image file name → path under encyclopedia/ (published flat, at figures/<name>). */
+function images() {
+  const out = new Map();
+  const walk = (rel) => {
+    for (const f of readdirSync(new URL(rel, DIR))) {
+      if (statSync(new URL(rel + f, DIR)).isDirectory()) walk(`${rel}${f}/`);
+      else if (IMAGE.test(f)) {
+        if (out.has(f)) throw new Error(`encyclopedia: two images named ${f}`);
+        out.set(f, rel + f);
+      }
+    }
+  };
+  walk('');
+  return out;
+}
+const MIME = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 
 /** Slugs of the articles, without extension, README included. */
 export function articles() {
@@ -96,6 +146,14 @@ export function encyclopediaPlugin() {
     name: 'encyclopedia',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        const fig = req.url?.match(/^\/encyclopedia\/figures\/([^/?#]+)/);
+        if (fig) {
+          const path = images().get(decodeURIComponent(fig[1]));
+          if (!path) return next();
+          res.setHeader('Content-Type', MIME[path.split('.').pop().toLowerCase()]);
+          res.end(readFileSync(new URL(path, DIR)));
+          return;
+        }
         const m = req.url?.match(/^\/encyclopedia\/([\w-]*?)(?:\.html)?\/?(?:[?#].*)?$/);
         if (!m) return next();
         const slug = !m[1] || m[1] === 'index' ? 'README' : m[1];
@@ -108,6 +166,7 @@ export function encyclopediaPlugin() {
       for (const slug of articles()) {
         this.emitFile({ type: 'asset', fileName: `encyclopedia/${fileName(slug)}`, source: renderArticle(slug) });
       }
+      for (const [name, path] of images()) this.emitFile({ type: 'asset', fileName: `encyclopedia/figures/${name}`, source: readFileSync(new URL(path, DIR)) });
     },
   };
 }

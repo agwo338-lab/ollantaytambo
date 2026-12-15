@@ -33,7 +33,8 @@
 //    stairs (landings on the treads, flights at the walls) cross between
 //    faces; a step between faces where no wall stands is closed by a strip
 //    of earth.
-// 6. A quality gate (./lint.mjs) and a plan (SVG) of the faces and walls.
+// 6. A quality gate (./lint.mjs), a plan (SVG) of the faces and walls, and a
+//    plan of what each wall and face comes from (./sources.mjs).
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import * as THREE from 'three';
@@ -49,6 +50,7 @@ import { classify, HILL, solveMembrane, wallBounds } from './hillside.mjs';
 import { outcropBlocks } from './outcrop.mjs';
 import { lintFaces, lintHillside, lintHillsideText, lintLines, lintText } from './lint.mjs';
 import { buildNetwork, closeTreads } from './network.mjs';
+import { sourcePlan } from './sources.mjs';
 import { closestOnSeg, inRings, intersect, length, SegGrid } from './planar.mjs';
 import { wallMesh } from './walls.mjs';
 
@@ -63,8 +65,9 @@ const dist2 = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
  * @param o.net the scan's levels (../parts/llaqta.mjs, measuredLevels)
  * @param o.edits { drop, keep, free: Set<key>, level: [{ key, x, z, y }] }
  * @param o.colour (x, z, L, blend) => { albedo, id } (L: designed ground or null)
+ * @param o.labels [{ name, x, z }] names for the source plan
  */
-export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas = [], claims = [], net, edits = {}, P, colour, log = 'llaqta' }) {
+export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas = [], claims = [], net, edits = {}, P, colour, labels = [], log = 'llaqta' }) {
   const t0 = Date.now();
   const M = net.M, hill = net.hill, weight = net.weight;
   const NP = P.network;
@@ -79,7 +82,10 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   for (const w of walls) lines.push({ key: w.key, cls: 'terrace', pts: w.points, use: w.use, above: w.above, src: w.src, quality: qualityOf(w.points) });
   for (const p of plazas) lines.push({ key: p.key, cls: 'plaza', pts: p.ring, closed: true });
   const later = { keep: edits.keep, free: edits.free };
-  const N1 = buildNetwork({ lines, P: NP, edits });
+  // Every network drawn, for the source plan (the merges each one settled).
+  const networks = [];
+  const network = (o) => { const n = buildNetwork(o); networks.push(n); return n; };
+  const N1 = network({ lines, P: NP, edits });
   // (A slope's foot holds no tread behind it: it bounds the faces only.)
   const foot = new Set(walls.filter((w) => w.above === 'hillside').map((w) => w.key));
   const tw = N1.pieces.filter((l) => l.cls === 'terrace' && !foot.has(l.key));
@@ -98,7 +104,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const shut = N1.F.faces.filter((f) => f.area < TP.shut);
   const closed = (x, z) => plazas.some((p) => inRing(p.ring, x, z)) || shut.some((f) => x >= f.box.x0 && x <= f.box.x1 && z >= f.box.z0 && z <= f.box.z1 && inRings(f.rings, x, z));
   const treads = closeTreads(tw, others, { levelAt, hill, cut: TP.cut, closed, MIN: TP.depth[0], MAX: TP.depth[1], minOpen: TP.minOpen[0] });
-  const N2 = buildNetwork({ lines: [...tw, ...others, ...treads], P: NP, edits: later, scan: (x, z) => M.at(x, z) });
+  const N2 = network({ lines: [...tw, ...others, ...treads], P: NP, edits: later, scan: (x, z) => M.at(x, z) });
   // Walls still open above (dangling, or the outside on their upper side): closed again, down to short stretches.
   const openKeys = new Set();
   N2.E.forEach((e, ei) => {
@@ -110,7 +116,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const more = closeTreads(tw.filter((w) => openKeys.has(w.key)), [...others, ...tw.filter((w) => !openKeys.has(w.key)), ...treads],
     { levelAt, hill, cut: TP.cut, MIN: TP.depth[0], MAX: TP.depth[1], minOpen: TP.minOpen[1] });
   const base = [...tw, ...others, ...treads, ...more];
-  let N = buildNetwork({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
+  let N = network({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
 
   // --- 2. Faces and levels ------------------------------------------------------------
   const FP = P.faces;
@@ -147,7 +153,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const more = fitSteps(faces, (x, z) => M.at(x, z), P.split).map((l) => ({ ...l, key: `${round}-${l.key}`, use: faces[l.face].use ?? 'platform', quality: qualityOf(l.pts) }));
     if (!more.length) break;
     splits.push(...more); base.push(...more);
-    N = buildNetwork({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
+    N = network({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
     ({ faces, levels } = levelFaces(N, []));
   }
   // A face beside the rock that runs out over it: split where the scan's
@@ -162,7 +168,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const more = fitSteps(faces.filter((f) => nextToRock.has(f.id)), (x, z) => M.atAll(x, z), P.split).map((l) => ({ ...l, key: `rock-${l.key}`, use: faces[l.face].use ?? 'platform' }));
     if (more.length) {
       splits.push(...more); base.push(...more);
-      N = buildNetwork({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
+      N = network({ lines: base, P: NP, edits: later, scan: (x, z) => M.at(x, z) });
       ({ faces, levels } = levelFaces(N, []));
     }
   }
@@ -227,7 +233,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     return { key: g[0].key, rings: [ring], claims: g.map((c) => c.ring), y, members: g.map((c) => c.key), measured: m.length > 0 };
   });
   const padLines = pads.map((p) => ({ key: p.key, cls: 'pad', pts: p.rings[0], closed: true }));
-  N = buildNetwork({ lines: [...base, ...padLines], P: NP, edits: later, scan: (x, z) => M.at(x, z) });
+  N = network({ lines: [...base, ...padLines], P: NP, edits: later, scan: (x, z) => M.at(x, z) });
   ({ faces, levels } = levelFaces(N, pads));
   faceAt = faceIndex(faces);
   // The rock (faces.mjs, describeFaces: f.rock) keeps the scan's lowest
@@ -863,6 +869,16 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     mkdirSync(`baked/${SITE.id}`, { recursive: true });
     writeFileSync(`baked/${SITE.id}/llaqta-plan.svg`, planSvg({ area, N, faces, levels, chains, stairs }));
   } catch (e) { console.warn(`${log}: plan not written (${e.message})`); }
+  try {
+    const src = sourcePlan({
+      area, N, faces, chains, stairs, claims, labels, merged: networks.flatMap((n) => n.lines),
+      wallAt: (c, s) => wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, s))]],
+      grid: { nx, nz, X, Z, S, used: (k) => used[k] === 1, own, hill: onHill, cls: hillCls, bankW, seen: dEv },
+      reach: Math.max(NP.merge[0], NP.tread?.[0] ?? 0, NP.oblique?.[2] ?? 0) + 0.25,
+    });
+    console.log(`${log}: ${src.text}`);
+    writeFileSync(`baked/${SITE.id}/llaqta-sources.svg`, src.svg);
+  } catch (e) { console.warn(`${log}: source plan not written (${e.message})`); }
 
   // Traced walls with the level of the faces above them (the cast tools' runs).
   const runs = walls.map((w) => {

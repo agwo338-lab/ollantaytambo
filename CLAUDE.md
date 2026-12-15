@@ -117,7 +117,10 @@ layout.
   walls' heads and feet and classed grass, bank, rock (with jointed blocks,
   `llaqta/outcrop.mjs`) or lane; the bake prints a lint of the network,
   walls and hillside (ground over heads, heaped at feet, unclassified) and
-  writes `baked/machu-picchu/llaqta-plan.svg`.
+  writes `baked/machu-picchu/llaqta-plan.svg`, and `llaqta-sources.svg`, the
+  plan coloured by what decided each wall and level
+  (`tools/bake/llaqta/sources.mjs`); `npm run figures` copies it, with the
+  flow diagram it draws, into `encyclopedia/machu-picchu/figures/`.
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.
@@ -271,7 +274,9 @@ the index in `encyclopedia/README.md` when adding an article. Articles sit in
 folders by subject (one per site, `inca/`, `model/`) but publish flat, so
 their file names must be unique; link between them with relative paths
 (`../inca/inca-architecture.md`). The build
-publishes the articles as HTML (`tools/encyclopedia.mjs`); parts link to
+publishes the articles as HTML (`tools/encyclopedia.mjs`), with the images
+they embed (`![alt](figures/x.svg "caption")`, published flat at
+`/encyclopedia/figures/`, so image names are unique too); parts link to
 them through their `article` field, which the viewer shows in its side panel (Q) for the place the player stands in.
 
 ## Visual design

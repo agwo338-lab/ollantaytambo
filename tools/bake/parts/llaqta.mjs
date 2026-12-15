@@ -190,6 +190,9 @@ export function llaqtaParts({ area }) {
     // level face or pad (its floor, for the buildings' stage: `floors`).
     plazas: plazas.filter((f) => !net.uneven.has(f.key)).map((f) => ({ key: f.key, ring: f.ring, y: net.pads.get(f.key)?.y })),
     claims: claims.map((f) => ({ key: f.key, ring: f.ring })),
+    // Names on the source plan: the named outlines (their centroids).
+    labels: [...plazas.filter((f) => !net.uneven.has(f.key)), ...claims].filter((f) => f.label && f.label !== 'Building').map((f) => ({
+      name: f.label.replace(/\s*\(.*\)$/, ''), x: f.ring.reduce((s, p) => s + p.x, 0) / f.ring.length, z: f.ring.reduce((s, p) => s + p.z, 0) / f.ring.length })),
     P: {
       network: { straighten: PL.straighten, merge: PL.merge, oblique: PL.oblique, tread: PL.tread, flight: PL.flight, close: PL.close[0], snap: PL.close[1], stub: PL.stub, face: PL.face },
       treads: { cut: P.ground.cut, depth: PL.treads, minOpen: PL.open, shut: PL.shut },
