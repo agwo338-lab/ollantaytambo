@@ -230,6 +230,29 @@ Keep `log/YYYY-MM-DD.md`, one file per day (see `log/README.md`): append an
 entry for each piece of work with what changed, why, decisions and rejected
 options, open threads and commit hashes. Do not rewrite past days.
 
+## Working as an agent
+
+Delegated work runs in a git worktree. The brief names a base commit, a
+port, today's log file and a range of open-question numbers.
+
+- Set up in one call from the worktree's root:
+  `node tools/dev/agent-setup.mjs --base <sha> --bake <targets> --port <port>`.
+  Worktrees are created from main, not the working branch; the script resets
+  to the base, links `node_modules`, copies the main checkout's bakes (in
+  full for the targets you will rebake, view-only for the rest), says which
+  copies are stale against your tree, and starts vite. Do not copy bakes or
+  start vite by hand.
+- Run git only inside your worktree; never against the main checkout. Read
+  the main checkout's files if you need them, never write there.
+- Long commands (bakes) run in the background; wait for their completion
+  notification or use Monitor. `sleep` is refused.
+- Playwright and Chromium are global: scripts outside the repo need
+  `NODE_PATH=$(npm root -g)`; launch with `['--use-gl=angle',
+  '--use-angle=swiftshader', '--enable-unsafe-swiftshader']` for WebGL.
+- Open questions you add take numbers from the range in your brief; log
+  entries go in the day's file as a new section. Both files merge as union
+  (`.gitattributes`), so append, do not reorder.
+
 ## Tests
 
 Keep tests few. Test only logic that is subtle, stable and not exercised by
