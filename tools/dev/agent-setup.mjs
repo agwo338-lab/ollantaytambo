@@ -79,7 +79,8 @@ for (const id of targets) {
       const rel = p.slice(src.length + 1);
       if (!rel) return true;
       const top = rel.split('/')[0];
-      if (top === 'cache' || p.endsWith('.bin')) return false;
+      // Light caches (light.bin, light-cells.bin) stay behind; terrain v2's tiles (t2/*.bin) are what it draws.
+      if (top === 'cache' || /(^|\/)light[^/]*\.bin$/.test(rel)) return false;
       if (statSync(p).isDirectory() && rel === top && /^\d{4}-/.test(top)) return moments.has(top);
       return true;
     },
@@ -106,10 +107,17 @@ const port = opt('port');
 if (port) {
   const logDir = opt('log') ?? here;
   mkdirSync(logDir, { recursive: true });
+  // A server this script started before (a re-run, e.g. after editing
+  // vite.config.js) is stopped first: its whole process group (npx, vite).
+  const pidFile = join(logDir, `vite-${port}.pid`);
+  if (existsSync(pidFile)) {
+    try { process.kill(-Number(readFileSync(pidFile, 'utf8')), 'SIGTERM'); say('vite: stopped the server started before'); } catch { /* gone */ }
+    for (let i = 0; i < 20 && await fetch(`http://localhost:${port}/`).then(() => true, () => false); i++) await new Promise((r) => setTimeout(r, 250));
+  }
   const out = openSync(join(logDir, `vite-${port}.log`), 'a');
   const child = spawn('npx', ['vite', '--port', port, '--strictPort'], { cwd: here, detached: true, stdio: ['ignore', out, out] });
   child.unref();
-  writeFileSync(join(logDir, `vite-${port}.pid`), String(child.pid));
+  writeFileSync(pidFile, String(child.pid)); // the process group's id: kill -- -<pid> stops it
   let ok = false;
   for (let i = 0; i < 60 && !ok; i++) {
     await new Promise((r) => setTimeout(r, 500));

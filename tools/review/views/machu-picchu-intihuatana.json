@@ -1,0 +1,14 @@
+{
+  "site": "machu-picchu",
+  "note": "The Intihuatana hill from the plazas round it, its stair, in plan and oblique.",
+  "views": [
+    {"name": "sacred-plaza-to-hill", "x": 25, "z": 25, "up": 3.3, "yaw": 0.558, "pitch": 0.15, "note": "the hill from the Sacred Plaza"},
+    {"name": "main-plaza-west", "x": 42, "z": -18, "up": 3.3, "yaw": 1.5708, "pitch": 0.17, "note": "from the Main Plaza, west"},
+    {"name": "main-plaza-north-west", "x": 40, "z": -55, "up": 3.3, "yaw": 2.29, "pitch": 0.15, "note": "from the Main Plaza, north-west"},
+    {"name": "north-east-flank", "x": 18, "z": -52, "up": 3.3, "yaw": 2.356, "pitch": 0.22, "note": "its north-east flank"},
+    {"name": "summit-stair-down", "x": 6, "z": -10, "up": 3.3, "yaw": 3.1416, "pitch": -0.4, "note": "from the summit down the stair"},
+    {"name": "stair-walk", "x": 8.5, "z": 5, "up": 3.3, "yaw": 0.18, "pitch": 0.28, "note": "the stair at walking height"},
+    {"name": "plan", "x": -5, "z": -15, "up": 76.6, "yaw": 0, "pitch": -1.5698, "note": "plan"},
+    {"name": "south-east-oblique", "x": 40, "z": 30, "up": 29.6, "yaw": 0.73, "pitch": -0.42, "note": "oblique from the south-east"}
+  ]
+}

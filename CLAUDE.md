@@ -241,11 +241,17 @@ port, today's log file and a range of open-question numbers.
   to the base, links `node_modules`, copies the main checkout's bakes (in
   full for the targets you will rebake, view-only for the rest), says which
   copies are stale against your tree, and starts vite. Do not copy bakes or
-  start vite by hand.
+  start vite by hand. If main does not have the script yet, run the base's:
+  `git show <sha>:tools/dev/agent-setup.mjs | node --input-type=module - --base <sha> ...`.
+  Run it again (with `--port`) to restart vite, e.g. after editing
+  `vite.config.js`.
 - Run git only inside your worktree; never against the main checkout. Read
   the main checkout's files if you need them, never write there.
 - Long commands (bakes) run in the background; wait for their completion
   notification or use Monitor. `sleep` is refused.
+- Screenshots, contact sheets, the llaqta's numbers and the "other sites
+  unchanged" hashes: use `tools/review/` (README there) and extend it
+  rather than writing new scripts in the scratchpad.
 - Playwright and Chromium are global: scripts outside the repo need
   `NODE_PATH=$(npm root -g)`; launch with `['--use-gl=angle',
   '--use-angle=swiftshader', '--enable-unsafe-swiftshader']` for WebGL.

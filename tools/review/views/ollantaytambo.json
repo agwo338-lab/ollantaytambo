@@ -1,0 +1,13 @@
+{
+  "site": "ollantaytambo",
+  "note": "The town and the works west of it across the river: the grid from above, a street, the main plaza, the Temple Hill, the Mañaraki plaza at its foot, the Pumatallis terraces and the Pinkuylluna storehouses.",
+  "views": [
+    {"name": "town-grid-oblique", "x": -60, "z": 80, "up": 70, "look": [50, -120], "note": "the town's grid of kanchas from the south-west"},
+    {"name": "town-street", "x": 9, "z": 8, "look": [57, -104], "note": "a street of the grid from its south end, looking north-north-east"},
+    {"name": "main-plaza", "x": 65, "z": -105, "look": [-417.2, -82.9], "note": "the main plaza, looking west to the Temple Hill"},
+    {"name": "temple-hill-oblique", "x": -250, "z": 10, "up": 130, "look": [-417.2, -82.9], "note": "the Temple of the Sun on its hill, from over the Mañaraki plaza"},
+    {"name": "manaraki-plaza", "x": -243.8, "z": -60, "look": [-255.7, -214.5], "note": "the Mañaraki plaza, looking north to the Pumatallis terraces"},
+    {"name": "pumatallis-terraces", "x": -180, "z": -110, "up": 25, "look": [-255.7, -214.5], "note": "the Pumatallis terraces from the south-east"},
+    {"name": "pinkuylluna-storehouses", "x": 165, "z": -175, "up": 30, "look": [241.6, -204.6], "note": "the Pinkuylluna storehouses on the slope above the town"}
+  ]
+}

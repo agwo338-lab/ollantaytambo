@@ -343,8 +343,11 @@ window.addEventListener('resize', () => {
 // Dynamic resolution: when frames run long, the drawing buffer shrinks in
 // steps (down to 60% of the screen's density) and grows back when there is
 // headroom, measured over half a second at a time.
+// ?res=fixed leaves the density alone (screenshots and timings, tools/review/).
 const resolution = { scale: 1, frames: 0, time: 0, hold: 0 };
+const FIXED_RES = new URLSearchParams(location.search).get('res') === 'fixed';
 function adaptResolution(dt) {
+  if (FIXED_RES) return;
   resolution.frames++;
   resolution.time += dt;
   if (resolution.time < 0.5) return;

@@ -1,0 +1,61 @@
+# Review kit
+
+Shared tools for looking at a change: screenshots of named views, contact
+sheets, the llaqta's numbers without a bake, and the hashes that show what a
+change left alone. Use and extend these rather than writing new scripts in
+the scratchpad; a view set worth keeping goes in `views/`.
+
+Run them from the repository root. Playwright and Chromium are global
+(`npm root -g`); the tools find them without `NODE_PATH`.
+
+| Tool | What it does |
+| --- | --- |
+| `shoot.mjs` | Loads the viewer once per region, moves the camera to each named view, waits until streaming and the eye's adaptation have settled (`world.busy()`, `src/world.js`), writes `<name>.png` and `shots.json` (where each view landed, settle time; with `--stats` frame times, draws and triangles from the `#stats` overlay). Exits 1 on page errors. |
+| `sheet.mjs` | One labelled PNG: a grid of one folder, or folders side by side by name (before \| after). |
+| `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes. |
+| `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
+| `lib.mjs` | Arguments, Chromium on SwiftShader, part hashes. |
+
+```sh
+node tools/review/shoot.mjs tools/review/views/machu-picchu-survey.json $SCRATCH/after --url http://localhost:4193/
+node tools/review/sheet.mjs $SCRATCH/sheet.png $SCRATCH/before $SCRATCH/after --labels before,after --width 480
+node tools/review/llaqta.mjs --box -20,-80,60,20 --save $SCRATCH/parts-before.json
+node tools/review/hashes.mjs --save $SCRATCH/hashes-before.json   # later: --compare
+```
+
+## Views
+
+A view file is `{ "site": "<id>", "note": "...", "views": [ ... ] }` (or a
+bare array whose views each name their `site`). Each view:
+
+- `name` (by place: `main-plaza-west`, not `v3`), optional `site`, `note`;
+- the eye at `x`, `z` in the site's own scene frame (m, x east, z south;
+  as `src/landmarks.js` and the features give them) or at `lon`, `lat`;
+  `y` absolute (m a.s.l.) or `up` above the first surface below (default
+  1.6, standing);
+- `yaw`, `pitch` (radians; yaw 0 looks north, π/2 west) or `look`:
+  `[x, z]` or `[x, z, y]` (or `{ lon, lat, y? }`), aimed `lookUp` (default
+  1.6) above the ground there when `y` is not given.
+
+`shoot.mjs` places a site's coordinates in the frame the page draws with
+`siteFrame` (`src/shared/config.js`) and checks it against the viewer's own
+`world.toFrame`; never hard-code a region offset.
+
+Sets here: `machu-picchu-survey.json` (ten sectors, two obliques and an
+eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-forest.json`
+(terrain v2: shoot with `--query terrain=v2`), `ollantaytambo.json`.
+
+## Conventions
+
+- `--scale 1` (1280×720) for shots only you look at; `--scale 2` for ones a
+  person will see. The viewer is loaded with `?res=fixed`, so its dynamic
+  resolution does not soften shots; it settles at half density and draws
+  each shot at full.
+- Shots, sheets and dumps go to the scratchpad, never into the repository.
+- Before and after: shoot the same view file into two folders, `before`
+  before you change anything (or from a worktree on the base), then
+  `sheet.mjs` them side by side.
+- Shots show what is baked: `hashes.mjs` says which bakes are stale
+  against the tree; rebake the site you are changing before judging it.
+- `--stats` numbers under SwiftShader compare one build with another on the
+  same machine; they are not frame rates on a GPU.

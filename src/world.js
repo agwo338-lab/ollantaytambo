@@ -357,6 +357,21 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     setExposure(e) { exposure = e; for (const m of world.materials()) m.uniforms.exposure.value = e; },
     setEvidence(mix) { evidenceMix = mix; for (const m of world.materials()) m.uniforms.evidenceMix.value = mix; },
 
+    /**
+     * Work still in flight, for automated checks (tools/review/shoot.mjs):
+     * groups queued or loading, streamed tiles not yet drawn, terrain v2
+     * tiles and vegetation chunks wanted. 0 once streaming has settled
+     * round the camera (world.update must have seen its position).
+     */
+    busy() {
+      let n = queue.length + world.pending.length;
+      for (const rec of records.values()) {
+        for (const e of rec.groups.values()) if (e.state === 'loading') n++;
+        n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);
+      }
+      return n;
+    },
+
     /** Groups loaded, by scene, for checks: { id: [names] }. */
     loadedGroups() {
       return Object.fromEntries([...records.values()].map((r) => [r.id, [...r.groups].filter(([, e]) => e.state === 'loaded').map(([n]) => n)]));

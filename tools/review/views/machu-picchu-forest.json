@@ -1,0 +1,11 @@
+{
+  "site": "machu-picchu",
+  "note": "The forest round the llaqta (terrain v2 vegetation; shoot with --query terrain=v2): from the spawn, at the forest edge, on the Inca Trail in forest, over the gorge, and the far forest from the llaqta.",
+  "views": [
+    {"name": "spawn", "x": 92.1, "z": 204.6, "yaw": 0.146, "pitch": 0, "note": "where visitors start, north of the Guardhouse"},
+    {"name": "forest-edge", "x": 290, "z": 240, "look": [180, 120], "note": "the forest edge east of the agricultural sector"},
+    {"name": "inca-trail-forest", "x": 632, "z": 750, "look": [485, 728], "note": "the Inca Trail in forest below Intipunku"},
+    {"name": "gorge-aerial", "x": -1500, "z": 1200, "y": 2901.6, "look": [300, -200, 2100], "note": "over the Urubamba gorge from the south-west"},
+    {"name": "far-forest-from-llaqta", "x": 92, "z": 204, "look": [2500, -500, 2400], "note": "the far forest east of the llaqta, from the spawn"}
+  ]
+}

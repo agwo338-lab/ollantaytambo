@@ -73,7 +73,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       }
     }
   }
-  let inFlight = 0, loadedBytes = 0, loadedCount = 0;
+  let inFlight = 0, loadedBytes = 0, loadedCount = 0, wantCount = 0;
   const dirty = []; // rects (site m) whose tiles came or went
   const waiting = new Set();
   function wanted(t, eye, Lmin) {
@@ -120,6 +120,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       if (inFlight >= PARALLEL) break;
       started.push(load(t));
     }
+    wantCount = want.length - started.length;
     return { pending: want.length, started };
   }
 
@@ -482,7 +483,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   return {
     object, materials, update, heightAt, featureAt, ready, LMAX, tileUrl,
     get Lmin() { return Lmin; },
-    stats: () => ({ tiles: loadedCount, bytes: loadedBytes, Lmin, eye: lastEye, uploaded,
+    stats: () => ({ tiles: loadedCount, pending: wantCount + inFlight, bytes: loadedBytes, Lmin, eye: lastEye, uploaded,
       storeBytes: [...store.tiles.values()].reduce((s, t) => s + (t.byteLength ?? 0), 0),
       levelBytes: lv.reduce((s, V) => s + V.h.byteLength, 0),
       triangles: rings.reduce((s, m) => s + (m.visible ? m.geometry.drawRange.count / 3 : 0), 0),
