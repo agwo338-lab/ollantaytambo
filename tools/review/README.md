@@ -12,8 +12,8 @@ Run them from the repository root. Playwright and Chromium are global
 | --- | --- |
 | `shoot.mjs` | Loads the viewer once per region, moves the camera to each named view, waits until streaming and the eye's adaptation have settled (`world.busy()`, `src/world.js`), writes `<name>.png` and `shots.json` (where each view landed, settle time; with `--stats` frame times, draws and triangles from the `#stats` overlay). Exits 1 on page errors. |
 | `sheet.mjs` | One labelled PNG: a grid of one folder, or folders side by side by name (before \| after); `--photos <views>` starts each row with the view's photograph, `--overlay` adds the photograph at 50 % over the last folder's shot, `--grid` a tenths grid to read places off. |
-| `photos.mjs` | Photographs as views: `views` turns a research run's photo list into views at its estimates, `fetch` downloads the photographs from Wikimedia Commons (about one request a second) into `data/raw/photos/<site>/` (gitignored; never commit them) with their EXIF, `fit` solves each view's bearing and tilt (and, given three points or more, its position) from control points, `vary` writes candidate positions to shoot side by side. |
-| `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes. |
+| `photos.mjs` | Photographs as views: `views` turns a research run's photo list into views at its estimates, `fetch` downloads the photographs from Wikimedia Commons (about one request a second) into `data/raw/photos/<site>/` (gitignored; never commit them) with their EXIF, `fit` solves each view's pose from control points (a perspective-n-point fit: bearing and tilt from two, the position from three, roll and focal length from six observations or more; points on vertical edges and lines count once; prints each point's residual in pixels of 1280 and flags outliers), `vary` writes candidate positions to shoot side by side, `search` lists openly licensed geotagged Commons files near given points, `overlay` draws the model's wall network (`llaqta.mjs --lines`), coloured by source as in `llaqta-sources.svg` and hidden where the model hides it, over the photograph (or with `--on <shots>` over the model's own shot), `grid` and `plan` help read control points off, `scan` prints the scan's ground round a point (heights for control points: only scan-measured heights should pin a pose), `pick` casts photo pixels back onto the scan from the fitted pose (where a photographed structure lies in plan). |
+| `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes; `--lines <dir>` writes the wall network's edges, corners and an occluder for `photos.mjs overlay`; `--profile x0,z0,x1,z1` prints the scan and the built ground along a section with the walls it crosses. |
 | `flight.mjs` | A scripted flight (`flights/*.json`: waypoints in a site's frame, each `up` m above the ground) at `--speed` m/s, by the page's clock (a slow frame covers more ground) or, with `--fps`, a fixed step a frame; records each frame's interval, the callback from the viewer's update to the end of the render call, terrain v2's and the vegetation's update, what is still waiting; then the worker's time per chunk and memory (JS heap, the scene's buffers and textures, terrain v2's and the vegetation's own counts). Prints p50/p95/max. |
 | `diff.mjs` | Pixel differences between two folders of shots, view by view: share of pixels differing at all, by more than 8 and 24 levels, mean; `--out` writes difference images. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
@@ -29,6 +29,10 @@ node tools/review/shoot.mjs tools/review/views/machu-picchu-photos.json $SCRATCH
 node tools/review/sheet.mjs $SCRATCH/photos.png $SCRATCH/photos --photos tools/review/views/machu-picchu-photos.json --overlay
 node tools/review/diff.mjs $SCRATCH/before $SCRATCH/after --out $SCRATCH/diff
 node tools/review/flight.mjs tools/review/flights/machu-picchu-gorge-trail.json $SCRATCH/flight.json --url http://localhost:4193/ --query terrain=v2 --speed 1100
+node tools/review/llaqta.mjs --lines $SCRATCH/lines
+node tools/review/photos.mjs fit tools/review/views/machu-picchu-photos.json --only ih2
+node tools/review/photos.mjs overlay tools/review/views/machu-picchu-photos.json $SCRATCH/lines $SCRATCH/ov --only ih2 --crop 0,0.45,1,1
+node tools/review/photos.mjs pick tools/review/views/machu-picchu-photos.json ih2 0.64,0.80
 ```
 
 ## Views
@@ -51,7 +55,11 @@ bare array whose views each name their `site`). Each view:
 A photo view (`photos.mjs`) adds `photo` (id, page, author, licence, date,
 `file` under `data/raw/photos/`), `points` (control points: `px` the place
 in the photograph as fractions of width and height, `at` where it is,
-`what`) and `fit` (`quality`, `note`, the residual). The pose is fitted
+`what`) and `fit` (`quality`, `note`, the residual). For reading terraces a pose needs
+control points the scan measures: building corners as vertical edges (plan
+only), and tread edges as lines at the scan's tread level; a pose of a few
+pixels' residual from points spread in depth can then be read wall by wall.
+The pose is fitted
 in rounds: shoot, `photos.mjs fit` (bearing and tilt from the points; a
 far peak and a mapped landmark are usually enough), shoot again, and look
 at `sheet.mjs --photos --overlay`; where the place itself is uncertain,

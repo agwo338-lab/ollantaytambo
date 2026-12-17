@@ -5,13 +5,25 @@
 // (the check that a change left the other outputs as they were).
 //
 //   node tools/review/llaqta.mjs [--box x0,z0,x1,z1] [--dump out.json] [--log]
-//     [--save parts.json] [--compare parts.json]
+//     [--save parts.json] [--compare parts.json] [--lines dir] [--profile x0,z0,x1,z1[;...]]
 //
 // Coordinates are Machu Picchu's scene frame (x east, z south, m). --box
 // limits the wall statistics and the dump to walls, faces and stairs that
 // reach into it; --log prints the whole build report, not only the
 // llaqta's summary. --compare exits 1 when a part's hashes differ.
-import { readFileSync, writeFileSync } from 'node:fs';
+// --profile prints sections every 0.5 m along each line: the scan's ground
+// there (in OpenStreetMap's frame, edge cells included), the built ground,
+// and the walls the line crosses (their head and foot), to read a flight's
+// treads and risers against a photograph.
+// --lines writes what photos.mjs overlay draws over a photograph: dir/lines.json,
+// the llaqta's edges in 3D (every wall's head, foot and ends, the stairs'
+// steps and side walls, the houses, each levelled face's outline), each wall
+// coloured by what placed its line as in llaqta-sources.svg (lineSource),
+// with the wall's head corners as numbered candidates for control points;
+// and dir/occluder.bin, every part's triangles within 2 km (Float32 xyz,
+// non-indexed), which hide the edges the model itself hides.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, compare, LOD, partHashes } from './lib.mjs';
 
@@ -31,6 +43,24 @@ try { site = siteParts({ LOD }); } finally { console.log = log; }
 const T = site.llaqta.debug;
 for (const l of lines) if (A.log || /^llaqta: (lint|network|sources|merges)/.test(l)) console.log(l);
 console.log(`built in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+
+// What placed a wall's line, as tools/bake/llaqta/sources.mjs colours it (its
+// design tie-breaks, which need the merges, read as the line's own source),
+// with the lines read from photographs (cast-photo-N) apart.
+const LINE_CLASSES = {
+  osm: '#009E73', scan: '#0072B2', fitted: '#56B4E9', photo: '#F0E442', closure: '#E69F00', hill: '#CC79A7', outline: '#bbbbbb',
+  free: '#ffffff', stair: '#c07a3a', building: '#ff4040', face: '#ffffff',
+};
+function lineSource(w) {
+  const t = w.tag;
+  if (t) {
+    if (t.cls === 'pad' || t.cls === 'plaza') return 'outline';
+    if (t.cls === 'split') return 'fitted';
+    if (t.key?.includes('cast-photo-')) return 'photo';
+    return t.src === 'cast' ? 'scan' : 'osm';
+  }
+  return w.kind === 'cut' || w.kind === 'rock' || w.kind === 'return' ? 'hill' : 'closure';
+}
 
 // --- Walls by height (top over foot), within the box ------------------------------
 const r2 = (v) => +v.toFixed(2);
@@ -78,6 +108,121 @@ if (A.dump) {
   };
   writeFileSync(A.dump, JSON.stringify(plan));
   console.log(`dumped ${plan.faces.length} faces, ${plan.edges.length} edges, ${plan.walls.length} walls, ${plan.stairs.length} stairs to ${A.dump}`);
+}
+
+// --- Edges for photograph overlays (photos.mjs overlay) -----------------------------------
+if (A.lines) {
+  const THREE = await import('three');
+  const DEG30 = 30;
+  const segs = [];
+  const push = (g, cls, key, angle = DEG30) => {
+    const e = new THREE.EdgesGeometry(g, angle).attributes.position.array;
+    for (let i = 0; i < e.length; i += 6) segs.push([cls, key, ...Array.from(e.subarray(i, i + 6), (v) => +v.toFixed(2))]);
+  };
+  for (const w of T.walls) push(w.geometry, lineSource(w), w.tag?.key ?? null);
+  for (const w of T.free ?? []) push(w.geometry, 'free', w.key);
+  for (const w of T.sides ?? []) push(w.geometry, 'stair', w.key);
+  for (const w of T.steps ?? []) push(w.geometry, 'stair', w.key);
+  for (const p of site.parts.filter((q) => q.name === 'llaqta-houses' || q.name === 'llaqta-roofs')) push(p.geometry, 'building', null, 40);
+  // Each levelled face's outline at its level.
+  for (const f of T.faces) {
+    if (!f.level) continue;
+    const y = +T.levels[f.id].toFixed(2);
+    for (const r of f.rings) r.forEach((a, i) => { const b = r[(i + 1) % r.length]; segs.push(['face', f.id, +a.x.toFixed(2), y, +a.z.toFixed(2), +b.x.toFixed(2), y, +b.z.toFixed(2)]); });
+  }
+  // Candidate control points: the corners and ends of the walls' heads (where
+  // the head's edges turn by more than 25° in plan, or stop), merged within 0.3 m.
+  const key = (x, z) => `${Math.round(x / 0.3)},${Math.round(z / 0.3)}`;
+  const node = new Map();
+  for (const w of T.walls) {
+    const p = w.geometry.attributes.position.array;
+    let top = -Infinity;
+    for (let i = 1; i < p.length; i += 3) top = Math.max(top, p[i]);
+    const e = new THREE.EdgesGeometry(w.geometry, DEG30).attributes.position.array;
+    for (let i = 0; i < e.length; i += 6) {
+      const [x0, y0, z0, x1, y1, z1] = e.subarray(i, i + 6);
+      if (y0 < top - 0.6 || y1 < top - 0.6 || Math.hypot(x1 - x0, z1 - z0) < 0.05) continue;
+      for (const [x, y, z, ox, oz] of [[x0, y0, z0, x1, z1], [x1, y1, z1, x0, z0]]) {
+        const k = key(x, z);
+        const n = node.get(k) ?? { x, z, y, dirs: [], cls: lineSource(w) };
+        n.y = Math.max(n.y, y);
+        const l = Math.hypot(ox - x, oz - z);
+        if (!n.dirs.some((d) => Math.abs(d.x - (ox - x) / l) < 1e-3 && Math.abs(d.z - (oz - z) / l) < 1e-3)) n.dirs.push({ x: (ox - x) / l, z: (oz - z) / l });
+        node.set(k, n);
+      }
+    }
+  }
+  const corners = [];
+  for (const n of node.values()) {
+    const straight = n.dirs.length === 2 && n.dirs[0].x * n.dirs[1].x + n.dirs[0].z * n.dirs[1].z < -Math.cos(25 * Math.PI / 180);
+    if (!straight) corners.push([+n.x.toFixed(2), +n.z.toFixed(2), +n.y.toFixed(2), n.cls]);
+  }
+  // The traced buildings' corners (OpenStreetMap's outlines, on which the houses
+  // stand) at their floor: for control points on a corner's vertical edge.
+  const { loadFeatures } = await import('../bake/features.mjs');
+  const buildings = [];
+  for (const f of loadFeatures().features.filter((q) => q.layer === 'llaqta-buildings' && q.ring)) {
+    const y = T.floors?.[f.key]?.y ?? T.floors?.get?.(f.key)?.y ?? null;
+    const r = f.ring.at(-1).x === f.ring[0].x && f.ring.at(-1).z === f.ring[0].z ? f.ring.slice(0, -1) : f.ring;
+    r.forEach((b, i) => {
+      const a = r[(i + r.length - 1) % r.length], c = r[(i + 1) % r.length];
+      const u = { x: b.x - a.x, z: b.z - a.z }, w = { x: c.x - b.x, z: c.z - b.z };
+      const cos = (u.x * w.x + u.z * w.z) / (Math.hypot(u.x, u.z) * Math.hypot(w.x, w.z) || 1);
+      if (cos < Math.cos(25 * Math.PI / 180)) buildings.push([+b.x.toFixed(2), +b.z.toFixed(2), y === null ? null : +y.toFixed(2), f.key]);
+    });
+  }
+  mkdirSync(A.lines, { recursive: true });
+  writeFileSync(join(A.lines, 'lines.json'), JSON.stringify({ classes: LINE_CLASSES, segs, corners, buildings }));
+  // Occluder: every part's triangles within 2 km of the llaqta, non-indexed.
+  const tris = [];
+  let n = 0;
+  for (const p of site.parts) {
+    const g = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry;
+    const a = g.attributes.position.array;
+    const keep = new Float32Array(a.length);
+    let m = 0;
+    for (let i = 0; i < a.length; i += 9) {
+      if (Math.abs(a[i]) > 2000 || Math.abs(a[i + 2]) > 2000) continue;
+      keep.set(a.subarray(i, i + 9), m); m += 9;
+    }
+    tris.push(keep.subarray(0, m)); n += m;
+  }
+  const all = new Float32Array(n);
+  let o = 0;
+  for (const t of tris) { all.set(t, o); o += t.length; }
+  writeFileSync(join(A.lines, 'occluder.bin'), Buffer.from(all.buffer));
+  console.log(`lines: ${segs.length} edges, ${corners.length} corners, ${buildings.length} building corners, ${(n / 9 / 1e6).toFixed(2)} M occluder triangles -> ${A.lines}`);
+}
+
+// --- Sections across flights ---------------------------------------------------------------
+if (A.profile) {
+  const { loadMeasured } = await import('../bake/measured.mjs');
+  const M = loadMeasured();
+  const G = M.grid;
+  const scanAt = (x, z) => { const i = Math.floor((x - G.x0) / G.res), j = Math.floor((z - G.z0) / G.res); const v = i >= 0 && j >= 0 && i < G.width && j < G.height ? G.all[j * G.width + i] : NaN; return v; };
+  // Wall pieces as plan segments (their head line), to report crossings.
+  const pieces = T.walls.map((w) => {
+    const p = w.geometry.attributes.position.array;
+    let top = -Infinity; for (let i = 1; i < p.length; i += 3) top = Math.max(top, p[i]);
+    let best = null;
+    for (let i = 0; i < p.length; i += 3) for (let k = i + 3; k < p.length; k += 3) {
+      if (p[i + 1] < top - 0.05 || p[k + 1] < top - 0.05) continue;
+      const d = Math.hypot(p[k] - p[i], p[k + 2] - p[i + 2]);
+      if (!best || d > best.d) best = { d, a: { x: p[i], z: p[i + 2] }, b: { x: p[k], z: p[k + 2] } };
+    }
+    return best && { ...best, w, top };
+  }).filter(Boolean);
+  const cross = (a, b, c, d) => { const r = { x: b.x - a.x, z: b.z - a.z }, s2 = { x: d.x - c.x, z: d.z - c.z }, den = r.x * s2.z - r.z * s2.x; if (Math.abs(den) < 1e-9) return null; const t = ((c.x - a.x) * s2.z - (c.z - a.z) * s2.x) / den, u = ((c.x - a.x) * r.z - (c.z - a.z) * r.x) / den; return t >= 0 && t <= 1 && u >= -0.05 && u <= 1.05 ? t : null; };
+  for (const line of A.profile.split(';')) {
+    const [x0, z0, x1, z1] = line.split(',').map(Number), L = Math.hypot(x1 - x0, z1 - z0);
+    console.log(`profile ${line} (${L.toFixed(1)} m): s, x, z, scan, built`);
+    for (let s = 0; s <= L + 1e-6; s += 0.5) {
+      const x = x0 + ((x1 - x0) * s) / L, z = z0 + ((z1 - z0) * s) / L, sc = scanAt(x, z), b = T.levelAt(x, z);
+      console.log(`  ${s.toFixed(1).padStart(5)} ${x.toFixed(1).padStart(7)} ${z.toFixed(1).padStart(7)}  ${Number.isFinite(sc) ? sc.toFixed(2) : '   -   '}  ${Number.isFinite(b) ? b.toFixed(2) : '-'}`);
+    }
+    const hits = pieces.map((q) => ({ q, t: cross({ x: x0, z: z0 }, { x: x1, z: z1 }, q.a, q.b) })).filter((h) => h.t !== null).sort((a, b) => a.t - b.t);
+    for (const { q, t } of hits) console.log(`  wall at s ${(t * L).toFixed(1)}: head ${q.top.toFixed(2)}, foot ${q.w.lowY.toFixed(2)} (${(q.top - q.w.lowY).toFixed(2)} m), ${q.w.kind} ${lineSource(q.w)} ${q.w.tag?.key ?? ''}`);
+  }
 }
 
 // --- Every part's hashes -----------------------------------------------------------------

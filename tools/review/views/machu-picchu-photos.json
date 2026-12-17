@@ -13,32 +13,142 @@
     "date": "2011-11-16",
     "file": "data/raw/photos/machu-picchu/IH1.jpg"
    },
-   "x": 75,
-   "z": 28,
-   "up": 0.5,
-   "bearing": 348.75,
-   "tilt": 0.24,
-   "fov": 71.6,
+   "x": 81.7,
+   "z": 32.22,
+   "bearing": 342.077,
+   "tilt": 11.883,
+   "fov": 53.85,
    "size": "1280x876",
    "fit": {
-    "quality": "rough",
-    "note": "Camera on the lawn of the lowest tread below the eastern terraces, about 35 m south of the stair's foot, low (the llama's height); bearing and tilt from Huchuy Picchu (the peak at left; Huayna Picchu is hidden behind the terraces). The model's gabled buildings fall over the photograph's but stand larger: the camera is probably 5-10 m farther south. The photo list's target (the Intihuatana hill) is wrong: this is the stair up the terraces on the east side of the Main Plaza's southern end, as IH2.",
-    "residualPx": 0
+    "quality": "fair",
+    "note": "Perspective-n-point fit on points the scan measures or the plan fixes: Huchuy Picchu and house b844988155 (two gable axes) as vertical edges, four tread edges of the flight at the scan's tread levels (2432.7, 2436.2, 2440.8, 2443.5 m). Seven observations for six unknowns: the residual says little, and the eye lands 2.4 m above the lawn where the photograph is taken at a llama's height, and the focal length (54°) below the file's (24 mm equivalent, about 62° after its crop): depth is loose; the lateral placing is held by the gables. Cast back onto the scan (photos.mjs pick), the stair's middle falls within about 0.5 m of where ih2 puts it below the second tread and 1-2 m further west near the top.",
+    "residualPx": 0.8,
+    "points": 7,
+    "free": "bearing,tilt,fov,x,z,y"
    },
    "points": [
     {
      "px": [
-      0.2,
-      0.58
+      0.198,
+      0.578
      ],
-     "at": {
-      "lon": -72.54671,
-      "lat": -13.16097
-     },
-     "up": 0,
-     "what": "Huchuy Picchu summit (OSM node 3675820727)"
+     "at": [
+      -124.7,
+      -261
+     ],
+     "vertical": true,
+     "what": "Huchuy Picchu summit (OSM node 3675820727)",
+     "residualPx": 0
+    },
+    {
+     "px": [
+      0.636,
+      0.333
+     ],
+     "at": [
+      71.59,
+      -27.05
+     ],
+     "vertical": true,
+     "what": "house b844988155, west gable apex (b236-b239)",
+     "residualPx": 0.2
+    },
+    {
+     "px": [
+      0.756,
+      0.333
+     ],
+     "at": [
+      78.72,
+      -31.1
+     ],
+     "vertical": true,
+     "what": "house b844988155, east gable apex (b237-b238)",
+     "residualPx": 0.2
+    },
+    {
+     "px": [
+      0.5,
+      0.804
+     ],
+     "line": [
+      [
+       62.18,
+       -2.93,
+       2432.7
+      ],
+      [
+       76.29,
+       -8.18,
+       2432.7
+      ]
+     ],
+     "what": "lawn wall head (w844990431), tread scan 2432.7",
+     "residualPx": 0.1
+    },
+    {
+     "px": [
+      0.5,
+      0.687
+     ],
+     "line": [
+      [
+       65.84,
+       -8.59,
+       2436.2
+      ],
+      [
+       72.79,
+       -12.61,
+       2436.2
+      ]
+     ],
+     "what": "tier A head (w844990436), tread scan 2436.2",
+     "residualPx": 0.1
+    },
+    {
+     "px": [
+      0.5,
+      0.59
+     ],
+     "line": [
+      [
+       62.62,
+       -20.36,
+       2440.8
+      ],
+      [
+       69.57,
+       -22.11,
+       2440.8
+      ]
+     ],
+     "what": "tier C head (w844990429), tread scan 2440.8",
+     "residualPx": 1.6
+    },
+    {
+     "px": [
+      0.5,
+      0.536
+     ],
+     "line": [
+      [
+       61.16,
+       -22,
+       2443.5
+      ],
+      [
+       69.17,
+       -24.92,
+       2443.5
+      ]
+     ],
+     "what": "tier D head (0-split-279--54), tread scan 2443.5",
+     "residualPx": 1.4
     }
-   ]
+   ],
+   "y": 2432.73,
+   "roll": 0
   },
   {
    "name": "ih2",
@@ -51,17 +161,18 @@
     "date": "2013-09-21",
     "file": "data/raw/photos/machu-picchu/IH2.jpg"
    },
-   "x": 79,
-   "z": 42,
-   "up": 1.6,
-   "bearing": 350.85,
-   "tilt": 5.66,
-   "fov": 20.3,
+   "x": 77.72,
+   "z": 25.54,
+   "bearing": 350.747,
+   "tilt": 14.598,
+   "fov": 26.672,
    "size": "1280x1706",
    "fit": {
-    "quality": "fair",
-    "note": "The file's GPS (the camera has a receiver), bearing and tilt from Huayna Picchu's summit. The model's two gabled buildings on the terraces fall under the photograph's two gables (to about 2 % of the width); Huayna Picchu's outline does not match (the elevation model's peak is broader). Not the Intihuatana hill, as the photo list has it: the terraces and stair on the east side of the Main Plaza's southern end (scene x 70-80, z -35 to -5).",
-    "residualPx": 0
+    "quality": "good",
+    "note": "Perspective-n-point fit on points the scan measures or the plan fixes: Huayna Picchu summit and house b844988155 (two gable axes, the foot of its south wall at its floor) as vertical edges and a line, and three tread edges of the flight at the scan's tread levels (2432.7, 2436.2, 2443.5 m); the fourth (2438.9 m) is left out (its traced line stands on the wall's outer face). Eye 0.9 m above the scan's ground at 77.7, 25.5, which the fit does not hold: an independent check. The terraces and stair on the east side of the Main Plaza's southern end (scene x 60-80, z -35 to -5): five retaining walls above the lawn wall, as the scan's treads and the model have them; the stair lies about 1.7 m west of the line first drawn for it (photos.mjs pick), between the terrace ends and a granite outcrop.",
+    "residualPx": 0.7,
+    "points": 7,
+    "free": "bearing,tilt,fov,x,z,y"
    },
    "points": [
     {
@@ -69,14 +180,143 @@
       0.5,
       0.1
      ],
-     "at": {
-      "lon": -72.54599,
-      "lat": -13.15666
-     },
-     "up": 0,
-     "what": "Huayna Picchu summit (OSM node 1696000048)"
+     "at": [
+      -46.6,
+      -737.5
+     ],
+     "vertical": true,
+     "what": "Huayna Picchu summit (OSM node 1696000048)",
+     "residualPx": 0
+    },
+    {
+     "px": [
+      0.589,
+      0.263
+     ],
+     "at": [
+      71.59,
+      -27.05
+     ],
+     "vertical": true,
+     "what": "house b844988155, west gable apex (b236-b239)",
+     "residualPx": 0.5
+    },
+    {
+     "px": [
+      0.856,
+      0.265
+     ],
+     "at": [
+      78.72,
+      -31.1
+     ],
+     "vertical": true,
+     "what": "house b844988155, east gable apex (b237-b238)",
+     "residualPx": 0.6
+    },
+    {
+     "px": [
+      0.778,
+      0.4525
+     ],
+     "line": [
+      [
+       72.94,
+       -24.71,
+       2447.69
+      ],
+      [
+       80.06,
+       -28.76,
+       2447.69
+      ]
+     ],
+     "what": "house b844988155, foot of its south wall at its floor (b239-b238)",
+     "residualPx": 1.2
+    },
+    {
+     "px": [
+      0.4,
+      0.9025
+     ],
+     "line": [
+      [
+       62.18,
+       -2.93,
+       2432.7
+      ],
+      [
+       76.29,
+       -8.18,
+       2432.7
+      ]
+     ],
+     "what": "lawn wall head (w844990431), tread scan 2432.7",
+     "residualPx": 0
+    },
+    {
+     "px": [
+      0.3333,
+      0.7475
+     ],
+     "line": [
+      [
+       65.84,
+       -8.59,
+       2436.2
+      ],
+      [
+       72.79,
+       -12.61,
+       2436.2
+      ]
+     ],
+     "what": "tier A head (w844990436), tread scan 2436.2",
+     "residualPx": 0
+    },
+    {
+     "px": [
+      0.3333,
+      0.655
+     ],
+     "line": [
+      [
+       60.7,
+       -19.44,
+       2438.9
+      ],
+      [
+       70.47,
+       -17.56,
+       2438.9
+      ]
+     ],
+     "what": "tier B head (w844990430), tread scan 2438.9",
+     "off": true
+    },
+    {
+     "px": [
+      0.2667,
+      0.5613
+     ],
+     "line": [
+      [
+       61.16,
+       -22,
+       2443.5
+      ],
+      [
+       69.17,
+       -24.92,
+       2443.5
+      ]
+     ],
+     "what": "tier D head (0-split-279--54), tread scan 2443.5",
+     "residualPx": 1.2
     }
-   ]
+   ],
+   "y": 2432.51,
+   "roll": 0
   },
   {
    "name": "ih4",
@@ -98,7 +338,7 @@
    "size": "1280x720",
    "fit": {
     "quality": "fair",
-    "note": "The file's GPS (a phone), bearing and tilt from the Three Windows and the Intihuatana's summit (residual 79 px, mostly vertical: the summit and windows stand higher in the photograph than in the model by about 3\u00b0). The hill's outline and summit fall on the model's; the terraces below the Three Windows appear in the model as one face, the photograph's treads showing between them (the camera may stand higher or nearer than the GPS).",
+    "note": "The file's GPS (a phone), bearing and tilt from the Three Windows and the Intihuatana's summit (residual 79 px, mostly vertical: the summit and windows stand higher in the photograph than in the model by about 3°). The hill's outline and summit fall on the model's; the terraces below the Three Windows appear in the model as one face, the photograph's treads showing between them (the camera may stand higher or nearer than the GPS).",
     "residualPx": 0.5
    },
    "points": [
@@ -247,7 +487,7 @@
    "photo": {
     "id": "PT1",
     "page": "https://commons.wikimedia.org/wiki/File:Lascar_The_Principal_Temple_(4548107947).jpg",
-    "author": "Jorge L\u00e1scar from Australia",
+    "author": "Jorge Láscar from Australia",
     "licence": "CC BY 2.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "date": "2009-01-06",
@@ -317,6 +557,818 @@
      "what": "Intihuatana stone, top of the hill (OSM node 874540036)"
     }
    ]
+  },
+  {
+   "name": "sr3",
+   "photo": {
+    "id": "SR3",
+    "page": "https://commons.wikimedia.org/wiki/File:Domo_de_la_Gardistoj_(Ma%C4%89upik%C4%89uo)_02.jpg",
+    "author": "RG72",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2014-08-06",
+    "file": "data/raw/photos/machu-picchu/SR3.jpg"
+   },
+   "x": -59.6,
+   "z": -140.4,
+   "up": 1.6,
+   "bearing": 30,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (Funerary Rock group lies at the north-west of the Main Plaza; position from the view (Huayna Picchu behind, thatched shed on a terrace) only); fov guessed"
+   }
+  },
+  {
+   "name": "gh4",
+   "photo": {
+    "id": "GH4",
+    "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_Peru_99.jpg",
+    "author": "Arabsalam",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2018-01-13",
+    "file": "data/raw/photos/machu-picchu/GH4.jpg"
+   },
+   "x": 108.6,
+   "z": 245.5,
+   "up": 1.6,
+   "bearing": 345,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (Arabsalam file geotag -13.16555,-72.544558 (close to the Guardhouse anchor, on the terraces above it); Huayna Picchu top centre, plaza at right); fov guessed"
+   }
+  },
+  {
+   "name": "mp4",
+   "photo": {
+    "id": "MP4",
+    "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_place_principale.jpg",
+    "author": "PIERRE ANDRE LECLERCQ",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2011-11-16",
+    "file": "data/raw/photos/machu-picchu/MP4.jpg"
+   },
+   "x": -34.7,
+   "z": -69.7,
+   "up": 1.6,
+   "bearing": 330,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (Intihuatana hill's north-west flank; thatched houses of the Funerary Rock group lie on the plaza's north-west terrace); fov guessed"
+   }
+  },
+  {
+   "name": "mp5",
+   "photo": {
+    "id": "MP5",
+    "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_main_square_2.jpg",
+    "author": "CEllen",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2011-07-19",
+    "file": "data/raw/photos/machu-picchu/MP5.jpg"
+   },
+   "x": -40.1,
+   "z": -75.2,
+   "up": 1.6,
+   "bearing": 170,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (panorama from the plaza lawn near the foot of the hill; photographer CEllen; position from view only); fov guessed"
+   }
+  },
+  {
+   "name": "ih3",
+   "photo": {
+    "id": "IH3",
+    "page": "https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_014_-_hill_of_the_Intihuatana_(7367098852).jpg",
+    "author": "McKay Savage from London, UK",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2012-05-28",
+    "file": "data/raw/photos/machu-picchu/IH3.jpg"
+   },
+   "x": -55.3,
+   "z": -59.7,
+   "up": 1.6,
+   "bearing": 120,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (north-west of the hill foot (McKay Savage, 2012-05-28); position from view); fov guessed"
+   }
+  },
+  {
+   "name": "ts1",
+   "photo": {
+    "id": "TS1",
+    "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru_-_Laslovarga_(63).jpg",
+    "author": "Laslovarga",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2017-10-05",
+    "file": "data/raw/photos/machu-picchu/TS1.jpg"
+   },
+   "x": 30.4,
+   "z": 59.7,
+   "up": 1.6,
+   "bearing": 50,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (on the terrace path below the Torreón, looking north-east (Laslovarga, 2017-10-05); position from view); fov guessed"
+   }
+  },
+  {
+   "name": "gh1",
+   "photo": {
+    "id": "GH1",
+    "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_-_Guardhouse_(5055227499).jpg",
+    "author": "Dominic Sherony",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "date": "2010-06-27",
+    "file": "data/raw/photos/machu-picchu/GH1.jpg"
+   },
+   "x": 74.8,
+   "z": 200.1,
+   "up": 1.6,
+   "bearing": 60,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (below the west side of the Guardhouse (Dominic Sherony, 2010-06-27)); fov guessed"
+   }
+  },
+  {
+   "name": "gh2",
+   "photo": {
+    "id": "GH2",
+    "page": "https://commons.wikimedia.org/wiki/File:Domo_de_la_Gardistoj_(Ma%C4%89upik%C4%89uo)_01.jpg",
+    "author": "RG72",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2014-08-06",
+    "file": "data/raw/photos/machu-picchu/GH2.jpg"
+   },
+   "x": 91.4,
+   "z": 204,
+   "up": 1.6,
+   "bearing": 50,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (RG72 file geotag -13.165175,-72.544717 (very near the Guardhouse anchor; treated as a plausible position)); fov guessed"
+   }
+  },
+  {
+   "name": "gh3",
+   "photo": {
+    "id": "GH3",
+    "page": "https://commons.wikimedia.org/wiki/File:07_Guard_House_Machu_Picchu_Peru_2526_(15164033702).jpg",
+    "author": "bobistraveling",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2014-08-23",
+    "file": "data/raw/photos/machu-picchu/GH3.jpg"
+   },
+   "x": 78,
+   "z": 214.5,
+   "up": 1.6,
+   "bearing": 70,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (bobistraveling series 2014-08-23; his geotag -13.16405,-72.54552 ignored; position from view); fov guessed"
+   }
+  },
+  {
+   "name": "ut1",
+   "photo": {
+    "id": "UT1",
+    "page": "https://commons.wikimedia.org/wiki/File:062_Terraces_Machu_Picchu_Peru_2320_(14976612969).jpg",
+    "author": "bobistraveling",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2014-08-22",
+    "file": "data/raw/photos/machu-picchu/UT1.jpg"
+   },
+   "x": 65,
+   "z": 194.6,
+   "up": 1.6,
+   "bearing": 330,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (below the Guardhouse, at the end of the terrace wall at the right of the frame (bobistraveling 062)); fov guessed"
+   }
+  },
+  {
+   "name": "ut2",
+   "photo": {
+    "id": "UT2",
+    "page": "https://commons.wikimedia.org/wiki/File:051_Terraces_Machu_Picchu_Peru_2309_(14976522589).jpg",
+    "author": "bobistraveling",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2014-08-22",
+    "file": "data/raw/photos/machu-picchu/UT2.jpg"
+   },
+   "x": 59.6,
+   "z": 184.7,
+   "up": 1.6,
+   "bearing": 340,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (close to one terrace face (bobistraveling 051)); fov guessed"
+   }
+  },
+  {
+   "name": "ut3",
+   "photo": {
+    "id": "UT3",
+    "page": "https://commons.wikimedia.org/wiki/File:Lascar_One_of_the_two_main_zones_that_comprise_Machu_Picchu_-_The_Agricultural_sector_(4548718102).jpg",
+    "author": "Jorge Láscar from Australia",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2009-01-06",
+    "file": "data/raw/photos/machu-picchu/UT3.jpg"
+   },
+   "x": 40.1,
+   "z": 164.8,
+   "up": 1.6,
+   "bearing": 160,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (on the path beside the high ashlar wall of the urban sector, looking along the terrace field to the Guardhouse (Lascar)); fov guessed"
+   }
+  },
+  {
+   "name": "ut4",
+   "photo": {
+    "id": "UT4",
+    "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru_(36130131993).jpg",
+    "author": "Sasha India",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "24 June 2017",
+    "file": "data/raw/photos/machu-picchu/UT4.jpg"
+   },
+   "x": 30.4,
+   "z": 150.4,
+   "up": 1.6,
+   "bearing": 160,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (from the lower urban sector near the main gate path (Sasha India 2017-06-24)); fov guessed"
+   }
+  },
+  {
+   "name": "ut5",
+   "photo": {
+    "id": "UT5",
+    "page": "https://commons.wikimedia.org/wiki/File:Ma%C4%89upik%C4%89uo_2014-08-06_103.jpg",
+    "author": "RG72",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2014-08-06",
+    "file": "data/raw/photos/machu-picchu/UT5.jpg"
+   },
+   "x": 74.8,
+   "z": 99.5,
+   "up": 1.6,
+   "bearing": 190,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (from the south-east edge of the terraced slope (RG72 2014-08-06)); fov guessed"
+   }
+  },
+  {
+   "name": "et1",
+   "photo": {
+    "id": "ET1",
+    "page": "https://commons.wikimedia.org/wiki/File:026_Terraces_Machu_Picchu_Peru_2283_(14976452028).jpg",
+    "author": "bobistraveling",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2014-08-22",
+    "file": "data/raw/photos/machu-picchu/ET1.jpg"
+   },
+   "x": 120.3,
+   "z": 39.8,
+   "up": 1.6,
+   "bearing": 180,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (north end of the eastern terraces; Urubamba gorge at the right; the Torreón group at left (bobistraveling 026, 2014-08-22); position from the view only); fov guessed"
+   }
+  },
+  {
+   "name": "et2",
+   "photo": {
+    "id": "ET2",
+    "page": "https://commons.wikimedia.org/wiki/File:06_Terraces_Machu_Picchu_Peru_2525_(14977839028).jpg",
+    "author": "bobistraveling",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2014-08-23",
+    "file": "data/raw/photos/machu-picchu/ET2.jpg"
+   },
+   "x": 124.7,
+   "z": 59.7,
+   "up": 1.6,
+   "bearing": 180,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (as ET1 (bobistraveling 2014-08-23)); fov guessed"
+   }
+  },
+  {
+   "name": "mg1",
+   "photo": {
+    "id": "MG1",
+    "page": "https://commons.wikimedia.org/wiki/File:Main_gate_(Machu_Picchu)_01.jpg",
+    "author": "Codas",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-05-17",
+    "file": "data/raw/photos/machu-picchu/MG1.jpg"
+   },
+   "x": 51.1,
+   "z": 166.9,
+   "up": 1.6,
+   "bearing": 10,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (Codas file geotag -13.164839,-72.545089 (files 01 and 03 of 2025-05-17 carry nearly the same point; it lies about 55 m from the Guardhouse anchor on the gate side, so plausible, not surveyed)); fov guessed"
+   }
+  },
+  {
+   "name": "mg2",
+   "photo": {
+    "id": "MG2",
+    "page": "https://commons.wikimedia.org/wiki/File:Main_gate_(Machu_Picchu)_03.jpg",
+    "author": "Codas",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-05-17",
+    "file": "data/raw/photos/machu-picchu/MG2.jpg"
+   },
+   "x": 54.1,
+   "z": 153.9,
+   "up": 1.6,
+   "bearing": 10,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (Codas (geotag -13.164722,-72.545061)); fov guessed"
+   }
+  },
+  {
+   "name": "ov1",
+   "photo": {
+    "id": "OV1",
+    "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_overview_Stevage.jpg",
+    "author": "Steve Bennett",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2009-01-11",
+    "file": "data/raw/photos/machu-picchu/OV1.jpg"
+   },
+   "x": -53.1,
+   "z": -709.9,
+   "up": 1.6,
+   "bearing": 160,
+   "tilt": 0,
+   "fov": 60,
+   "size": "1200x800",
+   "fit": {
+    "quality": "none",
+    "note": "estimate from the photo list (from Huayna Picchu looking south-south-east (Steve Bennett; geotag -13.15691,-72.54605 is real)); fov guessed"
+   }
+  },
+  {
+   "name": "gv1",
+   "photo": {
+    "id": "GV1",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu%2C_Peru-21Sept2013_(11).jpg",
+    "author": "pululante",
+    "licence": "CC BY 2.0",
+    "date": "2013-09-21",
+    "file": "data/raw/photos/machu-picchu/GV1.jpg"
+   },
+   "x": 99.5,
+   "z": 215.21,
+   "bearing": 350.55,
+   "tilt": -5.874,
+   "fov": 63.35,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "classic view from the Guardhouse terrace (GPS)",
+    "residualPx": 2.4,
+    "points": 9,
+    "free": "bearing,tilt,roll,fov,x,z"
+   },
+   "y": 2491.5,
+   "points": [
+    {
+     "px": [
+      0.506,
+      0.163
+     ],
+     "at": [
+      -46.6,
+      -737.5
+     ],
+     "vertical": true,
+     "what": "Huayna Picchu summit (OSM node 1696000048)",
+     "residualPx": 0.5
+    },
+    {
+     "px": [
+      0.2675,
+      0.362
+     ],
+     "at": [
+      -124.7,
+      -261
+     ],
+     "vertical": true,
+     "what": "Huchuy Picchu summit (OSM node 3675820727)",
+     "residualPx": 0.1
+    },
+    {
+     "px": [
+      0.5308,
+      0.7
+     ],
+     "at": [
+      82.02,
+      82.94,
+      2439.57
+     ],
+     "vertical": true,
+     "what": "Torreón enclosure, north-west corner (b394)",
+     "residualPx": 2.2
+    },
+    {
+     "px": [
+      0.5596,
+      0.85
+     ],
+     "at": [
+      90.44,
+      113.49,
+      2441.33
+     ],
+     "vertical": true,
+     "what": "house b844863646, south gable, south-west corner (b111)",
+     "residualPx": 5.4
+    },
+    {
+     "px": [
+      0.6098,
+      0.85
+     ],
+     "at": [
+      96.09,
+      111.92,
+      2441.33
+     ],
+     "vertical": true,
+     "what": "house b844863646, south gable, south-east corner (b110)",
+     "residualPx": 2.6
+    },
+    {
+     "px": [
+      0.3197,
+      0.7237
+     ],
+     "at": [
+      67.31,
+      137.14
+     ],
+     "vertical": true,
+     "what": "gable apex over llaqta-buildings:b844863625 (b46-b47)",
+     "residualPx": 1.9
+    },
+    {
+     "px": [
+      0.3814,
+      0.7107
+     ],
+     "at": [
+      68.28,
+      120.52
+     ],
+     "vertical": true,
+     "what": "gable apex over llaqta-buildings:b844863631 (b68-b69)",
+     "residualPx": 1.4
+    },
+    {
+     "px": [
+      0.3874,
+      0.7753
+     ],
+     "at": [
+      72.87,
+      133.05
+     ],
+     "vertical": true,
+     "what": "gable apex over llaqta-buildings:b844863632 (b73-b74)",
+     "residualPx": 1.8
+    },
+    {
+     "px": [
+      0.5122,
+      0.6015
+     ],
+     "line": [
+      [
+       61.16,
+       -22,
+       2443.58
+      ],
+      [
+       67.9,
+       -25,
+       2443.58
+      ]
+     ],
+     "what": "head of the scan-fitted tier wall 1415-4966, Main Plaza south-east tiers",
+     "residualPx": 0
+    }
+   ],
+   "roll": -0.962
+  },
+  {
+   "name": "gv2",
+   "photo": {
+    "id": "GV2",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu%2C_Peru-21Sept2013_(18).jpg",
+    "author": "pululante",
+    "licence": "CC BY 2.0",
+    "date": "2013-09-21",
+    "file": "data/raw/photos/machu-picchu/GV2.jpg"
+   },
+   "x": 99.5,
+   "z": 204.7,
+   "bearing": 330,
+   "tilt": 0,
+   "fov": 69.4,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "from beside the Guardhouse (GPS)"
+   },
+   "y": 2489.1
+  },
+  {
+   "name": "gv3",
+   "photo": {
+    "id": "GV3",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu%2C_Peru-21Sept2013_(13).jpg",
+    "author": "pululante",
+    "licence": "CC BY 2.0",
+    "date": "2013-09-21",
+    "file": "data/raw/photos/machu-picchu/GV3.jpg"
+   },
+   "x": 67.3,
+   "z": 210.8,
+   "bearing": 320,
+   "tilt": 0,
+   "fov": 69.4,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "from the terraces west of the Guardhouse (GPS)"
+   },
+   "y": 2477.63
+  },
+  {
+   "name": "gv4",
+   "photo": {
+    "id": "GV4",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMa%C4%89upik%C4%89uo_2014-08-06_74.jpg",
+    "author": "RG72",
+    "licence": "CC BY-SA 4.0",
+    "date": "2014-08-06",
+    "file": "data/raw/photos/machu-picchu/GV4.jpg"
+   },
+   "x": 103.2,
+   "z": 186.5,
+   "bearing": 330,
+   "tilt": 0,
+   "fov": 55.3,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "from the Guardhouse terrace (GPS)"
+   },
+   "y": 2477.56
+  },
+  {
+   "name": "pl1",
+   "photo": {
+    "id": "PL1",
+    "page": "https://commons.wikimedia.org/wiki/File%3ARock_Quarry%2C_Western_Urban_Sector_%26_Agricultural_Terraces.jpg",
+    "author": "Steve FUNG",
+    "licence": "CC BY-SA 4.0",
+    "date": "2025-06-21",
+    "file": "data/raw/photos/machu-picchu/PL1.jpg"
+   },
+   "x": 26.1,
+   "z": -102.2,
+   "bearing": 170,
+   "tilt": 0,
+   "fov": 71.3,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "from the north end of the Main Plaza, south over the plaza to the agricultural terraces (GPS)"
+   },
+   "y": 2442.68
+  },
+  {
+   "name": "at1",
+   "photo": {
+    "id": "AT1",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu_Peru_27.jpg",
+    "author": "Arabsalam",
+    "licence": "CC BY-SA 4.0",
+    "date": "2018-01-13",
+    "file": "data/raw/photos/machu-picchu/AT1.jpg"
+   },
+   "x": 131.8,
+   "z": 8.6,
+   "bearing": 200,
+   "tilt": 0,
+   "fov": 71.6,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "east of the urban sector, south-west up the upper agricultural terraces (GPS)"
+   },
+   "y": 2427.8
+  },
+  {
+   "name": "at2",
+   "photo": {
+    "id": "AT2",
+    "page": "https://commons.wikimedia.org/wiki/File%3A%C3%81rea_de_cultivo_Inca_em_Machu_Picchu%2C_Peru.jpg",
+    "author": "Angeoribeiro",
+    "licence": "CC BY-SA 4.0",
+    "date": "2018-05-16",
+    "file": "data/raw/photos/machu-picchu/AT2.jpg"
+   },
+   "x": 111.3,
+   "z": 1.3,
+   "bearing": 200,
+   "tilt": 0,
+   "fov": 61.6,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "east of the urban sector, up the agricultural terraces (GPS)"
+   },
+   "y": 2434.42
+  },
+  {
+   "name": "at3",
+   "photo": {
+    "id": "AT3",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu%2C_Peru-21Sept2013_(9).jpg",
+    "author": "pululante",
+    "licence": "CC BY 2.0",
+    "date": "2013-09-21",
+    "file": "data/raw/photos/machu-picchu/AT3.jpg"
+   },
+   "x": 138.1,
+   "z": 48.5,
+   "bearing": 200,
+   "tilt": 0,
+   "fov": 54.8,
+   "size": "1280x1706",
+   "fit": {
+    "quality": "none",
+    "note": "eastern terraces, up to the Guardhouse (GPS)"
+   },
+   "y": 2412.4
+  },
+  {
+   "name": "sg1",
+   "photo": {
+    "id": "SG1",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu_Peru_10.jpg",
+    "author": "Arabsalam",
+    "licence": "CC BY-SA 4.0",
+    "date": "2018-01-13",
+    "file": "data/raw/photos/machu-picchu/SG1.jpg"
+   },
+   "x": 55.3,
+   "z": 145.1,
+   "bearing": 90,
+   "tilt": 0,
+   "fov": 71.6,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "below the main gate, up the terraces to the Guardhouse (GPS)"
+   },
+   "y": 2466.11
+  },
+  {
+   "name": "sg2",
+   "photo": {
+    "id": "SG2",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu_Peru_12.jpg",
+    "author": "Arabsalam",
+    "licence": "CC BY-SA 4.0",
+    "date": "2018-01-13",
+    "file": "data/raw/photos/machu-picchu/SG2.jpg"
+   },
+   "x": 42.4,
+   "z": 104.5,
+   "bearing": 330,
+   "tilt": 0,
+   "fov": 71.6,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "south of the urban sector (GPS)"
+   },
+   "y": 2465.68
+  },
+  {
+   "name": "mp6",
+   "photo": {
+    "id": "MP6",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMa%C4%89upik%C4%89uo_2014-08-06_140.jpg",
+    "author": "RG72",
+    "licence": "CC BY-SA 4.0",
+    "date": "2014-08-06",
+    "file": "data/raw/photos/machu-picchu/MP6.jpg"
+   },
+   "x": -24.2,
+   "z": -78.8,
+   "bearing": 60,
+   "tilt": 0,
+   "fov": 55.3,
+   "size": "1280x960",
+   "fit": {
+    "quality": "none",
+    "note": "Main Plaza from the north-west, its east tiers (GPS)"
+   },
+   "y": 2440.44
   }
  ]
 }
