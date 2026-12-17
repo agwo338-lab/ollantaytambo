@@ -1251,14 +1251,98 @@
    "x": 131.8,
    "z": 8.6,
    "bearing": 200,
-   "tilt": 0,
-   "fov": 71.6,
+   "tilt": 4.028,
+   "fov": 60.402,
    "size": "1280x960",
    "fit": {
     "quality": "none",
-    "note": "east of the urban sector, south-west up the upper agricultural terraces (GPS)"
+    "note": "Looks south-west over the eastern agricultural terraces from the urban sector's eastern edge: the Guardhouse at upper right, the row of storehouses (b844863662-666) stepping down on the left, Machu Picchu mountain behind. A fit on the summit, the Guardhouse and four storehouses as vertical edges leaves 16 px rms (storehouses 12-27 px) and pulls the camera 44 m from the geotag: which storehouse is which is not settled and no scan-measured edge near the camera was found. Rejected; points kept for a later pass.",
+    "residualPx": 16.3,
+    "points": 6,
+    "free": "bearing,tilt,x,z,fov"
    },
-   "y": 2427.8
+   "y": 2421.4,
+   "points": [
+    {
+     "px": [
+      0.566,
+      0.037
+     ],
+     "at": [
+      399.2,
+      1260.4,
+      3061
+     ],
+     "what": "Machu Picchu mountain summit (MP_TERRAIN peak, 3061 m)",
+     "residualPx": 0.7
+    },
+    {
+     "px": [
+      0.764,
+      0.176
+     ],
+     "at": [
+      98.5,
+      213.9
+     ],
+     "vertical": true,
+     "what": "Guardhouse (b1591393591), ridge centre",
+     "residualPx": 2.9
+    },
+    {
+     "px": [
+      0.3625,
+      0.406
+     ],
+     "at": [
+      203.2,
+      176.4
+     ],
+     "vertical": true,
+     "what": "storehouse b844863662, ridge centre",
+     "residualPx": 27.3
+    },
+    {
+     "px": [
+      0.294,
+      0.462
+     ],
+     "at": [
+      208.7,
+      171.8
+     ],
+     "vertical": true,
+     "what": "storehouse b844863663, ridge centre",
+     "residualPx": 23.4
+    },
+    {
+     "px": [
+      0.275,
+      0.4886
+     ],
+     "at": [
+      217.4,
+      164.7
+     ],
+     "vertical": true,
+     "what": "storehouse b844863664, ridge centre",
+     "residualPx": 11.5
+    },
+    {
+     "px": [
+      0.226,
+      0.513
+     ],
+     "at": [
+      223.6,
+      161.2
+     ],
+     "vertical": true,
+     "what": "storehouse b844863665, ridge centre",
+     "residualPx": 12.3
+    }
+   ],
+   "roll": 0
   },
   {
    "name": "at2",

@@ -5,7 +5,7 @@
 // (the check that a change left the other outputs as they were).
 //
 //   node tools/review/llaqta.mjs [--box x0,z0,x1,z1] [--dump out.json] [--log]
-//     [--save parts.json] [--compare parts.json] [--lines dir] [--profile x0,z0,x1,z1[;...]]
+//     [--save parts.json] [--compare parts.json] [--lines dir] [--profile x0,z0,x1,z1[;...]] [--at x,z[;...]]
 //
 // Coordinates are Machu Picchu's scene frame (x east, z south, m). --box
 // limits the wall statistics and the dump to walls, faces and stairs that
@@ -14,7 +14,8 @@
 // --profile prints sections every 0.5 m along each line: the scan's ground
 // there (in OpenStreetMap's frame, edge cells included), the built ground,
 // and the walls the line crosses (their head and foot), to read a flight's
-// treads and risers against a photograph.
+// treads and risers against a photograph. --at says what owns the ground at
+// each point (a face, its kind and level; a stair; the hillside's class).
 // --lines writes what photos.mjs overlay draws over a photograph: dir/lines.json,
 // the llaqta's edges in 3D (every wall's head, foot and ends, the stairs'
 // steps and side walls, the houses, each levelled face's outline), each wall
@@ -222,6 +223,17 @@ if (A.profile) {
     }
     const hits = pieces.map((q) => ({ q, t: cross({ x: x0, z: z0 }, { x: x1, z: z1 }, q.a, q.b) })).filter((h) => h.t !== null).sort((a, b) => a.t - b.t);
     for (const { q, t } of hits) console.log(`  wall at s ${(t * L).toFixed(1)}: head ${q.top.toFixed(2)}, foot ${q.w.lowY.toFixed(2)} (${(q.top - q.w.lowY).toFixed(2)} m), ${q.w.kind} ${lineSource(q.w)} ${q.w.tag?.key ?? ''}`);
+  }
+}
+
+// --- What owns the ground at points ------------------------------------------------------
+if (A.at) {
+  const H = T.hillside, CLS = ['none', 'grass', 'bank', 'rock', 'lane'];
+  for (const s of A.at.split(';')) {
+    const [x, z] = s.split(',').map(Number), o = H.ownerAt(x, z), f = o >= 0 ? T.faces[o] : null;
+    const i = Math.round((x - H.BOX.x0) / H.S), j = Math.round((z - H.BOX.z0) / H.S), k = j * H.nx + i;
+    const what = f ? `face ${f.id} ${f.kind}${f.rock ? ' rock' : ''} level ${Number.isFinite(T.levels[o]) ? T.levels[o].toFixed(2) : '-'} from ${f.levelFrom ?? '-'}, ${f.area?.toFixed(0)} m²` : o <= -2 ? `stair ${T.stairs[-2 - o]?.key}` : `hillside ${CLS[H.cls[k]] ?? '?'}`;
+    console.log(`at ${x},${z}: ground ${T.levelAt(x, z).toFixed(2)}; ${what}`);
   }
 }
 
