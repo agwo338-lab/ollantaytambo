@@ -13,6 +13,8 @@ Run them from the repository root. Playwright and Chromium are global
 | `shoot.mjs` | Loads the viewer once per region, moves the camera to each named view, waits until streaming and the eye's adaptation have settled (`world.busy()`, `src/world.js`), writes `<name>.png` and `shots.json` (where each view landed, settle time; with `--stats` frame times, draws and triangles from the `#stats` overlay). Exits 1 on page errors. |
 | `sheet.mjs` | One labelled PNG: a grid of one folder, or folders side by side by name (before \| after). |
 | `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes. |
+| `flight.mjs` | A scripted flight (`flights/*.json`: waypoints in a site's frame, each `up` m above the ground) at `--speed` m/s, by the page's clock (a slow frame covers more ground) or, with `--fps`, a fixed step a frame; records each frame's interval, the callback from the viewer's update to the end of the render call, terrain v2's and the vegetation's update, what is still waiting; then the worker's time per chunk and memory (JS heap, the scene's buffers and textures, terrain v2's and the vegetation's own counts). Prints p50/p95/max. |
+| `diff.mjs` | Pixel differences between two folders of shots, view by view: share of pixels differing at all, by more than 8 and 24 levels, mean; `--out` writes difference images. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
 | `lib.mjs` | Arguments, Chromium on SwiftShader, part hashes. |
 
@@ -21,6 +23,8 @@ node tools/review/shoot.mjs tools/review/views/machu-picchu-survey.json $SCRATCH
 node tools/review/sheet.mjs $SCRATCH/sheet.png $SCRATCH/before $SCRATCH/after --labels before,after --width 480
 node tools/review/llaqta.mjs --box -20,-80,60,20 --save $SCRATCH/parts-before.json
 node tools/review/hashes.mjs --save $SCRATCH/hashes-before.json   # later: --compare
+node tools/review/diff.mjs $SCRATCH/before $SCRATCH/after --out $SCRATCH/diff
+node tools/review/flight.mjs tools/review/flights/machu-picchu-gorge-trail.json $SCRATCH/flight.json --url http://localhost:4193/ --query terrain=v2 --speed 1100
 ```
 
 ## Views
@@ -58,4 +62,9 @@ eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-forest.json`
 - Shots show what is baked: `hashes.mjs` says which bakes are stale
   against the tree; rebake the site you are changing before judging it.
 - `--stats` numbers under SwiftShader compare one build with another on the
-  same machine; they are not frame rates on a GPU.
+  same machine; they are not frame rates on a GPU. Frame intervals come in
+  steps of the display's 16.7 ms and the machine is shared: `drawMs` (the
+  draw waited for, median of ten) is steadier, and a before/after is best
+  shot close together, from two servers (a copy of the base on another
+  port). `--hide 'vegetation far'` hides objects by name to see what one
+  part costs.
