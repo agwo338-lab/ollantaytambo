@@ -107,6 +107,23 @@ walls that bound it, and takes the Pisonay's from OpenStreetMap's
 lawn.[^astete] The batter of the walls, 4° from the vertical, is Puelles's
 measurement on the site's buildings.[^puelles]
 
+### Photographs
+
+Openly licensed photographs of the llaqta are compared with views of the
+model rendered from the place each was taken: the camera's position from the
+photograph's geotag where the camera recorded one, its bearing and tilt fitted
+to mapped landmarks in view, such as the summits of Huayna Picchu and
+Putucusi and the Intihuatana stone. The photographs settle what connects to
+what, how many terraces or tiers there are and what a feature is, never a
+level the scan measures. Seen so, the terraces that rise from the Main
+Plaza's lowest lawn to the Temple of the Three Windows, and the three tiers
+of the plaza's north-east edge below its row of buildings, stand as the
+scan's levels give them.[^fung][^bob] Two photographs of the terraces on the
+east side of the plaza's southern end show a single stair climbing them
+beside a granite outcrop;[^leclercq][^pululante] the scan sees its ground as
+a strip rising about 12 m over 23 m between measured treads, and the stair is
+drawn along that strip.
+
 ## The plan
 
 ### Wall network
@@ -188,7 +205,7 @@ build has 1,132 wall pieces, 11.4 km of wall; of their length about 2.7 km
 is under 1 m high, 3.5 km 1 to 2 m, 2.6 km 2 to 3 m, 1.5 km 3 to 4 m,
 0.9 km 4 to 6 m and 0.3 km higher.
 
-The 23 stairs (the 18 traced, the four from the scan and the last stretch of
+The 24 stairs (the 18 traced, the five from the scan and the last stretch of
 the Inca Trail inside the works) follow their traced axes, with landings on
 the treads they cross and flights at the walls, no steeper than 0.75 in rise
 over run, in steps of 0.2 m, and a coursed side wall each side.
@@ -299,4 +316,8 @@ colour of the site's lawns today.
 [^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
 [^wright2000]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil" (chs. 2 and 5). In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–352.
 [^reinhard]: Reinhard, Johan (2020). "Machu Picchu: el centro sagrado". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 289–311; fig. 8, p. 296.
+[^fung]: Steve FUNG (2025). "Temple of Three Windows & Intihuatana". Photograph, 21 June 2025. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Temple_of_Three_Windows_%26_Intihuatana.jpg
+[^bob]: bobistraveling (2014). "149 View from Intiwatana Machu Picchu Peru 2412". Photograph, 22 August 2014. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:149_View_from_Intiwatana_Machu_Picchu_Peru_2412_(14977296607).jpg
+[^leclercq]: Leclercq, Pierre André (2011). "Machu Picchu, la maison du Gardien". Photograph, 16 November 2011. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg
+[^pululante]: pululante (2013). "Machu Picchu, Peru-21Sept2013 (19)". Photograph, 21 September 2013. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
