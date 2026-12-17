@@ -12,10 +12,12 @@
 // water works and life are the next stages
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { bakeDir, lonLatToScene, SITE, SITE_DATA, TERRAIN_V2 } from '../../../src/shared/config.js';
 import { MP_LEVELS, MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
 import { inRing } from '../features.mjs';
+import { HeightField } from '../../../src/shared/heightfield.js';
+import { decodeGreyPng } from '../png.mjs';
 import { loadMeasured } from '../measured.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
@@ -75,6 +77,96 @@ function raisePeaks(heights, meta) {
   return out;
 }
 
+// Huayna Picchu and Huchuy Picchu as the 2005 laser scan sees them
+// (data/sites/machu-picchu/levels/cast-peaks.*, tools/cast/peaks.py; params
+// MP_TERRAIN.scan). On a 5 m grid: the scan's surface where it sees one;
+// elsewhere the surface model (`base`, the 30 m grid as raised) plus the
+// scan's difference from it, spread smoothly from the cells it sees (a
+// Laplace fill) and falling off with the distance from them over `reach`.
+// Returns the corrected 30 m grid (each node on that surface) and
+// `detail(x, z)`, the surface less the corrected grid's own triangles, which
+// the ground adds where the scan reaches (`shape`), weighted to nothing in
+// the box kept round the llaqta.
+function scanPeaks(heights, meta, keepBox) {
+  const dir = `${SITE_DATA}/levels`;
+  if (!existsSync(`${dir}/cast-peaks.json`)) return null;
+  const G = JSON.parse(readFileSync(`${dir}/cast-peaks.json`, 'utf8')).grid;
+  const png = decodeGreyPng(readFileSync(`${dir}/${G.file}`));
+  const S = TERRAIN.scan, R = G.res, pad = Math.ceil((3 * S.reach) / R);
+  // The computing grid: the data's, padded so the fall-off ends inside it.
+  const W = G.width + 2 * pad, H = G.height + 2 * pad, x0 = G.x0 - pad * R, z0 = G.z0 - pad * R;
+  const base = new HeightField(heights, meta);
+  const B = new Float64Array(W * H), D = new Float64Array(W * H), seen = new Uint8Array(W * H);
+  let n = 0;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i;
+    B[k] = base.heightAt(x0 + (i + 0.5) * R, z0 + (j + 0.5) * R);
+    const di = i - pad, dj = j - pad;
+    const v = di >= 0 && dj >= 0 && di < G.width && dj < G.height ? png.data[dj * G.width + di] : 0;
+    if (v > 0) { D[k] = G.base + v / 100 - B[k]; seen[k] = 1; n++; }
+  }
+  // Laplace fill (successive over-relaxation), the border held at nothing.
+  for (let it = 0; it < 1500; it++) {
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+      const k = j * W + i;
+      if (!seen[k]) D[k] += 1.9 * ((D[k - 1] + D[k + 1] + D[k - W] + D[k + W]) / 4 - D[k]);
+    }
+  }
+  // Distance from the seen cells (chamfer 3-4, in metres), then the surface.
+  const dist = new Float64Array(W * H).fill(1e9);
+  for (let k = 0; k < W * H; k++) if (seen[k]) dist[k] = 0;
+  const relax = (k, q, w) => { if (dist[q] + w < dist[k]) dist[k] = dist[q] + w; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i;
+    if (i > 0) relax(k, k - 1, R); if (j > 0) relax(k, k - W, R);
+    if (i > 0 && j > 0) relax(k, k - W - 1, R * Math.SQRT2); if (i < W - 1 && j > 0) relax(k, k - W + 1, R * Math.SQRT2);
+  }
+  for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
+    const k = j * W + i;
+    if (i < W - 1) relax(k, k + 1, R); if (j < H - 1) relax(k, k + W, R);
+    if (i < W - 1 && j < H - 1) relax(k, k + W + 1, R * Math.SQRT2); if (i > 0 && j < H - 1) relax(k, k + W - 1, R * Math.SQRT2);
+  }
+  const F = new Float64Array(W * H);
+  for (let k = 0; k < W * H; k++) F[k] = B[k] + D[k] * Math.exp(-((dist[k] / S.reach) ** 2));
+  // Bilinear on the cell centres; null outside the grid.
+  const surface = (x, z) => {
+    const fx = (x - x0) / R - 0.5, fz = (z - z0) / R - 0.5;
+    if (fx < 0 || fz < 0 || fx > W - 1.001 || fz > H - 1.001) return null;
+    const c = Math.floor(fx), r = Math.floor(fz), u = fx - c, v = fz - r, k = r * W + c;
+    return (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + W] * (1 - u) + F[k + W + 1] * u) * v;
+  };
+  // Nothing inside the box kept round the llaqta, all of it S.margin beyond.
+  const weight = (x, z) => {
+    const d = Math.max(keepBox.x0 - x, x - keepBox.x1, keepBox.z0 - z, z - keepBox.z1);
+    const t = Math.min(1, Math.max(0, d / S.margin));
+    return t * t * (3 - 2 * t);
+  };
+  const out = Float32Array.from(heights);
+  const nn = meta.size, s = meta.spacing;
+  let top = -Infinity, at = null;
+  for (let r = 0; r < nn; r++) for (let c = 0; c < nn; c++) {
+    const x = meta.originX + c * s, z = meta.originZ + r * s, f = surface(x, z);
+    if (f !== null) out[r * nn + c] += weight(x, z) * (f - out[r * nn + c]);
+  }
+  const corrected = new HeightField(out, meta);
+  for (let k = 0; k < W * H; k++) if (seen[k] && F[k] > top) { top = F[k]; at = { x: x0 + ((k % W) + 0.5) * R, z: z0 + (Math.floor(k / W) + 0.5) * R }; }
+  const detail = (x, z) => {
+    const f = surface(x, z);
+    if (f === null) return 0;
+    const w = weight(x, z);
+    return w > 0 ? w * (f - corrected.heightAt(x, z)) : 0;
+  };
+  // Where the scan's surface stands apart from the grid's triangles: the box
+  // the fall-off reaches.
+  let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
+  for (let k = 0; k < W * H; k++) if (dist[k] < 2.5 * S.reach) {
+    const x = x0 + ((k % W) + 0.5) * R, z = z0 + (Math.floor(k / W) + 0.5) * R;
+    bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); bz0 = Math.min(bz0, z); bz1 = Math.max(bz1, z);
+  }
+  console.log(`Terrain: Huayna Picchu and Huchuy Picchu on the scan's surface (${n} cells of ${R} m; top ${top.toFixed(0)} m at x ${at.x.toFixed(0)}, z ${at.z.toFixed(0)})`);
+  return { heights: out, detail, box: { x0: bx0, x1: bx1, z0: bz0, z1: bz1 } };
+}
+
 /**
  * { parts, spawn, llaqta }: the site's parts with their groups and levels of
  * detail; `llaqta` is the terrace builder's result (../parts/llaqta.mjs),
@@ -87,24 +179,43 @@ export function siteParts({ LOD }) {
   const measured = loadMeasured();
   // Terrain v2: the forest's ground (the surface model lowered under the
   // canopy) before the summits are raised, and relief over the whole tile.
-  let forest = null;
+  let forest = null, peaks = null;
   const half = SITE.extent / 2 - 30;
   configureTerrain({
-    // The summits raised; round the llaqta, the 30 m grid moved onto the
-    // laser scan's ground (../measured.mjs, liftHeights), fading out beyond
-    // the outline, so the hillside meets the measured works.
+    // The summits raised, Huayna Picchu and Huchuy Picchu set on the laser
+    // scan's surface; round the llaqta, the 30 m grid moved onto the scan's
+    // ground (../measured.mjs, liftHeights), fading out beyond the outline,
+    // so the hillside meets the measured works.
     heights: (h, meta) => {
       const base = T2 ? (forest = T2.forestCorrection(h, meta, keepBox)).heights : h;
-      const raised = raisePeaks(base, meta);
+      let raised = raisePeaks(base, meta);
+      peaks = scanPeaks(raised, meta, keepBox);
+      if (peaks) raised = peaks.heights;
       if (!measured) return raised;
       const { heights, nodes, max } = measured.liftHeights(raised, meta, estate.ring, { fade: values(MP_LEVELS).network.fade });
       console.log(`Terrain: moved onto the scan's ground round the llaqta (${nodes} nodes measured, up to ${max.toFixed(1)} m)`);
       return heights;
     },
+    // The peaks' surface finer than the 30 m grid carries.
+    shape: (g) => {
+      if (!peaks) return g;
+      const { detail, box: pb } = peaks;
+      const inside = (x, z) => x > pb.x0 && x < pb.x1 && z > pb.z0 && z < pb.z1;
+      const heightAt = (x, z) => g.heightAt(x, z) + (inside(x, z) ? detail(x, z) : 0);
+      const normalAt = (x, z) => {
+        if (!inside(x, z)) return g.normalAt(x, z);
+        const e = 1.5;
+        const dx = (heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), dz = (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
+        const l = Math.hypot(dx, 1, dz);
+        return [-dx / l, 1 / l, -dz / l];
+      };
+      return { ...g, heightAt, normalAt, touches: (x, z) => g.touches(x, z) || inside(x, z) };
+    },
     ...(T2 ? { reliefRegion: { x0: -half, x1: half, z0: -half, z1: half } } : {}),
     // The llaqta keeps the measured surface, free of sub-grid relief, for
-    // the terraces and platforms to come; so does the ground 20 m round it.
-    keep: () => [{ x0: box.x0 - 20, x1: box.x1 + 20, z0: box.z0 - 20, z1: box.z1 + 20 }],
+    // the terraces and platforms to come; so does the ground 20 m round it,
+    // and the peaks' surface where the scan sees it.
+    keep: () => [keepBox, ...(peaks ? [peaks.box] : [])],
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
   const llaqta = llaqtaParts({ area: estate.ring });

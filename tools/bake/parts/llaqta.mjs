@@ -103,8 +103,18 @@ export function llaqtaParts({ area }) {
   const isCut = (key) => hash(`${key}#crop`) < cutShare;
   const padOf = (x, z) => plazas.find((p) => inPoly(p.ring, x, z)) ?? null;
   const LAWN = P.albedo.lawn, SW = P.albedo.sward;
-  // Short grass worn to earth (platforms, plazas, lanes): trodden earth and the sward, in patches.
-  const grassy = (x, z, k) => mix3(LC.bareSoil, SW, Math.min(1, Math.max(0, k + 0.45 * (noise(x * 0.35, z * 0.35, 21) - 0.5))));
+  // Short grass worn to earth (platforms, plazas, lanes): the sward with
+  // patches of trodden earth a few metres across, a share k of the ground
+  // sward (the patch noise's quantiles, so k is the share by area), their
+  // edges about a metre wide. Blended through the share everywhere instead,
+  // the plazas read as one tan lawn.
+  const patchQ = (() => {
+    const v = [];
+    for (let i = 0; i < 40000; i++) v.push(noise(((i * 7.31) % 997) + 0.5 * Math.sin(i), ((i * 5.17) % 991) + 0.5 * Math.cos(i), 21));
+    v.sort((a, b) => a - b);
+    return (q) => v[Math.min(v.length - 1, Math.max(0, Math.floor(q * v.length)))];
+  })();
+  const grassy = (x, z, k) => mix3(LC.bareSoil, SW, smooth((noise(x * 0.35, z * 0.35, 21) - patchQ(1 - k)) / 0.3 + 0.5));
   // The hillside's surfaces (../llaqta/hillside.mjs): grass, grass and
   // scrub, the granite; each mottled at a few metres.
   const sward = (x, z) => {
@@ -160,7 +170,7 @@ export function llaqtaParts({ area }) {
       a = scale3(grassy(x, z, 0.45), jit);
       fid = id(padKey);
     } else if (L.kind === KIND.PAD) {
-      a = scale3(grassy(x, z, 0.7), jit);
+      a = scale3(grassy(x, z, L.plaza ? 0.85 : 0.8), jit);
       fid = L.plaza ? id(entryOf(byKey.get(L.plaza.key), SWARD)) : id(platformKey);
     } else if (L.use === 'field') {
       // Stubble: earth flecked with straw; under standing maize the earth is
@@ -173,7 +183,7 @@ export function llaqtaParts({ area }) {
     } else {
       // Platforms and the treads inside the plazas: trodden earth and short grass.
       const plaza = padOf(x, z);
-      a = scale3(grassy(x, z, plaza ? 0.7 : 0.6), jit);
+      a = scale3(grassy(x, z, plaza ? 0.85 : 0.8), jit);
       if (L.masonry < 1) a = mix3(a, SW, 0.4 * (1 - L.masonry));
       fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
     }

@@ -146,12 +146,21 @@ reads 2,437 to 2,444 m, close to the 2,437 m surveyed at its first
 fountain.[^wright2021]
 
 The 30 m cells average narrow summits with the slopes round them. The highest
-grid points near Huayna Picchu, Machu Picchu mountain and Putucusi lie 144, 61
-and 101 m below the heights OpenStreetMap records for the summits (2,693,
-3,061 and 2,620 m).[^osmpeaks] The model raises each summit point to its
-recorded height and adds the same correction, falling off with the square of
-the distance, out to 250 m, so the ridges and saddles further out keep their
-measured heights. Tree crowns are not removed here: the slopes are forested
+grid points near Machu Picchu mountain and Putucusi lie 61 and 101 m below
+the heights OpenStreetMap records for the summits (3,061 and 2,620
+m).[^osmpeaks] The model raises each summit point to its recorded height and
+adds the same correction, falling off with the square of the distance, out
+to 250 m, so the ridges and saddles further out keep their measured heights.
+Huayna Picchu and Huchuy Picchu, which a terrestrial laser scan of the llaqta
+sees from 300 to 800 m away, take its surface instead: the median of the
+scan's heights in each 5 m cell where it sees the surface, and
+elsewhere the elevation model plus the scan's difference from it, spread
+smoothly from the cells it sees and falling off as exp(−(d/50 m)²) with the
+distance d from them, so that the faces turned away from the llaqta drop
+from the scan's edge to the elevation model about as steeply as the faces it
+sees. The elevation model reads the faces the scan sees a median 130 m low
+and puts Huayna Picchu's highest point 130 m north of the summit: on needle
+peaks a radar surface model loses the steep faces to shadow and layover.[^cast2005] Tree crowns are not removed here: the slopes are forested
 and no trees are modelled yet, so the canopy surface stands for the forest.
 
 ### Terrain drawn from images
@@ -306,6 +315,7 @@ round Machu Picchu seen from Ollantaytambo about 23%.
 [^osm]: OpenStreetMap contributors, ways 5404247, 520915783 and 46162876 (Ferrocarril Santa Ana) and node 7179907919 (Ollantaytambo station), data retrieved 2026 (ODbL). https://www.openstreetmap.org/way/520915783
 [^antiquity]: "Structural transformation of Ollantaytambo's Inka ecology under Spanish rule". *Antiquity* (2024). https://www.cambridge.org/core/journals/antiquity/article/structural-transformation-of-ollantaytambos-inka-ecology-under-spanish-rule/2C16EA948CFE43A89AF6679CE0F4C5ED
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
+[^cast2005]: Instituto Nacional de Cultura; Center for Advanced Spatial Technologies, University of Arkansas; Cotsen Institute of Archaeology, UCLA (2005). Machu Picchu 2005: Optech ILRIS-3D terrestrial laser scans of the llaqta, registered cloud MP2005_GR.txt. tDAR doi:10.6067/XCV8H70GPJ. CC BY-NC 3.0. Surface derived in data/sites/machu-picchu/levels/cast-peaks.png.
 [^osmpeaks]: OpenStreetMap contributors, nodes 1696000048 (Huayna Picchu), 1337820969 (Machu Picchu mountain) and 966961221 (Putucusi), data retrieved 2026 (ODbL). https://www.openstreetmap.org/node/1696000048
 [^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.

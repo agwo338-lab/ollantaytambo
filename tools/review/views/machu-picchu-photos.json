@@ -382,8 +382,8 @@
    "x": 15,
    "z": -32,
    "up": 1.6,
-   "bearing": 1.83,
-   "tilt": -1.54,
+   "bearing": 5.38,
+   "tilt": -1.82,
    "fov": 53.4,
    "size": "1280x960",
    "fit": {
@@ -398,11 +398,11 @@
       0.03
      ],
      "at": {
-      "lon": -72.54599,
-      "lat": -13.15666
+      "lon": -72.545583,
+      "lat": -13.156705
      },
      "up": 0,
-     "what": "Huayna Picchu summit (OSM node 1696000048)"
+     "what": "Huayna Picchu summit (the 2005 scan's highest cell, levels/cast-peaks; OSM node 1696000048 lies 45 m west)"
     }
    ]
   },
@@ -458,8 +458,8 @@
    "x": -7.6,
    "z": -37.6,
    "up": 1.6,
-   "bearing": 355.97,
-   "tilt": 3.92,
+   "bearing": 359.58,
+   "tilt": 3.59,
    "fov": 71.6,
    "size": "1280x960",
    "fit": {
@@ -474,11 +474,11 @@
       0.29
      ],
      "at": {
-      "lon": -72.54599,
-      "lat": -13.15666
+      "lon": -72.545583,
+      "lat": -13.156705
      },
      "up": 0,
-     "what": "Huayna Picchu summit (OSM node 1696000048)"
+     "what": "Huayna Picchu summit (the 2005 scan's highest cell, levels/cast-peaks; OSM node 1696000048 lies 45 m west)"
     }
    ]
   },

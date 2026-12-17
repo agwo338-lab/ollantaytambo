@@ -772,8 +772,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       vec3 earth(vec3 albedo, vec2 xz, float stony, out float tilt) {
         float px = length(fwidth(xz)); // metres per pixel
         float broad = 1.0 + 0.2 * (vnoise(xz * 0.3) + 0.5 * vnoise(xz * 1.1 + 3.0) + 0.25 * vnoise(xz * 0.07 + 8.0) - 0.875);
-        vec3 hue = mix(vec3(1.0), vec3(1.05, 0.98, 0.9), smoothstep(0.35, 0.75, vnoise(xz * 0.18 + 21.0)));
-        hue = mix(hue, vec3(0.96, 0.98, 1.02), smoothstep(0.5, 0.85, vnoise(xz * 0.25 + 33.0)));
+        // (Not on the sward, stony 0: its earth is its own patches.)
+        vec3 hue = mix(vec3(1.0), vec3(1.05, 0.98, 0.9), smoothstep(0.35, 0.75, vnoise(xz * 0.18 + 21.0)) * stony);
+        hue = mix(hue, vec3(0.96, 0.98, 1.02), smoothstep(0.5, 0.85, vnoise(xz * 0.25 + 33.0)) * stony);
         float grit = fade(1.0 + 0.18 * (vnoise(xz * 45.0) - 0.5), px * 45.0);
         float fine = fade(1.0 + 0.1 * (vnoise(xz * 9.0 + 5.0) - 0.5), px * 9.0);
         // The floor is not level to the centimetre: hollows trodden a couple

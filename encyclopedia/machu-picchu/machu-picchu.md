@@ -98,10 +98,19 @@ read as the cover of the period: the forest of the gorge's slopes stays
 forest, and the ground inside the archaeological site's outer outline is
 shown as worked terraces (see [Ground-cover model](../model/ground-cover-model.md)).
 The elevation model is a surface model, so the forest canopy is part of the
-ground. Its 30 m cells average the narrow summits of Huayna Picchu, Machu
-Picchu mountain and Putucusi with the slopes round them, reading them 70 to
-220 m low; the model raises each summit to the height OpenStreetMap records
-for it (2,693, 3,061 and 2,620 m) and blends the correction out over 250 m.
+ground. Its 30 m cells average the narrow summits of Machu Picchu mountain
+and Putucusi with the slopes round them, reading them 60 to 100 m low; the
+model raises each summit to the height OpenStreetMap records for it (3,061
+and 2,620 m) and blends the correction out over 250 m. Huayna Picchu and
+Huchuy Picchu take the surface the laser scan described below sees: its
+stations in the llaqta reached the south and south-east faces of Huayna
+Picchu to the summit, 500 to 800 m away, and one station stood on Huchuy
+Picchu. On it Huayna Picchu's top stands at 2,672 m, 45 m east of the
+summit OpenStreetMap records (2,693 m), where the elevation model places its
+highest point 130 m further north and 145 m lower, and reads the faces a
+median 130 m low; Huchuy Picchu's ridge it reads 20 to 80 m low. The sides
+the scan does not see fall from its edge to the elevation model within
+about 100 m.[^cast]
 Round the llaqta, where the model reads the ridge 10 to 15 m low, it is moved
 onto the ground of the laser scan described below, by up to 13 m, and the
 correction fades out 120 m beyond the site's outline.[^cast]
@@ -164,8 +173,14 @@ they join, with landings at their levels. On the agricultural terraces the
 maize harvest of 20 May 1520 is under way: a little over half the treads are
 cut to stubble, the rest still carry the dry crop, after the pollen of
 potato, a legume and maize recovered from the terraces.[^burger2020]
-Platforms and plazas are short grass worn to earth, the grass in the colour
-satellite imagery gives for today's lawns of the site. The elevation model
+Platforms and plazas are short grass with patches worn to earth. The grass
+takes the colour of the site's lawns in Sentinel-2 imagery of late May, at
+the end of the rains, when they are greener than in the dry season (the
+median vegetation index of the lawns is 0.72 in late May and 0.55 in June
+and July); its hue is that of a closed cover of green grass leaves, from a
+laboratory spectrum, since the satellite's red and blue bands are not the
+eye's primaries and a lawn seen across its blades hides the soil a satellite
+sees between them.[^usgs] The elevation model
 reads the canopy outside the cleared ruin, so walls under the forest, and the
 terraces of Huayna Picchu, are not built; the canal and fountains are later
 stages.
@@ -213,4 +228,5 @@ slope, a retaining wall of the same masonry holds the hillside behind it.
 [^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
 [^gibaja]: Gibaja Oviedo, Arminda M. (2020). Chapter on the plasters and paints of the llaqta. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 329–330.
 [^cast]: Instituto Nacional de Cultura; Center for Advanced Spatial Technologies, University of Arkansas; Cotsen Institute of Archaeology, UCLA (2005). Machu Picchu 2005: Optech ILRIS-3D terrestrial laser scans of the llaqta, registered cloud MP2005_GR.txt. tDAR doi:10.6067/XCV8H70GPJ. CC BY-NC 3.0.
+[^usgs]: Kokaly, R. F.; Clark, R. N.; Swayze, G. A. et al. (2017). *USGS Spectral Library Version 7*. U.S. Geological Survey Data Series 1035. doi:10.3133/ds1035. Spectrum Lawn_Grass_GDS91 (green).
 [^osm]: OpenStreetMap contributors. Ways tagged barrier=retaining_wall, highway=steps and building=ruins round Machu Picchu, retrieved 10 December 2026; licensed under the Open Database License 1.0. The convention for retaining walls is on the wiki page Tag:barrier=retaining_wall.

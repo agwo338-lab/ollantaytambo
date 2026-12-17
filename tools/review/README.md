@@ -16,6 +16,7 @@ Run them from the repository root. Playwright and Chromium are global
 | `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes; `--lines <dir>` writes the wall network's edges, corners and an occluder for `photos.mjs overlay`; `--profile x0,z0,x1,z1` prints the scan and the built ground along a section with the walls it crosses. |
 | `flight.mjs` | A scripted flight (`flights/*.json`: waypoints in a site's frame, each `up` m above the ground) at `--speed` m/s, by the page's clock (a slow frame covers more ground) or, with `--fps`, a fixed step a frame; records each frame's interval, the callback from the viewer's update to the end of the render call, terrain v2's and the vegetation's update, what is still waiting; then the worker's time per chunk and memory (JS heap, the scene's buffers and textures, terrain v2's and the vegetation's own counts). Prints p50/p95/max. |
 | `diff.mjs` | Pixel differences between two folders of shots, view by view: share of pixels differing at all, by more than 8 and 24 levels, mean; `--out` writes difference images. |
+| `s2-lawns.mjs` | Machu Picchu's lawns (OpenStreetMap landuse=grass) in Sentinel-2 L2A scenes of chosen dates (`--set may` or `dry`, or `--scenes`): per scene and for their median, the lawns' B04/B03/B02, NDVI spread and mixing line against NDVI; windows cached in `data/raw/machu-picchu/s2-lawns/`. Numbers for the parameters' notes; the bake reads nothing from it. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
 | `lib.mjs` | Arguments, Chromium on SwiftShader, part hashes. |
 
@@ -73,7 +74,8 @@ shots (`shots.json`), so a point needs no height of its own.
 Sets here: `machu-picchu-survey.json` (ten sectors, two obliques and an
 eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-photos.json`
 (photographs of the Intihuatana hill, the Main Plaza and the Sacred Plaza,
-fitted), `machu-picchu-forest.json`
+fitted), `machu-picchu-peaks.json`
+(Huayna Picchu and Huchuy Picchu from the llaqta and the air), `machu-picchu-forest.json`
 (terrain v2: shoot with `--query terrain=v2`), `ollantaytambo.json`.
 
 ## Conventions
