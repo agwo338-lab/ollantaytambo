@@ -54,8 +54,8 @@
    "x": 79,
    "z": 42,
    "up": 1.6,
-   "bearing": 350.85,
-   "tilt": 5.66,
+   "bearing": 353.99,
+   "tilt": 5.46,
    "fov": 20.3,
    "size": "1280x1706",
    "fit": {
@@ -70,11 +70,11 @@
       0.1
      ],
      "at": {
-      "lon": -72.54599,
-      "lat": -13.15666
+      "lon": -72.545583,
+      "lat": -13.156705
      },
      "up": 0,
-     "what": "Huayna Picchu summit (OSM node 1696000048)"
+     "what": "Huayna Picchu summit (the 2005 scan's highest cell, levels/cast-peaks; OSM node 1696000048 lies 45 m west)"
     }
    ]
   },
@@ -98,7 +98,7 @@
    "size": "1280x720",
    "fit": {
     "quality": "fair",
-    "note": "The file's GPS (a phone), bearing and tilt from the Three Windows and the Intihuatana's summit (residual 79 px, mostly vertical: the summit and windows stand higher in the photograph than in the model by about 3\u00b0). The hill's outline and summit fall on the model's; the terraces below the Three Windows appear in the model as one face, the photograph's treads showing between them (the camera may stand higher or nearer than the GPS).",
+    "note": "The file's GPS (a phone), bearing and tilt from the Three Windows and the Intihuatana's summit (residual 79 px, mostly vertical: the summit and windows stand higher in the photograph than in the model by about 3°). The hill's outline and summit fall on the model's; the terraces below the Three Windows appear in the model as one face, the photograph's treads showing between them (the camera may stand higher or nearer than the GPS).",
     "residualPx": 0.5
    },
    "points": [
@@ -142,8 +142,8 @@
    "x": 15,
    "z": -32,
    "up": 1.6,
-   "bearing": 1.83,
-   "tilt": -1.54,
+   "bearing": 5.38,
+   "tilt": -1.82,
    "fov": 53.4,
    "size": "1280x960",
    "fit": {
@@ -158,11 +158,11 @@
       0.03
      ],
      "at": {
-      "lon": -72.54599,
-      "lat": -13.15666
+      "lon": -72.545583,
+      "lat": -13.156705
      },
      "up": 0,
-     "what": "Huayna Picchu summit (OSM node 1696000048)"
+     "what": "Huayna Picchu summit (the 2005 scan's highest cell, levels/cast-peaks; OSM node 1696000048 lies 45 m west)"
     }
    ]
   },
@@ -218,8 +218,8 @@
    "x": -7.6,
    "z": -37.6,
    "up": 1.6,
-   "bearing": 355.97,
-   "tilt": 3.92,
+   "bearing": 359.58,
+   "tilt": 3.59,
    "fov": 71.6,
    "size": "1280x960",
    "fit": {
@@ -234,11 +234,11 @@
       0.29
      ],
      "at": {
-      "lon": -72.54599,
-      "lat": -13.15666
+      "lon": -72.545583,
+      "lat": -13.156705
      },
      "up": 0,
-     "what": "Huayna Picchu summit (OSM node 1696000048)"
+     "what": "Huayna Picchu summit (the 2005 scan's highest cell, levels/cast-peaks; OSM node 1696000048 lies 45 m west)"
     }
    ]
   },
@@ -247,7 +247,7 @@
    "photo": {
     "id": "PT1",
     "page": "https://commons.wikimedia.org/wiki/File:Lascar_The_Principal_Temple_(4548107947).jpg",
-    "author": "Jorge L\u00e1scar from Australia",
+    "author": "Jorge Láscar from Australia",
     "licence": "CC BY 2.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "date": "2009-01-06",

@@ -14,6 +14,7 @@ Run them from the repository root. Playwright and Chromium are global
 | `sheet.mjs` | One labelled PNG: a grid of one folder, or folders side by side by name (before \| after); `--photos <views>` starts each row with the view's photograph, `--overlay` adds the photograph at 50 % over the last folder's shot, `--grid` a tenths grid to read places off. |
 | `photos.mjs` | Photographs as views: `views` turns a research run's photo list into views at its estimates, `fetch` downloads the photographs from Wikimedia Commons (about one request a second) into `data/raw/photos/<site>/` (gitignored; never commit them) with their EXIF, `fit` solves each view's bearing and tilt (and, given three points or more, its position) from control points, `vary` writes candidate positions to shoot side by side. |
 | `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes. |
+| `s2-lawns.mjs` | Machu Picchu's lawns (OpenStreetMap landuse=grass) in Sentinel-2 L2A scenes of chosen dates (`--set may` or `dry`, or `--scenes`): per scene and for their median, the lawns' B04/B03/B02, NDVI spread and mixing line against NDVI; windows cached in `data/raw/machu-picchu/s2-lawns/`. Numbers for the parameters' notes; the bake reads nothing from it. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
 | `lib.mjs` | Arguments, Chromium on SwiftShader, part hashes. |
 
@@ -61,7 +62,8 @@ shots (`shots.json`), so a point needs no height of its own.
 Sets here: `machu-picchu-survey.json` (ten sectors, two obliques and an
 eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-photos.json`
 (photographs of the Intihuatana hill, the Main Plaza and the Sacred Plaza,
-fitted), `machu-picchu-forest.json`
+fitted), `machu-picchu-peaks.json`
+(Huayna Picchu and Huchuy Picchu from the llaqta and the air), `machu-picchu-forest.json`
 (terrain v2: shoot with `--query terrain=v2`), `ollantaytambo.json`.
 
 ## Conventions

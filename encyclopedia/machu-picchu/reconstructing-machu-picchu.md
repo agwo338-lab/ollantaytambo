@@ -305,7 +305,8 @@ whether it was a passage, a drain or a terrace is not known.
 
 **Cover.** What covered the open ground between the works in May 1520, kept
 grass, scrub or trodden earth, is not recorded; the model grasses it in the
-colour of the site's lawns today.
+colour of the site's lawns today at the end of the rains, and wears the
+plazas, platforms and lanes to earth in patches.
 
 ## References
 

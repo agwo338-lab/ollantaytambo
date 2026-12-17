@@ -1,0 +1,55 @@
+{
+ "title": "Huayna Picchu and Huchuy Picchu: the surface the CAST 2005 scan sees north of the llaqta",
+ "source": "cast2005",
+ "made_by": "tools/cast/peaks.py",
+ "grid": {
+  "x0": -250.0,
+  "z0": -800.0,
+  "res": 5.0,
+  "width": 100,
+  "height": 124,
+  "base": 2300.0,
+  "rowOrder": "north to south (row j spans scene z z0 + j res .. z0 + (j + 1) res; column i spans x x0 + i res ..)",
+  "encoding": "PNG 16-bit grey; 0 = no data; height = base + value / 100 (m a.s.l., the cloud's datum: registration-2005.json)",
+  "file": "cast-peaks.png"
+ },
+ "method": "per 5 m cell the median of the points' heights where the cell holds 5 or more (on a steep face the height at the cell's centre); lone cells and spikes over 12 m above the median of three or more neighbours dropped; then a 3 x 3 median over the seen cells (four or more). A surface model: the crowns of the scrub and trees on the faces, as the elevation model (a radar surface model) reads them too.",
+ "cells": 1081,
+ "dropped": {
+  "lone": 6,
+  "spikes": 34
+ },
+ "points": 1274246,
+ "minus_model": {
+  "median": 105.4,
+  "p10": 17.5,
+  "p90": 204.1
+ },
+ "huayna_picchu": {
+  "cells": 794,
+  "top": 2671.5,
+  "at": [
+   -2.5,
+   -732.5
+  ],
+  "model_median_diff": 132.9
+ },
+ "huchuy_picchu": {
+  "cells": 253,
+  "top": 2497.0,
+  "at": [
+   -117.5,
+   -257.5
+  ],
+  "model_median_diff": 20.8
+ },
+ "huchuy_north_knob": {
+  "cells": 34,
+  "top": 2478.6,
+  "at": [
+   -57.5,
+   -372.5
+  ],
+  "model_median_diff": 82.2
+ }
+}

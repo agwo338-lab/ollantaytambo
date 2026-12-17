@@ -1,0 +1,11 @@
+{
+  "site": "machu-picchu",
+  "note": "Huayna Picchu (OSM summit node 1696000048, scene x -46, z -737) and Huchuy Picchu (node 3675820727, x -125, z -261) from the llaqta and from the air, for the terrain over the peaks.",
+  "views": [
+    { "name": "peaks-guardhouse", "note": "The postcard view: from the slope north of the Guardhouse (the spawn) over the llaqta to the peaks.", "x": 92, "z": 205, "up": 1.6, "look": [-46, -737, 2600], "fov": 60 },
+    { "name": "peaks-sacredrock", "note": "From the north plaza by the Sacred Rock, at the start of the Huayna Picchu stair.", "x": 0, "z": -175, "up": 1.6, "look": [-46, -737, 2600], "fov": 60 },
+    { "name": "peaks-air-se", "note": "From the air south-east of the peak, about 300 m above the llaqta.", "x": 450, "z": -150, "y": 2750, "look": [-60, -600, 2500], "fov": 60 },
+    { "name": "peaks-air-w", "note": "From the air west of the peak, over the gorge.", "x": -750, "z": -450, "y": 2750, "look": [-60, -600, 2500], "fov": 60 },
+    { "name": "peaks-air-n", "note": "From the air north of the peak, looking south over it to the llaqta.", "x": -50, "z": -1500, "y": 2900, "look": [-30, -500, 2450], "fov": 60 }
+  ]
+}
