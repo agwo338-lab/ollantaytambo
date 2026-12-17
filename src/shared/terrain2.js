@@ -23,6 +23,9 @@
 //   edge, more in sun; tools/bake/shadowfield.mjs)
 // - v: vegetation, 8 bits each: class, canopy cover, canopy height
 //   (src/shared/terrain2/forest.js; tools/bake/terrain2/vegetation.mjs)
+// - c: the forest's crowns' shadows alone, as a signed distance field in
+//   the sun field's units (8 bits, 128 on the edge, more in sun; 255 where
+//   no crown shades; tools/bake/terrain2/crowns.mjs), on level 0 only
 
 export const TILE = 128;
 export const LAYERS = {
@@ -31,6 +34,7 @@ export const LAYERS = {
   l: { channels: 3, interp: 'linear' },
   s: { channels: 1, interp: 'linear' },
   v: { channels: 3, interp: 'linear' },
+  c: { channels: 1, interp: 'linear' },
 };
 export const MAGIC = 0x3254; // 'T2'
 

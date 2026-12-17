@@ -1,9 +1,10 @@
 // The forest of terrain v2 (prototype, ?terrain=v2): where its trees stand.
 // Shared by the viewer (src/terrain2/vegetation/, which places them in a
 // worker as the tiles stream in) and the bake (tools/bake/terrain2/
-// vegetation.mjs writes the maps they are placed on; the next stage draws
-// their crowns into the sun's shadow field with the same function), so both
-// see the same trees. Nothing here is downloaded per tree: the trees follow
+// vegetation.mjs writes the maps they are placed on; tools/bake/terrain2/
+// crowns.mjs places the same trees on the tiles it wrote to draw their
+// crowns' shadows), so both see the same trees; their crowns are
+// ./crown.js's. Nothing here is downloaded per tree: the trees follow
 // from the vegetation layer `v` of the image pyramid (src/shared/terrain2.js)
 // and a seeded pattern.
 //

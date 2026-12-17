@@ -22,7 +22,9 @@
 //   The buildings and roads are traced against the same two meshes.
 // - Vegetation (v): class, canopy cover and canopy height (./vegetation.mjs),
 //   at the material's levels; the viewer places its trees on them
-//   (src/shared/terrain2/forest.js, src/terrain2/vegetation/).
+//   (src/shared/terrain2/forest.js, src/terrain2/vegetation/), and the
+//   bake places the same trees to draw their crowns' shadows (layer c, 1 m
+//   over the box, ./crowns.mjs).
 
 import * as THREE from 'three';
 import { createHash } from 'node:crypto';
@@ -39,6 +41,7 @@ import { roadColour } from '../road.mjs';
 import { boxesRegion, buildLayer, cellRegion, createStore, presentTiles, writeTiles } from './pyramid.mjs';
 import { createBuildCache, createLocalIndex, importGraph } from './cache.mjs';
 import { VEGETATION, vegetationLayer } from './vegetation.mjs';
+import { CROWN_LEVEL, crownField } from './crowns.mjs';
 
 const FOREST = values(MP_TERRAIN).forest;
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -46,7 +49,7 @@ const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3
 // Levels each layer stores (k: nodes every 2^k m).
 export const LEVELS = { h: [0, 1, 2, 3, 4, 5, 6, 7], m: [1, 2, 4], l: [3, 5], s: [1, 3], v: [2, 4] };
 // The vegetation's own code and parameters, left out of the ground's build key (./vegetation.mjs keeps its own).
-const VEGETATION_CODE = /\/(terrain2\/vegetation\.mjs|terrain2\/forest\.js|terrain2\/vegetation\.js)$/;
+const VEGETATION_CODE = /\/(terrain2\/vegetation\.mjs|terrain2\/crowns\.mjs|terrain2\/forest\.js|terrain2\/crown\.js|terrain2\/vegetation\.js)$/;
 const ROAD_BAND = 16; // m round a road's centreline with 1 m heights
 const NEAR_BAND = 250; // m round the roads and the llaqta with 2 m heights and material
 const FINE = 10; // m round a road's centreline where the occluder is refined to 1 m
@@ -609,7 +612,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   console.log(`Terrain v2: ${g3.nx * g3.nz + g5.nx * g5.nz} light points; built in ${((Date.now() - tStart) / 1000).toFixed(1)} s (cache: ${cache.stats.hits} kept, ${cache.stats.misses} computed, ${removed} removed)`);
 
   // --- After the trace: light and sun tiles, and every tile written ------------
-  async function afterLight({ dir, base, irradianceScale, light, sunMap, feature }) {
+  async function afterLight({ moment, dir, base, S, irradianceScale, light, sunMap, feature }) {
     const t0 = Date.now();
     const gridValue = (grid, L, x, z, c) => {
       const s = grid.s, ci = Math.min(grid.nx - 1, Math.max(0, Math.round(x / s) - grid.i0)), ri = Math.min(grid.nz - 1, Math.max(0, Math.round(z / s) - grid.j0));
@@ -661,7 +664,10 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     for (const f of [new URL('./pyramid.mjs', import.meta.url), new URL('../../../src/shared/terrain2.js', import.meta.url), new URL('../export.mjs', import.meta.url)]) codec.update(readFileSync(f));
     const opts = { index, codec: codec.digest('hex') };
     const ground = writeTiles(store, { h: hTiles, m: mTiles, v: vTiles }, `${root}/t2`, opts);
-    const lit = writeTiles(store, { l: lTiles, s: sTiles }, `${dir}/t2`, opts);
+    // The crowns' shadows, from the tiles just written (the viewer's): layer c.
+    const crowns = crownField({ store, dir: `${root}/t2`, tiles: { h: hTiles, v: vTiles }, levels: LEVELS, D, S, V: VEGETATION, cacheDir, id: moment.id });
+    const cTiles = crowns.tiles.length ? { [CROWN_LEVEL]: crowns.tiles } : null;
+    const lit = writeTiles(store, { l: lTiles, s: sTiles, ...(cTiles ? { c: cTiles } : {}) }, `${dir}/t2`, opts);
     writeFileSync(indexFile, `${JSON.stringify(Object.fromEntries([...index].sort()))}\n`);
     console.log(`Terrain v2: ${ground.files + lit.files} tiles, ${((ground.bytes + lit.bytes) / 1e6).toFixed(2)} MB (heights and material ${(ground.bytes / 1e6).toFixed(2)} MB), ${ground.encoded + lit.encoded} encoded, ${ground.written + lit.written} rewritten, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     const vBytes = Object.entries(vTiles).reduce((a, [k, l]) => a + l.reduce((b, [tx, tz]) => b + statSync(`${root}/t2/v${k}_${tx}_${tz}.bin`).size, 0), 0);
@@ -671,11 +677,13 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     for (let i = 0; i < hx * hz; i++) if (holeMask[i]) bits[i >> 3] |= 1 << (i & 7);
     return {
       terrain2: {
-        levels: LEVELS,
-        tiles: { h: hTiles, m: mTiles, l: lTiles, s: sTiles, v: vTiles },
-        paths: { h: `${rootBase}/t2`, m: `${rootBase}/t2`, l: `${base}/t2`, s: `${base}/t2`, v: `${rootBase}/t2` },
-        // The forest's parameters (src/shared/terrain2/forest.js reads them) and its feature code.
-        vegetation: { params: VEGETATION, code: vegetationCode },
+        levels: cTiles ? { ...LEVELS, c: [CROWN_LEVEL] } : LEVELS,
+        tiles: { h: hTiles, m: mTiles, l: lTiles, s: sTiles, v: vTiles, ...(cTiles ? { c: cTiles } : {}) },
+        paths: { h: `${rootBase}/t2`, m: `${rootBase}/t2`, l: `${base}/t2`, s: `${base}/t2`, v: `${rootBase}/t2`, c: `${base}/t2` },
+        // The forest's parameters (src/shared/terrain2/forest.js reads them), its
+        // feature code, and the crowns' shadows (layer c): the canopy's vertical
+        // optical depth at full cover and the lit share under closed canopy (./crowns.mjs).
+        vegetation: { params: VEGETATION, code: vegetationCode, crowns: cTiles ? { level: CROWN_LEVEL, tau: crowns.tau, share: crowns.stats.share } : null },
         codes: codes.map((c) => feature(typeof c === 'string' ? c : c.key) ?? 0),
         bounds: TB, detail: D,
         holes: { x0: HB.x0, z0: HB.z0, cell: HC, width: hx, height: hz, bits: Buffer.from(bits).toString('base64') },

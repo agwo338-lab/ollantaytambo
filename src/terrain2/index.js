@@ -21,7 +21,9 @@
 //   find it like any mesh.
 // - The forest (./vegetation/, layer v): the trees are placed from the same
 //   tiles in a worker; the rings raise the ground into the canopy with
-//   distance (src/render/terrainMaterial.js) and darken it under cover.
+//   distance (src/render/terrainMaterial.js); the finest two take the
+//   crowns' shadows (layer c) near the camera, and the floor elsewhere
+//   their mean.
 import * as THREE from 'three';
 import { createStore, decodeTileCompact, fillNode, readHeader, RING, spacing, TILE, triangleHeight } from '../shared/terrain2.js';
 import { createTerrainMaterial } from '../render/terrainMaterial.js';
@@ -53,7 +55,11 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   const tileUrl = (layer, k, tx, tz) => tileUrls[`../../baked/${T.paths[layer]}/${layer}${k}_${tx}_${tz}.bin`] ?? null;
   // The vegetation's images (cover and canopy height) for raising the far ground into the canopy.
   const withV = vegetation && !!levels.v && !!T.tiles.v;
-  const ALL = withV ? ['h', 'm', 'l', 's', 'v'] : ['h', 'm', 'l', 's'];
+  // The crowns' shadows (layer c, level 0 only; tools/bake/terrain2/crowns.mjs): with the trees only.
+  const crowns = withV && levels.c && T.tiles.c ? T.vegetation?.crowns ?? null : null;
+  const ALL = [...['h', 'm', 'l', 's'], ...(withV ? ['v'] : []), ...(crowns ? ['c'] : [])];
+  // Layer c is read by the finest two rings (their finer images are level 0's).
+  const layersOf = (L) => (L === 0 ? ALL : ALL.filter((l) => l !== 'c'));
   const store = createStore();
   const LMAX = Math.ceil(Math.log2(Math.max(bounds.x1 - bounds.x0, bounds.z1 - bounds.z0) / (RING / 2)));
 
@@ -65,7 +71,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     for (const [kk, list] of Object.entries(byLevel)) {
       const k = +kk, w = TILE * spacing(k), at = ks.indexOf(k);
       // The rings that read this level: from just above the next finer stored level to just below the next coarser.
-      const lo = at > 0 ? ks[at - 1] + 1 : 0, hi = at < ks.length - 1 ? ks[at + 1] - 1 : LMAX;
+      const lo = at > 0 ? ks[at - 1] + 1 : 0, hi = layer === 'c' ? k : at < ks.length - 1 ? ks[at + 1] - 1 : LMAX;
       for (const [tx, tz] of list) {
         const url = tileUrls[`../../baked/${T.paths[layer]}/${layer}${k}_${tx}_${tz}.bin`];
         if (!url) continue;
@@ -73,6 +79,8 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       }
     }
   }
+  // How far about the eye the crown level's tiles reach (all of them alike).
+  const crownReach = crowns ? catalogue.find((t) => t.layer === 'c')?.reach ?? 0 : 0;
   let inFlight = 0, loadedBytes = 0, loadedCount = 0, wantCount = 0;
   const dirty = []; // rects (site m) whose tiles came or went
   const waiting = new Set();
@@ -153,6 +161,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       tW: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // wet, rock, hollow
       tS: tex(null, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter), // the sun's distance field
       tV: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // canopy cover, height, class
+      tC: L === 0 && crowns ? tex(null, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter) : null, // the crowns' shadows
       // What changed since the last upload: { tex, data, w, i0, i1, j0, j1 }
       // (data w nodes wide from node (i0, j0); the heights' straight from h).
       rects: [],
@@ -169,7 +178,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
    * its window) from `layers` (all by default; the normals follow the
    * heights).
    */
-  function fillRect(V, i0, i1, j0, j1, layers = ALL) {
+  function fillRect(V, i0, i1, j0, j1, layers = layersOf(V.L)) {
     if (i1 <= i0 || j1 <= j0) return;
     const w = i1 - i0, n = w * (j1 - j0);
     for (const layer of layers) {
@@ -200,9 +209,10 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
         }
         V.rects.push({ tex: V.tV, data: D, w, i0, i1, j0, j1 });
       } else {
+        // The sun's field, or the crowns' (none stored: no crown shades).
         const D = new Uint8Array(n);
         for (let o = 0; o < n; o++) D[o] = Number.isNaN(X[o]) ? 255 : X[o];
-        V.rects.push({ tex: V.tS, data: D, w, i0, i1, j0, j1 });
+        V.rects.push({ tex: layer === 'c' ? V.tC : V.tS, data: D, w, i0, i1, j0, j1 });
       }
     }
   }
@@ -244,7 +254,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   /** Refills the level windows a tile that came or went is read in. */
   function refill(t) {
     for (const V of lv) {
-      if (!V.c) continue;
+      if (!V.c || !layersOf(V.L).includes(t.layer)) continue;
       const s = spacing(V.L), pad = 3 * spacing(t.k);
       const i0 = Math.max(V.c[0] - N / 2, Math.floor((t.x0 - pad) / s)), i1 = Math.min(V.c[0] + N / 2, Math.ceil((t.x1 + pad) / s));
       const j0 = Math.max(V.c[1] - N / 2, Math.floor((t.z0 - pad) / s)), j1 = Math.min(V.c[1] + N / 2, Math.ceil((t.z1 + pad) / s));
@@ -355,7 +365,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     const material = createTerrainMaterial({
       lighting: info.lighting, sunDirection: info.sun.direction, rock, fog, featureColors, codes: codeTex,
       holes: { texture: holeTex, ...holes }, bounds, frame, curvature, N,
-      vegetation: withV ? T.vegetation.params : null,
+      vegetation: withV ? T.vegetation.params : null, crowns, detail: T.detail,
     });
     // Heights: this level's, morphing to the next; images: the level below's
     // (twice as fine), blending into this level's where the heights morph.
@@ -371,6 +381,8 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     u.wFine.value = F.tW; u.wCoarse.value = V.tW;
     u.vHere.value = V.tV; u.vNext.value = C.tV;
     u.shadeSpacing.value = spacing(F.L);
+    // The crowns' shadows: the finest two rings' finer images.
+    if (crowns && F.L === 0) u.cFine.value = F.tC;
     materials.push(material);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
@@ -448,6 +460,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     Lmin = Math.max(0, Math.min(LMAX, Math.floor(Math.log2(Math.max(1, clearance) / 100))));
     lastEye = eye;
     stream(eye, Lmin);
+    if (crowns) crownWin.value.set(N, Lmin === 0 ? crownReach : 0, eye.x, eye.z);
     // Tiles that came in: fill the levels they touch.
     while (dirty.length) refill(dirty.pop());
     for (let L = 0; L <= LMAX; L++) {
@@ -461,6 +474,8 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       const u = mesh.material.uniforms;
       u.centre.value.set(V.c[0], V.c[1]);
       u.eye.value.set(eye.x, eye.z);
+      // Layer c's tiles are loaded within their reach of the eye while the finest ring is drawn.
+      u.crownReach.value = crowns && Lmin === 0 && L <= 1 ? crownReach : 0;
       let v = variants[0];
       if (L > Lmin) {
         const F = lv[L - 1].c, ox = F[0] / 2 - V.c[0], oz = F[1] / 2 - V.c[1];
@@ -480,13 +495,24 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     }
   }
 
+  // The crowns' shadows on the site's built parts (src/render/bakedMaterial.js,
+  // CROWNS): every material attached shares one window uniform, set per frame.
+  const crownWin = { value: new THREE.Vector4(N, 0, 0, 0) };
+  const crownBox = { value: new THREE.Vector4(...(T.detail ? [T.detail.x0, T.detail.z0, T.detail.x1, T.detail.z1] : [0, 0, 0, 0])) };
+  function attachCrowns(material) {
+    if (!crowns || !material.uniforms?.sunDir) return;
+    material.defines = { ...material.defines, CROWNS: 1 };
+    Object.assign(material.uniforms, { crownMap: { value: lv[0].tC }, crownHeights: { value: lv[0].tH }, crownLight: { value: lv[0].tL }, crownWin, crownBox });
+    material.needsUpdate = true;
+  }
+
   return {
-    object, materials, update, heightAt, featureAt, ready, LMAX, tileUrl,
+    object, materials, update, heightAt, featureAt, ready, LMAX, tileUrl, attachCrowns,
     get Lmin() { return Lmin; },
     stats: () => ({ tiles: loadedCount, pending: wantCount + inFlight, bytes: loadedBytes, Lmin, eye: lastEye, uploaded,
       storeBytes: [...store.tiles.values()].reduce((s, t) => s + (t.byteLength ?? 0), 0),
       levelBytes: lv.reduce((s, V) => s + V.h.byteLength, 0),
       triangles: rings.reduce((s, m) => s + (m.visible ? m.geometry.drawRange.count / 3 : 0), 0),
-      gpuBytes: lv.length * N * N * (4 + 4 + 4 + 8 + 4 + 1 + (withV ? 4 : 0)) + gridAttr.byteLength + indices.length * 2 }),
+      gpuBytes: lv.length * N * N * (4 + 4 + 4 + 8 + 4 + 1 + (withV ? 4 : 0)) + (crowns ? N * N : 0) + gridAttr.byteLength + indices.length * 2 }),
   };
 }

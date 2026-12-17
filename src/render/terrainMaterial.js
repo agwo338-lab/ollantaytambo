@@ -18,10 +18,18 @@
 // of the nearer trees; to 95 % at 2.4 km, beyond which no trees are drawn
 // and the surface is the canopy's (the surface model, before its forest
 // was lowered, is the canopy too). The raised ground drops the soil pattern
-// and keeps its albedo, the canopy's as Sentinel-2 measured it. Where it is
-// not raised, the ground under the canopy loses sun and sky by the cover
-// (MP_VEGETATION.light.floor), a stand-in until the crowns are drawn into
-// the bake's sun field.
+// and keeps its albedo, the canopy's as Sentinel-2 measured it, and the
+// ground's own sun field (without the crowns). Where it is not raised the
+// ground is the forest floor: near the camera (the finest two rings,
+// within `crownReach` of it, over the detail box) its sun is the lesser of
+// the ground's field and the crowns' (layer c, tools/bake/terrain2/
+// crowns.mjs), their shadows fading out by the reach's end; elsewhere the
+// mean of those shadows,
+// the gap probability exp(−τ·cover / sin altitude) of a turbid medium with
+// the canopy's optical depth τ the bake measured. Its sky and bounce are
+// the images' times the same medium's diffuse transmittance, 2E₃(τ·cover),
+// and it takes the light the canopy intercepts scattered once, half of it
+// downwards (MP_VEGETATION.light.gap).
 //
 // Cost per pixel: 10 filtered texture reads (albedo, normal, cover, light,
 // sun: 5 images × 2 levels; 5 where the ring does not morph), 3
@@ -65,8 +73,18 @@ function soilHelpers() {
 const CANOPY_RAISE = [120, 0.6, 600, 0.95, 2400];
 const HEIGHT_STEP = 0.5; // the vegetation layer's height unit (src/shared/terrain2/forest.js)
 
-export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featureColors, codes, holes, bounds, frame, curvature, N, vegetation = null }) {
+/** The diffuse transmittance of a turbid medium of vertical optical depth t: 2∫ μ exp(−t/μ) dμ over (0, 1] (2E₃(t)). */
+export function diffuseTransmittance(t) {
+  let s = 0;
+  const n = 256;
+  for (let i = 0; i < n; i++) { const m = (i + 0.5) / n; s += m * Math.exp(-t / m); }
+  return (2 * s) / n;
+}
+const FLOOR_N = 17; // the floor's diffuse transmittance, tabulated over cover 0–1
+
+export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featureColors, codes, holes, bounds, frame, curvature, N, vegetation = null, crowns = null, detail = null }) {
   const H = soilHelpers();
+  const tau = vegetation ? crowns?.tau ?? 1 : 0;
   const dummy = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   dummy.needsUpdate = true;
   return new THREE.ShaderMaterial({
@@ -111,8 +129,17 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       vegetationOn: { value: vegetation ? 1 : 0 },
       canopyRaise: { value: new THREE.Vector4(CANOPY_RAISE[0], CANOPY_RAISE[2], CANOPY_RAISE[4], CANOPY_RAISE[1]) },
       canopyFull: { value: CANOPY_RAISE[3] },
-      floorShade: { value: new THREE.Vector2(...(vegetation?.light.floor ?? [0, 0])) },
       hotspot: { value: vegetation?.light.hotspot ?? 0 },
+      // The forest floor: the canopy's optical depth at full cover, its diffuse
+      // transmittance by cover, the leaves' single-scattering albedo; where the
+      // sun field holds the crowns (the box; set per frame and per ring by
+      // src/terrain2/index.js).
+      floorTau: { value: tau },
+      floorSky: { value: Array.from({ length: FLOOR_N }, (_, i) => diffuseTransmittance((tau * i) / (FLOOR_N - 1))) },
+      leafScatter: { value: vegetation ? (vegetation.trees.leaf.reduce((a, b) => a + b, 0) / 3) * 2 : 0 },
+      crownBox: { value: new THREE.Vector4(...(crowns && detail ? [detail.x0, detail.z0, detail.x1, detail.z1] : [0, 0, 0, 0])) },
+      crownReach: { value: 0 }, // m (Chebyshev) about the clipmap's centre; 0 where layer c is not read
+      cFine: { value: dummy }, // the crowns' shadows on the ring's finer images (level 0)
     },
     vertexShader: /* glsl */ `
       uniform float spacing, morphs, curvature, vegetationOn, canopyFull;
@@ -176,8 +203,11 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       uniform sampler2D sunMap, featureColors, noiseMap, codeTable, holeMask;
       uniform sampler2D aFine, aCoarse, nFine, nCoarse, lFine, lCoarse, sFine, sCoarse, wFine, wCoarse;
       uniform float sunTexel;
-      uniform vec2 floorShade;
-      uniform float hotspot;
+      uniform float hotspot, floorTau, leafScatter, crownReach;
+      uniform sampler2D cFine;
+      uniform float floorSky[${FLOOR_N}];
+      uniform vec4 crownBox;
+      uniform vec2 eye;
       varying vec2 vCanopy;
       uniform vec4 holeBox;
       uniform int texN;
@@ -205,6 +235,17 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
           W = mix(W, texture2D(wCoarse, uc), vMorph);
           S = mix(S, texture2D(sCoarse, uc).r, vMorph);
         }
+        // The sun field: the ground's own for the canopy's surface; on the
+        // floor near the camera the lesser of it and the crowns' (crownW:
+        // their share, fading out towards the reach's end, where their mean
+        // takes over).
+        float Stop = S, Sfloor = S, crownW = 0.0;
+        if (crownReach > 0.0) {
+          float inCrowns = step(crownBox.x, vLocal.x) * step(vLocal.x, crownBox.z) * step(crownBox.y, vLocal.y) * step(vLocal.y, crownBox.w);
+          float cheb = max(abs(vLocal.x - eye.x), abs(vLocal.y - eye.y));
+          crownW = inCrowns * (1.0 - smoothstep(crownReach - 24.0, crownReach, cheb));
+          Sfloor = min(S, mix(1.0, texture2D(cFine, uf).r, crownW));
+        }
         // The feature at the nearest node of the finer level.
         ivec2 at = ivec2(floor(vLocal / shadeSpacing + 0.5));
         vec4 code = texelFetch(aFine, ((at % texN) + texN) % texN, 0);
@@ -218,19 +259,28 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         n.y = sqrt(max(0.0, 1.0 - dot(n.xz, n.xz)));
         float tilt = 0.0;
         vec3 soiled = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
-        // Raised into the canopy: the canopy's albedo, no soil pattern; on the
-        // ground under it, sun and sky lost by the cover.
+        // Raised into the canopy: the canopy's albedo, no soil pattern, open
+        // sky. On the floor under it: the sky and bounce the canopy lets
+        // through (2E3(tau c)), the sun through the drawn crowns or, where
+        // they are not drawn, their mean (exp(-tau c / sin altitude)), and
+        // what the leaves scatter down.
         float canopy = smoothstep(0.0, 0.3, vCanopy.y);
         albedo = mix(soiled, albedo, canopy);
         tilt *= 1.0 - canopy;
-        float under = vCanopy.x * (1.0 - canopy);
-        vec3 E = L.rgb * irradianceScale * (1.0 - floorShade.y * under);
+        float cover = vCanopy.x;
+        float fi = cover * float(${FLOOR_N - 1}), f0 = floor(fi);
+        int i0 = int(f0), i1 = min(i0 + 1, ${FLOOR_N - 1});
+        float Fd = mix(floorSky[i0], floorSky[i1], fi - f0);
+        float gapSun = exp(-floorTau * cover / max(0.1, sunDir.y));
+        vec3 sky = L.rgb * irradianceScale;
         // The shadow: the edge contour of the distance field (128/255 on the edge).
-        float s = S - 128.0 / 255.0;
-        float fw = max(fwidth(s), 1e-4);
+        float sF = Sfloor - 128.0 / 255.0, sT = Stop - 128.0 / 255.0;
+        float visF = smoothstep(-1.0, 1.0, sF / max(fwidth(sF), 1e-4)), visT = smoothstep(-1.0, 1.0, sT / max(fwidth(sT), 1e-4));
         // On the canopy, the share of sunlit crown seen falls as the view turns towards the sun (relative to nadir).
         float seen = (1.0 - hotspot * (1.0 + dot(normalize(vRel), sunDir)) * 0.5) / (1.0 - hotspot * (1.0 - sunDir.y) * 0.5);
-        E += sunRadiance * max(0.0, dot(n, sunDir) + tilt) * smoothstep(-fw, fw, s) * (1.0 - floorShade.x * under) * mix(1.0, seen, canopy);
+        float sunFloor = visF * mix(gapSun, 1.0, crownW), sunTop = visT * seen;
+        vec3 floorE = sky * (Fd + (1.0 - Fd) * 0.5 * leafScatter) + sunRadiance * (sunDir.y * visT * (1.0 - gapSun) * 0.5 * leafScatter);
+        vec3 E = mix(floorE, sky, canopy) + sunRadiance * max(0.0, dot(n, sunDir) + tilt) * mix(sunFloor, sunTop, canopy);
         vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
         vec3 color = tonemap(radiance, exposure, toe);
         if (evidenceMix > 0.0) {
