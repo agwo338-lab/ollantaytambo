@@ -136,3 +136,35 @@ test('tree placement is the same whether a stretch is placed whole or in chunks'
   assert.ok(whole.length > 8 * 500);
   assert.deepEqual(key(parts), key(whole));
 });
+
+test('the far level\'s instance ranges never overlap and are given back whole', async () => {
+  // Chunks keep their range of the far level's buffer while drawn (src/terrain2/vegetation/slots.js);
+  // a range handed out twice would draw one chunk's trees over another's.
+  const { createSlots } = await import('../src/terrain2/vegetation/slots.js');
+  const S = createSlots(1000), owner = new Int32Array(1 << 20).fill(-1), held = new Map();
+  let seed = 7;
+  const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
+  for (let step = 0; step < 20000; step++) {
+    const r = rand();
+    if (r < 0.5 || held.size === 0) {
+      const n = 1 + Math.floor(rand() * 120);
+      let start = S.alloc(n);
+      if (start < 0) { S.grow(n + 200); start = S.alloc(n); }
+      assert.ok(start >= 0 && start + n <= S.capacity);
+      for (let k = start; k < start + n; k++) { assert.equal(owner[k], -1, `instance ${k} handed out twice`); owner[k] = step; }
+      held.set(step, [start, n]);
+    } else {
+      const keys = [...held.keys()], id = keys[Math.floor(rand() * keys.length)], [start, n] = held.get(id);
+      // Sometimes only the tail (a chunk drawn with fewer trees), else the whole range.
+      const keep = r < 0.6 ? Math.floor(rand() * n) : 0;
+      S.free(start + keep, n - keep);
+      for (let k = start + keep; k < start + n; k++) owner[k] = -1;
+      if (keep) held.set(id, [start, keep]); else held.delete(id);
+    }
+    let used = 0, end = 0;
+    for (const [start, n] of held.values()) { used += n; end = Math.max(end, start + n); }
+    assert.equal(S.used, used);
+    assert.equal(S.end, end);
+  }
+  assert.throws(() => { const [start] = held.values().next().value; S.free(start, 1); S.free(start, 1); });
+});
