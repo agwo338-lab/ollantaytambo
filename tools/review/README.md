@@ -11,7 +11,8 @@ Run them from the repository root. Playwright and Chromium are global
 | Tool | What it does |
 | --- | --- |
 | `shoot.mjs` | Loads the viewer once per region, moves the camera to each named view, waits until streaming and the eye's adaptation have settled (`world.busy()`, `src/world.js`), writes `<name>.png` and `shots.json` (where each view landed, settle time; with `--stats` frame times, draws and triangles from the `#stats` overlay). Exits 1 on page errors. |
-| `sheet.mjs` | One labelled PNG: a grid of one folder, or folders side by side by name (before \| after). |
+| `sheet.mjs` | One labelled PNG: a grid of one folder, or folders side by side by name (before \| after); `--photos <views>` starts each row with the view's photograph, `--overlay` adds the photograph at 50 % over the last folder's shot, `--grid` a tenths grid to read places off. |
+| `photos.mjs` | Photographs as views: `views` turns a research run's photo list into views at its estimates, `fetch` downloads the photographs from Wikimedia Commons (about one request a second) into `data/raw/photos/<site>/` (gitignored; never commit them) with their EXIF, `fit` solves each view's bearing and tilt (and, given three points or more, its position) from control points, `vary` writes candidate positions to shoot side by side. |
 | `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
 | `lib.mjs` | Arguments, Chromium on SwiftShader, part hashes. |
@@ -21,6 +22,9 @@ node tools/review/shoot.mjs tools/review/views/machu-picchu-survey.json $SCRATCH
 node tools/review/sheet.mjs $SCRATCH/sheet.png $SCRATCH/before $SCRATCH/after --labels before,after --width 480
 node tools/review/llaqta.mjs --box -20,-80,60,20 --save $SCRATCH/parts-before.json
 node tools/review/hashes.mjs --save $SCRATCH/hashes-before.json   # later: --compare
+node tools/review/photos.mjs fetch tools/review/views/machu-picchu-photos.json
+node tools/review/shoot.mjs tools/review/views/machu-picchu-photos.json $SCRATCH/photos --url http://localhost:4193/
+node tools/review/sheet.mjs $SCRATCH/photos.png $SCRATCH/photos --photos tools/review/views/machu-picchu-photos.json --overlay
 ```
 
 ## Views
@@ -33,16 +37,31 @@ bare array whose views each name their `site`). Each view:
   as `src/landmarks.js` and the features give them) or at `lon`, `lat`;
   `y` absolute (m a.s.l.) or `up` above the first surface below (default
   1.6, standing);
-- `yaw`, `pitch` (radians; yaw 0 looks north, π/2 west) or `look`:
+- `yaw`, `pitch` (radians; yaw 0 looks north, π/2 west), or `bearing`,
+  `tilt` (degrees: compass bearing, up positive), or `look`:
   `[x, z]` or `[x, z, y]` (or `{ lon, lat, y? }`), aimed `lookUp` (default
-  1.6) above the ground there when `y` is not given.
+  1.6) above the ground there when `y` is not given;
+- optional `fov` (horizontal, degrees; the viewer's own is 70° vertical)
+  and `size` (`"WxH"`, the shot's size for this view).
+
+A photo view (`photos.mjs`) adds `photo` (id, page, author, licence, date,
+`file` under `data/raw/photos/`), `points` (control points: `px` the place
+in the photograph as fractions of width and height, `at` where it is,
+`what`) and `fit` (`quality`, `note`, the residual). The pose is fitted
+in rounds: shoot, `photos.mjs fit` (bearing and tilt from the points; a
+far peak and a mapped landmark are usually enough), shoot again, and look
+at `sheet.mjs --photos --overlay`; where the place itself is uncertain,
+`vary` and compare the candidates. Ground under the points comes from the
+shots (`shots.json`), so a point needs no height of its own.
 
 `shoot.mjs` places a site's coordinates in the frame the page draws with
 `siteFrame` (`src/shared/config.js`) and checks it against the viewer's own
 `world.toFrame`; never hard-code a region offset.
 
 Sets here: `machu-picchu-survey.json` (ten sectors, two obliques and an
-eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-forest.json`
+eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-photos.json`
+(photographs of the Intihuatana hill, the Main Plaza and the Sacred Plaza,
+fitted), `machu-picchu-forest.json`
 (terrain v2: shoot with `--query terrain=v2`), `ollantaytambo.json`.
 
 ## Conventions

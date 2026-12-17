@@ -1,0 +1,66 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Lines read off the CAST 2005 ground grid by hand where photographs show a structure the scan's detectors miss",
+  "source": "cast2005",
+  "ref": "CAST Machu Picchu 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ), its 0.5 m ground grid (../levels/cast-levels.json, the ground and mask images); openly licensed photographs on Wikimedia Commons, each named in its feature's ref (fitted views: tools/review/views/machu-picchu-photos.json)",
+  "method": "A photograph, its pose fitted against the model (tools/review/photos.mjs), shows a structure the plan lacks; the line is drawn only where the scan's ground cells (mask: ground, the cloud's own frame, before the sector shifts) show it too, along the cells that carry it, and the photograph settles what it is. tools/cast/structures.mjs moves these lines into OpenStreetMap's frame by the sector shifts and adds them to llaqta-cast.geojson as they are (no duplicate test, no snapping).",
+  "georeference": {
+   "transform": "none",
+   "note": "The cloud's frame, as cast-structures.geojson."
+  },
+  "licence": "as the scan (CC BY-NC 3.0); the photographs are cited, not copied"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5448238,
+      -13.16326398
+     ],
+     [
+      -72.54484779,
+      -13.16322057
+     ],
+     [
+      -72.54486624,
+      -13.1631853
+     ],
+     [
+      -72.544881,
+      -13.16314913
+     ],
+     [
+      -72.54489761,
+      -13.16312652
+     ],
+     [
+      -72.5449013,
+      -13.16308492
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-photo-stair-1",
+    "kind": "path",
+    "confidence": "high",
+    "label": "Stair, from the laser scan and photographs",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "evidence": "sourced",
+    "ref": "The stair up the terraces on the east side of the Main Plaza's southern end, from the lowest tread (2431 m) to the tread under the building platform (2443.5 m): one flight between the terraces on its west and a granite outcrop on its east, in two photographs (Pierre André Leclercq, \"Machu Picchu, la maison du Gardien\", 2011, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg; pululante, \"Machu Picchu, Peru-21Sept2013 (19)\", 2013, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg); its axis drawn along the strip of ground the 2005 scan sees rising from 2431.6 to 2443.6 m over about 23 m between measured treads (cloud frame x 71-80, z -27 to -7), which the scan's stair detector did not keep",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 1.4,
+      "status": "inferred",
+      "note": "The sloping strip in the scan is 1-2 m across; the people on the stair in pululante's photograph give about 1.3-1.5 m"
+     }
+    }
+   }
+  }
+ ]
+}

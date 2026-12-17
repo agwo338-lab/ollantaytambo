@@ -27,13 +27,16 @@
 //   1 m and 15° of a traced wall or of a scan line kept above (the wall
 //   network's own merge, plan.merge), and an end is snapped only within
 //   1.5 m of a wall (the network closes the rest, plan.close).
+// - Then the lines read off the ground grid by hand where photographs show a
+//   structure the detectors miss (../levels/cast-photo-lines.geojson, its
+//   method there): moved into OpenStreetMap's frame and kept as they are.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { lonLatToScene, sceneToLonLat, SITE_DATA } from '../../src/shared/config.js';
 import { inRing, loadFeatures, ringDistance } from '../bake/features.mjs';
 import { loadMeasured } from '../bake/measured.mjs';
 import { validateLayer } from '../../src/shared/features/schema.js';
 
-const SRC = `${SITE_DATA}/levels/cast-structures.geojson`, STEPS = `${SITE_DATA}/levels/cast-steps.geojson`, OUT = `${SITE_DATA}/features/llaqta-cast.geojson`;
+const SRC = `${SITE_DATA}/levels/cast-structures.geojson`, STEPS = `${SITE_DATA}/levels/cast-steps.geojson`, PHOTO = `${SITE_DATA}/levels/cast-photo-lines.geojson`, OUT = `${SITE_DATA}/features/llaqta-cast.geojson`;
 const M = loadMeasured();
 const cast = JSON.parse(readFileSync(SRC, 'utf8'));
 const F = loadFeatures().features.filter((f) => f.layer.startsWith('llaqta') && f.layer !== 'llaqta-cast');
@@ -120,6 +123,8 @@ if (existsSync(STEPS)) {
   take(steps.features, { dup: [1, 15], against: [...segs, ...keptSegs], snap: [1.5, 1.5, 0] });
   report.steps = out.length - n0;
 }
+// Lines read by hand where photographs show what the detectors miss: as they are.
+if (existsSync(PHOTO)) for (const f of JSON.parse(readFileSync(PHOTO, 'utf8')).features) out.push({ pr: f.properties, pieces: [toScene(f)] });
 
 function simplify(pts, tol) {
   if (pts.length < 3) return pts;
@@ -139,8 +144,8 @@ for (const { pr, pieces } of out) {
     const id = pieces.length > 1 ? `${pr.id}-${String.fromCharCode(97 + i)}` : pr.id;
     const coordinates = p.map((q) => { const { lon, lat } = sceneToLonLat(q.x, q.z); return [+lon.toFixed(8), +lat.toFixed(8)]; });
     const foot = pr.id.startsWith('cast-foot-');
-    const props = { id, kind: pr.kind, label: pr.kind === 'path' ? 'Stair, from the laser scan' : foot ? 'Foot of a slope above a terrace, from the laser scan' : 'Retaining wall or platform edge, from the laser scan', article: pr.article,
-      source: pr.source, ref: `${pr.ref}; moved into OpenStreetMap's frame by its sector's shift and joined to the traced walls it meets (tools/cast/structures.mjs)`, evidence: pr.evidence };
+    const props = { id, kind: pr.kind, label: (pr.id.startsWith('cast-photo-') && pr.label) || (pr.kind === 'path' ? 'Stair, from the laser scan' : foot ? 'Foot of a slope above a terrace, from the laser scan' : 'Retaining wall or platform edge, from the laser scan'), article: pr.article,
+      source: pr.source, ref: `${pr.ref}; moved into OpenStreetMap's frame by its sector's shift${pr.id.startsWith('cast-photo-') ? '' : ' and joined to the traced walls it meets'} (tools/cast/structures.mjs)`, evidence: pr.evidence };
     const attributes = { ...(pr.attributes ?? {}) };
     if (pr.kind === 'terrace') {
       const note = attributes.riser?.note ?? '';
@@ -159,7 +164,7 @@ for (const { pr, pieces } of out) {
 const layer = {
   type: 'FeatureCollection',
   layer: { ...cast.layer, title: 'Retaining walls, platform edges and stairs from the CAST 2005 laser scan that OpenStreetMap does not trace (high confidence)',
-    method: `${cast.layer.method} Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level.`,
+    method: `${cast.layer.method} Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level. Last, lines read off the ground grid by hand where an openly licensed photograph shows a structure the detectors miss (cast-photo-N, ../levels/cast-photo-lines.geojson: drawn only along ground cells that carry it, the photograph saying what it is), moved by the sector shifts and kept as they are.`,
     georeference: { transform: 'sector shifts (tools/bake/measured.mjs)', note: cast.layer.georeference?.note }, notes: 'Read by the bake: the llaqta\'s level network (tools/bake/parts/llaqta.mjs).' },
   features,
 };

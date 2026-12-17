@@ -121,6 +121,12 @@ layout.
   plan coloured by what decided each wall and level
   (`tools/bake/llaqta/sources.mjs`); `npm run figures` copies it, with the
   flow diagram it draws, into `encyclopedia/machu-picchu/figures/`.
+  Openly licensed photographs check the plan: each is a view with a fitted
+  pose (`tools/review/views/machu-picchu-photos.json`, `tools/review/photos.mjs`)
+  shot beside the photograph; they settle connections, counts and what a
+  feature is, never a measured level, and a structure one shows is drawn
+  only along scan ground that carries it (`levels/cast-photo-lines.geojson`,
+  `cast-photo-N` in `llaqta-cast`, through `tools/cast/structures.mjs`).
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.

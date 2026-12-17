@@ -4,7 +4,7 @@
   "title": "Retaining walls, platform edges and stairs from the CAST 2005 laser scan that OpenStreetMap does not trace (high confidence)",
   "source": "cast2005",
   "ref": "CAST Machu Picchu 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ), registered to OpenStreetMap (tools/cast/registration-2005.json; data/sites/machu-picchu/levels/cast-levels.json, registration)",
-  "method": "On the 0.5 m ground grid inside the llaqta outline: drops of over 0.8 m within 1 m, and wall tops with no ground seen, more than 2.5 m from any OpenStreetMap wall, outline or stair, chained along their axis, averaged across in 1 m bins and simplified to 0.4 m; kept from 4 m long and where the line turns less than 0.45 rad per metre (ragged lines are the edges of lawns, rock and data holes; confidence high below 0.2), terraces only where the ground 1.5 m either side differs by over 0.5 m. Stairs: strips of ground sloping 25-50 degrees, 3 m or more along the fall line and 0.8-6 m across, more than 2 m from an OpenStreetMap stair, kept where the raw points along the fall line show steps. Terraces have their lower side on the right. Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level.",
+  "method": "On the 0.5 m ground grid inside the llaqta outline: drops of over 0.8 m within 1 m, and wall tops with no ground seen, more than 2.5 m from any OpenStreetMap wall, outline or stair, chained along their axis, averaged across in 1 m bins and simplified to 0.4 m; kept from 4 m long and where the line turns less than 0.45 rad per metre (ragged lines are the edges of lawns, rock and data holes; confidence high below 0.2), terraces only where the ground 1.5 m either side differs by over 0.5 m. Stairs: strips of ground sloping 25-50 degrees, 3 m or more along the fall line and 0.8-6 m across, more than 2 m from an OpenStreetMap stair, kept where the raw points along the fall line show steps. Terraces have their lower side on the right. Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level. Last, lines read off the ground grid by hand where an openly licensed photograph shows a structure the detectors miss (cast-photo-N, ../levels/cast-photo-lines.geojson: drawn only along ground cells that carry it, the photograph saying what it is), moved by the sector shifts and kept as they are.",
   "georeference": {
    "transform": "sector shifts (tools/bake/measured.mjs)",
    "note": "Positions carry the cloud's registration to OpenStreetMap (0.3-0.7 m median in most sectors, up to 2 m and a few metres of regional shift; OSM's own 3-5 m)."
@@ -7778,6 +7778,55 @@
       "status": "measured",
       "source": "cast2005",
       "note": "band either side of the axis within 0.3 m of its level, median over 0.5 m stations of the 0.25 m surface"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5448282,
+      -13.16326996
+     ],
+     [
+      -72.54485195,
+      -13.16322665
+     ],
+     [
+      -72.54487026,
+      -13.1631915
+     ],
+     [
+      -72.54488492,
+      -13.16315547
+     ],
+     [
+      -72.54490148,
+      -13.16313294
+     ],
+     [
+      -72.54490513,
+      -13.16309154
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-photo-stair-1",
+    "kind": "path",
+    "label": "Stair, from the laser scan and photographs",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "The stair up the terraces on the east side of the Main Plaza's southern end, from the lowest tread (2431 m) to the tread under the building platform (2443.5 m): one flight between the terraces on its west and a granite outcrop on its east, in two photographs (Pierre André Leclercq, \"Machu Picchu, la maison du Gardien\", 2011, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg; pululante, \"Machu Picchu, Peru-21Sept2013 (19)\", 2013, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg); its axis drawn along the strip of ground the 2005 scan sees rising from 2431.6 to 2443.6 m over about 23 m between measured treads (cloud frame x 71-80, z -27 to -7), which the scan's stair detector did not keep; moved into OpenStreetMap's frame by its sector's shift (tools/cast/structures.mjs)",
+    "evidence": "sourced",
+    "attributes": {
+     "surface": "steps",
+     "width": {
+      "value": 1.4,
+      "status": "inferred",
+      "note": "The sloping strip in the scan is 1-2 m across; the people on the stair in pululante's photograph give about 1.3-1.5 m"
      }
     }
    }
