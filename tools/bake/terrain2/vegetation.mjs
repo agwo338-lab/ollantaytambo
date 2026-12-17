@@ -27,9 +27,14 @@
 // standHeight: the cut margin by its cover, gaps, scrub).
 // Each tile is cached (./cache.mjs) under its own global key, so the ground's
 // tiles do not depend on this module and an edit here rebuilds only these.
+// The vegetation's parameters are not in that key: each tile's key holds the
+// values of the parameters its computation read (recorded as it ran, kept in
+// the cache's deps.json), so a change to the trees' or the light's
+// parameters rebuilds no tile, and one to the clearings only the tiles that
+// reach a clearing.
 
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { relative } from 'node:path';
 import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
@@ -80,9 +85,38 @@ function terraceWalls() {
  * @param store, buildLayer, tilesOf, regions { near2 (the 4 m level), all }, local the products' local key
  *   (rect, margin) → string, cacheDir
  */
+/**
+ * The parameters as an object whose reads are recorded: reading
+ * `P.group.name` marks 'group.name' (a parameter is read whole, arrays
+ * included).
+ */
+function recorded(V) {
+  const paths = [], mark = [];
+  let gen = 1;
+  const P = {};
+  for (const [g, group] of Object.entries(V)) {
+    if (!group || typeof group !== 'object' || Array.isArray(group)) continue;
+    P[g] = {};
+    for (const k of Object.keys(group)) {
+      const i = paths.push(`${g}.${k}`) - 1, v = group[k];
+      mark.push(0);
+      Object.defineProperty(P[g], k, { get() { mark[i] = gen; return v; }, enumerable: true });
+    }
+  }
+  return {
+    P,
+    /** Forgets what was read. */
+    clear() { gen++; },
+    /** The parameters read since clear(), sorted. */
+    reads: () => paths.filter((_, i) => mark[i] === gen).sort(),
+    value: (path) => { const [g, k] = path.split('.'); return V[g]?.[k]; },
+  };
+}
+const PARAMS_FILE = /\/params\/sites\/[^/]+\/terrain2\/vegetation\.js$/;
+
 export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distanceGrid, store, buildLayer, tilesOf, regions, local, cacheDir }) {
   const t0 = Date.now();
-  const P = VEGETATION;
+  const R = recorded(VEGETATION), P = R.P;
   const inBox = (b, x, z) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1;
 
   // --- The llaqta's clearing: its patch, the site's outline, and round the terrace walls.
@@ -111,15 +145,15 @@ export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distance
   // relief: the stand follows the hillside's form.
   const SG = 16, stands = new Map();
   const standNode = (i, j) => {
+    // (The parameters read before the memo, so that every tile reading a node records them.)
+    const [hollow, spur] = P.canopy.relief, [amp, w0, w1] = P.canopy.noise, heights = P.canopy.height;
     const key = (i + 32768) * 65536 + (j + 32768);
     let v = stands.get(key);
     if (v !== undefined) return v;
     const x = i * SG, z = j * SG, e = hf.heightAt(x, z);
     const d = 30, lap = (hf.heightAt(x + d, z) + hf.heightAt(x - d, z) + hf.heightAt(x, z + d) + hf.heightAt(x, z - d)) / 4 - e;
-    const [hollow, spur] = P.canopy.relief;
     const relief = lap > 0 ? lerp(1, hollow, Math.min(1, lap / 3)) : lerp(1, spur, Math.min(1, -lap / 3));
-    const [amp, w0, w1] = P.canopy.noise;
-    v = canopyHeight(e) * relief * (1 + amp * fbm(x, z, { minWave: w0, maxWave: w1, scale: SG, seed: 41 }));
+    v = canopyHeight(e, heights) * relief * (1 + amp * fbm(x, z, { minWave: w0, maxWave: w1, scale: SG, seed: 41 }));
     stands.set(key, v);
     return v;
   };
@@ -162,18 +196,27 @@ export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distance
 
   // --- Nodes, cached by tile -------------------------------------------------------
   const global = createHash('sha256');
-  for (const f of importGraph([fileURLToPath(import.meta.url)])) global.update(relative(process.cwd(), f)).update('\0').update(readFileSync(f));
+  for (const f of importGraph([fileURLToPath(import.meta.url)], PARAMS_FILE)) global.update(relative(process.cwd(), f)).update('\0').update(readFileSync(f));
   const raw = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
   global.update(raw(t.hf.h)).update(raw(t.landcover.cls)).update(readFileSync(`${SITE_DATA}/osm/llaqta.json`));
   global.update(JSON.stringify({ TB, HB, estate, box }));
   const cache = createBuildCache(`${cacheDir}/vegetation`, global.digest('hex'));
+  // Per tile (its key without the parameters): the parameters it read when last computed.
+  const depsFile = `${cacheDir}/vegetation/deps.json`;
+  const deps = existsSync(depsFile) ? JSON.parse(readFileSync(depsFile, 'utf8')) : {}, usedDeps = {};
+  let computed = 0;
+  const withParams = (base, paths) => cache.key(base, JSON.stringify(paths.map((q) => [q, R.value(q)])));
   const counts = new Float64Array(VEG_NAMES.length);
   const nodeV = (k, tx, tz) => {
     const s = spacing(k), w = TILE * s;
     const rect = { x0: tx * w, x1: (tx + 1) * w - s, z0: tz * w, z1: (tz + 1) * w - s };
-    const key = cache.key(`v${k}`, rect.x0, rect.x1, rect.z0, rect.z1, local(rect, 64 + 2 * s));
-    const hit = cache.get(key);
-    if (hit) return hit.v.slice();
+    const base = cache.key(`v${k}`, rect.x0, rect.x1, rect.z0, rect.z1, local(rect, 64 + 2 * s));
+    if (deps[base]) {
+      const hit = cache.get(withParams(base, deps[base]));
+      if (hit) { usedDeps[base] = deps[base]; return hit.v.slice(); }
+    }
+    R.clear();
+    computed++;
     const out = new Uint8Array(TILE * TILE * 3);
     const sub = Math.max(1, Math.min(s / 4, 2)), st = s / sub, votes = new Float64Array(VEG_NAMES.length);
     for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) {
@@ -191,7 +234,9 @@ export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distance
       out[o + 1] = Math.round(Math.min(1, cover / (sub * sub)) * 255);
       out[o + 2] = k === HEIGHT_LEVEL ? Math.round(Math.min(255, hs / (sub * sub) / HEIGHT_STEP)) : 0;
     }
-    cache.put(key, { v: out });
+    const paths = R.reads();
+    cache.put(withParams(base, paths), { v: out });
+    usedDeps[base] = paths;
     return out;
   };
   const vTiles = buildLayer(store, 'v', [
@@ -205,6 +250,7 @@ export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distance
     for (let i = 0; i < TILE * TILE; i++) { counts[v[i * 3]]++; n++; }
   }
   const removed = cache.prune();
-  console.log(`Terrain v2: vegetation in ${Object.values(vTiles).reduce((a, l) => a + l.length, 0)} tiles (${Object.entries(vTiles).map(([k, l]) => `${k}: ${l.length}`).join(', ')}); over the box ${VEG_NAMES.map((name, c) => `${name} ${((100 * counts[c]) / n).toFixed(1)}%`).join(', ')}; ${((Date.now() - t0) / 1000).toFixed(1)} s (cache: ${cache.stats.hits} kept, ${cache.stats.misses} computed, ${removed} removed)`);
+  writeFileSync(depsFile, JSON.stringify(usedDeps));
+  console.log(`Terrain v2: vegetation in ${Object.values(vTiles).reduce((a, l) => a + l.length, 0)} tiles (${Object.entries(vTiles).map(([k, l]) => `${k}: ${l.length}`).join(', ')}); over the box ${VEG_NAMES.map((name, c) => `${name} ${((100 * counts[c]) / n).toFixed(1)}%`).join(', ')}; ${((Date.now() - t0) / 1000).toFixed(1)} s (cache: ${cache.stats.hits} kept, ${computed} computed, ${removed} removed)`);
   return vTiles;
 }

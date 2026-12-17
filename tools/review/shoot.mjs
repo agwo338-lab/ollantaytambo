@@ -11,8 +11,11 @@
 // flight (world.busy()) and the eye's adaptation has settled, then draws at
 // full density. Writes <name>.png and shots.json (where each view landed,
 // how long it took to settle; with --stats the overlay's frame time and draw
-// numbers measured over a few seconds). --press: keys pressed once the page
+// numbers measured over a few seconds, and the draw alone, waited for:
+// drawMs). --press: keys pressed once the page
 // is ready (KeyU: the evidence overlay). Exits 1 on page errors.
+// --hide a,b hides the scene's objects of those names (e.g. 'vegetation far')
+// before each shot, to see what one part of the scene costs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { args, launch } from './lib.mjs';
@@ -166,6 +169,7 @@ for (const v of views) {
     window.__app.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => r())));
   }));
+  if (A.hide) await page.evaluate((names) => window.__app.scene.traverse((o) => { if (names.includes(o.name)) o.visible = false; }), A.hide.split(','));
   const png = join(outdir, `${v.name}.png`);
   await page.screenshot({ path: png });
   let stats = null;
@@ -178,11 +182,21 @@ for (const v of views) {
       const q = (p) => +d[Math.min(d.length - 1, Math.floor(p * d.length))].toFixed(1);
       const text = document.getElementById('review-stats')?.textContent ?? '';
       const m = text.match(/(\d+) draws\s+(\d+)k tris/);
+      // The draw itself, waited for: the scene rendered and one pixel read back (which waits for
+      // the GPU), ten times after two to warm up; its median has no display's frame quantum in it.
+      const { renderer, scene, camera } = window.__app, gl = renderer.getContext(), px = new Uint8Array(4), dr = [];
+      for (let k = 0; k < 12; k++) {
+        const t = performance.now();
+        renderer.render(scene, camera);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        if (k >= 2) dr.push(performance.now() - t);
+      }
+      dr.sort((a, b) => a - b);
       const rec = window.__app.world.active;
-      return { frames: d.length, median: q(0.5), p95: q(0.95), overlay: text, draws: m ? +m[1] : null, ktris: m ? +m[2] : null,
+      return { frames: d.length, median: q(0.5), p95: q(0.95), drawMs: +dr[dr.length >> 1].toFixed(1), overlay: text, draws: m ? +m[1] : null, ktris: m ? +m[2] : null,
         terrain2: rec.terrain2?.stats().tiles ?? null, vegetation: rec.vegetation?.stats() ?? null };
     });
-    console.log(`  ${v.name}: ${stats.median} ms median, ${stats.p95} ms p95, ${stats.draws} draws, ${stats.ktris}k tris`);
+    console.log(`  ${v.name}: ${stats.median} ms median, ${stats.p95} ms p95, draw ${stats.drawMs} ms, ${stats.draws} draws, ${stats.ktris}k tris`);
   }
   await page.evaluate(() => window.__app.renderer.setPixelRatio(0.5 * Math.min(devicePixelRatio, 2)));
   results.push({ name: v.name, site: v.site, x: +v.local.x.toFixed(2), z: +v.local.z.toFixed(2), eye: +where.eye.toFixed(2),

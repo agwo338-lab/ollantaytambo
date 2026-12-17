@@ -1,0 +1,16 @@
+{
+  "site": "machu-picchu",
+  "note": "Terrain v2's forest in fast flight (fly with --query terrain=v2): in from the south-west over the gorge, low over the llaqta, down the Inca Trail past Intipunku towards Wiñay Wayna at 30-40 m above the ground, out over the gorge to the east and north, and back west along the river. About 17 km.",
+  "points": [
+    {"x": -2500, "z": 2500, "up": 300},
+    {"x": -500, "z": 600, "up": 150},
+    {"x": 100, "z": 200, "up": 60},
+    {"x": 632, "z": 750, "up": 30},
+    {"x": 1260, "z": 700, "up": 30},
+    {"x": 1900, "z": 1800, "up": 40},
+    {"x": 2500, "z": 3500, "up": 60},
+    {"x": 3500, "z": 0, "up": 200},
+    {"x": 1500, "z": -1200, "up": 150},
+    {"x": -1500, "z": -1000, "up": 150}
+  ]
+}

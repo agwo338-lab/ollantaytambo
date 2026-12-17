@@ -14,6 +14,8 @@ Run them from the repository root. Playwright and Chromium are global
 | `sheet.mjs` | One labelled PNG: a grid of one folder, or folders side by side by name (before \| after); `--photos <views>` starts each row with the view's photograph, `--overlay` adds the photograph at 50 % over the last folder's shot, `--grid` a tenths grid to read places off. |
 | `photos.mjs` | Photographs as views: `views` turns a research run's photo list into views at its estimates, `fetch` downloads the photographs from Wikimedia Commons (about one request a second) into `data/raw/photos/<site>/` (gitignored; never commit them) with their EXIF, `fit` solves each view's bearing and tilt (and, given three points or more, its position) from control points, `vary` writes candidate positions to shoot side by side. |
 | `llaqta.mjs` | Builds Machu Picchu's parts as the bake does, without tracing (about a minute); prints the llaqta's lint, wall length by height and kind, levels against the scan; `--box` narrows these, `--dump` writes the plan in the box as JSON; `--save`/`--compare` every part's geometry, albedo and feature hashes. |
+| `flight.mjs` | A scripted flight (`flights/*.json`: waypoints in a site's frame, each `up` m above the ground) at `--speed` m/s, by the page's clock (a slow frame covers more ground) or, with `--fps`, a fixed step a frame; records each frame's interval, the callback from the viewer's update to the end of the render call, terrain v2's and the vegetation's update, what is still waiting; then the worker's time per chunk and memory (JS heap, the scene's buffers and textures, terrain v2's and the vegetation's own counts). Prints p50/p95/max. |
+| `diff.mjs` | Pixel differences between two folders of shots, view by view: share of pixels differing at all, by more than 8 and 24 levels, mean; `--out` writes difference images. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
 | `lib.mjs` | Arguments, Chromium on SwiftShader, part hashes. |
 
@@ -25,6 +27,8 @@ node tools/review/hashes.mjs --save $SCRATCH/hashes-before.json   # later: --com
 node tools/review/photos.mjs fetch tools/review/views/machu-picchu-photos.json
 node tools/review/shoot.mjs tools/review/views/machu-picchu-photos.json $SCRATCH/photos --url http://localhost:4193/
 node tools/review/sheet.mjs $SCRATCH/photos.png $SCRATCH/photos --photos tools/review/views/machu-picchu-photos.json --overlay
+node tools/review/diff.mjs $SCRATCH/before $SCRATCH/after --out $SCRATCH/diff
+node tools/review/flight.mjs tools/review/flights/machu-picchu-gorge-trail.json $SCRATCH/flight.json --url http://localhost:4193/ --query terrain=v2 --speed 1100
 ```
 
 ## Views
@@ -77,4 +81,9 @@ fitted), `machu-picchu-forest.json`
 - Shots show what is baked: `hashes.mjs` says which bakes are stale
   against the tree; rebake the site you are changing before judging it.
 - `--stats` numbers under SwiftShader compare one build with another on the
-  same machine; they are not frame rates on a GPU.
+  same machine; they are not frame rates on a GPU. Frame intervals come in
+  steps of the display's 16.7 ms and the machine is shared: `drawMs` (the
+  draw waited for, median of ten) is steadier, and a before/after is best
+  shot close together, from two servers (a copy of the base on another
+  port). `--hide 'vegetation far'` hides objects by name to see what one
+  part costs.
