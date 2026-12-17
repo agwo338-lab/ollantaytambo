@@ -873,6 +873,48 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // taken from world-space derivatives instead, which stay continuous;
       // the field rises 32/255 per texel (range 4), and the mip stays within
       // the charts' padding.
+      #ifdef CROWNS
+      // Terrain v2's forest (src/terrain2/index.js, attachCrowns): the
+      // crowns' shadows (layer c) and the ground's heights on the clipmap's
+      // finest level (1 m nodes, addressed modulo N), within reach of its
+      // centre. A point is cast along the sun onto the ground under it and
+      // the crowns' field read there: the share of its sun the crowns let
+      // through, fading out towards the reach's end as the floor's does.
+      // Faces whose sun is traced per vertex (the roads' paving and walls)
+      // carry it in their irradiance with the sky's: there the sun is taken
+      // as what the irradiance holds above the ground's own sky and bounce
+      // (the clipmap's light image), up to the face's full sun, and that
+      // share is shaded.
+      uniform sampler2D crownMap, crownHeights, crownLight;
+      uniform vec4 crownWin; // N, reach (m; 0: none), the clipmap's centre x, z
+      uniform vec4 crownBox; // the detail box: x0, z0, x1, z1
+      float groundAt(vec2 p) {
+        int n = int(crownWin.x);
+        vec2 f = floor(p), u = p - f;
+        ivec2 i = ivec2(f);
+        float a = texelFetch(crownHeights, ((i % n) + n) % n, 0).r, b = texelFetch(crownHeights, (((i + ivec2(1, 0)) % n) + n) % n, 0).r;
+        float c = texelFetch(crownHeights, (((i + ivec2(0, 1)) % n) + n) % n, 0).r, d = texelFetch(crownHeights, (((i + ivec2(1, 1)) % n) + n) % n, 0).r;
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+      }
+      vec2 crownAt; // where the last crownShade() read the field
+      float crownShade() {
+        vec2 p = vWorld.xz;
+        crownAt = p;
+        if (crownWin.y <= 0.0) return 1.0; // uniform: no early exit that depends on the pixel, for fwidth
+        float g = groundAt(p);
+        vec2 q = p - (g == g ? max(0.0, vWorld.y - g) : 0.0) * sunDir.xz / max(0.1, sunDir.y);
+        crownAt = q;
+        // Beyond the window the modulo-addressed heights belong elsewhere: no crowns.
+        float w = step(max(abs(p.x - crownWin.z), abs(p.y - crownWin.w)), crownWin.y + 16.0);
+        w *= step(crownBox.x, q.x) * step(q.x, crownBox.z) * step(crownBox.y, q.y) * step(q.y, crownBox.w);
+        w *= 1.0 - smoothstep(crownWin.y - 24.0, crownWin.y, max(abs(q.x - crownWin.z), abs(q.y - crownWin.w)));
+        float c = mix(1.0, texture2D(crownMap, (q + 0.5) / crownWin.x).r, w) - 128.0 / 255.0;
+        float fw = max(fwidth(c), 1e-4);
+        return smoothstep(-fw, fw, c);
+      }
+      #else
+      float crownShade() { return 1.0; }
+      #endif
       float sunVisibility(vec2 uv) {
         #ifdef SUN_UV
         float m = max(length(dFdx(vRel)), length(dFdy(vRel))) / sunTexel; // texels per pixel
@@ -966,7 +1008,20 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         #endif
         vec3 E = vIrradiance.rgb * irradianceScale * (1.0 + skyTilt);
-        if (vIrradiance.a > 0.0) E += sunRadiance * max(0.0, vIrradiance.a + tilt) * sunVisibility(vSunUv);
+        float crowns = crownShade();
+        #ifdef CROWNS
+        vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel))); // outside the branch: derivatives need uniform control flow
+        #endif
+        if (vIrradiance.a > 0.0) E += sunRadiance * max(0.0, vIrradiance.a + tilt) * sunVisibility(vSunUv) * crowns;
+        #ifdef CROWNS
+        else if (crowns < 1.0) {
+          vec3 Es = sunRadiance * max(0.0, dot(nr, sunDir));
+          vec3 lum = vec3(0.2126, 0.7152, 0.0722);
+          float full = dot(Es, lum), sky = dot(texture2D(crownLight, (crownAt + 0.5) / crownWin.x).rgb * irradianceScale, lum);
+          float lit = full > 1e-4 ? clamp((dot(E, lum) - sky) / full, 0.0, 1.0) : 0.0;
+          E -= (1.0 - crowns) * lit * Es;
+        }
+        #endif
         // Haze: the light of the ground dims and the horizon sky's takes its place along the line of sight (Beer-Lambert).
         vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
         vec3 color = tonemap(radiance, exposure, toe);

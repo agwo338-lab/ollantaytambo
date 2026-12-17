@@ -199,14 +199,27 @@ layout.
   so v1's hashes do not see them). The viewer places trees from it in a
   worker (`src/terrain2/vegetation/`) with the pure `placeTrees`
   (`src/shared/terrain2/forest.js`, a jittered grid per 6.4 m cell plus an
-  understory tree; the bake is to call the same function for crown
-  shadows): one species in three levels (near mesh, mid mesh, a cut-out
-  impostor atlas rendered at start), one instanced draw each, dithered
-  hand-overs, no blending; beyond 120 m the terrain is raised towards the
-  canopy height (the canopy surface stands for the far forest). Trees are
-  not traced: each instance takes sky and bounce from the light tiles and
-  sun from the sun field at its foot, times occlusion baked once per model
-  (a choice recorded in the params). `?t2veg=0` turns it off, `?t2lod=near|
+  understory tree): one species in three levels (near mesh, mid mesh, a
+  cut-out impostor atlas rendered at start), one instanced draw each,
+  dithered hand-overs, no blending; beyond 120 m the terrain is raised
+  towards the canopy height (the canopy surface stands for the far forest).
+  Crown shadows: the bake (`tools/bake/terrain2/crowns.mjs`) places the
+  same trees on the tiles it wrote and sums each half-metre ground sample's
+  optical depth through the crowns' envelopes along the sun
+  (`src/shared/terrain2/crown.js`: the model's leaf volume as an ellipsoid,
+  shared with the viewer), dithers it into lit and unlit by a fleck noise
+  and stores the distance field as layer `c` (level 0, 1 m, per moment,
+  cached per tile by its trees and heights); the finest two rings take the
+  lesser of it and the sun field for the floor within about 100 m, the
+  built parts there (roads, llaqta) read it cast along the sun
+  (`bakedMaterial.js`, CROWNS), and elsewhere the floor takes its mean
+  (gap probability from the canopy's optical depth the bake measured; sky
+  and bounce by its diffuse transmittance everywhere). Trees are not
+  traced: each instance takes sky and bounce from the light tiles, sun from
+  the ground's sun field down-sun of it, times occlusion baked once per
+  model, times its neighbours' crowns along two sun rays from its crown
+  (the worker, near chunks; the canopy's mean for far ones), a choice
+  recorded in the params. `?t2veg=0` turns it off, `?t2lod=near|
   mid|far` forces one level. v1 stays the
   default until v2 is accepted; Ollantaytambo and the corridor are v1.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status

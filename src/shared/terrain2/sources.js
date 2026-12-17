@@ -18,6 +18,10 @@ export const T2_SOURCES = {
     kind: 'work',
     cite: 'Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.',
   },
+  campbellNorman1998: {
+    kind: 'work',
+    cite: 'Campbell, G. S. and Norman, J. M. (1998). *An Introduction to Environmental Biophysics*, 2nd ed., ch. 15 "Radiation fluxes in vegetation". New York: Springer. doi:10.1007/978-1-4612-1626-1.',
+  },
   asner2014: {
     kind: 'work',
     cite: 'Asner, G. P. et al. (2014). "Landscape-scale changes in forest structure and functional traits along an Andes-to-Amazon elevation gradient". *Biogeosciences* 11: 843–856. doi:10.5194/bg-11-843-2014.',

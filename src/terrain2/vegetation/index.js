@@ -65,7 +65,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
       }
     }
   }
-  worker.postMessage({ type: 'init', levels: T.levels, params: P, sun: info.sun.direction, tiles });
+  worker.postMessage({ type: 'init', levels: T.levels, params: P, sun: info.sun.direction, crowns: V.crowns ?? null, tiles });
   const chunks = new Map();
   let inFlight = 0, fetched = 0, nextId = 0, made = 0;
   worker.onmessage = ({ data }) => {

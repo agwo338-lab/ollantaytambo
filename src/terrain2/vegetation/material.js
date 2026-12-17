@@ -6,8 +6,11 @@
 // - sky × the model's sky visibility (its own crown, ./tree.js) × the canopy
 //   round it (exp(−k·cover·depth below the local canopy top));
 // - sun × max(0, n·l) × the model's sun visibility for the sun's azimuth
-//   relative to the tree × the instance's × the canopy's along the sun's
-//   slant path;
+//   relative to the tree × the instance's (the ground's shadow field) × the
+//   neighbouring crowns' transmittance, which the worker found along the
+//   sun's ray from two points of the crown's axis (interpolated between
+//   them by height; below the lower, falling off as the canopy's along the
+//   sun's slant path; for a tree without them, the canopy's from its top);
 // and then fogged, exposed and tone-mapped as the ground is
 // (src/render/terrainMaterial.js), and lowered by the Earth's curvature.
 // Levels hand over within a band of distance by a screen-space dither that
@@ -16,12 +19,27 @@
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from '../../render/tonemap.js';
 import { H0, W0, SUN_AZIMUTHS } from './tree.js';
+import { CROWN_AXIS, crownEnvelope, LEAN_MAX } from '../../shared/terrain2/crown.js';
+
+// The neighbouring crowns' transmittance at yRel m above the foot of a tree
+// of height h (instance data i3: canopy height, cover, lean, packed shade).
+const NEIGHBOURS = /* glsl */ `
+  float neighbours(vec4 q, float h, float yRel) {
+    if (q.w < 0.5) return exp(-canopyK.x * max(0.0, q.x - yRel) * q.y / max(0.1, sunDir.y));
+    float v = q.w - 1.0, up = mod(v, 256.0) / 255.0, low = floor(v / 256.0) / 255.0;
+    float y0 = crownAxis.x * h, y1 = crownAxis.y * h;
+    if (yRel >= y0) return mix(low, up, clamp((yRel - y0) / max(0.1, y1 - y0), 0.0, 1.0));
+    return low * exp(-canopyK.x * (y0 - yRel) * q.y / max(0.1, sunDir.y));
+  }
+`;
 
 const COMMON = /* glsl */ `
   uniform float curvature, irradianceScale, tint, leanMax, thin, scatter;
   uniform vec3 sunDir, sunRadiance;
   uniform vec4 band; // inner and outer distance of this level, half-widths of the hand-over there
   uniform vec2 canopyK; // extinction below the canopy top: sun, sky (per m at full cover)
+  uniform vec2 crownAxis; // the heights (shares of the tree's) of the points the neighbours' shade was found at
+  ${NEIGHBOURS}
   attribute vec4 i0, i1, i2, i3;
   varying vec3 vRel;
   varying vec4 vFade; // inner, outer hand-over, thinning weight, the instance's seed
@@ -47,7 +65,7 @@ const COMMON = /* glsl */ `
   // The light the leaves intercept is partly scattered on (\`scatter\`, their single-scattering albedo): diffusely, once.
   vec3 lightOf(vec3 n, float skyVis, float sunVis, float yRel) {
     float depth = max(0.0, i3.x - yRel) * i3.y;
-    float skyT = skyVis * exp(-canopyK.y * depth), sunT = sunVis * exp(-canopyK.x * depth / max(0.1, sunDir.y));
+    float skyT = skyVis * exp(-canopyK.y * depth), sunT = sunVis * neighbours(i3, i1.y, yRel);
     vec3 sky = i2.rgb * irradianceScale * (skyT + (1.0 - skyT) * scatter);
     float sun = max(0.0, dot(n, sunDir)) * sunT * i2.w + 0.5 * sunDir.y * (1.0 - sunT) * scatter * i2.w;
     return sky + sunRadiance * sun;
@@ -106,7 +124,8 @@ function uniforms({ lighting, sunDirection, fog, curvature, featureColors, featu
     feature: { value: feature },
     curvature: { value: curvature },
     tint: { value: params.trees.tint },
-    leanMax: { value: 0.12 },
+    leanMax: { value: LEAN_MAX },
+    crownAxis: { value: (() => { const e = crownEnvelope(); return new THREE.Vector2((e.cy - CROWN_AXIS * e.b) / H0, (e.cy + CROWN_AXIS * e.b) / H0); })() },
     canopyK: { value: new THREE.Vector2(...params.light.canopy) },
     band: { value: new THREE.Vector4(...band) },
     thin: { value: thin },
@@ -216,7 +235,8 @@ export function createImpostorMaterial(opts, atlas) {
       uniform sampler2D atlasA, atlasN, atlasS;
       uniform float irradianceScale, tint, scatter;
       uniform vec3 sunDir, sunRadiance;
-      uniform vec2 canopyK;
+      uniform vec2 canopyK, crownAxis;
+      ${NEIGHBOURS}
       varying vec2 vUv, vTurn;
       varying float vSunAz, vYRel;
       flat varying vec4 vI1, vI2, vI3;
@@ -232,7 +252,7 @@ export function createImpostorMaterial(opts, atlas) {
         int a = int(floor(vSunAz)) % 4;
         float sunVis = mix(s[a], s[a + 1], fract(vSunAz));
         float depth = max(0.0, vI3.x - vYRel) * vI3.y;
-        float skyT = N.a * exp(-canopyK.y * depth), sunT = sunVis * exp(-canopyK.x * depth / max(0.1, sunDir.y));
+        float skyT = N.a * exp(-canopyK.y * depth), sunT = sunVis * neighbours(vI3, vI1.y, vYRel);
         vec3 sky = vI2.rgb * irradianceScale * (skyT + (1.0 - skyT) * scatter);
         float sun = max(0.0, dot(n, sunDir)) * sunT * vI2.w + 0.5 * sunDir.y * (1.0 - sunT) * scatter * vI2.w;
         float t = vI1.z * 2.0 - 1.0, h = fract(vI1.z * 7.31) * 2.0 - 1.0;

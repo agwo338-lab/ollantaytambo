@@ -118,6 +118,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE, decal);
       material.uniforms.evidenceMix.value = evidenceMix;
       material.uniforms.exposure.value = exposure;
+      // Terrain v2's forest: its crowns' shadows on the built parts near it.
+      rec.terrain2?.attachCrowns(material);
       rec.materials.set(key, material);
       if (sunMap) own.push(key);
     }
