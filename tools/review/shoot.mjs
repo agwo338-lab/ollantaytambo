@@ -2,7 +2,7 @@
 //
 //   node tools/review/shoot.mjs <views.json> <outdir> [--url http://localhost:5173/]
 //     [--query terrain=v2] [--scale 1|2] [--size 1280x720] [--only name,name]
-//     [--stats] [--labels] [--readout] [--timeout 120]
+//     [--stats] [--labels] [--readout] [--press KeyU] [--timeout 120]
 //
 // Views (tools/review/views/*.json; format in tools/review/README.md) are in a site's own scene
 // coordinates and are placed in the frame the page draws (a region's) with
@@ -11,7 +11,8 @@
 // flight (world.busy()) and the eye's adaptation has settled, then draws at
 // full density. Writes <name>.png and shots.json (where each view landed,
 // how long it took to settle; with --stats the overlay's frame time and draw
-// numbers measured over a few seconds). Exits 1 on page errors.
+// numbers measured over a few seconds). --press: keys pressed once the page
+// is ready (KeyU: the evidence overlay). Exits 1 on page errors.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { args, launch } from './lib.mjs';
@@ -27,6 +28,7 @@ const scale = Number(A.scale ?? 1);
 const [W, H] = (A.size ?? '1280x720').split('x').map(Number);
 const timeout = Number(A.timeout ?? 120) * 1000;
 const STAND = 1.6; // default eye (and target) height above the ground, m
+const DEG = Math.PI / 180;
 
 const { SITES, lonLatToFrame, regionOf, siteFrame } = await import('../../src/shared/config.js');
 
@@ -46,7 +48,13 @@ const views = list.filter((v) => !only || only.has(v.name)).map((v) => {
     name: v.name, site, page: regionOf(site)?.id ?? site, local: local(v), at,
     y: v.y ?? null, up: v.up ?? STAND,
     look: look ? { ...toFrame(look), y: look.y ?? null, up: v.lookUp ?? STAND } : null,
-    yaw: v.yaw ?? 0, pitch: v.pitch ?? 0,
+    // Photo views (photos.mjs) give a compass bearing and tilt in degrees, a horizontal fov and the photo's size.
+    yaw: v.bearing !== undefined ? -v.bearing * DEG : v.yaw ?? 0,
+    pitch: v.tilt !== undefined ? v.tilt * DEG : v.pitch ?? 0,
+    size: v.size ? v.size.split('x').map(Number) : [W, H],
+    fov: v.fov ?? null,
+    // Control points of a photo view (photos.mjs fit): the ground under each is recorded.
+    points: (v.points ?? []).map((p) => toFrame(Array.isArray(p.at) ? { x: p.at[0], z: p.at[1] } : p.at)),
   };
 });
 if (only) for (const n of only) if (!views.some((v) => v.name === n)) console.warn(`no view named ${n}`);
@@ -84,13 +92,19 @@ async function open(v) {
     return rec ? window.__app.world.toFrame(rec, local.x, local.z) : null;
   }, v);
   if (!got || Math.hypot(got.x - v.at.x, got.z - v.at.z) > 0.01) throw new Error(`frame mismatch for ${v.site}: viewer ${JSON.stringify(got)}, siteFrame ${JSON.stringify(v.at)}`);
+  for (const key of A.press ? A.press.split(',') : []) await page.keyboard.press(key);
   console.log(`loaded ${u.href} in ${((Date.now() - t) / 1000).toFixed(0)} s`);
   loaded = v.page;
 }
 
 // Places the camera for a view from the ground the viewer has now; returns the eye.
-const place = (v) => page.evaluate((v) => {
+const FOV = 70; // the viewer's own vertical field of view (src/main.js)
+const place = (v) => page.evaluate(({ v, FOV }) => {
   const { player, camera, groundAt, world } = window.__app;
+  // A horizontal fov (deg) becomes the camera's vertical one at the shot's aspect.
+  const aspect = v.size[0] / v.size[1];
+  const fov = v.fov ? 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) / aspect) * 180 / Math.PI : FOV;
+  if (Math.abs(camera.fov - fov) > 1e-6) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const eyeOffset = camera.position.y - player.position.y; // eye height over the feet
   const g = groundAt(v.at.x, v.at.z, 10000);
   const eye = v.y ?? (g ?? 3000) + v.up;
@@ -108,7 +122,7 @@ const place = (v) => page.evaluate((v) => {
   player.yaw = yaw; player.pitch = pitch;
   world.update({ x: v.at.x, y: eye, z: v.at.z });
   return { eye, ground: g, yaw, pitch };
-}, v);
+}, { v, FOV });
 
 // Waits until nothing is in flight and the exposure holds, over three polls.
 async function settle() {
@@ -130,8 +144,13 @@ async function settle() {
 
 const results = [];
 const tStart = Date.now();
+let size = [W, H];
 for (const v of views) {
   if (loaded !== v.page) await open(v);
+  if (v.size[0] !== size[0] || v.size[1] !== size[1]) {
+    size = v.size;
+    await page.setViewportSize({ width: size[0], height: size[1] }); // the viewer's resize handler sets the aspect
+  }
   let where = await place(v);
   let s = await settle();
   // The ground may have come in meanwhile (a town's platforms over the terrain): place again.
@@ -141,6 +160,7 @@ for (const v of views) {
     s = { ms: s.ms + s2.ms, settled: s2.settled };
   }
   where = again;
+  const pointGround = v.points.length ? await page.evaluate((ps) => ps.map((p) => window.__app.groundAt(p.x, p.z, 10000)), v.points) : null;
   if (!s.settled) console.warn(`${v.name}: not settled after ${timeout / 1000} s; shot anyway`);
   await page.evaluate(() => new Promise((r) => {
     window.__app.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -167,7 +187,8 @@ for (const v of views) {
   await page.evaluate(() => window.__app.renderer.setPixelRatio(0.5 * Math.min(devicePixelRatio, 2)));
   results.push({ name: v.name, site: v.site, x: +v.local.x.toFixed(2), z: +v.local.z.toFixed(2), eye: +where.eye.toFixed(2),
     ground: where.ground === null ? null : +where.ground.toFixed(2), yaw: +where.yaw.toFixed(4), pitch: +where.pitch.toFixed(4),
-    settleMs: s.ms, settled: s.settled, stats });
+    settleMs: s.ms, settled: s.settled, stats,
+    ...(pointGround ? { points: pointGround.map((g) => (g === null ? null : +g.toFixed(2))) } : {}) });
   console.log(`${v.name}: ${s.settled ? 'settled' : 'NOT settled'} in ${(s.ms / 1000).toFixed(1)} s -> ${png}`);
 }
 writeFileSync(join(outdir, 'shots.json'), JSON.stringify({ url: url.href, query: A.query ?? '', scale, views: results }, null, 1));
