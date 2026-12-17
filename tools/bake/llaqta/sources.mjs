@@ -4,7 +4,9 @@
 // build carries (./build.mjs). It reads the build and changes nothing.
 //
 // Walls (each span segment, by the network edge it stands on):
-// - a traced terrace line: OpenStreetMap's or the scan's (llaqta-cast), or a
+// - a traced terrace line: OpenStreetMap's or the scan's (llaqta-cast; a line
+//   read on the scan where a posed photograph shows it, cast-photo-N, is its
+//   own class, as is a stair drawn from one), or a
 //   design tie-break where the line won a merge decided by plan.oblique,
 //   plan.tread ('riser') or plan.flight ('flight', 'straight') over the
 //   other line drawn for the same wall (./network.mjs records the rule);
@@ -40,6 +42,7 @@ export const WALL_SOURCES = {
   osm: { label: 'OpenStreetMap trace', colour: OI.green },
   scan: { label: 'Edge traced in the laser scan', colour: OI.blue },
   fitted: { label: 'Line fitted to a step in the scan', colour: OI.sky },
+  photo: { label: 'Read on the scan where a posed photograph shows it', colour: OI.yellow },
   design: { label: 'Inca design tie-break (oblique, tread, flight)', colour: OI.vermillion },
   closure: { label: 'Closure: corner, run-on, return, tread back', colour: OI.orange },
   hill: { label: 'Hillside and rock rules: cut, return, rock wall', colour: OI.purple },
@@ -92,6 +95,7 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
       if (t.cls === 'pad' || t.cls === 'plaza') return 'outline';
       if (tieBroken(t.key, p)) return 'design';
       if (t.cls === 'split') return 'fitted';
+      if (String(t.key).includes('cast-photo-')) return 'photo';
       return t.src === 'cast' ? 'scan' : 'osm';
     }
     return w.kind === 'cut' || w.kind === 'rock' || w.kind === 'return' ? 'hill' : 'closure';
@@ -168,7 +172,7 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
   }
   out.push(`<path d="${ring(area)}" fill="none" stroke="#555" stroke-width="0.5" stroke-dasharray="3 2"/>`);
   // Stairs, then walls (cased in white), then the buildings' outlines.
-  for (const s of stairs) out.push(`<path d="${ring(s.ring)}" fill="${STAIR}" stroke="#5a3515" stroke-width="0.15"/>`);
+  for (const s of stairs) out.push(`<path d="${ring(s.ring)}" fill="${STAIR}" stroke="${String(s.key).includes('cast-photo-') ? WALL_SOURCES.photo.colour : '#5a3515'}" stroke-width="${String(s.key).includes('cast-photo-') ? 0.5 : 0.15}"/>`);
   const poly = (pts) => pts.map((p) => `${f1(p.x)},${f1(p.z)}`).join(' ');
   out.push(`<g fill="none" stroke-linejoin="round" stroke-linecap="butt">`);
   out.push(`<path stroke="#ffffff" stroke-width="1.15" d="${wallRuns.map((r) => `M${poly(r.pts).replace(/ /g, 'L')}`).join('')}"/>`);
@@ -221,6 +225,7 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
     row(`<rect x="${lx}" y="${ly}" width="24" height="16" fill="${s.swatch ?? s.colour}" stroke="#bbb" stroke-width="0.5"/>`, s.label, `${share(ground[cat], totalGround, 'ha')} of the outline`);
   }
   row(`<rect x="${lx}" y="${ly}" width="24" height="16" fill="${STAIR}"/>`, 'Stair (traced axis), with its side walls', `${share(ground.stair, totalGround, 'ha')} of the outline`);
+  if (stairs.some((st) => String(st.key).includes('cast-photo-'))) row(`<rect x="${lx}" y="${ly}" width="24" height="16" fill="${STAIR}" stroke="${WALL_SOURCES.photo.colour}" stroke-width="3"/>`, 'Stair whose axis a posed photograph placed on the scan');
   lx = M; ly = Math.max(ly, leftEnd) + 10;
   const chars = Math.floor((W - 2 * M) / 5.5);
   const notes = `Shares are of ${(totalWall / 1000).toFixed(1)} km of built wall and of the ${(totalGround / 1e4).toFixed(1)} ha inside the site's outline. A traced line is coloured by its source; where two traced lines stood for one wall and a design rule chose between them, by the tie-break. Profiles across a face\u2019s walls count as the scan; a face with no scan data of its own that least risers or a shared tread hold is levelled by design rules.`;

@@ -18,28 +18,32 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.5448238,
-      -13.16326398
+      -72.54485462,
+      -13.16326721
      ],
      [
-      -72.54484779,
-      -13.16322057
+      -72.54485838,
+      -13.16324269
      ],
      [
-      -72.54486624,
-      -13.1631853
+      -72.54486864,
+      -13.16321274
      ],
      [
-      -72.544881,
-      -13.16314913
+      -72.54488258,
+      -13.1631746
      ],
      [
-      -72.54489761,
-      -13.16312652
+      -72.54490111,
+      -13.16314283
      ],
      [
-      -72.5449013,
-      -13.16308492
+      -72.54491407,
+      -13.16310649
+     ],
+     [
+      -72.54491961,
+      -13.16308559
      ]
     ]
    },
@@ -51,7 +55,7 @@
     "article": "machu-picchu",
     "source": "cast2005",
     "evidence": "sourced",
-    "ref": "The stair up the terraces on the east side of the Main Plaza's southern end, from the lowest tread (2431 m) to the tread under the building platform (2443.5 m): one flight between the terraces on its west and a granite outcrop on its east, in two photographs (Pierre André Leclercq, \"Machu Picchu, la maison du Gardien\", 2011, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg; pululante, \"Machu Picchu, Peru-21Sept2013 (19)\", 2013, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg); its axis drawn along the strip of ground the 2005 scan sees rising from 2431.6 to 2443.6 m over about 23 m between measured treads (cloud frame x 71-80, z -27 to -7), which the scan's stair detector did not keep",
+    "ref": "The stair up the terraces on the east side of the Main Plaza's southern end, from the plaza (2431.2 m) to the tread under the building platform (2443.5 m): one flight between the ends of the terraces on its west and a granite outcrop on its east, in two photographs (Pierre André Leclercq, \"Machu Picchu, la maison du Gardien\", 2011, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg; pululante, \"Machu Picchu, Peru-21Sept2013 (19)\", 2013, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg). Its axis is where pululante's photograph, posed against the scan (view ih2: four building corners and three scan-measured tread edges, 0.7 px rms), puts the flight's middle when its pixels are cast back onto the scan's ground (tools/review/photos.mjs pick): about 1.7 m west of the line first drawn (2026-12-17), which followed the outcrop's sloping face. The scan carries it as a strip of edge cells rising between the measured treads (cloud frame x 69-76, z -27 to -7), which the scan's stair detector did not keep",
     "attributes": {
      "surface": "steps",
      "width": {

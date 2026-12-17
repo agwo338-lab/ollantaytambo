@@ -54,7 +54,7 @@ const views = list.filter((v) => !only || only.has(v.name)).map((v) => {
     size: v.size ? v.size.split('x').map(Number) : [W, H],
     fov: v.fov ?? null,
     // Control points of a photo view (photos.mjs fit): the ground under each is recorded.
-    points: (v.points ?? []).map((p) => toFrame(Array.isArray(p.at) ? { x: p.at[0], z: p.at[1] } : p.at)),
+    points: (v.points ?? []).map((p) => (p.line ? toFrame({ x: p.line[0][0], z: p.line[0][1] }) : toFrame(Array.isArray(p.at) ? { x: p.at[0], z: p.at[1] } : p.at))),
   };
 });
 if (only) for (const n of only) if (!views.some((v) => v.name === n)) console.warn(`no view named ${n}`);

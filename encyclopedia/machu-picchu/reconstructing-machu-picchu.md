@@ -110,10 +110,14 @@ measurement on the site's buildings.[^puelles]
 ### Photographs
 
 Openly licensed photographs of the llaqta are compared with views of the
-model rendered from the place each was taken: the camera's position from the
-photograph's geotag where the camera recorded one, its bearing and tilt fitted
-to mapped landmarks in view, such as the summits of Huayna Picchu and
-Putucusi and the Intihuatana stone. The photographs settle what connects to
+model rendered from the place each was taken. Each camera's position,
+orientation and focal length are fitted to points in view whose place is
+known: summits, the corners of mapped buildings as vertical edges, and the
+edges of treads at the levels the scan measures. Where enough such points
+spread in depth, the fit's residual falls to a pixel or less, the model's
+walls can be drawn over the photograph wall by wall, and a point of the
+photograph can be cast back along its ray onto the scanned ground to find
+where it lies in plan. The photographs settle what connects to
 what, how many terraces or tiers there are and what a feature is, never a
 level the scan measures. Seen so, the terraces that rise from the Main
 Plaza's lowest lawn to the Temple of the Three Windows, and the three tiers
@@ -121,8 +125,11 @@ of the plaza's north-east edge below its row of buildings, stand as the
 scan's levels give them.[^fung][^bob] Two photographs of the terraces on the
 east side of the plaza's southern end show a single stair climbing them
 beside a granite outcrop;[^leclercq][^pululante] the scan sees its ground as
-a strip rising about 12 m over 23 m between measured treads, and the stair is
-drawn along that strip.
+a strip rising about 12 m over 23 m between measured treads. Cast back from
+the two photographs, the flight lies about 1.7 m west of the strip first
+read for it, which is the outcrop's sloping face, and the stair is drawn
+there; the same photographs count five retaining walls above the lawn's low
+wall, as the scan's treads and the model have them.
 
 ## The plan
 
