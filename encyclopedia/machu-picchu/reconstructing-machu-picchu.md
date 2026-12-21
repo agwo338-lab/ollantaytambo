@@ -129,7 +129,11 @@ a strip rising about 12 m over 23 m between measured treads. Cast back from
 the two photographs, the flight lies about 1.7 m west of the strip first
 read for it, which is the outcrop's sloping face, and the stair is drawn
 there; the same photographs count five retaining walls above the lawn's low
-wall, as the scan's treads and the model have them.
+wall, as the scan's treads and the model have them. Both show the stair
+climbing on past the highest of those treads to the foot of the building
+platform's wall, but both look north up it, so their rays to its upper steps
+run nearly parallel and the scan has a hole there: where that upper flight
+lies is not settled.
 
 ## The plan
 
@@ -164,7 +168,15 @@ the western flank. Where the scan says nothing, the line nearer the
 direction of the terrace lines within 6 m round it is kept, then the
 straighter one. These rules decide only between candidate lines that already
 stand for one wall: they never move a line, add a wall, or remove one the
-scan shows. In the current build they settle 11 stretches by the scan's
+scan shows. Where the scan resolves a flight, a fourth rule lets its risers
+define it: an OpenStreetMap line that runs between two of the scan's riser
+lines standing so close together that no third riser fits between them, and
+across which the scan shows no riser of its own, lies on a tread of that
+flight and yields that stretch to the nearer riser. Below the eastern
+plateau's edge, where OpenStreetMap draws one line for every two or three of
+the risers, often midway between them, the finer pass finds 73 riser lines;
+those the traced lines stand for are dropped as their duplicates, and the
+rest join the network, which takes the flight there from the scan. In the current build they settle 11 stretches by the scan's
 risers (89 m) and three by the flight's direction (15 m), and decide the
 course of 125 m of built wall.
 
@@ -237,7 +249,13 @@ falls at 63° with no treads, no vegetation and the strongest laser returns
 on the hill, is the largest. The llaqta was built on a granite boulder field.[^astete] Ground
 within a bank's reach of a face's open edge, or steeper than about 31°, is
 grass and scrub; gentler ground is grass; small courts the works enclose are
-trodden lanes. Inside the site's outline the hillside covers 4.3 ha: 1.76 ha
+trodden lanes. Where a posed photograph shows what the scan cannot tell, a
+recorded correction sets the class within an outline: the granite outcrop
+east of the stair on the terraces at the Main Plaza's southern end, which
+the scan sees only as wall feet and steps sloping at about 35°, too gentle
+for the rock rule to tell from a bank of fill, is bare rock on the scan's
+surface, and the stair runs against it without a side wall, as the two
+photographs show.[^leclercq][^pululante] Inside the site's outline the hillside covers 4.3 ha: 1.76 ha
 of grass, 2.35 ha of banks, 0.18 ha of rock and 0.01 ha of lanes.
 
 ## Provenance and fit
