@@ -43,8 +43,9 @@
 //     way (llaqta.mjs --lines with --box);
 //     --traced: the traced lines the network starts from, dashed, labelled;
 //     --bare: without the model's edges)
-//   node tools/review/photos.mjs pick <views.json> <name> u,v[;u,v..]
-//     where each photo point's ray from the fitted pose meets the scan.
+//   node tools/review/photos.mjs pick <views.json> <name> u,v[;u,v..] [--y h]
+//     where each photo point's ray from the fitted pose meets the scan (and,
+//     with --y, where it crosses the level h).
 //   node tools/review/photos.mjs scan x,z[;x,z..] [--r 2]
 //     prints the scan round each point (ground/top and mask per 0.5 m cell,
 //     model frame): the heights for control points.
@@ -670,7 +671,10 @@ async function pick([file, name, pts]) {
       if (Number.isFinite(g) && y <= g) hit = { x, z, y: g, m, gap: last && m - last > 0.3 };
       if (Number.isFinite(g)) last = m;
     }
-    console.log(`${name} ${u},${w}: ${hit ? `x ${hit.x.toFixed(2)} z ${hit.z.toFixed(2)} scan ${hit.y.toFixed(2)} at ${hit.m.toFixed(1)} m${hit.gap ? ' (after a gap in the scan)' : ''}` : 'no scan ground hit'}`);
+    // --y h: also where the ray crosses the level h (a step or tread whose height is known but the scan does not see).
+    const lv = A.y !== undefined && Math.abs(d[1]) > 1e-9 ? (Number(A.y) - v.y) / (d[1] / n) : NaN;
+    const at = lv > 0 ? `; level ${Number(A.y).toFixed(2)} at x ${(v.x + (d[0] / n) * lv).toFixed(2)} z ${(v.z + (d[2] / n) * lv).toFixed(2)} (${lv.toFixed(1)} m)` : '';
+    console.log(`${name} ${u},${w}: ${hit ? `x ${hit.x.toFixed(2)} z ${hit.z.toFixed(2)} scan ${hit.y.toFixed(2)} at ${hit.m.toFixed(1)} m${hit.gap ? ' (after a gap in the scan)' : ''}` : 'no scan ground hit'}${at}`);
   }
 }
 
