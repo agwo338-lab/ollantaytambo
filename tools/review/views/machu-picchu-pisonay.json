@@ -1,0 +1,15 @@
+{
+ "site": "machu-picchu",
+ "note": "The Plaza del Pisonay and the house compounds west of it (second area drawn from the scan)",
+ "views": [
+  {"name": "p-above", "x": 118, "z": 82, "up": 26, "look": [82, 42]},
+  {"name": "p-north-above", "x": 60, "z": 12, "up": 18, "look": [78, 46]},
+  {"name": "p-plaza-north", "x": 107, "z": 48, "up": 1.6, "look": [92, 24]},
+  {"name": "p-plaza-east", "x": 93, "z": 36, "up": 1.6, "look": [108, 38], "lookUp": 1.2},
+  {"name": "p-terrace", "x": 99, "z": 64, "up": 1.6, "look": [84, 30]},
+  {"name": "p-platform", "x": 87, "z": 62, "up": 1.6, "look": [77, 46], "lookUp": 2.5},
+  {"name": "p-yard", "x": 70.5, "z": 65, "up": 1.6, "look": [80, 63], "lookUp": 2.2},
+  {"name": "p-passage", "x": 92.0, "z": 62, "up": 1.6, "look": [80.2, 34]},
+  {"name": "p-south-end", "x": 96, "z": 80, "up": 10, "look": [89, 68], "lookUp": 0}
+ ]
+}
