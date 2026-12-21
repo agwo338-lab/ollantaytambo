@@ -409,7 +409,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const wb = (s, sg) => {
       if (sg === against) {
         const p = L.at(Math.min(L.length, Math.max(0, s))), q = L.at(Math.min(L.length, Math.max(0, s)), sg);
-        const d = planLineBeside(st.plan, p, { x: q.x - p.x, z: q.z - p.z });
+        const d = planLineBeside(st.plan, p, { x: q.x - p.x, z: q.z - p.z }, st.points);
         return d < w + 2 ? Math.max(w + 0.05, d - 0.06) : w + 0.05;
       } const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (w + SH)); return bareRock.some((r) => inRing(r, q.x, q.z)) ? w + 0.05 : Wb; };
     const ext = (s, o, e) => { const q = L.at(s, o), d = s <= 0 ? L.d[0] : L.d.at(-1); return { x: q.x + d.x * e, z: q.z + d.z * e }; };
@@ -738,7 +738,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     }
     st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * SH + 0.15)); return levelOf(q.x, q.z); };
     st.heightAt = (x, z) => {
-      const c = L.closest(x, z), y = st.rampAt(c.s), flight = st.slopeAt(c.s) > 0.02;
+      const c = L.closest(x, z), y = st.rampAt(c.s), flight = st.slopeAt(c.s) > 0.02 && c.s > 0.01 && c.s < L.length - 0.01; // (past its ends no step covers the ground)
       if (Math.abs(c.o) <= st.w + SH) return flight ? y - 0.3 : y;
       if (Math.sign(c.o) === st.against) return y - 0.05;
       return st.outside(c.s, Math.sign(c.o));
@@ -848,7 +848,10 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   for (const p of plans) for (const w of p.free) {
     const L = new Line(w.points), [o0, o1] = [Math.min(...w.offsets), Math.max(...w.offsets)], frame = (s, o, y) => { const q = L.at(s, o); return [q.x, y, q.z]; };
     const foot = (s) => Math.min(...[o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(s, o); return groundAt(q.x, q.z); })) - 0.5;
-    free.push({ key: w.key, geometry: prism(0, L.length, { frame, foot, top: () => w.top, outer: () => o1, inner: () => o0, step: 1, rise: 1, breaks: L.breaks }) });
+    // Both faces lean in from the higher ground beside it, as the houses' walls do that stand in line with it.
+    const stand = quant([0.1, 0.5, 0.9].flatMap((t) => [o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(t * L.length, o); return groundAt(q.x, q.z); })), 0.75);
+    const lean = (y) => Math.min((o1 - o0) / 2 - 0.15, Math.max(0, y - stand) * TAN_B);
+    free.push({ key: w.key, geometry: prism(0, L.length, { frame, foot, top: () => w.top, outer: (s, y) => o1 - lean(y), inner: (s, y) => o0 + lean(y), step: 1, rise: 1, breaks: L.breaks }) });
   }
   if (edits.free?.size) {
     E.forEach((e, ei) => {

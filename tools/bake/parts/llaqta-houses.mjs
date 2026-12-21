@@ -380,9 +380,18 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
       }
       report.doors += front.length + endDoors.flat().length;
     }
+    // The plan's windows, in the side each is in, `at` as building() counts there.
+    const holes = { front: [], back: [], ends: [[], []] };
+    for (const w of h?.windows ?? []) {
+      const o = { bottom: w.sill - fl.y, height: w.head - w.sill, width: w.width }, { back, front: f0, end0 } = p.side;
+      if (w.side === back) holes.back.push({ ...o, at: w.s - t });
+      else if (w.side === f0) holes.front.push({ ...o, at: r.L - w.s - t });
+      else if (w.side === end0) holes.ends[0].push({ ...o, at: r.depth - w.s });
+      else holes.ends[1].push({ ...o, at: w.s });
+    }
     const spacing = B.niche.spacing;
     const fit = {
-      backNiches: Math.max(1, Math.floor(run / spacing)), endNiches: r.depth - 2 * t > 4 ? 2 : 1, frontNiches: true, gablePegs: true, legs: false, endDoors,
+      backNiches: Math.max(1, Math.floor(run / spacing)), endNiches: r.depth - 2 * t > 4 ? 2 : 1, frontNiches: true, gablePegs: true, legs: false, endDoors, windows: holes,
     };
     const spec = { L: r.L, depth: r.depth, thickness: t, eave: h ? p.eave : B.wall.eave, roof: 'gable', pitch: B.roof.pitch * DEG, front, back: { doors: backDoors }, fit, dims: DIMS, use: 'house' };
     if (kind === 'wayrana') { fit.open = ['front']; spec.front = []; }

@@ -4,1145 +4,187 @@
  "source": "cast2005",
  "note": "Read off sheet.py's sheets (26-34 px/m) and the cloud's views; fit.py moves every line onto the scanned faces. Scene metres in the scan's frame: x east, z south. A point's third entry marks the segment that starts there: \"seam\" is not fitted.",
  "ring": [
-  [
-   36.9,
-   -20.9
-  ],
-  [
-   50.4,
-   -28.6,
-   "seam"
-  ],
-  [
-   54.8,
-   -30.6,
-   "seam"
-  ],
-  [
-   54.7,
-   -22,
-   "seam"
-  ],
-  [
-   56.8,
-   -21.8,
-   "seam"
-  ],
-  [
-   62,
-   -21.6,
-   "seam"
-  ],
-  [
-   64.1,
-   -23.3
-  ],
-  [
-   70.5,
-   -24.8,
-   "seam"
-  ],
-  [
-   73.7,
-   -25.1
-  ],
-  [
-   75.1,
-   -21.8
-  ],
-  [
-   84.3,
-   -26.1,
-   "seam"
-  ],
-  [
-   85.2,
-   -26.5
-  ],
-  [
-   93.1,
-   -30.1,
-   "seam"
-  ],
-  [
-   99.3,
-   -27.6,
-   "seam"
-  ],
-  [
-   102,
-   -23.7,
-   "seam"
-  ],
-  [
-   104,
-   -25,
-   "seam"
-  ],
-  [
-   106.3,
-   -21.2,
-   "seam"
-  ],
-  [
-   109.4,
-   -21.4,
-   "seam"
-  ],
-  [
-   115.2,
-   -22.6,
-   "seam"
-  ],
-  [
-   115.3,
-   -20.5
-  ],
-  [
-   121.9,
-   6.9
-  ],
-  [
-   111.3,
-   10.1,
-   "seam"
-  ],
-  [
-   109.9,
-   15.8
-  ],
-  [
-   91.4,
-   19.9,
-   "seam"
-  ],
-  [
-   90.2,
-   18.1
-  ],
-  [
-   84.5,
-   20.8
-  ],
-  [
-   75.7,
-   26.3,
-   "seam"
-  ],
-  [
-   71.6,
-   30.1
-  ],
-  [
-   63.4,
-   34.1,
-   "seam"
-  ],
-  [
-   58.5,
-   23.3
-  ],
-  [
-   51.2,
-   8
-  ]
+  [36.9, -20.9],
+  [50.4, -28.6, "seam"],
+  [54.8, -30.6, "seam"],
+  [54.7, -22, "seam"],
+  [56.8, -21.8, "seam"],
+  [62, -21.6, "seam"],
+  [64.1, -23.3],
+  [70.5, -24.8, "seam"],
+  [66.2, -33.6, "seam"],
+  [67.6, -34.3], [73.5, -24.2, "seam"], [76.55, -25.88, "seam"], [78.4, -23.4], [84.3, -26.1, "seam"], [85.2, -26.5],
+  [93.1, -30.1, "seam"],
+  [99.3, -27.6, "seam"],
+  [102, -23.7, "seam"],
+  [104, -25, "seam"],
+  [106.3, -21.2, "seam"],
+  [109.4, -21.4, "seam"],
+  [115.2, -22.6, "seam"],
+  [115.3, -20.5],
+  [121.9, 6.9],
+  [111.3, 10.1, "seam"],
+  [109.9, 15.8],
+  [91.4, 19.9, "seam"],
+  [90.2, 18.1],
+  [84.5, 20.8],
+  [75.7, 26.3, "seam"],
+  [71.6, 30.1],
+  [63.4, 34.1, "seam"],
+  [58.5, 23.3],
+  [51.2, 8]
  ],
  "lines": {
-  "a2": [
-   [
-    64.1,
-    -23.3,
-    "seam"
-   ],
-   [
-    64.1,
-    -22.2
-   ],
-   [
-    65.6,
-    -18.8
-   ],
-   [
-    72.4,
-    -20.4,
-    "seam"
-   ],
-   [
-    75.8,
-    -21.2
-   ]
-  ],
-  "a3": [
-   [
-    62,
-    -21.6
-   ],
-   [
-    65.1,
-    -14.9
-   ],
-   [
-    73.7,
-    -17.3,
-    "seam"
-   ],
-   [
-    77.2,
-    -18.2
-   ]
-  ],
-  "a4": [
-   [
-    56.8,
-    -21.8,
-    "seam"
-   ],
-   [
-    56.9,
-    -19.4,
-    "seam"
-   ],
-   [
-    58,
-    -19.4
-   ],
-   [
-    59.2,
-    -17.2,
-    "seam"
-   ],
-   [
-    60,
-    -17.4
-   ],
-   [
-    63.4,
-    -8.7
-   ],
-   [
-    76.1,
-    -12.6,
-    "seam"
-   ],
-   [
-    79.1,
-    -13.4
-   ]
-  ],
-  "a5-north": [
-   [
-    61.9,
-    -12.5
-   ],
-   [
-    54.3,
-    -9.5
-   ]
-  ],
-  "plaza-west-2": [
-   [
-    54.3,
-    -9.5
-   ],
-   [
-    70.9,
-    28.7,
-    "seam"
-   ],
-   [
-    71.6,
-    30.1
-   ]
-  ],
-  "plaza-west-1": [
-   [
-    80.6,
-    -9.2,
-    "seam"
-   ],
-   [
-    77.3,
-    -8.1
-   ],
-   [
-    63.1,
-    -3.2
-   ],
-   [
-    68.4,
-    9.8
-   ],
-   [
-    73.3,
-    19.7,
-    "seam"
-   ],
-   [
-    75.7,
-    26.3
-   ]
-  ],
-  "stair-east": [
-   [
-    75.1,
-    -21.8
-   ],
-   [
-    80.4,
-    -10
-   ],
-   [
-    91.7,
-    16.9
-   ],
-   [
-    106,
-    11.9,
-    "seam"
-   ],
-   [
-    107.2,
-    11.4
-   ],
-   [
-    111.3,
-    10.1
-   ]
-  ],
-  "kerb": [
-   [
-    78,
-    -8.2,
-    "seam"
-   ],
-   [
-    78.7,
-    -5.1
-   ],
-   [
-    89.6,
-    17.4,
-    "seam"
-   ],
-   [
-    90.2,
-    18.1
-   ]
-  ],
-  "lane-corner": [
-   [
-    91.7,
-    16.9,
-    "seam"
-   ],
-   [
-    90.8,
-    19
-   ]
-  ],
-  "b1": [
-   [
-    76.5,
-    -18.2,
-    "seam"
-   ],
-   [
-    77.6,
-    -18.7
-   ],
-   [
-    85.6,
-    -22.8
-   ],
-   [
-    92.6,
-    -26.6,
-    "seam"
-   ],
-   [
-    94.2,
-    -29.6
-   ]
-  ],
-  "b1-step": [
-   [
-    85.2,
-    -26.5
-   ],
-   [
-    85.8,
-    -22.6
-   ]
-  ],
-  "b2": [
-   [
-    78.3,
-    -15.6,
-    "seam"
-   ],
-   [
-    79.4,
-    -16.2
-   ],
-   [
-    88.3,
-    -20.4
-   ],
-   [
-    98.6,
-    -26.7,
-    "seam"
-   ],
-   [
-    99.3,
-    -27.6
-   ]
-  ],
-  "b3": [
-   [
-    79,
-    -12.8,
-    "seam"
-   ],
-   [
-    82.6,
-    -15,
-    "seam"
-   ],
-   [
-    85.4,
-    -14.2
-   ],
-   [
-    93.1,
-    -18.6
-   ],
-   [
-    101.9,
-    -23.7
-   ]
-  ],
-  "h8-floor": [
-   [
-    88.1,
-    -13
-   ],
-   [
-    93.1,
-    -15.9
-   ],
-   [
-    95.3,
-    -11.6
-   ],
-   [
-    90,
-    -8.8
-   ],
-   [
-    88.1,
-    -13
-   ]
-  ],
-  "yard-west": [
-   [
-    79.7,
-    -11.4,
-    "seam"
-   ],
-   [
-    83.3,
-    -13.1
-   ],
-   [
-    87.5,
-    -10.4,
-    "seam"
-   ],
-   [
-    89.2,
-    -10.6
-   ]
-  ],
-  "yard-east": [
-   [
-    93.8,
-    -14.9,
-    "seam"
-   ],
-   [
-    94.9,
-    -14.4
-   ],
-   [
-    96.9,
-    -13.1,
-    "seam"
-   ],
-   [
-    99.1,
-    -13.3
-   ],
-   [
-    97.3,
-    -16.9,
-    "seam"
-   ],
-   [
-    104.9,
-    -20.1,
-    "seam"
-   ],
-   [
-    105.3,
-    -22.9
-   ]
-  ]
+  "stair-head": [[70.5, -24.8, "seam"], [73.3, -24.5]],
+  "great-corner": [[73.5, -24.2], [75.1, -21.8], [78.4, -23.4]],
+  "a2": [[64.1, -23.3, "seam"], [64.1, -22.2], [65.6, -18.8], [72.4, -20.4, "seam"], [75.8, -21.2]],
+  "a3": [[62, -21.6], [65.1, -14.9], [73.7, -17.3, "seam"], [77.2, -18.2]],
+  "a4": [[56.8, -21.8, "seam"], [56.9, -19.4, "seam"], [58, -19.4], [59.2, -17.2, "seam"], [60, -17.4], [63.4, -8.7], [76.1, -12.6, "seam"], [79.1, -13.4]],
+  "a5-north": [[61.9, -12.5], [54.3, -9.5]],
+  "plaza-west-2": [[54.3, -9.5], [70.9, 28.7, "seam"], [71.6, 30.1]],
+  "plaza-west-1": [[80.6, -9.2, "seam"], [77.3, -8.1], [63.1, -3.2], [68.4, 9.8], [73.3, 19.7, "seam"], [75.7, 26.3]],
+  "stair-east": [[75.1, -21.8], [80.4, -10], [91.7, 16.9], [106, 11.9, "seam"], [107.2, 11.4], [111.3, 10.1]],
+  "kerb": [[78, -8.2, "seam"], [78.7, -5.1], [89.6, 17.4, "seam"], [90.2, 18.1]],
+  "lane-corner": [[91.7, 16.9, "seam"], [90.8, 19]],
+  "b1": [[76.5, -18.2, "seam"], [77.6, -18.7], [85.6, -22.8], [92.6, -26.6, "seam"], [94.2, -29.6]],
+  "b1-step": [[85.2, -26.5], [85.8, -22.6]],
+  "b2": [[78.3, -15.6, "seam"], [79.4, -16.2], [88.3, -20.4], [98.6, -26.7, "seam"], [99.3, -27.6]],
+  "b3": [[79, -12.8, "seam"], [82.6, -15, "seam"], [85.4, -14.2], [93.1, -18.6], [101.9, -23.7]],
+  "h8-floor": [[88.1, -13], [93.1, -15.9], [95.3, -11.6], [90, -8.8], [88.1, -13]],
+  "yard-west": [[79.7, -11.4, "seam"], [83.3, -13.1], [87.5, -10.4, "seam"], [89.2, -10.6]],
+  "yard-east": [[93.8, -14.9, "seam"], [94.9, -14.4], [96.9, -13.1, "seam"], [99.1, -13.3], [97.3, -16.9, "seam"], [104.9, -20.1, "seam"], [105.3, -22.9]]
  },
  "faces": [
-  {
-   "name": "plaza tread 1",
-   "at": [
-    45,
-    -10
-   ],
-   "kind": "plaza",
-   "tilt": true
-  },
-  {
-   "name": "plaza tread 2",
-   "at": [
-    60,
-    0
-   ],
-   "kind": "plaza",
-   "tilt": true
-  },
-  {
-   "name": "plaza floor",
-   "at": [
-    78,
-    8
-   ],
-   "kind": "plaza",
-   "tilt": true
-  },
-  {
-   "name": "platform 4",
-   "at": [
-    70,
-    -14
-   ],
-   "kind": "tread"
-  },
-  {
-   "name": "platform 3",
-   "at": [
-    68,
-    -18
-   ],
-   "kind": "tread"
-  },
-  {
-   "name": "platform 2",
-   "at": [
-    68,
-    -22
-   ],
-   "kind": "tread"
-  },
-  {
-   "name": "terrace 1 west",
-   "at": [
-    81,
-    -23
-   ],
-   "kind": "tread"
-  },
-  {
-   "name": "terrace 1 east",
-   "at": [
-    89,
-    -26
-   ],
-   "kind": "tread"
-  },
-  {
-   "name": "terrace 2",
-   "at": [
-    88,
-    -22
-   ],
-   "kind": "tread"
-  },
-  {
-   "name": "terrace 3",
-   "at": [
-    90,
-    -19
-   ],
-   "kind": "tread"
-  },
-  {
-   "name": "upper yard",
-   "at": [
-    96.7,
-    -17.6
-   ],
-   "kind": "lane"
-  },
-  {
-   "name": "court",
-   "at": [
-    97,
-    5
-   ],
-   "kind": "lane"
-  },
-  {
-   "name": "west lane",
-   "at": [
-    86,
-    8
-   ],
-   "kind": "lane",
-   "tilt": true
-  },
-  {
-   "name": "south lane",
-   "at": [
-    98,
-    16.5
-   ],
-   "kind": "lane",
-   "tilt": true
-  },
-  {
-   "name": "small house floor",
-   "at": [
-    91,
-    -12
-   ],
-   "kind": "pad"
-  }
+  {"name": "plaza tread 1", "at": [45, -10], "kind": "plaza", "tilt": true},
+  {"name": "plaza tread 2", "at": [60, 0], "kind": "plaza", "tilt": true},
+  {"name": "plaza floor", "at": [78, 8], "kind": "plaza", "tilt": true},
+  {"name": "platform 4", "at": [70, -14], "kind": "tread"},
+  {"name": "platform 3", "at": [68, -18], "kind": "tread"},
+  {"name": "platform 2", "at": [68, -22], "kind": "tread"},
+  {"name": "terrace 1 west", "at": [81, -23], "kind": "tread"},
+  {"name": "terrace 1 east", "at": [89, -26], "kind": "tread"},
+  {"name": "terrace 2", "at": [88, -22], "kind": "tread"},
+  {"name": "terrace 3", "at": [90, -19], "kind": "tread"},
+  {"name": "upper yard", "at": [96.7, -17.6], "kind": "lane"},
+  {"name": "court", "at": [97, 5], "kind": "lane"},
+  {"name": "west lane", "at": [86, 8], "kind": "lane", "tilt": true},
+  {"name": "south lane", "at": [98, 16.5], "kind": "lane", "tilt": true},
+  {"name": "small house floor", "at": [91, -12], "kind": "pad"},
+  {"name": "stair head", "at": [68.4, -31.6], "kind": "lane", "y": 2443.55}, {"name": "great house's corner", "at": [75.6, -23.9], "kind": "tread", "y": 2447.69}
  ],
  "houses": [
   {
    "id": "h1",
    "label": "House on the plaza wall",
-   "corners": [
-    [
-     83.2,
-     -6.1
-    ],
-    [
-     88.9,
-     -8.4
-    ],
-    [
-     92.9,
-     1.4
-    ],
-    [
-     86.8,
-     3.8
-    ]
-   ],
-   "on": {
-    "3": "stair-east"
-   },
-   "doors": [
-    {
-     "at": [
-      91.9,
-      -0.9
-     ],
-     "evidence": "inferred"
-    }
-   ],
-   "note": "its south wall is the next house's; the doorway lies in the fallen stretch of the east wall"
+   "corners": [[83.2, -6.1], [88.9, -8.4], [92.9, 1.4], [86.8, 3.8]],
+   "on": {"3": "stair-east"},
+   "doors": [{"at": [91.9, -0.9], "evidence": "inferred"}],
+   "note": "its south wall is the next house's; the doorway lies in the fallen stretch of the east wall",
+   "windows": [
+    {"along": ["stair-east", 1], "s": 6.35, "width": 0.5, "sill": 2434.65, "head": 2435.6},
+    {"along": ["stair-east", 1], "s": 8.05, "width": 0.5, "sill": 2434.65, "head": 2435.6},
+    {"along": ["stair-east", 1], "s": 9.65, "width": 0.5, "sill": 2434.65, "head": 2435.6}
+   ]
   },
   {
    "id": "h2",
    "label": "Great house of the Mortars group",
-   "corners": [
-    [
-     93.3,
-     -7.7
-    ],
-    [
-     103,
-     -11.2
-    ],
-    [
-     106.1,
-     -3.4
-    ],
-    [
-     96.7,
-     0.2
-    ]
-   ],
-   "doors": [
-    {
-     "at": [
-      100,
-      -1
-     ],
-     "evidence": "inferred"
-    },
-    {
-     "at": [
-      102.9,
-      -2.1
-     ],
-     "evidence": "inferred"
-    }
-   ],
+   "corners": [[93.3, -7.7], [103, -11.2], [106.1, -3.4], [96.7, 0.2]],
+   "doors": [{"at": [100, -1], "evidence": "inferred"}, {"at": [102.9, -2.1], "evidence": "inferred"}],
    "note": "the scan shows both ends of the front and nothing between them (5.3 m): two doorways and a pier are filled in"
   },
   {
    "id": "h3",
    "label": "House on the plaza wall",
-   "corners": [
-    [
-     86.9,
-     3.9
-    ],
-    [
-     93.9,
-     1.1
-    ],
-    [
-     95.9,
-     7.2
-    ],
-    [
-     89.2,
-     9.9
-    ]
-   ],
-   "on": {
-    "3": "stair-east"
-   },
-   "doors": [
-    {
-     "at": [
-      92.3,
-      8.5
-     ]
-    }
+   "corners": [[86.9, 3.9], [93.9, 1.1], [95.9, 7.2], [89.2, 9.9]],
+   "on": {"3": "stair-east"},
+   "doors": [{"at": [92.3, 8.5]}],
+   "windows": [
+    {"along": ["stair-east", 1], "s": 17.0, "width": 0.5, "sill": 2434.65, "head": 2435.6},
+    {"along": ["stair-east", 1], "s": 18.9, "width": 0.5, "sill": 2434.65, "head": 2435.6}
    ]
   },
   {
    "id": "h4",
    "label": "Wayrana doble of the Mortars group",
    "form": "wayrana-doble",
-   "corners": [
-    [
-     97.9,
-     2.1
-    ],
-    [
-     105.4,
-     -0.6
-    ],
-    [
-     108.4,
-     7.8
-    ],
-    [
-     100.9,
-     10.5
-    ]
-   ],
-   "open": [
-    1,
-    3
-   ],
-   "pillars": [
-    [
-     99.9,
-     6.4
-    ]
-   ],
+   "corners": [[97.9, 2.1], [105.4, -0.6], [108.4, 7.8], [100.9, 10.5]],
+   "open": [1, 3],
+   "pillars": [[99.9, 6.4]],
    "note": "Puelles's double-fronted house: one spine wall under the ridge, both long sides open on a pillar"
   },
   {
    "id": "h5",
    "label": "Hall with three doorways",
-   "corners": [
-    [
-     107.5,
-     -4.5
-    ],
-    [
-     115.6,
-     -7.6
-    ],
-    [
-     119.3,
-     5.3
-    ],
-    [
-     111.4,
-     7.6
-    ]
-   ],
-   "doors": [
-    {
-     "at": [
-      108.7,
-      -2
-     ]
-    },
-    {
-     "at": [
-      109.8,
-      1.3
-     ]
-    },
-    {
-     "at": [
-      110.9,
-      4.6
-     ]
-    }
-   ]
+   "corners": [[107.5, -4.5], [115.6, -7.6], [119.3, 5.3], [111.4, 7.6]],
+   "doors": [{"at": [108.7, -2]}, {"at": [109.8, 1.3]}, {"at": [110.9, 4.6]}]
   },
   {
    "id": "h6",
    "label": "Hall with three doorways",
-   "corners": [
-    [
-     108.7,
-     -20.9
-    ],
-    [
-     115.5,
-     -22
-    ],
-    [
-     118.3,
-     -9.7
-    ],
-    [
-     111.4,
-     -8.3
-    ]
-   ],
-   "on": {
-    "1": "ring"
-   },
-   "doors": [
-    {
-     "at": [
-      109.4,
-      -17.9
-     ]
-    },
-    {
-     "at": [
-      110.1,
-      -14.5
-     ]
-    },
-    {
-     "at": [
-      110.8,
-      -11
-     ]
-    }
-   ]
+   "corners": [[108.7, -20.9], [115.5, -22], [118.3, -9.7], [111.4, -8.3]],
+   "on": {"1": "ring"},
+   "doors": [{"at": [109.4, -17.9]}, {"at": [110.1, -14.5]}, {"at": [110.8, -11]}]
   },
   {
    "id": "h7",
    "label": "House with two doorways",
-   "corners": [
-    [
-     97.3,
-     -16.9
-    ],
-    [
-     104.9,
-     -20.1
-    ],
-    [
-     107.3,
-     -15.6
-    ],
-    [
-     99.6,
-     -12.3
-    ]
-   ],
-   "doors": [
-    {
-     "at": [
-      101.9,
-      -13.4
-     ]
-    },
-    {
-     "at": [
-      104.7,
-      -14.5
-     ]
-    }
-   ]
+   "corners": [[97.3, -16.9], [104.9, -20.1], [107.3, -15.6], [99.6, -12.3]],
+   "doors": [{"at": [101.9, -13.4]}, {"at": [104.7, -14.5]}]
   },
   {
    "id": "h8",
    "label": "Small house below the terraces",
-   "corners": [
-    [
-     88.1,
-     -13
-    ],
-    [
-     93.1,
-     -15.9
-    ],
-    [
-     95.3,
-     -11.6
-    ],
-    [
-     90,
-     -8.8
-    ]
-   ],
-   "doors": [
-    {
-     "at": [
-      94.3,
-      -11
-     ],
-     "evidence": "inferred"
-    }
-   ]
+   "corners": [[88.1, -13], [93.1, -15.9], [95.3, -11.6], [90, -8.8]],
+   "doors": [{"at": [94.3, -11], "evidence": "inferred"}]
   }
  ],
  "free": [
+  {"name": "plaza-wall-north", "points": [[80.6, -9.4], [83.0, -6.3]], "on": "stair-east", "toward": [90, -5]},
   {
-   "name": "plaza-wall-north",
-   "points": [
-    [
-     80.6,
-     -9.4
-    ],
-    [
-     83.0,
-     -6.3
-    ]
-   ],
+   "name": "plaza-wall-between",
+   "points": [[86.17, 3.6], [86.6, 4.6]],
    "on": "stair-east",
-   "toward": [
-    90,
-    -5
-   ]
+   "toward": [90, 2],
+   "thickness": 0.6,
+   "inset": 0.12,
+   "top": 2435.9,
+   "note": "closes the wall between the two houses built on it"
   },
-  {
-   "name": "plaza-wall-south",
-   "points": [
-    [
-     89.3,
-     10.2
-    ],
-    [
-     91.7,
-     16.9
-    ]
-   ],
-   "on": "stair-east",
-   "toward": [
-    95,
-    10
-   ]
-  },
-  {
-   "name": "court-wall",
-   "points": [
-    [
-     91.7,
-     16.9
-    ],
-    [
-     105.9,
-     12.1
-    ]
-   ],
-   "on": "stair-east",
-   "toward": [
-    95,
-    10
-   ]
-  },
-  {
-   "name": "court-wall-east",
-   "points": [
-    [
-     107.3,
-     11.4
-    ],
-    [
-     111.3,
-     10.1
-    ]
-   ],
-   "on": "stair-east",
-   "toward": [
-    105,
-    5
-   ]
-  },
-  {
-   "name": "court-wall-far-east",
-   "points": [
-    [
-     111.3,
-     10.1
-    ],
-    [
-     121.9,
-     6.9
-    ]
-   ],
-   "on": "ring",
-   "toward": [
-    105,
-    5
-   ]
-  },
-  {
-   "name": "east-wall",
-   "points": [
-    [
-     118.6,
-     -8.6
-    ],
-    [
-     121.8,
-     6.4
-    ]
-   ],
-   "on": "ring",
-   "toward": [
-    100,
-    0
-   ]
-  },
-  {
-   "name": "corridor-wall-1",
-   "points": [
-    [
-     116.6,
-     -7.6
-    ],
-    [
-     118.4,
-     -8.3
-    ]
-   ]
-  },
-  {
-   "name": "corridor-wall-2",
-   "points": [
-    [
-     117.9,
-     -2.1
-    ],
-    [
-     119.6,
-     -2.6
-    ]
-   ]
-  },
-  {
-   "name": "link-h2-h5",
-   "points": [
-    [
-     106.1,
-     -3.4
-    ],
-    [
-     107.6,
-     -4
-    ]
-   ]
-  },
-  {
-   "name": "link-h3-h2",
-   "points": [
-    [
-     94.2,
-     0.9
-    ],
-    [
-     96.6,
-     0.5
-    ]
-   ]
-  },
-  {
-   "name": "passage-wall",
-   "points": [
-    [
-     83.3,
-     -13.1
-    ],
-    [
-     87.5,
-     -10.4
-    ]
-   ]
-  },
-  {
-   "name": "yard-wall",
-   "points": [
-    [
-     94.9,
-     -14.4
-    ],
-    [
-     96.9,
-     -13.1
-    ]
-   ]
-  }
+  {"name": "plaza-wall-south", "points": [[89.3, 10.2], [91.7, 16.9]], "on": "stair-east", "toward": [95, 10]},
+  {"name": "court-wall", "points": [[91.7, 16.9], [105.9, 12.1]], "on": "stair-east", "toward": [95, 10]},
+  {"name": "court-wall-east", "points": [[107.3, 11.4], [111.3, 10.1]], "on": "stair-east", "toward": [105, 5]},
+  {"name": "court-wall-far-east", "points": [[111.3, 10.1], [121.9, 6.9]], "on": "ring", "toward": [105, 5]},
+  {"name": "east-wall", "points": [[118.6, -8.6], [121.8, 6.4]], "on": "ring", "toward": [100, 0]},
+  {"name": "corridor-wall-1", "points": [[116.6, -7.6], [118.4, -8.3]]},
+  {"name": "corridor-wall-2", "points": [[117.9, -2.1], [119.6, -2.6]]},
+  {"name": "link-h2-h5", "points": [[106.1, -3.4], [107.6, -4]]},
+  {"name": "link-h3-h2", "points": [[94.2, 0.9], [96.6, 0.5]]},
+  {"name": "passage-wall", "points": [[83.3, -13.1], [87.5, -10.4]]},
+  {"name": "yard-wall", "points": [[94.9, -14.4], [96.9, -13.1]]}
  ],
  "stairs": [
   {
    "name": "plaza-stair",
-   "along": [
-    "stair-east",
-    0
-   ],
+   "along": ["stair-east", 0],
    "offset": 2.35,
-   "from": -9.3,
+   "from": -7.3,
    "to": 15.2,
    "width": 2.0,
    "against": "right",
    "note": "dead straight, against the leaning wall below the Royal sector, from the plaza to the lane above the platforms"
   },
-  {
-   "name": "court-stair",
-   "points": [
-    [
-     107.2,
-     13.2
-    ],
-    [
-     106.35,
-     10.2
-    ]
-   ],
-   "width": 1.2
-  }
+  {"name": "court-stair", "points": [[107.2, 13.2], [106.15, 9.5]], "width": 1.2, "head": 2433.35, "note": "the threshold inside the gate stands 0.4 m under the court; the steps up to it are filled in"}
  ],
- "batter": {
-  "stair-east": [
-   0.2
-  ]
- }
+ "rocks": [
+  {
+   "name": "stair-rock",
+   "along": ["stair-east", 0],
+   "from": 0.8,
+   "to": 14.6,
+   "offsets": [1.35, -1.0],
+   "step": 0.4, "rise": 4,
+   "note": "Bare granite the stair runs against with no side wall, rising about two to one from its east edge to some four metres above the steps: two photographs show it so (Pierre André Leclercq, \"Machu Picchu, la maison du Gardien\", 2011, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg; pululante, \"Machu Picchu, Peru-21Sept2013 (19)\", 2013, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg); its shape is the scan's lowest surface"
+  }
+ ]
 }

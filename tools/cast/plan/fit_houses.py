@@ -54,16 +54,21 @@ for h in K.get('houses', []):
     tops = [heads(RC[i], RC[(i+1) % 4], .9, mid) for i in range(4)]; fc = faceAt(*mid); y = h.get('y') or next((f['y'] for f in F if f['name'] == fc), None)
     o = dict(id=h['id'], label=h['label'], form=h.get('form', 'house'), ring=[[round(float(v), 3) for v in c] for c in RC], sides=[s[3] for s in sides], thickness=h.get('thickness', T0), doors=doors, open=h.get('open', []), tops=tops, face=fc, y=y, note=h.get('note'))
     if h.get('pillars'): o['pillars'] = h['pillars']
+    # windows, read off an elevation (elev.py) as distances along a line's segment
+    for q in h.get('windows', []):
+        k, i = q['along']; a, b = lines[k][0][i], lines[k][0][i+1]; p = a+(b-a)/np.hypot(*(b-a))*q['s']; j = min(range(4), key=lambda j: abs(p@sides[j][1]-sides[j][2]))
+        o.setdefault('windows', []).append(dict(side=j, s=round(float((p-RC[j])@sides[j][0]), 2), width=q['width'], sill=q['sill'], head=q['head']))
     out['houses'].append(o)
     print(f"  {h['id']:4s} {sz[0]:.1f} x {sz[1]:.1f} m, sides within {sp:.1f} deg, moved up to {max(np.hypot(*(a-b)) for a, b in zip(C, RC)):.2f} m; {', '.join(o['sides'])}; floor {y} ({fc}); tops {[t[1] and round(t[1]-(y or 0), 1) for t in tops]}; doors {[(d['side'], d['s'], d.get('gap'), d['evidence']) for d in doors]}")
 out['free'] = []
 for w in K.get('free', []):
     p = [np.array(q, float) for q in w['points']]
-    if 'on' in w: p = [onto(w['on'], q)[1] for q in p]; s = 1.; inward = np.array(w['toward'], float); a, b = p[0], p[-1]; off = [0, w.get('thickness', T0)]; n = np.array([-(b-a)[1], (b-a)[0]]); off = off if n@(inward-a) > 0 else [-off[1], 0]
+    if 'on' in w: p = [onto(w['on'], q)[1] for q in p]; s = 1.; inward = np.array(w['toward'], float); a, b = p[0], p[-1]; off = [0, w.get('thickness', T0)]; n = np.array([-(b-a)[1], (b-a)[0]]); off = off if n@(inward-a) > 0 else [-off[1], 0]; k = w.get('inset', 0); off = [o+(k if off[1] > 0 else -k) for o in off]
     else: (p, s) = polyline(w['points']); s = s[0]; a, b = p[0], p[-1]; inward = None; t = w.get('thickness', .7)/2; off = [-t, t]
     c = (a+b)/2; hh = heads(a, b, .8, inward) if 'on' in w else tuple(max(filter(None, q), default=None) for q in zip(heads(a, b, .5), heads(b, a, .5)))
-    top_ = w.get('top') or hh[1]; out['free'].append(dict(name=w['name'], points=[[round(float(v), 3) for v in q] for q in p], offsets=[round(float(v), 2) for v in off], top=top_, seen=s))
-    print(f"  wall {w['name']:20s} {np.hypot(*(b-a)):5.1f} m, top {hh}")
+    # the wall's head, not a bush on it: at most 0.2 m over the middle height
+    top_ = w.get('top') or (hh[0] and round(min(hh[1], hh[0]+.2), 2)); out['free'].append(dict(name=w['name'], points=[[round(float(v), 3) for v in q] for q in p], offsets=[round(float(v), 2) for v in off], top=top_, seen=s))
+    print(f"  wall {w['name']:20s} {np.hypot(*(b-a)):5.1f} m, top {top_} of {hh}")
 out['stairs'] = []
 for st in K.get('stairs', []):
     p = np.array(st['points'], float); L = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; prof = []
@@ -71,5 +76,21 @@ for st in K.get('stairs', []):
         i = min(len(p)-2, np.searchsorted(L, s, 'right')-1); d = (p[i+1]-p[i])/(L[i+1]-L[i]); c = p[i]+d*(s-L[i]); n = np.array([-d[1], d[0]]); q = c+n*np.arange(-.6, .61, .1)[:, None]
         q = np.concatenate([q-d*.1, q, q+d*.1]); h = lo[((q[:, 1]+200)/R).astype(int), ((q[:, 0]+190)/R).astype(int)]; h = h[np.isfinite(h)]
         if len(h) > 6: prof.append([round(float(s), 2), round(float(np.median(h)), 2)])
+    if 'head' in st: prof = [q for q in prof if q[0] < L[-1]-.55]; prof += [[round(float(L[-1])-.5, 2), prof[-1][1]], [round(float(L[-1]), 2), st['head']]] # the last steps up to the face it reaches
     o = dict(name=st['name'], points=p.tolist(), width=st['width'], against=st.get('against'), profile=prof, note=st.get('note')); out['stairs'].append(o)
     print(f"  stair {st['name']}: {L[-1]:.1f} m, {prof[0]} .. {prof[-1]}")
+# Bare rock beside a line: the lowest scanned surface on a grid along it (rows along the line, columns across from
+# offsets[0] to offsets[1]), gaps filled from their neighbours, plants taken off by medians; `rise`: the most it stands over its foot.
+out['rocks'] = []
+for r in K.get('rocks', []):
+    k, i = r['along']; a, b = lines[k][0][i], lines[k][0][i+1]; u = (b-a)/np.hypot(*(b-a)); n = np.array([-u[1], u[0]]); q = r['step']
+    S_ = np.linspace(r['from'], r['to'], round((r['to']-r['from'])/q)+1); O_ = np.linspace(*r['offsets'], round(abs(r['offsets'][1]-r['offsets'][0])/q)+1)
+    P = a+u*S_[:, None, None]+n*O_[None, :, None]; J, I = ((P[..., 1]+200)/R).astype(int), ((P[..., 0]+190)/R).astype(int)
+    Y = lo[J, I].astype(float); hole = ~np.isfinite(Y)
+    if hole.any(): Y = Y[tuple(ni.distance_transform_edt(hole, return_distances=False, return_indices=True))]
+    # over the rock's own foot: medians take off plants, then a light smoothing
+    base = np.polyval(np.polyfit(S_, ni.median_filter(Y[:, 0], 5, mode='nearest'), 3), S_)[:, None]
+    Y = base+ni.gaussian_filter(np.maximum.accumulate(ni.median_filter(np.minimum(Y-base, r.get('rise', 9)), (9, 3), mode='nearest'), 1), (1.2, .6), mode='nearest')
+    out['rocks'].append(dict(name=r['name'], origin=[round(float(v), 3) for v in a], u=[round(float(v), 5) for v in u], n=[round(float(v), 5) for v in n], s=[round(float(v), 2) for v in S_], o=[round(float(v), 2) for v in O_],
+        y=[[round(float(v), 2) for v in row] for row in Y], note=r.get('note')))
+    print(f"  rock {r['name']}: {len(S_)} x {len(O_)}, {Y.min():.1f} .. {Y.max():.1f}, {100*hole.mean():.0f} % filled")

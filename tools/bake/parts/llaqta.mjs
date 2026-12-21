@@ -19,7 +19,7 @@ import { lonLatToScene } from '../../../src/shared/config.js';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
 import { loadEdits } from '../llaqta/edits.mjs';
-import { loadPlans } from '../llaqta/plan.mjs';
+import { loadPlans, rockGeometry } from '../llaqta/plan.mjs';
 import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
@@ -86,6 +86,7 @@ export function llaqtaParts({ area }) {
     const free = planEntry(p, 'free', 'Free-standing wall, from the laser scan', 'part', 'line and standing height from the 2005 laser scan; a ruin\'s wall may have stood higher');
     for (const l of p.lines) planKeys.set(l.key, walls);
     for (const w of p.free) planKeys.set(w.key, free);
+    for (const r of p.rocks) planKeys.set(r.key, { ...planEntry(p, r.name, 'Bare granite', 'part', r.note ?? 'the scanned rock surface'), pattern: 'outcrop' });
     for (const st of p.stairs) byKey.set(st.key, { key: st.key, label: 'Stair, from the laser scan', kind: 'path', evidence: 'measured', source: p.source, ref: `${p.label}: line, width and profile from the 2005 laser scan; the steps' riser a rule${st.note ? `; ${st.note}` : ''}` });
     const ground = { plaza: planEntry(p, 'plaza', 'Tread of the Main Plaza', 'part', 'level and tilt measured by the 2005 laser scan'), tread: planEntry(p, 'platforms', 'Platform or terrace', 'part', 'level measured by the 2005 laser scan'),
       lane: planEntry(p, 'courts', 'Court or lane', 'part', 'level measured by the 2005 laser scan; trodden earth, swept') };
@@ -298,6 +299,8 @@ export function llaqtaParts({ area }) {
   for (const w of T.sides) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), sideKey);
   // The outcrops' jointed blocks (../llaqta/outcrop.mjs).
   if (T.outcrop) masonry.add(T.outcrop, (x, y, z) => outcropColour(x, y, z), outcropKey);
+  // The plans' bare rock, as scanned.
+  for (const p of plans) for (const r of p.rocks) masonry.add(rockGeometry(r, { noise, groundAt: T.levelAt }), (x, y, z) => outcropColour(x, y, z), planKeys.get(r.key));
   for (const s of T.steps) masonry.add(s.geometry, (x, y, z) => scale3(stone(x, y, z, -Infinity), 0.95), entryOf(byKey.get(s.key), { pattern: 'pecked' }));
   const M = masonry.build();
 

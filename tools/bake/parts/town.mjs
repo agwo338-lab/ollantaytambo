@@ -447,6 +447,9 @@ function nichesBetween(length, doors, niche = NICHE) {
   return out;
 }
 
+/** Niches clear of the windows ({ at, width }) in the same wall. */
+const clearOf = (niches, windows) => (windows?.length ? niches.filter((n) => windows.every((w) => Math.abs(w.at - n.at) > (w.width + n.width) / 2 + 0.25)) : niches);
+
 /** Three square vents centred at `at`, just under the eave. */
 export function ventsAt(at, eave, vent = DIM.vent) {
   return [-0.7, 0, 0.7].map((o) => ({ at: at + o, bottom: eave - 0.15 - vent, width: vent, height: vent }));
@@ -527,7 +530,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   }
   const parted = divider ? (at) => Math.abs(at + z0 - depth / 2) < divider.thickness / 2 + 0.2 : null;
   const endWall = (x, inward, k) => wall({ ...common, a: { x, z: z0 }, b: { x, z: depth }, inward, gable, parted,
-    taper: [hasBack ? LEAN.outer : 0, LEAN.outer], doors: endDoors(k), niches: endNiches(k), holes: windows, pegs: gablePegs,
+    taper: [hasBack ? LEAN.outer : 0, LEAN.outer], doors: endDoors(k), niches: clearOf(endNiches(k), fit.windows?.ends[k]), holes: [...windows, ...(fit.windows?.ends[k] ?? [])], pegs: gablePegs,
     // The building's corners are the end walls' ends.
     arris: arris && { ...arris, ends: [hasBack, true] } });
   walls.push(...endWall(0, { x: 1, z: 0 }, 0), ...endWall(L, { x: -1, z: 0 }, 1));
@@ -535,15 +538,15 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   const runLength = L - 2 * t;
   const frontFit = (doors) => ({
     doors,
-    niches: fit.frontNiches ? nichesBetween(runLength, doors, D.niche) : [],
-    holes: fit.vents ? ventsAt(runLength / 2, eave, D.vent) : [],
+    niches: clearOf(fit.frontNiches ? nichesBetween(runLength, doors, D.niche) : [], fit.windows?.front),
+    holes: [...(fit.vents ? ventsAt(runLength / 2, eave, D.vent) : []), ...(fit.windows?.front ?? [])],
     rings: (fit.rings ?? []).map((at) => ({ at, y: D.ring, face: 'outer' })),
   });
   if (!open.has('front')) walls.push(...wall({ ...common, a: { x: t, z: depth }, b: { x: L - t, z: depth }, inward: { x: 0, z: -1 }, ...frontFit(front) }));
   if (hasBack && !open.has('back')) {
     const backDoors = frontBoth ? back?.doors ?? front : back.doors ?? [];
     walls.push(...wall({ ...common, a: { x: t, z: 0 }, b: { x: L - t, z: 0 }, inward: { x: 0, z: 1 },
-      ...(frontBoth ? frontFit(backDoors) : { doors: backDoors, niches: nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6, D.niche) }) }));
+      ...(frontBoth ? frontFit(backDoors) : { doors: backDoors, niches: clearOf(nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6, D.niche), fit.windows?.back), holes: fit.windows?.back ?? [] }) }));
   }
   if (divider) {
     // The party wall carried up to the ridge, built as two halves back to

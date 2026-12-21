@@ -11,6 +11,7 @@
 // it; then the plan's own lines go in as they are.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import * as THREE from 'three';
 import { SITE_DATA } from '../../../src/shared/config.js';
 import { inRing } from '../features.mjs';
 import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from './planar.mjs';
@@ -37,6 +38,7 @@ export function loadPlans(dir = `${SITE_DATA}/plan`) {
       levels: d.levels.map((l) => ({ ...l, key: key(l.name), at: xz(l.at) })),
       houses: d.houses.map((h) => ({ ...h, key: key(h.id), ring: h.ring.map(xz) })),
       free: d.free.map((w) => ({ ...w, key: key(w.name), points: w.points.map(xz) })),
+      rocks: (d.rocks ?? []).map((r) => ({ ...r, key: key(r.name) })),
       stairs: d.stairs.map((s) => ({ ...s, key: key(s.name), points: s.points.map(xz) })),
     };
   });
@@ -129,9 +131,49 @@ export function splicePlans(N, plans) {
 /** The level of a plan's face at a point: its plane where the scan shows it tilted. */
 export const planeAt = (l) => (l.plane ? (x, z) => l.plane.y + l.plane.gx * (x - l.plane.x) + l.plane.gz * (z - l.plane.z) : () => l.y);
 
-/** How far to the right (sg -1) or left of a stair's line at p a line of the plan stands, or Infinity. */
-export function planLineBeside(plan, p, n) {
+/** How far along n from p, on the stair `path`, a line of the plan stands beside it (not one the stair crosses), or Infinity. */
+export function planLineBeside(plan, p, n, path) {
   let best = Infinity;
-  for (const l of plan.lines) for (let i = 1; i < l.pts.length; i++) { const t = rayHit(p, n, l.pts[i - 1], l.pts[i]); if (t !== null && t !== undefined && t > 0 && t < best) best = t; }
+  for (const l of plan.lines) for (let i = 1; i < l.pts.length; i++) {
+    const t = rayHit(p, n, l.pts[i - 1], l.pts[i]);
+    if (t !== null && t !== undefined && t > 0 && t < best && !path.some((q, k) => k && intersect(path[k - 1], q, l.pts[i - 1], l.pts[i]))) best = t;
+  }
   return best;
 }
+
+/**
+ * A plan's bare rock ({ origin, u, n, s, o, y }: the scan's surface on a grid
+ * along a line) as a mesh: broken a little between the measured points as
+ * granite is, its edges run down out of sight into the ground, the stair and
+ * the wall round it.
+ */
+export function rockGeometry(r, { noise, groundAt }) {
+  const S = subdivide(r.s), O = subdivide(r.o), at = (i, j) => {
+    const [i0, fi] = S[i], [j0, fj] = O[j], g = (a, b) => r.y[Math.min(a, r.s.length - 1)][Math.min(b, r.o.length - 1)];
+    const s = lerp(r.s[i0], r.s[Math.min(i0 + 1, r.s.length - 1)], fi), o = lerp(r.o[j0], r.o[Math.min(j0 + 1, r.o.length - 1)], fj);
+    const y = lerp(lerp(g(i0, j0), g(i0, j0 + 1), fj), lerp(g(i0 + 1, j0), g(i0 + 1, j0 + 1), fj), fi);
+    return { x: r.origin[0] + r.u[0] * s + r.n[0] * o, y, z: r.origin[1] + r.u[1] * s + r.n[1] * o };
+  };
+  const ni = S.length, nj = O.length, P = [];
+  for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) {
+    const p = at(i, j), k = 0.22 * (noise(p.x * 1.7, p.z * 1.7 + p.y, 71) - 0.5);
+    p.y += k;
+    if (i === 0 || i === ni - 1 || j === 0 || j === nj - 1) p.y = Math.min(p.y, groundAt(p.x, p.z)) - 0.5;
+    P.push(p);
+  }
+  const idx = [], tri = (a, b, c) => idx.push(a, b, c);
+  // Up: u × n points down or up with the grid's hand.
+  const flip = r.u[1] * (r.n[0] * (r.o.at(-1) - r.o[0])) - r.u[0] * (r.n[1] * (r.o.at(-1) - r.o[0])) < 0;
+  for (let i = 0; i + 1 < ni; i++) for (let j = 0; j + 1 < nj; j++) {
+    const a = i * nj + j, b = a + nj, c = b + 1, d = a + 1;
+    if (flip) { tri(a, c, b); tri(a, d, c); } else { tri(a, b, c); tri(a, c, d); }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap((p) => [p.x, p.y, p.z]), 3));
+  geometry.setIndex(idx);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+/** The grid's stations and one between each two: [index, fraction]. */
+const subdivide = (a) => a.flatMap((_, i) => (i + 1 < a.length ? [[i, 0], [i, 0.5]] : [[i, 0]]));

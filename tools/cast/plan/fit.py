@@ -132,7 +132,7 @@ for k, (p, s) in [('ring', (ring+[ring[0]], rs)), *lines.items()]:
     sk = K['ring'] if k == 'ring' else K['lines'][k]
     mv = max(np.hypot(*(np.array(a[:2])-b)) for a, b in zip(sk, p)); weak = [i for i, q in enumerate(s) if q == 0]
     print(f'  {k:14s} seen {" ".join("--" if q is None else "%2d%%" % (100*q) for q in s)}  moved up to {mv:.2f} m' + (f'  NOT ON A FACE: segments {weak}' if weak else ''))
-exec(open('tools/cast/plan/fit_houses.py').read()) if K.get('houses') or K.get('free') or K.get('stairs') else None
+exec(open('tools/cast/plan/fit_houses.py').read()) if K.get('houses') or K.get('free') or K.get('stairs') or K.get('rocks') else None
 out['frame'] = "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 import os; os.makedirs('data/sites/machu-picchu/plan', exist_ok=True)
 import re
