@@ -14,6 +14,8 @@
 
 import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures, ringDistance } from '../features.mjs';
+import { inRings } from '../llaqta/planar.mjs';
+import { lonLatToScene } from '../../../src/shared/config.js';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
 import { loadEdits } from '../llaqta/edits.mjs';
@@ -103,18 +105,37 @@ export function llaqtaParts({ area }) {
   const isCut = (key) => hash(`${key}#crop`) < cutShare;
   const padOf = (x, z) => plazas.find((p) => inPoly(p.ring, x, z)) ?? null;
   const LAWN = P.albedo.lawn, SW = P.albedo.sward;
-  // Short grass worn to earth (platforms, plazas, lanes): the sward with
-  // patches of trodden earth a few metres across, a share k of the ground
-  // sward (the patch noise's quantiles, so k is the share by area), their
-  // edges about a metre wide. Blended through the share everywhere instead,
-  // the plazas read as one tan lawn.
+  // Short grass worn thin (platforms, plazas, lanes): the sward with worn
+  // patches, a share k of the ground sward (the patch noise's quantiles, so
+  // k is the share by area). A patch is damp trodden earth with the grass
+  // left in it (P.cover.wear), longer along a direction that turns over tens
+  // of metres, as paths run; its edge soft. As spots of the dry soil alone
+  // they read as pale blotches across a lawn.
+  const [damp, left, size, stretch, edge] = P.cover.wear;
+  const EARTH = scale3(LC.bareSoil, damp), WORN = mix3(EARTH, SW, left);
   const patchQ = (() => {
     const v = [];
     for (let i = 0; i < 40000; i++) v.push(noise(((i * 7.31) % 997) + 0.5 * Math.sin(i), ((i * 5.17) % 991) + 0.5 * Math.cos(i), 21));
     v.sort((a, b) => a - b);
     return (q) => v[Math.min(v.length - 1, Math.max(0, Math.floor(q * v.length)))];
   })();
-  const grassy = (x, z, k) => mix3(LC.bareSoil, SW, smooth((noise(x * 0.35, z * 0.35, 21) - patchQ(1 - k)) / 0.3 + 0.5));
+  const wearAt = (x, z) => {
+    const a = 3.1 * noise(x * 0.012, z * 0.012, 23), c = Math.cos(a), s = Math.sin(a);
+    const u = (x * c + z * s) / (size * stretch), v = (-x * s + z * c) / size;
+    return noise(u, v, 21);
+  };
+  // earth: what the worn ground is (WORN on the lawns; EARTH, bare, on the lanes and round the houses).
+  const grassy = (x, z, k, earth = WORN) => mix3(earth, SW, smooth((wearAt(x, z) - patchQ(1 - k)) / edge + 0.5));
+  // The Sacred Plaza (P.cover.sacred): the face of the wall network holding its node is packed earth.
+  const SACRED = (() => { const [lon, lat] = P.cover.sacred; return lonLatToScene(lon, lat); })();
+  const FILL = mix3(LC.bareSoil, P.albedo.granite, 1 / 3);
+  const sacredFaces = new WeakMap();
+  const isSacred = (f) => {
+    if (!sacredFaces.has(f)) sacredFaces.set(f, !!f.rings && inRings(f.rings, SACRED.x, SACRED.z));
+    return sacredFaces.get(f);
+  };
+  const sacredKey = entry('sacred-plaza', 'Sacred Plaza', 'choice', 'commonsSacredPlaza',
+    'Packed earth: the bare soil with the fill\'s granite in it, dry and swept, grass only along the wall feet, as the photographs of the plaza before the Principal Temple and the Three Windows show it today (PT1, PT2); Reinhard\'s white sand (Tomo I pp. 290–291) not built');
   // The hillside's surfaces (../llaqta/hillside.mjs): grass, grass and
   // scrub, the granite; each mottled at a few metres.
   const sward = (x, z) => {
@@ -149,13 +170,13 @@ export function llaqtaParts({ area }) {
       // The hillside: its classes' shares here.
       // (The rock's edge is sharp: grass and scrub grow up to the outcrop.)
       const { bank, lane } = L.hill, rock = smooth((L.hill.rock - 0.3) / 0.4), grass = Math.max(0, 1 - rock - bank - lane), sum = grass + rock + bank + lane || 1;
-      const lanes = lane > 0 ? scale3(grassy(x, z, 0.3), jit) : [0, 0, 0];
+      const lanes = lane > 0 ? scale3(grassy(x, z, 0.3, EARTH), jit) : [0, 0, 0];
       a = [0, 1, 2].map((c) => (grass * sward(x, z)[c] + bank * scrub(x, z)[c] + rock * outcropColour(x, L.y, z)[c] + lane * lanes[c]) / sum);
       fid = rock > 0.5 ? id(outcropKey) : bank > 0.5 ? id(bankKey) : lane > 0.5 ? id(laneKey) : id(hillKey);
     } else if (L.kind === KIND.LANE) {
       // Lanes and courts: trodden earth, swept, the grass worn away but
       // for a fringe along the walls.
-      a = scale3(grassy(x, z, 0.3), jit);
+      a = scale3(grassy(x, z, 0.3, EARTH), jit);
       if (L.masonry < 0.8) a = mix3(a, SW, 0.3 * (1 - L.masonry / 0.8));
       fid = id(laneKey);
     } else if (L.stair) {
@@ -167,10 +188,10 @@ export function llaqtaParts({ area }) {
       fid = id(bankKey);
     } else if (L.kind === KIND.PAD && L.pad) {
       // Round the houses: trodden earth, the grass worn away.
-      a = scale3(grassy(x, z, 0.45), jit);
+      a = scale3(grassy(x, z, 0.45, EARTH), jit);
       fid = id(padKey);
     } else if (L.kind === KIND.PAD) {
-      a = scale3(grassy(x, z, L.plaza ? 0.85 : 0.8), jit);
+      a = scale3(grassy(x, z, L.plaza ? 0.92 : 0.88), jit);
       fid = L.plaza ? id(entryOf(byKey.get(L.plaza.key), SWARD)) : id(platformKey);
     } else if (L.use === 'field') {
       // Stubble: earth flecked with straw; under standing maize the earth is
@@ -180,10 +201,15 @@ export function llaqtaParts({ area }) {
       // Cured grass along the walls.
       if (L.masonry < 1.2) a = mix3(a, LAWN, 0.6 * (1 - L.masonry / 1.2));
       fid = id(fieldKey);
+    } else if (L.face && isSacred(L.face)) {
+      // The Sacred Plaza: packed earth, grass along the wall feet.
+      const feet = smooth((1.1 - L.masonry) / 0.7 + 0.25 * noise(x * 1.3, z * 1.3, 25));
+      a = mix3(scale3(FILL, 0.92 + 0.16 * noise(x * 0.4, z * 0.4, 24)), scale3(SW, jit), feet);
+      fid = id(feet > 0.5 ? platformKey : sacredKey);
     } else {
-      // Platforms and the treads inside the plazas: trodden earth and short grass.
+      // Platforms and the treads inside the plazas: short grass worn thin.
       const plaza = padOf(x, z);
-      a = scale3(grassy(x, z, plaza ? 0.85 : 0.8), jit);
+      a = scale3(grassy(x, z, plaza ? 0.92 : 0.88), jit);
       if (L.masonry < 1) a = mix3(a, SW, 0.4 * (1 - L.masonry));
       fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
     }

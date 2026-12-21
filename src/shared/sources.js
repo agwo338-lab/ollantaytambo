@@ -300,6 +300,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund. The roads of the Machu Picchu estate, pp. 54–57.',
   },
+  commonsSacredPlaza: {
+    kind: 'work',
+    cite: 'Láscar, Jorge (2009). "The Principal Temple", photograph, 6 January 2009, https://commons.wikimedia.org/wiki/File:Lascar_The_Principal_Temple_(4548107947).jpg; Savage, McKay (2012). "Peru - Machu Picchu 023 - broken wall in the sacred square", photograph, 28 May 2012, https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_023_-_broken_wall_in_the_sacred_square_(7367110798).jpg. Wikimedia Commons, both CC BY 2.0 (photo views PT1 and PT2, tools/review/views/machu-picchu-photos.json).',
+  },
   quispecusi2025: {
     kind: 'work',
     cite: 'Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura (excavated sections of the Vitkus to Machupicchu road).',
