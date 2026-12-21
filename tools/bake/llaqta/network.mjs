@@ -28,6 +28,11 @@
 //    (the length-weighted direction of the terrace lines within P.flight[0],
 //    compared in steps of P.flight[1]°), then the straighter one (the traced
 //    points' deviation from the straightened line, in steps of P.flight[2]).
+//    Where the scan resolves a flight, an OpenStreetMap line that runs
+//    between two of the scan's riser lines (P.between: one each side, the
+//    two within [0] of each other across it, parallel within [1]°) and holds no riser of its own there (the
+//    scan sees both sides, under [2] apart) lies on a tread: it yields that stretch to the nearer
+//    riser ('between'), whatever the ranking.
 //    Each merge records the rule that decided it.
 // 3. Close. An end that stops short of another line (P.close m) is
 //    snapped onto it (within P.snap), run on along its direction to meet it,
@@ -52,9 +57,11 @@ const DEG = Math.PI / 180;
  * @param o.lines [{ key, cls: 'terrace' | 'plaza' | 'pad' | 'split', pts, closed?, use?, src?, quality? (lower is better), rank? }]
  * @param o.P { straighten, merge: [dist, angle°, least, dist for drawn lines], close, snap, stub, face: [area, width] }
  * @param o.edits { drop: Set<key>, keep: Set<key> (never yields in a merge), free: Set<key> }
+ * @param o.scan (x, z) => the scan's ground (NaN where unseen), for plan.tread
+ * @param o.across (x, z) => the scan's lowest surface, edge cells included, for plan.between
  * @returns {{ V, E, F, lines, merges, links, report }}
  */
-export function buildNetwork({ lines: input, P, edits = {}, scan = null }) {
+export function buildNetwork({ lines: input, P, edits = {}, scan = null, across = null }) {
   const drop = edits.drop ?? new Set(), keep = edits.keep ?? new Set();
   // 1. Straighten.
   const lines = input.filter((l) => !drop.has(l.key)).map((l, i) => {
@@ -131,6 +138,41 @@ export function buildNetwork({ lines: input, P, edits = {}, scan = null }) {
     // between lie level and the other holds a riser (l drawn twice), 'kept'
     // the other way round, 'both' where each holds one.
     const TR = scan && P.tread ? P.tread : null, cosT = TR ? Math.cos(TR[1] * DEG) : 1;
+    // A flight the scan resolves: an OpenStreetMap line that runs between
+    // two of the scan's riser lines (one on each side, together within BT[0]
+    // of it, so no third riser fits between them; within BT[1]° of
+    // parallel), where the scan shows no riser of its own (BT[2] or more
+    // across it), lies on a tread of that flight and yields to the nearer
+    // riser ('between'). Only where the scan sees both sides of it.
+    const BT = across && P.between ? P.between : null, cosB = BT ? Math.cos(BT[1] * DEG) : 1;
+    const riserAcross = (p, ux, uz) => {
+      const side = (o0, o1) => {
+        const v = [];
+        for (let t = -1; t <= 1; t += 0.25) for (let o = o0; o <= o1 + 1e-9; o += 0.25) {
+          const y = across(p.x + ux * t - uz * o, p.z + uz * t + ux * o);
+          if (Number.isFinite(y)) v.push(y);
+        }
+        v.sort((a, b) => a - b);
+        return v.length >= 4 ? v[v.length >> 1] : NaN;
+      };
+      const a = side(-1, -0.25), b = side(0.25, 1);
+      // (Where the scan does not see both sides, it cannot say the line holds no riser.)
+      return !(Number.isFinite(a) && Number.isFinite(b)) || Math.abs(a - b) >= BT[2];
+    };
+    const betweenAt = (l, p, ux, uz) => {
+      if (!BT || l.src !== 'osm' || l.cls !== 'terrace' || keep.has(l.key)) return null;
+      const near = [null, null];
+      for (const e of grid.near(p, BT[0])) {
+        if (e.l === l || e.l.src !== 'cast' || e.l.cls !== 'terrace' || e.l.above === 'hillside') continue;
+        if (Math.abs(e.ux * ux + e.uz * uz) < cosB) continue;
+        const c = closestOnSeg(p, e.a, e.b);
+        if (c.d > BT[0] || c.t <= 0 || c.t >= 1) continue;
+        const k = (c.x - p.x) * -uz + (c.z - p.z) * ux > 0 ? 1 : 0;
+        if (!near[k] || c.d < near[k].d) near[k] = { l: e.l, d: c.d };
+      }
+      if (!near[0] || !near[1] || near[0].d + near[1].d > BT[0] || riserAcross(p, ux, uz)) return null;
+      return near[0].d <= near[1].d ? near[0] : near[1];
+    };
     // Medians of the scan over a band 4 m along the pair: beyond each line
     // (0.5–1 m out) and in the strip between them (0.3 m clear of both).
     const band = (p, ux, uz, nx, nz, o0, o1) => {
@@ -187,6 +229,8 @@ export function buildNetwork({ lines: input, P, edits = {}, scan = null }) {
             if (!dc.win) continue;
             if (!by || c.d < by.d) by = { l: e.l, d: c.d, rule: dot >= cosA ? dc.rule : `oblique/${dc.rule}` };
           }
+          const bt = betweenAt(l, p, ux, uz);
+          if (bt) by = { l: bt.l, d: bt.d, rule: 'between' };
           covered.push({ s: s0 + t, by: by?.l ?? null, rule: by?.rule, pairs });
         }
         s0 += L;

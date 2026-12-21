@@ -20,7 +20,8 @@
 // the llaqta's edges in 3D (every wall's head, foot and ends, the stairs'
 // steps and side walls, the houses, each levelled face's outline), each wall
 // coloured by what placed its line as in llaqta-sources.svg (lineSource),
-// with the wall's head corners as numbered candidates for control points;
+// with the wall's head corners as numbered candidates for control points
+// (with --box, also the built ground over it every 0.5 m, for photos.mjs plan --built);
 // and dir/occluder.bin, every part's triangles within 2 km (Float32 xyz,
 // non-indexed), which hide the edges the model itself hides.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -93,6 +94,20 @@ const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(
 const faces = T.faces.filter((f) => f.level && f.rings[0].some(inBox));
 const d = faces.filter((f) => f.scan.n >= 8 && f.measuredW > 0).map((f) => T.levels[f.id] - f.scan.median);
 console.log(`faces: ${faces.length} levelled (${faces.filter((f) => f.measuredW > 0).length} on scan data); level − scan median over ${d.length}: median |d| ${d.length ? q(d.map(Math.abs), 0.5).toFixed(2) : '-'} m, p10 ${d.length ? q(d, 0.1).toFixed(2) : '-'}, p90 ${d.length ? q(d, 0.9).toFixed(2) : '-'}`);
+
+// The built ground against the scan's lowest surface (edge cells included,
+// so the flights' risers and narrow treads count) over the box, every 0.5 m:
+// a flight read wrong shows here first.
+if (box) {
+  const { loadMeasured } = await import('../bake/measured.mjs');
+  const M = loadMeasured(), g = [];
+  for (let z = box.z0 + 0.25; z < box.z1; z += 0.5) for (let x = box.x0 + 0.25; x < box.x1; x += 0.5) {
+    const y = M.atAll(x, z), b = site.llaqta.groundAt(x, z);
+    if (Number.isFinite(y) && Number.isFinite(b)) g.push(b - y);
+  }
+  const a = g.map(Math.abs);
+  console.log(`ground − scan (edge cells included) over ${g.length} cells: median |d| ${g.length ? q(a, 0.5).toFixed(2) : '-'} m, p10 ${g.length ? q(g, 0.1).toFixed(2) : '-'}, p90 ${g.length ? q(g, 0.9).toFixed(2) : '-'}, over 1 m ${g.length ? ((100 * a.filter((v) => v > 1).length) / g.length).toFixed(0) : '-'} %, over 3 m ${g.length ? ((100 * a.filter((v) => v > 3).length) / g.length).toFixed(0) : '-'} %`);
+}
 
 // --- The plan within the box, for plots -----------------------------------------------
 if (A.dump) {
@@ -173,7 +188,14 @@ if (A.lines) {
     });
   }
   mkdirSync(A.lines, { recursive: true });
-  writeFileSync(join(A.lines, 'lines.json'), JSON.stringify({ classes: LINE_CLASSES, segs, corners, buildings }));
+  // With --box, the built ground over it every 0.5 m (photos.mjs plan --built).
+  let ground = null;
+  if (box) {
+    const R = 0.5, w = Math.round((box.x1 - box.x0) / R), h = Math.round((box.z1 - box.z0) / R), y = [];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) y.push(+site.llaqta.groundAt(box.x0 + (i + 0.5) * R, box.z0 + (j + 0.5) * R).toFixed(2));
+    ground = { x0: box.x0, z0: box.z0, res: R, w, h, y };
+  }
+  writeFileSync(join(A.lines, 'lines.json'), JSON.stringify({ classes: LINE_CLASSES, segs, corners, buildings, ground }));
   // Occluder: every part's triangles within 2 km of the llaqta, non-indexed.
   const tris = [];
   let n = 0;

@@ -37,7 +37,12 @@
 //     <shots-dir>: over the model's shot of the view instead (shoot.mjs).
 //   node tools/review/photos.mjs grid <views.json> <name> <out.png> [--crop u0,v0,u1,v1] [--step 0.01]
 //     A crop of the photograph with a grid in fractions, to read points off.
-//   node tools/review/photos.mjs plan <views.json> <lines-dir> <out.png> --box x0,z0,x1,z1 [--only a] [--corners w]
+//   node tools/review/photos.mjs plan <views.json> <lines-dir> <out.png> --box x0,z0,x1,z1 [--only a] [--corners w] [--scan | --built] [--range lo,hi] [--traced]
+//     (--scan: the scan's ground under it, hue by height over the box (or
+//     --range), violet low to red high; --built: the model's ground the same
+//     way (llaqta.mjs --lines with --box);
+//     --traced: the traced lines the network starts from, dashed, labelled;
+//     --bare: without the model's edges)
 //   node tools/review/photos.mjs pick <views.json> <name> u,v[;u,v..]
 //     where each photo point's ray from the fitted pose meets the scan.
 //   node tools/review/photos.mjs scan x,z[;x,z..] [--r 2]
@@ -70,7 +75,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { args } from './lib.mjs';
 
-const A = args();
+const A = args(process.argv.slice(2), ['scan', 'traced', 'built', 'bare']);
 const [cmd, ...rest] = A._;
 const UA = 'tawantinsuyu-review/1.0 (three.js reconstruction of Inca sites; photo comparison; read-only)';
 const API = 'https://commons.wikimedia.org/w/api.php';
@@ -457,11 +462,53 @@ async function plan([file, linesDir, out]) {
   const inb = (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
   const X = (x) => ((x - x0) * K).toFixed(1), Z = (z) => ((z - z0) * K).toFixed(1);
   const svg = [`<svg xmlns="http://www.w3.org/2000/svg" width="${(x1 - x0) * K}" height="${(z1 - z0) * K}" style="background:#f4f1ea;font:10px sans-serif">`];
+  // --scan / --built: the scan's ground or the model's (llaqta.mjs --lines --box) under the lines, on one colour ramp (--range lo,hi).
+  let ramp = A.range ? A.range.split(',').map(Number) : null;
+  const shade = (get, R) => {
+    if (!ramp) {
+      const ys = [];
+      for (let z = z0; z < z1; z += R) for (let x = x0; x < x1; x += R) { const y = get(x + R / 2, z + R / 2); if (Number.isFinite(y)) ys.push(y); }
+      ys.sort((a, b) => a - b);
+      ramp = [ys[Math.floor(ys.length * 0.02)] ?? 0, ys[Math.floor(ys.length * 0.98)] ?? 1];
+    }
+    const [lo, hi] = ramp;
+    svg.push(`<text x="4" y="${(z1 - z0) * K - 6}" fill="#333">${A.built ? 'model' : 'scan'} ${lo.toFixed(1)} m (violet) to ${hi.toFixed(1)} m (red)</text>`);
+    for (let z = z0; z < z1; z += R) for (let x = x0; x < x1; x += R) {
+      const y = get(x + R / 2, z + R / 2);
+      if (!Number.isFinite(y)) continue;
+      const yw = get(x - R / 2, z + R / 2), yn = get(x + R / 2, z - R / 2);
+      const sh = Number.isFinite(yw) && Number.isFinite(yn) ? Math.max(-1, Math.min(1, ((y - yw) + (y - yn)) / 1.5)) : 0;
+      const hue = 270 * (1 - Math.max(0, Math.min(1, (y - lo) / (hi - lo || 1)))), light = 70 + 12 * sh;
+      svg.push(`<rect x="${X(x)}" y="${Z(z)}" width="${R * K + 0.5}" height="${R * K + 0.5}" fill="hsl(${hue.toFixed(0)},45%,${light.toFixed(0)}%)"/>`);
+    }
+  };
+  if (A.built) {
+    const G = L.ground;
+    if (!G) throw new Error('plan --built: run llaqta.mjs --lines with --box');
+    shade((x, z) => { const i = Math.floor((x - G.x0) / G.res), j = Math.floor((z - G.z0) / G.res); return i < 0 || j < 0 || i >= G.w || j >= G.h ? NaN : G.y[j * G.w + i]; }, G.res);
+  } else if (A.scan) {
+    process.env.BAKE_SITE ??= 'machu-picchu';
+    const { loadMeasured } = await import('../bake/measured.mjs');
+    const M = loadMeasured();
+    shade((x, z) => M.atAll(x, z), 0.5);
+  }
   for (let x = Math.ceil(x0 / 10) * 10; x <= x1; x += 10) svg.push(`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${(z1 - z0) * K}" stroke="#ccc"/><text x="${+X(x) + 2}" y="10" fill="#999">${x}</text>`);
   for (let z = Math.ceil(z0 / 10) * 10; z <= z1; z += 10) svg.push(`<line x1="0" y1="${Z(z)}" x2="${(x1 - x0) * K}" y2="${Z(z)}" stroke="#ccc"/><text x="2" y="${+Z(z) - 2}" fill="#999">${z}</text>`);
-  for (const [cls, , ax, ay, az, bx, by, bz] of L.segs) {
+  for (const [cls, , ax, ay, az, bx, by, bz] of A.bare ? [] : L.segs) {
     if (cls === 'building' || cls === 'face' || (!inb(ax, az) && !inb(bx, bz)) || Math.hypot(bx - ax, bz - az) < 0.05) continue;
     svg.push(`<line x1="${X(ax)}" y1="${Z(az)}" x2="${X(bx)}" y2="${Z(bz)}" stroke="${cls === 'outline' ? '#999' : L.classes[cls]}" stroke-width="1"/>`);
+  }
+  if (A.traced) {
+    // The traced lines the network starts from, dashed and labelled: OpenStreetMap's green, the scan's blue.
+    process.env.BAKE_SITE ??= 'machu-picchu';
+    const { loadFeatures } = await import('../bake/features.mjs');
+    for (const f of loadFeatures().features) {
+      if (f.kind !== 'terrace' || !f.layer.startsWith('llaqta') || !f.points.some((q) => inb(q.x, q.z))) continue;
+      const c = f.layer === 'llaqta-cast' ? L.classes.scan : L.classes.osm;
+      svg.push(`<polyline points="${f.points.map((q) => `${X(q.x)},${Z(q.z)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 3"/>`);
+      const m = f.points[f.points.length >> 1];
+      svg.push(`<text x="${+X(m.x) + 3}" y="${Z(m.z)}" fill="${c}" font-size="9">${f.id.replace('cast-step-', 's').replace('cast-terrace-', 't').replace(/^w14608772/, 'w')}</text>`);
+    }
   }
   (L.buildings ?? []).forEach(([x, z, y, key], i) => {
     if (!inb(x, z)) return;

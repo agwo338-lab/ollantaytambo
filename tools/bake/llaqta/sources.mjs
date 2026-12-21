@@ -15,6 +15,9 @@
 // - a closure the network drew (corner, run-on, return, tread back);
 // - an untraced edge walled by the hillside and rock rules (cut, return,
 //   rock walls).
+// - drawn dashed, not built: the stretches of OpenStreetMap lines that lie
+//   on a tread between two of the scan's risers and yield to them
+//   (plan.between), each titled with its line and the riser it yields to.
 // Ground:
 // - a levelled face by the data its level was solved from (./faces.mjs,
 //   solveLevels: levelFrom, riserHeld, tied): the scan over the face or
@@ -88,6 +91,17 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
     const pts = slicePts(l.pts, r.s0, r.s1);
     for (let k = 1; k < pts.length; k++) tie.add({ key: r.by.key, a: pts[k - 1], b: pts[k] }, pts[k - 1], pts[k]);
   }
+  // Stretches of OpenStreetMap lines that lie on a tread between two of the
+  // scan's risers and yielded to them (./network.mjs, plan.between): drawn
+  // dashed, each titled with its line and the risers it yielded to.
+  // (Each network the build drew yields them again: per line, the one where it yields most.)
+  const most = new Map();
+  for (const l of merged) {
+    const m = (l.cut ?? []).filter((r) => r.rule === 'between').reduce((a, r) => a + r.s1 - r.s0, 0);
+    if (m > 0 && !(most.get(l.key)?.m >= m)) most.set(l.key, { l, m });
+  }
+  const between = new Map();
+  for (const { l } of most.values()) for (const r of l.cut) if (r.rule === 'between') between.set(`${l.key}|${r.s0}`, { key: l.key, by: r.by.key, pts: slicePts(l.pts, r.s0, r.s1), length: r.s1 - r.s0 });
   const tieBroken = (key, p) => { for (const s of tie.near(p, reach)) if (s.key === key && closestOnSeg(p, s.a, s.b).d <= reach) return true; return false; };
   const wallSource = (w, p) => {
     const t = w.tag;
@@ -180,6 +194,7 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
     const rs = wallRuns.filter((r) => r.cat === cat);
     if (rs.length) out.push(`<path stroke="${WALL_SOURCES[cat].colour}" stroke-width="${cat === 'design' ? 1 : 0.75}" d="${rs.map((r) => `M${poly(r.pts).replace(/ /g, 'L')}`).join('')}"/>`);
   }
+  for (const b of between.values()) out.push(`<path stroke="${WALL_SOURCES.osm.colour}" stroke-width="0.45" stroke-dasharray="1.2 0.8" d="M${poly(b.pts).replace(/ /g, 'L')}"><title>${esc(`${b.key.split(':').at(-1)} yields to ${b.by.split(':').at(-1)}: on a tread between the scan's risers`)}</title></path>`);
   out.push('</g>');
   out.push(`<path d="${claims.map((c) => ring(c.ring)).join('')}" fill="#ffffff" fill-opacity="0.45" stroke="#111" stroke-width="0.3"/>`);
   out.push('</g>');
@@ -217,6 +232,10 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
   head('Also');
   row(`<rect x="${lx}" y="${ly}" width="24" height="16" fill="#ffffff" fill-opacity="0.45" stroke="#111" stroke-width="1.2"/>`, 'Building outline (OpenStreetMap)');
   row(`<line x1="${lx}" y1="${ly + 8}" x2="${lx + 24}" y2="${ly + 8}" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>`, 'Outline of the site (OpenStreetMap)');
+  if (between.size) {
+    const keys = new Set([...between.values()].map((b) => b.key)), m = [...between.values()].reduce((a, b) => a + b.length, 0);
+    row(`<line x1="${lx}" y1="${ly + 8}" x2="${lx + 24}" y2="${ly + 8}" stroke="${WALL_SOURCES.osm.colour}" stroke-width="1.5" stroke-dasharray="3 2"/>`, 'OpenStreetMap line yielded to the scan\u2019s risers (on a tread between them)', `${keys.size} lines, ${m.toFixed(0)} m; not built`);
+  }
   const leftEnd = ly;
   lx = M + Math.round(PW / 2) + 6; ly = top;
   head('Ground: what set its level');

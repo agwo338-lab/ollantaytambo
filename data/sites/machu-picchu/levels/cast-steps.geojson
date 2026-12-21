@@ -4643,6 +4643,2818 @@
     "type": "LineString",
     "coordinates": [
      [
+      -72.5441445,
+      -13.1630688
+     ],
+     [
+      -72.5440806,
+      -13.1628356
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-123",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 157, z -42",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 196,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 1.21,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2402.09 above, 2400.88 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443149,
+      -13.1635572
+     ],
+     [
+      -72.5442579,
+      -13.1633702
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-124",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 138, z 15",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 170,
+    "cover": 0.96,
+    "attributes": {
+     "riser": {
+      "value": 1.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2411.95 above, 2410.89 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442468,
+      -13.1633315
+     ],
+     [
+      -72.5441885,
+      -13.1631395
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-125",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 146, z -10",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 166,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 2.44,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2409.86 above, 2407.42 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441539,
+      -13.1630077
+     ],
+     [
+      -72.5441134,
+      -13.1628493
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-126",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 155, z -44",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 161,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 1.69,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2404.30 above, 2402.61 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442215,
+      -13.163349
+     ],
+     [
+      -72.5441698,
+      -13.1631915
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-127",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 148, z -7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 160,
+    "cover": 0.98,
+    "attributes": {
+     "riser": {
+      "value": 1.9,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2406.95 above, 2405.04 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442726,
+      -13.1633216
+     ],
+     [
+      -72.5442247,
+      -13.1631771
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-128",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 142, z -9",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 143,
+    "cover": 1.0,
+    "attributes": {
+     "riser": {
+      "value": 2.28,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2412.43 above, 2410.14 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442706,
+      -13.1634821
+     ],
+     [
+      -72.5442335,
+      -13.1633698
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-129",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 142, z 11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 126,
+    "cover": 1.02,
+    "attributes": {
+     "riser": {
+      "value": 1.16,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2409.05 above, 2407.89 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442855,
+      -13.1633039
+     ],
+     [
+      -72.5442408,
+      -13.1631505
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-130",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 141, z -11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 97,
+    "cover": 0.88,
+    "attributes": {
+     "riser": {
+      "value": 0.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2414.15 above, 2413.25 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441995,
+      -13.1633485
+     ],
+     [
+      -72.544164,
+      -13.163236
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-131",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 149, z -4",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 96,
+    "cover": 1.0,
+    "attributes": {
+     "riser": {
+      "value": 0.95,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2404.57 above, 2403.62 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443191,
+      -13.1635113
+     ],
+     [
+      -72.5442717,
+      -13.163358
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-132",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 137, z 12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 92,
+    "cover": 0.75,
+    "attributes": {
+     "riser": {
+      "value": 2.11,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2414.12 above, 2412.00 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443023,
+      -13.1635891
+     ],
+     [
+      -72.5442814,
+      -13.1635027
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-133",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 137, z 24",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 89,
+    "cover": 1.02,
+    "attributes": {
+     "riser": {
+      "value": 1.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2411.03 above, 2409.78 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443547,
+      -13.162992
+     ],
+     [
+      -72.5443472,
+      -13.1629022
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-134",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 131, z -42",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 86,
+    "cover": 1.03,
+    "attributes": {
+     "riser": {
+      "value": 2.24,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2426.27 above, 2424.03 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442839,
+      -13.1632502
+     ],
+     [
+      -72.5442412,
+      -13.1631238
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-135",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 141, z -16",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 76,
+    "cover": 0.76,
+    "attributes": {
+     "riser": {
+      "value": 2.23,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2416.07 above, 2413.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441918,
+      -13.162978
+     ],
+     [
+      -72.5441671,
+      -13.1629
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-136",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 150, z -43",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 71,
+    "cover": 1.0,
+    "attributes": {
+     "riser": {
+      "value": 1.37,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2407.70 above, 2406.33 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443322,
+      -13.1633059
+     ],
+     [
+      -72.5443012,
+      -13.1631977
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-137",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 135, z -9",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 65,
+    "cover": 0.83,
+    "attributes": {
+     "riser": {
+      "value": 0.94,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2419.67 above, 2418.73 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442307,
+      -13.1634445
+     ],
+     [
+      -72.5442067,
+      -13.163356
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-138",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 145, z 8",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 64,
+    "cover": 0.86,
+    "attributes": {
+     "riser": {
+      "value": 0.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2405.95 above, 2405.42 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441123,
+      -13.1629337
+     ],
+     [
+      -72.5440929,
+      -13.1628516
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-139",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 158, z -48",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 64,
+    "cover": 0.91,
+    "attributes": {
+     "riser": {
+      "value": 1.45,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2402.53 above, 2401.08 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443414,
+      -13.1632772
+     ],
+     [
+      -72.5443207,
+      -13.1631594
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-140",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 133, z -12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 60,
+    "cover": 0.76,
+    "attributes": {
+     "riser": {
+      "value": 2.7,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2422.55 above, 2419.85 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442846,
+      -13.1631617
+     ],
+     [
+      -72.5442751,
+      -13.163094
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-141",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 139, z -22",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 59,
+    "cover": 1.03,
+    "attributes": {
+     "riser": {
+      "value": 2.36,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2418.33 above, 2415.97 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443435,
+      -13.1630215
+     ],
+     [
+      -72.5443285,
+      -13.1629108
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-142",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 133, z -40",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 54,
+    "cover": 0.79,
+    "attributes": {
+     "riser": {
+      "value": 2.25,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2423.96 above, 2421.71 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441669,
+      -13.1629899
+     ],
+     [
+      -72.5441487,
+      -13.1629373
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-143",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 152, z -41",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 51,
+    "cover": 1.06,
+    "attributes": {
+     "riser": {
+      "value": 2.32,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2405.62 above, 2403.29 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441986,
+      -13.1631528
+     ],
+     [
+      -72.5441898,
+      -13.1630911
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-144",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 148, z -23",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 46,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 2.1,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2410.10 above, 2408.00 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441273,
+      -13.163042
+     ],
+     [
+      -72.5441053,
+      -13.1629613
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-145",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 156, z -36",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 45,
+    "cover": 0.89,
+    "attributes": {
+     "riser": {
+      "value": 1.78,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2401.26 above, 2399.47 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442968,
+      -13.1629222
+     ],
+     [
+      -72.5442929,
+      -13.1628653
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-146",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 137, z -48",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 44,
+    "cover": 0.91,
+    "attributes": {
+     "riser": {
+      "value": 1.66,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2421.58 above, 2419.91 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544323,
+      -13.1634258
+     ],
+     [
+      -72.5442987,
+      -13.1633537
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-147",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 135, z 7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 43,
+    "cover": 0.8,
+    "attributes": {
+     "riser": {
+      "value": 1.66,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2417.53 above, 2415.87 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544334,
+      -13.1634078
+     ],
+     [
+      -72.5443163,
+      -13.1633471
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-148",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 134, z 5",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 40,
+    "cover": 0.82,
+    "attributes": {
+     "riser": {
+      "value": 2.06,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2419.64 above, 2417.59 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544216,
+      -13.1629041
+     ],
+     [
+      -72.5442025,
+      -13.1628476
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-149",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 146, z -50",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 40,
+    "cover": 0.86,
+    "attributes": {
+     "riser": {
+      "value": 3.72,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2414.48 above, 2410.76 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441684,
+      -13.1631049
+     ],
+     [
+      -72.5441627,
+      -13.1630484
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-150",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 151, z -28",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 38,
+    "cover": 0.88,
+    "attributes": {
+     "riser": {
+      "value": 3.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2406.47 above, 2403.40 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442749,
+      -13.1629487
+     ],
+     [
+      -72.5442675,
+      -13.1628927
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-151",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 140, z -45",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 36,
+    "cover": 0.84,
+    "attributes": {
+     "riser": {
+      "value": 1.04,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2418.99 above, 2417.95 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442806,
+      -13.163148
+     ],
+     [
+      -72.544266,
+      -13.1630893
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-152",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 139, z -23",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 35,
+    "cover": 0.9,
+    "attributes": {
+     "riser": {
+      "value": 2.36,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2418.24 above, 2415.87 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443675,
+      -13.1632583
+     ],
+     [
+      -72.5443534,
+      -13.1632097
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-153",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 130, z -11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 32,
+    "cover": 0.85,
+    "attributes": {
+     "riser": {
+      "value": 1.49,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2424.74 above, 2423.25 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442763,
+      -13.1630914
+     ],
+     [
+      -72.5442458,
+      -13.1630577
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-154",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 141, z -28",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 31,
+    "cover": 1.0,
+    "attributes": {
+     "riser": {
+      "value": 1.99,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2419.10 above, 2417.11 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443184,
+      -13.1634602
+     ],
+     [
+      -72.544303,
+      -13.1634083
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-155",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 135, z 12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 29,
+    "cover": 0.92,
+    "attributes": {
+     "riser": {
+      "value": 1.88,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2416.02 above, 2414.13 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443444,
+      -13.163399
+     ],
+     [
+      -72.5443425,
+      -13.16334
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-156",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 132, z 4",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 29,
+    "cover": 0.77,
+    "attributes": {
+     "riser": {
+      "value": 1.77,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2422.58 above, 2420.81 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443843,
+      -13.1635254
+     ],
+     [
+      -72.5443521,
+      -13.1635223
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-157",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 129, z 21",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 28,
+    "cover": 1.07,
+    "attributes": {
+     "riser": {
+      "value": 0.92,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2427.07 above, 2426.15 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442122,
+      -13.1629921
+     ],
+     [
+      -72.5442032,
+      -13.1629562
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-158",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 147, z -39",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 27,
+    "cover": 0.92,
+    "attributes": {
+     "riser": {
+      "value": 2.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2410.94 above, 2408.01 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443409,
+      -13.1635211
+     ],
+     [
+      -72.5443364,
+      -13.1634757
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-159",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 132, z 19",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 27,
+    "cover": 0.79,
+    "attributes": {
+     "riser": {
+      "value": 14.5,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2429.52 above, 2415.02 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442469,
+      -13.16311
+     ],
+     [
+      -72.5442345,
+      -13.1630768
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-160",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 143, z -26",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 27,
+    "cover": 0.96,
+    "attributes": {
+     "riser": {
+      "value": 0.61,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2415.89 above, 2415.28 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441854,
+      -13.1634575
+     ],
+     [
+      -72.5441699,
+      -13.1634041
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-161",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 150, z 11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 26,
+    "cover": 0.77,
+    "attributes": {
+     "riser": {
+      "value": 0.66,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2404.54 above, 2403.88 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443108,
+      -13.1633157
+     ],
+     [
+      -72.5443023,
+      -13.163286
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-162",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 136, z -3",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 25,
+    "cover": 1.03,
+    "attributes": {
+     "riser": {
+      "value": 1.84,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2417.21 above, 2415.37 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5440823,
+      -13.1630124
+     ],
+     [
+      -72.5440585,
+      -13.1629449
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-163",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 161, z -39",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 24,
+    "cover": 0.66,
+    "attributes": {
+     "riser": {
+      "value": 3.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2399.17 above, 2396.09 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443149,
+      -13.1631232
+     ],
+     [
+      -72.5443162,
+      -13.163094
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-164",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 135, z -24",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 21,
+    "cover": 1.01,
+    "attributes": {
+     "riser": {
+      "value": 0.92,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2420.95 above, 2420.02 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443125,
+      -13.1630941
+     ],
+     [
+      -72.5443009,
+      -13.1630559
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-165",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 136, z -28",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 21,
+    "cover": 0.74,
+    "attributes": {
+     "riser": {
+      "value": 1.04,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2421.63 above, 2420.59 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441781,
+      -13.1631933
+     ],
+     [
+      -72.544173,
+      -13.1631233
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-166",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 150, z -19",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 20,
+    "cover": 0.55,
+    "attributes": {
+     "riser": {
+      "value": 2.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2406.75 above, 2404.62 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5440258,
+      -13.1628793
+     ],
+     [
+      -72.5440154,
+      -13.1628473
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-167",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 167, z -52",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 20,
+    "cover": 0.74,
+    "attributes": {
+     "riser": {
+      "value": 2.07,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2397.60 above, 2395.53 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443267,
+      -13.1636092
+     ],
+     [
+      -72.5443213,
+      -13.1635733
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-168",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 134, z 29",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 20,
+    "cover": 0.81,
+    "attributes": {
+     "riser": {
+      "value": 1.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2414.70 above, 2412.84 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443123,
+      -13.1631255
+     ],
+     [
+      -72.5443039,
+      -13.1630851
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-169",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 136, z -25",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 19,
+    "cover": 0.77,
+    "attributes": {
+     "riser": {
+      "value": 2.11,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2420.82 above, 2418.71 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442936,
+      -13.1633812
+     ],
+     [
+      -72.5442852,
+      -13.1633536
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-170",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 138, z 4",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 19,
+    "cover": 0.94,
+    "attributes": {
+     "riser": {
+      "value": 1.93,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2415.72 above, 2413.79 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441769,
+      -13.1635887
+     ],
+     [
+      -72.5441568,
+      -13.1635389
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-171",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 151, z 26",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 19,
+    "cover": 0.59,
+    "attributes": {
+     "riser": {
+      "value": 2.58,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2404.46 above, 2401.87 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441501,
+      -13.1632768
+     ],
+     [
+      -72.5441378,
+      -13.1632257
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-172",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 153, z -9",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 19,
+    "cover": 0.6,
+    "attributes": {
+     "riser": {
+      "value": 1.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2402.38 above, 2401.30 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442719,
+      -13.1630805
+     ],
+     [
+      -72.5442537,
+      -13.1630525
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-173",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 141, z -29",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 19,
+    "cover": 0.81,
+    "attributes": {
+     "riser": {
+      "value": 0.89,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2419.13 above, 2418.24 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443217,
+      -13.1635254
+     ],
+     [
+      -72.5443185,
+      -13.1634895
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-174",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 134, z 20",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 18,
+    "cover": 0.88,
+    "attributes": {
+     "riser": {
+      "value": 1.75,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2414.66 above, 2412.91 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442678,
+      -13.1635461
+     ],
+     [
+      -72.5442536,
+      -13.1635058
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-175",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 141, z 22",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 17,
+    "cover": 0.74,
+    "attributes": {
+     "riser": {
+      "value": 0.82,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2408.08 above, 2407.25 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442596,
+      -13.1632454
+     ],
+     [
+      -72.5442493,
+      -13.1632118
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-176",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 142, z -11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 17,
+    "cover": 0.97,
+    "attributes": {
+     "riser": {
+      "value": 1.31,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2413.57 above, 2412.26 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443442,
+      -13.16325
+     ],
+     [
+      -72.5443394,
+      -13.1632097
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-177",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 132, z -11",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 16,
+    "cover": 0.72,
+    "attributes": {
+     "riser": {
+      "value": 0.55,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2422.92 above, 2422.37 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442067,
+      -13.1631162
+     ],
+     [
+      -72.5442097,
+      -13.1630759
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-178",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 147, z -26",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 16,
+    "cover": 0.78,
+    "attributes": {
+     "riser": {
+      "value": 1.45,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2411.54 above, 2410.09 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441719,
+      -13.1631683
+     ],
+     [
+      -72.5441627,
+      -13.16313
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-179",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 151, z -20",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 15,
+    "cover": 0.63,
+    "attributes": {
+     "riser": {
+      "value": 1.94,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2406.12 above, 2404.18 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443315,
+      -13.1634807
+     ],
+     [
+      -72.5443452,
+      -13.1634489
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-180",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 132, z 15",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 15,
+    "cover": 0.59,
+    "attributes": {
+     "riser": {
+      "value": 13.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2431.49 above, 2417.53 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443653,
+      -13.16306
+     ],
+     [
+      -72.5443585,
+      -13.1630277
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-181",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 130, z -32",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 15,
+    "cover": 0.82,
+    "attributes": {
+     "riser": {
+      "value": 1.86,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2426.54 above, 2424.68 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443466,
+      -13.1629446
+     ],
+     [
+      -72.5443526,
+      -13.1629066
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-182",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 131, z -45",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 14,
+    "cover": 0.76,
+    "attributes": {
+     "riser": {
+      "value": 2.27,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2426.39 above, 2424.12 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443534,
+      -13.1632905
+     ],
+     [
+      -72.544347,
+      -13.16325
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-183",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 131, z -7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 14,
+    "cover": 0.61,
+    "attributes": {
+     "riser": {
+      "value": 0.58,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2422.98 above, 2422.40 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442674,
+      -13.1629217
+     ],
+     [
+      -72.5442598,
+      -13.1628927
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-184",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 141, z -47",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 13,
+    "cover": 0.76,
+    "attributes": {
+     "riser": {
+      "value": 2.44,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2418.96 above, 2416.52 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442659,
+      -13.1634219
+     ],
+     [
+      -72.5442552,
+      -13.1633923
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-185",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 141, z 9",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 13,
+    "cover": 0.79,
+    "attributes": {
+     "riser": {
+      "value": 2.27,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2411.23 above, 2408.96 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441997,
+      -13.1629334
+     ],
+     [
+      -72.5441992,
+      -13.162904
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-186",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 147, z -45",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 13,
+    "cover": 0.69,
+    "attributes": {
+     "riser": {
+      "value": 1.96,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2410.48 above, 2408.51 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5442181,
+      -13.1636183
+     ],
+     [
+      -72.5442172,
+      -13.163584
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-187",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 146, z 30",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 12,
+    "cover": 0.66,
+    "attributes": {
+     "riser": {
+      "value": 1.13,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2408.02 above, 2406.89 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443324,
+      -13.1635298
+     ],
+     [
+      -72.5443246,
+      -13.1635007
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-188",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 133, z 20",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 12,
+    "cover": 0.83,
+    "attributes": {
+     "riser": {
+      "value": 11.97,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2426.45 above, 2414.47 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.54407,
+      -13.1629087
+     ],
+     [
+      -72.5440596,
+      -13.162875
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-189",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 162, z -48",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 11,
+    "cover": 0.64,
+    "attributes": {
+     "riser": {
+      "value": 3.12,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2400.66 above, 2397.55 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.544324,
+      -13.1633763
+     ],
+     [
+      -72.5443208,
+      -13.1633444
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-190",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 134, z 3",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 11,
+    "cover": 0.71,
+    "attributes": {
+     "riser": {
+      "value": 2.02,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2419.55 above, 2417.53 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443119,
+      -13.1630999
+     ],
+     [
+      -72.5442948,
+      -13.1630646
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-191",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 136, z -27",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 11,
+    "cover": 0.64,
+    "attributes": {
+     "riser": {
+      "value": 2.0,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2420.93 above, 2418.93 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5440415,
+      -13.1636184
+     ],
+     [
+      -72.5440442,
+      -13.1635845
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-192",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 164, z 30",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 11,
+    "cover": 0.53,
+    "attributes": {
+     "riser": {
+      "value": 1.45,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2398.74 above, 2397.30 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441299,
+      -13.1632613
+     ],
+     [
+      -72.5441283,
+      -13.1632297
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-193",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 155, z -9",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 10,
+    "cover": 0.5,
+    "attributes": {
+     "riser": {
+      "value": 0.98,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2401.32 above, 2400.34 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441464,
+      -13.1632771
+     ],
+     [
+      -72.5441321,
+      -13.1632478
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-194",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 154, z -7",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 9,
+    "cover": 0.56,
+    "attributes": {
+     "riser": {
+      "value": 1.2,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2402.03 above, 2400.83 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441832,
+      -13.1632568
+     ],
+     [
+      -72.5441736,
+      -13.1632298
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-step-195",
+    "kind": "terrace",
+    "label": "Retaining wall or platform edge, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 150, z -10",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 7,
+    "cover": 0.55,
+    "attributes": {
+     "riser": {
+      "value": 2.67,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.4-1 m behind and 0.6-1.2 m before: 2406.60 above, 2403.93 below (m a.s.l., datum from the elevation model)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5443829,
+      -13.1629557
+     ],
+     [
+      -72.5443716,
+      -13.1628922
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-4",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 128, z -45",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 28,
+    "cover": 0.81,
+    "attributes": {
+     "riser": {
+      "value": 1.14,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2427.72 above, 2426.59 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441662,
+      -13.1634532
+     ],
+     [
+      -72.544154,
+      -13.163423
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-5",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 152, z 12",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 19,
+    "cover": 0.9,
+    "attributes": {
+     "riser": {
+      "value": 0.53,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2402.53 above, 2402.01 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5441487,
+      -13.1629125
+     ],
+     [
+      -72.5441449,
+      -13.1628831
+     ]
+    ]
+   },
+   "properties": {
+    "id": "cast-foot-6",
+    "kind": "terrace",
+    "label": "Foot of a slope above a terrace, from the laser scan",
+    "article": "machu-picchu",
+    "source": "cast2005",
+    "ref": "CAST 2005 registered cloud (tDAR doi:10.6067/XCV8H70GPJ, MP2005_GR.txt), traced from its 0.25 m lowest surface (tools/cast/steps.py) near x 153, z -48",
+    "evidence": "measured",
+    "confidence": "high",
+    "region": "Eastern flank",
+    "heads": 12,
+    "cover": 0.76,
+    "attributes": {
+     "riser": {
+      "value": 1.08,
+      "status": "measured",
+      "source": "cast2005",
+      "note": "ground 0.2-0.6 m behind and 0.2-0.8 m before: 2405.79 above, 2404.71 below (m a.s.l., datum from the elevation model); the ground rises more than 0.8 m within 1.5 m behind the line and no riser head lies within 1 m of it: a slope, not a tread"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
       -72.5455046,
       -13.1632595
      ],

@@ -84,7 +84,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const later = { keep: edits.keep, free: edits.free };
   // Every network drawn, for the source plan (the merges each one settled).
   const networks = [];
-  const network = (o) => { const n = buildNetwork(o); networks.push(n); return n; };
+  const network = (o) => { const n = buildNetwork({ ...o, across: (x, z) => M.atAll(x, z) }); networks.push(n); return n; };
   const N1 = network({ lines, P: NP, edits });
   // (A slope's foot holds no tread behind it: it bounds the faces only.)
   const foot = new Set(walls.filter((w) => w.above === 'hillside').map((w) => w.key));
@@ -863,6 +863,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     + `${log}: lint: traced ${lintText(lint.traced)}\n${log}: lint: network ${lintText(lint.network)}\n${log}: lint: built ${lintText(lint.built)}, ${lint.short} under ${WP.minLength} m (${alone} short pieces standing alone dropped)\n`
     + `${log}: lint: faces ${lint.faces.count}, ${lint.faces.small} under 4 m², ${lint.faces.slivers} slivers\n`
     + `${log}: lint: hillside ${lintHillsideText(lint.hillside)}; fitted over ${fit.nodes} nodes in ${fit.iterations} passes; ${outcrop.blocks} outcrop blocks, ${outcrop.fallen} fallen; in the outline ${Object.entries(hillArea).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v.toFixed(0)} m²`).join(', ')}\n`
+    + `${log}: between the scan's risers (plan.between): ${betweenText(networks)}\n`
     + `${log}: merges by deciding rule: ${Object.entries(N.merges.reduce((o, m) => { const r = (o[m.rule] ??= [0, 0]); r[0]++; r[1] += m.length; return o; }, {})).sort((a, b) => b[1][1] - a[1][1]).map(([k, [n, L]]) => `${k} ${n} (${L.toFixed(0)} m)`).join(', ')}`;
   console.log(report);
   try {
@@ -977,6 +978,24 @@ function skirtBorder(g, alb, ids, below, rim) {
 }
 
 /** Polylines of the edges `keep` selects, chained through vertices of degree 2 among them. */
+/** The OpenStreetMap lines that yielded to the scan's risers (plan.between), over every network drawn: per line its longest yield in any one network, and the riser lines it went to. */
+export function betweenYields(networks) {
+  const by = new Map();
+  for (const n of networks) {
+    const per = new Map();
+    for (const m of n.merges) if (m.rule === 'between') {
+      const r = per.get(m.yielded) ?? { length: 0, to: new Set() };
+      r.length += m.length; r.to.add(m.kept); per.set(m.yielded, r);
+    }
+    for (const [k, r] of per) if (!by.has(k) || by.get(k).length < r.length) by.set(k, r);
+  }
+  return [...by].map(([key, r]) => ({ key, length: r.length, to: [...r.to] })).sort((a, b) => b.length - a.length);
+}
+function betweenText(networks) {
+  const y = betweenYields(networks);
+  return `${y.length} lines, ${y.reduce((s, r) => s + r.length, 0).toFixed(0)} m: ${y.map((r) => `${r.key.split(':').at(-1)} ${r.length.toFixed(1)} m (to ${r.to.map((k) => k.split(':').at(-1)).join(', ')})`).join('; ')}`;
+}
+
 function traceChains(N, keep) {
   const { V, E } = N, sel = E.map((e, i) => (keep(e) ? i : -1)).filter((i) => i >= 0);
   const adj = new Map();

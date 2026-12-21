@@ -204,7 +204,7 @@ export function llaqtaParts({ area }) {
     labels: [...plazas.filter((f) => !net.uneven.has(f.key)), ...claims].filter((f) => f.label && f.label !== 'Building').map((f) => ({
       name: f.label.replace(/\s*\(.*\)$/, ''), x: f.ring.reduce((s, p) => s + p.x, 0) / f.ring.length, z: f.ring.reduce((s, p) => s + p.z, 0) / f.ring.length })),
     P: {
-      network: { straighten: PL.straighten, merge: PL.merge, oblique: PL.oblique, tread: PL.tread, flight: PL.flight, close: PL.close[0], snap: PL.close[1], stub: PL.stub, face: PL.face },
+      network: { straighten: PL.straighten, merge: PL.merge, oblique: PL.oblique, tread: PL.tread, between: PL.between, flight: PL.flight, close: PL.close[0], snap: PL.close[1], stub: PL.stub, face: PL.face },
       treads: { cut: P.ground.cut, depth: PL.treads, minOpen: PL.open, shut: PL.shut },
       faces: { natural: PL.hillside, slope: PL.slope, rock: PL.rock, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
       pads: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], scanMerge: P.ground.padMeasured, snap: PL.floor[0], share: PL.floor[1], fill: P.ground.padFill },

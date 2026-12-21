@@ -22,11 +22,15 @@
 //   wall meets the traced one rather than stopping short; `use` from the
 //   nearest traced wall within 30 m.
 // - Then the terrace edges of the denser pass on the Intihuatana hill and its
-//   flanks (../levels/cast-steps.geojson, tools/cast/steps.py), the same way
-//   but for the treads there, 1.5-3 m deep: a duplicate is a line within
-//   1 m and 15° of a traced wall or of a scan line kept above (the wall
-//   network's own merge, plan.merge), and an end is snapped only within
-//   1.5 m of a wall (the network closes the rest, plan.close).
+//   flanks and the eastern flank (../levels/cast-steps.geojson,
+//   tools/cast/steps.py), the same way but for the treads there, 1.5-3 m
+//   deep: a duplicate is a line within 1 m and 15° of a traced wall or of a
+//   scan line kept above (the wall network's own merge, plan.merge), except
+//   beside a traced wall the scan sees running along a tread (its ground
+//   0.25-1 m either side level within 0.3 m): that wall stands for neither
+//   riser, and the network makes it yield to them (plan.between). An end is
+//   snapped only within 1.5 m of a wall (the network closes the rest,
+//   plan.close).
 // - Then the lines read off the ground grid by hand where photographs show a
 //   structure the detectors miss (../levels/cast-photo-lines.geojson, its
 //   method there): moved into OpenStreetMap's frame and kept as they are.
@@ -65,10 +69,30 @@ const dense = (p, step = 0.5) => {
 };
 const inside = (q) => claims.some((c) => inRing(c.ring, q.x, q.z) || ringDistance(c.ring, q.x, q.z) < 0.3);
 
-const report = { kept: [], duplicate: [], insideHouse: [], short: [], snapped: 0, medium: 0, walls: 0, steps: 0 };
+const report = { kept: [], duplicate: [], onTread: [], insideHouse: [], short: [], snapped: 0, medium: 0, walls: 0, steps: 0 };
 const out = [];
 const toScene = (f) => f.geometry.coordinates.map(([lon, lat]) => { const p = lonLatToScene(lon, lat), s = M.shiftAt(p.x, p.z); return { x: p.x + s.x, z: p.z + s.z }; });
-function take(features, { dup = [2, 25], against = segs, snap = [4, 1.5, 70] } = {}) {
+// Whether the scan sees a riser across a traced wall at q (along dir): the
+// medians of its ground (edge cells included) 0.25-1 m either side over 2 m
+// along differ by RISER or more ('riser'), lie within LEVEL ('level': the
+// line runs along a tread), or the scan cannot say (null).
+const RISER = 0.5, LEVEL = 0.3;
+function across(q, dir) {
+  const side = (o0, o1) => {
+    const v = [];
+    for (let t = -1; t <= 1; t += 0.25) for (let o = o0; o <= o1 + 1e-9; o += 0.25) {
+      const y = M.atAll(q.x + dir.x * t - dir.z * o, q.z + dir.z * t + dir.x * o);
+      if (Number.isFinite(y)) v.push(y);
+    }
+    v.sort((a, b) => a - b);
+    return v.length >= 4 ? v[v.length >> 1] : NaN;
+  };
+  const a = side(-1, -0.25), b = side(0.25, 1);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  const d = Math.abs(a - b);
+  return d >= RISER ? 'riser' : d < LEVEL ? 'level' : null;
+}
+function take(features, { dup = [2, 25], against = segs, snap = [4, 1.5, 70], tread = false } = {}) {
   for (const f of features) {
     const pr = f.properties;
     if (pr.confidence !== 'high') { report.medium++; continue; }
@@ -81,13 +105,19 @@ function take(features, { dup = [2, 25], against = segs, snap = [4, 1.5, 70] } =
       continue;
     }
     // Duplicates of traced walls.
-    let n2 = 0;
+    let n2 = 0, nTread = 0;
     for (let k = 1; k < d.length; k++) {
       const q = d[k], p = d[k - 1], l = Math.hypot(q.x - p.x, q.z - p.z) || 1, dir = { x: (q.x - p.x) / l, z: (q.z - p.z) / l };
       const n = nearestSeg(q.x, q.z, against);
-      if (n && n.d < dup[0] && dir.x * n.dir.x + dir.z * n.dir.z > Math.cos((dup[1] * Math.PI) / 180)) n2++;
+      if (!(n && n.d < dup[0] && dir.x * n.dir.x + dir.z * n.dir.z > Math.cos((dup[1] * Math.PI) / 180))) continue;
+      // (Dense pass: a traced wall that runs along the tread between two of
+      // the scan's risers does not stand for either; the network makes it
+      // yield to them, plan.between.)
+      if (tread && n.s.f && across(n.q, n.dir) === 'level') { nTread++; continue; }
+      n2++;
     }
     if (n2 > 0.5 * (d.length - 1)) { report.duplicate.push(pr.id); continue; }
+    if (nTread > 0.5 * (d.length - 1)) report.onTread.push(pr.id);
     // Pieces outside the building outlines.
     const pieces = [];
     let cur = [];
@@ -120,7 +150,7 @@ if (existsSync(STEPS)) {
   const steps = JSON.parse(readFileSync(STEPS, 'utf8'));
   const keptSegs = out.flatMap(({ pieces }) => pieces.flatMap((p) => p.slice(1).map((b, i) => ({ a: p[i], b }))));
   const n0 = out.length;
-  take(steps.features, { dup: [1, 15], against: [...segs, ...keptSegs], snap: [1.5, 1.5, 0] });
+  take(steps.features, { dup: [1, 15], against: [...segs, ...keptSegs], snap: [1.5, 1.5, 0], tread: true });
   report.steps = out.length - n0;
 }
 // Lines read by hand where photographs show what the detectors miss: as they are.
@@ -164,11 +194,11 @@ for (const { pr, pieces } of out) {
 const layer = {
   type: 'FeatureCollection',
   layer: { ...cast.layer, title: 'Retaining walls, platform edges and stairs from the CAST 2005 laser scan that OpenStreetMap does not trace (high confidence)',
-    method: `${cast.layer.method} Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level. Last, lines read off the ground grid by hand where an openly licensed photograph shows a structure the detectors miss (cast-photo-N, ../levels/cast-photo-lines.geojson: drawn only along ground cells that carry it, the photograph saying what it is), moved by the sector shifts and kept as they are.`,
+    method: `${cast.layer.method} Then (tools/cast/structures.mjs): high confidence only; moved by the sector shifts into OpenStreetMap's frame; cut where they cross a traced building outline; dropped where they duplicate a traced wall (within 2 m and 25° over most of their length); ends within 4 m of a traced wall they point at (or 1.5 m of any) joined to it. On the Intihuatana hill and its flanks and on the eastern flank, the terrace edges of a denser pass (../levels/cast-steps.geojson, tools/cast/steps.py), taken on the same way, but dropped as duplicates only within 1 m and 15° of a traced wall (unless the scan sees that wall running along a tread, level within 0.3 m 0.25–1 m either side) or of a line kept above, and their ends joined only within 1.5 m; its feet of slopes (cast-foot-N) carry no tread level. Last, lines read off the ground grid by hand where an openly licensed photograph shows a structure the detectors miss (cast-photo-N, ../levels/cast-photo-lines.geojson: drawn only along ground cells that carry it, the photograph saying what it is), moved by the sector shifts and kept as they are.`,
     georeference: { transform: 'sector shifts (tools/bake/measured.mjs)', note: cast.layer.georeference?.note }, notes: 'Read by the bake: the llaqta\'s level network (tools/bake/parts/llaqta.mjs).' },
   features,
 };
 const errors = validateLayer(layer, 'llaqta-cast.geojson');
 if (errors.length) throw new Error(errors.join('\n'));
 writeFileSync(OUT, JSON.stringify(layer, null, 1) + '\n');
-console.log(`llaqta-cast: ${features.length} features (${report.kept.filter((k) => k.includes('stair')).length} stairs, ${report.kept.filter((k) => k.startsWith('cast-step-')).length} edges and ${report.kept.filter((k) => k.startsWith('cast-foot-')).length} feet of slopes from the hill's pass) from ${cast.features.length}; dropped ${report.medium} medium, ${report.walls} walls, ${report.duplicate.length} duplicates (${report.duplicate.join(', ')}), ${report.insideHouse.length} inside buildings (${report.insideHouse.join(', ')}), ${report.short.length} short; ${report.snapped} ends snapped`);
+console.log(`llaqta-cast: ${features.length} features (${report.kept.filter((k) => k.includes('stair')).length} stairs, ${report.kept.filter((k) => k.startsWith('cast-step-')).length} edges and ${report.kept.filter((k) => k.startsWith('cast-foot-')).length} feet of slopes from the hill's pass) from ${cast.features.length}; dropped ${report.medium} medium, ${report.walls} walls, ${report.duplicate.length} duplicates (${report.duplicate.join(', ')}), kept ${report.onTread.length} beside traced walls that run on the scan's treads (${report.onTread.join(', ')}), ${report.insideHouse.length} inside buildings (${report.insideHouse.join(', ')}), ${report.short.length} short; ${report.snapped} ends snapped`);

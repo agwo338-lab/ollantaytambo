@@ -1,9 +1,10 @@
 """Terrace edges where the terraces stand too close for the whole-site pass
 (measure_cloud.py, find_structures: edges more than 2.5 m from any
 OpenStreetMap line, chained along one axis per patch of the 0.5 m grid): on
-the Intihuatana hill and its flanks the risers are 1.5-3 m apart and
-OpenStreetMap traces one in two or three of them, and the 0.5 m grids hold
-the summit's edges only in pieces.
+the Intihuatana hill and its flanks, and on the eastern flank below the
+plateau's edge, the risers are 1.5-3 m apart and OpenStreetMap traces one in
+two or three of them, and the 0.5 m grids hold the summit's edges only in
+pieces. Ids (cast-step-N, cast-foot-N) run on across the regions.
 
 Usage:
   CAST_CLOUD=<dir> python3 -I tools/cast/steps.py <scratch>
@@ -62,6 +63,9 @@ DIR = os.path.join(SITE, 'levels')
 # and the western terraces inside the llaqta's outline.
 REGIONS = {
     'Intihuatana hill and western flank': [(-57, -62), (2, -62), (18, -22), (20, 8), (4, 14), (-57, 16)],
+    # Below the eastern plateau's edge, where the scan measures treads about
+    # 2 m apart under the tall walls (log 2026-12-17, MP160, MP166).
+    'Eastern flank': [(126, -55), (168, -55), (168, 32), (126, 32)],
 }
 # Stairs, their axes (scene x, z, in the cloud's own frame) read off the 0.25 m
 # surface (where the ground falls evenly along a band a few metres wide between
@@ -287,10 +291,12 @@ def main():
     meta, S = surface(P, box)
     at = sampler(meta, S)
     feats = []
+    # Ids run on across the regions (cast-step-N, cast-foot-N are unique in the layer).
+    kept = feet = 0
     for name, poly in REGIONS.items():
         (H, N), (FP, FN) = edge_points(meta, S, poly)
         lines = [(L, False) for L in hough_lines(H, N)] + [(L, True) for L in hough_lines(FP, FN)]
-        kept = feet = 0
+        k0, f0 = kept, feet
         for L, isfoot in lines:
             a, b, n = L['a'], L['b'], L['n']
             # A foot's upper side is the slope: read just above its foot.
@@ -318,7 +324,7 @@ def main():
                                          'evidence': 'measured', 'confidence': 'high', 'region': name, 'heads': L['points'], 'cover': L['cover'],
                                          'attributes': {'riser': {'value': round(up - lo, 2), 'status': 'measured', 'source': 'cast2005',
                                                                   'note': f'ground 0.4-1 m behind and 0.6-1.2 m before: {up:.2f} above, {lo:.2f} below (m a.s.l., datum from the elevation model)'}}}})
-        print(f'{name}: {len(H)} heads, {len(FP)} feet, {len(lines)} lines, {kept} edges and {feet} feet kept')
+        print(f'{name}: {len(H)} heads, {len(FP)} feet, {len(lines)} lines, {kept - k0} edges and {feet - f0} feet kept')
     for k, (name, axis) in enumerate(STAIRS.items()):
         st = stair(P, at, axis)
         lon, lat = to_lonlat(np.array([p[0] for p in axis]), np.array([p[1] for p in axis]))
