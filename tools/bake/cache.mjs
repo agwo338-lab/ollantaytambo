@@ -6,15 +6,16 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
 import { REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS, SITES, TERRAIN_V2 } from '../../src/shared/config.js';
 
-// A site's inputs: bake code, shared runtime code it imports, data (but not
-// raw downloads), and the locked dependency versions. Folders of other sites
-// (`.../sites/<id>`) and of regions (`.../regions/`, the corridor builder)
-// are left out, so one site's edits do not rebake another; a region's member
-// keeps its region's heights and land cover (the ground round its tile).
-const ROOTS = ['tools/bake.mjs', 'tools/bake', 'src/shared', 'data', 'package-lock.json'];
-
+// A site's inputs: the modules its bake imports (followed from tools/bake.mjs
+// and the site's own module, so a change to a part only another site uses does
+// not rebake this one), data (but not raw downloads or notes), and the locked
+// dependency versions. Folders of other sites (`.../sites/<id>`) and of
+// regions (`.../regions/`, the corridor builder) are left out; a region's
+// member keeps its region's heights and land cover (the ground round its
+// tile). A module read any other way than by a literal import, or by
+// `new URL('./x', import.meta.url)`, would be missed.
 function files(path, out = [], skip) {
-  if (path === 'data/raw' || skip.test(path) || !existsSync(path)) return out;
+  if (path === 'data/raw' || path.endsWith('.md') || skip.test(path) || !existsSync(path)) return out;
   if (statSync(path).isDirectory()) {
     for (const name of readdirSync(path).sort()) files(join(path, name), out, skip);
   } else out.push(path);
@@ -26,14 +27,14 @@ function files(path, out = [], skip) {
 // own modules and parameters), its own data, and of its members only what
 // their ground at the seams reads (heightmaps, land cover, waterways and
 // land-cover rules). A site's other edits do not rebake it.
-const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|new URL\(\s*['"](\.[^'"]+)['"]\s*,\s*import\.meta\.url\)/g;
+const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|new URL\(\s*['"](\.[^'"]+)['"]\s*,\s*import\.meta\.url\)/g;
 function importGraph(entries, skip) {
   const seen = new Set();
   const visit = (f) => {
     f = normalize(f);
-    if (seen.has(f) || skip.test(f) || !existsSync(f)) return;
+    if (seen.has(f) || skip.test(f) || !/\.m?js$/.test(f) || !existsSync(f)) return;
     seen.add(f);
-    for (const m of readFileSync(f, 'utf8').matchAll(IMPORT)) visit(join(dirname(f), m[1] ?? m[2] ?? m[3]));
+    for (const m of readFileSync(f, 'utf8').matchAll(IMPORT)) visit(join(dirname(f), m[1] ?? m[2] ?? m[3] ?? m[4]));
   };
   entries.forEach(visit);
   return [...seen].map((f) => relative('.', f)).sort();
@@ -67,7 +68,8 @@ export function inputHash(site = SITE.id, v2 = site === SITE.id && TERRAIN_V2) {
     const region = regionOf(site);
     const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/(osm|features)(/|$)` : '(^|/)regions(/|$)';
     const skip = new RegExp(`${regions}|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
-    list = ROOTS.flatMap((r) => files(r, [], skip)).filter((f) => v2 || !T2.test(f));
+    const code = importGraph(['tools/bake.mjs', `tools/bake/sites/${site}.mjs`], v2 ? skip : new RegExp(`${skip.source}|${T2.source}`));
+    list = [...code, ...files('data', [], skip), 'package-lock.json'];
   }
   const h = createHash('sha256').update(site).update(v2 ? '\0terrain v2\0' : '\0');
   for (const f of list) h.update(f).update('\0').update(readFileSync(f)).update('\0');

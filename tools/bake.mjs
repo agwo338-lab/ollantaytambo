@@ -38,7 +38,7 @@ import { EMPTY, shadowField } from './bake/shadowfield.mjs';
 import { buildAtlas } from './bake/atlas.mjs';
 import { adoptFacets } from './bake/adopt.mjs';
 import { smoothIndirect, smoothSoft } from './bake/smooth.mjs';
-import { CELL as CELL_M, CELLS_VERSION, cellOf, cellPartId, cellTable, diffCells, dirtyTester, packCells, unpackCells } from './bake/dirty.mjs';
+import { CELL as CELL_M, CELLS_VERSION, cellOf, cellPartId, cellTable, diffCells, dirtyTester, packCells, unpackCells, receiverFloor } from './bake/dirty.mjs';
 import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { loadFeatures } from './bake/features.mjs';
@@ -537,8 +537,9 @@ async function bakeMoment(MOMENT) {
         column: (x, z, y0, y1, r = 0) => t.column(x, z, y0, y1, r) || shade.point(x, y0, z, r), size: t.size } : t);
       // Nothing changed: whatever the cache holds stands, unchecked.
       quiet = !shade && !cellChanges.length;
-      dirtyAll = withShade(dirtyTester(cellChanges, S, { floor }));
-      dirty = withShade(dirtyTester(cellChanges.map((d) => (minor.has(d.part) ? { ...d, sunOnly: true } : d)), S, { floor }));
+      const lowest = cellChanges.length ? receiverFloor(parts.filter((p) => !p.occluder)) : null;
+      dirtyAll = withShade(dirtyTester(cellChanges, S, { floor, lowest }));
+      dirty = !minor.size ? dirtyAll : withShade(dirtyTester(cellChanges.map((d) => (minor.has(d.part) ? { ...d, sunOnly: true } : d)), S, { floor, lowest }));
       if (shade) console.log(`Light cache: ${occChanged.map((p) => p.name).join(', ')} changed; sun rays cast against ${shade.triangles} occluder triangles.`);
       const albedoNote = meta.albedoKey === albedoKey ? '' : args.has('--strict') ? '; albedo changed: bounce traced again where it did' : '; bounce light from previous albedo';
       console.log(`Light cache: ${changed.length} changed cells${albedoNote}.`);

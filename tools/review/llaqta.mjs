@@ -46,6 +46,19 @@ const T = site.llaqta.debug;
 for (const l of lines) if (A.log || /^llaqta: (lint|network|sources|merges)/.test(l)) console.log(l);
 console.log(`built in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 
+// Where the hillside lint found ground above a wall's top or heaped at its
+// foot (in the box, 3 m clusters, longest first).
+{
+  const spots = new Map();
+  for (const w of T.lint?.hillside.where ?? []) {
+    if (box && (w.x < box.x0 || w.x > box.x1 || w.z < box.z0 || w.z > box.z1)) continue;
+    const k = `${w.kind} ${Math.round(w.x / 3) * 3},${Math.round(w.z / 3) * 3}`, e = spots.get(k) ?? { m: 0, by: 0 };
+    e.m += 0.5; e.by = Math.max(e.by, w.by); spots.set(k, e);
+  }
+  const top = [...spots].sort((a, b) => b[1].m - a[1].m).slice(0, 12);
+  if (top.length) console.log(`hillside against walls (kind x,z: length, most): ${top.map(([k, e]) => `${k}: ${e.m} m, ${e.by.toFixed(1)} m`).join('; ')}`);
+}
+
 // What placed a wall's line, as tools/bake/llaqta/sources.mjs colours it (its
 // design tie-breaks, which need the merges, read as the line's own source),
 // with the lines read from photographs (cast-photo-N) apart.

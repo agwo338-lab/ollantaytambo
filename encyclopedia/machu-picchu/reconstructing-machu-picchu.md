@@ -16,9 +16,10 @@ scan where it sees the face; a retaining wall stands on every edge between
 faces at different levels; and the hillside between the works is fitted to
 the scan's ground. Where the sources disagree the scan prevails over a
 trace, and where two traced lines stand for one wall and the scan cannot
-choose between them, rules drawn from Inca building decide. In the current
-build, 565 of the 721 levelled faces carry a level measured by the scan, and
-the built ground lies within 0.31 m of the scan's ground at the median.
+choose between them, rules drawn from Inca building decide. The llaqta is being redrawn area by
+area from the scan's own walls; the first area is the Main Plaza's southern
+end with the Group of the Mortars. In the current
+build, 574 of the 738 levelled faces carry a level measured by the scan.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
 
@@ -37,9 +38,10 @@ levels it by the most common orientation of its floor patches, a tilt of
 1.27°; the two halves of the cloud give the same tilt to within 0.01°, and
 the treads left after it share a residual fall of about 0.5°, so levels more
 than 100 m apart may differ by up to about a metre while levels within one
-sector agree to about 0.1 m. Its plan position is fitted to the traced walls
-and buildings with the scale held at one, since three meshes scanned
-independently in 2009 fit the cloud at scales of 1.0000 to 1.0004. Its
+sector agree to about 0.1 m. The cloud's own positions, at the scale of one, are
+the frame of the model, since three meshes scanned
+independently in 2009 fit the cloud at scales of 1.0000 to 1.0004; where the whole lies on the Earth was
+fitted once to the traced walls and buildings. Its
 heights are tied to the elevation model at eleven nodes over open ground
 (standard deviation 1.7 m); on that datum the passage of the first fountain,
 which Wright gives at 2,437 m, reads 2,436.6 to 2,439.5 m.[^wright2021]
@@ -69,9 +71,11 @@ the traced walls and buildings to the scan's wall points is 0.25 to 0.7 m in
 most sectors but 1.1 to 2.2 m in the Sacred Plaza, by the Sacred Rock and on
 the eastern terraces; the sectors are displaced by up to 3 m, and by 6 to
 9 m at the Sacred Rock, in a pattern that makes the traced llaqta about 5 %
-smaller than the scan. The model keeps the traces' frame and reads the scan
-at each point of a trace less its sector's displacement, blended between
-sectors. By OpenStreetMap's convention a retaining wall has its lower side
+smaller than the scan. The model moves each trace onto the scan by its
+sector's displacement, blended between sectors. Even so, only a third of the
+built wall that follows a trace runs within a metre of a parallel wall in
+the scan, against a fifth for the same walls displaced at random, so outside
+the redrawn areas the traces give the plan's outline rather than its walls. By OpenStreetMap's convention a retaining wall has its lower side
 on the right of its line. The model checks each wall against the fall of the
 elevation model across it and reverses two drawn the wrong way round; where
 the model is too flat to tell, a wall of a flight of parallel walls takes the
@@ -137,10 +141,33 @@ lies is not settled.
 
 ## The plan
 
+### Areas drawn from the scan
+
+The cloud shows more than ground: seen from above, its vertical faces draw
+the walls of the llaqta, with their doorways, windows, gables and stairs.
+Each redrawn area starts from a sketch of what stands where, read from the
+cloud by eye. The sketch's lines are then fitted to the scanned faces: a
+retaining wall to its face, a free-standing wall to both faces, a house to
+its four outer walls, a doorway to the gap in them. The faces between the
+lines take their levels from the ground the scan sees in them. The result is
+kept as the area's plan, and the build adds nothing to it and removes
+nothing from it; at the area's outline the lines of the wall network
+described below are cut and joined to it.
+
+The first area, 0.33 ha at the southern end of the Main Plaza, holds the
+eight houses and the courts of the Group of the Mortars, the platforms that
+climb from the plaza to the north-east, and the stair between them, 22.5 m
+long. The five windows in the wall between the plaza and the group are
+placed and sized from the scan, and the granite beside the stair, which two
+photographs also show,[^leclercq][^pululante] has the scan's surface. The
+levels of its faces lie within 0.04 m of the scan's at the median and its
+ground within 0.17 m. Roofs, plaster and the heads of walls the scan shows
+broken follow the evidence for Inca building in general, as elsewhere.
+
 ### Wall network
 
-The 161 traced walls, the 159 lines traced from the scan and the two plaza
-outlines are straightened to within 0.3 m, the scatter of the scan on the
+Outside the redrawn areas, the 161 traced walls, the lines traced from the
+scan and the two plaza outlines are straightened to within 0.3 m, the scatter of the scan on the
 wall edges, so that walls run straight between corners. Two lines that run
 within 1 m and 15° of each other for at least a metre are one wall drawn
 twice: the line that the scan's step edge follows more closely keeps the
@@ -262,12 +289,12 @@ of grass, 2.35 ha of banks, 0.18 ha of rock and 0.01 ha of lanes.
 
 ![Plan of the llaqta, its walls coloured by what placed each line and its ground by what set each level](figures/llaqta-sources.svg "Figure 2. The source plan of the current build. Walls are coloured by what placed their line (OpenStreetMap, the scan, a line fitted to a step in the scan, a design tie-break, a closure, the hillside and rock rules, or an outline of a platform or plaza); faces and hillside by what set their level. Shares are of the built wall and of the area inside the site's outline. The bake draws the plan from the build itself, so it changes with the model.")
 
-Of the 11.4 km of built wall, 42 % follows an OpenStreetMap trace, 10 % an
-edge traced in the scan and 6 % a line fitted to a step in the scan; 21 % is
-the outline of a building platform or plaza, 12 % a closure drawn by the
-network, 8 % a cut, return or rock wall set by the hillside and rock rules,
-and 1 % a line chosen by a design tie-break. Of the 11.5 ha inside the
-site's outline, 27 % carries a level measured by the scan and 18 % is
+Of the 11.7 km of built wall, 36 % follows an OpenStreetMap trace, 16 % a
+wall or edge read from the scan and 6 % a line fitted to a step in the scan;
+20 % is the outline of a building platform or plaza, 13 % a closure drawn by
+the network, 8 % a cut, return or rock wall set by the hillside and rock
+rules, and 2 % a line chosen by a design tie-break. Of the 11.5 ha inside the
+site's outline, 28 % carries a level measured by the scan and 17 % is
 hillside on the scan's own ground; 4 % is levelled by the design rules,
 19 % takes the elevation model's shape in the scan's holes, 3 % is rock and
 banks, 2 % stairs, and 27 % lies beyond the worked plan, on the elevation
@@ -295,9 +322,9 @@ and nowhere is it heaped more than 0.5 m above a wall's foot.
 
 ## Open questions and known faults
 
-**Registration.** The traced walls lie more than a metre from the scan's
-wall edges for about half of them, and by 2.2 m at the median in the Sacred
-Plaza; readings across those walls mix two levels. Whether the 0.5° fall
+**Registration.** Outside the redrawn areas most walls that follow a trace
+lie more than a metre from the scan's walls, and readings across them mix two
+levels. Whether the 0.5° fall
 left in the treads after levelling is drainage or an error of levelling is
 not known, and the relief of the scan as a whole, which puts the southern
 group 30 m and the upper agricultural terraces 30 to 40 m above the Main

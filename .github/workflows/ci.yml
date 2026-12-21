@@ -10,12 +10,16 @@
 # Production gets the full bake; previews and pull requests a quick one (12
 # sky rays instead of 48: about three times faster, a little noisier).
 #
-# The bake's output (baked/, with its light cache) is kept in the Actions
-# cache under its mode and the hash of the bake's inputs: an exact hit skips
-# the bake; else the newest earlier entry is restored (a quick bake can also
-# start from a full one) and the bake traces only what changed
-# (tools/bake/dirty.mjs). Needs the repository secrets VERCEL_TOKEN,
-# VERCEL_ORG_ID and VERCEL_PROJECT_ID; without them the deploy is skipped.
+# Each site and region bakes in its own job, side by side, and keeps its
+# output (baked/<id>, with its light cache) in the Actions cache under its
+# mode and the hash of its own inputs: an exact hit skips its bake; else the
+# newest earlier entry is restored (a quick bake can also start from a full
+# one) and the bake traces only what changed (tools/bake/dirty.mjs). The build
+# job takes what the viewer needs of each, without the light caches. A site
+# missing from the matrix below is still baked, by the build job, but slowly
+# and from nothing every time: add new ones here. Needs the repository
+# secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID; without them the
+# deploy is skipped.
 name: Build and deploy
 on:
   push:
@@ -24,22 +28,16 @@ on:
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: false # a bake under way finishes, and its cache is kept
+env:
+  BAKE_QUICK: ${{ github.ref == 'refs/heads/main' && '0' || '1' }}
+  BAKE_MODE: ${{ github.ref == 'refs/heads/main' && 'full' || 'quick' }}
 jobs:
-  build:
+  test:
     if: >-
       github.event_name != 'push' || github.ref == 'refs/heads/main'
       || contains(github.event.head_commit.message, '[preview]')
     runs-on: ubuntu-latest
-    timeout-minutes: 240 # a full bake from nothing on two cores
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      DEPLOY: ${{ github.event_name != 'pull_request' }}
-      PROD: ${{ github.ref == 'refs/heads/main' && '--prod' || '' }}
-      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
-      BAKE_QUICK: ${{ github.ref == 'refs/heads/main' && '0' || '1' }}
-      BAKE_MODE: ${{ github.ref == 'refs/heads/main' && 'full' || 'quick' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,26 +46,89 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+  bake:
+    if: >-
+      github.event_name != 'push' || github.ref == 'refs/heads/main'
+      || contains(github.event.head_commit.message, '[preview]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240 # a full bake from nothing
+    strategy:
+      fail-fast: false # a bake under way finishes, and its cache is kept
+      matrix:
+        site: [ollantaytambo, machu-picchu, urubamba]
+    env:
+      BAKE_SITE: ${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Hash the bake's inputs
         id: inputs
-        run: echo "hash=$(node -e "import('./tools/bake/cache.mjs').then((m) => console.log(m.allSitesHash()))")" >> "$GITHUB_OUTPUT"
+        run: echo "hash=$(node -e "import('./tools/bake/cache.mjs').then((m) => console.log(m.inputHash(process.env.BAKE_SITE, false)))")" >> "$GITHUB_OUTPUT"
       - name: Restore the bake
         id: restore
         uses: actions/cache/restore@v4
         with:
-          path: baked
-          key: bake-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
+          path: baked/${{ matrix.site }}
+          key: bake-${{ matrix.site }}-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
           restore-keys: |
-            bake-${{ env.BAKE_MODE }}-
-            bake-full-
-      - name: Bake and build
-        run: npm run build
+            bake-${{ matrix.site }}-${{ env.BAKE_MODE }}-
+            bake-${{ matrix.site }}-full-
+      # Until each site has an entry of its own: the last one that held them all.
+      - name: Restore from the old common cache
+        if: steps.restore.outputs.cache-matched-key == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: baked
+          key: bake-full-none
+          restore-keys: bake-full-
+      - name: Bake
+        run: npm run bake -- --if-stale --strict
       - name: Save the bake
         if: steps.restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: baked
-          key: bake-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
+          path: baked/${{ matrix.site }}
+          key: bake-${{ matrix.site }}-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
+      - name: Hand the scene to the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: baked-${{ matrix.site }}
+          path: |
+            baked/${{ matrix.site }}
+            !baked/${{ matrix.site }}/*/light*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  build:
+    needs: [test, bake]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      DEPLOY: ${{ github.event_name != 'pull_request' }}
+      PROD: ${{ github.ref == 'refs/heads/main' && '--prod' || '' }}
+      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: baked-*
+          path: artifacts
+      - name: Put the scenes in place
+        run: mkdir -p baked && for d in artifacts/baked-*; do mv "$d" "baked/${d#artifacts/baked-}"; done && ls baked/*
+      - name: Build
+        run: npm run build
       - name: Report scene size
         run: ls -l dist/assets/*.glb && du -ch dist/assets/*.glb | tail -1
       - name: Deploy to Vercel

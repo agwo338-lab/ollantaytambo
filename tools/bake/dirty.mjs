@@ -123,12 +123,40 @@ export function diffCells(old, cur, { albedo = false, sizes = new Map() } = {}) 
 }
 
 /**
+ * The lowest point of the parts' surfaces in and next to each 4 m square, as
+ * a function of the square ((cx, cz) => y, Infinity where nothing stands):
+ * where a shadow has nothing left to fall on.
+ */
+export function receiverFloor(parts) {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const p of parts) {
+    const a = p.geometry.attributes.position.array;
+    for (let i = 0; i < a.length; i += 3) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); z0 = Math.min(z0, a[i + 2]); z1 = Math.max(z1, a[i + 2]); }
+  }
+  const at = (v) => Math.floor(v / CELL), X = at(x0) - 1, Z = at(z0) - 1, w = at(x1) - X + 2, h = at(z1) - Z + 2;
+  const low = new Float32Array(w * h).fill(Infinity);
+  for (const p of parts) {
+    const a = p.geometry.attributes.position.array, idx = p.geometry.index.array;
+    for (let t = 0; t < idx.length; t += 3) {
+      const i = idx[t] * 3, j = idx[t + 1] * 3, k = idx[t + 2] * 3, y = Math.min(a[i + 1], a[j + 1], a[k + 1]) - 0.01;
+      const cx1 = at(Math.max(a[i], a[j], a[k])) + 1, cz1 = at(Math.max(a[i + 2], a[j + 2], a[k + 2])) + 1;
+      for (let cz = at(Math.min(a[i + 2], a[j + 2], a[k + 2])) - 1; cz <= cz1; cz++) {
+        for (let cx = at(Math.min(a[i], a[j], a[k])) - 1, o = (cz - Z) * w + cx - X; cx <= cx1; cx++, o++) if (y < low[o]) low[o] = y;
+      }
+    }
+  }
+  return (cx, cz) => (cx < X || cz < Z || cx >= X + w || cz >= Z + h ? Infinity : low[(cz - Z) * w + cx - X]);
+}
+
+/**
  * Tests for receivers against a set of changed cells and the direction to
  * the sun S. `point(x, y, z, r)` is true when light at a point (or anywhere
  * within r of it) may differ; `column(x, z, y0, y1, r)` the same for any
- * height between y0 and y1.
+ * height between y0 and y1. `floor`: the lowest receiver of all; `lowest`:
+ * the lowest in a square (receiverFloor), which spares the index the squares
+ * a shadow passes over.
  */
-export function dirtyTester(dirty, S, { floor = 0, rMax = 2 } = {}) {
+export function dirtyTester(dirty, S, { floor = 0, rMax = 2, lowest = null } = {}) {
   // Each change as a box: its cell grown by its triangles' extent, over its
   // height range, with the reach of its effect on sky and bounce. Two
   // spatial indexes find the boxes near a point: by reach (sky and bounce)
@@ -143,14 +171,12 @@ export function dirtyTester(dirty, S, { floor = 0, rMax = 2 } = {}) {
   }));
   const h = Math.hypot(S[0], S[2]) || 1;
   const sx = S[0] / h, sz = S[2] / h, rise = S[1] / h; // per metre across the ground
+  const put = (index, i, cx, cz) => {
+    const k = keyOf(cx, cz), list = index.get(k);
+    if (!list) index.set(k, [i]); else if (list[list.length - 1] !== i) list.push(i);
+  };
   const add = (index, i, x0, x1, z0, z1) => {
-    for (let cz = Math.floor(z0 / CELL); cz <= Math.floor(z1 / CELL); cz++) {
-      for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
-        const k = keyOf(cx, cz);
-        const list = index.get(k);
-        if (!list) index.set(k, [i]); else if (list[list.length - 1] !== i) list.push(i);
-      }
-    }
+    for (let cz = Math.floor(z0 / CELL); cz <= Math.floor(z1 / CELL); cz++) for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) put(index, i, cx, cz);
   };
   const near = new Map(), shade = new Map();
   boxes.forEach((b, i) => {
@@ -160,8 +186,9 @@ export function dirtyTester(dirty, S, { floor = 0, rMax = 2 } = {}) {
     // Sweep the box's footprint away from the sun, in half-cell steps.
     const far = Math.max(0, (b.y1 + rMax - floor) / rise);
     for (let d = 0; ; d = Math.min(far, d + CELL / 2)) {
-      const ox = -sx * d, oz = -sz * d;
-      add(shade, i, b.x0 + ox - rMax, b.x1 + ox + rMax, b.z0 + oz - rMax, b.z1 + oz + rMax);
+      const ox = -sx * d, oz = -sz * d, top = b.y1 + 2 * rMax - rise * (d - 2 * CELL);
+      const cx0 = Math.floor((b.x0 + ox - rMax) / CELL), cx1 = Math.floor((b.x1 + ox + rMax) / CELL), cz1 = Math.floor((b.z1 + oz + rMax) / CELL);
+      for (let cz = Math.floor((b.z0 + oz - rMax) / CELL); cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) if (!lowest || top >= lowest(cx, cz)) put(shade, i, cx, cz);
       if (d >= far) break;
     }
   });
