@@ -1,0 +1,75 @@
+# Houses, free-standing walls and stairs of a sector's plan (part of fit.py; run by it, in its namespace).
+# A house is a rectangle: its bearing the mean of its fitted sides', each side at the outermost scanned face near the
+# sketched one (or, where only the room's face is seen, a wall's thickness outside it). A doorway is the gap in the
+# faces nearest its sketched place. Walls' tops are the scan's (the ruin's: the eaves stand in the note only).
+T0 = .8
+def heads(a, b, w=.9, inward=None):
+    """heights of what stands within w inside ab: 50th and 90th percentile"""
+    u = b-a; l = np.hypot(*u); u = u/l; n = np.array([-u[1], u[0]]); n = n if inward is None or n@(inward-a) > 0 else -n
+    P = a+u*np.arange(.2, l-.2, .1)[:, None, None]+n*np.arange(.15, w, .15)[None, :, None]; P = P.reshape(-1, 2)
+    h = hi[np.clip(((P[:, 1]+200)/R).astype(int), 0, hi.shape[0]-1), np.clip(((P[:, 0]+190)/R).astype(int), 0, hi.shape[1]-1)]; h = h[np.isfinite(h)]
+    return (round(float(np.percentile(h, 50)), 2), round(float(np.percentile(h, 90)), 2)) if len(h) > 5 else (None, None)
+named = {'ring': ring+[ring[0]], **{k: p for k, (p, _) in lines.items()}}
+def onto(k, p):
+    """the nearest point of a fitted line, and its direction there"""
+    best = None
+    for a, b in zip(named[k][:-1], named[k][1:]):
+        v = b-a; l = np.hypot(*v); t = np.clip((p-a)@v/l/l, 0, 1); q = a+v*t; d = np.hypot(*(p-q))
+        if best is None or d < best[0]: best = (d, q, v/l)
+    return best
+def faceAt(x, z): return got.get(int(lab[int(np.clip((z-z0)/R*Q, 0, H*Q-1)), int(np.clip((x-x0)/R*Q, 0, W*Q-1))]))
+out['houses'] = []
+for h in K.get('houses', []):
+    C = [np.array(c, float) for c in h['corners']]; mid = np.mean(C, 0); th = []; info = []
+    for i in range(4):
+        a, b = C[i], C[(i+1) % 4]
+        if str(i) in h.get('on', {}):
+            d, q, v = onto(h['on'][str(i)], (a+b)/2); info.append(('on', q, 1.)); th.append((np.arctan2(v[1], v[0])-i*np.pi/2, 20)); continue
+        L_, best = fit(a, b, .6), None
+        info.append((L_[2] and 'face', L_[0], L_[2])); 
+        if L_[2]: th.append((np.arctan2(L_[1][1], L_[1][0])-i*np.pi/2, L_[2]*np.hypot(*(b-a))))
+    w4 = sum(w*np.exp(4j*t) for t, w in th); base = np.angle(w4)/4; e0 = C[1]-C[0]; k = round((np.arctan2(e0[1], e0[0])-base)/(np.pi/2)); ang = base+k*np.pi/2
+    sp = max(abs(np.degrees((t-ang+np.pi/4) % (np.pi/2)-np.pi/4)) for t, w in th); sides = []
+    for i in range(4):
+        u = np.array([np.cos(ang+i*np.pi/2), np.sin(ang+i*np.pi/2)]); n = np.array([-u[1], u[0]]); n = n if n@((C[i]+C[(i+1) % 4])/2-mid) > 0 else -n
+        a, b = C[i], C[(i+1) % 4]; c = (a+b)/2; how = 'sketch'; off = c@n
+        if info[i][0] == 'on': off = info[i][1]@n; how = 'on '+h['on'][str(i)]
+        else:
+            l = np.hypot(*(b-a)); m, t, o, _ = cells(c-u*l/2+0, c+u*l/2, 1.3); o = np.stack([FX[m], FZ[m]], 1)@n-c@n
+            hh, ed = np.histogram(o, np.arange(-1.25, .75, .1), weights=np.ones(len(o))); cc = (ed[:-1]+ed[1:])/2; hh = np.convolve(hh, [1, 1, 1], 'same')/(l/R)
+            pk = [j for j in range(1, len(hh)-1) if hh[j] >= hh[j-1] and hh[j] > hh[j+1] and hh[j] > .22]
+            outer = [j for j in pk if -.45 < cc[j] < .5]; inner = [j for j in pk if -1.25 < cc[j] <= -.45]
+            if outer: j = max(outer, key=lambda j: hh[j]); sel = np.abs(o-cc[j]) < .2; off = c@n+float(np.median(o[sel])); how = 'outer face'
+            elif inner: j = max(inner, key=lambda j: hh[j]); sel = np.abs(o-cc[j]) < .2; off = c@n+float(np.median(o[sel]))+T0; how = 'inner face'
+        sides.append((u, n, off, how))
+    corner = lambda i, j: np.linalg.solve(np.array([sides[i][1], sides[j][1]]), [sides[i][2], sides[j][2]])
+    RC = [corner(3, 0), corner(0, 1), corner(1, 2), corner(2, 3)]; sz = [np.hypot(*(RC[(i+1) % 4]-RC[i])) for i in range(4)]; doors = []
+    for d in h.get('doors', []):
+        p = np.array(d['at'], float); i = min(range(4), key=lambda i: abs(p@sides[i][1]-sides[i][2])); a = RC[i]; u = sides[i][0]; s = (p-a)@u; o = dict(side=i, s=round(float(s), 2), width=d.get('width'), evidence=d.get('evidence', 'measured'))
+        if o['evidence'] == 'measured':
+            m, t, oo, l = cells(a, RC[(i+1) % 4], .45, 0); t = np.sort(np.r_[0, t, l]); gp = [(x, y) for x, y in zip(t[:-1], t[1:]) if y-x > .45 and abs((x+y)/2-s) < 1.2]
+            if gp: x, y = min(gp, key=lambda q: abs((q[0]+q[1])/2-s)); o.update(s=round(float((x+y)/2), 2), gap=round(float(y-x), 2))
+            else: o['evidence'] = 'inferred'; print(f"  {h['id']}: no gap found at the doorway {d['at']}")
+        doors.append(o)
+    tops = [heads(RC[i], RC[(i+1) % 4], .9, mid) for i in range(4)]; fc = faceAt(*mid); y = h.get('y') or next((f['y'] for f in F if f['name'] == fc), None)
+    o = dict(id=h['id'], label=h['label'], form=h.get('form', 'house'), ring=[[round(float(v), 3) for v in c] for c in RC], sides=[s[3] for s in sides], thickness=h.get('thickness', T0), doors=doors, open=h.get('open', []), tops=tops, face=fc, y=y, note=h.get('note'))
+    if h.get('pillars'): o['pillars'] = h['pillars']
+    out['houses'].append(o)
+    print(f"  {h['id']:4s} {sz[0]:.1f} x {sz[1]:.1f} m, sides within {sp:.1f} deg, moved up to {max(np.hypot(*(a-b)) for a, b in zip(C, RC)):.2f} m; {', '.join(o['sides'])}; floor {y} ({fc}); tops {[t[1] and round(t[1]-(y or 0), 1) for t in tops]}; doors {[(d['side'], d['s'], d.get('gap'), d['evidence']) for d in doors]}")
+out['free'] = []
+for w in K.get('free', []):
+    p = [np.array(q, float) for q in w['points']]
+    if 'on' in w: p = [onto(w['on'], q)[1] for q in p]; s = 1.; inward = np.array(w['toward'], float); a, b = p[0], p[-1]; off = [0, w.get('thickness', T0)]; n = np.array([-(b-a)[1], (b-a)[0]]); off = off if n@(inward-a) > 0 else [-off[1], 0]
+    else: (p, s) = polyline(w['points']); s = s[0]; a, b = p[0], p[-1]; inward = None; t = w.get('thickness', .7)/2; off = [-t, t]
+    c = (a+b)/2; hh = heads(a, b, .8, inward) if 'on' in w else tuple(max(filter(None, q), default=None) for q in zip(heads(a, b, .5), heads(b, a, .5)))
+    top_ = w.get('top') or hh[1]; out['free'].append(dict(name=w['name'], points=[[round(float(v), 3) for v in q] for q in p], offsets=[round(float(v), 2) for v in off], top=top_, seen=s))
+    print(f"  wall {w['name']:20s} {np.hypot(*(b-a)):5.1f} m, top {hh}")
+out['stairs'] = []
+for st in K.get('stairs', []):
+    p = np.array(st['points'], float); L = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; prof = []
+    for s in np.arange(0, L[-1]+.01, .5):
+        i = min(len(p)-2, np.searchsorted(L, s, 'right')-1); d = (p[i+1]-p[i])/(L[i+1]-L[i]); c = p[i]+d*(s-L[i]); n = np.array([-d[1], d[0]]); q = c+n*np.arange(-.6, .61, .1)[:, None]
+        q = np.concatenate([q-d*.1, q, q+d*.1]); h = lo[((q[:, 1]+200)/R).astype(int), ((q[:, 0]+190)/R).astype(int)]; h = h[np.isfinite(h)]
+        if len(h) > 6: prof.append([round(float(s), 2), round(float(np.median(h)), 2)])
+    o = dict(name=st['name'], points=p.tolist(), width=st['width'], against=st.get('against'), profile=prof, note=st.get('note')); out['stairs'].append(o)
+    print(f"  stair {st['name']}: {L[-1]:.1f} m, {prof[0]} .. {prof[-1]}")
