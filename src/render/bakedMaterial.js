@@ -930,7 +930,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
             c = mix(c, stone, 0.8 * rock);
           }
         }
-        tilt = 0.0;
+        tilt = -(g.x * sunDir.x + g.y * sunDir.z) * up;
         return c;
       }
       // The texture holds the signed distance to the nearest shadow edge
