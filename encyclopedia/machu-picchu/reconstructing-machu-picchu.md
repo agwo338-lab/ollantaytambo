@@ -161,7 +161,13 @@ long. The five windows in the wall between the plaza and the group are
 placed and sized from the scan, and the granite beside the stair, which two
 photographs also show,[^leclercq][^pululante] has the scan's surface. The
 levels of its faces lie within 0.04 m of the scan's at the median and its
-ground within 0.17 m. Roofs, plaster and the heads of walls the scan shows
+ground within 0.17 m. The second area, 0.20 ha directly south of it, holds
+the Plaza del Pisonay, the terrace, lane and platform west of the plaza, and
+four houses behind the long wall above them; its levels lie within 0.05 m of
+the scan's at the median and its ground within 0.14 m. The scan sees little
+of the floors of the houses and yards there, whose levels are inferred from
+the walls and terraces beside them. About fifteen niches that the scan shows
+in the plaza's east wall are not built. Roofs, plaster and the heads of walls the scan shows
 broken follow the evidence for Inca building in general, as elsewhere.
 
 ### Wall network
