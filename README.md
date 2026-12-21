@@ -43,6 +43,8 @@ group and moment, `baked/<site>/<moment>/<group>.glb`, plus
 region), `?moment=<id>` the moment.
 
 Append `#stats` to the URL for frame time, the scene pass's GPU time (median and minimum over half a second; Chrome and Edge, where the browser offers `EXT_disjoint_timer_query_webgl2`), its CPU submission time, draw calls, triangles and the drawing-buffer size. Compare builds by the GPU minimum at the same place and view, with other GPU work closed. `?depth=standard` switches the reversed depth buffer off for comparisons; `?noise=tex` takes the surface patterns' noise from a texture instead of a sine hash (on trial).
+Open `#bench` to time this machine's graphics card: six still views, each with both kinds of noise, shown as a table once everything has loaded.
+A still view is not redrawn (`?idle=0` draws every frame; `#stats` and `?res=fixed` do too), and tiles behind the mountains are not drawn (`?horizon=0` draws them).
 
 ## Controls
 

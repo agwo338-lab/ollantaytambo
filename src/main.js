@@ -20,6 +20,7 @@ import { createLandmarks } from './landmarks.js';
 import { createAndesMap } from './map/andesMap.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 import { createWorld, FRAME, REGION } from './world.js';
+import { castFirst } from './cast.js';
 // Terrain v2's sources live beside its code until v2 becomes the default (src/shared/terrain2/sources.js).
 const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES };
 
@@ -39,6 +40,18 @@ renderer.setPixelRatio(DPR);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // Lighting and tone mapping are baked into the vertex colours.
 renderer.toneMapping = THREE.NoToneMapping;
+// Tiles are drawn nearest first, whatever their material, so that what lies
+// behind them fails the depth test before it is shaded: with most of the
+// cost in the surface patterns, a changed program costs less than a hidden
+// pixel. Things without a tile (the sky, terrain v2's rings) keep three's order after them.
+const toEye = (o) => o.userData.at?.distanceToSquared(camera.position) ?? Infinity;
+renderer.setOpaqueSort((a, b) => {
+  if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
+  if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
+  const da = toEye(a.object), db = toEye(b.object);
+  if (da !== db) return da < db ? -1 : 1;
+  return a.material.id - b.material.id || a.z - b.z || a.id - b.id;
+});
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -104,7 +117,7 @@ const down = new THREE.Vector3(0, -1, 0);
 const origin = new THREE.Vector3();
 function groundAt(x, z, fromY) {
   raycaster.set(origin.set(x, fromY, z), down);
-  const hit = raycaster.intersectObjects(colliders, false)[0];
+  const hit = castFirst(raycaster, colliders);
   return hit ? hit.point.y : null;
 }
 
@@ -131,7 +144,7 @@ function collide(x, y, z, dx, dz) {
       side.set(x - dir.z * o, y + h, z + dir.x * o);
       sideRay.set(side, dir);
       sideRay.far = d + r;
-      const hit = sideRay.intersectObjects(nearSolids, false)[0];
+      const hit = castFirst(sideRay, nearSolids);
       if (hit) allowed = Math.min(allowed, Math.max(0, hit.distance - r));
     }
   }
@@ -259,7 +272,7 @@ function updateLookAt(now) {
   if (now - lastPick < 150) return;
   lastPick = now;
   picker.setFromCamera(centre, camera);
-  const hit = picker.intersectObjects(pickables, false)[0];
+  const hit = castFirst(picker, pickables);
   const d = hit ? featureOf(hit) : null;
   if (d === lookedAt) return;
   lookedAt = d;
@@ -295,7 +308,7 @@ const inRing = (r, x, z) => {
 };
 function articleAt({ x, y, z }) {
   raycaster.set(origin.set(x, y + 0.5, z), down);
-  const hit = raycaster.intersectObjects(colliders, false)[0];
+  const hit = castFirst(raycaster, colliders);
   const below = hit ? featureOf(hit) : null;
   const rec = world.active;
   const p = world.toLocal(rec, x, z);
@@ -344,7 +357,7 @@ window.addEventListener('resize', () => {
 // steps (down to 60% of the screen's density) and grows back when there is
 // headroom, measured over half a second at a time.
 // ?res=fixed leaves the density alone (screenshots and timings, tools/review/).
-const resolution = { scale: 1, frames: 0, time: 0, hold: 0 };
+const resolution = { scale: 1, frames: 0, time: 0, hold: 0, keep: 0, full: Infinity };
 const FIXED_RES = new URLSearchParams(location.search).get('res') === 'fixed';
 function adaptResolution(dt) {
   if (FIXED_RES) return;
@@ -359,17 +372,29 @@ function adaptResolution(dt) {
   // going down (so it does not swing between two scales).
   const now = performance.now();
   let next = resolution.scale;
-  if (ms > 24) { next = Math.max(0.6, resolution.scale - 0.1); resolution.fast = 0; resolution.hold = now + 10000; }
+  if (ms > 24) {
+    // Fewer pixels help only where pixels are the limit. When the smallest
+    // buffer is no faster than the full one was (a display or a battery
+    // saver capped at 30 Hz, a busy processor), the sharpness comes back and
+    // stays for five minutes.
+    if (resolution.scale === 1) resolution.full = ms;
+    if (now < resolution.keep) return;
+    if (resolution.scale > 0.6) next = Math.max(0.6, resolution.scale - 0.1);
+    else if (ms > 0.9 * resolution.full) { next = 1; resolution.keep = now + 300000; }
+    resolution.fast = 0; resolution.hold = now + 10000;
+  }
   else if (ms < 14 && now > resolution.hold) { resolution.fast = (resolution.fast || 0) + 1; if (resolution.fast >= 8) { next = Math.min(1, resolution.scale + 0.05); resolution.fast = 0; } }
   else resolution.fast = 0;
   if (next !== resolution.scale) { resolution.scale = next; renderer.setPixelRatio(DPR * next); }
 }
 // Five times a second: each tile shows the level for its distance (from the
-// camera to its bounds), or nothing beyond its cull distance.
+// camera to its bounds), or nothing beyond its cull distance or behind the
+// land (src/render/horizon.js; ?horizon=0 draws those too).
+const HORIZON = new URLSearchParams(location.search).get('horizon') !== '0';
 let lastCull = 0;
 function placeTile(t) {
   const d = t.centre.distanceTo(camera.position) - t.radius;
-  let shown = d < t.cull && !t.pending ? 0 : -1;
+  let shown = d < t.cull && !t.pending && !(HORIZON && world.horizon.hides(t.box)) ? 0 : -1;
   if (shown === 0) for (let i = 1; i < t.levels.length; i++) if (d >= t.levels[i].far) shown = i;
   for (let i = 0; i < t.levels.length; i++) t.levels[i].o.visible = i === shown;
 }
@@ -397,8 +422,10 @@ function updateTiles(now) {
   revealTiles();
   if (now - lastCull < 200) return;
   lastCull = now;
+  const p = player.position, eye = camera.position;
+  // The eye is taken higher by what it may move before the next update.
+  if (HORIZON) world.horizon.update(eye.x, eye.y, eye.z, 4 + 0.4 * Math.hypot(player.velocity.x, player.velocity.y, player.velocity.z));
   for (const t of tiles.values()) placeTile(t);
-  const p = player.position;
   nearSolids = solids.filter((s) => s.centre.distanceTo(p) - s.radius < REACH).map((s) => s.o);
 }
 
@@ -511,18 +538,38 @@ function updateTravel(now) {
   }
 }
 
+// Nothing in the scene moves by itself, so a frame that would repeat the last
+// one is not drawn: once the view, the exposure and the loading have rested
+// for a second, the canvas keeps its picture and the GPU sleeps, but for one
+// frame every half second (which catches anything not watched here).
+// ?idle=0 draws every frame, as do #stats and ?res=fixed, which measure them.
+const REST = !FIXED_RES && !location.hash.includes('stats') && new URLSearchParams(location.search).get('idle') !== '0';
+const lastView = new THREE.Matrix4(), lastProjection = new THREE.Matrix4();
+let rested = 0, lastExposure = 0, lastDrawn = 0;
+const wake = () => { rested = 0; };
+for (const type of ['resize', 'keydown', 'pointerdown', 'visibilitychange']) window.addEventListener(type, wake, true);
+function resting(dt, now) {
+  const exposure = sky.material.uniforms.exposure.value;
+  const same = lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix) && exposure === lastExposure;
+  rested = same && !world.changed && !mapDirty && !world.busy() ? rested + dt : 0;
+  lastView.copy(camera.matrixWorld); lastProjection.copy(camera.projectionMatrix); lastExposure = exposure;
+  if (rested > 1 && now - lastDrawn < 500) return true;
+  lastDrawn = now;
+  return false;
+}
+
 // Motion is stepped by the animation frame's own timestamp (when the frame
 // began, in step with the display), not the time this callback happens to
 // run, which wanders with the work before it and made motion uneven.
 let lastFrame = null;
 let wasFlying = false;
-renderer.setAnimationLoop((time) => {
+function frame(time) {
   const frameStart = performance.now();
   renderer.info.reset();
   const raw = lastFrame === null ? 1 / 60 : Math.max(0, (time - lastFrame) / 1000);
   lastFrame = time;
   const dt = Math.min(raw, 0.05);
-  adaptResolution(raw);
+  if (rested <= 1) adaptResolution(raw); // frames not drawn say nothing about drawing
   // Flight ends on landing (in stepPlayer) or by a double-tap of Space
   // between frames: compare with the last frame's state.
   if (arrival) holdArrival(frameStart);
@@ -566,14 +613,45 @@ renderer.setAnimationLoop((time) => {
     });
   }
   updateTiles(performance.now());
+  camera.updateMatrixWorld(); // the labels are placed by it
+  landmarks.update(camera, window.innerWidth, window.innerHeight);
+  if (REST && resting(raw, frameStart)) return;
   stats?.begin();
   renderer.render(scene, camera);
   stats?.end();
   adaptation?.update(dt);
-  landmarks.update(camera, window.innerWidth, window.innerHeight);
   minimap.draw(renderer, player.position.x, player.position.z, player.yaw, player.flying);
   stats?.update();
-});
+}
+renderer.setAnimationLoop(frame);
+
+// #bench: times the drawing on this machine, once everything has loaded
+// (src/render/bench.js), and shows the figures.
+if (location.hash.includes('bench')) {
+  const settled = setInterval(async () => {
+    if (world.busy()) return;
+    clearInterval(settled);
+    renderer.setAnimationLoop(null);
+    overlay.classList.add('hidden');
+    renderer.setPixelRatio(DPR);
+    const { runBench } = await import('./render/bench.js');
+    window.__bench = await runBench({
+      renderer, groundAt, start: spawn, materials: () => world.materials(),
+      draw: () => { renderer.info.reset(); renderer.render(scene, camera); },
+      show(x, y, z, yaw, pitch) {
+        camera.position.set(x, y, z);
+        camera.rotation.set(pitch, yaw, 0);
+        camera.updateMatrixWorld();
+        sky.position.copy(camera.position);
+        sky.updateMatrixWorld();
+        world.frame(camera, renderer);
+        if (HORIZON) world.horizon.update(x, y, z, 4);
+        for (const t of tiles.values()) placeTile(t);
+      },
+    });
+    renderer.setAnimationLoop(frame);
+  }, 500);
+}
 
 // For automated checks and console poking.
 window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation, world, travelTo, andesMap, toggleMap };

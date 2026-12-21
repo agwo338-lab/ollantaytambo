@@ -10,6 +10,7 @@
 // plaza); for Machu Picchu each entry names its source.
 
 import * as THREE from 'three';
+import { castFirst } from './cast.js';
 import { SITE, lonLatToScene } from './shared/config.js';
 
 // Per site. rank: lower wins when labels overlap. near: closer than this (m)
@@ -94,7 +95,7 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
     const d = dir.length();
     ray.set(eye, dir.divideScalar(d));
     ray.far = d - 2;
-    return ray.intersectObjects(colliders, false).length > 0;
+    return castFirst(ray, colliders, true) !== null;
   }
 
   function show(it, on, x, y, opacity) {

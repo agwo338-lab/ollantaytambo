@@ -1,0 +1,149 @@
+{
+ "note": "Places that load the renderer differently, for cost.mjs: Ollantaytambo's set, and Machu Picchu on foot and from the air.",
+ "views": [
+  {
+   "name": "town-grid-oblique",
+   "x": -60,
+   "z": 80,
+   "up": 70,
+   "look": [
+    50,
+    -120
+   ],
+   "note": "the town's grid of kanchas from the south-west",
+   "site": "ollantaytambo"
+  },
+  {
+   "name": "town-street",
+   "x": 9,
+   "z": 8,
+   "look": [
+    57,
+    -104
+   ],
+   "note": "a street of the grid from its south end, looking north-north-east",
+   "site": "ollantaytambo"
+  },
+  {
+   "name": "main-plaza",
+   "x": 65,
+   "z": -105,
+   "look": [
+    -417.2,
+    -82.9
+   ],
+   "note": "the main plaza, looking west to the Temple Hill",
+   "site": "ollantaytambo"
+  },
+  {
+   "name": "temple-hill-oblique",
+   "x": -250,
+   "z": 10,
+   "up": 130,
+   "look": [
+    -417.2,
+    -82.9
+   ],
+   "note": "the Temple of the Sun on its hill, from over the Mañaraki plaza",
+   "site": "ollantaytambo"
+  },
+  {
+   "name": "manaraki-plaza",
+   "x": -243.8,
+   "z": -60,
+   "look": [
+    -255.7,
+    -214.5
+   ],
+   "note": "the Mañaraki plaza, looking north to the Pumatallis terraces",
+   "site": "ollantaytambo"
+  },
+  {
+   "name": "pumatallis-terraces",
+   "x": -180,
+   "z": -110,
+   "up": 25,
+   "look": [
+    -255.7,
+    -214.5
+   ],
+   "note": "the Pumatallis terraces from the south-east",
+   "site": "ollantaytambo"
+  },
+  {
+   "name": "pinkuylluna-storehouses",
+   "x": 165,
+   "z": -175,
+   "up": 30,
+   "look": [
+    241.6,
+    -204.6
+   ],
+   "note": "the Pinkuylluna storehouses on the slope above the town",
+   "site": "ollantaytambo"
+  },
+  {
+   "name": "mainplaza-o1",
+   "x": 32.5,
+   "z": -56.0,
+   "up": 23.6,
+   "yaw": 0.524,
+   "pitch": -0.42,
+   "site": "machu-picchu"
+  },
+  {
+   "name": "mainplaza-eye",
+   "x": 25.6,
+   "z": -104.0,
+   "up": 3.3,
+   "yaw": 2.094,
+   "pitch": -0.05,
+   "site": "machu-picchu"
+  },
+  {
+   "name": "inti-eye",
+   "x": -34.4,
+   "z": -49.0,
+   "up": 3.3,
+   "yaw": 2.094,
+   "pitch": -0.05,
+   "site": "machu-picchu"
+  },
+  {
+   "name": "eastgroup-eye",
+   "x": 110.6,
+   "z": -79.0,
+   "up": 3.3,
+   "yaw": 2.094,
+   "pitch": -0.05,
+   "site": "machu-picchu"
+  },
+  {
+   "name": "royal-eye",
+   "x": 85.6,
+   "z": 81.0,
+   "up": 3.3,
+   "yaw": 2.094,
+   "pitch": -0.05,
+   "site": "machu-picchu"
+  },
+  {
+   "name": "guard-o1",
+   "x": 152.5,
+   "z": 264.0,
+   "up": 23.6,
+   "yaw": 0.524,
+   "pitch": -0.42,
+   "site": "machu-picchu"
+  },
+  {
+   "name": "guard-eye",
+   "x": 145.6,
+   "z": 216.0,
+   "up": 3.3,
+   "yaw": 2.094,
+   "pitch": -0.05,
+   "site": "machu-picchu"
+  }
+ ]
+}

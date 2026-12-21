@@ -33,6 +33,24 @@ export function createAdaptation(renderer, { exposure, toe }, apply, {
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
   const data = new Uint8Array(bytes);
   let pending = null; // { sync, exposure }
+  // A multisampled canvas is resolved whole for every read of it, so with
+  // one read per block a reading cost 35 resolves in one frame: there the
+  // frame is copied once into a plain buffer and the blocks read from that.
+  const copy = gl.getContextAttributes()?.antialias ? { fb: gl.createFramebuffer(), rb: gl.createRenderbuffer(), w: 0, h: 0 } : null;
+  function copyFrame(w, h) {
+    if (copy.w !== w || copy.h !== h) {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, copy.rb);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, copy.fb);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, copy.rb);
+      copy.w = w; copy.h = h;
+    }
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, copy.fb);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, copy.fb);
+  }
 
   // Display value (sRGB byte) back to scene radiance: sRGB decode, then the
   // inverse of the tone curve (tonemap.js), then of the exposure.
@@ -47,7 +65,8 @@ export function createAdaptation(renderer, { exposure, toe }, apply, {
 
   function read() {
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    if (copy) copyFrame(w, h);
+    else gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);
     let k = 0;
     for (let j = 0; j < GRID[1]; j++) {
@@ -57,6 +76,7 @@ export function createAdaptation(renderer, { exposure, toe }, apply, {
       }
     }
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); // as the renderer left it (both targets)
     pending = { sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), exposure: current };
     gl.flush();
   }

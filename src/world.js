@@ -11,7 +11,8 @@
 // lighting and materials; vertices stay in their scene's own coordinates and
 // three.js places them.
 import * as THREE from 'three';
-import { bakeDir, memberTile, regionOf, SITE, SITES, siteFrame, TERRAIN_V2 } from './shared/config.js';
+import { bakeDir, memberTile, regionBox, regionOf, SITE, SITES, siteFrame, TERRAIN_V2 } from './shared/config.js';
+import { createHorizon } from './render/horizon.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
@@ -58,6 +59,9 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   const records = new Map();
   const tiles = new Map(); // `${scene}/${group}/${part}/${tile}` -> { levels, centre, radius, cull }
   const colliders = [], solids = [], pickables = [];
+  // What the land hides (src/render/horizon.js), from every scene's terrain.
+  const horizon = createHorizon(REGION ? regionBox(REGION) : { x0: -SITE.extent / 2, x1: SITE.extent / 2, z0: -SITE.extent / 2, z1: SITE.extent / 2 }, CURVATURE);
+  const bounds = new THREE.Box3();
   let exposure = null, evidenceMix = 0;
 
   ids.forEach((id, k) => {
@@ -126,6 +130,17 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     return rec.materials.get(key);
   }
 
+  // The scenes are placed by an offset and a scale alone, and so are their
+  // quantized tiles, whose positions are read as stored (normalized integers).
+  function addToHorizon(o, box) {
+    const a = o.geometry.getAttribute('position'), e = o.matrixWorld.elements;
+    const array = a.isInterleavedBufferAttribute ? a.data.array.subarray(a.offset) : a.array;
+    const unit = !a.normalized ? 1 : 1 / { Int16Array: 32767, Uint16Array: 65535, Int8Array: 127, Uint8Array: 255 }[array.constructor.name];
+    // The mesh is a grid: its spacing follows from its area and count.
+    const spacing = Math.sqrt(((box.x1 - box.x0) * (box.z1 - box.z0)) / a.count);
+    horizon.add(array, a.isInterleavedBufferAttribute ? a.data.stride : a.itemSize, { x: e[0] * unit, y: e[5] * unit, z: e[10] * unit }, { x: e[12], y: e[13], z: e[14] }, spacing);
+  }
+
   // collide: 'ground' meshes carry the player; 'solid' ones also block
   // sideways movement. Every full-detail tile gets a bounds tree, built in
   // workers; ground and buildings join collision once theirs is ready.
@@ -170,10 +185,16 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       if (!t) {
         o.geometry.computeBoundingSphere();
         const s = o.geometry.boundingSphere;
-        tiles.set(id, (t = { levels: [], centre: s.center.clone().applyMatrix4(o.matrixWorld), radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity }));
+        const centre = s.center.clone().applyMatrix4(o.matrixWorld);
+        o.geometry.computeBoundingBox();
+        bounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        tiles.set(id, (t = { levels: [], centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity,
+          box: { x0: bounds.min.x, x1: bounds.max.x, z0: bounds.min.z, z1: bounds.max.z, top: bounds.max.y } }));
         entry.tiles.push(id);
       }
       t.levels[lod] = { o, far };
+      o.userData.at = t.centre; // the draw order goes by it (src/main.js)
+      if (lod === 0 && group === 'terrain' && o.userData.collide === 'ground') addToHorizon(o, t.box);
       if (streamed) {
         o.visible = false;
         if (!t.pending) { t.pending = true; t.bytes = 0; held.push(t); }
@@ -277,7 +298,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   const corridor = REGION ? records.get(REGION.id) ?? null : null;
 
   const world = {
-    records, tiles, colliders, solids, pickables, home, corridor,
+    records, tiles, colliders, solids, pickables, home, corridor, horizon,
     /** Set when groups come or go (the minimap redraws). */
     changed: false,
     /** Streamed tiles held back until the viewer lets them be drawn (`pending`, `bytes`), after their group's shadow textures ({ texture, bytes }). */

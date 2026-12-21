@@ -239,6 +239,14 @@ layout.
   the town centre (13.2581° S, 72.2633° W). Convert with `lonLatToScene` /
   `sceneToLonLat` in `src/shared/config.js`.
 - Dates before 1582 are Julian. `src/shared/sun.js` handles both calendars.
+- What the viewer draws: of each tile the level for its distance, nothing
+  where the land hides it (`src/render/horizon.js`: the horizon over every
+  scene's terrain, five times a second; it must err towards drawing), nearest
+  tiles first (`setOpaqueSort` in `src/main.js`), and no frame at all while
+  nothing changes (`resting`). Rays go through `castFirst` (`src/cast.js`).
+  Development machines have no graphics card: judge changes by
+  `tools/review/cost.mjs` (draws, triangles, fragments shaded, memory), and
+  let shader patterns return early once they have faded to their mean.
 - Player movement is Minecraft-like and lives in `src/player/physics.js` as
   pure functions; keep it DOM-free and covered by `tests/physics.test.js`.
   Flying altitude must stay exactly constant without vertical input.

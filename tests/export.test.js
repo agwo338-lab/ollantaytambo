@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHorizon } from '../src/render/horizon.js';
 import { packRGBE, quantize, tileMesh, unpackRGBE } from '../tools/bake/export.mjs';
 
 // A 4×1 strip of quads along x, 1 m apart, with colours = vertex id.
@@ -167,4 +168,37 @@ test('the far level\'s instance ranges never overlap and are given back whole', 
     assert.equal(S.end, end);
   }
   assert.throws(() => { const [start] = held.values().next().value; S.free(start, 1); S.free(start, 1); });
+});
+
+test('the horizon never hides ground that the eye can see', () => {
+  // Rough ground on a 50 m grid; every tile's vertices are checked by
+  // walking the line of sight over the same surface.
+  const n = 121, step = 50, k = 6.8e-8;
+  const h = (x, z) => 300 * Math.sin(x / 700) * Math.cos(z / 900) + 120 * Math.sin(x / 170 + z / 310) + 25 * Math.sin(x / 61) * Math.sin(z / 53);
+  const height = Array.from({ length: n * n }, (_, i) => h((i % n) * step, Math.floor(i / n) * step));
+  const surface = (x, z) => { // the drawn triangles, split along c + r
+    const c = Math.min(n - 2, Math.floor(x / step)), r = Math.min(n - 2, Math.floor(z / step)), u = x / step - c, v = z / step - r, i = r * n + c;
+    return u + v <= 1 ? height[i] + u * (height[i + 1] - height[i]) + v * (height[i + n] - height[i])
+      : height[i + n + 1] + (1 - u) * (height[i + n] - height[i + n + 1]) + (1 - v) * (height[i + 1] - height[i + n + 1]);
+  };
+  const horizon = createHorizon({ x0: 0, x1: n * step, z0: 0, z1: n * step }, k);
+  horizon.add(Float32Array.from(height.flatMap((y, i) => [(i % n) * step, y, Math.floor(i / n) * step])), 3, { x: 1, y: 1, z: 1 }, { x: 0, y: 0, z: 0 }, step);
+  let hidden = 0;
+  for (const [ex, ez, up] of [[3010, 2990, 1.6], [820, 5130, 1.6], [4400, 1210, 60]]) {
+    const ey = surface(ex, ez) + up;
+    horizon.update(ex, ey, ez, 0);
+    for (let r = 0; r < n - 1; r += 6) for (let c = 0; c < n - 1; c += 6) {
+      const at = [];
+      for (let j = 0; j <= 6; j++) for (let i = 0; i <= 6; i++) at.push([(c + i) * step, height[(r + j) * n + c + i], (r + j) * step]);
+      if (!horizon.hides({ x0: c * step, x1: (c + 6) * step, z0: r * step, z1: (r + 6) * step, top: Math.max(...at.map((p) => p[1])) })) continue;
+      hidden++;
+      for (const [x, y, z] of at) {
+        const d = Math.hypot(x - ex, z - ez), to = y - d * d * k - ey;
+        let seen = true;
+        for (let s = 5; s < d - 5 && seen; s += 5) seen = surface(ex + ((x - ex) * s) / d, ez + ((z - ez) * s) / d) - s * s * k - ey <= (to * s) / d;
+        assert.ok(!seen, `hid a visible point at ${x}, ${z}`);
+      }
+    }
+  }
+  assert.ok(hidden > 200, `${hidden} tiles hidden`);
 });
