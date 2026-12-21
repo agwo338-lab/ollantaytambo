@@ -128,7 +128,7 @@ export function llaqtaParts({ area }) {
   const grassy = (x, z, k, earth = WORN) => mix3(earth, SW, smooth((wearAt(x, z) - patchQ(1 - k)) / edge + 0.5));
   // The Sacred Plaza (P.cover.sacred): the face of the wall network holding its node is packed earth.
   const SACRED = (() => { const [lon, lat] = P.cover.sacred; return lonLatToScene(lon, lat); })();
-  const FILL = mix3(LC.bareSoil, P.albedo.granite, 1 / 3);
+  const FILL = scale3(mix3(LC.bareSoil, P.albedo.granite, P.cover.sacred[3]), P.cover.sacred[2]);
   const sacredFaces = new WeakMap();
   const isSacred = (f) => {
     if (!sacredFaces.has(f)) sacredFaces.set(f, !!f.rings && inRings(f.rings, SACRED.x, SACRED.z));

@@ -66,15 +66,48 @@ leave the rock beneath showing in the median.
 
 Each cover has a base albedo, the median June reflectance of that cover in the
 imagery. These are 10 m averages that include the shadows of tussocks, shrubs
-and stones, which the [baked lighting](baked-lighting.md) cannot resolve:
+and stones, which the [baked lighting](baked-lighting.md) cannot resolve.
 
-| Cover | Red | Green | Blue |
+Sentinel-2's red, green and blue bands (B04, B03 and B02, centred near 665,
+560 and 490 nm) are not the primaries of the sRGB colour space in which the
+model's colours are stored. For a smooth spectrum such as soil or rock the
+two nearly agree, but a green leaf reflects little in the red band, which
+falls in the chlorophyll absorption trough, and much more in the orange and
+yellow that the eye's red response also takes in: for green grass the sRGB
+red is about 1.5 times B04, the green 0.88 times B03 and the blue 0.65 times
+B02.[^usgs] The vegetated covers are therefore converted rather than used as
+the bands read them. Each cover's three band values are unmixed, by
+non-negative least squares on the members' own Sentinel-2 band values, into
+laboratory spectra of a closed canopy of green leaves (grass, broadleaf or
+evergreen shrub leaves, taken through an isotropic multiple-scattering
+canopy), dry grass litter and brown soil;[^usgs][^ecostress] each member's
+colour is computed with the CIE 1931 standard observer under illuminant D65,
+and the cover's colour is the same mixture of them. Bare soil, rock and snow
+are left as measured.
+
+| Cover | Bands (B04, B03, B02) | Linear sRGB | Mixture |
 |---|---|---|---|
-| Field stubble | 0.094 | 0.081 | 0.053 |
-| Bare field soil | 0.130 | 0.103 | 0.075 |
-| Slope grass, 2,800–3,900 m | 0.072 | 0.061 | 0.045 |
-| Shrubland | 0.045 | 0.044 | 0.032 |
-| Rock | 0.100 | 0.087 | 0.072 |
+| Field stubble | 0.094, 0.081, 0.053 | 0.095, 0.074, 0.034 | grass 0.39, litter 0.32, soil 0.06 |
+| Green irrigated plots | 0.042, 0.057, 0.030 | 0.050, 0.051, 0.018 | grass 0.80, litter 0.06, soil 0.06 |
+| Slope grass, 2,800–3,900 m | 0.072, 0.061, 0.045 | 0.072, 0.056, 0.030 | grass 0.26, litter 0.29 |
+| Puna grassland | 0.074, 0.061, 0.042 | 0.074, 0.056, 0.027 | grass 0.21, litter 0.29 |
+| Shrubland | 0.045, 0.044, 0.032 | 0.050, 0.040, 0.022 | shrub 0.22, litter 0.14 |
+| Montane forest (Machu Picchu) | 0.024, 0.034, 0.019 | 0.023, 0.030, 0.013 | broadleaf 0.34, litter 0.04, soil 0.02; canopy's hue |
+| Bare field soil | 0.130, 0.103, 0.075 | as measured | |
+| Rock (Ollantaytambo) | 0.100, 0.087, 0.072 | as measured | |
+
+The mixture shares are fractions of each member's reflectance, not of area:
+shade within a pixel lowers them all. The converted covers are less green
+and more yellow than the bands suggest, because the satellite's red band
+misses the light a leaf reflects between 580 and 640 nm; in the dry season
+the slopes' grass is a mixture of green blades and cured litter. The forest's
+red is higher than a canopy of green leaves gives at its green, from bark,
+epiphytes, dead leaves and the shade between crowns, or from a residual of
+the atmospheric correction over a dark target, which the unmixing cannot
+tell apart. Since the forest, like a lawn, is mostly seen across its canopy
+rather than down through its gaps, it keeps the unmixed green but takes the
+hue of the closed canopy of leaves. Soil itself would read about a quarter less blue in sRGB than in
+B02; bare ground is not yet converted.
 
 Fields take a shade between bare soil, stubble and a few green plots according
 to the June vegetation index of the modern field in the same place, so the
@@ -152,8 +185,12 @@ apply there, and the mapping is different:
 | Anything but water and bare rock inside the outline of the archaeological site | Worked terraces |
 | Grassland, shrubland, cropland outside the site | As today |
 
-The forest takes its albedo, about (0.024, 0.034, 0.019), from the median of
-the tree cells in the imagery. Because the elevation model records the top of
+The forest takes its albedo from the median of the tree cells in the
+imagery, (0.024, 0.034, 0.019) in the bands and (0.023, 0.030, 0.013) in
+linear sRGB. Bare rock, which ESA WorldCover maps on the cliffs of Huayna
+Picchu, Putucusi and the gorge, takes the colour of the weathered granite
+(see [terrain model](terrain-model.md)) rather than the warmer rock and scree
+of Ollantaytambo. Because the elevation model records the top of
 the canopy, the forest's surface is its crowns; no individual trees are
 placed at Machu Picchu, and the crown correction of the valley floor is not
 applied. Inside the site the colour of today's lawns is not used.
@@ -175,6 +212,8 @@ applied. Inside the site the colour of today's lawns is not used.
 [^worldcover]: Zanaga, D. et al. (2022). *ESA WorldCover 10 m 2021 v200*. Zenodo. https://doi.org/10.5281/zenodo.7254221. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
 [^earthsearch]: Element 84. Earth Search STAC catalogue, collection `sentinel-2-l2a`. https://earth-search.aws.element84.com/v1. Contains modified Copernicus Sentinel data (2023).
 [^osm]: OpenStreetMap contributors. Waterways in the 10 km square around Ollantaytambo and the 16 km square around Machu Picchu, retrieved December 2026. ODbL 1.0. https://www.openstreetmap.org/copyright
+[^usgs]: Kokaly, R. F. et al. (2017). *USGS Spectral Library Version 7*. U.S. Geological Survey Data Series 1035. https://doi.org/10.3133/ds1035. Public domain. Spectra Lawn_Grass_GDS91 (green), Grass_Golden_Dry_GDS480, leaves of aspen, maple, oak, walnut, manzanita, blackbrush and juniper; Sentinel-2 spectral response functions.
+[^ecostress]: Meerdink, S. K.; Hook, S. J.; Roberts, D. A.; Abbott, E. A. (2019). "The ECOSTRESS spectral library version 1.0". *Remote Sensing of Environment* 230: 111196. https://doi.org/10.1016/j.rse.2019.05.015. Eight brown loams of the USDA collection (Johns Hopkins University) and a light grey granite.
 [^cuffey2010]: Cuffey, K. M.; Paterson, W. S. B. (2010). *The Physics of Glaciers*, 4th ed. Amsterdam: Academic Press (Elsevier). ISBN 978-0-12-369461-4. Table 5.2.
 [^eucalyptus]: "Eucalyptus globulus". *Wikipedia*. https://en.wikipedia.org/wiki/Eucalyptus_globulus; Cal Poly Summer Undergraduate Research Program, report on eucalyptus in Peru. https://surp.calpoly.edu/?p=9405
 [^salix]: "Salix humboldtiana". *Wikipedia*. https://en.wikipedia.org/wiki/Salix_humboldtiana

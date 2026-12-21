@@ -304,6 +304,15 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Láscar, Jorge (2009). "The Principal Temple", photograph, 6 January 2009, https://commons.wikimedia.org/wiki/File:Lascar_The_Principal_Temple_(4548107947).jpg; Savage, McKay (2012). "Peru - Machu Picchu 023 - broken wall in the sacred square", photograph, 28 May 2012, https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_023_-_broken_wall_in_the_sacred_square_(7367110798).jpg. Wikimedia Commons, both CC BY 2.0 (photo views PT1 and PT2, tools/review/views/machu-picchu-photos.json).',
   },
+  usgsSplib07: {
+    kind: 'dataset',
+    cite: 'Kokaly, R. F.; Clark, R. N.; Swayze, G. A.; et al. (2017). *USGS Spectral Library Version 7*. U.S. Geological Survey Data Series 1035. doi:10.3133/ds1035. Spectra convolved to the ASD spectrometer (ASCIIdata_splib07b_cvASD) and the Sentinel-2 MSI spectral response functions (ASCIIdata_splib07b_rsSentinel2), https://www.sciencebase.gov/catalog/item/586e8c88e4b0f5ce109fccae. Used for the true colour of the Sentinel-2 albedos (tools/review/s2-srgb.mjs).',
+    licence: 'Public domain (U.S. Government work)',
+  },
+  ecostress2019: {
+    kind: 'dataset',
+    cite: 'Meerdink, S. K.; Hook, S. J.; Roberts, D. A.; Abbott, E. A. (2019). "The ECOSTRESS spectral library version 1.0". *Remote Sensing of Environment* 230: 111196. doi:10.1016/j.rse.2019.05.015; with Baldridge, A. M.; et al. (2009), "The ASTER spectral library version 2.0", *Remote Sensing of Environment* 113: 711–715. The JHU soil spectra (USDA soil samples) and granites, https://speclib.jpl.nasa.gov/.',
+  },
   quispecusi2025: {
     kind: 'work',
     cite: 'Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura (excavated sections of the Vitkus to Machupicchu road).',

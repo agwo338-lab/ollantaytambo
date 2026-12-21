@@ -3,7 +3,7 @@
   "note": "The Urubamba corridor from the air (region urubamba): the dry valley below Ollantaytambo, the transition to cloud forest near 72.38-72.40° W, and the gorge above Machu Picchu. For the ground cover's colours, the corridor's and both tiles' seams.",
   "views": [
     { "name": "corridor-ot-west", "note": "Over Ollantaytambo's tile, 1.3 km up, looking west down the valley towards the transition.", "lon": -72.25, "lat": -13.262, "y": 4100, "look": { "lon": -72.40, "lat": -13.215, "y": 2700 }, "fov": 70 },
-    { "name": "corridor-transition", "note": "Over the gorge at the transition, looking down-valley (west) at the forest's edge.", "lon": -72.34, "lat": -13.245, "y": 3900, "look": { "lon": -72.44, "lat": -13.19, "y": 2300 }, "fov": 70 },
+    { "name": "corridor-transition", "note": "Over the gorge at the transition, looking down-valley (west) at the forest's edge.", "lon": -72.36, "lat": -13.225, "y": 4700, "look": { "lon": -72.44, "lat": -13.19, "y": 2300 }, "fov": 70 },
     { "name": "corridor-mp-east", "note": "From above the gorge west of Machu Picchu's tile, looking east up the corridor to the dry valley.", "lon": -72.56, "lat": -13.14, "y": 4000, "look": { "lon": -72.38, "lat": -13.23, "y": 2500 }, "fov": 70 }
   ]
 }
