@@ -25,4 +25,12 @@ if 'model' in layers:
   def un(p): # model frame -> scan frame: less the shift
     i=min(883,max(0,int((p[0]+190)/.5))); j=min(1271,max(0,int((p[1]+200)/.5))); return P(p[0]-sx[j,i],p[1]-sz[j,i])
   for w in json.load(open(f'{S}/walls.json')): D.line([un(w['a']),un(w['b'])],fill=(0,230,255) if w['key'] else (255,90,255),width=2)
+if 'grid' in layers: # a line and its number every 10 m, for reading coordinates off
+  for v in range(int(np.ceil(x0/10)*10),int(x1)+1,10): D.line([P(v,z0),P(v,z1)],fill=(70,90,120)); D.text((P(v,0)[0]+3,2),str(v),fill=(160,200,255))
+  for v in range(int(np.ceil(z0/10)*10),int(z1)+1,10): D.line([P(x0,v),P(x1,v)],fill=(70,90,120)); D.text((2,P(0,v)[1]+2),str(v),fill=(160,200,255))
+if 'levels' in layers: # the ground's height every 5 m (metres above 2400)
+  for z in np.arange(np.ceil(z0/5)*5+2.5,z1,5):
+    for x in np.arange(np.ceil(x0/5)*5+2.5,x1,5):
+      a=lo[max(0,int((z-z0-.6)/R)):int((z-z0+.6)/R),max(0,int((x-x0-.6)/R)):int((x-x0+.6)/R)]; a=a[np.isfinite(a)]
+      if len(a)>8 and np.percentile(a,90)-np.percentile(a,10)<.4: D.text(P(x-1.2,z-.4),f'{np.median(a)-2400:.1f}',fill=(120,255,160))
 I.save(out)
