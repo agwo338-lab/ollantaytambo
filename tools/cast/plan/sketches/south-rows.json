@@ -1,0 +1,1020 @@
+{
+ "sector": "south-rows",
+ "label": "Rows of houses in the south of the city",
+ "source": "cast2005",
+ "note": "Read off sheet.py's sheets, plots of the cloud turned 16 degrees (so the long walls stand upright), sections and elevations of every long wall. Three rows of gabled houses step down between parallel terrace faces: the upper row (floor about 2454.6, inferred: its floor is seen only in places, the height rests on the gable walls' feet and the window sills), the middle row (passage 2449.6, measured) and two narrow houses against the face above the lane. The windows in the three long walls (3, 3 and 4 to a house) are through-holes in the scan. Inferred: the doorways (no house front is seen whole), the upper row's fronts, the stair at the lane's south end. Kept as drawn: the seam closing the upper row's yard on the north. Left out: the small enclosure north-west of the upper row (round 58, 82), the deeper passage east of the lane's east wall, the ground outside the city wall down to the moat, the two-level enclosure at the south-east corner east of x 89, niches in the house walls (the builder sets its own).",
+ "ring": [
+  [56.26, 90.01, "seam"],
+  [62.03, 88.36],
+  [60.25, 83.25],
+  [61.77, 83.13],
+  [69.83, 80.4, "seam"],
+  [72.22, 78.57],
+  [75.86, 77.11],
+  [78.54, 77.38],
+  [79.73, 82.24],
+  [82.82, 95.92],
+  [85.92, 108.56],
+  [88.3, 117.24],
+  [89.76, 122.33],
+  [89.11, 122.93],
+  [89.99, 128.19],
+  [84.27, 132.54],
+  [76.58, 138.39],
+  [70.83, 142.64],
+  [69.3, 136.21],
+  [66.5, 122.45],
+  [59.6, 98.42]
+ ],
+ "lines": {
+  "c": [
+   [62.03, 88.36],
+   [64.27, 94.37],
+   [68.31, 107.36],
+   [71.05, 118.02],
+   [74.26, 129.58],
+   [76.58, 138.39]
+  ],
+  "d": [
+   [72.22, 78.57],
+   [74.58, 87.88],
+   [76.4, 95.68],
+   [78.58, 105.46],
+   [80.76, 115.24],
+   [82.29, 123.12],
+   [84.27, 132.54]
+  ],
+  "e": [
+   [75.86, 77.11],
+   [77.03, 83.02],
+   [80.41, 96.61],
+   [83.79, 110.21],
+   [85.97, 119.98],
+   [87.06, 124.87]
+  ],
+  "lane-head": [
+   [87.06, 124.87],
+   [89.27, 124.24]
+  ],
+  "de-step": [
+   [78.2, 103.7],
+   [81.83, 102.65]
+  ],
+  "lane-slope": [
+   [77.99, 86.9, "seam"],
+   [80.59, 86.16]
+  ],
+  "ne-passage": [
+   [69.93, 80.37, "seam"],
+   [72.6, 88.97, "seam"],
+   [74.62, 88.39]
+  ]
+ },
+ "faces": [
+  {
+   "name": "upper row yard",
+   "at": [63.47, 99.91],
+   "kind": "lane",
+   "y": 2454.6
+  },
+  {
+   "name": "middle row passage",
+   "at": [69.39, 104.97],
+   "kind": "lane"
+  },
+  {
+   "name": "passage behind the north house",
+   "at": [72.23, 84.39],
+   "kind": "lane",
+   "tilt": true
+  },
+  {
+   "name": "narrow row floor",
+   "at": [77.59, 92.22],
+   "kind": "lane",
+   "y": 2445.6
+  },
+  {
+   "name": "upper lane",
+   "at": [81.4, 109.85],
+   "kind": "lane"
+  },
+  {
+   "name": "lane north",
+   "at": [78.57, 82.57],
+   "kind": "lane"
+  },
+  {
+   "name": "lane",
+   "at": [82.66, 101.17],
+   "kind": "lane",
+   "tilt": true
+  }
+ ],
+ "houses": [
+  {
+   "id": "u1",
+   "label": "Gabled house of the upper row, three windows down the slope",
+   "corners": [
+    [58.84, 90.31],
+    [62.38, 89.3],
+    [65.28, 97.62],
+    [61.27, 98.77]
+   ],
+   "on": {
+    "1": "c"
+   },
+   "eave": 2.2,
+   "doors": [
+    {
+     "at": [60.05, 94.54],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "both gables stand with their vents and the back wall with its three windows; the front is hidden from the scan and its doorway is filled in",
+   "windows": [
+    {
+     "along": [
+      "c",
+      0
+     ],
+     "s": 2.74,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      0
+     ],
+     "s": 5.64,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      1
+     ],
+     "s": 2.0,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    }
+   ]
+  },
+  {
+   "id": "u2",
+   "label": "Gabled house of the upper row, three windows down the slope",
+   "corners": [
+    [62.2, 102.04],
+    [66.29, 100.87],
+    [68.83, 109.4],
+    [64.66, 110.6]
+   ],
+   "on": {
+    "1": "c"
+   },
+   "eave": 2.2,
+   "doors": [
+    {
+     "at": [63.43, 106.32],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "both gables stand with their vents and the back wall with its three windows; the front is hidden from the scan and its doorway is filled in",
+   "windows": [
+    {
+     "along": [
+      "c",
+      1
+     ],
+     "s": 8.46,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      1
+     ],
+     "s": 11.26,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      2
+     ],
+     "s": 0.4,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    }
+   ]
+  },
+  {
+   "id": "u3",
+   "label": "Gabled house of the upper row, three windows down the slope",
+   "corners": [
+    [65.62, 113.96],
+    [69.7, 112.79],
+    [72.1, 121.78],
+    [68.19, 122.9]
+   ],
+   "on": {
+    "1": "c"
+   },
+   "eave": 2.2,
+   "doors": [
+    {
+     "at": [66.9, 118.43],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "both gables stand with their vents and the back wall with its three windows; the front is hidden from the scan and its doorway is filled in",
+   "windows": [
+    {
+     "along": [
+      "c",
+      2
+     ],
+     "s": 7.26,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      2
+     ],
+     "s": 10.35,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      3
+     ],
+     "s": 2.25,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    }
+   ]
+  },
+  {
+   "id": "u4",
+   "label": "Gabled house of the upper row, three windows down the slope",
+   "corners": [
+    [69.01, 125.78],
+    [72.9, 124.67],
+    [75.31, 133.55],
+    [71.55, 134.63]
+   ],
+   "on": {
+    "1": "c"
+   },
+   "eave": 2.2,
+   "doors": [
+    {
+     "at": [70.28, 130.21],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "both gables stand with their vents and the back wall with its three windows; the front is hidden from the scan and its doorway is filled in",
+   "windows": [
+    {
+     "along": [
+      "c",
+      3
+     ],
+     "s": 8.55,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      3
+     ],
+     "s": 11.6,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      4
+     ],
+     "s": 2.66,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    }
+   ]
+  },
+  {
+   "id": "m0",
+   "label": "House at the north end of the middle row",
+   "corners": [
+    [61.79, 82.81],
+    [69.86, 80.5],
+    [71.68, 86.84],
+    [63.61, 89.15]
+   ],
+   "eave": 2.5,
+   "doors": [
+    {
+     "at": [68.32, 87.8],
+     "width": 1.6,
+     "evidence": "inferred"
+    }
+   ],
+   "note": "the north and east walls and a stub of the south wall are seen; the rest and the doorway are filled in"
+  },
+  {
+   "id": "m1",
+   "label": "Small house of the middle row",
+   "corners": [
+    [65.97, 93.05],
+    [73.76, 90.82],
+    [75.41, 96.59],
+    [67.63, 98.82]
+   ],
+   "eave": 2.5,
+   "doors": [
+    {
+     "at": [66.8, 95.94],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "all four wall heads are seen, no doorway: it is filled in on the west"
+  },
+  {
+   "id": "m2",
+   "label": "Gabled house of the middle row, three windows down the slope",
+   "corners": [
+    [70.61, 101.61],
+    [77.29, 99.69],
+    [79.1, 107.81],
+    [72.9, 109.59]
+   ],
+   "on": {
+    "1": "d"
+   },
+   "eave": 2.4,
+   "doors": [
+    {
+     "at": [71.75, 105.6],
+     "width": 1.8,
+     "evidence": "inferred"
+    }
+   ],
+   "note": "of the front only the returns at its two ends are seen, with 2 to 4 m open between them; a wide doorway is filled in",
+   "windows": [
+    {
+     "along": [
+      "d",
+      2
+     ],
+     "s": 5.91,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    },
+    {
+     "along": [
+      "d",
+      2
+     ],
+     "s": 8.37,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    },
+    {
+     "along": [
+      "d",
+      3
+     ],
+     "s": 0.7,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "label": "Gabled house of the middle row, three windows down the slope",
+   "corners": [
+    [73.37, 111.22],
+    [79.47, 109.47],
+    [81.16, 117.31],
+    [75.57, 118.91]
+   ],
+   "on": {
+    "1": "d"
+   },
+   "eave": 2.4,
+   "doors": [
+    {
+     "at": [74.47, 115.06],
+     "width": 1.8,
+     "evidence": "inferred"
+    }
+   ],
+   "note": "of the front only the returns at its two ends are seen, with 2 to 4 m open between them; a wide doorway is filled in",
+   "windows": [
+    {
+     "along": [
+      "d",
+      3
+     ],
+     "s": 5.61,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    },
+    {
+     "along": [
+      "d",
+      3
+     ],
+     "s": 8.02,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    },
+    {
+     "along": [
+      "d",
+      4
+     ],
+     "s": 0.45,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "label": "Gabled house of the middle row, three windows down the slope",
+   "corners": [
+    [75.93, 120.16],
+    [81.41, 118.59],
+    [83.07, 126.85],
+    [78.25, 128.23]
+   ],
+   "on": {
+    "1": "d"
+   },
+   "eave": 2.4,
+   "doors": [
+    {
+     "at": [77.09, 124.2],
+     "width": 1.8,
+     "evidence": "inferred"
+    }
+   ],
+   "note": "of the front only the returns at its two ends are seen, with 2 to 4 m open between them; a wide doorway is filled in",
+   "windows": [
+    {
+     "along": [
+      "d",
+      4
+     ],
+     "s": 5.32,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    },
+    {
+     "along": [
+      "d",
+      4
+     ],
+     "s": 7.72,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    },
+    {
+     "along": [
+      "d",
+      5
+     ],
+     "s": 2.26,
+     "width": 0.4,
+     "sill": 2450.45,
+     "head": 2451.3
+    }
+   ]
+  },
+  {
+   "id": "n1",
+   "label": "Narrow house against the terrace face, four windows over the lane",
+   "corners": [
+    [72.91, 81.29],
+    [76.49, 80.26],
+    [78.07, 87.19],
+    [74.65, 88.17]
+   ],
+   "on": {
+    "1": "e",
+    "3": "d"
+   },
+   "open": [3],
+   "eave": 2.2,
+   "doors": [
+    {
+     "at": [76.49, 87.65],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "its west side is the terrace face itself; the gable walls and the windows are seen, the doorway in the gable is filled in",
+   "windows": [
+    {
+     "along": [
+      "e",
+      0
+     ],
+     "s": 4.64,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    },
+    {
+     "along": [
+      "e",
+      1
+     ],
+     "s": 0.3,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    },
+    {
+     "along": [
+      "e",
+      1
+     ],
+     "s": 1.79,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    },
+    {
+     "along": [
+      "e",
+      1
+     ],
+     "s": 3.3,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "label": "Narrow house against the terrace face, four windows over the lane",
+   "corners": [
+    [75.08, 90.03],
+    [78.53, 89.04],
+    [80.24, 95.93],
+    [76.68, 96.95]
+   ],
+   "on": {
+    "1": "e",
+    "3": "d"
+   },
+   "open": [3],
+   "eave": 2.2,
+   "doors": [
+    {
+     "at": [77.01, 89.47],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "its west side is the terrace face itself; the gable walls and the windows are seen, the doorway in the gable is filled in",
+   "windows": [
+    {
+     "along": [
+      "e",
+      1
+     ],
+     "s": 7.45,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    },
+    {
+     "along": [
+      "e",
+      1
+     ],
+     "s": 8.95,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    },
+    {
+     "along": [
+      "e",
+      1
+     ],
+     "s": 10.45,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    },
+    {
+     "along": [
+      "e",
+      1
+     ],
+     "s": 11.95,
+     "width": 0.4,
+     "sill": 2446.5,
+     "head": 2447.15
+    }
+   ]
+  }
+ ],
+ "free": [
+  {
+   "name": "c-head-north",
+   "points": [
+    [60.25, 83.25],
+    [62.03, 88.36]
+   ],
+   "on": "ring",
+   "toward": [58.25, 86.63],
+   "thickness": 0.8,
+   "top": 2455.1
+  },
+  {
+   "name": "c-parapet-0",
+   "points": [
+    [62.03, 88.36],
+    [62.38, 89.3]
+   ],
+   "on": "c",
+   "toward": [59.32, 89.66],
+   "thickness": 0.8,
+   "top": 2455.1
+  },
+  {
+   "name": "c-parapet-1",
+   "points": [
+    [65.28, 97.62],
+    [66.29, 100.87]
+   ],
+   "on": "c",
+   "toward": [62.9, 100.07],
+   "thickness": 0.8,
+   "top": 2456.7
+  },
+  {
+   "name": "c-parapet-2",
+   "points": [
+    [68.83, 109.4],
+    [69.7, 112.79]
+   ],
+   "on": "c",
+   "toward": [66.38, 111.92],
+   "thickness": 0.8,
+   "top": 2455.7
+  },
+  {
+   "name": "c-parapet-3",
+   "points": [
+    [72.1, 121.78],
+    [72.9, 124.67]
+   ],
+   "on": "c",
+   "toward": [69.61, 124.05],
+   "thickness": 0.8,
+   "top": 2456.5
+  },
+  {
+   "name": "c-parapet-4",
+   "points": [
+    [75.31, 133.55],
+    [76.58, 138.39]
+   ],
+   "on": "c",
+   "toward": [73.06, 136.79],
+   "thickness": 0.8,
+   "top": 2455.6
+  },
+  {
+   "name": "d-parapet-0",
+   "points": [
+    [72.22, 78.57],
+    [74.58, 87.88],
+    [75.04, 89.83]
+   ],
+   "on": "d",
+   "toward": [70.76, 85.02],
+   "thickness": 0.8,
+   "top": 2450.1
+  },
+  {
+   "name": "d-parapet-1",
+   "points": [
+    [75.04, 89.83],
+    [76.4, 95.68],
+    [77.29, 99.69]
+   ],
+   "on": "d",
+   "toward": [73.3, 95.58],
+   "thickness": 0.8,
+   "top": 2450.5
+  },
+  {
+   "name": "d-parapet-2",
+   "points": [
+    [79.1, 107.81],
+    [79.47, 109.47]
+   ],
+   "on": "d",
+   "toward": [76.41, 109.46],
+   "thickness": 0.8,
+   "top": 2451.5
+  },
+  {
+   "name": "d-parapet-3",
+   "points": [
+    [81.16, 117.31],
+    [81.41, 118.59]
+   ],
+   "on": "d",
+   "toward": [78.4, 118.77],
+   "thickness": 0.8,
+   "top": 2451.1
+  },
+  {
+   "name": "d-parapet-4",
+   "points": [
+    [83.07, 126.85],
+    [84.27, 132.54]
+   ],
+   "on": "d",
+   "toward": [80.79, 130.52],
+   "thickness": 0.8,
+   "top": 2450.4
+  },
+  {
+   "name": "e-parapet-0",
+   "points": [
+    [75.86, 77.11],
+    [76.49, 80.26]
+   ],
+   "on": "e",
+   "toward": [73.29, 79.51],
+   "thickness": 0.7,
+   "top": 2446.5
+  },
+  {
+   "name": "e-parapet-1",
+   "points": [
+    [78.07, 87.19],
+    [78.53, 89.04]
+   ],
+   "on": "e",
+   "toward": [75.42, 88.94],
+   "thickness": 0.7,
+   "top": 2446.9
+  },
+  {
+   "name": "e-parapet-2",
+   "points": [
+    [80.24, 95.93],
+    [80.41, 96.61],
+    [81.91, 102.63]
+   ],
+   "on": "e",
+   "toward": [78.19, 100.11],
+   "thickness": 0.7,
+   "top": 2446.9
+  },
+  {
+   "name": "e-parapet-3",
+   "points": [
+    [81.91, 102.63],
+    [83.55, 109.24]
+   ],
+   "on": "e",
+   "toward": [79.85, 106.76],
+   "thickness": 0.7,
+   "top": 2446.6
+  },
+  {
+   "name": "lane-east-wall-south",
+   "points": [
+    [88.3, 117.24],
+    [89.76, 122.33]
+   ],
+   "on": "ring",
+   "toward": [86.15, 120.61],
+   "thickness": 0.8,
+   "top": 2445.0
+  },
+  {
+   "name": "west-wall-0",
+   "points": [
+    [56.26, 90.01],
+    [59.6, 98.42],
+    [60.16, 100.34]
+   ],
+   "on": "ring",
+   "toward": [55.42, 95.98],
+   "thickness": 1.2,
+   "top": 2459.6
+  },
+  {
+   "name": "west-wall-1",
+   "points": [
+    [60.16, 100.34],
+    [66.5, 122.45],
+    [68.7, 133.26]
+   ],
+   "on": "ring",
+   "toward": [61.96, 117.51],
+   "thickness": 1.2,
+   "top": 2460.5
+  },
+  {
+   "name": "west-wall-2",
+   "points": [
+    [68.7, 133.26],
+    [69.3, 136.21],
+    [70.83, 142.64]
+   ],
+   "on": "ring",
+   "toward": [66.83, 138.79],
+   "thickness": 1.2,
+   "top": 2460.0
+  },
+  {
+   "name": "city-wall-0",
+   "points": [
+    [70.83, 142.64],
+    [73.15, 140.92]
+   ],
+   "on": "ring",
+   "toward": [71.16, 138.9],
+   "thickness": 0.8,
+   "top": 2456.8
+  },
+  {
+   "name": "city-wall-1",
+   "points": [
+    [73.15, 140.92],
+    [76.58, 138.39]
+   ],
+   "on": "ring",
+   "toward": [74.04, 136.77],
+   "thickness": 0.8,
+   "top": 2455.4
+  },
+  {
+   "name": "city-wall-2",
+   "points": [
+    [76.58, 138.39],
+    [79.14, 136.44]
+   ],
+   "on": "ring",
+   "toward": [77.03, 134.53],
+   "thickness": 0.8,
+   "top": 2452.9
+  },
+  {
+   "name": "city-wall-3",
+   "points": [
+    [79.14, 136.44],
+    [81.7, 134.49]
+   ],
+   "on": "ring",
+   "toward": [79.6, 132.58],
+   "thickness": 0.8,
+   "top": 2452.2
+  },
+  {
+   "name": "city-wall-4",
+   "points": [
+    [81.7, 134.49],
+    [84.27, 132.54]
+   ],
+   "on": "ring",
+   "toward": [82.16, 130.63],
+   "thickness": 0.8,
+   "top": 2451.0
+  },
+  {
+   "name": "city-wall-5",
+   "points": [
+    [84.27, 132.54],
+    [87.26, 130.27]
+   ],
+   "on": "ring",
+   "toward": [84.93, 128.52],
+   "thickness": 0.8,
+   "top": 2448.6
+  },
+  {
+   "name": "city-wall-6",
+   "points": [
+    [87.26, 130.27],
+    [89.99, 128.19]
+   ],
+   "on": "ring",
+   "toward": [87.8, 126.35],
+   "thickness": 0.8,
+   "top": 2447.6
+  },
+  {
+   "name": "stub-0",
+   "points": [
+    [68.91, 109.69],
+    [70.8, 109.15]
+   ],
+   "thickness": 0.8,
+   "top": 2451.7
+  },
+  {
+   "name": "stub-1",
+   "points": [
+    [69.78, 113.08],
+    [71.76, 112.51]
+   ],
+   "thickness": 0.8,
+   "top": 2451.6
+  },
+  {
+   "name": "stub-2",
+   "points": [
+    [70.78, 116.96],
+    [72.86, 116.36]
+   ],
+   "thickness": 0.8,
+   "top": 2451.4
+  },
+  {
+   "name": "stub-3",
+   "points": [
+    [71.83, 120.82],
+    [73.97, 120.2]
+   ],
+   "thickness": 0.8,
+   "top": 2450.9
+  },
+  {
+   "name": "stub-4",
+   "points": [
+    [74.08, 128.91],
+    [76.28, 128.28]
+   ],
+   "thickness": 0.8,
+   "top": 2450.6
+  },
+  {
+   "name": "cross-low",
+   "points": [
+    [78.2, 103.7],
+    [81.83, 102.65]
+   ],
+   "on": "de-step",
+   "toward": [80.5, 104.91],
+   "thickness": 0.6,
+   "top": 2446.9
+  }
+ ],
+ "stairs": [
+  {
+   "name": "lane-end-stair",
+   "points": [
+    [86.82, 119.32],
+    [88.17, 124.56]
+   ],
+   "width": 1.6,
+   "head": 2446.2,
+   "against": "right",
+   "note": "filled in: the scan loses the lane here, and the level south of it stands 2.5 m above the lane"
+  }
+ ]
+}
