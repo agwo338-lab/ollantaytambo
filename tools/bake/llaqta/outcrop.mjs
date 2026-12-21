@@ -10,7 +10,12 @@
 //   surface;
 // - below the outcrops a few blocks fallen from them lie half buried.
 // Blocks are set on a jittered grid in the joint set's frame, seeded per
-// cell, so an edit elsewhere does not move them.
+// cell, so an edit elsewhere does not move them. Each is a slab rounded as
+// weathered granite is (Twidale 1982, Granite Landforms: sheets and
+// corestones rounded at their edges and corners, recollection): its corners
+// cut in arcs, its top domed a little and rolling over a shoulder into its
+// sides, which lean in; smooth-shaded, so the sun falls off over the
+// shoulder instead of breaking at an arris.
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -78,7 +83,7 @@ export function outcropBlocks({ grid, H, rock, ground, clear, P }) {
     // Not where the top would stand below the rock at a corner (a hollow).
     if (corners.some((c, n) => tops[n] < ys[n] - 0.05 && s < 0.4)) continue;
     const foot = Math.min(...ys, ...tops) - 0.6;
-    parts.push(prismBlock(corners, tops, foot));
+    parts.push(slab(corners, top, foot, Math.min(0.35, 0.22 * Math.min(L, W)) * (0.6 + 0.4 * r(17)), r(18)));
     blocks++;
   }
   // Fallen blocks: below the outcrops, on the hillside within reach of the rock.
@@ -98,31 +103,64 @@ export function outcropBlocks({ grid, H, rock, ground, clear, P }) {
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q], n) => ({ x: cx + dir.x * p * (L / 2) * (0.85 + 0.3 * r(7 + n)) + nrm.x * q * (W / 2), z: cz + dir.z * p * (L / 2) * (0.85 + 0.3 * r(7 + n)) + nrm.z * q * (W / 2) }));
     if (!corners.every((c) => clear(c.x, c.z))) continue;
     const ys = corners.map((c) => at(c.x, c.z)), tilt = (r(11) - 0.5) * 0.3;
-    const tops = corners.map((c, n) => ys.reduce((m, y) => m + y, 0) / 4 + Hb * 0.55 + tilt * ((c.x - cx) * dir.x + (c.z - cz) * dir.z));
-    parts.push(prismBlock(corners, tops, Math.min(...ys) - 0.3));
+    const mid = ys.reduce((m, y) => m + y, 0) / 4 + Hb * 0.55;
+    const top = (x, z) => mid + tilt * ((x - cx) * dir.x + (z - cz) * dir.z);
+    // Fallen blocks are corestones: rounded all round.
+    parts.push(slab(corners, top, Math.min(...ys) - 0.3, Math.min(0.4, Hb * 0.45), r(12)));
     fallen++;
   }
   return { geometry: parts.length ? mergeGeometries(parts) : null, blocks, fallen };
 }
 
-/** A block: a planar top over four corners, vertical sides down to `foot`; flat-shaded (each face its own vertices). */
-function prismBlock(c, tops, foot) {
-  const pos = [], idx = [];
-  const quad = (a, b, d, e) => { const o = pos.length / 3; pos.push(...a, ...b, ...d, ...e); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); };
-  // Corners in order; the top's winding upward (counter-clockwise from above is clockwise in x, z).
+/**
+ * A rounded slab over four footprint corners: the corners cut in arcs, the
+ * sides leaning in from the foot to a shoulder `round` m below the top
+ * plane `top(x, z)`, the top inset by the rounding and domed by a few
+ * centimetres to its middle. Shared vertices, so it is smooth-shaded.
+ */
+function slab(c, top, foot, round, seed) {
+  // Footprint ring: each corner replaced by an arc of three points.
   let area = 0;
   for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; area += p.x * q.z - q.x * p.z; }
-  const order = area > 0 ? [0, 1, 2, 3] : [0, 3, 2, 1];
-  const T = order.map((i) => [c[i].x, tops[i], c[i].z]), B = order.map((i) => [c[i].x, foot, c[i].z]);
-  // Top: with area > 0 in (x, z) the ring is counter-clockwise in x-z, which is clockwise from above (z south): reverse for an upward face.
-  quad(T[0], T[3], T[2], T[1]);
-  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(T[i], T[j], B[j], B[i]); }
+  const C = area > 0 ? c : [c[0], c[3], c[2], c[1]];
+  const cx = (C[0].x + C[1].x + C[2].x + C[3].x) / 4, cz = (C[0].z + C[1].z + C[2].z + C[3].z) / 4;
+  const ring = [];
+  for (let i = 0; i < 4; i++) {
+    const p = C[i], a = C[(i + 3) % 4], b = C[(i + 1) % 4];
+    const la = Math.hypot(a.x - p.x, a.z - p.z), lb = Math.hypot(b.x - p.x, b.z - p.z);
+    const k = Math.min(0.35, (0.25 + 0.2 * seed) * Math.min(la, lb) / Math.max(la, lb, 1e-6) + 0.1);
+    const A = { x: p.x + (a.x - p.x) * k, z: p.z + (a.z - p.z) * k }, Bq = { x: p.x + (b.x - p.x) * k, z: p.z + (b.z - p.z) * k };
+    // A quadratic arc from A through the corner's pull to B.
+    for (const t of [0, 0.5, 1]) {
+      const u = 1 - t;
+      ring.push({ x: u * u * A.x + 2 * u * t * p.x + t * t * Bq.x, z: u * u * A.z + 2 * u * t * p.z + t * t * Bq.z });
+    }
+  }
+  const n = ring.length;
+  const size = Math.max(0.3, Math.min(...C.map((p) => Math.hypot(p.x - cx, p.z - cz))));
+  const inset = (p, d) => { const dx = p.x - cx, dz = p.z - cz, l = Math.hypot(dx, dz) || 1; const s = Math.max(0.2, 1 - d / l); return { x: cx + dx * s, z: cz + dz * s }; };
+  const dome = round * 0.5 * (0.6 + 0.8 * seed);
+  const pos = [];
+  const put = (p, y) => { pos.push(p.x, y, p.z); };
+  // Rings: foot (the footprint pushed out a little: the sides lean in), shoulder, top edge; then the middle.
+  for (const p of ring) { const q = inset(p, -0.08 * round / 0.3); put(q, foot); }
+  for (const p of ring) put(p, top(p.x, p.z) - round);
+  for (const p of ring) { const q = inset(p, round * 0.9); put(q, top(q.x, q.z) + dome * 0.35); }
+  for (const p of ring) { const q = inset(p, Math.min(size * 0.55, round * 0.9 + size * 0.35)); put(q, top(q.x, q.z) + dome * 0.8); }
+  put({ x: cx, z: cz }, top(cx, cz) + dome);
+  const idx = [];
+  // Ring r to ring r+1 (outer to inner, upward); the winding gives outward normals for a counter-clockwise (x, z) ring.
+  for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, a = r * n + i, b = r * n + j, d = (r + 1) * n + j, e = (r + 1) * n + i;
+    idx.push(a, d, b, a, e, d);
+  }
+  const mid = 4 * n;
+  for (let i = 0; i < n; i++) idx.push(3 * n + i, mid, 3 * n + (i + 1) % n);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  // Faces outward: the top's normal up; flip all if not.
-  const n = g.attributes.normal.array;
-  if (n[1] < 0) { const ix = g.index.array; for (let t = 0; t < ix.length; t += 3) { const s = ix[t + 1]; ix[t + 1] = ix[t + 2]; ix[t + 2] = s; } g.computeVertexNormals(); }
+  // Faces outward: the middle's normal up; flip all if not.
+  if (g.attributes.normal.array[mid * 3 + 1] < 0) { const ix = g.index.array; for (let t = 0; t < ix.length; t += 3) { const s2 = ix[t + 1]; ix[t + 1] = ix[t + 2]; ix[t + 2] = s2; } g.computeVertexNormals(); }
   return g;
 }

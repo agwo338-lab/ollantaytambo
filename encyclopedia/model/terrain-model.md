@@ -103,13 +103,22 @@ round Machu Picchu, reads as rock in it, so the outcrops are drawn from the
 slope's shape rather than taken from the land-cover map. The land-cover map
 decides only how much of it shows: all of it on grass and scree, little under
 shrubs, and almost none under woodland and the cloud forest round Machu
-Picchu, whose steep slopes are rooted over rather than bare. Their colour is that
-of the least vegetated steep pixels in the imagery,[^sentinel2] warm grey on
-the slates, schists and quartzites of the Ollantaytambo Formation round
-Ollantaytambo and neutral grey on the granite of the Machu Picchu
-batholith,[^carlotto2007] and their faces follow the granite's dominant
-north-west to south-east joints. These are values for mixed pixels and so a
-lower bound for clean rock. The gully spacing, depths and rock thresholds
+Picchu, whose steep slopes are rooted over rather than bare. Round
+Ollantaytambo their colour is that of the least vegetated steep pixels in the
+imagery,[^sentinel2] warm grey on the slates, schists and quartzites of the
+Ollantaytambo Formation, a value for mixed pixels. On the granite of the
+Machu Picchu batholith[^carlotto2007] the same pixels, unmixed into
+laboratory spectra of granite, soil and grass, hold the rock at about a third
+of a fresh granite's reflectance; taken as nine tenths of the pixel's
+area, the rock's own surface reflects about two fifths as much as the fresh
+stone, a grey of about (0.088, 0.084, 0.075) in linear sRGB, darker than a
+light grey granite under dark crusts of lichen over two thirds of it, and
+about as much darker than the terrace walls as photographs show it.[^ecostress]
+The granite is drawn in exfoliation sheets that follow the slope, their
+edges along the contours and bent, cut by joints of its dominant north-west
+to south-east set, half of them closed, so that it breaks into long, rounded
+slabs rather than blocks; hairline fissures, dark crusts over about half the
+surface and paler spalled patches vary it, around the same mean. The gully spacing, depths and rock thresholds
 are modelling choices; no measured values for these slopes have been
 published.
 
@@ -326,3 +335,4 @@ round Machu Picchu seen from Ollantaytambo about 23%.
 [^fejos]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund, pp. 54–57.
 [^hawker2022]: Hawker, L.; Uhe, P.; Paulo, L.; Sosa, J.; Savage, J.; Sampson, C.; Neal, J. (2022). "A 30 m global map of elevation with forests and buildings removed". *Environmental Research Letters* 17 (2): 024016. doi:10.1088/1748-9326/ac4d4f.
 [^koschmieder1924]: Koschmieder, H. (1924). "Theorie der horizontalen Sichtweite". *Beiträge zur Physik der freien Atmosphäre* 12.
+[^ecostress]: Meerdink, S. K.; Hook, S. J.; Roberts, D. A.; Abbott, E. A. (2019). "The ECOSTRESS spectral library version 1.0". *Remote Sensing of Environment* 230: 111196. https://doi.org/10.1016/j.rse.2019.05.015. Granite and lichen spectra (with Kokaly, R. F. et al. 2017, *USGS Spectral Library Version 7*, U.S. Geological Survey Data Series 1035, https://doi.org/10.3133/ds1035).
