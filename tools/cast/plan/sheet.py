@@ -21,10 +21,7 @@ if 'osm' in layers:
     elif t.get('highway')=='steps': c=(255,120,255)
     if c: D.line([P(a,-b) for a,b in w['en']],fill=c,width=2)
 if 'model' in layers:
-  sx=np.fromfile(f'{S}/sx.f32','<f4').reshape(1272,884); sz=np.fromfile(f'{S}/sz.f32','<f4').reshape(1272,884)
-  def un(p): # model frame -> scan frame: less the shift
-    i=min(883,max(0,int((p[0]+190)/.5))); j=min(1271,max(0,int((p[1]+200)/.5))); return P(p[0]-sx[j,i],p[1]-sz[j,i])
-  for w in json.load(open(f'{S}/walls.json')): D.line([un(w['a']),un(w['b'])],fill=(0,230,255) if w['key'] else (255,90,255),width=2)
+  for w in json.load(open(f'{S}/walls.json')): D.line([P(*w['a']),P(*w['b'])],fill=(0,230,255) if w['key'] else (255,90,255),width=2)
 if 'grid' in layers: # a line and its number every 10 m, for reading coordinates off
   for v in range(int(np.ceil(x0/10)*10),int(x1)+1,10): D.line([P(v,z0),P(v,z1)],fill=(70,90,120)); D.text((P(v,0)[0]+3,2),str(v),fill=(160,200,255))
   for v in range(int(np.ceil(z0/10)*10),int(z1)+1,10): D.line([P(x0,v),P(x1,v)],fill=(70,90,120)); D.text((2,P(0,v)[1]+2),str(v),fill=(160,200,255))

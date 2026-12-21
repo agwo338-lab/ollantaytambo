@@ -4,14 +4,11 @@
 // per-feature levels, moved into the frame of the traced features, for the
 // level network (./parts/llaqta.mjs, ./llaqta/).
 //
-// - Frame. The cloud is registered to OpenStreetMap as a whole (rotation and
-//   offset, scale held at 1), but each sector of OpenStreetMap's llaqta sits
-//   up to 3 m off it (9 m at the Sacred Rock; registration.plan.regions in
-//   cast-levels.json). The features the bake builds are OpenStreetMap's, so
-//   the grid is read where each point of a feature lies in the cloud: the
-//   point less the sector's shift, the shifts blended between sectors by
-//   inverse squared distance (softened over 40 m). The per-feature levels
-//   were measured along each traced feature already and need no move.
+// - Frame. The cloud's frame is the site's: registered once to
+//   OpenStreetMap as a whole (rotation and offset, scale held at 1;
+//   registration in cast-levels.json), and the traced features moved onto it
+//   (tools/cast/plan/reframe.mjs, 2026-12-21; before that the grid was moved
+//   onto the features, sector by sector). Nothing is shifted here.
 // - Ground. Cells the scan calls ground (mask 1), less those within a cell of
 //   a wall foot, wall top or vegetation (the steps and walls themselves).
 // - Hillside. `hill(base)` fills the grid's holes: the difference between
@@ -63,20 +60,7 @@ export function loadMeasured() {
   const W = G.width, H = G.height, R = G.res;
   if (ground.width !== W || ground.height !== H || mask.width !== W) throw new Error('measured: grid size does not match cast-levels.json');
 
-  // Sector shifts (scene x, z) of OpenStreetMap against the cloud.
-  const regions = json.registration.plan.regions ?? {};
-  const shifts = Object.entries(regions).filter(([name]) => SECTORS[name]).map(([name, r]) => {
-    const [E0, N0, E1, N1] = SECTORS[name];
-    return { x: (E0 + E1) / 2, z: -(N0 + N1) / 2, sx: r.region_shift_m[0], sz: -r.region_shift_m[1] };
-  });
-  const shiftAt = (x, z) => {
-    let sx = 0, sz = 0, sw = 0;
-    for (const s of shifts) { const w = 1 / ((x - s.x) ** 2 + (z - s.z) ** 2 + 1600); sx += w * s.sx; sz += w * s.sz; sw += w; }
-    return sw ? { x: sx / sw, z: sz / sw } : { x: 0, z: 0 };
-  };
-
-  // The ground grid in the features' frame: each cell reads the cloud's cell
-  // under it less the shift; steps and walls left out.
+  // The ground grid, steps and walls left out.
   const raw = new Float32Array(W * H).fill(NaN), rawAll = new Float32Array(W * H).fill(NaN), rawMask = mask.data;
   for (let k = 0; k < W * H; k++) {
     if ((rawMask[k] === MASK.GROUND || rawMask[k] === MASK.EDGE) && ground.data[k]) rawAll[k] = G.base + ground.data[k] / 100;
@@ -92,13 +76,7 @@ export function loadMeasured() {
     if (!near) raw[k] = G.base + ground.data[k] / 100;
   }
   const cell = (x, z) => { const i = Math.floor((x - G.x0) / R), j = Math.floor((z - G.z0) / R); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; };
-  const grid = new Float32Array(W * H).fill(NaN), all = new Float32Array(W * H).fill(NaN), outside = new Uint8Array(W * H);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const x = G.x0 + (i + 0.5) * R, z = G.z0 + (j + 0.5) * R, s = shiftAt(x, z), k = cell(x - s.x, z - s.z);
-    if (k < 0) continue;
-    grid[j * W + i] = raw[k]; all[j * W + i] = rawAll[k];
-    if (rawMask[k] === MASK.OUT) outside[j * W + i] = 1;
-  }
+  const grid = raw, all = rawAll, outside = Uint8Array.from(rawMask, (m) => (m === MASK.OUT ? 1 : 0));
   const at = (x, z) => { const k = cell(x, z); return k < 0 ? NaN : grid[k]; };
   // With the cells at wall feet and steps (their lowest surface), for profiles across walls.
   const atAll = (x, z) => { const k = cell(x, z); return k < 0 ? NaN : all[k]; };
@@ -303,6 +281,6 @@ export function loadMeasured() {
     return out;
   };
 
-  cached = { json, grid: { x0: G.x0, z0: G.z0, res: R, width: W, height: H, ground: grid, all, outside }, at, atAll, shiftAt, features, hill, liftHeights, profile, source: json.source };
+  cached = { json, grid: { x0: G.x0, z0: G.z0, res: R, width: W, height: H, ground: grid, all, outside }, at, atAll, features, hill, liftHeights, profile, source: json.source };
   return cached;
 }

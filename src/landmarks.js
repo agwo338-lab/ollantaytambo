@@ -33,20 +33,20 @@ const LANDMARKS = {
   // modern ones.
   'machu-picchu': [
     { name: 'Huayna Picchu', lat: -13.15666, lon: -72.54599, rank: 0, near: 60, lift: 25 }, // OSM node 1696000048, WD Q845427
-    { name: 'Main plaza', lat: -13.16288, lon: -72.54528, rank: 0, near: 40, lift: 10 }, // centre of the OSM lawn between the western and eastern groups (derived)
-    { name: 'Temple of the Sun (Torreón)', lat: -13.16408, lon: -72.54475, rank: 0, near: 20, lift: 8 }, // OSM node 874540057, WD Q65491063
-    { name: 'Intihuatana', lat: -13.16307, lon: -72.54568, rank: 1, near: 20, lift: 8 }, // OSM node 874540036, WD Q76737966
-    { name: 'Sacred Plaza', lat: -13.16367, lon: -72.54533, rank: 1, near: 20, lift: 8 }, // OSM node 5852235125
-    { name: 'Principal Temple', lat: -13.16356, lon: -72.54541, rank: 2, near: 12, lift: 6 }, // OSM node 4621573692, WD Q64906504
-    { name: 'Temple of the Three Windows', lat: -13.16362, lon: -72.54526, rank: 2, near: 12, lift: 6 }, // OSM node 4621576989, WD Q65490599
-    { name: 'Royal Residence', lat: -13.16386, lon: -72.54486, rank: 2, near: 15, lift: 6 }, // OSM node 4621571190
-    { name: 'Temple of the Condor', lat: -13.16358, lon: -72.54454, rank: 1, near: 15, lift: 6 }, // OSM node 874540061, WD Q65490709
-    { name: 'Group of the Mortars', lat: -13.16326, lon: -72.54468, rank: 2, near: 15, lift: 6 }, // OSM way 844865413
-    { name: 'Three Doorways group', lat: -13.16269, lon: -72.54496, rank: 2, near: 15, lift: 6 }, // OSM way 844988184
-    { name: 'Sacred Rock', lat: -13.16175, lon: -72.5458, rank: 1, near: 15, lift: 6 }, // OSM node 9726879350
-    { name: 'Main gate', lat: -13.16475, lon: -72.54504, rank: 2, near: 12, lift: 5 }, // OSM node 874540069
-    { name: 'Guardhouse', lat: -13.16526, lon: -72.54466, rank: 1, near: 15, lift: 6 }, // OSM way 1591393591
-    { name: 'Agricultural terraces', lat: -13.1657, lon: -72.54448, rank: 1, near: 40, lift: 10 }, // OSM way 942151331 (derived centre)
+    { name: 'Main plaza', lat: -13.162872, lon: -72.545275, rank: 0, near: 40, lift: 10 }, // centre of the OSM lawn between the western and eastern groups (derived)
+    { name: 'Temple of the Sun (Torreón)', lat: -13.164084, lon: -72.544746, rank: 0, near: 20, lift: 8 }, // OSM node 874540057, WD Q65491063
+    { name: 'Intihuatana', lat: -13.163067, lon: -72.545680, rank: 1, near: 20, lift: 8 }, // OSM node 874540036, WD Q76737966
+    { name: 'Sacred Plaza', lat: -13.163667, lon: -72.545328, rank: 1, near: 20, lift: 8 }, // OSM node 5852235125
+    { name: 'Principal Temple', lat: -13.163557, lon: -72.545409, rank: 2, near: 12, lift: 6 }, // OSM node 4621573692, WD Q64906504
+    { name: 'Temple of the Three Windows', lat: -13.163617, lon: -72.545258, rank: 2, near: 12, lift: 6 }, // OSM node 4621576989, WD Q65490599
+    { name: 'Royal Residence', lat: -13.163861, lon: -72.544856, rank: 2, near: 15, lift: 6 }, // OSM node 4621571190
+    { name: 'Temple of the Condor', lat: -13.163573, lon: -72.544532, rank: 1, near: 15, lift: 6 }, // OSM node 874540061, WD Q65490709
+    { name: 'Group of the Mortars', lat: -13.163253, lon: -72.544675, rank: 2, near: 15, lift: 6 }, // OSM way 844865413
+    { name: 'Three Doorways group', lat: -13.162681, lon: -72.544956, rank: 2, near: 15, lift: 6 }, // OSM way 844988184
+    { name: 'Sacred Rock', lat: -13.161708, lon: -72.545839, rank: 1, near: 15, lift: 6 }, // OSM node 9726879350
+    { name: 'Main gate', lat: -13.164764, lon: -72.545037, rank: 2, near: 12, lift: 5 }, // OSM node 874540069
+    { name: 'Guardhouse', lat: -13.165258, lon: -72.544663, rank: 1, near: 15, lift: 6 }, // OSM way 1591393591
+    { name: 'Agricultural terraces', lat: -13.165697, lon: -72.544482, rank: 1, near: 40, lift: 10 }, // OSM way 942151331 (derived centre)
     { name: 'Huchuy Picchu', lat: -13.16097, lon: -72.54671, rank: 2, near: 25, lift: 10 }, // OSM node 3675820727
     { name: 'Sun Gate (Intipunku)', lat: -13.16964, lon: -72.53393, rank: 1, near: 30, lift: 10 }, // OSM node 257715976
     { name: 'Inca bridge', lat: -13.17078, lon: -72.54383, rank: 1, near: 25, lift: 8 }, // OSM node 2283176602

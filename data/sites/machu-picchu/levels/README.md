@@ -80,8 +80,9 @@ every claim, platform, terrace wall and stair in the site's feature layers:
   Sacred Plaza, the north plaza and the eastern terraces; regional shifts up
   to 3 m (6–9 m at the Sacred Rock). The shifts and a free-scale fit
   (0.944) put OSM's llaqta about 5 % smaller than the scan, not larger as
-  first written (MP100); the bake reads the grid at each OSM point less its
-  sector's shift (`tools/bake/measured.mjs`).
+  first written (MP100). The site's frame is the scan's: the traced features
+  were moved onto it by their sectors' shifts on 2026-12-21, and the bake
+  reads the grid where it stands (`tools/bake/measured.mjs`).
 - Datum: the median of the Copernicus GLO-30 model at its nodes over open
   ground inside the llaqta (11 nodes, sd 1.7 m): so about ±0.5 m on the
   whole. Fountain #1 (2,437 m, Wright 2021) could not be identified in the

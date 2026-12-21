@@ -9,8 +9,7 @@
 //   lines; the medium ones are ragged lines along lawn and rock edges and data
 //   holes, and the "walls" are tops with no ground seen either side, which do
 //   not say which levels they part).
-// - Moved into OpenStreetMap's frame by the sector shifts (../bake/measured.mjs,
-//   shiftAt), as the levels are read.
+// - In the scan's frame, which is the site's (../bake/measured.mjs).
 // - Cut where they run through a traced building outline (a wall top or floor
 //   edge inside a house), pieces under 3 m dropped; stairs more than half
 //   inside one are dropped.
@@ -71,7 +70,7 @@ const inside = (q) => claims.some((c) => inRing(c.ring, q.x, q.z) || ringDistanc
 
 const report = { kept: [], duplicate: [], onTread: [], insideHouse: [], short: [], snapped: 0, medium: 0, walls: 0, steps: 0 };
 const out = [];
-const toScene = (f) => f.geometry.coordinates.map(([lon, lat]) => { const p = lonLatToScene(lon, lat), s = M.shiftAt(p.x, p.z); return { x: p.x + s.x, z: p.z + s.z }; });
+const toScene = (f) => f.geometry.coordinates.map(([lon, lat]) => lonLatToScene(lon, lat));
 // Whether the scan sees a riser across a traced wall at q (along dir): the
 // medians of its ground (edge cells included) 0.25-1 m either side over 2 m
 // along differ by RISER or more ('riser'), lie within LEVEL ('level': the

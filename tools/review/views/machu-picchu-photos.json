@@ -13,8 +13,8 @@
     "date": "2011-11-16",
     "file": "data/raw/photos/machu-picchu/IH1.jpg"
    },
-   "x": 81.7,
-   "z": 32.22,
+   "x": 82.27,
+   "z": 31.8,
    "bearing": 342.077,
    "tilt": 11.883,
    "fov": 53.85,
@@ -46,8 +46,8 @@
       0.333
      ],
      "at": [
-      71.59,
-      -27.05
+      72.01,
+      -27.78
      ],
      "vertical": true,
      "what": "house b844988155, west gable apex (b236-b239)",
@@ -59,8 +59,8 @@
       0.333
      ],
      "at": [
-      78.72,
-      -31.1
+      79.13,
+      -31.85
      ],
      "vertical": true,
      "what": "house b844988155, east gable apex (b237-b238)",
@@ -161,8 +161,8 @@
     "date": "2013-09-21",
     "file": "data/raw/photos/machu-picchu/IH2.jpg"
    },
-   "x": 77.72,
-   "z": 25.54,
+   "x": 78.25,
+   "z": 25.09,
    "bearing": 350.747,
    "tilt": 14.598,
    "fov": 26.672,
@@ -194,8 +194,8 @@
       0.263
      ],
      "at": [
-      71.59,
-      -27.05
+      72.01,
+      -27.78
      ],
      "vertical": true,
      "what": "house b844988155, west gable apex (b236-b239)",
@@ -207,8 +207,8 @@
       0.265
      ],
      "at": [
-      78.72,
-      -31.1
+      79.13,
+      -31.85
      ],
      "vertical": true,
      "what": "house b844988155, east gable apex (b237-b238)",
@@ -329,8 +329,8 @@
     "date": "2025-06-21",
     "file": "data/raw/photos/machu-picchu/IH4.jpg"
    },
-   "x": 86.6,
-   "z": 9.8,
+   "x": 87.19,
+   "z": 9.17,
    "up": 1.5,
    "bearing": 273.6,
    "tilt": 3.03,
@@ -379,8 +379,8 @@
     "date": "2014-08-22",
     "file": "data/raw/photos/machu-picchu/MP1.jpg"
    },
-   "x": 15,
-   "z": -32,
+   "x": 15.31,
+   "z": -32.64,
    "up": 1.6,
    "bearing": 5.38,
    "tilt": -1.82,
@@ -417,8 +417,8 @@
     "date": "2014-08-22",
     "file": "data/raw/photos/machu-picchu/MP2.jpg"
    },
-   "x": -7.6,
-   "z": -37.6,
+   "x": -7.5,
+   "z": -38.11,
    "bearing": 45.5,
    "tilt": -10.1,
    "fov": 71.6,
@@ -455,8 +455,8 @@
     "date": "2014-08-22",
     "file": "data/raw/photos/machu-picchu/MP3.jpg"
    },
-   "x": -7.6,
-   "z": -37.6,
+   "x": -7.5,
+   "z": -38.11,
    "up": 1.6,
    "bearing": 359.58,
    "tilt": 3.59,
@@ -493,8 +493,8 @@
     "date": "2009-01-06",
     "file": "data/raw/photos/machu-picchu/PT1.jpg"
    },
-   "x": 21,
-   "z": 39,
+   "x": 21.17,
+   "z": 38.69,
    "up": 1.6,
    "bearing": 313.19,
    "tilt": -6.88,
@@ -531,8 +531,8 @@
     "date": "2012-05-28",
     "file": "data/raw/photos/machu-picchu/PT2.jpg"
    },
-   "x": 25.9,
-   "z": 38.2,
+   "x": 26.08,
+   "z": 37.89,
    "up": 1.6,
    "bearing": 327.54,
    "tilt": -0.63,
@@ -569,8 +569,8 @@
     "date": "2014-08-06",
     "file": "data/raw/photos/machu-picchu/SR3.jpg"
    },
-   "x": -59.6,
-   "z": -140.4,
+   "x": -62.08,
+   "z": -143.55,
    "up": 1.6,
    "bearing": 30,
    "tilt": 0,
@@ -592,8 +592,8 @@
     "date": "2018-01-13",
     "file": "data/raw/photos/machu-picchu/GH4.jpg"
    },
-   "x": 108.6,
-   "z": 245.5,
+   "x": 108.23,
+   "z": 245.03,
    "up": 1.6,
    "bearing": 345,
    "tilt": 0,
@@ -615,8 +615,8 @@
     "date": "2011-11-16",
     "file": "data/raw/photos/machu-picchu/MP4.jpg"
    },
-   "x": -34.7,
-   "z": -69.7,
+   "x": -34.9,
+   "z": -70.59,
    "up": 1.6,
    "bearing": 330,
    "tilt": 0,
@@ -638,8 +638,8 @@
     "date": "2011-07-19",
     "file": "data/raw/photos/machu-picchu/MP5.jpg"
    },
-   "x": -40.1,
-   "z": -75.2,
+   "x": -40.42,
+   "z": -76.22,
    "up": 1.6,
    "bearing": 170,
    "tilt": 0,
@@ -661,8 +661,8 @@
     "date": "2012-05-28",
     "file": "data/raw/photos/machu-picchu/IH3.jpg"
    },
-   "x": -55.3,
-   "z": -59.7,
+   "x": -55.63,
+   "z": -60.37,
    "up": 1.6,
    "bearing": 120,
    "tilt": 0,
@@ -684,8 +684,8 @@
     "date": "2017-10-05",
     "file": "data/raw/photos/machu-picchu/TS1.jpg"
    },
-   "x": 30.4,
-   "z": 59.7,
+   "x": 30.62,
+   "z": 59.69,
    "up": 1.6,
    "bearing": 50,
    "tilt": 0,
@@ -707,8 +707,8 @@
     "date": "2010-06-27",
     "file": "data/raw/photos/machu-picchu/GH1.jpg"
    },
-   "x": 74.8,
-   "z": 200.1,
+   "x": 74.79,
+   "z": 200.64,
    "up": 1.6,
    "bearing": 60,
    "tilt": 0,
@@ -730,8 +730,8 @@
     "date": "2014-08-06",
     "file": "data/raw/photos/machu-picchu/GH2.jpg"
    },
-   "x": 91.4,
-   "z": 204,
+   "x": 91.2,
+   "z": 204.07,
    "up": 1.6,
    "bearing": 50,
    "tilt": 0,
@@ -753,8 +753,8 @@
     "date": "2014-08-23",
     "file": "data/raw/photos/machu-picchu/GH3.jpg"
    },
-   "x": 78,
-   "z": 214.5,
+   "x": 77.84,
+   "z": 214.66,
    "up": 1.6,
    "bearing": 70,
    "tilt": 0,
@@ -776,8 +776,8 @@
     "date": "2014-08-22",
     "file": "data/raw/photos/machu-picchu/UT1.jpg"
    },
-   "x": 65,
-   "z": 194.6,
+   "x": 65.11,
+   "z": 195.45,
    "up": 1.6,
    "bearing": 330,
    "tilt": 0,
@@ -799,8 +799,8 @@
     "date": "2014-08-22",
     "file": "data/raw/photos/machu-picchu/UT2.jpg"
    },
-   "x": 59.6,
-   "z": 184.7,
+   "x": 59.81,
+   "z": 185.85,
    "up": 1.6,
    "bearing": 340,
    "tilt": 0,
@@ -822,8 +822,8 @@
     "date": "2009-01-06",
     "file": "data/raw/photos/machu-picchu/UT3.jpg"
    },
-   "x": 40.1,
-   "z": 164.8,
+   "x": 40.44,
+   "z": 166.32,
    "up": 1.6,
    "bearing": 160,
    "tilt": 0,
@@ -845,8 +845,8 @@
     "date": "24 June 2017",
     "file": "data/raw/photos/machu-picchu/UT4.jpg"
    },
-   "x": 30.4,
-   "z": 150.4,
+   "x": 30.75,
+   "z": 151.86,
    "up": 1.6,
    "bearing": 160,
    "tilt": 0,
@@ -868,8 +868,8 @@
     "date": "2014-08-06",
     "file": "data/raw/photos/machu-picchu/UT5.jpg"
    },
-   "x": 74.8,
-   "z": 99.5,
+   "x": 75.13,
+   "z": 100.35,
    "up": 1.6,
    "bearing": 190,
    "tilt": 0,
@@ -891,8 +891,8 @@
     "date": "2014-08-22",
     "file": "data/raw/photos/machu-picchu/ET1.jpg"
    },
-   "x": 120.3,
-   "z": 39.8,
+   "x": 121.2,
+   "z": 39.04,
    "up": 1.6,
    "bearing": 180,
    "tilt": 0,
@@ -914,8 +914,8 @@
     "date": "2014-08-23",
     "file": "data/raw/photos/machu-picchu/ET2.jpg"
    },
-   "x": 124.7,
-   "z": 59.7,
+   "x": 125.44,
+   "z": 59.24,
    "up": 1.6,
    "bearing": 180,
    "tilt": 0,
@@ -937,8 +937,8 @@
     "date": "2025-05-17",
     "file": "data/raw/photos/machu-picchu/MG1.jpg"
    },
-   "x": 51.1,
-   "z": 166.9,
+   "x": 51.44,
+   "z": 168.43,
    "up": 1.6,
    "bearing": 10,
    "tilt": 0,
@@ -960,8 +960,8 @@
     "date": "2025-05-17",
     "file": "data/raw/photos/machu-picchu/MG2.jpg"
    },
-   "x": 54.1,
-   "z": 153.9,
+   "x": 54.47,
+   "z": 155.51,
    "up": 1.6,
    "bearing": 10,
    "tilt": 0,
@@ -1005,8 +1005,8 @@
     "date": "2013-09-21",
     "file": "data/raw/photos/machu-picchu/GV1.jpg"
    },
-   "x": 99.5,
-   "z": 215.21,
+   "x": 99.11,
+   "z": 214.88,
    "bearing": 350.55,
    "tilt": -5.874,
    "fov": 63.35,
@@ -1052,8 +1052,8 @@
       0.7
      ],
      "at": [
-      82.02,
-      82.94,
+      82.4,
+      83.5,
       2439.57
      ],
      "vertical": true,
@@ -1066,8 +1066,8 @@
       0.85
      ],
      "at": [
-      90.44,
-      113.49,
+      90.76,
+      114.3,
       2441.33
      ],
      "vertical": true,
@@ -1080,8 +1080,8 @@
       0.85
      ],
      "at": [
-      96.09,
-      111.92,
+      96.41,
+      112.64,
       2441.33
      ],
      "vertical": true,
@@ -1094,8 +1094,8 @@
       0.7237
      ],
      "at": [
-      67.31,
-      137.14
+      67.66,
+      138.53
      ],
      "vertical": true,
      "what": "gable apex over llaqta-buildings:b844863625 (b46-b47)",
@@ -1107,8 +1107,8 @@
       0.7107
      ],
      "at": [
-      68.28,
-      120.52
+      68.61,
+      121.67
      ],
      "vertical": true,
      "what": "gable apex over llaqta-buildings:b844863631 (b68-b69)",
@@ -1120,8 +1120,8 @@
       0.7753
      ],
      "at": [
-      72.87,
-      133.05
+      73.21,
+      134.32
      ],
      "vertical": true,
      "what": "gable apex over llaqta-buildings:b844863632 (b73-b74)",
@@ -1160,8 +1160,8 @@
     "date": "2013-09-21",
     "file": "data/raw/photos/machu-picchu/GV2.jpg"
    },
-   "x": 99.5,
-   "z": 204.7,
+   "x": 99.21,
+   "z": 204.57,
    "bearing": 330,
    "tilt": 0,
    "fov": 69.4,
@@ -1182,8 +1182,8 @@
     "date": "2013-09-21",
     "file": "data/raw/photos/machu-picchu/GV3.jpg"
    },
-   "x": 67.3,
-   "z": 210.8,
+   "x": 67.26,
+   "z": 211.25,
    "bearing": 320,
    "tilt": 0,
    "fov": 69.4,
@@ -1204,8 +1204,8 @@
     "date": "2014-08-06",
     "file": "data/raw/photos/machu-picchu/GV4.jpg"
    },
-   "x": 103.2,
-   "z": 186.5,
+   "x": 103.08,
+   "z": 186.7,
    "bearing": 330,
    "tilt": 0,
    "fov": 55.3,
@@ -1226,8 +1226,8 @@
     "date": "2025-06-21",
     "file": "data/raw/photos/machu-picchu/PL1.jpg"
    },
-   "x": 26.1,
-   "z": -102.2,
+   "x": 26.44,
+   "z": -103.67,
    "bearing": 170,
    "tilt": 0,
    "fov": 71.3,
@@ -1248,8 +1248,8 @@
     "date": "2018-01-13",
     "file": "data/raw/photos/machu-picchu/AT1.jpg"
    },
-   "x": 131.8,
-   "z": 8.6,
+   "x": 132.6,
+   "z": 7.76,
    "bearing": 200,
    "tilt": 4.028,
    "fov": 60.402,
@@ -1282,8 +1282,8 @@
       0.176
      ],
      "at": [
-      98.5,
-      213.9
+      98.13,
+      213.61
      ],
      "vertical": true,
      "what": "Guardhouse (b1591393591), ridge centre",
@@ -1295,8 +1295,8 @@
       0.406
      ],
      "at": [
-      203.2,
-      176.4
+      203.1,
+      176.22
      ],
      "vertical": true,
      "what": "storehouse b844863662, ridge centre",
@@ -1308,8 +1308,8 @@
       0.462
      ],
      "at": [
-      208.7,
-      171.8
+      208.63,
+      171.64
      ],
      "vertical": true,
      "what": "storehouse b844863663, ridge centre",
@@ -1321,8 +1321,8 @@
       0.4886
      ],
      "at": [
-      217.4,
-      164.7
+      217.36,
+      164.57
      ],
      "vertical": true,
      "what": "storehouse b844863664, ridge centre",
@@ -1334,8 +1334,8 @@
       0.513
      ],
      "at": [
-      223.6,
-      161.2
+      223.58,
+      161.07
      ],
      "vertical": true,
      "what": "storehouse b844863665, ridge centre",
@@ -1354,8 +1354,8 @@
     "date": "2018-05-16",
     "file": "data/raw/photos/machu-picchu/AT2.jpg"
    },
-   "x": 111.3,
-   "z": 1.3,
+   "x": 112,
+   "z": 0.51,
    "bearing": 200,
    "tilt": 0,
    "fov": 61.6,
@@ -1376,8 +1376,8 @@
     "date": "2013-09-21",
     "file": "data/raw/photos/machu-picchu/AT3.jpg"
    },
-   "x": 138.1,
-   "z": 48.5,
+   "x": 138.9,
+   "z": 47.85,
    "bearing": 200,
    "tilt": 0,
    "fov": 54.8,
@@ -1398,8 +1398,8 @@
     "date": "2018-01-13",
     "file": "data/raw/photos/machu-picchu/SG1.jpg"
    },
-   "x": 55.3,
-   "z": 145.1,
+   "x": 55.68,
+   "z": 146.68,
    "bearing": 90,
    "tilt": 0,
    "fov": 71.6,
@@ -1420,8 +1420,8 @@
     "date": "2018-01-13",
     "file": "data/raw/photos/machu-picchu/SG2.jpg"
    },
-   "x": 42.4,
-   "z": 104.5,
+   "x": 42.7,
+   "z": 105.4,
    "bearing": 330,
    "tilt": 0,
    "fov": 71.6,
@@ -1442,8 +1442,8 @@
     "date": "2014-08-06",
     "file": "data/raw/photos/machu-picchu/MP6.jpg"
    },
-   "x": -24.2,
-   "z": -78.8,
+   "x": -24.32,
+   "z": -79.94,
    "bearing": 60,
    "tilt": 0,
    "fov": 55.3,

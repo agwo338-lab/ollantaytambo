@@ -249,7 +249,7 @@ export function siteParts({ LOD }) {
 // now stands level with the house, which blocks the view, beside the Inca
 // Trail's last stair.)
 function spawnPoint() {
-  const at = lonLatToScene(-72.54471, -13.16518);
+  const at = lonLatToScene(-72.544712, -13.165180);
   const peak = lonLatToScene(-72.54599, -13.15666);
   return { x: at.x, z: at.z, yaw: Math.atan2(-(peak.x - at.x), -(peak.z - at.z)) };
 }

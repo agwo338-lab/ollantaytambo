@@ -632,12 +632,12 @@ async function scan([pts]) {
   const top = decodeGreyPng(readFileSync(`${dir}/${G.files.top}`)), ground = decodeGreyPng(readFileSync(`${dir}/${G.files.ground}`)), mask = decodeGreyPng(readFileSync(`${dir}/${G.files.mask}`));
   const r = Number(A.r ?? 2), code = '.gewvo';
   for (const s of pts.split(';')) {
-    const [x, z] = s.split(',').map(Number), sh = M.shiftAt(x, z);
-    console.log(`scan at ${x},${z} (shift ${sh.x.toFixed(2)},${sh.z.toFixed(2)}); rows north to south, x west to east, ground/top (mask g ground, e edge, w wall top, v plants)`);
+    const [x, z] = s.split(',').map(Number);
+    console.log(`scan at ${x},${z}; rows north to south, x west to east, ground/top (mask g ground, e edge, w wall top, v plants)`);
     for (let b = -r; b <= r; b++) {
       const row = [];
       for (let a = -r; a <= r; a++) {
-        const i = Math.floor((x - sh.x - G.x0) / G.res) + a, j = Math.floor((z - sh.z - G.z0) / G.res) + b, k = j * G.width + i;
+        const i = Math.floor((x - G.x0) / G.res) + a, j = Math.floor((z - G.z0) / G.res) + b, k = j * G.width + i;
         const g = ground.data[k] ? (G.base + ground.data[k] / 100).toFixed(2) : '-', t = top.data[k] ? (G.base + top.data[k] / 100).toFixed(2) : '-';
         row.push(`${code[mask.data[k]] ?? '?'}${g}/${t}`.padEnd(17));
       }
