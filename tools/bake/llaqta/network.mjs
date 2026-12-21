@@ -76,7 +76,8 @@ export function buildNetwork({ lines: input, P, edits = {}, scan = null, across 
     for (const q of raw) { let m = Infinity; for (let k = 1; k < pts.length; k++) m = Math.min(m, closestOnSeg(q, pts[k - 1], pts[k]).d); if (Number.isFinite(m)) w2 += m * m; }
     return { ...l, i, pts, waver: raw.length > 2 ? Math.sqrt(w2 / raw.length) : 0 };
   });
-  const CLS = { terrace: 0, split: 0, plaza: 1, pad: 1, link: 2, tread: 3 };
+  // (An outline the edits file draws, a surface edit's, never yields.)
+  const CLS = { surface: -1, terrace: 0, split: 0, plaza: 1, pad: 1, link: 2, tread: 3 };
   const walled = (l) => l.cls === 'terrace' || l.cls === 'split';
   // The ranking, criterion by criterion; a criterion either line lacks is passed over.
   const FL = P.flight ?? null;

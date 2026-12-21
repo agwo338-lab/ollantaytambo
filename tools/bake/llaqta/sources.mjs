@@ -27,7 +27,7 @@
 //   elevation model;
 // - the hillside per node (1 m): rock, a bank's reach, the scan's ground
 //   (within a metre of ground it sees), else the elevation model under its
-//   holes.
+//   holes; a class the edits file sets (a surface edit) is the edit's.
 
 import { SOURCES } from '../../../src/shared/sources.js';
 import { inRing } from '../features.mjs';
@@ -55,7 +55,7 @@ export const GROUND_SOURCES = {
   scan: { label: 'Level measured by the scan', colour: tint(OI.blue, 0.42) },
   scanHill: { label: 'Hillside on the scan’s ground', colour: tint(OI.blue, 0.16) },
   design: { label: 'Level set by Inca design rules', colour: tint(OI.orange, 0.5) },
-  edit: { label: 'Level set by the edits file', colour: tint(OI.yellow, 0.7) },
+  edit: { label: 'Level or surface set by the edits file (a photograph)', colour: tint(OI.yellow, 0.7) },
   dem: { label: 'Elevation model under the scan’s holes', colour: 'url(#src-dem)', swatch: 'url(#src-dem-legend)' },
   bank: { label: 'Bank from a face’s open edge (hillside rule)', colour: tint(OI.purple, 0.3) },
   rock: { label: 'Granite outcrop (rock rule)', colour: tint(OI.purple, 0.75) },
@@ -128,8 +128,8 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
     }
   });
   // Ground: per node of the 0.5 m grid inside the outline; the hillside drawn at 1 m.
-  const { nx, nz, X, Z, S, used, own, hill, cls, bankW, seen } = grid;
-  const nodeSource = (k) => (cls[k] === HILL.ROCK ? 'rock' : bankW[k] > 0.5 ? 'bank' : seen[k] <= 1 ? 'scanHill' : 'dem');
+  const { nx, nz, X, Z, S, used, own, hill, cls, bankW, seen, forced } = grid;
+  const nodeSource = (k) => (forced?.[k] ? 'edit' : cls[k] === HILL.ROCK ? 'rock' : bankW[k] > 0.5 ? 'bank' : seen[k] <= 1 ? 'scanHill' : 'dem');
   const fcat = faces.map(faceSource);
   const ground = Object.fromEntries([...Object.keys(GROUND_SOURCES), 'stair'].map((k) => [k, 0]));
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {

@@ -192,7 +192,7 @@ export function llaqtaParts({ area }) {
 
   // The edits file: corrections to the network the rules cannot settle.
   const edits = loadEdits();
-  for (const e of edits.list) console.log(`llaqta: edit ${e.id}: ${e.action}${e.target ? ` ${e.target}` : ''}${e.level != null ? ` at ${e.level} m` : ''} (${e.evidence}: ${e.ref})`);
+  for (const e of edits.list) console.log(`llaqta: edit ${e.id}: ${e.action}${e.target ? ` ${e.target}` : ''}${e.level != null ? ` at ${e.level} m` : ''}${e.class ? ` ${e.class}` : ''} (${e.evidence}: ${e.ref})`);
   const PL = P.plan;
   const T = buildLlaqta({
     terrain, area, walls, stairs, colour, log: 'llaqta', net, edits,

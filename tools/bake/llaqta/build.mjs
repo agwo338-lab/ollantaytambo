@@ -44,7 +44,7 @@ import { nearNormalAt } from '../parts/temple.mjs';
 import { NEAR, nearHeightAt } from '../parts/terrain.mjs';
 import { prism } from '../temple/stone.mjs';
 import { KIND, lerp, Line, noise, smooth } from '../terraces.mjs';
-import { describeFaces, fillRings, fitSteps, solveLevels } from './faces.mjs';
+import { describeFaces, fillRings, fitSteps, interior, solveLevels } from './faces.mjs';
 import { meshCells } from './ground.mjs';
 import { classify, HILL, solveMembrane, wallBounds } from './hillside.mjs';
 import { outcropBlocks } from './outcrop.mjs';
@@ -81,6 +81,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   };
   for (const w of walls) lines.push({ key: w.key, cls: 'terrace', pts: w.points, use: w.use, above: w.above, src: w.src, quality: qualityOf(w.points) });
   for (const p of plazas) lines.push({ key: p.key, cls: 'plaza', pts: p.ring, closed: true });
+  // Surface edits with an outline (./edits.mjs): the outline joins the network, so the ground inside it is faces of its own.
+  for (const e of edits.surface ?? []) if (e.ring) lines.push({ key: e.key, cls: 'surface', pts: e.ring, closed: true });
   const later = { keep: edits.keep, free: edits.free };
   // Every network drawn, for the source plan (the merges each one settled).
   const networks = [];
@@ -141,6 +143,13 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       if (!f) { console.warn(`${log}: edit ${e.key}: no face at ${e.x.toFixed(1)}, ${e.z.toFixed(1)}`); continue; }
       f.forced = e.y; f.level = true; if (f.kind === 'hill') f.kind = 'tread';
       e.face = f.id;
+    }
+    // Surface edits: the faces inside an outline, or the face at a point, are hillside of that class ('rock': the granite's own surface).
+    for (const e of edits.surface ?? []) {
+      const hit = e.ring ? faces.filter((f) => { const q = interior(f); return inRing(e.ring, q.x, q.z); }) : faces.filter((f) => f.inside(e.x, e.z));
+      if (!hit.length) { console.warn(`${log}: edit ${e.key}: no face ${e.ring ? 'inside its outline' : `at ${e.x.toFixed(1)}, ${e.z.toFixed(1)}`}`); continue; }
+      for (const f of hit) { f.kind = 'hill'; f.level = false; f.rock = e.cls === 'rock'; f.surface = e.cls; f.surfaceEdit = e.key; }
+      e.faces = hit.map((f) => f.id);
     }
     return { faces, levels: solveLevels(faces, N, { profiles: edgeProfiles(N), weight, P: FP }) };
   };
@@ -364,11 +373,16 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   });
   // Stairs: their bands (where walls stop and the ground is theirs).
   const SH = WP.side / 2;
+  // (Where the edits file says a stair runs against bare rock, as a
+  // photograph shows it, its band ends at its steps on that side: no side
+  // wall, the rock owns the ground.)
+  const bareRock = (edits.surface ?? []).filter((e) => e.ring && e.cls === 'rock').map((e) => e.ring);
   const stairs = stairIn.map((st, si) => {
     const L = new Line(st.points), w = st.width / 2, Wb = w + 2 * SH;
+    const wb = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (w + SH)); return bareRock.some((r) => inRing(r, q.x, q.z)) ? w + 0.05 : Wb; };
     const ext = (s, o, e) => { const q = L.at(s, o), d = s <= 0 ? L.d[0] : L.d.at(-1); return { x: q.x + d.x * e, z: q.z + d.z * e }; };
-    const left = [ext(0, Wb, -0.3), ...L.breaks.map((s) => L.at(s, Wb)), ext(L.length, Wb, 0.3)];
-    const right = [ext(0, -Wb, -0.3), ...L.breaks.map((s) => L.at(s, -Wb)), ext(L.length, -Wb, 0.3)];
+    const left = [ext(0, wb(0, 1), -0.3), ...L.breaks.map((s) => L.at(s, wb(s, 1))), ext(L.length, wb(L.length, 1), 0.3)];
+    const right = [ext(0, -wb(0, -1), -0.3), ...L.breaks.map((s) => L.at(s, -wb(s, -1))), ext(L.length, -wb(L.length, -1), 0.3)];
     const ring = [...left, ...right.reverse()];
     const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
     return { ...st, si, line: L, w, ring, box: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) } };
@@ -627,7 +641,14 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     for (const sg of built.near(p, 2)) nearMasonry[k] = Math.min(nearMasonry[k], closestOnSeg(p, sg.a, sg.b).d);
   }
   const court = (k) => { const i = k % nx, x = X(i), z = Z((k - i) / nx), f = faceAt(x, z); return !!f && !f.level && f.area < FP.natural[0] && inRing(area, x, z); };
-  const { cls: hillCls, slope: hillSlope } = classify({ nx, nz, S, H: Hn, free: onHill, rockW, bankW, seen: seenNode, masonry: nearMasonry, court, steep: HP.slopes, minRock: HP.minRock });
+  // Surface edits (./edits.mjs): the class their faces take, whatever the rules read.
+  const forceCls = new Uint8Array(nx * nz);
+  if (edits.surface?.length) for (let k = 0; k < forceCls.length; k++) {
+    if (!onHill(k)) continue;
+    const i = k % nx, f = faceAt(X(i), Z((k - i) / nx));
+    if (f?.surface) forceCls[k] = HILL[f.surface.toUpperCase()];
+  }
+  const { cls: hillCls, slope: hillSlope } = classify({ nx, nz, S, H: Hn, free: onHill, rockW, bankW, seen: seenNode, masonry: nearMasonry, court, steep: HP.slopes, minRock: HP.minRock, force: forceCls });
   const shares = [HILL.ROCK, HILL.BANK, HILL.LANE].map((c) => {
     let a = new Float32Array(nx * nz);
     for (let k = 0; k < a.length; k++) a[k] = hillCls[k] === c ? 1 : 0;
@@ -813,7 +834,15 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       const behind = (s) => quant([-0.5, -0.25, 0, 0.25, 0.5].map((d) => st.outside(s + d, sg)), 0.5);
       const top = (s) => Math.max(st.rampAt(s - E0), behind(s - E0)) + 0.08, foot = (s) => Math.min(st.rampAt(s - E0), st.outside(s - E0, sg)) - 0.5;
       const frame = (s, o, y) => { const q = LX.at(s, o); return [q.x, y, q.z]; };
-      sides.push({ key: st.key, geometry: prism(0, LX.length, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * SH : -w), inner: () => (sg > 0 ? w : -(w + 2 * SH)), step: 1, rise: 1, breaks: LX.breaks }) });
+      // (Not where the edits file says the stair runs against bare rock, as a photograph shows it: the rock is its side.)
+      const bare = (s) => { const q = LX.at(s, sg * (w + SH)); return bareRock.some((r) => inRing(r, q.x, q.z)); };
+      const runs = [];
+      for (let s = 0, r = null; s <= LX.length + 1e-9; s += 0.25) {
+        const t = Math.min(s, LX.length);
+        if (bare(t)) { r = null; continue; }
+        if (r) r[1] = t; else runs.push((r = [t, t]));
+      }
+      for (const [s0, s1] of runs) if (s1 - s0 >= 0.5) sides.push({ key: st.key, geometry: prism(s0, s1, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * SH : -w), inner: () => (sg > 0 ? w : -(w + 2 * SH)), step: 1, rise: 1, breaks: LX.breaks }) });
     }
     const m = st.ramp.length - 1, R = SP.riser, y0 = st.ramp[0];
     const frame = (s, o, yy) => { const p = L.at(s, o); return [p.x, yy, p.z]; };
@@ -874,7 +903,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const src = sourcePlan({
       area, N, faces, chains, stairs, claims, labels, merged: networks.flatMap((n) => n.lines),
       wallAt: (c, s) => wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, s))]],
-      grid: { nx, nz, X, Z, S, used: (k) => used[k] === 1, own, hill: onHill, cls: hillCls, bankW, seen: dEv },
+      grid: { nx, nz, X, Z, S, used: (k) => used[k] === 1, own, hill: onHill, cls: hillCls, bankW, seen: dEv, forced: forceCls },
       reach: Math.max(NP.merge[0], NP.tread?.[0] ?? 0, NP.oblique?.[2] ?? 0) + 0.25,
     });
     console.log(`${log}: ${src.text}`);

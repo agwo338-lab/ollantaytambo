@@ -2,8 +2,79 @@
   "type": "FeatureCollection",
   "layer": {
     "title": "Corrections to the llaqta's wall network",
-    "method": "The few cases the network's rules (tools/bake/llaqta/network.mjs) cannot settle: drop a traced line, keep a line's geometry in a merge, stand a line free, or set a face's level. Format in tools/bake/llaqta/edits.mjs and README.md; each edit gives its reason in ref. Not a feature layer: the bake reads it only for the llaqta's plan.",
+    "method": "The few cases the network's rules (tools/bake/llaqta/network.mjs) cannot settle: drop a traced line, keep a line's geometry in a merge, stand a line free, set a face's level, or set the hillside's surface class where a photograph shows what the scan cannot. Format in tools/bake/llaqta/edits.mjs and README.md; each edit gives its reason in ref. Not a feature layer: the bake reads it only for the llaqta's plan.",
     "licence": "as the features they correct"
   },
-  "features": []
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54485379,
+              -13.16325765
+            ],
+            [
+              -72.544856,
+              -13.16324644
+            ],
+            [
+              -72.54486615,
+              -13.1632165
+            ],
+            [
+              -72.54488054,
+              -13.16317743
+            ],
+            [
+              -72.54489392,
+              -13.16315455
+            ],
+            [
+              -72.54487639,
+              -13.16315274
+            ],
+            [
+              -72.54487242,
+              -13.16316242
+            ],
+            [
+              -72.54485969,
+              -13.16318964
+            ],
+            [
+              -72.54484982,
+              -13.16321207
+            ],
+            [
+              -72.54484797,
+              -13.16323025
+            ],
+            [
+              -72.54484631,
+              -13.16325304
+            ],
+            [
+              -72.54484687,
+              -13.16325765
+            ],
+            [
+              -72.54485379,
+              -13.16325765
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "outcrop-plaza-south-east-stair",
+        "action": "surface",
+        "class": "rock",
+        "evidence": "inferred",
+        "source": "cast2005",
+        "ref": "The granite outcrop east of the stair up the terraces at the Main Plaza's southern end (cast-photo-stair-1): two photographs show bare sloping granite between the stair and the terraces east of it, from the plaza to about the fourth tread, the steps running against the rock with no side wall (Pierre André Leclercq, \"Machu Picchu, la maison du Gardien\", 2011, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg; pululante, \"Machu Picchu, Peru-21Sept2013 (19)\", 2013, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg). Its outline: on the west the stair's east edge (its axis 0.75 m off); on the east the rock's edge in pululante's photograph cast back along its fitted rays (view ih2, 0.7 px) onto the scan (tools/review/photos.mjs pick), 1.8-2.7 m east of the stair's axis; its top end, which the photograph sees only through a gap in the scan, at about the 2,440 m tread. The scan sees the slope only as wall-foot and step cells (2,432.7 to 2,439.6 m along it, about 35°), short of the hillside rock rule (45°), and the rule cannot tell a granite slope from a fill bank at that angle; the surface is the scan's own lowest surface."
+      }
+    }
+  ]
 }

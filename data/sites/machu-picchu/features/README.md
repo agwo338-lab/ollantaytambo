@@ -33,8 +33,12 @@ corrections the network's rules cannot settle, as GeoJSON features with
 `properties: { id, action, target?, level?, evidence, source?, ref }`:
 `drop` leaves the traced line `target` (a feature key, `layer:id`) out,
 `keep` makes it win every merge, `free` stands it as a free-standing wall,
-and `level` (a Point) sets the level of the face at the point; `ref` gives
-the reason and `evidence` is `inferred` or `choice`. Format and loader:
+`level` (a Point) sets the level of the face at the point, and `surface`
+(with `class` `rock`, `bank` or `grass`) sets the hillside's surface class
+within a Polygon, whose outline joins the network so the faces inside it are
+hillside (rock keeps the scan's lowest surface, and a stair beside it gets
+no side wall there), or over the hillside face at a Point; `ref` gives the
+reason and `evidence` is `inferred` or `choice`. Format and loader:
 `tools/bake/llaqta/edits.mjs`.
 
 The roads are built after the llaqta and stop short of its ground patch

@@ -18,7 +18,8 @@
 // - Classes. Gentle ground is grass; banks (beside a face, or medium
 //   slopes) are grass and scrub; ground the scan sees steeper than earth can
 //   lie, and the rock of the plan, is granite outcrop; small courts the
-//   works enclose are trodden lanes.
+//   works enclose are trodden lanes. A surface edit (llaqta-edits.json)
+//   sets the class where a photograph shows what the scan cannot.
 
 import { smooth } from '../terraces.mjs';
 import { closestOnSeg } from './planar.mjs';
@@ -134,9 +135,10 @@ export const HILL = { NONE: 0, GRASS: 1, BANK: 2, ROCK: 3, LANE: 4 };
  * or where the fitted ground, seen by the scan, stands steeper than
  * `steep[1]` over a patch of at least `minRock` m² clear of the masonry;
  * bank in a bank's reach or steeper than `steep[0]`; lane on a small court
- * the works enclose; grass elsewhere.
+ * the works enclose; grass elsewhere. `force` (per node, a HILL class or 0)
+ * overrides them: the edits file's surface edits.
  */
-export function classify({ nx, nz, S, H, free, rockW, bankW, seen, masonry, court, steep: [bankSlope, rockSlope], minRock }) {
+export function classify({ nx, nz, S, H, free, rockW, bankW, seen, masonry, court, steep: [bankSlope, rockSlope], minRock, force = null }) {
   const n = nx * nz, slope = new Float32Array(n), cls = new Uint8Array(n);
   // Slope over ±1 m (one-sided where the neighbour is not hillside).
   const R = Math.max(1, Math.round(1 / S));
@@ -190,7 +192,7 @@ export function classify({ nx, nz, S, H, free, rockW, bankW, seen, masonry, cour
   }
   for (let k = 0; k < n; k++) {
     if (!free(k)) continue;
-    cls[k] = steepRock[k] ? HILL.ROCK : bankW[k] >= 0.3 || slope[k] >= bankSlope ? HILL.BANK : court(k) && slope[k] < bankSlope / 2 ? HILL.LANE : HILL.GRASS;
+    cls[k] = force?.[k] ? force[k] : steepRock[k] ? HILL.ROCK : bankW[k] >= 0.3 || slope[k] >= bankSlope ? HILL.BANK : court(k) && slope[k] < bankSlope / 2 ? HILL.LANE : HILL.GRASS;
   }
   return { cls, slope };
 }
