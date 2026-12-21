@@ -8,3 +8,4 @@ baked/
 .claude/worktrees/
 # Vercel CLI and build cache.
 .vercel/
+__pycache__/
