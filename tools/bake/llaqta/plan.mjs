@@ -19,6 +19,7 @@ import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from 
 const SNAP = 1.2; // m: a traced line this near a ring, and along it, is the ring's own wall
 const REACH = 2.5; // m: a loose end this near a ring runs on to it
 const COS = Math.cos((20 * Math.PI) / 180);
+const PLANNED = new Set(['plan', 'seam']);
 const xz = ([x, z]) => ({ x, z });
 const dist = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 
@@ -53,6 +54,9 @@ export function outsidePlans(plans, pts, min = 0.5) {
   return runs.filter((r) => { let L = 0; for (let i = 1; i < r.length; i++) L += dist(r[i - 1], r[i]); return L >= min; });
 }
 
+/** On the ring itself (a line of a neighbouring plan that shares it): neither cut away nor moved. */
+const onRing = (ring, p) => ring.some((a, k) => closestOnSeg(p, a, ring[(k + 1) % ring.length]).d < 0.05);
+
 function cutRing(pts, ring) {
   const out = [];
   let run = null;
@@ -63,7 +67,7 @@ function cutRing(pts, ring) {
     for (let k = 1; k < ts.length; k++) {
       if (ts[k] - ts[k - 1] < 1e-7) continue;
       const at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }), p = at(ts[k - 1]), q = at(ts[k]), m = at((ts[k - 1] + ts[k]) / 2);
-      if (inRing(ring, m.x, m.z)) { run = null; continue; }
+      if (inRing(ring, m.x, m.z) && !onRing(ring, m)) { run = null; continue; }
       if (run) run.push(q); else out.push((run = [p, q]));
     }
   }
@@ -88,6 +92,7 @@ export function splicePlans(N, plans) {
     // Vertices of pieces running along the ring move onto it.
     const id = (p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`, snap = new Map();
     for (const p of pieces) {
+      if (p.tags.some((t) => PLANNED.has(t.tag.cls))) continue; // another plan's line stays where it was fitted
       const na = near(p.a), nb = near(p.b), L = dist(p.a, p.b) || 1;
       if (na.d > SNAP || nb.d > SNAP) continue;
       const mid = near({ x: (p.a.x + p.b.x) / 2, z: (p.a.z + p.b.z) / 2 }), u = R[mid.k - 1], v = R[mid.k], l = dist(u, v);
@@ -111,7 +116,7 @@ export function splicePlans(N, plans) {
     const deg = new Int32Array(G.V.length); for (const e of G.E) { deg[e.a]++; deg[e.b]++; }
     const extra = [];
     for (const e of G.E) for (const [i, j] of [[e.a, e.b], [e.b, e.a]]) {
-      if (deg[i] !== 1) continue;
+      if (deg[i] !== 1 || e.tags.some((t) => PLANNED.has(t.tag.cls))) continue;
       const p = G.V[i], q = G.V[j], n = near(p);
       if (n.d < 0.02 || n.d > REACH) continue;
       const l = dist(p, q) || 1, dir = { x: (p.x - q.x) / l, z: (p.z - q.z) / l };

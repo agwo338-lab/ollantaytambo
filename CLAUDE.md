@@ -108,7 +108,15 @@ layout.
   features with label, evidence, source, ref, article); the readout and
   evidence overlay read it. Parts built from features return
   `features: { keys, ids }`. Do not commit scans; traced coordinates only.
-  Machu Picchu's llaqta (`tools/bake/llaqta/`) is drawn as a plan first: the
+  Machu Picchu's scene stands in the 2005 scan's positions; OpenStreetMap's
+  lines were moved onto it. Its llaqta is being redrawn area by area from the
+  scan: a sketch (`tools/cast/plan/sketches/`) fitted to the scanned faces
+  gives a frozen plan (`data/sites/machu-picchu/plan/<area>.json`), and
+  inside its ring the bake builds what the plan says and decides nothing
+  (`tools/bake/llaqta/plan.mjs`; recipe and acceptance in
+  `tools/cast/plan/README.md`). Fix a planned area in its sketch, never by a
+  rule or by hand in the plan. Everywhere else the
+  llaqta (`tools/bake/llaqta/`) is drawn as a plan first: the
   traced lines cleaned into one planar wall network (merged, closed,
   straightened; exceptions in `features/llaqta-edits.json`), one level per
   face from the scan, a wall on every edge between faces of different

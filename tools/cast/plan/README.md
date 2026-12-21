@@ -1,23 +1,136 @@
-# A plan straight from the 2005 cloud (pilot)
+# Drawing an area of Machu Picchu from the scan
 
-Pilot behind `research/machu-picchu/2026-12-21-build-process-review.md`: the
-llaqta's walls drawn from the cloud's vertical faces, and the model measured
-against them. Nothing here is a bake input. Run from the repository root;
-`<s>` is a scratch folder (about 2 GB). The cloud is `data/raw/cast/tdar`
-(not committed; CC BY-NC 3.0, credit in `data/sites/machu-picchu/levels/README.md`).
-Scan renderings are for looking, not for committing.
+The llaqta is rebuilt one area at a time from the 2005 laser scan
+(`research/machu-picchu/2026-12-21-build-process-review.md` has the reasons).
+Each area has a **sketch** (what stands where, drawn by eye), from which
+`fit.py` makes a **plan** (the same lines on the scanned faces, with measured
+levels), which the bake builds as it is:
+
+    sketches/<area>.json  →  fit.py  →  data/sites/machu-picchu/plan/<area>.json  →  bake
+
+The bake decides nothing inside a planned area. Where the plan is wrong, fix
+the sketch and fit again; never edit the plan by hand, and never add a rule
+to the builder for one place. Outside the plans' rings the older rules still
+build from the traced lines (`tools/bake/llaqta/network.mjs`), and
+`tools/bake/llaqta/plan.mjs` joins the two.
+
+Done so far: `mortars` (the Main Plaza's south end and the Group of the
+Mortars), which is also the example to read.
+
+## Set up
+
+Run from the repository root; `<s>` is a scratch folder (about 2 GB, once for
+all areas). The cloud is `data/raw/cast/tdar` (not committed; CC BY-NC 3.0,
+credit in `data/sites/machu-picchu/levels/README.md`). Renderings of it are
+for looking, never for committing.
 
 | Command | Takes | Writes |
 |---|---|---|
 | `python3 tools/cast/plan/unpack.py <s>` | 26 s | the cloud in the scene frame, `cloud/*.npy` |
 | `python3 tools/cast/plan/grid.py <s>` | 3 s | `grid.npz`: 0.2 m cells, lowest and highest surface, tallest vertical face |
-| `python3 tools/cast/plan/lines.py <s> -185,-195,250,430` | 8 s | `segs-all.json`: straight wall lines with foot and top |
-| `python3 tools/cast/plan/draft.py <s> x0,z0,x1,z1` | 5 s | `plan.json`: lines joined and typed (retaining, free-standing), and the ground between them |
-| `node tools/cast/plan/model-plan.mjs <s>` | 70 s | the built wall network, for the two below |
-| `python3 tools/cast/plan/score.py <s>` | 13 s | how much of the model's walls lies on a scanned wall, beside chance |
-| `python3 tools/cast/plan/sheet.py <s> x0,z0,x1,z1 <px/m> out.png osm,model` | 1 s | the scan's faces as a plan, OpenStreetMap and the model over it |
+| `python3 tools/cast/plan/lines.py <s> -185,-195,250,430` | 8 s | `segs-all.json`: straight wall lines (only `score.py` needs them) |
+| `python3 tools/cast/plan/view/cloud.py <s> <box>` | 5 s | the cloud over the area, for the views below; boxes are `x0,z0,x1,z1` |
 
-Side by side (model, draft, cloud): `model-parts.mjs <s> <box>`,
-`view/mesh.py <s>`, then `NODE_PATH=$(npm root -g) node
-tools/cast/plan/view/shot.cjs <s> '[["name",[eye],[target],fov]]'` →
-`v-<name>-{ruin,plan,cloud}.png`.
+All coordinates are scene metres: x east, z **south**, y above sea level.
+
+## 1. Look
+
+- **Sheets:** `python3 tools/cast/plan/sheet.py <s> <box> <px/m> out.png grid,levels`
+  draws the area from above: orange where a vertical face stands (redder is
+  taller), grey ground, black where the scan saw nothing, a line every 10 m
+  and the ground's height every 5 m (metres over 2400). Start with the whole
+  area at 12 px/m, then boxes of about 40 × 40 m at 26–34 px/m. Read
+  coordinates off these.
+- **Elevations:** `python3 tools/cast/plan/elev.py <s> x0,z0,x1,z1 out.png`
+  shows one wall straight on: its head, foot, doorways and windows.
+- **Views:** step 4's side-by-side views, before the model is right, for what
+  a thing is.
+
+What the marks mean:
+
+- A line of faces with ground at two heights is a **retaining wall**; with
+  ground at the same height on both sides, a **free-standing wall**.
+- Two parallel lines 0.7–0.9 m apart are the two faces of one wall. Four such
+  walls round a black patch are a house: the scanners stood outside, so
+  floors and inner faces are often missing.
+- Loose orange speckle without straight edges is a plant or rubble. A bush
+  also lifts the ground read below it.
+- A gap of about 1 m in a house wall is a doorway.
+
+## 2. Sketch
+
+`sketches/<area>.json`. Points need only be within about 0.5 m: the fit moves
+them. Give a point where a wall turns or another meets it.
+
+| Key | What |
+|---|---|
+| `sector`, `label`, `source`, `note` | the file's name, the area's name, `cast2005`, how it was read |
+| `ring` | the area's outline, `[[x, z], …]`, not closed. Follow walls where you can |
+| `lines` | retaining walls and edges between two levels: `{ "name": [[x, z], …] }`. An outline repeats its first point |
+| `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane. `y` only where the scan sees no ground; it is then marked inferred |
+| `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, note? }`. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
+| `free` | free-standing walls: `{ name, points, thickness?, on?, toward?, inset?, top? }`. With `on`, the wall stands on that retaining wall's line and `toward` is a point on the side its body lies |
+| `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
+| `rocks` | bare granite: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }`, a strip beside a line, built with the scan's surface |
+
+A third entry `"seam"` in a point marks the segment that starts there as
+**not a wall**: the fit leaves it where it is drawn. Use it where the ring
+crosses open ground, and wherever ground changes without a wall you can see.
+
+`windows`: `{ along: [line, segment], s, width, sill, head }`, `s` metres
+along that line's segment, read off an elevation of it.
+
+**Beside a finished area**, take the shared stretch of ring from its *plan*
+(the fitted points, not the sketch's), every segment marked `"seam"`. The
+finished area's wall stands there already.
+
+## 3. Fit
+
+    python3 tools/cast/plan/fit.py <s> <area> --draw out.png --px 20
+
+It prints what every line and level rests on. Work through it until each
+warning is gone or explained in the sketch's `note`:
+
+- `NOT ON A FACE: segments [i]`: no scanned face there. Either the point is
+  off, or there is no wall (`"seam"`).
+- `seen` under about 60 %: look at that stretch on the sheet again.
+- `moved up to` over 0.7 m: it probably took the wrong wall.
+- `loose end`: a line that stops in open ground; run it to the wall it meets.
+- `no level for a face of … m² round x, z`: ground without an entry in
+  `faces`. A tiny one means two lines cross that should meet.
+- `the same face as …`: a line is missing between the two.
+- a level with a wide `p10..p90` (over 0.4 m, untilted): two levels in one
+  face, or plants.
+
+Look at the drawing: cyan lines on orange faces, everywhere.
+
+## 4. Build and compare
+
+    node tools/cast/plan/model-parts.mjs <s> <box>        # 40 s: the model as the bake builds it
+    python3 tools/cast/plan/compare.py <s> out.png '[["name",[eye],[target],fov], …]'
+
+`compare.py` puts model and cloud side by side from the same cameras. Take at
+least six: two from above at an angle, one along each main wall or stair at
+eye height, one of each house front. Look for holes, floating or buried
+walls, slabs the scan does not have, and anything the scan has that the
+model lacks. Roofs and gables stand in the model only.
+
+Then the numbers over the area:
+
+    node tools/review/llaqta.mjs --log --box <box>        # 75 s
+
+## 5. An area is done when
+
+- the fit's list is clean or every exception is explained;
+- `llaqta.mjs`: level − scan median |d| at most 0.1 m, ground − scan at most
+  0.2 m, and the whole-site lint (hillside above a wall top, doubled walls)
+  no worse than before;
+- the build prints no warning naming the area (`no face of the plan at …`);
+- the views show no difference you cannot explain, and none of the faults
+  above;
+- `npm test` passes.
+
+Where the scan shows nothing, fill in as an Inca builder would and mark it
+(`evidence: "inferred"`, `y`, `note`); do not leave a hole.
+`score.py <s>` (after `model-plan.mjs <s>`) says how much of all the model's
+walls lies on a scanned one, beside chance.
