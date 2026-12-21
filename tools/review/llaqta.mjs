@@ -12,7 +12,7 @@
 // reach into it; --log prints the whole build report, not only the
 // llaqta's summary. --compare exits 1 when a part's hashes differ.
 // --profile prints sections every 0.5 m along each line: the scan's ground
-// there (in OpenStreetMap's frame, edge cells included), the built ground,
+// there (edge cells included), the built ground,
 // and the walls the line crosses (their head and foot), to read a flight's
 // treads and risers against a photograph. --at says what owns the ground at
 // each point (a face, its kind and level; a stair; the hillside's class).

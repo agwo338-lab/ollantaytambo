@@ -19,6 +19,7 @@ import { lonLatToScene } from '../../../src/shared/config.js';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
 import { loadEdits } from '../llaqta/edits.mjs';
+import { loadPlans } from '../llaqta/plan.mjs';
 import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
@@ -76,6 +77,20 @@ export function llaqtaParts({ area }) {
   const plazas = mine.filter((f) => f.kind === 'platform');
   const claims = mine.filter((f) => f.kind === 'claim' && f.ring);
   const byKey = new Map(mine.map((f) => [f.key, f]));
+  // The frozen plans of single areas (../llaqta/plan.mjs): their walls, stairs and ground, each named once per area.
+  const plans = loadPlans();
+  const planEntry = (p, key, label, kind, ref) => ({ key: `plan:${p.sector}/${key}`, label, kind, evidence: 'measured', source: p.source, ref: `${p.label}: ${ref} (data/sites/machu-picchu/plan/${p.sector}.json)` });
+  const planKeys = new Map();
+  for (const p of plans) {
+    const walls = planEntry(p, 'walls', 'Retaining wall, from the laser scan', 'part', 'drawn on the wall faces the 2005 laser scan shows');
+    const free = planEntry(p, 'free', 'Free-standing wall, from the laser scan', 'part', 'line and standing height from the 2005 laser scan; a ruin\'s wall may have stood higher');
+    for (const l of p.lines) planKeys.set(l.key, walls);
+    for (const w of p.free) planKeys.set(w.key, free);
+    for (const st of p.stairs) byKey.set(st.key, { key: st.key, label: 'Stair, from the laser scan', kind: 'path', evidence: 'measured', source: p.source, ref: `${p.label}: line, width and profile from the 2005 laser scan; the steps' riser a rule${st.note ? `; ${st.note}` : ''}` });
+    const ground = { plaza: planEntry(p, 'plaza', 'Tread of the Main Plaza', 'part', 'level and tilt measured by the 2005 laser scan'), tread: planEntry(p, 'platforms', 'Platform or terrace', 'part', 'level measured by the 2005 laser scan'),
+      lane: planEntry(p, 'courts', 'Court or lane', 'part', 'level measured by the 2005 laser scan; trodden earth, swept') };
+    for (const l of p.levels) planKeys.set(l.key, l.kind === 'lane' || l.kind === 'pad' ? ground.lane : { ...(l.kind === 'plaza' ? ground.plaza : ground.tread), pattern: 'sward' });
+  }
   if (trail) byKey.set(trail.key, trail);
   const net = measuredLevels(mine, terrain, area);
 
@@ -213,6 +228,7 @@ export function llaqtaParts({ area }) {
       if (L.masonry < 1) a = mix3(a, SW, 0.4 * (1 - L.masonry));
       fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
     }
+    if (L.plan) fid = id(planKeys.get(L.plan.key));
     return { albedo: mix3(base, a, blend), id: fid };
   };
 
@@ -221,7 +237,7 @@ export function llaqtaParts({ area }) {
   for (const e of edits.list) console.log(`llaqta: edit ${e.id}: ${e.action}${e.target ? ` ${e.target}` : ''}${e.level != null ? ` at ${e.level} m` : ''}${e.class ? ` ${e.class}` : ''} (${e.evidence}: ${e.ref})`);
   const PL = P.plan;
   const T = buildLlaqta({
-    terrain, area, walls, stairs, colour, log: 'llaqta', net, edits,
+    terrain, area, walls, stairs, plans, colour, log: 'llaqta', net, edits,
     // The plazas are each one plane; every building's outline stands on a
     // level face or pad (its floor, for the buildings' stage: `floors`).
     plazas: plazas.filter((f) => !net.uneven.has(f.key)).map((f) => ({ key: f.key, ring: f.ring, y: net.pads.get(f.key)?.y })),
@@ -269,12 +285,12 @@ export function llaqtaParts({ area }) {
   };
   for (const w of T.walls) {
     const f = w.tag && byKey.get(w.tag.key);
-    const key = (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'granite' }) : WALLS[w.kind] ?? WALLS.step;
+    const key = w.kind === 'plan' ? { ...planKeys.get(w.tag.key), pattern: 'granite' } : (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'granite' }) : WALLS[w.kind] ?? WALLS.step;
     masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), key);
     // The fill behind the head: the ground of the face above.
     masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.kind === 'pad' ? padKey : w.use === 'field' ? fieldKey : platformKey);
   }
-  for (const w of T.free) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), entryOf(byKey.get(w.key), { pattern: 'granite' }));
+  for (const w of T.free) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), planKeys.has(w.key) ? { ...planKeys.get(w.key), pattern: 'granite' } : entryOf(byKey.get(w.key), { pattern: 'granite' }));
   // Stair side walls: their own entry, coursed as the terrace walls (the
   // stair's key is taken by its ground and steps, which are not coursed).
   const sideKey = entry('stair-sides', 'Side wall of a stair', 'inferred', 'astete2020',
@@ -291,6 +307,7 @@ export function llaqtaParts({ area }) {
     // Each building claim's floor: claim key -> { y (m a.s.l.), pad (key of
     // the pad or face it shares), on ('tread', 'plaza', 'measured' or 'fitted'), claims (on it) }.
     floors: T.floors,
+    plans,
     report: T.report,
     debug: T,
     parts: [

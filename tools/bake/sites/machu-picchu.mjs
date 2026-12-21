@@ -219,7 +219,7 @@ export function siteParts({ LOD }) {
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
   const llaqta = llaqtaParts({ area: estate.ring });
-  const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt });
+  const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
   // The Inca Trail, the Inca bridge road and the Huayna Picchu stair (../parts/inca-roads.mjs).
   if (T2) {
     const detail = SITE.terrain2.detail;

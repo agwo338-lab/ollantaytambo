@@ -1,0 +1,137 @@
+// Frozen plans of the llaqta's areas (data/sites/<site>/plan/*.json): inside
+// an area's ring the bake builds what its plan says and decides nothing. A
+// plan is drawn on the laser scan (tools/cast/plan/, README there) in scene
+// metres: the ring and lines of its walls, a level for each face between
+// them, its houses, free-standing walls and stairs.
+//
+// The rest of the llaqta is still built from the traced lines by the rules of
+// ./network.mjs. splicePlans() joins the two: the rules' network is cut away
+// inside the rings; a line of it running along a ring within SNAP (the same
+// wall traced twice) moves onto the ring; loose ends near a ring run on to
+// it; then the plan's own lines go in as they are.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { SITE_DATA } from '../../../src/shared/config.js';
+import { inRing } from '../features.mjs';
+import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from './planar.mjs';
+
+const SNAP = 1.2; // m: a traced line this near a ring, and along it, is the ring's own wall
+const REACH = 2.5; // m: a loose end this near a ring runs on to it
+const COS = Math.cos((20 * Math.PI) / 180);
+const xz = ([x, z]) => ({ x, z });
+const dist = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
+
+/** The site's plans; keys are `plan:<sector>/<name>`. */
+export function loadPlans(dir = `${SITE_DATA}/plan`) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((file) => {
+    const d = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8')), key = (n) => `plan:${d.sector}/${n}`;
+    const line = (name, l, closed) => {
+      const pts = l.points.map(xz);
+      if (closed) pts.push({ ...pts[0] });
+      return { key: key(name), pts, seen: l.seen, batter: l.batter ?? null };
+    };
+    return {
+      sector: d.sector, label: d.label, source: d.source, ring: d.ring.points.map(xz),
+      lines: [line('ring', d.ring, true), ...Object.entries(d.lines).map(([n, l]) => line(n, l, false))],
+      levels: d.levels.map((l) => ({ ...l, key: key(l.name), at: xz(l.at) })),
+      houses: d.houses.map((h) => ({ ...h, key: key(h.id), ring: h.ring.map(xz) })),
+      free: d.free.map((w) => ({ ...w, key: key(w.name), points: w.points.map(xz) })),
+      stairs: d.stairs.map((s) => ({ ...s, key: key(s.name), points: s.points.map(xz) })),
+    };
+  });
+}
+
+export const inPlans = (plans, x, z) => plans.some((p) => inRing(p.ring, x, z));
+
+/** The stretches of a polyline outside every ring (at least `min` long). */
+export function outsidePlans(plans, pts, min = 0.5) {
+  let runs = [pts];
+  for (const p of plans) runs = runs.flatMap((r) => cutRing(r, p.ring));
+  return runs.filter((r) => { let L = 0; for (let i = 1; i < r.length; i++) L += dist(r[i - 1], r[i]); return L >= min; });
+}
+
+function cutRing(pts, ring) {
+  const out = [];
+  let run = null;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], ts = [0, 1];
+    for (let k = 0; k < ring.length; k++) { const h = intersect(a, b, ring[k], ring[(k + 1) % ring.length]); if (h && h.t > 0 && h.t < 1) ts.push(h.t); }
+    ts.sort((p, q) => p - q);
+    for (let k = 1; k < ts.length; k++) {
+      if (ts[k] - ts[k - 1] < 1e-7) continue;
+      const at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }), p = at(ts[k - 1]), q = at(ts[k]), m = at((ts[k - 1] + ts[k]) / 2);
+      if (inRing(ring, m.x, m.z)) { run = null; continue; }
+      if (run) run.push(q); else out.push((run = [p, q]));
+    }
+  }
+  return out;
+}
+
+/** The rules' network N with the plans in place of what it drew inside their rings. */
+export function splicePlans(N, plans) {
+  if (!plans.length) return N;
+  let { V, E } = N;
+  for (const plan of plans) {
+    const R = plan.lines[0].pts; // closed
+    const S = [0]; for (let k = 1; k < R.length; k++) S.push(S[k - 1] + dist(R[k - 1], R[k]));
+    const near = (p) => {
+      let best = null;
+      for (let k = 1; k < R.length; k++) { const c = closestOnSeg(p, R[k - 1], R[k]); if (!best || c.d < best.d) best = { ...c, k, s: S[k - 1] + c.t * (S[k] - S[k - 1]) }; }
+      return best;
+    };
+    // The pieces of each edge outside the ring, one per tag, in the tag's direction.
+    const pieces = [];
+    for (const e of E) for (const [a, b] of cutRing([V[e.a], V[e.b]], plan.ring).flatMap((r) => r.slice(1).map((q, i) => [r[i], q]))) pieces.push({ a, b, tags: e.tags });
+    // Vertices of pieces running along the ring move onto it.
+    const id = (p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`, snap = new Map();
+    for (const p of pieces) {
+      const na = near(p.a), nb = near(p.b), L = dist(p.a, p.b) || 1;
+      if (na.d > SNAP || nb.d > SNAP) continue;
+      const mid = near({ x: (p.a.x + p.b.x) / 2, z: (p.a.z + p.b.z) / 2 }), u = R[mid.k - 1], v = R[mid.k], l = dist(u, v);
+      p.along = L < 0.4 || Math.abs(((v.x - u.x) * (p.b.x - p.a.x) + (v.z - u.z) * (p.b.z - p.a.z)) / (l * L)) >= COS;
+      if (p.along) { snap.set(id(p.a), na); snap.set(id(p.b), nb); }
+    }
+    const at = (p) => { const n = snap.get(id(p)); if (!n) return p; const u = R[n.k - 1], v = R[n.k]; return { x: u.x + (v.x - u.x) * n.t, z: u.z + (v.z - u.z) * n.t, s: n.s }; };
+    const total = S.at(-1), lines = [];
+    const push = (pts, tags) => { for (const t of tags) lines.push({ pts: t.fwd ? pts : pts.slice().reverse(), tag: t.tag }); };
+    for (const p of pieces) {
+      const a = at(p.a), b = at(p.b);
+      if (!p.along) { push([a, b], p.tags); continue; }
+      // Along the ring, through its corners, the short way round.
+      let d = b.s - a.s; if (d > total / 2) d -= total; if (d < -total / 2) d += total;
+      const mids = [];
+      for (let k = 1; k < R.length; k++) for (const w of [-total, 0, total]) { const o = (S[k] + w - a.s) / (d || 1); if (o > 1e-6 && o < 1 - 1e-6) mids.push([o, R[k]]); }
+      push([a, ...mids.sort((x, y) => x[0] - y[0]).map((m) => m[1]), b], p.tags);
+    }
+    // Loose ends near the ring run on to it (along their line, else straight across).
+    let G = nodeLines(lines, 0.02);
+    const deg = new Int32Array(G.V.length); for (const e of G.E) { deg[e.a]++; deg[e.b]++; }
+    const extra = [];
+    for (const e of G.E) for (const [i, j] of [[e.a, e.b], [e.b, e.a]]) {
+      if (deg[i] !== 1) continue;
+      const p = G.V[i], q = G.V[j], n = near(p);
+      if (n.d < 0.02 || n.d > REACH) continue;
+      const l = dist(p, q) || 1, dir = { x: (p.x - q.x) / l, z: (p.z - q.z) / l };
+      let hit = null;
+      for (let k = 1; k < R.length; k++) { const t = rayHit(p, dir, R[k - 1], R[k]); if (t !== null && t !== undefined && t > 0 && t <= 1.5 * REACH && (hit === null || t < hit)) hit = t; }
+      const to = hit !== null ? { x: p.x + dir.x * hit, z: p.z + dir.z * hit } : { x: R[n.k - 1].x + (R[n.k].x - R[n.k - 1].x) * n.t, z: R[n.k - 1].z + (R[n.k].z - R[n.k - 1].z) * n.t };
+      for (const t of e.tags) extra.push({ pts: (t.fwd ? e.b : e.a) === i ? [p, to] : [to, p], tag: t.tag });
+    }
+    // The plan's lines, segment by segment: 'plan' where a wall stands, 'seam' where the scan shows none.
+    const own = plan.lines.flatMap((l) => l.pts.slice(1).map((q, i) => ({ pts: [l.pts[i], q], tag: { key: l.key, cls: l.seen[i] == null ? 'seam' : 'plan', batter: l.batter?.[i] ?? null } })));
+    G = nodeLines([...lines, ...extra, ...own], 0.02);
+    ({ V, E } = G);
+  }
+  return { ...N, V, E, F: polygonize({ V, E }) };
+}
+
+/** The level of a plan's face at a point: its plane where the scan shows it tilted. */
+export const planeAt = (l) => (l.plane ? (x, z) => l.plane.y + l.plane.gx * (x - l.plane.x) + l.plane.gz * (z - l.plane.z) : () => l.y);
+
+/** How far to the right (sg -1) or left of a stair's line at p a line of the plan stands, or Infinity. */
+export function planLineBeside(plan, p, n) {
+  let best = Infinity;
+  for (const l of plan.lines) for (let i = 1; i < l.pts.length; i++) { const t = rayHit(p, n, l.pts[i - 1], l.pts[i]); if (t !== null && t !== undefined && t > 0 && t < best) best = t; }
+  return best;
+}

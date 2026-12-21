@@ -89,6 +89,11 @@ i0, j0 = round((x0+190)/R), round((z0+200)/R); G = lo[j0:j0+H, i0:i0+W]; RN = ru
 clear = ni.distance_transform_edt(A != 255)[Q//2::Q, Q//2::Q]*R/Q > .5; near = ni.binary_dilation(RN >= 4, iterations=2)
 labc = lab[Q//2::Q, Q//2::Q]; X, Z = np.meshgrid(x0+(np.arange(W)+.5)*R, z0+(np.arange(H)+.5)*R); F = []; got = {}
 stair = np.zeros_like(clear)
+# A stair given along a fitted line's segment: straight, `offset` to the line's `against`-less side (the stair stands on the side the wall faces).
+for st in K.get('stairs', []):
+    if 'along' not in st: continue
+    k, i = st['along']; p = lines[k][0]; a, b = np.array(p[i], float), np.array(p[i+1], float); u = (b-a)/np.linalg.norm(b-a); w = np.array([-u[1], u[0]])*st['offset']
+    st['points'] = [[round(float(v), 3) for v in a+u*t+w] for t in (st['to'], st['from'])]
 for st in K.get('stairs', []):
     q = Image.new('1', (W, H)); d = ImageDraw.Draw(q); c = [((p[0]-x0)/R, (p[1]-z0)/R) for p in st['points']]; d.line(c, fill=1, width=int((st['width']+1.2)/R)); stair |= np.array(q)
 house = np.zeros_like(clear)
@@ -122,7 +127,7 @@ def side(a, b):
 def pack(p, share, closed=False):
     n = len(p) if closed else len(p)-1
     return dict(points=[[round(float(v), 3) for v in q] for q in p], seen=share, faces=[side(p[i], p[(i+1) % len(p)]) if share[i] else None for i in range(n)])
-out = dict(sector=name, label=K['label'], source=K['source'], ring=pack(ring, rs, True), lines={k: pack(*v) for k, v in lines.items()}, levels=F)
+out = dict(sector=name, label=K['label'], source=K['source'], ring=pack(ring, rs, True), lines={k: {**pack(*v), **({'batter': (K['batter'][k]+[None]*len(v[0]))[:len(v[0])-1]} if k in K.get('batter', {}) else {})} for k, v in lines.items()}, levels=F)
 for k, (p, s) in [('ring', (ring+[ring[0]], rs)), *lines.items()]:
     sk = K['ring'] if k == 'ring' else K['lines'][k]
     mv = max(np.hypot(*(np.array(a[:2])-b)) for a, b in zip(sk, p)); weak = [i for i, q in enumerate(s) if q == 0]

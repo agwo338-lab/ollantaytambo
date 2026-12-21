@@ -106,6 +106,7 @@ export function sourcePlan({ area, faces, chains, wallAt, stairs, claims = [], m
   const wallSource = (w, p) => {
     const t = w.tag;
     if (t) {
+      if (t.cls === 'plan') return 'scan';
       if (t.cls === 'pad' || t.cls === 'plaza') return 'outline';
       if (tieBroken(t.key, p)) return 'design';
       if (t.cls === 'split') return 'fitted';

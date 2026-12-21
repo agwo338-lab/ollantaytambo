@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  */
 export function wallMesh(L, s0, s1, { top, foot, batter, head, body, step = 1, rise = 1 }) {
   const cuts = [s0, ...L.breaks.filter((b) => b > s0 + 0.05 && b < s1 - 0.05), s1];
+  const lean = typeof batter === 'function' ? batter : () => batter; // tangent of the face's lean at s
   const pieces = [];
   const P3 = (s, o, y) => { const q = L.at(s, o); return [q.x, y, q.z]; };
   const quadGrid = (cols, rows, at, outward) => {
@@ -53,7 +54,7 @@ export function wallMesh(L, s0, s1, { top, foot, batter, head, body, step = 1, r
     const mid = L.at((a + b) / 2), mo = L.at((a + b) / 2, -1);
     const out = [mo.x - mid.x, 0.25, mo.z - mid.z];
     const parts = [], strips = [];
-    parts.push(quadGrid(Ss.length, ny + 1, (i, j) => { const s = Ss[i], t = top(s), y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, -(t - y) * batter, y); }, out));
+    parts.push(quadGrid(Ss.length, ny + 1, (i, j) => { const s = Ss[i], t = top(s), y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, -(t - y) * lean(Math.min(b - 1e-4, Math.max(a + 1e-4, s))), y); }, out));
     parts.push(quadGrid(Ss.length, 3, (i, j) => P3(Ss[i], (head * j) / 2, top(Ss[i])), [0, 1, 0]));
     const nb = Math.max(1, Math.ceil((b - a) / 1.5));
     strips.push(quadGrid(nb + 1, 2, (i, j) => { const s = a + ((b - a) * i) / nb; return P3(s, head + (body - head) * j, top(s) - 0.06); }, [0, 1, 0]));
@@ -65,13 +66,13 @@ export function wallMesh(L, s0, s1, { top, foot, batter, head, body, step = 1, r
     // The higher span's end above the lower's head, facing along the lower.
     const [hi, lo, sg] = ta > tb ? [A, tb, 1] : [B, ta, -1], t = Math.max(ta, tb);
     const d = L.at(Math.min(L.length, Math.max(0, s + 0.01 * sg))), q = L.at(s);
-    hi.parts.push(quadGrid(2, 2, (i, j) => { const y = lo + (t - lo) * j; return P3(s, i ? head : -(t - y) * batter, y); }, [(d.x - q.x) * sg, 0, (d.z - q.z) * sg]));
+    hi.parts.push(quadGrid(2, 2, (i, j) => { const y = lo + (t - lo) * j; return P3(s, i ? head : -(t - y) * lean(s - 1e-3 * sg), y); }, [(d.x - q.x) * sg, 0, (d.z - q.z) * sg]));
   }
   for (const [s, sg] of [[s0, -1], [s1, 1]]) {
     const { top, foot } = sg < 0 ? pieces[0] : pieces.at(-1);
     const t = top(s), ny = Math.max(1, Math.ceil((t - foot(s)) / rise));
     const d = L.at(Math.min(L.length, Math.max(0, s + 0.01 * sg))), q = L.at(s);
-    (sg < 0 ? pieces[0] : pieces.at(-1)).parts.push(quadGrid(2, ny + 1, (i, j) => { const y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, i ? head : -(t - y) * batter, y); }, [(d.x - q.x) * sg, 0, (d.z - q.z) * sg]));
+    (sg < 0 ? pieces[0] : pieces.at(-1)).parts.push(quadGrid(2, ny + 1, (i, j) => { const y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, i ? head : -(t - y) * lean(s), y); }, [(d.x - q.x) * sg, 0, (d.z - q.z) * sg]));
   }
   return { pieces: pieces.map((p) => ({ a: p.a, b: p.b, geometry: mergeGeometries(p.parts), strip: mergeGeometries(p.strips) })) };
 }

@@ -229,7 +229,7 @@ export function solveLevels(faces, N, { profiles = new Map(), weight, P }) {
   lv.forEach((f, i) => {
     f.fixed = null; f.levelFrom = null; f.riserHeld = false; f.tied = false;
     // A level the edits file sets (data/sites/machu-picchu/features/llaqta-edits.json).
-    if (Number.isFinite(f.forced)) { f.fixed = f.forced; data(i, f.forced, 1e6); measured[i] = 1e6; f.levelFrom = 'edit'; return; }
+    if (Number.isFinite(f.forced)) { f.fixed = f.forced; data(i, f.forced, 1e6); measured[i] = 1e6; f.levelFrom = f.plan ? (f.plan.evidence === 'measured' ? 'scan' : 'edit') : 'edit'; return; }
     if (f.kind === 'pad' && Number.isFinite(f.pad.y)) { f.fixed = f.pad.y; data(i, f.pad.y, 1e6); measured[i] = 1e6; f.levelFrom = f.pad.measured ? 'pad-measured' : 'pad-fitted'; return; }
     // A plaza is one plane: every face of it at the plaza's measured level.
     if (f.kind === 'plaza' && Number.isFinite(f.plaza.y)) { f.fixed = f.plaza.y; data(i, f.plaza.y, 1e6); measured[i] = 1e6; f.levelFrom = 'plaza'; return; }

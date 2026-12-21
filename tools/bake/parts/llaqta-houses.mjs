@@ -20,6 +20,11 @@
 // side has any. The Guardhouse is a three-walled wayrana open on that side;
 // the outline named the Mortars group takes Puelles's wayrana doble. The
 // sacred buildings of the hanan core are left for the next stage (STAGE3).
+//
+// Inside an area with a frozen plan (../llaqta/plan.mjs) the houses are the
+// plan's instead: the rectangle, floor, doorways and open sides as measured
+// on the laser scan, none of them moved, and the eave no lower than the
+// walls the scan still finds standing.
 
 import { MP_BUILDINGS, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures } from '../features.mjs';
@@ -156,11 +161,12 @@ function gapBetween(A, B) {
 
 /**
  * @param floors Map claim key -> { y, pad, on, claims } (../llaqta/build.mjs)
+ * @param plans the frozen plans (../llaqta/plan.mjs)
  * @param designed (x, z) -> { y, kind, ... } | null: the designed ground
  * @param groundAt (x, z) -> y: designed ground, else the surface model
  * @returns {{ parts, report }}
  */
-export function llaqtaHouses({ floors, designed, groundAt }) {
+export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) {
   const F = loadFeatures();
   const claims = F.features.filter((f) => f.layer === LAYER && f.kind === 'claim' && f.ring);
   const P = B.plan;
@@ -184,6 +190,19 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
     }
     plans.push({ f, fl, r, trimmed: 0, area0: r.L * r.depth });
   }
+
+  // The frozen plans' houses, in the frame whose length is the longer side and
+  // whose front holds the doorways where a long side has them.
+  const fixed = areas.flatMap((a) => a.houses.map((h) => {
+    const c = h.ring, len = (k) => Math.hypot(c[(k + 1) % 4].x - c[k % 4].x, c[(k + 1) % 4].z - c[k % 4].z);
+    const long = len(0) + len(2) >= len(1) + len(3) ? [0, 2] : [1, 3], on = (k) => h.doors.filter((d) => d.side === k).length + ((h.open ?? []).includes(k) ? 1 : 0);
+    const f = on(long[0]) > on(long[1]) ? long[0] : long[1], back = (f + 2) % 4; // the back runs along e, the front opposite to it
+    const L = (len(back) + len(f)) / 2, depth = (len(back + 1) + len(f + 1)) / 2, o = c[back], q = c[(back + 1) % 4], l = len(back);
+    const e = { x: (q.x - o.x) / l, z: (q.z - o.z) / l }, d = { x: -e.z, z: e.x }, u0 = dot(o, e), v0 = dot(o, d);
+    const mid = (k) => { const g = h.tops?.[k]?.[0]; return Number.isFinite(g) ? g - h.y : 0; };
+    return { fixed: h, area: a, fl: { y: h.y }, r: withSize({ e, d, u0, u1: u0 + L, v0, v1: v0 + depth }), side: { back, front: f, end0: (back + 3) % 4, end1: (back + 1) % 4 },
+      eave: Math.min(3.2, Math.max(B.wall.eave, mid(back), mid(f))) };
+  }));
 
   // --- Clear the ground ----------------------------------------------------------
   // Conflicts: inside the walls, ground off the floor; within 0.7 m outside,
@@ -251,8 +270,20 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
     }
   }
 
+  // The rules' houses give way to the plans'.
+  for (const p of live()) for (const q of fixed) {
+    if (p.skip || gapBetween(p.r, q.r) >= P.gap - 1e-3) continue;
+    let best = null;
+    for (const side of ['u0', 'u1', 'v0', 'v1']) for (let k = 0.25; k <= 4; k += 0.25) {
+      const r2 = trim(p.r, side, k);
+      if (!fits(p, r2)) break;
+      if (gapBetween(r2, q.r) >= P.gap - 1e-3) { if (!best || k < best.k) best = { r: r2, k }; break; }
+    }
+    if (best) { p.r = best.r; p.trimmed++; } else p.skip = `overlaps ${q.fixed.key}`;
+  }
+
   // --- Doors --------------------------------------------------------------------------
-  const inOther = (p, q) => live().some((o) => o !== p && (() => { const l = local(o.r, q); return l.u > o.r.u0 - 0.3 && l.u < o.r.u1 + 0.3 && l.v > o.r.v0 - 0.3 && l.v < o.r.v1 + 0.3; })());
+  const inOther = (p, q) => [...live(), ...fixed].some((o) => o !== p && (() => { const l = local(o.r, q); return l.u > o.r.u0 - 0.3 && l.u < o.r.u1 + 0.3 && l.v > o.r.v0 - 0.3 && l.v < o.r.v1 + 0.3; })());
   const padCentre = new Map();
   for (const p of live()) {
     const c = add(p.r.origin, p.r.e, p.r.L / 2), m = add(c, p.r.d, p.r.depth / 2);
@@ -285,13 +316,13 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
     return { floor: 0, foundation: 0.3 - min };
   };
 
-  for (const p of live()) {
-    const { f, fl } = p;
+  for (const p of [...live(), ...fixed]) {
+    const h = p.fixed ?? null, fl = p.fl, f = h ? { id: h.key, key: h.key } : p.f;
     let r = p.r;
     const id = f.id.slice(1);
-    const t0 = B.wall.thickness;
+    const t0 = h ? h.thickness : B.wall.thickness;
     const t = Math.max(B.wall.minThickness, Math.min(t0, (r.depth - B.wall.clearMin) / 2));
-    const kind = f.id === GUARDHOUSE ? 'wayrana' : f.id === MORTARS ? 'wayrana-doble' : r.L >= 18 ? 'hall' : 'house';
+    const kind = h?.form === 'wayrana-doble' ? 'wayrana-doble' : h?.open?.length ? 'wayrana' : f.id === GUARDHOUSE ? 'wayrana' : f.id === MORTARS ? 'wayrana-doble' : r.L >= 18 ? 'hall' : 'house';
     // The side the doorways (or the open side) face.
     const run = r.L - 2 * t;
     const centre = padCentre.get(fl.pad);
@@ -304,7 +335,7 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
       const court = others ? Math.max(0, dot(n, others) / (Math.hypot(others.x, others.z) || 1)) : 0;
       return { side, s, open, value: (open + 0.25 * court) * (side.startsWith('end') ? 0.6 : 1) };
     };
-    const sides = (kind === 'wayrana-doble' ? ['front'] : kind === 'wayrana' ? ['front', 'back'] : ['front', 'back', 'end0', 'end1']).map(score).sort((a, b) => b.value - a.value);
+    const sides = h ? [{ side: 'front', s: [], open: 1 }] : (kind === 'wayrana-doble' ? ['front'] : kind === 'wayrana' ? ['front', 'back'] : ['front', 'back', 'end0', 'end1']).map(score).sort((a, b) => b.value - a.value);
     let pick = sides[0];
     if (pick.side === 'back') {
       // Turn the frame half round so that the chosen side is the front.
@@ -327,8 +358,19 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
     const [one, two, per] = B.door.count;
     const doorCount = run <= one ? 1 : run <= two ? 2 : Math.max(3, Math.round(run / per));
     let front = [];
-    const endDoors = [[], []];
-    if (kind === 'house' || kind === 'hall') {
+    const endDoors = [[], []], backDoors = [];
+    if (h) {
+      // As measured: `s` runs along the side from its first corner, round the ring.
+      for (const d of h.doors) {
+        const D = { ...DOOR, ...(d.width ? { width: d.width, topWidth: DOOR.topWidth + d.width - DOOR.width } : {}) };
+        const { back, front: f0, end0 } = p.side;
+        if (d.side === back) backDoors.push({ ...D, at: d.s - t });
+        else if (d.side === f0) front.push({ ...D, at: r.L - d.s - t });
+        else if (d.side === end0) endDoors[0].push({ ...D, at: r.depth - d.s - t });
+        else endDoors[1].push({ ...D, at: d.s - t });
+      }
+      report.doors += h.doors.length; report.endDoor += endDoors.flat().length ? 1 : 0;
+    } else if (kind === 'house' || kind === 'hall') {
       if (pick.open < 0.15) report.doorless.push(f.id);
       if (pick.side === 'front') front = place(doorCount, pick.s, r.L);
       else {
@@ -342,12 +384,12 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
     const fit = {
       backNiches: Math.max(1, Math.floor(run / spacing)), endNiches: r.depth - 2 * t > 4 ? 2 : 1, frontNiches: true, gablePegs: true, legs: false, endDoors,
     };
-    const spec = { L: r.L, depth: r.depth, thickness: t, eave: B.wall.eave, roof: 'gable', pitch: B.roof.pitch * DEG, front, back: { doors: [] }, fit, dims: DIMS, use: 'house' };
+    const spec = { L: r.L, depth: r.depth, thickness: t, eave: h ? p.eave : B.wall.eave, roof: 'gable', pitch: B.roof.pitch * DEG, front, back: { doors: backDoors }, fit, dims: DIMS, use: 'house' };
     if (kind === 'wayrana') { fit.open = ['front']; spec.front = []; }
     if (kind === 'wayrana-doble') {
       const [, side, rise] = B.wayrana.morteros;
       const [size] = B.wayrana.pillar;
-      spec.pitch = Math.atan(rise / (side / 2));
+      spec.pitch = h ? Math.atan(Math.max(1, Math.max(...[p.side.end0, p.side.end1].map((k) => h.tops[k]?.[1] ?? 0)) - fl.y - p.eave) / (r.depth / 2)) : Math.atan(rise / (side / 2));
       spec.frontBoth = true;
       spec.back = { doors: [] };
       spec.divider = { thickness: t };
@@ -357,9 +399,10 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
       house: 'House (wasi)', hall: 'Hall (kallanka)',
       wayrana: 'Guardhouse (Casa del Guardián): a three-walled wayrana', 'wayrana-doble': 'Wayrana doble of the Mortars group',
     }[kind];
-    const ref = `OpenStreetMap way ${id}: the outline${p.trimmed ? ', shortened clear of the ground round it' : ''}. Granite fieldstone in clay mortar, ${t.toFixed(2)} m thick and battered 4°, eaves at ${B.wall.eave} m (Puelles, Tomo I pp. 418, 432)`
+    const ref = h ? `${p.area.label}: walls${h.doors.some((d) => d.evidence === 'measured') ? ' and doorways' : ''} where the 2005 laser scan shows them (data/sites/machu-picchu/plan/${p.area.sector}.json)${h.doors.some((d) => d.evidence === 'inferred') ? ', a doorway inferred' : ''}${h.note ? `; ${h.note}` : ''}. Granite fieldstone in clay mortar battered 4° (Puelles, Tomo I pp. 418, 432); eaves at ${p.eave.toFixed(1)} m`
+      : `OpenStreetMap way ${id}: the outline${p.trimmed ? ', shortened clear of the ground round it' : ''}. Granite fieldstone in clay mortar, ${t.toFixed(2)} m thick and battered 4°, eaves at ${B.wall.eave} m (Puelles, Tomo I pp. 418, 432)`
       + (kind === 'wayrana' ? '; three walls (Wright and Valencia, Tomo I p. 336)' : kind === 'wayrana-doble' ? '; measured by Puelles (Tomo I pp. 435–437)' : '');
-    const walls = { key: f.key, label, kind: 'building', evidence: kind === 'wayrana-doble' ? 'measured' : 'sourced', source: kind === 'wayrana-doble' ? 'puelles2020' : 'osm', ref, pattern: 'granite' };
+    const walls = { key: f.key, label: h?.label ?? label, kind: 'building', evidence: h || kind === 'wayrana-doble' ? 'measured' : 'sourced', source: h ? p.area.source : kind === 'wayrana-doble' ? 'puelles2020' : 'osm', ref, pattern: 'granite' };
     // The inner faces take the plaster: faces whose normal, followed half a
     // metre, enters the room (niche backs too, not their jambs).
     const room = { t, L: r.L, depth: r.depth, divider: spec.divider?.thickness ?? 0, open: new Set(fit.open ?? []) };
@@ -383,6 +426,7 @@ export function llaqtaHouses({ floors, designed, groundAt }) {
     const out = pick.side === 'front' ? r.d : pick.side === 'end0' ? { x: -r.e.x, z: -r.e.z } : r.e;
     report.houses.push({ id: f.id, kind, y: fl.y, L: r.L, depth: r.depth, frame: { origin: r.origin, e: r.e, d: r.d }, doors: [
       ...front.map((d) => ({ ...add(add(r.origin, r.e, t + d.at), r.d, r.depth), out })),
+      ...backDoors.map((d) => ({ ...add(r.origin, r.e, t + d.at), out: { x: -r.d.x, z: -r.d.z } })),
       ...endDoors.flatMap((ds, k) => ds.map((d) => ({ ...add(add(r.origin, r.d, t + d.at), r.e, k ? r.L : 0), out }))),
     ] });
     if (p.trimmed) report.trimmed.push(`${f.id} ${p.L0.toFixed(1)}×${p.D0.toFixed(1)} → ${r.L.toFixed(1)}×${r.depth.toFixed(1)} m`);
