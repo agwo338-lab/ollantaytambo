@@ -108,6 +108,14 @@
     [2444.9, 2445.7]
    ]
   },
+  "court-edge": {
+   "points": [
+    [74.15, 129.611],
+    [82.864, 126.918]
+   ],
+   "seen": [null],
+   "faces": [null]
+  },
   "lane-head": {
    "points": [
     [87.06, 124.87],
@@ -160,12 +168,30 @@
    "name": "middle row passage",
    "kind": "lane",
    "at": [69.39, 104.97],
-   "area": 543.2,
-   "y": 2449.75,
+   "area": 482.9,
+   "plane": {
+    "x": 69.69,
+    "z": 105.71,
+    "y": 2449.623,
+    "gx": -0.04793,
+    "gz": -0.00953
+   },
+   "y": 2449.62,
    "evidence": "measured",
-   "seen": 39.1,
-   "p10": 2449.55,
-   "p90": 2449.95
+   "seen": 36.2,
+   "p10": 2449.35,
+   "p90": 2449.75
+  },
+  {
+   "name": "south court",
+   "kind": "lane",
+   "at": [79.22, 131.28],
+   "area": 59.8,
+   "y": 2450.1,
+   "evidence": "inferred",
+   "seen": 2.8,
+   "p10": 2451.45,
+   "p90": 2451.85
   },
   {
    "name": "passage behind the north house",
@@ -201,7 +227,14 @@
    "kind": "lane",
    "at": [81.4, 109.85],
    "area": 123.6,
-   "y": 2446.05,
+   "plane": {
+    "x": 82.47,
+    "z": 114.19,
+    "y": 2446.079,
+    "gx": -0.07542,
+    "gz": 0.00521
+   },
+   "y": 2446.08,
    "evidence": "measured",
    "seen": 49.2,
    "p10": 2445.95,
@@ -511,7 +544,7 @@
     [2452.35, 2452.55]
    ],
    "face": "middle row passage",
-   "y": 2449.75,
+   "y": 2449.62,
    "note": "the north and east walls and a stub of the south wall are seen; the rest and the doorway are filled in",
    "eave": 2.5
   },
@@ -548,7 +581,7 @@
     [2452.85, 2453.05]
    ],
    "face": "middle row passage",
-   "y": 2449.75,
+   "y": 2449.62,
    "note": "all four wall heads are seen, no doorway: it is filled in on the west",
    "eave": 2.5
   },
@@ -585,7 +618,7 @@
     [2452.55, 2453.25]
    ],
    "face": "middle row passage",
-   "y": 2449.75,
+   "y": 2449.62,
    "note": "of the front only the returns at its two ends are seen, with 2 to 4 m open between them; a wide doorway is filled in",
    "eave": 2.4,
    "windows": [
@@ -645,7 +678,7 @@
     [2454.25, 2454.66]
    ],
    "face": "middle row passage",
-   "y": 2449.75,
+   "y": 2449.62,
    "note": "of the front only the returns at its two ends are seen, with 2 to 4 m open between them; a wide doorway is filled in",
    "eave": 2.4,
    "windows": [
@@ -705,7 +738,7 @@
     [2452.25, 2452.74]
    ],
    "face": "middle row passage",
-   "y": 2449.75,
+   "y": 2449.62,
    "note": "of the front only the returns at its two ends are seen, with 2 to 4 m open between them; a wide doorway is filled in",
    "eave": 2.4,
    "windows": [

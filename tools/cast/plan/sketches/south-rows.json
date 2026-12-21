@@ -52,6 +52,10 @@
    [85.97, 119.98],
    [87.06, 124.87]
   ],
+  "court-edge": [
+   [74.21, 129.39, "seam"],
+   [83.15, 126.83]
+  ],
   "lane-head": [
    [87.06, 124.87],
    [89.27, 124.24]
@@ -80,7 +84,14 @@
   {
    "name": "middle row passage",
    "at": [69.39, 104.97],
-   "kind": "lane"
+   "kind": "lane",
+   "tilt": true
+  },
+  {
+   "name": "south court",
+   "at": [79.22, 131.28],
+   "kind": "lane",
+   "y": 2450.1
   },
   {
    "name": "passage behind the north house",
@@ -97,7 +108,8 @@
   {
    "name": "upper lane",
    "at": [81.4, 109.85],
-   "kind": "lane"
+   "kind": "lane",
+   "tilt": true
   },
   {
    "name": "lane north",
