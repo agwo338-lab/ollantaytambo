@@ -1,0 +1,141 @@
+{
+ "sector": "pisonay",
+ "label": "Plaza del Pisonay and the house compounds west of it",
+ "source": "cast2005",
+ "note": "Read off sheet.py's sheets, plan plots of the cloud coloured by height, vertical cuts and elevations (scene metres, x east, z south). Levels step up from the plaza (2427.7) over the long terrace (2430.3), the passage (2432 to 2433), the long platform (2435.2) and the house yards (2437 to 2438.6). Inferred: the floors of the house yards and of the house below the upper terrace (the scan sees only wall tops there; the heights rest on niche sills and eaves), the north court's level (2434.7, read in the few metres seen; the densest returns there are wall tops), the north lane's three levels (the floor is seen only in places), and the doorways marked inferred. Segments that fit.py reports as not on a face and are kept as drawn: the ring along the upper terrace's edge west of the south yard (a terrace edge has to be held, though its face is in shadow), the north end of the middle wall (mid-east, seen only as a faint run of wall-top returns), the short returns of ne-north and p-south. Left out: the small room west of the south yard on the upper terrace and everything south of z 73, where the scan breaks up; the niches of the plaza's east wall (about 14, sills 2429.1 to 2429.7), which a free-standing wall cannot carry.",
+ "ring": [
+  [58.3, 36.7],
+  [63.433, 34.168, "seam"],
+  [71.626, 30.152, "seam"],
+  [75.687, 26.277, "seam"],
+  [84.659, 21.082, "seam"],
+  [90.204, 18.107, "seam"],
+  [91.346, 19.648, "seam"],
+  [109.873, 15.673, "seam"],
+  [109.6, 18.5, "seam"],
+  [102.0, 19.6],
+  [103.0, 25.0],
+  [105.0, 30.0],
+  [112.6, 46.2],
+  [102.0, 55.7, "seam"],
+  [110.0, 61.8, "seam"],
+  [108.0, 65.0, "seam"],
+  [106.0, 67.0, "seam"],
+  [103.4, 67.6],
+  [98.0, 69.0],
+  [96.4, 69.8, "seam"],
+  [94.6, 71.2, "seam"],
+  [89.9, 72.9, "seam"],
+  [87.9, 71.5, "seam"],
+  [86.7, 68.7],
+  [78.8, 72.9],
+  [76.7, 68.2],
+  [72.3, 64.6],
+  [68.6, 59.6],
+  [63.6, 48.5],
+  [60.9, 42.0]
+ ],
+ "lines": {
+  "plaza-north": [[102.0, 19.6], [93.0, 21.3], [88.0, 21.8], [83.7, 24.0]],
+  "lane-step": [[83.7, 24.0, "seam"], [84.659, 21.082]],
+  "lane-step-east": [[96.0, 20.8, "seam"], [95.6, 18.6]],
+  "t-north": [[83.7, 24.0], [78.5, 27.4]],
+  "passage-north": [[78.5, 27.4, "seam"], [76.6, 27.7]],
+  "ne-north": [[76.6, 27.7], [73.6, 29.3], [71.626, 30.152]],
+  "t-east": [[83.7, 24.0], [99.2, 58.0], [103.4, 67.6]],
+  "strip-north": [[99.2, 58.0], [102.0, 55.7]],
+  "strip-east": [[102.0, 55.7], [107.2, 63.2], [106.0, 67.0, "seam"]],
+  "t-west": [[78.5, 27.4], [96.4, 69.8]],
+  "p-east": [[76.6, 27.7], [81.6, 40.4], [83.5, 44.6], [89.1, 57.5], [93.75, 68.75]],
+  "p-south": [[93.75, 68.75], [88.9, 70.5], [87.9, 71.5]],
+  "w1": [[75.5, 43.7], [80.0, 53.9], [87.9, 71.5]],
+  "mid-east": [[71.626, 30.152], [76.9, 43.6], [75.5, 43.7]],
+  "p-north": [[81.6, 40.4], [76.5, 42.9]],
+  "c-north": [[75.5, 43.7], [69.6, 47.4, "seam"], [68.7, 46.2]],
+  "b-north": [[80.0, 53.9], [70.8, 58.9, "seam"], [68.6, 59.6]],
+  "d-south": [[68.7, 46.2], [63.6, 48.5]],
+  "d-east": [[65.6, 39.4], [68.7, 46.2]],
+  "d-north": [[60.9, 42.0], [65.6, 39.4]]
+ },
+ "faces": [
+  {"name": "plaza", "at": [96, 40], "kind": "plaza", "tilt": true},
+  {"name": "long terrace", "at": [92, 47], "kind": "tread"},
+  {"name": "strip below the terrace", "at": [103, 61], "kind": "tread"},
+  {"name": "lower terrace corner", "at": [107, 61.5], "kind": "tread"},
+  {"name": "passage", "at": [87, 50], "kind": "lane", "tilt": true},
+  {"name": "long platform", "at": [84, 57], "kind": "tread"},
+  {"name": "north lane west", "at": [79, 25], "kind": "lane", "y": 2431.2},
+  {"name": "north lane middle", "at": [90, 20.5], "kind": "lane", "y": 2430.0},
+  {"name": "north lane east", "at": [101, 18.8], "kind": "lane", "y": 2428.5},
+  {"name": "north-east yard", "at": [76, 31.5], "kind": "lane"},
+  {"name": "north court", "at": [68, 36], "kind": "lane", "y": 2434.7},
+  {"name": "north house floor", "at": [64.5, 44], "kind": "pad", "y": 2438.3},
+  {"name": "middle yard", "at": [72, 52], "kind": "lane", "y": 2437.0},
+  {"name": "south yard", "at": [76, 66], "kind": "lane", "y": 2438.6}
+ ],
+ "houses": [
+  {
+   "id": "h1",
+   "label": "Gabled house of the south yard",
+   "corners": [[70.8, 58.9], [78.2, 54.9], [80.4, 60.7], [73.9, 64.0]],
+   "on": {"0": "b-north"},
+   "doors": [{"at": [76.0, 63.0]}],
+   "windows": [
+    {"along": ["b-north", 0], "s": 7.22, "width": 0.35, "sill": 2439.5, "head": 2440.1},
+    {"along": ["b-north", 0], "s": 4.52, "width": 0.35, "sill": 2439.5, "head": 2440.1}
+   ]
+  },
+  {
+   "id": "h2",
+   "label": "Gabled house of the south yard",
+   "corners": [[76.7, 68.2], [82.4, 65.1], [84.8, 69.8], [78.8, 72.9]],
+   "on": {"2": "ring", "3": "ring"},
+   "doors": [{"at": [78.5, 67.3]}]
+  },
+  {
+   "id": "h3",
+   "label": "House below the upper terrace",
+   "corners": [[60.9, 42.0], [65.6, 39.4], [68.7, 46.2], [63.6, 48.5]],
+   "on": {"0": "d-north", "1": "d-east", "2": "d-south", "3": "ring"},
+   "doors": [{"at": [67.4, 43.3], "evidence": "inferred"}],
+   "note": "the east wall's south part and the floor are not seen; its doorway is filled in"
+  },
+  {
+   "id": "h4",
+   "label": "House with four niches",
+   "corners": [[69.6, 47.4], [75.7, 44.2], [78.3, 49.4], [72.2, 52.5]],
+   "on": {"0": "c-north", "1": "w1"},
+   "open": [3],
+   "doors": [{"at": [73.5, 51.8], "evidence": "inferred"}],
+   "windows": [
+    {"along": ["c-north", 0], "s": 6.34, "width": 0.4, "sill": 2438.15, "head": 2438.9},
+    {"along": ["c-north", 0], "s": 4.8, "width": 0.4, "sill": 2438.15, "head": 2438.9},
+    {"along": ["c-north", 0], "s": 3.24, "width": 0.4, "sill": 2438.15, "head": 2438.9},
+    {"along": ["c-north", 0], "s": 1.7, "width": 0.4, "sill": 2438.15, "head": 2438.9}
+   ],
+   "note": "north and east walls and the east end of the south wall are seen; the west side is not"
+  }
+ ],
+ "free": [
+  {"name": "plaza-wall-east", "points": [[102.0, 19.6], [103.0, 25.0], [105.0, 30.0], [112.6, 46.2]], "on": "ring", "toward": [115, 30], "thickness": 1.0},
+  {"name": "plaza-wall-north", "points": [[102.0, 19.6], [93.0, 21.3], [88.0, 21.8], [83.7, 24.0]], "on": "plaza-north", "toward": [93, 19], "thickness": 0.6, "top": 2429.7},
+  {"name": "yard-parapet", "points": [[76.6, 27.7], [81.6, 40.4]], "on": "p-east", "toward": [76, 34], "thickness": 0.6},
+  {"name": "platform-parapet", "points": [[81.6, 40.4], [83.5, 44.6], [89.1, 57.5], [93.75, 68.75]], "on": "p-east", "toward": [82, 55], "thickness": 0.6},
+  {"name": "platform-south", "points": [[93.75, 68.75], [88.9, 70.5]], "on": "p-south", "toward": [90, 68], "thickness": 0.7},
+  {"name": "long-wall-north", "points": [[78.3, 49.8], [80.0, 53.9]], "on": "w1", "toward": [72, 52], "thickness": 0.9},
+  {"name": "long-wall-south", "points": [[80.0, 53.9], [87.9, 71.5]], "on": "w1", "toward": [78, 62], "thickness": 0.9},
+  {"name": "compound-wall-west", "points": [[58.3, 36.7], [63.43, 34.16]], "on": "ring", "toward": [63, 38], "thickness": 0.7},
+  {"name": "compound-wall-middle", "points": [[63.43, 34.16], [68.0, 32.0]], "on": "ring", "toward": [66, 36], "thickness": 0.7},
+  {"name": "compound-wall-east", "points": [[68.0, 32.0], [71.63, 30.15]], "on": "ring", "toward": [69, 36], "thickness": 0.7},
+  {"name": "upper-parapet", "points": [[58.3, 36.7], [60.73, 42.08]], "on": "ring", "toward": [62, 39], "thickness": 0.7},
+  {"name": "north-end-wall", "points": [[76.6, 27.7], [73.6, 29.3]], "on": "ne-north", "toward": [76, 31], "thickness": 0.9},
+  {"name": "yard-cross", "points": [[75.1, 35.8], [79.0, 34.1]]},
+  {"name": "court-long", "points": [[68.0, 32.3], [72.5, 41.0]], "thickness": 1.0},
+  {"name": "court-stub", "points": [[65.6, 33.4], [66.6, 35.9]]},
+  {"name": "gable-link-north", "points": [[80.5, 62.2], [82.9, 60.9]]},
+  {"name": "gable-link-south", "points": [[82.9, 65.7], [84.6, 64.7]]}
+ ],
+ "stairs": [
+  {"name": "platform-stair", "points": [[93.9, 70.2], [89.4, 71.8]], "width": 1.4, "against": "right", "head": 2435.3, "note": "from the passage's south end up to the long platform"}
+ ]
+}
