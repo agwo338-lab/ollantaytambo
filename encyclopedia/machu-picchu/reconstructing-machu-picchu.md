@@ -312,8 +312,18 @@ whether it was a passage, a drain or a terrace is not known.
 
 **Cover.** What covered the open ground between the works in May 1520, kept
 grass, scrub or trodden earth, is not recorded; the model grasses it in the
-colour of the site's lawns today at the end of the rains, and wears the
-plazas, platforms and lanes to earth in patches.
+colour of the site's lawns today at the end of the rains. The plazas and
+platforms are closed lawn, as photographs of the Main Plaza show it,[^bob]
+worn thin along paths that turn across them, where the grass is trodden
+flat over damp earth; the lanes and the ground round the houses are trodden
+earth. The Sacred Plaza in front of the Principal Temple and the Temple of
+the Three Windows is packed earth with grass only along the wall
+feet, as it is today;[^laskar][^savage] Reinhard reads it as strewn with
+white sand brought in, as the main square of Cusco was,[^reinhard] an
+interpretation that no excavated floor confirms, and the sand is not
+modelled. The granite outcrops are drawn as weathered rock: grey, crusted
+with dark lichen over about half their surface, broken along exfoliation
+sheets and a few steep joints into rounded slabs.
 
 ## References
 
@@ -327,5 +337,7 @@ plazas, platforms and lanes to earth in patches.
 [^fung]: Steve FUNG (2025). "Temple of Three Windows & Intihuatana". Photograph, 21 June 2025. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Temple_of_Three_Windows_%26_Intihuatana.jpg
 [^bob]: bobistraveling (2014). "149 View from Intiwatana Machu Picchu Peru 2412". Photograph, 22 August 2014. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:149_View_from_Intiwatana_Machu_Picchu_Peru_2412_(14977296607).jpg
 [^leclercq]: Leclercq, Pierre André (2011). "Machu Picchu, la maison du Gardien". Photograph, 16 November 2011. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg
+[^laskar]: Láscar, Jorge (2009). "The Principal Temple". Photograph, 6 January 2009. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Lascar_The_Principal_Temple_(4548107947).jpg
+[^savage]: Savage, McKay (2012). "Peru - Machu Picchu 023 - broken wall in the sacred square". Photograph, 28 May 2012. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_023_-_broken_wall_in_the_sacred_square_(7367110798).jpg
 [^pululante]: pululante (2013). "Machu Picchu, Peru-21Sept2013 (19)". Photograph, 21 September 2013. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.

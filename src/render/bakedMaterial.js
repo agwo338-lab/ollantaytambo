@@ -667,58 +667,71 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         return mix(col * 1.08, albedo * far, smoothstep(0.05, 0.15, px));
       }
       // Granite left as it lies (the outcrops of Machu Picchu, pattern
-      // outcrop): sheet joints roughly along the face, 0.5-1.4 m apart and
-      // wavy, cut by cross joints 1-3 m apart (some closed), into blocks
-      // each on its own plane and a little lighter or darker; the joints
-      // thin and dark, opening in places to soil; crusts of lichen in
-      // patches, dark grey-green and pale; dark streaks down the face where
-      // water runs off the ledges; crystals up close. The mean stays the
-      // stored albedo (the measured rock is lichened and jointed). (s, y)
-      // metres along the face and up.
+      // outcrop). Granite weathers in sheets parallel to its surface
+      // (exfoliation), bent with it, 0.4-1.2 m thick and often merging, cut
+      // by a few steep cross joints, oblique and mostly closed: long slabs
+      // rounded into their joints, not blocks. Hairline fissures wander
+      // across the faces. The grain is grey; dark crusts of lichen and
+      // biofilm cover about half of it in patches, paler spots show where a
+      // skin has spalled, and dark streaks run down from the ledges. The
+      // mean stays the stored albedo (the measured rock is crusted and
+      // jointed), so the bare grain is lighter than it. (s, y) metres along
+      // the face and up. Cost: 8 value-noise lookups and 4 cell hashes.
       vec3 outcrop(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
         float px = length(fwidth(q));
-        float wy = q.y + 0.7 * (vnoise(vec2(q.x * 0.21, 3.7)) - 0.5) + 0.25 * (vnoise(vec2(q.x * 0.9, 8.1)) - 0.5);
-        float ry = floor(wy / 0.85);
-        vec2 hr = hash2(vec2(ry, 17.0));
-        float rh = 0.85, fy = fract(wy / rh);
-        float cw = 1.0 + 2.0 * hr.x;
-        float cx = (q.x + hr.y * 9.0 + 0.35 * (vnoise(vec2(q.y * 0.7, ry * 3.1)) - 0.5)) / cw;
+        // Sheets, bent over several metres.
+        vec2 bend = vnoise2(q * vec2(0.09, 0.06) + 3.0);
+        float wy = q.y + 2.6 * (bend.x - 0.5) + 0.5 * (vnoise(vec2(q.x * 0.55, 8.1)) - 0.5);
+        const float rh = 0.75;
+        float ry = floor(wy / rh), fy = fract(wy / rh);
+        vec2 hr = hash2(vec2(ry, 17.0)), hn = hash2(vec2(ry + 1.0, 17.0));
+        // A sheet joint closed in two of five: the sheets either side merge.
+        float dLow = mix(fy * rh, 9.0, step(0.6, hr.x)), dHigh = mix((1.0 - fy) * rh, 9.0, step(0.6, hn.x));
+        // Cross joints 1.5-5 m apart, slanting by up to 25°, closed in three of five.
+        float cw = 1.5 + 3.5 * hr.y;
+        float cx = (q.x + (hr.y - 0.5) * 0.9 * (wy - ry * rh) + hr.y * 9.0 + 0.6 * (bend.y - 0.5)) / cw;
         float ci = floor(cx), fx = fract(cx);
         vec2 hb = hash2(vec2(ci, ry) + 5.0), hc = hash2(vec2(ci, ry) + 31.0);
-        // Joints: metres to the nearest; a cross joint closed in two blocks of five.
-        float dSheet = min(fy, 1.0 - fy) * rh;
-        float dCross = mix(min(fx, 1.0 - fx) * cw, 9.0, step(0.6, hc.x));
-        float dj = min(dSheet, dCross);
-        float jw = 0.008 + 0.02 * hb.x * hb.x;
+        float open = 1.0 - step(0.4, hc.x);
+        float dL = mix(9.0, fx * cw, open), dR = mix(9.0, (1.0 - fx) * cw, open);
+        float dj = min(min(dLow, dHigh), min(dL, dR));
+        float jw = 0.006 + 0.018 * hb.x * hb.x;
         float inRock = smoothstep(jw - px * 0.5, jw + px * 0.5 + 0.004, dj);
-        // The block: its own tone, weathered broadly over a few metres.
-        float broad = 1.0 + 0.22 * (vnoise(q * 0.28 + 4.0) - 0.5) + 0.12 * (vnoise(q * 0.9 + 9.0) - 0.5);
-        vec3 rock = albedo * (0.84 + 0.32 * hb.y) * broad * 1.12;
-        // Lichen: dark crusts over about a third of the face and pale ones
-        // over a tenth, in patches of a decimetre to a metre (the bare grain
-        // between lighter, so the mean stays the measured rock's).
-        float l1 = vnoise(q * 1.6 + hb * 11.0) + 0.35 * vnoise(q * 6.0) + 0.3 * vnoise(q * 0.4 + 2.0);
-        float lf = 1.0 - smoothstep(0.3, 1.0, px * 1.6);
-        float dark = smoothstep(0.68, 0.86, l1), pale = smoothstep(0.7, 0.85, vnoise(q * 2.4 + 21.0) + 0.3 * vnoise(q * 9.0 + 3.0));
-        rock = mix(rock, albedo * vec3(0.46, 0.5, 0.44), dark * 0.9 * lf);
-        rock = mix(rock, albedo * vec3(1.3, 1.31, 1.27), pale * 0.6 * (1.0 - smoothstep(0.3, 1.0, px * 2.4)));
+        // Fissures: the half-level line of a value noise, where a second channel allows.
+        vec2 fn = vnoise2(q * vec2(1.1, 1.7) + hb * 7.0);
+        float fissure = (1.0 - smoothstep(0.0, 0.01 + px * 0.6, abs(fn.x - 0.5))) * smoothstep(0.5, 0.65, fn.y) * (1.0 - smoothstep(0.02, 0.08, px));
+        // Tone: broad weathering; dark crusts over about half, pale spalls
+        // over a few hundredths, the bare grain between lighter.
+        vec2 b2 = vnoise2(q * 0.3 + 4.0);
+        float broad = 1.0 + 0.24 * (b2.x - 0.5);
+        vec2 l = vnoise2(q * 1.3 + hb * 11.0);
+        float lf = 1.0 - smoothstep(0.3, 1.0, px * 1.3);
+        float dark = smoothstep(0.42, 0.58, l.x + 0.6 * (b2.y - 0.5)), pale = smoothstep(0.78, 0.88, l.y);
+        // The grain is the fresh granite's grey, the crusts warm and dark
+        // (a dark Lecidea crust against a light grey granite, USGS and
+        // ECOSTRESS spectra: 0.35, 0.30 and 0.23 of it in red, green and blue).
+        vec3 rock = albedo * (0.88 + 0.24 * hb.y) * broad * vec3(1.3, 1.35, 1.45);
+        rock = mix(rock, albedo * vec3(0.72, 0.63, 0.52) * broad, dark * lf);
+        rock = mix(rock, albedo * vec3(1.6, 1.62, 1.7), pale * (1.0 - dark) * lf);
         // Streaks below the ledges: narrow, long down the face, fading down from the sheet's head.
         float st = smoothstep(0.55, 0.75, vnoise(vec2(q.x * 2.2 + ry * 5.0, q.y * 0.12))) * (0.4 + 0.6 * fy);
-        rock *= 1.0 - 0.3 * st * (1.0 - smoothstep(0.1, 0.5, px * 2.2));
+        rock *= 1.0 - 0.35 * st * (1.0 - smoothstep(0.1, 0.5, px * 2.2));
         // Crystals of a few millimetres: pale feldspar, dark mica.
         float g = vnoise(q * 140.0 + hb * 3.0);
         rock *= fade(1.0 + 0.16 * (smoothstep(0.72, 0.82, g) - 1.4 * smoothstep(0.3, 0.18, g)), px * 140.0);
+        rock *= 1.0 - 0.55 * fissure;
         // The joints: dark, some open to soil and grass.
-        vec3 joint = mix(albedo * 0.25, albedo * vec3(0.45, 0.55, 0.32), step(0.7, hb.x));
+        vec3 joint = mix(albedo * 0.22, albedo * vec3(0.45, 0.55, 0.32), step(0.75, hb.x));
         vec3 col = mix(joint, rock, inRock);
-        // Each block on its own plane, rounding into its joints.
-        float round_ = 1.0 - smoothstep(jw, jw + 0.08, dj);
-        vec2 gr = (hc - 0.5) * 0.5 + (vnoise(q * 1.3 + hb * 7.0) - 0.5) * 0.25 * vec2(1.0, -1.0);
-        tilt = faceTilt(gr * inRock * (1.0 - 0.7 * round_) * (1.0 - smoothstep(0.1, 0.3, px)), T, B);
-        // Far off, the blocks' tones and the broad weathering only.
-        // Far off, the blocks' tones, the broad weathering and the lichen's patches only.
-        float farLichen = mix(1.0, 0.72, smoothstep(0.75, 0.95, vnoise(q * 0.4 + 2.0) + 0.3 * vnoise(q * 1.6)));
-        return mix(col, albedo * broad * (0.9 + 0.24 * hb.y) * farLichen * 1.08, smoothstep(0.1, 0.3, px));
+        // Each slab domed, rolling off into its open joints over a few
+        // decimetres, and leaning its own way.
+        float rr = 0.3 + 0.3 * hb.y;
+        vec2 roll = vec2(smoothstep(rr, 0.0, dL) - smoothstep(rr, 0.0, dR), smoothstep(rr, 0.0, dLow) - smoothstep(rr, 0.0, dHigh));
+        vec2 gr = 0.9 * roll + (hc - 0.5) * 0.3 + (fn.y - 0.5) * 0.2 * vec2(1.0, -1.0);
+        tilt = faceTilt(gr * inRock * (1.0 - smoothstep(0.1, 0.3, px)), T, B);
+        // Far off, the slabs' tones, the broad weathering and the crusts' large patches only.
+        float far = (0.9 + 0.2 * hb.y) * broad * (1.0 + 0.3 * (0.5 - smoothstep(0.35, 0.65, b2.y)));
+        return mix(col, albedo * far, smoothstep(0.1, 0.3, px));
       }
       // The outcrop pattern on a heightfield (the ground's steep rock): three
       // projections blended by the face's normal, so a face curving round
@@ -805,6 +818,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // groundCover): bare rock in faceted, jointed outcrops on steep ground
       // and crests, moister and greener gully floors, darker hollows. The
       // measured albedo stays the mean.
+      // The fragment's height (m above 2,850 m), when the material knows it
+      // (soilYOn 1; terrain v2's material reuses soil() without it).
+      float soilY = 0.0, soilYOn = 0.0;
       vec3 soil(vec3 albedo, vec2 xz, vec4 cover, out float tilt) {
         float px = length(fwidth(xz));
         float up = cover.x, wet = cover.y, hollow = cover.z, rockShare = cover.w;
@@ -827,23 +843,29 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float n4 = vnoise(xz * 1.3 + 57.0);
         float m = rockShare - 0.55 - 0.6 * broad - 0.55 * (n3.x - 0.5) - 0.3 * (n4 - 0.5) * (1.0 - smoothstep(0.2, 0.5, px * 1.3));
         float rock = smoothstep(-px * 0.05 - 0.01, px * 0.05 + 0.01, m) * smoothstep(0.0, 0.08, rockShare);
-        // Jointed rock: blocks elongated along the main joint set (NW-SE,
-        // the Machu Picchu granite's dominant set), about 3 m by 1.8 m, their
-        // outlines warped, each face tilted its own way, with a thin dark
-        // fracture between faces.
-        vec2 rp = mat2(0.707, 0.707, -0.707, 0.707) * xz * vec2(0.3, 0.55);
+        // Jointed rock: granite in exfoliation sheets that follow the slope
+        // (their edges run along the contours, about 1.4 m apart in height,
+        // bent), cut by joints of the main set (NW-SE, the Machu Picchu
+        // granite's dominant set) 2-4 m apart, half of them closed: long
+        // rounded slabs, each face tilted its own way and rolling into its
+        // joints, a thin dark fracture between them; hairline fissures.
+        vec2 rp = mat2(0.707, 0.707, -0.707, 0.707) * xz * vec2(0.33, 0.33);
         vec3 w1 = vnoiseD(rp * 0.8 + 31.0);
-        vec2 qr = rp + 0.9 * vec2(w1.x, n3.x) + 1.5 * broad;
+        vec2 qr = vec2(rp.x + 0.9 * w1.x + 0.6 * n3.x, mix(rp.y * 1.8, soilY / 1.4, soilYOn) + 1.3 * (w1.x - 0.5) + 1.5 * broad);
         vec2 ci = floor(qr), cf = fract(qr);
         vec2 h = hash2(ci) - 0.5;
+        vec2 hj = hash2(ci + vec2(0.0, 7.0));
         // Fractures only within a few metres (pixels under 5 cm); faces and
         // their tones fade by pixels of 40 cm, so that from afar the rock
         // reads as rock, not as tiles.
         float fadeFine = 1.0 - smoothstep(0.1, 0.4, px);
-        float edge = min(min(cf.x, 1.0 - cf.x), min(cf.y, 1.0 - cf.y));
-        float crack = (1.0 - smoothstep(0.015, 0.03 + px * 0.5, edge)) * (1.0 - smoothstep(0.02, 0.06, px));
+        float ex = hj.x < 0.5 ? min(cf.x, 1.0 - cf.x) : 1.0;
+        float edge = min(ex, min(cf.y, 1.0 - cf.y));
+        float fis = abs(vnoise(xz * 1.2 + h * 9.0) - 0.5);
+        float crack = max(1.0 - smoothstep(0.015, 0.03 + px * 0.5, edge), (1.0 - smoothstep(0.0, 0.012 + px * 0.5, fis)) * step(0.0, h.y)) * (1.0 - smoothstep(0.02, 0.06, px));
         h *= fadeFine;
-        g += rock * 0.6 * h;
+        vec2 roll = vec2(hj.x < 0.5 ? smoothstep(0.25, 0.0, cf.x) - smoothstep(0.25, 0.0, 1.0 - cf.x) : 0.0, smoothstep(0.25, 0.0, cf.y) - smoothstep(0.25, 0.0, 1.0 - cf.y));
+        g += rock * (0.6 * h + 0.5 * roll * fadeFine);
         // Mottling below the data's 10 m, from the relief's own broad noise.
         float mf = 1.0 - smoothstep(0.15, 0.4, px * 0.9);
         vec3 c = albedo * (1.0 + mix(0.18, 0.35, steep) * broad * mix(1.0, mf, 0.6));
@@ -856,8 +878,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // to a few decimetres.
         float lf = vnoise(xz * 6.0 + 7.0);
         float fleck = (smoothstep(0.6, 0.72, lf) * 0.12 - smoothstep(0.4, 0.28, lf) * 0.1) * (1.0 - smoothstep(0.1, 0.35, px * 6.0));
-        vec3 stone = rockAlbedo * (0.85 + 0.3 * h.x) * (1.0 + 0.6 * broad) * (1.0 + fleck);
-        stone *= 1.0 - 0.35 * crack;
+        // Crusts of lichen and biofilm, dark and warm, over about half, the bare grain between lighter and greyer.
+        // (Faded to their mean beyond pixels of about 30 cm, where they would alias into speckle.)
+        float crust = mix(smoothstep(0.42, 0.6, vnoise(xz * 0.7 + 13.0) + 0.3 * broad), 0.45, smoothstep(0.15, 0.45, px * 0.7));
+        vec3 stone = rockAlbedo * (0.85 + 0.3 * h.x) * (1.0 + 0.6 * broad) * (1.0 + fleck) * mix(vec3(1.2, 1.25, 1.35), vec3(0.72, 0.63, 0.52), crust);
+        stone *= 1.0 - 0.45 * crack;
         // Outcrops are broken by soil, grass and lichen in their joints: the
         // slope's own tone keeps a share of every rock pixel.
         return mix(c, stone, 0.8 * rock);
@@ -961,6 +986,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           }
         }
         #elif SURFACE == 4
+        soilY = vWorld.y - 2850.0; soilYOn = 1.0;
         albedo = soil(albedo, vWorldXZ, vCover, tilt);
         #elif SURFACE > 0
         if (pattern != 1 && pattern != 8) {

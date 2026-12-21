@@ -19,7 +19,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { lonLatToScene, SITE, SITE_DATA } from '../../src/shared/config.js';
-import { COVER_RULES, LANDCOVER, values } from '../../src/shared/params/index.js';
+import { COVER_RULES, LANDCOVER, TERRAIN, values } from '../../src/shared/params/index.js';
 
 export const COVER = {
   WATER: 1, // river channel
@@ -44,6 +44,8 @@ export const RULES = values(COVER_RULES[SITE.id]);
 
 // Linear RGB albedo per Inca-period class, with evidence: src/shared/params/landcover.js.
 export const ALBEDO = values(LANDCOVER.albedo);
+// Bare rock where the rules name the granite (MP_COVER.rock).
+const GRANITE = values(TERRAIN).cover.rockGranite;
 
 const smooth = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
@@ -117,7 +119,7 @@ export function classAlbedo(cls, height, ndvi, R = RULES) {
     case COVER.TERRACE: return ALBEDO.terrace;
     case COVER.SHRUB: return ALBEDO.shrub;
     case COVER.WOOD: return ALBEDO.wood;
-    case COVER.ROCK: return ALBEDO.rock;
+    case COVER.ROCK: return R.rock === 'granite' ? GRANITE : ALBEDO.rock;
     case COVER.RIPARIAN: return ALBEDO.riparian;
     case COVER.WETLAND: return ALBEDO.wetland;
     case COVER.FOREST: return ALBEDO.forest;
