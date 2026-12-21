@@ -15,7 +15,8 @@ build from the traced lines (`tools/bake/llaqta/network.mjs`), and
 `tools/bake/llaqta/plan.mjs` joins the two.
 
 Done so far: `mortars` (the Main Plaza's south end and the Group of the
-Mortars), which is also the example to read.
+Mortars), which is also the example to read, and `pisonay` (the Plaza del
+Pisonay and the compounds west of it).
 
 ## Set up
 
@@ -41,6 +42,12 @@ All coordinates are scene metres: x east, z **south**, y above sea level.
   and the ground's height every 5 m (metres over 2400). Start with the whole
   area at 12 px/m, then boxes of about 40 × 40 m at 26–34 px/m. Read
   coordinates off these.
+- **Heights:** the same command with `grid,heights=2426:2444` colours the
+  lowest surface by height: the quickest way to see which patches are one level.
+- **Sections:** `python3 tools/cast/plan/section.py <s> x0,z0,x1,z1 out.png`
+  cuts the cloud with a vertical plane (white) and, once step 4 has run, the
+  model with it (red). Use it for every floor, parapet, sill and terrace
+  edge you are unsure of. It reads `view/cloud.py`'s box.
 - **Elevations:** `python3 tools/cast/plan/elev.py <s> x0,z0,x1,z1 out.png`
   shows one wall straight on: its head, foot, doorways and windows.
 - **Views:** step 4's side-by-side views, before the model is right, for what
@@ -69,7 +76,7 @@ them. Give a point where a wall turns or another meets it.
 | `lines` | retaining walls and edges between two levels: `{ "name": [[x, z], …] }`. An outline repeats its first point |
 | `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane. `y` only where the scan sees no ground; it is then marked inferred |
 | `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, note? }`. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
-| `free` | free-standing walls: `{ name, points, thickness?, on?, toward?, inset?, top? }`. With `on`, the wall stands on that retaining wall's line and `toward` is a point on the side its body lies |
+| `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below |
 | `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
 | `rocks` | bare granite: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }`, a strip beside a line, built with the scan's surface |
 
@@ -77,12 +84,38 @@ A third entry `"seam"` in a point marks the segment that starts there as
 **not a wall**: the fit leaves it where it is drawn. Use it where the ring
 crosses open ground, and wherever ground changes without a wall you can see.
 
+**Free walls.** A retaining wall ends level with the ground it holds. Where
+the scan's face goes on above that ground (a parapet, a court's wall), add a
+`free` wall `on` the same line: its outer face is the line and its body lies
+towards the point `toward`, which is nearly always the higher ground. Its head
+is read from the scan; give `top` where a plant or a broken stretch misleads
+it. Without `on`, both faces are fitted and the points run along the middle.
+Do not add one along a house's side: the house has that wall. Free walls
+cannot have windows or niches yet; note where the scan shows them.
+
+**Seam or unseen wall?** `"seam"` where the ground runs on at one level, or
+changes without a wall. Where two levels clearly meet but the face is in
+shadow, leave out `"seam"`: a wall is built, and the fit's `NOT ON A FACE` is
+then expected; say so in `note`.
+
+**Floors the scan does not see** (house and yard interiors): from the wall
+round them, in this order: the foot of a doorway or of the wall's inner face
+in a section; a stair's or lane's level at the door; niche sills less 1.1 m;
+eaves less 2.5 m. Give `y` and say which. The same where the few returns are
+wall tops, which the fit would take for the floor (a level 2 to 4 m above
+its neighbours, few square metres seen).
+
 `windows`: `{ along: [line, segment], s, width, sill, head }`, `s` metres
 along that line's segment, read off an elevation of it.
 
 **Beside a finished area**, take the shared stretch of ring from its *plan*
 (the fitted points, not the sketch's), every segment marked `"seam"`. The
 finished area's wall stands there already.
+
+**Beside ground not drawn yet**, the old rules' walls are cut at the ring and
+their stairs stop short of it. End the ring on a wall the scan shows, not in
+the middle of a stair or a group of small structures; what looks torn just
+outside it is the next area's work.
 
 ## 3. Fit
 
@@ -96,6 +129,7 @@ warning is gone or explained in the sketch's `note`:
 - `seen` under about 60 %: look at that stretch on the sheet again.
 - `moved up to` over 0.7 m: it probably took the wrong wall.
 - `loose end`: a line that stops in open ground; run it to the wall it meets.
+  Where two fitted lines just miss each other, give both the same corner point.
 - `no level for a face of … m² round x, z`: ground without an entry in
   `faces`. A tiny one means two lines cross that should meet.
 - `the same face as …`: a line is missing between the two.
@@ -115,6 +149,11 @@ eye height, one of each house front. Look for holes, floating or buried
 walls, slabs the scan does not have, and anything the scan has that the
 model lacks. Roofs and gables stand in the model only.
 
+Then cut at least three sections right across the area, through every kind
+of wall in it: red must lie on white, faces and thickness as well as levels.
+(The first two areas had every parapet a wall's thickness too far out, which
+no view from a distance showed.)
+
 Then the numbers over the area:
 
     node tools/review/llaqta.mjs --log --box <box>        # 75 s
@@ -126,8 +165,8 @@ Then the numbers over the area:
   0.2 m, and the whole-site lint (hillside above a wall top, doubled walls)
   no worse than before;
 - the build prints no warning naming the area (`no face of the plan at …`);
-- the views show no difference you cannot explain, and none of the faults
-  above;
+- the views and sections show no difference you cannot explain, and none of
+  the faults above;
 - `npm test` passes.
 
 Where the scan shows nothing, fill in as an Inca builder would and mark it

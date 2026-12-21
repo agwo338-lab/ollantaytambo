@@ -11,6 +11,10 @@ gy,gx=np.gradient(s,R); sh=np.clip(.55+.45*(-gx*.7-gy*.7)/np.sqrt(1+gx*gx+gy*gy)
 im=np.stack([sh]*3,-1)*np.where(has,1,0)[...,None]*200+30*(~has)[...,None]
 face=run>=6; t=np.clip(run/40,0,1)
 im[face]=np.stack([255*np.ones_like(t),190-150*t,60*np.ones_like(t)],-1)[face]
+for l in layers: # heights=2430:2442: the lowest surface coloured by height, blue low to red high
+  if l.startswith('heights='):
+    from matplotlib import colormaps
+    y0,y1=map(float,l[8:].split(':')); im=np.where(has[...,None],colormaps['turbo'](np.clip((np.where(has,lo,y0)-y0)/(y1-y0),0,1))[...,:3]*(.6+.4*sh[...,None])*255,20)
 I=Image.fromarray(im.astype(np.uint8)).resize((int((x1-x0)*px),int((z1-z0)*px)),Image.NEAREST); D=ImageDraw.Draw(I)
 P=lambda x,z:((x-x0)*px,(z-z0)*px)
 if 'osm' in layers:

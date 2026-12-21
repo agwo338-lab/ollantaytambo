@@ -85,13 +85,24 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   if (plans.length) {
     walls = walls.flatMap((w) => outsidePlans(plans, w.points).map((points) => ({ ...w, points })));
     claims = claims.filter((c) => { const q = centroid(c.ring); return !inPlans(plans, q.x, q.z); });
+    // A traced stair ends where it, or its side walls, would reach into a plan or onto a plan's own stair.
     stairIn = [...stairIn.flatMap((st) => {
-      const L = new Line(st.points), n = Math.ceil(L.length / 0.25), own = plans.flatMap((p) => p.stairs);
-      const taken = (q) => inPlans(plans, q.x, q.z) || own.some((o) => { const c = new Line(o.points).closest(q.x, q.z); return Math.abs(c.d) < o.width / 2 + 1; });
-      let hit = 0;
-      for (let i = 0; i <= n; i++) if (taken(L.at((L.length * i) / n))) hit++;
-      if (hit > n / 2) return [];
-      return hit ? outsidePlans(plans, st.points, 1).map((points) => ({ ...st, points })) : [st];
+      const L = new Line(st.points), n = Math.ceil(L.length / 0.25), own = plans.flatMap((p) => p.stairs), half = (st.width ?? P.stairs.width) / 2 + P.walls.side;
+      const rings = plans.map((p) => new Line([...p.ring, p.ring[0]]));
+      const taken = (q) => inPlans(plans, q.x, q.z) || rings.some((r) => Math.abs(r.closest(q.x, q.z).d) < half + 0.2)
+        || own.some((o) => { const c = new Line(o.points).closest(q.x, q.z); return Math.abs(c.d) < o.width / 2 + 1; });
+      const free = Array.from({ length: n + 1 }, (_, i) => !taken(L.at((L.length * i) / n)));
+      if (free.every(Boolean)) return [st];
+      if (free.filter(Boolean).length < n / 2) return [];
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        if (!free[i]) continue;
+        let k = i; while (k < n && free[k + 1]) k++;
+        const a = (L.length * i) / n, b = (L.length * k) / n;
+        if (b - a >= 2) out.push({ ...st, points: [a, ...L.breaks.filter((v) => v > a + 0.1 && v < b - 0.1), b].map((v) => { const q = L.at(v); return { x: q.x, z: q.z }; }) });
+        i = k;
+      }
+      return out;
     }), ...plans.flatMap((p) => p.stairs.map((st) => ({ ...st, plan: p })))];
   }
   for (const w of walls) lines.push({ key: w.key, cls: 'terrace', pts: w.points, use: w.use, above: w.above, src: w.src, quality: qualityOf(w.points) });

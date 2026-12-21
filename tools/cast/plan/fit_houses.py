@@ -60,10 +60,10 @@ for h in K.get('houses', []):
         o.setdefault('windows', []).append(dict(side=j, s=round(float((p-RC[j])@sides[j][0]), 2), width=q['width'], sill=q['sill'], head=q['head']))
     out['houses'].append(o)
     print(f"  {h['id']:4s} {sz[0]:.1f} x {sz[1]:.1f} m, sides within {sp:.1f} deg, moved up to {max(np.hypot(*(a-b)) for a, b in zip(C, RC)):.2f} m; {', '.join(o['sides'])}; floor {y} ({fc}); tops {[t[1] and round(t[1]-(y or 0), 1) for t in tops]}; doors {[(d['side'], d['s'], d.get('gap'), d['evidence']) for d in doors]}")
-out['free'] = []
+out['free'] = [] # offsets: metres to the left of the line, (dz, -dx), as tools/bake/terraces.mjs's Line.at has it
 for w in K.get('free', []):
     p = [np.array(q, float) for q in w['points']]
-    if 'on' in w: p = [onto(w['on'], q)[1] for q in p]; s = 1.; inward = np.array(w['toward'], float); a, b = p[0], p[-1]; off = [0, w.get('thickness', T0)]; n = np.array([-(b-a)[1], (b-a)[0]]); off = off if n@(inward-a) > 0 else [-off[1], 0]; k = w.get('inset', 0); off = [o+(k if off[1] > 0 else -k) for o in off]
+    if 'on' in w: p = [onto(w['on'], q)[1] for q in p]; s = 1.; inward = np.array(w['toward'], float); a, b = p[0], p[-1]; off = [0, w.get('thickness', T0)]; n = np.array([(b-a)[1], -(b-a)[0]]); off = off if n@(inward-a) > 0 else [-off[1], 0]; k = w.get('inset', 0); off = [o+(k if off[1] > 0 else -k) for o in off]
     else: (p, s) = polyline(w['points']); s = s[0]; a, b = p[0], p[-1]; inward = None; t = w.get('thickness', .7)/2; off = [-t, t]
     c = (a+b)/2; hh = heads(a, b, .8, inward) if 'on' in w else tuple(max(filter(None, q), default=None) for q in zip(heads(a, b, .5), heads(b, a, .5)))
     # the wall's head, not a bush on it: at most 0.2 m over the middle height
