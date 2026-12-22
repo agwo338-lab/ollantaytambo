@@ -17,10 +17,11 @@ faces at different levels; and the hillside between the works is fitted to
 the scan's ground. Where the sources disagree the scan prevails over a
 trace, and where two traced lines stand for one wall and the scan cannot
 choose between them, rules drawn from Inca building decide. The llaqta is being redrawn area by
-area from the scan's own walls; four areas, 1.1 ha together, are done: most
-of the Main Plaza with the terraces east of it, the Group of the Mortars, the
-Plaza del Pisonay and the house rows at the southern end. In the current
-build, 557 of the 735 levelled faces carry a level measured by the scan.
+area from the scan's own walls; six areas, 1.4 ha together, are done: most
+of the Main Plaza with the terraces east of it, the house compounds above
+those terraces, the Group of the Mortars, the Plaza del Pisonay, the stair of
+the fountains and the house rows at the southern end. In the current
+build, 537 of the 725 levelled faces carry a level measured by the scan.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
 
@@ -188,6 +189,19 @@ east. Its levels lie within 0.05 m of the scan's at the median and its ground
 within 0.10 m. A long stone that the scan shows lying on the lawn is left out
 as fallen since.
 
+The fifth area, 0.22 ha, holds the compounds above those terraces: fifteen
+houses round walled courts, a lane along the ledge before them, a second lane
+on the east and a stair passage from the south. Its levels lie within 0.10 m of
+the scan's at the median, and its ground within 0.17 m where wall heads are
+left out. The scan sees the court floors in patches and none of the fronts of
+the houses on the ledge, which are inferred. The sixth area, 0.07 ha south of
+the Plaza del Pisonay, holds the stair beside the fountains with the small
+courts along it, the heads of the long terraces below the high wall, and the
+short flight up to the plaza. Its levels lie within 0.08 m of the scan's and
+its ground within 0.10 m. The floors of the fountains' basins are hidden from
+the scan; one basin is sunk, to an inferred depth, and the channels and the
+water are not built.
+
 Roofs, plaster and the heads of walls the scan shows broken follow the
 evidence for Inca building in general, as elsewhere.
 
@@ -236,14 +250,13 @@ course of 125 m of built wall.
 
 ### Faces and levels
 
-The network divides the worked area into faces: 599 treads, lanes and
-courts, 7 pieces of the two plazas, 115 faces of building platforms, and 17
-faces of open hillside, five of them bare rock. Each of the 99 traced
-buildings stands on a level platform, as Astete describes the platforms
+The network divides the worked area into 725 levelled faces (treads,
+lanes, courts, plazas and building platforms) and 14 faces of open hillside.
+Each traced building outside the redrawn areas stands on a level platform, as Astete describes the platforms
 being built before the houses:[^astete] on the face it lies in, where the
 face is one level within 0.25 m of the floor the scan measures, or else on a
 platform of its own, its outline grown by up to 1.2 m and drawn into the
-network (81 platforms of their own, for 96 of the 99 outlines).
+network (48 platforms of their own, for 58 of the 61 outlines).
 
 Every levelled face has one level, solved for all faces together by weighted
 least squares. A face the scan sees takes the median of the scan's ground
@@ -259,9 +272,9 @@ elevation model's shape, counts as a weak prior. Neighbouring faces within
 0.25 m of each other are made one level. Where the scan shows one face on two
 levels at least 0.5 m apart along a line no trace draws, and the split
 explains at least 60 % of the face's spread, a straight line is fitted along
-the step and the face is divided: 70 such lines, about 0.9 km. Of the 735
-levelled faces, 557 take their level from the scan, 69 from the design
-rules, 13 from single corrections and 96 from the prior alone.
+the step and the face is divided: 69 such lines, about 0.8 km. Of the 725
+levelled faces, 537 take their level from the scan, 68 from the design
+rules, 30 from single corrections and 90 from the prior alone.
 
 ### Walls and stairs
 
@@ -274,14 +287,39 @@ the face where the scan sees the ground more than 2 m below it; elsewhere the
 face meets the hillside in a bank. A face more than 1 m above bare rock is
 held by a wall founded on the rock; rock standing above a face holds itself.
 The walls are battered 4° and built of coursed granite.[^puelles] The
-build has 1,132 wall pieces, 11.4 km of wall; of their length about 2.7 km
-is under 1 m high, 3.5 km 1 to 2 m, 2.6 km 2 to 3 m, 1.5 km 3 to 4 m,
-0.9 km 4 to 6 m and 0.3 km higher.
+build has 1,175 walls, 11.6 km together; of their length about 2.3 km
+is under 1 m high, 3.5 km 1 to 2 m, 2.7 km 2 to 3 m, 1.6 km 3 to 4 m,
+1.0 km 4 to 6 m and 0.3 km higher.
 
-The 24 stairs (the 18 traced, the five from the scan and the last stretch of
-the Inca Trail inside the works) follow their traced axes, with landings on
-the treads they cross and flights at the walls, no steeper than 0.75 in rise
-over run, in steps of 0.2 m, and a coursed side wall each side.
+The 27 stairs, the last stretch of the Inca Trail inside the works among
+them, follow their axes, with landings on the treads they cross and flights at
+the walls, in steps of 0.2 m. In the redrawn areas a flight climbs as the scan
+measures it and runs from wall to wall where the scan shows it between two
+walls; elsewhere it is no steeper than 0.75 in rise over run and has a coursed
+side wall each side.
+
+### Stonework
+
+Photographs of the site show several kinds of masonry.[^ut2][^gh2][^ts1][^mg2]
+The terrace walls are of irregular split granite, most stones 0.15 to 0.5 m
+long with a few over a metre, laid dry with small stones packed in the gaps.
+The house walls are of more even, roughly squared stones in clearer courses
+with clay in the joints. The lower part of some walls is of large blocks
+fitted to one another.[^pululante] The finest work, the coursed ashlar of the temples, is not yet
+modelled. Everywhere the corners are of larger squared stones laid long and
+short in turn, and the doorways have jambs of large dressed blocks under a
+single lintel.
+
+The model draws the first three kinds from maps of laid stones generated by
+its own code, in which the large stones are set first, the rest from the bottom
+up, and packing stones last. The stones run on round the bends of a wall. The
+fitted blocks stand on the house on the hill, where a photograph shows
+them,[^pululante] and, as an inference from Puelles's description, in the
+Group of the Mortars and the group of the Three Doorways.[^puelles] Sizes were
+read by eye against people in the photographs, which show the restored ruin.
+The colour of the granite is a satellite mean over rock with its crust and
+joints; how weathered the walls were in 1520 is not known. The steps of the
+stairs are rows of two to five squared blocks.
 
 ### Hillside and rock
 
@@ -316,15 +354,15 @@ of grass, 2.35 ha of banks, 0.18 ha of rock and 0.01 ha of lanes.
 
 ![Plan of the llaqta, its walls coloured by what placed each line and its ground by what set each level](figures/llaqta-sources.svg "Figure 2. The source plan of the current build. Walls are coloured by what placed their line (OpenStreetMap, the scan, a line fitted to a step in the scan, a design tie-break, a closure, the hillside and rock rules, or an outline of a platform or plaza); faces and hillside by what set their level. Shares are of the built wall and of the area inside the site's outline. The bake draws the plan from the build itself, so it changes with the model.")
 
-Of the 11.7 km of built wall, 36 % follows an OpenStreetMap trace, 16 % a
-wall or edge read from the scan and 6 % a line fitted to a step in the scan;
-20 % is the outline of a building platform or plaza, 13 % a closure drawn by
-the network, 8 % a cut, return or rock wall set by the hillside and rock
-rules, and 2 % a line chosen by a design tie-break. Of the 11.5 ha inside the
+Of the 11.6 km of built wall, 32 % follows an OpenStreetMap trace, 29 % a
+wall or edge read from the scan and 5 % a line fitted to a step in the scan;
+13 % is the outline of a building platform or plaza, 12 % a closure drawn by
+the network, 7 % a cut, return or rock wall set by the hillside and rock
+rules, and 1 % a line chosen by a design tie-break. Of the 11.5 ha inside the
 site's outline, 28 % carries a level measured by the scan and 17 % is
-hillside on the scan's own ground; 4 % is levelled by the design rules,
-19 % takes the elevation model's shape in the scan's holes, 3 % is rock and
-banks, 2 % stairs, and 27 % lies beyond the worked plan, on the elevation
+hillside on the scan's own ground; 3 % is levelled by the design rules,
+2 % by single corrections, 19 % takes the elevation model's shape in the
+scan's holes, 2 % is rock and banks, 2 % stairs, and 27 % lies beyond the worked plan, on the elevation
 model moved onto the scan.
 
 Measured against the scan, the built ground lies within 0.31 m of the scan's
@@ -339,13 +377,14 @@ the risers 1.3 m lower than the scan's: a traced line that yields to the
 scan's riser beside it is scored where it was drawn, not where the wall
 stands.
 
-The network's own quality is measured on its lines. The 320 traced lines
-run side by side, one wall drawn twice, for 300 m; after cleaning the
-network keeps 133 m of such doubling and the built walls 150 m, in 76 pairs.
-Of the built walls' ends, 92 stop short of another wall ahead of them, and
-64 pieces are shorter than 1.5 m. The hillside stands above the head of the
-wall before it along 67 m of wall, everywhere on ground the scan measures,
-and nowhere is it heaped more than 0.5 m above a wall's foot.
+The network's own quality is measured on its lines. The 363 traced lines
+run side by side, one wall drawn twice or two walls close together, for 539 m;
+after cleaning the network keeps 120 m of this and the built walls 201 m, in
+118 pairs, among them the walls of the fountains' courts, 1 to 2 m apart.
+Of the built walls' ends, 97 stop short of another wall ahead of them, and
+95 pieces are shorter than 1.5 m. The hillside stands above the head of the
+wall before it along 54 m of wall, and it is heaped more than 0.5 m above a
+wall's foot along 1 m.
 
 ## Open questions and known faults
 
@@ -373,7 +412,7 @@ whether the two flights Reinhard shows, one to the enclosure's main entrance
 and a wider one lower and to the right, are both the stair the scan
 shows.[^reinhard]
 
-**Walls and levels.** Along 67 m of wall the scan sees the hillside above
+**Walls and levels.** Along 54 m of wall the scan sees the hillside above
 the wall's head; whether the face's level, the wall's direction or a low
 parapet is at fault is open. The raised terraces at the Main Plaza's edges,
 whose treads stand 1.7 to 3.2 m above its lawn, are built as platforms inside
@@ -412,4 +451,8 @@ sheets and a few steep joints into rounded slabs.
 [^laskar]: Láscar, Jorge (2009). "The Principal Temple". Photograph, 6 January 2009. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Lascar_The_Principal_Temple_(4548107947).jpg
 [^savage]: Savage, McKay (2012). "Peru - Machu Picchu 023 - broken wall in the sacred square". Photograph, 28 May 2012. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_023_-_broken_wall_in_the_sacred_square_(7367110798).jpg
 [^pululante]: pululante (2013). "Machu Picchu, Peru-21Sept2013 (19)". Photograph, 21 September 2013. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg
+[^ut2]: bobistraveling (2014). "051 Terraces Machu Picchu Peru 2309". Photograph, 22 August 2014. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:051_Terraces_Machu_Picchu_Peru_2309_(14976522589).jpg
+[^gh2]: RG72 (2014). "Domo de la Gardistoj (Maĉupikĉuo) 01". Photograph, 6 August 2014. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Domo_de_la_Gardistoj_(Ma%C4%89upik%C4%89uo)_01.jpg
+[^ts1]: Laslovarga (2017). "Machu Picchu, Peru - Laslovarga (63)". Photograph, 5 October 2017. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru_-_Laslovarga_(63).jpg
+[^mg2]: Codas (2025). "Main gate (Machu Picchu) 03". Photograph, 17 May 2025. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Main_gate_(Machu_Picchu)_03.jpg
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.

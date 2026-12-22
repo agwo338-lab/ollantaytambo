@@ -242,7 +242,9 @@ layout.
   look-up a pixel in `bakedMaterial.js`; on masonry faces `_FACING` holds the
   unrolled wall (along, up, distance to the outer corners, fitted height:
   `tools/bake/masonry.mjs`, areas in `data/sites/<site>/masonry.json`) in
-  place of the facing. The other surface patterns are computed in the shader.
+  place of the facing. Stair steps (pattern `steps`) carry their own frame
+  there (`stepCoords`: along the step, from the nosing, to the inner corner).
+  The other surface patterns are computed in the shader.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
   Code reads values from there rather than hard-coding them; after changing

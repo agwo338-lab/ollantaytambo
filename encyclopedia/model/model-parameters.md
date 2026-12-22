@@ -802,6 +802,9 @@ surface reflectances in red, green and blue.
 | Stones: pale lichen spots per square metre, their radius and albedo over the stone's | (9, 0.035, 1.45) (1/m², m, ×) | Inferred[^commonsMasonry] | Spots a few centimetres across. |
 | Corner stones: height of a course | 0.34 m | Inferred[^commonsMasonry] | Everywhere at corners larger squared stones laid long and short in turn, so the corner is a straight strong line (GH2, TS1, IH2). |
 | Corner stones: length from the corner, long and short, in turn on each face | (0.72, 0.4) m | Inferred[^commonsMasonry] | A long stone on one face is the short end on the other. |
+| Stair steps: mean length of the blocks across the flight, and their spread (share) | (0.55, 0.7) (m, share) | Inferred[^commonsMasonry] | The stairs of the llaqta are rows of two to five roughly squared blocks to a step, on the flight below the hill house among others (IH2). |
+| Stair steps: half the joint between two blocks, narrowest and what is added at most | (0.003, 0.008) m | Modelling choice | Set close, soil in the joints. |
+| Stair steps: width of the soil and shade where a tread meets the next riser, least and what is added at most | (0.05, 0.05) m | Modelling choice | A tread is swept by feet at its nosing and gathers soil at its back. |
 | Doorways: width of the jamb blocks beside the opening, long and short in turn | (0.55, 0.34) m | Inferred[^commonsMasonry] | Jambs of large dressed blocks, two to four to the height (MG2, MG3, TS2). |
 | Doorways: length and depth of the lintel stone | (1.7, 0.36) m | Inferred[^commonsMasonry] | A single stone 1.5–2 m long and 0.3–0.5 m deep (MG2, MG3, TS2). |
 | Windows: depth of the small lintel stone | 0.13 m | Inferred[^commonsMasonry] | Windows and niches have small lintel stones; those of the niches, inside the plastered rooms, are not drawn. |

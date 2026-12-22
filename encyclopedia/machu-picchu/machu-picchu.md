@@ -205,11 +205,11 @@ outline OpenStreetMap names the Mortars group is the *wayrana doble* Puelles
 measured there: two three-walled rooms back to back under one roof,
 7.10 m across the front and 7.70 m from one open front to the other, with a
 divider carried to the ridge 7.50 m above the floor and a pillar 1.10 m square in the middle of each
-open front.[^puelles] Of the 99 outlines, 86 are built: 82 houses, two halls
-and the two *wayranas*. The Torreón, the Principal Temple, the Temple of
+open front.[^puelles] The model has 88 buildings, 38 of them drawn from the
+2005 laser scan and the rest on traced outlines: 81 houses, two halls and five
+*wayranas*. The Torreón, the Principal Temple, the Temple of
 the Three Windows, the Temple of the Condor and the Royal Residence, with
-six outlines of their groups, are left for a later stage, as are two
-outlines that a step of the ground crosses. Where a platform is cut into the
+the outlines of their groups, are left for a later stage. Where a platform is cut into the
 slope, a retaining wall of the same masonry holds the hillside behind it.
 
 ## References

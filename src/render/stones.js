@@ -134,6 +134,9 @@ function outline(b, K, rand) {
   return halfPlanes(pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]));
 }
 
+/** max(0, d) with its corner rounded over some 5 cm (d in m). */
+const blunt = (d) => 0.5 * (d + Math.sqrt(d * d + 0.0025));
+
 /** The half-planes of the convex hull of points. */
 function halfPlanes(pts) {
   const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -313,8 +316,10 @@ export function drawStones(kind) {
     const s = stones[o], X = (x + 0.5) * px, Y = (y + 0.5) * py;
     let dx = X - s.cx, dy = Y - s.cy;
     dx -= Wm * Math.round(dx / Wm); dy -= Hm * Math.round(dy / Hm);
-    let h = s.stand + s.gx * dx + s.gy * dy - s.kink * Math.max(0, dx * s.ux + dy * s.uy - s.off)
-      - s.kink2 * Math.max(0, dx * s.vx + dy * s.vy - s.off2)
+    // (The planes' edges are blunt and wander, not ruled across the stone.)
+    const wander = 0.05 * (rough(X, Y) - 0.5) + 0.03 * (rough2(X, Y) - 0.5);
+    let h = s.stand + s.gx * dx + s.gy * dy - s.kink * blunt(dx * s.ux + dy * s.uy - s.off + wander)
+      - s.kink2 * blunt(dx * s.vx + dy * s.vy - s.off2 - wander)
       + amp * (rough(X, Y) - 0.5) + 0.35 * amp * (rough2(X, Y) - 0.5);
     const R = s.small ? 0.018 : s.round, e = inward[i] * px;
     if (e < R) { const t = 1 - e / R; h -= 0.55 * R * (kind === 'fitted' ? 1 - Math.sqrt(1 - t * t * 0.96) : t * t); }

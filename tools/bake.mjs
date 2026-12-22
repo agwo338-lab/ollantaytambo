@@ -274,8 +274,9 @@ function facingOf(geometry) {
 function facingAttribute(p, features) {
   const facing = facingOf(p.geometry);
   const drawn = (v) => MASONRY_PATTERNS.includes(featureTable[features[v]]?.pattern);
-  if (!features.some((_, v) => drawn(v))) return facing;
-  return wallCoords(p.geometry, drawn, facing, masonryAreas(SITE.id));
+  const step = (v) => featureTable[features[v]]?.pattern === 'steps';
+  if (!features.some((_, v) => drawn(v) || step(v))) return facing;
+  return wallCoords(p.geometry, drawn, facing, masonryAreas(SITE.id), step);
 }
 
 /**

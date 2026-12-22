@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, flags: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, flags: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -41,7 +41,7 @@ import { MP_MASONRY } from '../shared/params/sites/machu-picchu/masonry.js';
 import { values } from '../shared/params/schema.js';
 import { stoneMap } from './stoneMap.js';
 
-const QUOIN = values(MP_MASONRY).quoin;
+const { quoin: QUOIN, step: STEP } = values(MP_MASONRY);
 // Granite blocks of the roads beyond the towns (pattern `flags`), m.
 const FLAG_SIZE = ROADS.paving.value;
 // The face of the plaster (src/shared/params/town.js, wall.finish).
@@ -167,6 +167,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec2 vFacing;
       varying vec4 vWall;        // along the wall, above its foot, to the corners at its start and end (m)
       varying float vFit;        // height of the fitted blocks above the foot (m)
+      varying float vNose;       // on stair steps: from the nosing, back or down (m)
       #elif defined(DECAL)
       attribute vec2 facing;     // a draped strip's offset across it over its half width (xz, 0..1; tools/bake/drape.mjs)
       #endif
@@ -198,6 +199,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float k = floor(f.y / 1600.0);
         vWall = vec4(f.x * ${S_UNIT}, (f.y - 1600.0 * k) * 0.01, f.zw * ${S_UNIT});
         vFit = 0.25 * k;
+        vNose = f.y * ${S_UNIT};
         #endif
         vFeature = int(feature + 0.5);
         vec4 world = modelMatrix * vec4(position, 1.0);
@@ -244,7 +246,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #if SURFACE == 1 || SURFACE == 5
       varying vec2 vFacing;
       varying vec4 vWall;
-      varying float vFit;
+      varying float vFit, vNose;
       #endif
       uniform sampler2D sunMap, featureColors, noiseMap;
       uniform float sunTexel;
@@ -686,6 +688,38 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       vec3 dressed(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
         return albedo * weathered(q, vec2(3.0, 11.0), T, B, tilt);
       }
+      // The steps of a stair (pattern steps): each step a row of two to five
+      // blocks across the flight, roughly squared, each with its own tone, the
+      // nosing worn round and pale, soil and shade where the tread meets the
+      // next riser and at the riser's foot. s: along the step, m; nose: from
+      // the nosing, back on the tread or down the riser; foot: from the inner
+      // corner. The mean stays about the stored albedo.
+      vec3 stairSteps(vec3 albedo, float s, float nose, float foot, bool level, vec3 T, vec3 B, out float tilt) {
+        vec2 q = vec2(s, nose);
+        float px = length(fwidth(q));
+        // Blocks of uneven length: jittered cells.
+        float c = s / ${f3(STEP.length[0])}, i = floor(c), a = i + ${f3(STEP.length[1])} * hash2(vec2(i, 77.0)).x;
+        if (c < a) { i -= 1.0; a = i + ${f3(STEP.length[1])} * hash2(vec2(i, 77.0)).x; }
+        float b = i + 1.0 + ${f3(STEP.length[1])} * hash2(vec2(i + 1.0, 77.0)).x;
+        vec2 h = hash2(vec2(i, 91.0));
+        float e = min(c - a, b - c) * ${f3(STEP.length[0])} + 0.012 * (vnoise(q * 14.0) - 0.5);
+        float face;
+        vec3 stone = albedo * (0.8 + 0.4 * h.x) * weathered(q, h * 31.0, T, B, face) * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * (h.y - 0.5) * 1.8);
+        float jw = ${f3(STEP.joint[0])} + ${f3(STEP.joint[1])} * h.y;
+        float joint = 1.0 - smoothstep(jw - 0.5 * px, jw + 0.5 * px + 0.004, e);
+        float near = 1.0 - smoothstep(0.03, 0.12, px);
+        // Rounded and worn at the edge feet land on; the rag keeps it from a ruled line.
+        float n = nose + 0.018 * (vnoise(vec2(s * 7.0, h.x * 9.0)) - 0.5);
+        stone *= 1.0 + (level ? 0.1 : -0.16) * (1.0 - smoothstep(0.0, 0.05 + px, n));
+        vec3 col = mix(stone, albedo * vec3(0.3, 0.27, 0.22), joint * near);
+        // The inner corner: soil on the tread, shade under the riser. Kept at
+        // any distance, thinned to the pixel: it is what draws the steps.
+        float w = ${f3(STEP.soil[0])} + ${f3(STEP.soil[1])} * vnoise(vec2(s * 5.0, 3.0));
+        float soil = (1.0 - smoothstep(0.0, w + px, max(foot, 0.0))) * min(1.0, 1.4 * w / (w + px));
+        col *= mix(vec3(1.0), level ? vec3(0.5, 0.45, 0.38) : vec3(0.55), soil);
+        tilt = face;
+        return mix(col, mix(albedo, col, 0.6), smoothstep(0.1, 0.4, px));
+      }
       // The corner stones of an outer corner, drawn over the wall's map near
       // it: squared blocks in courses, long and short in turn (the other face
       // of the corner takes the other turn), tight joints, each face with its
@@ -1083,7 +1117,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // Masonry walls carry their own coordinates there.
           vec2 hf = vFacing * 2.0 - 1.0;
           bool wall = pattern == 6 || pattern == 10 || pattern == 11;
-          if (!wall && dot(hf, hf) > 0.25) h = normalize(hf);
+          if (!wall && pattern != 13 && dot(hf, hf) > 0.25) h = normalize(hf);
           #endif
           // Pattern coordinates about a nearby origin, for the same reason.
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
@@ -1100,7 +1134,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           float stoneLayer = pattern == 6 ? 0.0 : pattern == 10 ? 1.0 : 2.0;
           if (pattern == 10 && !level && vWall.y < vFit) stoneLayer = 2.0;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 9 ? outcrop(albedo, q, T, B, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 9 ? outcropTri(albedo, P, n, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pattern == 13 ? stairSteps(albedo, vWall.x, vNose, vWall.z - 1.0, level, T, B, tilt) : pecked(albedo, q, T, B, tilt);
           if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #else
           albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);

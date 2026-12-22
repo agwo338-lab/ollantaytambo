@@ -197,7 +197,7 @@ export function llaqtaParts({ area }) {
       fid = id(laneKey);
     } else if (L.stair) {
       a = scale3(mix3(LC.bareSoil, P.albedo.granite, 0.4), 0.95 * jit);
-      fid = id(entryOf(byKey.get(L.stair.key), { pattern: 'pecked' })); // (one entry per key: the flights carry the pattern)
+      fid = id(entryOf(byKey.get(L.stair.key), { pattern: 'steps' })); // (one entry per key: the flights carry the pattern)
     } else if (L.kind === KIND.BANK) {
       // A step between faces where no wall stands (a strip of earth): grass and scrub.
       a = scrub(x, z);
@@ -302,7 +302,7 @@ export function llaqtaParts({ area }) {
   if (T.outcrop) masonry.add(T.outcrop, (x, y, z) => outcropColour(x, y, z), outcropKey);
   // The plans' bare rock, as scanned.
   for (const p of plans) for (const r of p.rocks) masonry.add(rockGeometry(r, { noise, groundAt: T.levelAt }), (x, y, z) => outcropColour(x, y, z), planKeys.get(r.key));
-  for (const s of T.steps) masonry.add(s.geometry, (x, y, z) => scale3(stone(x, y, z, -Infinity), 0.95), entryOf(byKey.get(s.key), { pattern: 'pecked' }));
+  for (const s of T.steps) masonry.add(s.geometry, (x, y, z) => scale3(stone(x, y, z, -Infinity), 0.95), entryOf(byKey.get(s.key), { pattern: 'steps' }));
   const M = masonry.build();
 
   return {

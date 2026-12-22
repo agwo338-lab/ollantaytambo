@@ -67,6 +67,13 @@ export const MP_MASONRY = {
       'Everywhere at corners larger squared stones laid long and short in turn, so the corner is a straight strong line (GH2, TS1, IH2).'),
     length: p('Corner stones: length from the corner, long and short, in turn on each face', [0.72, 0.4], 'm', 'inferred', 'commonsMasonry', 'A long stone on one face is the short end on the other.'),
   },
+  step: {
+    length: p('Stair steps: mean length of the blocks across the flight, and their spread (share)', [0.55, 0.7], '(m, share)', 'inferred', 'commonsMasonry',
+      'The stairs of the llaqta are rows of two to five roughly squared blocks to a step, on the flight below the hill house among others (IH2).'),
+    joint: p('Stair steps: half the joint between two blocks, narrowest and what is added at most', [0.003, 0.008], 'm', 'choice', null, 'Set close, soil in the joints.'),
+    soil: p('Stair steps: width of the soil and shade where a tread meets the next riser, least and what is added at most', [0.05, 0.05], 'm', 'choice', null,
+      'A tread is swept by feet at its nosing and gathers soil at its back.'),
+  },
   door: {
     jamb: p('Doorways: width of the jamb blocks beside the opening, long and short in turn', [0.55, 0.34], 'm', 'inferred', 'commonsMasonry',
       'Jambs of large dressed blocks, two to four to the height (MG2, MG3, TS2).'),

@@ -38,10 +38,11 @@ const inRing = (ring, x, z) => {
 /**
  * @param geometry indexed, with normals
  * @param isMasonry (vertex index) => whether its feature is drawn as masonry
+ * @param isStep (vertex index) => whether its feature is drawn as stair steps
  * @param facing Uint16Array(n × 2): the facing direction of the other vertices
  * @returns Uint16Array(n × 4)
  */
-export function wallCoords(geometry, isMasonry, facing, areas = []) {
+export function wallCoords(geometry, isMasonry, facing, areas = [], isStep = () => false) {
   const pos = geometry.attributes.position.array, nor = geometry.attributes.normal.array, index = geometry.index.array;
   const n = pos.length / 3, tris = index.length / 3;
   const out = new Uint16Array(n * 4);
@@ -156,5 +157,68 @@ export function wallCoords(geometry, isMasonry, facing, areas = []) {
       out[q * 4 + 3] = atEnd ? q16(s1 - s) : 65535;
     }
   });
+  stepCoords(geometry, isStep, weld, out);
   return out;
+}
+
+/**
+ * The frame of a stair's steps (pattern steps), each step a block of its own
+ * in the geometry: along the step (from an offset of its own, which also
+ * seeds its stones); on a tread the distance behind its nosing, on a riser the
+ * depth under it; and 1 m plus the distance to the foot of the next riser, or
+ * of this one, where the light is least. All / S_UNIT.
+ */
+function stepCoords(geometry, isStep, weld, out) {
+  const pos = geometry.attributes.position.array, nor = geometry.attributes.normal.array, index = geometry.index.array;
+  const up = new Map(); // union of the welded points
+  const root = (a) => { while (up.has(a) && up.get(a) !== a) a = up.get(a); return a; };
+  const verts = new Set();
+  for (let t = 0; t < index.length; t += 3) {
+    if (!isStep(index[t])) continue;
+    for (let k = 0; k < 3; k++) {
+      verts.add(index[t + k]);
+      const a = root(weld[index[t]]), b = root(weld[index[t + k]]);
+      if (a !== b) up.set(b, a);
+    }
+  }
+  const steps = new Map();
+  for (const v of verts) { const r = root(weld[v]); let s = steps.get(r); if (!s) steps.set(r, (s = { v: [] })); s.v.push(v); }
+  const list = [...steps.values()], cells = new Map(), cell = (x, z) => `${Math.floor(x / 2)},${Math.floor(z / 2)}`;
+  for (const s of list) {
+    s.top = Math.max(...s.v.map((v) => pos[v * 3 + 1]));
+    const head = s.v.filter((v) => pos[v * 3 + 1] > s.top - 0.02);
+    s.x = head.reduce((a, v) => a + pos[v * 3], 0) / head.length; s.z = head.reduce((a, v) => a + pos[v * 3 + 2], 0) / head.length;
+    const k = cell(s.x, s.z); cells.get(k)?.push(s) ?? cells.set(k, [s]);
+  }
+  for (const s of list) {
+    // The way up, from the steps next above and below.
+    let ux = 0, uz = 0, rise = Infinity;
+    const [ci, cj] = cell(s.x, s.z).split(',').map(Number);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cells.get(`${ci + i},${cj + j}`) ?? []) {
+      const dy = o.top - s.top, dx = o.x - s.x, dz = o.z - s.z, l = Math.hypot(dx, dz);
+      if (o === s || Math.abs(dy) < 0.02 || Math.abs(dy) > 0.65 || l > 1.6 || l < 0.02) continue;
+      const w = Math.sign(dy) / (l * l * l);
+      ux += dx * w; uz += dz * w; rise = Math.min(rise, Math.abs(dy));
+    }
+    let l = Math.hypot(ux, uz);
+    if (l < 1e-6) { ux = 1; l = 1; }
+    ux /= l; uz /= l;
+    if (!Number.isFinite(rise)) rise = 0.2;
+    // Square to the step: the riser's own direction nearest to it.
+    let best = 0.7, fx = ux, fz = uz;
+    for (const v of s.v) { const d = -(nor[v * 3] * ux + nor[v * 3 + 2] * uz); if (d > best) { best = d; fx = -nor[v * 3]; fz = -nor[v * 3 + 2]; } }
+    const fl = Math.hypot(fx, fz); ux = fx / fl; uz = fz / fl;
+    let d0 = Infinity, d1 = -Infinity;
+    const along = (v) => (pos[v * 3] - s.x) * -uz + (pos[v * 3 + 2] - s.z) * ux, deep = (v) => (pos[v * 3] - s.x) * ux + (pos[v * 3 + 2] - s.z) * uz;
+    for (const v of s.v) { d0 = Math.min(d0, deep(v)); d1 = Math.max(d1, deep(v)); }
+    const offset = 20 + (Math.abs(Math.sin(s.x * 12.9898 + s.top * 37.719 + s.z * 78.233) * 43758.5453) % 1) * 200;
+    const q16 = (m) => Math.min(65535, Math.max(0, Math.round(m / S_UNIT)));
+    for (const v of s.v) {
+      const level = Math.abs(nor[v * 3 + 1]) > LEVEL, below = s.top - pos[v * 3 + 1];
+      out[v * 4] = q16(along(v) + offset);
+      out[v * 4 + 1] = q16(level ? deep(v) - d0 : below);
+      out[v * 4 + 2] = q16(1 + (level ? d1 - 0.04 - deep(v) : rise - below)); // (the next step stands 4 cm over this one's back)
+      out[v * 4 + 3] = 65535;
+    }
+  }
 }
