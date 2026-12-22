@@ -282,15 +282,49 @@
    ],
    [
     131.15,
-    19.2
+    19.2,
+    "open"
    ],
    [
     129.6,
-    23.8
+    23.8,
+    "open"
    ],
    [
     126.8,
     24.6,
+    "pin"
+   ]
+  ],
+  "crest": [
+   [
+    129.6,
+    23.8,
+    "open"
+   ],
+   [
+    131.0,
+    22.3,
+    "open"
+   ],
+   [
+    131.6,
+    20.0,
+    "open"
+   ],
+   [
+    132.2,
+    17.0,
+    "open"
+   ],
+   [
+    132.2,
+    14.0,
+    "open"
+   ],
+   [
+    131,
+    12,
     "pin"
    ]
   ],
@@ -678,6 +712,15 @@
    ],
    "kind": "tread",
    "y": 2427
+  },
+  {
+   "name": "rock drop",
+   "at": [
+    132.6,
+    23
+   ],
+   "kind": "tread",
+   "y": 2415
   },
   {
    "name": "diag upper",
@@ -1274,6 +1317,12 @@
    "bed": "rock flank",
    "step": 0.5,
    "note": "the great outcrop north and east of the compound, the scan's surface"
+  },
+  {
+   "name": "ne-drop",
+   "bed": "rock drop",
+   "step": 0.5,
+   "note": "the face of the same outcrop falling to the east and south-east, the scan's surface; no wall"
   },
   {
    "name": "north-wing",

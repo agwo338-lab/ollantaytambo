@@ -517,3 +517,9 @@ history), **dropped**.
 | MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | five built, about 0.11 m thick |
 | MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
 | MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
+| MP290 | Where the double-jamb gate with four steps into the Temple of the Condor group stands | condor (log 2026-12-22) | open | not placed |
+| MP291 | Floors of the Condor group's lower rooms and houses, all in the scanner's shadow (excavation plans) | condor (log 2026-12-22) | open | levels inferred from wall heads and neighbours |
+| MP292 | The south-east corner below the Condor group (about x 135-155, z 80-95): no scan; terraces or slope | condor (log 2026-12-22) | open | an interpolated slope |
+| MP293 | The storey under the house beside the temple (six windows, openings above): rooms, entrance | condor (log 2026-12-22) | open | not drawn |
+| MP294 | Shape of the cave and the overhanging wing rocks of the Temple of the Condor | condor (log 2026-12-22) | open | rocks drawn as height fields; cave not drawn |
+| MP295 | How the lower terraces below the Condor group are reached from the houses above | condor (log 2026-12-22) | open | only the diagonal stair and the east stair lane drawn |
