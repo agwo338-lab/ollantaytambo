@@ -2,10 +2,9 @@
  "sector": "south-rows",
  "label": "Rows of houses in the south of the city",
  "source": "cast2005",
- "note": "Read off sheet.py's sheets, plots of the cloud turned 16 degrees (so the long walls stand upright), sections and elevations of every long wall. Three rows of gabled houses step down between parallel terrace faces: the upper row (floor about 2454.6, inferred: its floor is seen only in places, the height rests on the gable walls' feet and the window sills), the middle row (passage 2449.6, measured) and two narrow houses against the face above the lane. The windows in the three long walls (3, 3 and 4 to a house) are through-holes in the scan. Inferred: the doorways (no house front is seen whole), the upper row's fronts, the stair at the lane's south end. Kept as drawn: the seam closing the upper row's yard on the north. Left out: the small enclosure north-west of the upper row (round 58, 82), the deeper passage east of the lane's east wall, the ground outside the city wall down to the moat, the two-level enclosure at the south-east corner east of x 89, niches in the house walls (the builder sets its own).",
+ "note": "Read off sheet.py's sheets, plots of the cloud turned 16 degrees (so the long walls stand upright), sections and elevations of every long wall. Three rows of gabled houses step down between parallel terrace faces: the upper row (floor about 2454.6, inferred: its floor is seen only in places, the height rests on the gable walls' feet and the window sills), the middle row (passage 2449.6, measured) and two narrow houses against the face above the lane. The windows in the three long walls (3, 3 and 4 to a house) are through-holes in the scan. Inferred: the doorways (no house front is seen whole), the upper row's fronts, the stair at the lane's south end. Kept as drawn: the seam closing the upper row's yard on the north, where the scan sees only vegetation. Left out: the small enclosure north-west of the upper row (round 58, 82), the deeper passage east of the lane's east wall, the ground outside the city wall down to the moat, the two-level enclosure at the south-east corner east of x 89, niches in the house walls (the builder sets its own).",
  "ring": [
-  [56.26, 90.01, "seam"],
-  [62.03, 88.36],
+  [54.41, 85.76, "seam"],
   [60.25, 83.25],
   [61.77, 83.13],
   [69.83, 80.4, "seam"],
@@ -24,10 +23,12 @@
   [70.83, 142.64],
   [69.3, 136.21],
   [66.5, 122.45],
-  [59.6, 98.42]
+  [59.6, 98.42],
+  [56.26, 90.01]
  ],
  "lines": {
   "c": [
+   [60.25, 83.25],
    [62.03, 88.36],
    [64.27, 94.37],
    [68.31, 107.36],
@@ -51,6 +52,10 @@
    [83.79, 110.21],
    [85.97, 119.98],
    [87.06, 124.87]
+  ],
+  "passage-step": [
+   [71.8, 120.62, "seam"],
+   [81.17, 117.93]
   ],
   "court-edge": [
    [74.21, 129.39, "seam"],
@@ -84,8 +89,13 @@
   {
    "name": "middle row passage",
    "at": [69.39, 104.97],
+   "kind": "lane"
+  },
+  {
+   "name": "middle row passage south",
+   "at": [74.9, 124.2],
    "kind": "lane",
-   "tilt": true
+   "y": 2449.45
   },
   {
    "name": "south court",
@@ -108,8 +118,7 @@
   {
    "name": "upper lane",
    "at": [81.4, 109.85],
-   "kind": "lane",
-   "tilt": true
+   "kind": "lane"
   },
   {
    "name": "lane north",
@@ -148,19 +157,9 @@
     {
      "along": [
       "c",
-      0
+      1
      ],
-     "s": 2.74,
-     "width": 0.4,
-     "sill": 2455.4,
-     "head": 2456.15
-    },
-    {
-     "along": [
-      "c",
-      0
-     ],
-     "s": 5.64,
+     "s": 2.72,
      "width": 0.4,
      "sill": 2455.4,
      "head": 2456.15
@@ -169,6 +168,16 @@
      "along": [
       "c",
       1
+     ],
+     "s": 5.62,
+     "width": 0.4,
+     "sill": 2455.4,
+     "head": 2456.15
+    },
+    {
+     "along": [
+      "c",
+      2
      ],
      "s": 2.0,
      "width": 0.4,
@@ -201,7 +210,7 @@
     {
      "along": [
       "c",
-      1
+      2
      ],
      "s": 8.46,
      "width": 0.4,
@@ -211,7 +220,7 @@
     {
      "along": [
       "c",
-      1
+      2
      ],
      "s": 11.26,
      "width": 0.4,
@@ -221,7 +230,7 @@
     {
      "along": [
       "c",
-      2
+      3
      ],
      "s": 0.4,
      "width": 0.4,
@@ -254,7 +263,7 @@
     {
      "along": [
       "c",
-      2
+      3
      ],
      "s": 7.26,
      "width": 0.4,
@@ -264,7 +273,7 @@
     {
      "along": [
       "c",
-      2
+      3
      ],
      "s": 10.35,
      "width": 0.4,
@@ -274,7 +283,7 @@
     {
      "along": [
       "c",
-      3
+      4
      ],
      "s": 2.25,
      "width": 0.4,
@@ -307,7 +316,7 @@
     {
      "along": [
       "c",
-      3
+      4
      ],
      "s": 8.55,
      "width": 0.4,
@@ -317,7 +326,7 @@
     {
      "along": [
       "c",
-      3
+      4
      ],
      "s": 11.6,
      "width": 0.4,
@@ -327,7 +336,7 @@
     {
      "along": [
       "c",
-      4
+      5
      ],
      "s": 2.66,
      "width": 0.4,
@@ -668,24 +677,14 @@
  ],
  "free": [
   {
-   "name": "c-head-north",
-   "points": [
-    [60.25, 83.25],
-    [62.03, 88.36]
-   ],
-   "on": "ring",
-   "toward": [58.25, 86.63],
-   "thickness": 0.8,
-   "top": 2455.1
-  },
-  {
    "name": "c-parapet-0",
    "points": [
+    [60.25, 83.25],
     [62.03, 88.36],
     [62.38, 89.3]
    ],
    "on": "c",
-   "toward": [59.32, 89.66],
+   "toward": [58.42, 87.11],
    "thickness": 0.8,
    "top": 2455.1
   },
@@ -849,12 +848,13 @@
   {
    "name": "west-wall-0",
    "points": [
+    [54.99, 85.59],
     [56.26, 90.01],
     [59.6, 98.42],
     [60.16, 100.34]
    ],
    "on": "ring",
-   "toward": [55.42, 95.98],
+   "toward": [54.56, 93.83],
    "thickness": 1.2,
    "top": 2459.6
   },
