@@ -99,12 +99,15 @@ for st in K.get('stairs', []):
     q = Image.new('1', (W, H)); d = ImageDraw.Draw(q); c = [((p[0]-x0)/R, (p[1]-z0)/R) for p in st['points']]; d.line(c, fill=1, width=int((st['width']+1.2)/R)); stair |= np.array(q)
 house = np.zeros_like(clear)
 def level_along(al, tilt, x, z):
-    best = (9e9, 0)
+    # (Between the heads of two walls the tread slopes from the one to the other; the same rule as plan.mjs, alongAt.)
+    W = Y = 0; D_ = 9e9
     for l in al:
+        best = (9e9, 0)
         for a_, b_ in zip(l[:-1], l[1:]):
             v = (b_[0]-a_[0], b_[1]-a_[1]); t = min(1, max(0, ((x-a_[0])*v[0]+(z-a_[1])*v[1])/max(1e-9, v[0]**2+v[1]**2))); d = np.hypot(x-a_[0]-v[0]*t, z-a_[1]-v[1]*t)
             if d < best[0]: best = (d, a_[2]+(b_[2]-a_[2])*t)
-    return best[1]+tilt*best[0]
+        w = 1/(best[0]+.3)**3; W += w; Y += w*best[1]; D_ = min(D_, best[0])
+    return Y/W+tilt*D_
 ROUGH = {}
 for f in K['faces']:
     x, z = f['at']; k = lab[int((z-z0)/R*Q), int((x-x0)/R*Q)]

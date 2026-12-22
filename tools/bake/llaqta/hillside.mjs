@@ -134,11 +134,13 @@ export const HILL = { NONE: 0, GRASS: 1, BANK: 2, ROCK: 3, LANE: 4 };
  * The class of each hillside node: rock where the plan's rock is (rockW > 0.5)
  * or where the fitted ground, seen by the scan, stands steeper than
  * `steep[1]` over a patch of at least `minRock` m² clear of the masonry;
+ * and whatever stands steeper than `steep[2]`, seen or not, a face's bank
+ * included: neither earth nor a bank lies so;
  * bank in a bank's reach or steeper than `steep[0]`; lane on a small court
  * the works enclose; grass elsewhere. `force` (per node, a HILL class or 0)
  * overrides them: the edits file's surface edits.
  */
-export function classify({ nx, nz, S, H, free, rockW, bankW, seen, masonry, court, steep: [bankSlope, rockSlope], minRock, force = null }) {
+export function classify({ nx, nz, S, H, free, rockW, bankW, seen, masonry, court, steep: [bankSlope, rockSlope, sheer], minRock, force = null }) {
   const n = nx * nz, slope = new Float32Array(n), cls = new Uint8Array(n);
   // Slope over ±1 m (one-sided where the neighbour is not hillside).
   const R = Math.max(1, Math.round(1 / S));
@@ -163,7 +165,7 @@ export function classify({ nx, nz, S, H, free, rockW, bankW, seen, masonry, cour
     wide[k] = free(e) && free(w) && free(so) && free(no) ? Math.hypot(H[e] - H[w], H[so] - H[no]) / (2 * R3 * S) : slope[k];
   }
   let steepRock = new Uint8Array(n);
-  for (let k = 0; k < n; k++) if (free(k) && (rockW[k] > 0.5 || (Math.min(slope[k], wide[k]) >= rockSlope && seen[k] && bankW[k] < 0.5 && masonry[k] > 0.8))) steepRock[k] = 1;
+  for (let k = 0; k < n; k++) if (free(k) && (rockW[k] > 0.5 || (Math.min(slope[k], wide[k]) >= sheer && masonry[k] > 0.5) || (Math.min(slope[k], wide[k]) >= rockSlope && seen[k] && bankW[k] < 0.5 && masonry[k] > 0.8))) steepRock[k] = 1;
   const morph = (src, keep) => {
     const out = new Uint8Array(n);
     for (let k = 0; k < n; k++) {

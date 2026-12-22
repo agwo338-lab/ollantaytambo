@@ -547,7 +547,7 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
   if (hasBack && !open.has('back')) {
     const backDoors = frontBoth ? back?.doors ?? front : back.doors ?? [];
     walls.push(...wall({ ...common, a: { x: t, z: 0 }, b: { x: L - t, z: 0 }, inward: { x: 0, z: 1 },
-      ...(frontBoth ? frontFit(backDoors) : { doors: backDoors, niches: clearOf(nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6, D.niche), fit.windows?.back), holes: fit.windows?.back ?? [] }) }));
+      ...(frontBoth ? frontFit(backDoors) : { doors: backDoors, niches: clearOf(nicheRow(fit.backNiches ?? 0, 0.6, runLength - 0.6, D.niche), [...backDoors, ...(fit.windows?.back ?? [])]), holes: fit.windows?.back ?? [] }) }));
   }
   if (divider) {
     // The party wall carried up to the ridge, built as two halves back to

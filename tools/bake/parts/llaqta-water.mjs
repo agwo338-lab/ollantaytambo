@@ -260,14 +260,15 @@ export function llaqtaWater({ llaqta, LOD }) {
     const F = localFrame({ x: row.at[0], z: row.at[1] }, row.bearing);
     let u = 0;
     for (let k = 0; k < row.n; k++) {
-      const l = 0.8 + 0.4 * rand(), h = 0.3 + 0.08 * rand(), rough = k >= row.n - row.rough, w = 0.25 + 0.03 * rand(), g = 0.065, q = F.S(u + l / 2, 0, 0), y = G(q[0], q[2]), j = rough ? 0.02 : 0.006, a = (rand() - 0.5) * 0.05;
-      const Fk = { S: (uu, yy, v) => F.S(uu, yy, v + a) }, t = 0.92 + 0.2 * rand();
+      const l = 0.8 + 0.4 * rand(), h = 0.3 + 0.08 * rand(), rough = k >= row.n - row.rough, w = 0.25 + 0.03 * rand(), g = 0.065, q = F.S(u + l / 2, 0, 0), y = G(q[0], q[2]), j = rough ? 0.02 : 0.006, a = (rand() - 0.5) * 0.24, yaw = (rand() - 0.5) * 0.24, uc = u + l / 2;
+      // (Set down by hand, no two in line: each turned a little about its middle.)
+      const Fk = { S: (uu, yy, v) => F.S(uc + (uu - uc) * Math.cos(yaw) - v * Math.sin(yaw), yy, v * Math.cos(yaw) + (uu - uc) * Math.sin(yaw) + a) }, t = 0.92 + 0.2 * rand();
       if (rough) cut.add(stone(Fk, [u, u + l], [y - 0.05, y + h], [-w, w], { j, r: 0.03, rand }), vary(A.rough, t), { ...KEYS.block, key: 'water:new-blocks-rough', pattern: 'boulder' });
       else {
         cut.add(stone(Fk, [u, u + l], [y - 0.05, y + h - 0.12], [-w, w], { j: 0.002, rand }), vary(A.granite, t), KEYS.block);
         for (const s of [1, -1]) cut.add(stone(Fk, [u, u + l], [y + h - 0.125, y + h], s > 0 ? [g, w] : [-w, -g], { j: 0.003, r: 0.01, rand }), vary(A.granite, t), KEYS.block);
       }
-      u += l + 0.03 + 0.06 * rand();
+      u += l + 0.07 + 0.16 * rand();
     }
   }
 

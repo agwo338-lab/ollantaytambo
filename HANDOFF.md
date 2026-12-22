@@ -8,12 +8,17 @@ are in `log/2026-12-22.md`; how to work here is in `CLAUDE.md`.
 - **Machu Picchu, 23 areas** (6.5 ha) drawn from the 2005 laser scan: nearly the
   whole llaqta, the Guardhouse and the farm terraces.
 - **One walkable site**: every doorway, house and stair can be reached from the
-  main gate (`tools/review/walk.mjs`), over 152 inferred steps and short flights;
+  main gate (`tools/review/walk.mjs`), over 140 inferred steps and short flights;
   the ways people take are worn into the ground.
 - **The Andes map** (M) redrawn: shaded relief, roads, smooth zoom and travel.
 - **The long-distance roads** relaid and built, from Ollantaytambo to the main
   gate: 46 km and 9 km of branches.
 - The site opens at Machu Picchu (`src/start.js`).
+
+On `claude/develop` since: Machu Picchu's water (canal, sixteen fountains, drains;
+`water.json`, `parts/llaqta-water.mjs`), and walls and ground that meet what they
+touch, measured by `tools/review/seams.mjs` (run it with `walk.mjs` after any
+change to the llaqta).
 
 ## Performance of the new terrain
 
@@ -37,9 +42,11 @@ Plaza, and the table from `#bench`.
 - Machu Picchu: a mound in the trees at (-67, -128); a saw-toothed edge below
   the Condor group near (150, 45); a smooth 4 m wall just inside the main gate
   where the scan shows a low wall with rock above; terraces on the west flank
-  mostly inferred; 679 m² of ground in 23 pieces not reached on foot.
-- Where two walls run on from each other a few centimetres out of line, the
-  step between them shows as a dark upright line.
+  mostly inferred; about 1,040 m² of small treads not reached on foot;
+  1,750 m of upright breaks and 94 m² of stretched stone left in the masonry
+  (`seams.mjs` lists the worst places).
+- Water: the moat's spills hardly show, the bare earth uphill of the canal ends
+  in a jagged edge, and the fountains' levels are estimates (MP340 to MP347).
 - Close up, leaf clumps look solid and tree ferns crude; a dither shows where
   trees change form. North faces in shade are very dark.
 - The valley between the sites has no individual trees (old terrain there).
@@ -52,8 +59,12 @@ Plaza, and the table from `#bench`.
 
 ## Ready to build
 
-1. **Water at Machu Picchu**: the spring's canal, the sixteen fountains and
-   their channels, with the drain holes in the terrace and house walls.
+1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):
+   first the standing stone of the Main Plaza, the gables' eye-stones with their
+   cords and the main gate's leaf and bars; then the unfinished works on the west
+   side (ramps, blocks, spalls, cutters' huts) and the harvest on the terraces;
+   then the metal yard, offerings and small things. No outdoor motifs, gold,
+   flags or fences: nothing supports them.
 2. **Carved rock**: the Condor, the two mortars and the Sacred Rock are built
    (`tools/bake/llaqta/carved.mjs`, `tools/cast/plan/wrap.py`). Left: the stepped
    carvings elsewhere, for which no positions were found (MP373).

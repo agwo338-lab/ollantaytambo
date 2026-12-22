@@ -1,12 +1,16 @@
 // Where Machu Picchu's pieces meet: the faults a joint leaves, counted over
 // the whole llaqta from the geometry alone (about a minute, no bake).
-//   node tools/review/seams.mjs <dir> [--reuse]
+//   node tools/review/seams.mjs <dir> [--reuse] [--kinds] [--at x,z] [--back x,z]
+// (--reuse: the last build again, 6 s; --kinds: breaks by what meets what;
+// --at: the meetings at a place; --back: the lines of sight that end there;
+// BAKE_TERRAIN=v2 in the environment for that target.)
 // Prints and writes to <dir>/seams.json, each with its worst places (x, z):
 //   sheets    fill or soil drawn over a wall that stands clear of the ground
 //   through   from eye height on the walked ways, the first thing a line of
 //             sight meets is the back of a face: a hole in a wall or the ground
-//   cliffs    ground standing upright (over 0.3 m) where a wall, a step or
-//             rock should hold it
+//   inside    an eye on the ways standing inside a wall
+//   cliffs    earth or turf standing upright (over 0.3 m) where a wall, a step
+//             or rock should hold it (the granite's own faces do not count)
 //   smears    masonry whose stones are stretched or squeezed (its unrolled frame)
 //   breaks    a wall that runs on in line into another, set forward or back by
 //             under 0.25 m: an upright line in the masonry
@@ -84,7 +88,7 @@ const tell = (name, unit, rows, total = rows.reduce((s, r) => s + r[2], 0)) => {
 {
   const rows = [];
   for (const t of ground.list) {
-    if (keys[K[t]][0] !== 'llaqta-ground' || Math.abs(N[t * 3 + 1]) > 0.35) continue;
+    if (keys[K[t]][0] !== 'llaqta-ground' || keys[K[t]][2] === 'outcrop' || Math.abs(N[t * 3 + 1]) > 0.35) continue;
     const ys = [P[t * 9 + 1], P[t * 9 + 4], P[t * 9 + 7]]; if (Math.max(...ys) - Math.min(...ys) < 0.3) continue;
     const [x, y, z] = mid(t), n = [N[t * 3], N[t * 3 + 1], N[t * 3 + 2]], h = cast(every, [x + n[0] * 0.03, y, z + n[2] * 0.03], [n[0], 0, n[2]], 1.2);
     if (h && keys[K[h.t]][0] !== 'llaqta-ground' && h.d < 0.8) continue; // a wall stands before it

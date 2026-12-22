@@ -158,11 +158,18 @@ function gridAt({ box, step, h }) {
 }
 
 function alongAt({ along, tilt = 0 }) {
-  const segs = along.flatMap((q) => q.slice(1).map((b, i) => [xz([q[i][0], q[i][1]]), xz([b[0], b[1]]), q[i][2], b[2]]));
+  // (Between the heads of two walls the tread slopes from the one to the other: the nearer weighs more, and at a wall
+  // its own head holds. The same rule as tools/cast/plan/fit.py, level_along.)
+  const lines = along.map((q) => q.slice(1).map((b, i) => [xz([q[i][0], q[i][1]]), xz([b[0], b[1]]), q[i][2], b[2]]));
   return (x, z) => {
-    let d = Infinity, y = 0;
-    for (const [a, b, ya, yb] of segs) { const c = closestOnSeg({ x, z }, a, b); if (c.d < d) { d = c.d; y = ya + (yb - ya) * c.t; } }
-    return y + tilt * d;
+    let D = Infinity, W = 0, Y = 0;
+    for (const segs of lines) {
+      let d = Infinity, y = 0;
+      for (const [a, b, ya, yb] of segs) { const c = closestOnSeg({ x, z }, a, b); if (c.d < d) { d = c.d; y = ya + (yb - ya) * c.t; } }
+      const w = 1 / (d + 0.3) ** 3;
+      W += w; Y += w * y; D = Math.min(D, d);
+    }
+    return Y / W + tilt * D;
   };
 }
 

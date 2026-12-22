@@ -654,7 +654,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   // edge it lies on: a chain runs on through faces at different levels.
   const bounds = wallBounds(chains.flatMap((c) => (c.spanPts ?? []).flatMap((pts, n) => pts.slice(1).map((B, k) => {
     const w = wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, (c.spanS[n][k] + c.spanS[n][k + 1]) / 2))]];
-    return { pts: [pts[k], B], top: w.yHi, lo: w.yHi === null && w.lo >= 0 && faces[w.lo]?.level ? levels[w.lo] : null };
+    // (A tilted face's level is the one it has there: its mean would stand the ground behind up as a tower at its low end.)
+    return { pts: [pts[k], B], top: w.yHi, lo: w.yHi === null && w.lo >= 0 && faces[w.lo]?.level ? levelIn(w.lo, (pts[k].x + B.x) / 2, (pts[k].z + B.z) / 2) : null };
   }))), { nx, nz, X, Z, x0: BOX.x0, z0: BOX.z0, S, free: onHill }, { show: WP.min, rise: HP.bounds[0], reach: HP.bounds[1], behind: HP.bounds[2] });
   // Distance from ground the scan sees (for the data's weight and the bounds).
   const dSeen = chamfer((k) => { const i = k % nx; return Number.isFinite(M.at(X(i), Z((k - i) / nx))); });
