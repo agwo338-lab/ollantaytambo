@@ -68,6 +68,39 @@
      "bridge": "logs"
     }
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.4364102,
+      -13.2256421
+     ],
+     [
+      -72.4365947,
+      -13.2253437
+     ]
+    ]
+   },
+   "properties": {
+    "id": "bridge-km88",
+    "kind": "path",
+    "article": "inca-trail",
+    "label": "Rope bridge at Km 88 (Qoriwayrachina)",
+    "evidence": "inferred",
+    "source": "piaishm2",
+    "ref": "Abutments of an Inca bridge are reported here, reused for the modern one (Santuario Histórico de Machu Picchu, Investigaciones interdisciplinarias II); that ropes spanned it, and its length and height, are choices",
+    "attributes": {
+     "structure": "bridge",
+     "bridge": "suspension",
+     "rise": [
+      3.4,
+      0.5
+     ]
+    }
+   }
   }
  ]
 }

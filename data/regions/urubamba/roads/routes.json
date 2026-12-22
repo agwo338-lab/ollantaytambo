@@ -1,5 +1,5 @@
 {
- "note": "How the traced lines of the Inca roads (traced-*.geojson beside this file, made by tools/osm-roads.mjs from OpenStreetMap; ODbL 1.0) become the roads the model builds (features/inca-roads.geojson of the sites and the region), by node tools/road-route.mjs. Each route: the layer it goes to (`tile`), its guide (`from`: a traced feature, or `points`: [lon, lat] read off OpenStreetMap ways named in `ref`), how far the road may stand from the guide (`reach`, m) and how strongly it is held to it (`hold`, m: the distance at which leaving the guide costs as much as the way itself), the points it must pass (`via`: [lon, lat]), and why. Traced features named in `drop` are left out; the rest pass unchanged.",
+ "note": "How the traced lines of the Inca roads (traced-*.geojson beside this file, made by tools/osm-roads.mjs from OpenStreetMap; ODbL 1.0) become the roads the model builds (features/inca-roads.geojson of the sites and the region), by node tools/road-route.mjs. Each route: the layer it goes to (`tile`), its guide (`from`: a traced feature, or `points`: [lon, lat] read off OpenStreetMap ways named in `ref`), how far the road may stand from the guide (`reach`, m) and how strongly it is held to it (`hold`, m: the distance at which leaving the guide costs as much as the way itself), the points it must pass (`via`: [lon, lat]), where the model has the guide's ends (`first`, `last`), and why. Traced features named in `drop` are left out; the rest pass unchanged.",
  "drop": {
   "trail-1a": "The trek's modern approach from the Km 82 railway halt on the right bank, over the footbridge of 1979 and after (OpenStreetMap ways 787571587, 35032952): not Inca. The Inca road runs down the left bank from Ollantaytambo (Protzen, ch. 1, Fig. 1.3).",
   "trail-1b": "As trail-1a."
@@ -16,7 +16,11 @@
    "reach": 70,
    "hold": 25,
    "line": "fitted",
-   "why": "The traced line (OpenStreetMap, GPS tracks) laid on the model's ground"
+   "why": "The traced line (OpenStreetMap, GPS tracks) laid on the model's ground",
+   "last": [
+    -72.5242564,
+    -13.2159861
+   ]
   },
   {
    "id": "trail-east",
@@ -30,7 +34,31 @@
    "hold": 30,
    "line": "fitted",
    "why": "The traced line (OpenStreetMap, GPS tracks under forest, up to 150 m below the contour the trail keeps) laid on the model's ground",
-   "ease": 14
+   "ease": 14,
+   "first": [
+    -72.5240922,
+    -13.2159889
+   ]
+  },
+  {
+   "id": "tunnel",
+   "tile": "machu-picchu",
+   "from": [
+    "trail-5b"
+   ],
+   "points": [
+    [
+     -72.5242564,
+     -13.2159861
+    ],
+    [
+     -72.5240922,
+     -13.2159889
+    ]
+   ],
+   "keep": true,
+   "line": "moved",
+   "why": "The mouths moved up to 7 m along the two benches they stand on, so that the tunnel has the length and rise Fejos measured"
   },
   {
    "id": "trail-upper",
@@ -581,7 +609,65 @@
    "reach": 120,
    "hold": 50,
    "line": "fitted",
-   "why": "The traced line laid on the corridor's ground (45 m)"
+   "why": "The traced line laid on the corridor's ground (45 m), from the abutment of the bridge",
+   "first": [
+    -72.4364054,
+    -13.2256498
+   ]
+  },
+  {
+   "id": "km88-right",
+   "tile": "urubamba",
+   "points": [
+    [
+     -72.4365994,
+     -13.2253355
+    ],
+    [
+     -72.436604,
+     -13.2252984
+    ],
+    [
+     -72.4365578,
+     -13.2252442
+    ],
+    [
+     -72.4364748,
+     -13.2251809
+    ],
+    [
+     -72.4363456,
+     -13.2250904
+    ],
+    [
+     -72.4361887,
+     -13.224991
+    ],
+    [
+     -72.4359948,
+     -13.2249186
+    ],
+    [
+     -72.4357457,
+     -13.2248915
+    ],
+    [
+     -72.4354688,
+     -13.2248915
+    ]
+   ],
+   "line": "drawn",
+   "why": "A short way on from the bridge along the right bank, a choice: which road it joined there is unknown",
+   "properties": {
+    "label": "Way from the bridge at Km 88",
+    "evidence": "choice",
+    "source": "osm",
+    "ref": "No road is recorded on this bank",
+    "attributes": {
+     "surface": "unknown"
+    }
+   },
+   "keep": true
   },
   {
    "id": "left-bank-2",

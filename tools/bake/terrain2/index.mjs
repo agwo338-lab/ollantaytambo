@@ -277,6 +277,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   const cache = createBuildCache(cacheDir, global.digest('hex'));
   const idx = createLocalIndex();
   plan.roads.forEach((r, ri) => {
+    // (A tunnel's rock keeps the trees off all round it.)
+    if (r.spec.tunnel) for (const m of roads.masses) for (let a = -m.r; a <= m.r; a += 8) for (let b = -m.r; b <= m.r; b += 8) idx.add(m.x + a, m.z + b, [m.x, m.z, m.r]);
     const { level, tread: tr, upAt, pieceAt } = r.profile;
     const head = [ri, r.L, r.hw, r.slot?.s0 ?? -1, r.slot?.s1 ?? -1, r.slot?.floor ?? -1, r.gap?.s0 ?? -1, r.gap?.s1 ?? -1];
     let lastCell = null;
@@ -372,7 +374,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   ], F);
   // Vegetation: cleared along the roads' tread and verge.
   const roadReach = Math.max(...plan.roads.map((r) => r.hw)) + values(ROADS).verge;
-  const roadClear = (x, z) => roadDist(x, z) - roadReach;
+  const roadClear = (x, z) => Math.min(roadDist(x, z) - roadReach, ...(roads.masses ?? []).map((m) => Math.hypot(x - m.x, z - m.z) - m.r));
   const vTiles = vegetationLayer({ t, TB, inHole, HB, worksDist: llaqta.worksDist, roadClear, distanceGrid, store, buildLayer, tilesOf,
     regions: { near2: inDetailOrRoad, all }, local: (r, margin) => idx.local(r.x0 - margin, r.x1 + margin, r.z0 - margin, r.z1 + margin), cacheDir });
   const count = (tl) => Object.values(tl).reduce((s, l) => s + l.length, 0);

@@ -22,6 +22,7 @@ import { loadFeatures } from '../features.mjs';
 import { COVER } from '../landcover.mjs';
 import { buildRoads, gather, planRoads, roadGround } from '../road.mjs';
 import { buildBridge } from '../road-bridges.mjs';
+import { tunnelRock } from '../road-tunnel.mjs';
 import { smooth } from '../terraces.mjs';
 import { loadTerrain, NEAR, nearCover } from './terrain.mjs';
 
@@ -71,7 +72,7 @@ function roadEntries(byKey) {
   const shared = {
     riser: { key: 'roads:steps', label: 'Steps of the Inca road', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'steps',
       ref: `${FEJOS}: stairs part built, part cut in the rock; flights where the elevation model's slope needs them, each of even risers (src/shared/params/roads.js)` },
-    rockStep: { key: 'roads:rock-steps', label: 'Steps cut in the granite', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'terrace',
+    rockStep: { key: 'roads:rock-steps', label: 'Steps cut in the granite', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'boulder',
       ref: `${FEJOS}: stairs part cut in the rock, and outcrops cut down to the road's surface; here where the near terrain is rock` },
     drain: { key: 'roads:drain', label: 'Drain channel beside the steps', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'road',
       ref: `${FEJOS}: staircases carry a small drain channel beside them` },
@@ -85,6 +86,8 @@ function roadEntries(byKey) {
       ref: 'Drains run under Inca roads and trails (Wright 2021); one at the low point of each causeway' },
     cliff: { key: 'roads:cliff', label: 'Cliff face at the Inca bridge', kind: 'part', evidence: 'inferred', source: 'wrightValencia2000', pattern: 'pecked',
       ref: 'Machupicchu. Investigaciones interdisciplinarias, Tomo I pp. 335–337: the bridge road runs on a built facing along a sheer cliff; here the rock face beside the log crossing, where the elevation model does not resolve the cliff' },
+    tunnel: { key: 'roads:tunnel', label: 'Granite over the tunnel of the Inca road', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'boulder',
+      ref: 'p. 56: the road passes about 20 m through solid granite along a cleft, its halves parted by an opening of about two thirds of a metre; the elevation model shows no rock there, and the form of the buttress is a choice' },
     logs: { key: 'roads:logs', label: 'Log crossing of the Inca bridge road', kind: 'part', evidence: 'sourced', source: 'wrightValencia2000',
       ref: 'Machupicchu. Investigaciones interdisciplinarias, Tomo I pp. 335–337: a gap in the stone facing crossed by movable logs; their number and size a choice' },
   };
@@ -92,7 +95,7 @@ function roadEntries(byKey) {
     ref: 'OpenStreetMap way 42871036 (steps); how much of the stair is original is open; flights from the elevation model' };
   const entry = (kind, fkey) => {
     const f = byKey.get(fkey);
-    if (kind === 'tread') return { key: `${fkey}:tread`, label: f.label, kind: 'path', evidence: f.evidence, source: f.source, ref: f.ref, article: ARTICLE, pattern: paving(byKey)(fkey) ? 'road' : 'trodden' };
+    if (kind === 'tread') return { key: `${fkey}:tread`, label: f.label, kind: 'path', evidence: f.evidence, source: f.source, ref: f.ref, article: ARTICLE, pattern: f.attr('structure') === 'tunnel' ? 'boulder' : paving(byKey)(fkey) ? 'road' : 'trodden' };
     if (kind === 'riser' && f.id === 'wayna-stair') return waynaSteps;
     return shared[kind];
   };
@@ -104,6 +107,7 @@ function builtParts(plan, { ground, nat, entry, LOD, bridges = [], name = 'road'
   let seed = 1520;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const { paving, walls, timber } = buildRoads(plan, { ground, nat, rand, entry });
+  for (const r of plan.roads) if (r.spec.tunnel) tunnelRock(r, { nat, M: walls, entry: entry('tunnel', r.key(0)) });
   for (const b of bridges) timber.push(...buildBridge(b.f, { deck: b.deck, nat: ground, M: walls, entry, rand }).timber);
   for (const r of plan.roads) {
     const p = r.profile, stairs = p.pieces.filter((q) => q.type === 'stair');
@@ -156,7 +160,7 @@ export function benchRoads({ ground, LOD, name, tiles = [], planOnly = false }) 
   };
   const highest = (p) => Math.max(...[[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].map(([a, b]) => ground(p.x + a, p.z + b)));
   const decks = new Map(spans.map((f) => {
-    const rise = f.attr('bridge') === 'suspension' ? 0.6 : 0.5, y = [f.points[0], f.points.at(-1)].map((p) => highest(p) + rise);
+    const rise = f.attr('rise') ?? (f.attr('bridge') === 'suspension' ? [0.6, 0.6] : [0.5, 0.5]), y = [f.points[0], f.points.at(-1)].map((p, i) => highest(p) + rise[i]);
     // A log bridge lies level, on the higher bank's level.
     return [f.key, f.attr('bridge') === 'suspension' ? y : [Math.max(...y), Math.max(...y)]];
   }));
@@ -235,6 +239,8 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   }
   const trailSpec = { hw: RD.width.trail / 2, gmax: RD.gradient.trail, shift: SHIFT, span: 400, crossings: true, ...trailCrossing, ...common0 };
   runs(trailFeatures.flatMap(dense), keepNear).forEach((pts, i) => specs.push({ name: `trail${i}`, points: pts, ...trailSpec }));
+  // Its tunnel, between the two stretches that end at its mouths; on v1 the trail breaks off there.
+  if (v2) for (const f of mine.filter((g) => g.attr('structure') === 'tunnel')) specs.push({ name: f.id, points: dense(f), hw: RD.tunnel.width / 2 + 0.25, gmax: 1, passes: 0, tunnel: true, paved: () => true });
   // Its branches, each from the edge of the road it leaves.
   for (const f of mine.filter((g) => ['trail-upper', 'winay-wayna'].includes(g.id))) runs(dense(f), keepNear).forEach((pts, i) => specs.push({ name: `${f.id}${i}`, points: pts, ...trailSpec }));
   const bridge = mine.find((f) => f.id === 'inca-bridge');
@@ -257,7 +263,8 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   const plan = planRoads({ roads: specs, nat, rockAt: (x, z) => Math.max(cover(x, z)[3], cliff(x, z)) });
   const groundAt = (x, z) => { const L = plan.designed(x, z); return L ? L.y : nat(x, z); };
   // Terrain v2: the roads' ground is the height images' (the designed levels written into them).
-  if (v2) return { holes: [], plan, nat, groundKeys, cliff, parts: planOnly ? [] : builtParts(plan, { ground: groundAt, nat, entry, LOD }) };
+  if (v2) return { holes: [], plan, nat, groundKeys, cliff,
+    masses: plan.roads.filter((r) => r.spec.tunnel).map((r) => ({ ...r.xz(r.L / 2), r: r.L / 2 + 4 })), parts: planOnly ? [] : builtParts(plan, { ground: groundAt, nat, entry, LOD }) };
   const skipBox = box(7.5);
   const G = roadGround(plan, { terrain: t, nat, entries: groundKeys, skip: (x, z) => inLlaqta(x, z) || !inBox(skipBox, x, z) });
   // The soil pattern's cover: the near mesh's on the hillside, none on the

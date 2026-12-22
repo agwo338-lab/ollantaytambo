@@ -255,6 +255,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).',
   },
+  piaishm2: {
+    kind: 'work',
+    cite: 'Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura (the bridges of the Santuario by railway kilometre).',
+  },
   astete2020: {
     kind: 'work',
     cite: 'Astete Victoria, José Fernando (2020). "Llaqta de Machupicchu: sacralidad y proceso constructivo". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 313–325. https://www.machupicchu.gob.pe/documents/2020/12_diciembre/MACHUPICCHU-INVESTIGACIONES-INTERDISCIPLINARIAS-TOMO-I.pdf',

@@ -64,6 +64,8 @@ const TIMBER = [0.11, 0.075, 0.045];
 // stones' coordinates start again only a whole tile away.
 const [TILE_S, TILE_V] = values(MP_MASONRY).map.size;
 const FAR = 65535, U = (m) => Math.min(FAR, Math.max(0, Math.round(m / S_UNIT)));
+const BORE = 1.6; // m beside a tunnel's floor that its rock hides
+const VERGE = 1; // m: a cell of the ground's finest heights
 const HEAP = 1.42; // m: the diagonal of the ground's finest cell
 const TOP = 0.03; // m: the surface over the road's level
 
@@ -319,7 +321,7 @@ function intoGullies(r, nat, { holds = [], keep = () => false, fill: crossFill =
  * either side), levels from the hillside at the uphill edge, smoothed, each
  * piece held to gmax. Returns { level(s), tread(s), pieces, risers }.
  */
-function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, dip = DIP, landing: LAND = LANDING, wallMax = WALL_MAX, openEnd = false, gap = null, crossing = null, bench = false }) {
+function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, dip = DIP, landing: LAND = LANDING, wallMax = WALL_MAX, openEnd = false, gap = null, crossing = null, bench = false, tunnel = false }) {
   const crossWall = crossing?.wall ?? CROSS_WALL, crossFill = crossing?.fill ?? CROSS_FILL;
   const { L, hw } = road;
   // Which side is uphill, from the hill across the road, smoothed over ±6 m.
@@ -331,6 +333,12 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   }
   const upArr = cross.map((_, k) => { let a = 0; for (let j = Math.max(0, k - 6); j <= Math.min(ns, k + 6); j++) a += cross[j]; return a >= 0 ? 1 : -1; });
   const upAt = (s) => upArr[Math.min(ns, Math.max(0, Math.round((s / L) * ns)))];
+  // Through the rock (../../src/shared/params/roads.js, tunnel): the eastern
+  // (last) half at its measured slope, the flight before it takes the rest.
+  if (tunnel) {
+    const T = RD.tunnel, m = Math.max(L * 0.4, L - T.length / 2), ym = y1 - (L - m) * Math.tan((T.east * Math.PI) / 180);
+    return fromPieces([{ s0: 0, s1: m, y0, y1: ym, type: 'stair' }, { s0: m, s1: L, y0: ym, y1, type: 'ramp' }], L, { upAt, corners: [], dips: [], hollows: [], contour: null });
+  }
   // The hillside at the tread's uphill edge, averaged over ±2 m: the road is
   // built up from there, not cut in (Fejos 1944, p. 54). On ground it cannot
   // shape (`bench`), the highest under its whole width.
@@ -476,6 +484,18 @@ function profileOf(road, nat, { gmax, flight = RD.flight, y0 = null, y1 = null, 
   return { level, tread, pieces, pieceAt, risers, upAt, corners, dips, hollows, contour };
 }
 
+/** A profile from its pieces ({ s0, s1, y0, y1, type }), the flights in whole risers. */
+function fromPieces(pieces, L, rest) {
+  for (const p of pieces) {
+    const n = p.type === 'stair' ? Math.max(1, Math.round(Math.abs(p.y1 - p.y0) / R)) : 0;
+    p.risers = Array.from({ length: n }, (_, j) => ({ s: lerp(p.s0, p.s1, (j + 0.5) / n), y0: lerp(p.y0, p.y1, j / n), y1: lerp(p.y0, p.y1, (j + 1) / n) }));
+  }
+  const pieceAt = (s) => pieces.find((p) => s < p.s1) ?? pieces.at(-1);
+  const level = (s) => { const p = pieceAt(s), c = Math.min(L, Math.max(0, s)); return lerp(p.y0, p.y1, (c - p.s0) / (p.s1 - p.s0)); };
+  const tread = (s) => { const p = pieceAt(s); let y = p.y0; if (p.type !== 'stair') return level(s); for (const r of p.risers) { if (r.s <= s) y = r.y1; else break; } return y; };
+  return { level, tread, pieces, pieceAt, risers: pieces.flatMap((p) => p.risers), ...rest };
+}
+
 /**
  * Plans the roads on the hillside `nat(x, z)`.
  * roads: [{ name, points: [{x, z, key}], hw, gmax, passes?, gap?: s from the end of the log crossing's centre, rockAt(x, z) }]
@@ -492,7 +512,13 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
     const sp = { ...sp0 };
     let pts = centreline(sp.points, 1, sp.passes ?? 4);
     // A branch begins at the edge of the road it leaves, at that road's level.
-    for (const end of ['y0', 'y1']) {
+    // A tunnel runs from the end of one road to the end of another, at their levels.
+    if (sp.tunnel) for (const [end, p] of [['y0', pts[0]], ['y1', pts.at(-1)]]) {
+      const [q] = roads.flatMap((r) => [0, r.L].map((s) => ({ r, s, d: Math.hypot(r.xz(s).x - p.x, r.xz(s).z - p.z) }))).sort((a, b) => a.d - b.d);
+      if (!(q?.d < 2)) throw new Error(`${sp.name}: no road ends at its mouth (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`);
+      sp[end] = q.r.profile.level(q.s);
+    }
+    if (!sp.tunnel) for (const end of ['y0', 'y1']) {
       if (end === 'y1') pts.reverse();
       let join = null;
       while (pts.length > 4) { const j = onRoad(pts[0], 0.1); if (!j) break; join = j; pts.shift(); }
@@ -503,7 +529,7 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
     if (sp.shift) { pts = snap(pts, nat, sp.hw, sp.shift, sp.gmax, { holdEnd: !sp.freeEnd, span: sp.span }); moved = pts.moved; const dbg = pts.debug; pts = centreline(pts, 1, 6); pts.snapDebug = dbg; }
     const gapOf = (L) => (sp.gap ? { s0: L - sp.gap - RD.gap / 2, s1: L - sp.gap + RD.gap / 2 } : null);
     const ends = (p, y) => (typeof y === 'function' ? y(p) : y ?? null);
-    const build = (p) => { const r = makeRoad(sp.name, p, sp.hw); r.streams = (sp.streams ?? []).map((q) => r.locals(q.x, q.z).sort((a, b) => a.dist - b.dist)[0]?.s).filter((s) => s !== undefined); r.profile = profileOf(r, nat, { gmax: sp.gmax, dip: sp.dip, landing: sp.landing, wallMax: sp.wallMax, openEnd: sp.openEnd, gap: gapOf(r.L), crossing: sp.crossing, bench: sp.bench, y0: ends(p[0], sp.y0), y1: ends(p[p.length - 1], sp.y1) }); return r; };
+    const build = (p) => { const r = makeRoad(sp.name, p, sp.hw); r.streams = (sp.streams ?? []).map((q) => r.locals(q.x, q.z).sort((a, b) => a.dist - b.dist)[0]?.s).filter((s) => s !== undefined); r.profile = profileOf(r, nat, { gmax: sp.gmax, dip: sp.dip, landing: sp.landing, wallMax: sp.wallMax, openEnd: sp.openEnd, gap: gapOf(r.L), crossing: sp.crossing, bench: sp.bench, tunnel: !!sp.tunnel, y0: ends(p[0], sp.y0), y1: ends(p[p.length - 1], sp.y1) }); return r; };
     let road = build(pts);
     // Gully crossings: the line bends up into each gully it would bridge,
     // and the profile is found again on the new line.
@@ -561,7 +587,8 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
       const arr = need[sgn];
       road.walls[sgn] = (s) => arr[Math.min(n, Math.max(0, Math.round((s / road.L) * n)))];
     }
-    road.rock = (s) => { const q = road.xz(s); return rockAt(q.x, q.z); };
+    if (sp.tunnel) { road.walls = { 1: () => false, '-1': () => false }; }
+    road.rock = (s) => { if (sp.tunnel) return 1; const q = road.xz(s); return rockAt(q.x, q.z); };
     roads.push(road);
   }
 
@@ -572,7 +599,7 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
    * the road), and for banks `cut` (m cut down) and `rock`.
    */
   const designed = (x, z) => {
-    let tread = -Infinity, shoulder = -Infinity, wallY = -Infinity, gapY = Infinity, cutY = Infinity, fillY = -Infinity, near = false, rock = 0;
+    let tread = -Infinity, shoulder = -Infinity, verge = -Infinity, wallY = -Infinity, gapY = Infinity, cutY = Infinity, fillY = -Infinity, bore = Infinity, near = false, rock = 0;
     for (const r of roads) {
       const { level, tread: tr, upAt, pieceAt } = r.profile;
       const stairs = (s) => pieceAt(s).type === 'stair';
@@ -583,6 +610,8 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
         const s = Math.min(r.L, Math.max(0, q.s));
         near = true;
         const y = level(s), sgn = q.d > 0 ? 1 : -1, up = upAt(s) === sgn;
+        // Under a tunnel's floor and walls the ground lies below the floor: the rock (./road-tunnel.mjs) stands over it.
+        if (r.spec.tunnel) { if (q.s >= 0 && q.s <= r.L && ad <= r.hw + BORE) bore = Math.min(bore, nat(x, z), tr(s) - R - 0.15); continue; }
         // The slot under the log crossing: a level floor, open downhill where
         // the hill falls below it; its stone faces stand over the steps.
         if (r.slot && q.s > r.slot.s0 && q.s < r.slot.s1 && !(up && ad > r.hw + SLOT + 0.1)) {
@@ -593,14 +622,18 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
         // (Beside a wall the ground under the paving stays down as well: between a node of it at the road's level and
         // the next one out on the hillside, the ground's triangles would stand as heaped earth in the wall's face.)
         if (ad <= r.hw && !(walled && ad > r.hw + WALL - HEAP)) {
-          tread = Math.max(tread, stairs(s) ? tr(s) - R - 0.06 : y - 0.04);
+          tread = Math.max(tread, stairs(s) ? tr(s) - R - 0.06 : y - 0.06);
           continue;
         }
         // Under a wall the ground falls to the hillside at once: the wall's
         // body hides the step, and no slope of earth stands in its face.
         if (walled && ad <= r.hw + WALL) { wallY = Math.max(wallY, Math.min(y - 0.06, nat(x, z) - 0.35)); continue; }
-        const sh = walled ? 0 : up ? SHOULDER : 0.3;
-        if (ad <= r.hw + sh) { shoulder = Math.max(shoulder, y - 0.02); continue; }
+        // (On the uphill side the ground stays at the road's level for a cell of it beyond the paving: between a node
+        // under the paving and the next one up a steep bank, its triangles would cut over the paving in saw teeth.)
+        const sh = walled ? 0 : up ? Math.max(SHOULDER, VERGE) : 0.3;
+        const beside = y - (stairs(s) ? R / 2 + 0.02 : 0.02); // beside a flight, under its lower treads
+        if (ad <= r.hw + (up ? SHOULDER : 0.3) && !walled) { shoulder = Math.max(shoulder, beside); continue; }
+        if (ad <= r.hw + sh) { verge = Math.max(verge, beside); continue; }
         // Banks: a cut face from the shoulder's edge up to the hillside, a
         // fill from the tread's edge down to it. Each takes the hill's own
         // slope plus the height it makes up, spread over BANK m (less in
@@ -620,9 +653,11 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
     if (!near) return null;
     if (gapY < Infinity && tread === -Infinity) return { y: Math.min(gapY, nat(x, z)), kind: 'gap' };
     if (tread > -Infinity) return { y: tread, kind: 'tread' };
+    if (bore < Infinity) return { y: bore, kind: 'bank', cut: Math.max(0, nat(x, z) - bore), fill: 0, rock: 1 };
     if (wallY > -Infinity) return { y: wallY, kind: 'wall' };
     if (shoulder > -Infinity) return { y: shoulder, kind: 'shoulder' };
     const h = nat(x, z);
+    if (verge > -Infinity) return { y: verge, kind: 'bank', cut: Math.max(0, h - verge), fill: Math.max(0, verge - h), rock };
     const y = Math.max(fillY, Math.min(h, cutY));
     return { y, kind: 'bank', cut: Math.max(0, h - y), fill: Math.max(0, y - h), rock };
   };
@@ -759,7 +794,7 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
           if (prev) { P.quad(prev[0], prev[1], row[1], row[0]); P.quad(prev[1], prev[2], row[2], row[1]); }
           prev = row;
         }
-        for (const sgn of [1, -1]) if (!wl[sgn]) kerb(S, sgn, (s) => level(s) + TOP, mid);
+        for (const sgn of [1, -1]) if (!wl[sgn] && !r.spec.tunnel) kerb(S, sgn, (s) => level(s) + TOP, mid);
       }
     }
 
@@ -789,7 +824,7 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
     // ground stands at the road.
     function stair(p, a, b, wl) {
       const up = upAt((a + b) / 2), asc = p.y1 >= p.y0;
-      const drain = !wl[up] && !r.spec.bench;
+      const drain = !wl[up] && !r.spec.bench && !r.spec.tunnel;
       const R0 = p.risers.map((q) => q.s).filter((q) => q > a + 0.01 && q < b - 0.01);
       const cuts = [a, ...R0, b];
       const edge = {};
@@ -804,7 +839,7 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
       for (let k = 0; k + 1 < cuts.length; k++) {
         const u = cuts[k], v = cuts[k + 1], mid = (u + v) / 2, y = tread(mid) + TOP, depth = v - u, h = heading(mid);
         const rocky = r.rock(mid) > 0.5, shade = 0.86 + 0.22 * rand(), off = 20 + 200 * rand();
-        const step = P.id(entry(rocky ? 'rockStep' : 'riser', key(mid)));
+        const step = P.id(entry(r.spec.tunnel ? 'tread' : rocky ? 'rockStep' : 'riser', key(mid)));
         const col = granite((rocky ? 0.82 : 1) * shade), jit = () => 0.012 * (rand() - 0.5);
         // From the nosing back: at the riser of the lower side.
         const nose = asc ? k : k + 1, back = asc ? k + 1 : k, sg = asc ? 1 : -1;

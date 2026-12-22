@@ -44,6 +44,9 @@ const offLine = (key, p) => {
 };
 const q = (a, p) => { const s = [...a].sort((u, v) => u - v); return s[Math.min(s.length - 1, Math.floor(p * s.length))] ?? 0; };
 const f1 = (v) => (+v).toFixed(1), f2 = (v) => (+v).toFixed(2);
+// Terrain v2: the drawn ground, 1 m nodes and anti-diagonal triangles (src/terrain2/), and how far it stands over the paving.
+const node = new Map(), nodeAt = (i, j) => { const k = `${i},${j}`; if (!node.has(k)) node.set(k, plan.designed(i, j)?.y ?? nat(i, j)); return node.get(k); };
+const drawn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = nodeAt(i + 1, j), b = nodeAt(i, j + 1); return u + v <= 1 ? nodeAt(i, j) * (1 - u - v) + a * u + b * v : nodeAt(i + 1, j + 1) * (u + v - 1) + a * (1 - v) + b * (1 - u); };
 const every = Number(A.every ?? 1), worstN = Number(A.worst ?? 6), dump = {}, views = [];
 for (const r of plan.roads) {
   const { level, upAt } = r.profile, n = Math.max(2, Math.round(r.L / every)), rows = [];
@@ -74,13 +77,17 @@ for (const r of plan.roads) {
   console.log(`  bed against the hill at its middle: fill p90 ${f1(q(col('mid').map((v) => Math.max(0, v)), 0.9))}, most ${f1(Math.max(...col('mid')))}; cut p90 ${f1(q(col('mid').map((v) => Math.max(0, -v)), 0.9))}, most ${f1(-Math.min(...col('mid')))}`);
   console.log(`  walls: downhill on ${rows.filter((v) => v.down > 0).length * every} m (median ${f1(q(col('down').filter((v) => v > 0), 0.5))}, p90 ${f1(q(col('down').filter((v) => v > 0), 0.9))}, most ${f1(Math.max(...col('down')))}), uphill too on ${rows.filter((v) => v.upWall > 0).length * every} m`);
   console.log(`  turns over 45° in 4 m: ${rows.filter((v) => v.turn > 45).length * every} m; dips over 1 m within 30 m: ${rows.filter((v) => v.dip > 1).length * every} m (most ${f1(Math.max(...col('dip')))}), rises: ${rows.filter((v) => v.dip < -1).length * every} m (most ${f1(-Math.min(...col('dip')))}); off the traced line: median ${f1(q(col('off'), 0.5))}, most ${f1(Math.max(...col('off')))} m`);
+  if (process.env.BAKE_TERRAIN === 'v2') {
+    for (const v of rows) { v.over = 0; for (const o of [-1, -0.6, 0, 0.6, 1]) { const p = r.xz(v.s, o * (r.hw - 0.05)); v.over = Math.max(v.over, drawn(p.x, p.z) - r.profile.tread(v.s) - 0.03); } }
+    console.log(`  ground over the paving by more than 3 cm: ${rows.filter((v) => v.over > 0.03).length * every} m`);
+  }
   // The worst places, one per 40 m.
   const worst = (name, f) => {
     const out = [];
     for (const v of [...rows].sort((a, b) => f(b) - f(a))) { if (out.length >= worstN) break; if (out.every((o) => Math.abs(o.s - v.s) > 40)) out.push(v); }
     console.log(`  ${name}: ${out.map((v) => `${f1(f(v))} at s ${v.s.toFixed(0)} (${v.x.toFixed(0)}, ${v.z.toFixed(0)})`).join('; ')}`);
   };
-  worst('gradient', (v) => Math.abs(v.g)); worst('wall', (v) => v.down); worst('cut', (v) => -v.mid); worst('fill', (v) => v.mid); worst('dip', (v) => v.dip); worst('off line', (v) => v.off);
+  worst('gradient', (v) => Math.abs(v.g)); worst('wall', (v) => v.down); worst('cut', (v) => -v.mid); worst('fill', (v) => v.mid); worst('dip', (v) => v.dip); worst('off line', (v) => v.off); if (rows[0].over !== undefined) worst('ground over paving', (v) => v.over);
   if (A.walk) {
     const st = Number(A.step ?? 400);
     for (let s = Math.min(20, r.L / 2); s < r.L - 14; s += st) {

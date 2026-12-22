@@ -80,6 +80,16 @@ export const ROADS = {
     width: p('Tread of the left-bank road', 1.8, 'm', 'inferred', 'quispecusi2025',
       'Excavated platform roads are 1.6–1.8 m wide (Quispecusi 2025); von Hagen gives six feet for the road down the Urubamba gorge (1955).'),
   },
+  tunnel: {
+    length: p('Length of the trail\'s tunnel', 20, 'm', 'measured', 'fejos1944',
+      'About halfway between Phuyupatamarka and Sayacmarca, through solid granite along a cleft (1944, p. 56); half of it on each slope. In the model the ends stand as far apart as the elevation model\'s two benches allow, so the western half is a little shorter.'),
+    width: p('Floor of the tunnel', 2, 'm', 'measured', 'fejos1944', 'At the eastern mouth.'),
+    height: p('Height of the tunnel over its floor', 2.6, 'm', 'choice', null, 'Not given by Fejos; a man with a load passes.'),
+    east: p('Slope of the tunnel\'s eastern half', 8.5, '°', 'measured', 'fejos1944', 'p. 56.'),
+    west: p('Slope of the tunnel\'s western half', 37.5, '°', 'measured', 'fejos1944',
+      'p. 56, with eight steps cut in the rock and two of blocks. Ten steps over the whole half would be 0.6 m each; the model gives it a flight of ordinary risers.'),
+    opening: p('Opening between the tunnel\'s halves', 0.66, 'm', 'measured', 'fejos1944', 'A gap in the roof between the two halves, about two thirds of a metre.'),
+  },
   bridge: {
     width: p('Floor of a bridge', 1.2, 'm', 'inferred', 'squier1877', 'The rope bridge at Ollantaytambo in 1865 was about four feet wide (Squier 1877); that the Inca bridge was alike is an inference.'),
     sag: p('Sag of a suspension bridge over its span', 0.09, '', 'inferred', 'squier1877', 'The Apurímac bridge sagged 12 to 15 feet in 148 (Squier 1877, p. 545).'),

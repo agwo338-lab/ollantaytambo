@@ -190,7 +190,11 @@ const lonlat = (line) => line.map((p) => { const { lon, lat } = sceneToLonLat(p.
 const made = new Map(), roads = new Map(), added = [];
 for (const r of spec.routes.filter((q) => q.tile === TILE)) {
   const src = (r.from ?? []).map((id) => byId.get(id));
-  const guide = (r.points ?? src.flatMap((f) => f.geometry.coordinates)).map(xz);
+  let guide = (r.points ?? src.flatMap((f) => f.geometry.coordinates)).map(xz);
+  // Its ends moved to where the model has them (`first`, `last`), the guide beyond them left out.
+  const near = (p) => guide.reduce((m, q, i) => (Math.hypot(q.x - p.x, q.z - p.z) < Math.hypot(guide[m].x - p.x, guide[m].z - p.z) ? i : m), 0);
+  if (r.last) { const p = xz(r.last); guide = [...guide.slice(0, near(p)), p]; }
+  if (r.first) { const p = xz(r.first); guide = [p, ...guide.slice(near(p) + 1)]; }
   let line = guide;
   if (!r.keep) {
     // The last `held` metres before the end stay as traced.
