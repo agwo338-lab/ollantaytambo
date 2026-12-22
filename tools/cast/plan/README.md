@@ -20,9 +20,13 @@ Pisonay and the compounds west of it), `south-rows` (the house rows at the
 southern end), `plaza-north` (the rest of the Main Plaza's lawn and the
 terraces east of it), `east-compounds` (the house compounds above those
 terraces), `fountains` (the stair of the fountains and the long terraces below the
-high wall), `sacred-plaza` and `torreon` (the ground of the sacred core), and
+high wall), `sacred-plaza` and `torreon` (the ground of the sacred core),
 `intihuatana` (the terraced hill with its summit and bare granite; the example
-for terraces and rock).
+for terraces and rock), `farm` and `guardhouse` (the agricultural
+terraces), `quarry` (boulders on a `rough` slope), `west-lawns`,
+`north-east-terraces`, `upper-houses` (with the main
+gate), `west-terraces` and `gate-terraces`, `north-lawn` (with the Sacred
+Rock), `north-houses`, `three-doorways`, `condor` and `condor-lower`.
 
 ## Set up
 
