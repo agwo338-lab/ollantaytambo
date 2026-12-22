@@ -122,6 +122,29 @@ surface and paler spalled patches vary it, around the same mean. The gully spaci
 are modelling choices; no measured values for these slopes have been
 published.
 
+## The landscape at a distance
+
+Between the 10 m cells of the land-cover data and the 30 or 45 m between the
+vertices of the outer meshes nothing is measured, and seen from a few hundred
+metres that is the scale at which forest reads as trees and a cliff as rock.
+The viewer draws it. The outer ground's colour, and a scale that runs from
+bare rock through open ground to closed forest, are stored as images of one
+point every 15 m at the sites and 45 m in the corridor, and the borders
+between covers are displaced by noise down to the width of a crown. On forest
+the viewer draws crowns 6 to 10 m wide with their lit and shaded sides and
+the shadow each throws on the next; where the forest thins, single crowns
+stand on open ground. Rock is drawn as slabs of about 2, 6 and 19 m divided
+by joints, with plants on some of the ledges, and open slopes with rills,
+spurs and scattered shrubs. On faces steeper than about 56° the patterns are
+laid out across and up the face instead of from above.
+
+Each pattern has a mean of one, so that the ground keeps the colour the
+satellite measured, and gives way to that mean as a pixel comes to cover more
+than one crown or slab. Crown sizes, slab sizes and the share of ledges under
+plants are modelling choices, listed among the [model
+parameters](model-parameters.md); no survey of either on these slopes is
+known.
+
 ## Modern earthworks
 
 The model applies no corrections for the railway, roads and station, because
@@ -215,7 +238,10 @@ about the camera, each ring's cells twice the size of the one inside it,
 the finest 1 m, and each ring shaded from images twice as fine as its
 cells. Near its outer edge each ring blends its heights into the
 next ring's surface, so the rings meet without gaps and detail changes
-without visible steps. The number of triangles drawn stays at or below
+without visible steps. About 770,000 trees and shrubs are placed on it by
+rule, in five forms (canopy tree, emergent, understory tree, tree fern and
+bamboo), and beyond a few hundred metres the ground itself rises to the height
+of the canopy. The number of triangles drawn stays at or below
 about 360,000 wherever the camera is. Shading is computed per pixel from the images, with
 the same soil pattern and atmospheric haze as the baked ground. Walking and
 picking read the heights the finest ring draws.
@@ -255,7 +281,8 @@ Ollantaytambo to 72.38° W and 50 to 89% west of it, while cropland falls from
 38–72% to 0–2% over the same step; the corridor applies Ollantaytambo's rules
 east of 72.37° W, Machu Picchu's west of 72.40° W, and between them one or the
 other in irregular patches. No trees or shrubs stand in the corridor; its
-woods show only as the colour of the ground. Within 300 m of a site's square
+woods are drawn as crowns on the ground (see [the landscape at a
+distance](#the-landscape-at-a-distance)). Within 300 m of a site's square
 the corridor's colour passes gradually into the site's own ground cover,
 which is computed from 10 m data and with the site's own colour statistics,
 so that fields, rivers and woods run on across the edge rather than stopping

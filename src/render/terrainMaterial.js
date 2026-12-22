@@ -108,7 +108,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       noiseMap: { value: H.noise },
       sunMap: { value: dummy }, // the soil helpers' own sun lookup is not used here
       sunTexel: { value: 1 },
-      holeMask: { value: holes.texture },
+      holeMask: { value: holes.texture }, holeNear: { value: holes.near },
       holeBox: { value: new THREE.Vector4(holes.x0, holes.z0, 1 / (holes.cell * holes.width), 1 / (holes.cell * holes.height)) },
       bounds: { value: new THREE.Vector4(bounds.x0, bounds.z0, bounds.x1, bounds.z1) },
       siteFrame: { value: new THREE.Vector4(frame.x, frame.z, frame.scaleX, 0) },
@@ -147,10 +147,10 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
     vertexShader: /* glsl */ `
       uniform float spacing, morphs, curvature, vegetationOn, canopyFull;
       uniform vec2 centre, eye;
-      uniform vec4 bounds, siteFrame, canopyRaise;
+      uniform vec4 bounds, siteFrame, canopyRaise, holeBox;
       uniform int texN;
       uniform highp sampler2D hFine, hCoarse;
-      uniform sampler2D vHere, vNext;
+      uniform sampler2D vHere, vNext, holeNear;
       varying vec2 vLocal;
       varying float vMorph;
       varying vec2 vCanopy; // cover, share of the canopy height raised
@@ -190,6 +190,9 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
           float d = distance(world.xyz, cameraPosition);
           float f = d < canopyRaise.y ? canopyRaise.w * smoothstep(canopyRaise.x, canopyRaise.y, d) : mix(canopyRaise.w, canopyFull, smoothstep(canopyRaise.y, canopyRaise.z, d));
           float raise = g.g * 255.0 * ${HEIGHT_STEP.toFixed(2)} * smoothstep(0.25, 0.75, g.r) * f;
+          // Level with the llaqta's own ground where the two meet.
+          vec2 hu = (xz - holeBox.xy) * holeBox.zw;
+          if (hu.x > 0.0 && hu.y > 0.0 && hu.x < 1.0 && hu.y < 1.0) { float open = 1.0 - textureLod(holeNear, hu, 0.0).r; raise *= open; f *= open; }
           world.y += raise;
           vCanopy = vec2(g.r, raise > 0.0 ? f * smoothstep(0.25, 0.75, g.r) : 0.0);
         }

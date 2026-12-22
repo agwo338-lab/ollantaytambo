@@ -162,6 +162,27 @@ layout.
   only what changed; a full bake from nothing takes tens of minutes on its
   2-core runner. The bake prints its trace cost per part; keep an eye on it when
   adding geometry, and give small or busy parts a lower `sky` share.
+- The open landscape is drawn per pixel (`src/render/landscape.js`): the
+  outer ground of the sites and the corridor is surface `land`, whose albedo
+  and cover (one byte, rock .. open .. forest) are images
+  (`tools/bake/groundImages.mjs`, `ground-*.png` beside the manifest, 15 m a
+  site, 45 m the corridor) and whose vertices keep only light and the normal
+  (COLOR_0). From four patterns drawn at start in a worker
+  (`src/render/landMaps.js`: canopy, rock, relief, leaves; nothing is
+  downloaded) the shader adds crowns with light and shade, jointed rock with
+  plants, rills and shrubs, each normalised to mean 1 and faded to it as a
+  pixel outgrows it; on faces steeper than 56° laid out from the front. The
+  near ground (`soil`) and hillsides in `earth` parts without a pattern take
+  it from where a metre is a few pixels (`ground.near`), terrain v2 the same
+  code. `?land=0` turns it off; `tools/review/land.mjs` draws the patterns,
+  `tools/review/views/landscape.json` holds the views; parameters
+  `src/shared/params/landscape.js`. Each site's land-cover rules may carry
+  their own class albedos (`albedo`, tint limits). The llaqta's patch keeps
+  sward within a few metres of its works; beyond it is `llaqta-hillside`, a
+  part with the near ground's soil and cover.
+- `TERRAIN_DEFAULT` (`src/shared/config.js`) is the terrain the viewer, the
+  bake and CI use where a site has v2: one line switches all three;
+  `?terrain=v1|v2` overrides it in the viewer.
 - Terrain v2 (prototype, Machu Picchu only; `?terrain=v2`): the open ground
   as images instead of a baked mesh. A separate bake target
   (`BAKE_TERRAIN=v2`, `baked/<site>-t2/`, its own input hash and light
@@ -195,9 +216,9 @@ layout.
   ground is the site's with the forest lowered (`forestCorrection`,
   MP_TERRAIN.forest), relief over the whole tile, the roads' designed levels
   written in (no road patch or drape; the trail's crossings `span`: judged
-  rim to rim, bent into the re-entrant, ROADS.causeway) and the near mesh's
-  surface round the llaqta's patch, which the viewer discards through a
-  mask. The viewer (`src/terrain2/`) streams tiles by distance and draws a
+  rim to rim, bent into the re-entrant, ROADS.causeway) and, inside
+  the llaqta's patch, the patch's own surface; the viewer discards it through
+  a mask only in the 7.5 m cells the works reach (`llaqta.worked`). The viewer (`src/terrain2/`) streams tiles by distance and draws a
   clipmap: rings of 160 quads, 2^L m apart about the camera, morphing to the
   next ring at their edge (anti-diagonal triangles; tested in
   `tests/export.test.js`), each shaded from the level below its own; level
@@ -219,9 +240,14 @@ layout.
   so v1's hashes do not see them). The viewer places trees from it in a
   worker (`src/terrain2/vegetation/`) with the pure `placeTrees`
   (`src/shared/terrain2/forest.js`, a jittered grid per 6.4 m cell plus an
-  understory tree): one species in three levels (near mesh, mid mesh, a
-  cut-out impostor atlas rendered at start), one instanced draw each,
-  dithered hand-overs, no blending; beyond 120 m the terrain is raised
+  understory tree): five forms
+  (canopy tree, emergent, understory tree, tree fern, bamboo;
+  `src/shared/terrain2/crown.js`, `forest.js`, models in
+  `src/terrain2/vegetation/tree.js`, built in the worker) in three levels
+  (near mesh, mid mesh, an impostor atlas of the canopy's forms rendered a
+  row a frame at start), one instanced draw a form and level, dithered
+  hand-overs, no blending; a mantle of low foliage closes thin edges; the
+  levels' distances follow the graphics setting (`setDetail`); beyond 120 m the terrain is raised
   towards the canopy height (the canopy surface stands for the far forest).
   Crown shadows: the bake (`tools/bake/terrain2/crowns.mjs`) places the
   same trees on the tiles it wrote and sums each half-metre ground sample's

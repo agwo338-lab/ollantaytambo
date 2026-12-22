@@ -460,6 +460,8 @@ history), **dropped**.
 | SL13 | INGEMMET inventory of rock-fall and debris-flow scars (GEOCATMIN) as counts per km² on the Ollantaytambo and Torontoy slopes | slopes-surface 13 | open | Extends V10 |
 | SL14 | Dickinson 1969 and Gade 1975 on eucalyptus in the southern Peruvian sierra | slopes-surface 14 | open | Extends V7 |
 | SL15 | Talus angle and clast size on the Ollantaytambo Formation slopes | slopes-surface 15 | open | All measured scree data are granite |
+| SL20 | Joint and ledge spacing on the granite faces of the Urubamba gorge, and the share under plants, measured on photographs of a known scale | landscape (log 2026-12-22) | open | Extends SL3; slabs of 2, 6 and 19 m drawn |
+| SL21 | Rills and spurs finer than the 30 m elevation model on the dry slopes at Ollantaytambo: their spacing and depth | landscape (log 2026-12-22) | open | noise of 300 to 2 m drawn |
 
 ## Cusco
 
@@ -501,6 +503,10 @@ history), **dropped**.
 | MP237 | What the two low worked blocks on the Sacred Plaza were for | sacred-plaza plan (log 2026-12-22) | open | built as they stand |
 | MP238 | The strip of shadow at the inner (west) ends of the plaza-side terraces on the Intihuatana hill (x -23..-21, z -70..-60): a stair up the hill between its two flights of terraces, or a wall | intihuatana plan (log 2026-12-22) | open | closed with walls, inferred |
 | MP239 | The small building on the south corner of the Intihuatana's enclosure (three walls standing to 2,463-2,463.7 m, windows): its floor, its fourth side and its roof | intihuatana plan (log 2026-12-22) | open | built as three walls without windows or roof |
+| MP240 | How far the forest was kept back from the llaqta's works in Inca times: a cut margin of 20-40 m (research note, low confidence) against the closed forest at the walls' foot today (photographs OV1, GV1) | landscape (log 2026-12-22) | open | 5 m kept clear, 12 m of regrowth |
+| MP241 | Crown diameters and the share of emergents, understory trees, tree ferns and bamboo in the forest at 2,000-2,700 m (plots or lidar at Wiñaywayna) | landscape (log 2026-12-22) | open | choices, vegetation parameters (terrain v2) |
+| MP242 | Colour of the cloud forest's grass and scrub at the end of May: a Sentinel-2 composite of the second half of May in place of the June-July one | landscape (log 2026-12-22) | open | the greener half of the June-July pixels taken |
+| MP243 | Which open slopes round the llaqta (south-west, below the Guardhouse; the river's west bank) are scars of recent fires and which were open in 1520 | landscape (log 2026-12-22) | open | kept open as WorldCover has them, with shrubs |
 | MP260 | Plan dimensions of the cave chamber and width of its mouth (scans of Ziółkowski and Kościuk or Gavazzi) | torreon-cave | open | built 3 m wide, 2.7 m at the mouth, from photographs |
 | MP261 | Cave niches measured; whether there are four | torreon-cave | open | four built, 1.5 m high |
 | MP262 | Whether Müller 1929 or Erdis's 1912 drawings record the chamber | torreon-cave | open | |
