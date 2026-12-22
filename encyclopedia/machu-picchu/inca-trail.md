@@ -88,8 +88,8 @@ present-day walkers over the footbridge at Piscacucho is left out.
 Each road runs on a profile of stretches of one gradient. Gentle stretches are
 paved with split granite in the high and forested country and are of trodden
 earth in the dry valley; steep ones are stairs with risers of 0.20 m and a
-stone channel on the uphill side. The road is not cut into the slope by more
-than 0.4 m but stands on a nearly vertical dry-stone wall on the downhill
+stone channel on the uphill side. The road is seldom cut into the slope: it
+stands on a nearly vertical dry-stone wall on the downhill
 side, mostly 1 to 3 m high and at most about 7 m. It crosses gullies and
 streams on short walled fills with a culvert at the floor. On Huayna Picchu, whose faces the
 model derives from coarse elevation data, the stair still falls and climbs
