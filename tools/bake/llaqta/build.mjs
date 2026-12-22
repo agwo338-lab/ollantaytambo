@@ -188,6 +188,25 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       if (f.plan) console.warn(`${log}: ${l.key} lies in the same face as ${f.plan.key}`);
       Object.assign(f, { plan: l, forced: l.y, plane: l.plane || l.along || l.rough ? planeAt(l) : null, level: true, rock: false, kind: l.kind === 'plaza' && f.plaza ? 'plaza' : l.kind === 'pad' ? 'floor' : l.kind === 'lane' ? 'lane' : 'tread' });
     }
+    // A scrap of a plan's ground between two lines that nearly meet, or of hillside between two plans,
+    // has no level of its own: it is the face's it shares most of its edge with. (Solved for, it stands metres up as a blade.)
+    for (let again = true; again;) {
+      again = false;
+      const shared = new Map();
+      N.E.forEach((e, ei) => {
+        const [l, r] = [N.F.faceOf[2 * ei], N.F.faceOf[2 * ei + 1]];
+        for (const [a, b] of [[l, r], [r, l]]) {
+          if (a < 0 || b < 0 || a === b || faces[a].plan || !faces[b].plan || faces[a].area > (faces[a].planned ? 4 : 1.5)) continue;
+          const m = shared.get(a) ?? shared.set(a, new Map()).get(a);
+          m.set(b, (m.get(b) ?? 0) + dist2(N.V[e.a], N.V[e.b]));
+        }
+      });
+      for (const [a, m] of shared) {
+        const g = faces[[...m].reduce((p, q) => (q[1] > p[1] ? q : p))[0]];
+        Object.assign(faces[a], { plan: g.plan, forced: g.plane ? g.plane(faces[a].point.x, faces[a].point.z) : g.forced, plane: g.plane, level: true, rock: false, kind: g.kind });
+        again = true;
+      }
+    }
     return { faces, levels: solveLevels(faces, N, { profiles: edgeProfiles(N), weight, P: FP }) };
   };
   let { faces, levels } = levelFaces(N, []);
@@ -758,13 +777,13 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const inBox = (x, z) => x >= BOX.x0 && x <= BOX.x1 && z >= BOX.z0 && z <= BOX.z1;
   const hillside = (x, z) => (inBox(x, z) ? bilinear(Hn, x, z) : hill(x, z));
   // Stairs: ramps on the levels they cross, landings on the treads, flights at the walls.
-  const levelOf = (x, z) => { const f = faceAt(x, z); return f?.level ? levels[f.id] : hillside(x, z); };
+  const levelOf = (x, z) => { const f = faceAt(x, z); return f?.level ? levelIn(f.id, x, z) : hillside(x, z); };
   const SP = P.stairs, DS = 0.25;
   for (const st of stairs) {
     const L = st.line, m = Math.max(2, Math.ceil(L.length / DS)), ds = L.length / m;
     // (Along its own line a stair follows the ground as measured, not the
     // fitted hillside, which only carries its neighbours' values into the band.)
-    let target = Array.from({ length: m + 1 }, (_, i) => { const q = L.at(i * ds), f = faceAt(q.x, q.z); return f?.level ? levels[f.id] : natAt(q.x, q.z); });
+    let target = Array.from({ length: m + 1 }, (_, i) => { const q = L.at(i * ds), f = faceAt(q.x, q.z); return f?.level ? levelIn(f.id, q.x, q.z) : natAt(q.x, q.z); });
     if (st.smooth) {
       const h = Math.max(1, Math.round(st.smooth / 2 / ds)), src = target.slice();
       target = target.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - h); j <= Math.min(m, i + h); j++) { s += src[j]; c++; } return s / c; });
@@ -786,7 +805,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       // (Two equal readings within a flight are a tread of it, not a landing: the slope is over a metre.)
       st.slopeAt = (s) => { const a = Math.max(0, s - 0.5), b = Math.min(L.length, s + 0.5); return Math.abs(st.rampAt(b) - st.rampAt(a)) / (b - a); };
     }
-    st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * st.sh + 0.15)); return levelOf(q.x, q.z); };
+    st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * st.sh + 0.15)), o = stairAt(q.x, q.z); return o && o !== st && o.ramp ? o.rampAt(o.line.closest(q.x, q.z).s) : levelOf(q.x, q.z); }; // (another flight beside it, or what lies there)
     st.heightAt = (x, z) => {
       const c = L.closest(x, z), y = st.rampAt(c.s), flight = st.slopeAt(c.s) > 0.02 && c.s > 0.01 && c.s < L.length - 0.01; // (past its ends no step covers the ground)
       if (Math.abs(c.o) <= st.w + st.sh) return flight ? y - 0.3 : y;
@@ -1070,9 +1089,21 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
 function assembleGround(mesh, { blendAt, terrain, colour, infoOf, nearHeightAt }) {
   const { pos, owner, tri, skirts } = mesh;
   const P = pos.slice(), I = tri.slice(), own = owner.slice();
-  const n0 = P.length / 3;
+  // Beside a stair the ground steps from face to face where no wall can stand (the stair's band stops them):
+  // what is too steep there for earth to lie (45 degrees) is the rock and packing stone behind the masonry.
+  const FACED = -1e9;
+  for (let t = 0; t < I.length; t += 3) {
+    const [i, j, k] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+    if (own[I[t]] > -2) continue;
+    const e1 = [P[j] - P[i], P[j + 1] - P[i + 1], P[j + 2] - P[i + 2]], e2 = [P[k] - P[i], P[k + 1] - P[i + 1], P[k + 2] - P[i + 2]];
+    const nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0];
+    if (Math.abs(ny) > 0.7 * Math.hypot(nx, ny, nz)) continue;
+    for (let c = 0; c < 3; c++) { const v = I[t + c] * 3; I[t + c] = own.length; own.push(FACED); P.push(P[v], P[v + 1], P[v + 2]); }
+  }
+  const n0 = P.length / 3, high = new Set(); // (a step without masonry, higher than a stone or two: the same)
   for (const s of skirts) {
     const b = P.length / 3;
+    if (Math.max(s.quad[0][1] - s.quad[3][1], s.quad[1][1] - s.quad[2][1]) > 0.35) for (let q = 0; q < 4; q++) high.add(b + q);
     for (const q of s.quad) { P.push(q[0], q[1], q[2]); own.push(s.owner); }
     // Facing out (the lower side): quad A-top, B-top, B-bottom, A-bottom.
     const [a, c] = [s.quad[0], s.quad[1]], ex = c[0] - a[0], ez = c[2] - a[2];
@@ -1091,7 +1122,8 @@ function assembleGround(mesh, { blendAt, terrain, colour, infoOf, nearHeightAt }
       const m = nearNormalAt(terrain, x, z), nn = [0, 1, 2].map((c) => lerp(m[c], nor[v * 3 + c], w)), l = Math.hypot(...nn);
       nor.set(nn.map((c) => c / l), v * 3);
     }
-    const L = v < n0 ? infoOf(own[v], x, z, y) : { kind: KIND.BANK, y, masonry: 1 };
+    const faced = own[v] === FACED || (v >= n0 && high.has(v));
+    const L = faced ? { kind: KIND.BANK, y, hill: { rock: 1, bank: 0, lane: 0, slope: 1 }, works: 0, rock: true, natural: true, masonry: 0 } : v < n0 ? infoOf(own[v], x, z, y) : { kind: KIND.BANK, y, masonry: 1 };
     const c = colour(x, z, L, w);
     alb.set(c.albedo, v * 3);
     ids[v] = c.id;

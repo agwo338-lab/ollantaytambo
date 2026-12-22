@@ -161,19 +161,28 @@ function cave(c, edge) {
 /** Rock standing inside the walls: a grid of heights, null off it. */
 const mound = (s) => sheet(s.h.map((r, j) => r.map((y, i) => (y === null ? null : [s.box[0] + i * s.step, y, s.box[1] + j * s.step]))), true);
 
-/** A carved stone's facets (tools/cast/plan/facets.py), each with its own flat normal, cut small enough to carry the light. */
-function facets({ v, faces }, most = 0.22) {
-  const pos = [], split = (a, b, c) => {
-    const l = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)], k = l.indexOf(Math.max(...l));
-    if (l[k] <= most) { for (const p of [a, b, c]) pos.push(p.x, p.y, p.z); return; }
-    const [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]][k], m = p.clone().add(q).multiplyScalar(0.5);
-    split(p, m, r); split(m, q, r);
-  };
+/** A carved stone's facets (tools/cast/plan/facets.py), cut small enough to carry the light: crisp between facets, each whole within itself. */
+function facets({ v, faces }, most = 0.16) {
+  const pos = [], idx = [];
   const P = v.map((p) => new THREE.Vector3(...p));
-  for (const f of faces) for (let i = 1; i + 1 < f.length; i++) split(P[f[0]], P[f[i]], P[f[i + 1]]);
+  for (const f of faces) {
+    // (Vertices shared within a facet: its light runs over it instead of breaking at every cut.)
+    const own = new Map(), at = (p) => {
+      const k = `${p.x.toFixed(4)},${p.y.toFixed(4)},${p.z.toFixed(4)}`;
+      if (!own.has(k)) { own.set(k, pos.length / 3); pos.push(p.x, p.y, p.z); }
+      return own.get(k);
+    };
+    const split = (a, b, c) => {
+      const l = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)], k = l.indexOf(Math.max(...l));
+      if (l[k] <= most) { idx.push(at(a), at(b), at(c)); return; }
+      const [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]][k], m = p.clone().add(q).multiplyScalar(0.5);
+      split(p, m, r); split(m, q, r);
+    };
+    for (let i = 1; i + 1 < f.length; i++) split(P[f[0]], P[f[i]], P[f[i + 1]]);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(pos.slice(0, pos.length / 3).map((_, i) => i));
+  g.setIndex(idx);
   g.computeVertexNormals();
   return g;
 }
