@@ -17,9 +17,10 @@ faces at different levels; and the hillside between the works is fitted to
 the scan's ground. Where the sources disagree the scan prevails over a
 trace, and where two traced lines stand for one wall and the scan cannot
 choose between them, rules drawn from Inca building decide. The llaqta is being redrawn area by
-area from the scan's own walls; the first area is the Main Plaza's southern
-end with the Group of the Mortars. In the current
-build, 574 of the 738 levelled faces carry a level measured by the scan.
+area from the scan's own walls; four areas, 1.1 ha together, are done: most
+of the Main Plaza with the terraces east of it, the Group of the Mortars, the
+Plaza del Pisonay and the house rows at the southern end. In the current
+build, 557 of the 735 levelled faces carry a level measured by the scan.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
 
@@ -167,8 +168,28 @@ four houses behind the long wall above them; its levels lie within 0.05 m of
 the scan's at the median and its ground within 0.14 m. The scan sees little
 of the floors of the houses and yards there, whose levels are inferred from
 the walls and terraces beside them. About fifteen niches that the scan shows
-in the plaza's east wall are not built. Roofs, plaster and the heads of walls the scan shows
-broken follow the evidence for Inca building in general, as elsewhere.
+in the plaza's east wall are not built.
+
+The third area, 0.13 ha between the upper terrace and the lane at the
+southern end of the llaqta, holds eleven houses in three rows, one above the
+other: four on the upper terrace, five below them and two narrow ones against
+the terrace face above the lane. Its levels lie within 0.11 m of the scan's
+at the median, and its ground within 0.20 m where wall heads are left out.
+The gables and the back walls with their windows are the scan's; the fronts
+of the two upper rows are hidden from it, and their doorways are inferred. Two
+houses at the northern end of the middle row have level wall heads on all
+sides in the scan. They are built with gables like their neighbours, though
+hipped roofs would fit the level heads as well.
+
+The fourth area, 0.43 ha, is the northern part of the Main Plaza: the
+lawn, the bastion that stands into it from the west, the low wall with regular
+gaps at its north-eastern foot, and the two long terraces above it to the
+east. Its levels lie within 0.05 m of the scan's at the median and its ground
+within 0.10 m. A long stone that the scan shows lying on the lawn is left out
+as fallen since.
+
+Roofs, plaster and the heads of walls the scan shows broken follow the
+evidence for Inca building in general, as elsewhere.
 
 ### Wall network
 
@@ -238,9 +259,9 @@ elevation model's shape, counts as a weak prior. Neighbouring faces within
 0.25 m of each other are made one level. Where the scan shows one face on two
 levels at least 0.5 m apart along a line no trace draws, and the split
 explains at least 60 % of the face's spread, a straight line is fitted along
-the step and the face is divided: 79 such lines, about 1 km. Of the 721
-levelled faces, 565 take their level from the scan, 89 from the design
-rules and 67 from the prior alone.
+the step and the face is divided: 70 such lines, about 0.9 km. Of the 735
+levelled faces, 557 take their level from the scan, 69 from the design
+rules, 13 from single corrections and 96 from the prior alone.
 
 ### Walls and stairs
 

@@ -116,6 +116,9 @@ for f in K['faces']:
         if 'y' not in f: o['y'] = round(y, 2); o['evidence'] = 'measured'
         o.update(seen=round(len(h)*R*R, 1), p10=round(float(np.percentile(hh, 10)), 2), p90=round(float(np.percentile(hh, 90)), 2))
     elif 'y' not in f: print(f"  face {f['name']}: the scan sees no ground in it; give it a \"y\" in the sketch"); o['y'] = None
+    if 'slope' in f: # two points read off the sheets, the ground sloping straight from one to the other
+        (ax, az, ay), (bx, bz, by) = f['slope']; L2 = (bx-ax)**2+(bz-az)**2; k2 = (by-ay)/L2
+        o.update(plane=dict(x=round((ax+bx)/2, 2), z=round((az+bz)/2, 2), y=round((ay+by)/2, 3), gx=round(k2*(bx-ax), 5), gz=round(k2*(bz-az), 5)), y=round((ay+by)/2, 2), evidence='measured')
     F.append(o); print(f"  {f['name']:22s} {area[k]:7.1f} m2  y {o['y']}  seen {o.get('seen', 0):6.1f} m2  {o.get('p10', '')}..{o.get('p90', '')}  {('tilt %.1f %%' % (100*np.hypot(o['plane']['gx'], o['plane']['gz']))) if 'plane' in o else ''}")
 for k in range(1, n+1):
     if area[k] > .3 and k not in got: j, i = np.argwhere(lab == k).mean(0); print(f'  no level for a face of {area[k]:.1f} m2 round {x0+i*R/Q:.1f}, {z0+j*R/Q:.1f}')

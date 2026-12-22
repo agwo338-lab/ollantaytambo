@@ -2,7 +2,7 @@
  "sector": "plaza-north",
  "label": "Main Plaza, northern part, and the terraces along its east side",
  "source": "cast2005",
- "note": "Read off sheets of the cloud coloured by level and height, oblique views and vertical cuts (scene metres, x east, z south). The lawn is one gently tilted face, stepping down about 0.4 m in its southern part; north of it a lower floor and a narrow ledge; east of it a low bench, a bastion and two long terraces with zigzag ends, split into several faces where the scan's tread changes slope, with seams where the planes meet within 0.25 m. The ring's east side is the foot of the highest terrace front or house front that can be followed. On the west the ring takes, beyond the lawn's wall, one tread of the west terraces and the raised platform to their back lines: the old rules level the ground outside a ring there to the lawn and set their walls 2 to 3 m off the scan. The low wall with regular gaps is three free walls; its east side is not seen, and its thickness is from a cut. Inferred: ground in the scan's shadows (behind the low wall, the north floor's east part, under the north end of the bench), the south edge of the small raised bench at the north end (z -108, in shadow), and the foot of walls hidden by fallen stone. Not drawn: boulders, the rock mound at the north-west corner (about x -4, z -106), loose stones at the lawn's foot, a half-metre step within the low bench at z -84.",
+ "note": "Read off sheets of the cloud coloured by level and height, oblique views and vertical cuts (scene metres, x east, z south). The lawn is one gently tilted face, stepping down about 0.4 m in its southern part; north of it a lower floor and a narrow ledge; east of it a low bench, a bastion and two long terraces with zigzag ends, split into several faces where the scan's tread changes slope, with seams where the planes meet within 0.25 m. The ring's east side is the foot of the highest terrace front or house front that can be followed. On the west the ring takes, beyond the lawn's wall, one tread of the west terraces and the raised platform to their back lines: the old rules level the ground outside a ring there to the lawn and set their walls 2 to 3 m off the scan. The low wall with regular gaps is three free walls; its east side is not seen, and its thickness is from a cut. Inferred: ground in the scan's shadows (behind the low wall, the north floor's east part, under the north end of the bench), the south edge of the small raised bench at the north end (z -108, in shadow), and the foot of walls hidden by fallen stone. Not drawn: boulders, the rock mound at the north-west corner (about x -4, z -106), loose stones at the lawn's foot, and the long fallen stone on the lawn (about 19, -98), which in 1520 did not lie there. The low bench climbs 1.3 m from north to south, read off the grid.",
  "ring": [
   [
    36.725,
@@ -668,7 +668,19 @@
     27.5,
     -88
    ],
-   "kind": "tread"
+   "kind": "tread",
+   "slope": [
+    [
+     27.0,
+     -92.5,
+     2437.55
+    ],
+    [
+     30.5,
+     -85.0,
+     2438.85
+    ]
+   ]
   },
   {
    "name": "bastion",
@@ -798,22 +810,6 @@
    ],
    "thickness": 0.8,
    "top": 2438.15
-  },
-  {
-   "name": "lawn-stones",
-   "points": [
-    [
-     18.6,
-     -98.9,
-     "seam"
-    ],
-    [
-     20.0,
-     -96.6
-    ]
-   ],
-   "thickness": 0.45,
-   "top": 2437.55
   },
   {
    "name": "parapet-nw-a",

@@ -15,8 +15,10 @@ build from the traced lines (`tools/bake/llaqta/network.mjs`), and
 `tools/bake/llaqta/plan.mjs` joins the two.
 
 Done so far: `mortars` (the Main Plaza's south end and the Group of the
-Mortars), which is also the example to read, and `pisonay` (the Plaza del
-Pisonay and the compounds west of it).
+Mortars), which is also the example to read, `pisonay` (the Plaza del
+Pisonay and the compounds west of it), `south-rows` (the house rows at the
+southern end) and `plaza-north` (the rest of the Main Plaza's lawn and the
+terraces east of it).
 
 ## Set up
 
@@ -73,8 +75,8 @@ them. Give a point where a wall turns or another meets it.
 |---|---|
 | `sector`, `label`, `source`, `note` | the file's name, the area's name, `cast2005`, how it was read |
 | `ring` | the area's outline, `[[x, z], …]`, not closed. Follow walls where you can |
-| `lines` | retaining walls and edges between two levels: `{ "name": [[x, z], …] }`. An outline repeats its first point |
-| `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane. `y` only where the scan sees no ground; it is then marked inferred |
+| `lines` | retaining walls and edges between two levels: `{ "name": [[x, z], …] }`, each with a name of its own. An outline repeats its first point |
+| `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane; `slope: [[x, z, y], [x, z, y]]` gives one by two points read off the sheets, where shadow or rubble throws the fit off. `y` only where the scan sees no ground; it is then marked inferred |
 | `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, note? }`. `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
 | `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below |
 | `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
@@ -162,7 +164,8 @@ Then the numbers over the area:
 
 - the fit's list is clean or every exception is explained;
 - `llaqta.mjs`: level − scan median |d| at most 0.1 m, ground − scan at most
-  0.2 m, and the whole-site lint (hillside above a wall top, doubled walls)
+  0.2 m (among close-set houses leave out the cells where the scan stands
+  over 1.2 m above the model: they are wall heads), and the whole-site lint (hillside above a wall top, doubled walls)
   no worse than before;
 - the build prints no warning naming the area (`no face of the plan at …`);
 - the views and sections show no difference you cannot explain, and none of
