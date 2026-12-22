@@ -333,12 +333,15 @@ export function llaqtaParts({ area }) {
   };
 }
 
+// Terrain v2's ground, seen from afar, is a coarse ring's: on a steep slope metres below or above the works' own, so that
+// a sight line can pass the works' edge and reach the ring where it is cut out for them. The hillside overlaps by RIM m.
+const RIM = 6;
 /**
  * The patch's ground in two: `works`, and `hill`, the hillside from `from`
  * metres (more or less, by a noise of a few metres) off any face, stair or
  * outcrop, with the near ground's cover. `worked`: the patch's holes less
  * the 7.5 m cells that are hillside throughout. For terrain v2, whose own
- * ground takes those cells, the hill keeps only what lies within a metre of
+ * ground takes those cells, the hill keeps only what lies within RIM m of
  * the others.
  */
 function splitWild(T, [from]) {
@@ -351,7 +354,7 @@ function splitWild(T, [from]) {
     isWild[v] = !L || (L.hill && L.hill.rock < 0.4 && L.works > from * (0.75 + 0.7 * noise(x * 0.21, z * 0.21, 61))) ? 1 : 0;
     if (!isWild[v]) worked.add(cellKey(x, z));
   }
-  const nearWorked = (x, z) => [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => worked.has(cellKey(x + a, z + b))));
+  const nearWorked = (x, z) => [-RIM, 0, RIM].some((a) => [-RIM, 0, RIM].some((b) => worked.has(cellKey(x + a, z + b))));
   const lists = { works: [], hill: [] };
   for (let t = 0; t < index.length; t += 3) {
     const tri = [index[t], index[t + 1], index[t + 2]];

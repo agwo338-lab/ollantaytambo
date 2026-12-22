@@ -28,7 +28,14 @@ export async function createImpostorAtlas(renderer, geometries, finish) {
   const forms = geometries.map((geometry) => {
     geometry.computeBoundingSphere();
     const { center, radius } = geometry.boundingSphere;
-    return { geometry, center, R: radius * 1.02 };
+    // How far the model reaches across and up from its centre, in radii: the cards are cut to it.
+    const p = geometry.getAttribute('position'), R = radius * 1.02;
+    let across = 0, up = 0;
+    for (let i = 0; i < p.count; i++) {
+      across = Math.max(across, Math.hypot(p.getX(i) - center.x, p.getZ(i) - center.z));
+      up = Math.max(up, Math.abs(p.getY(i) - center.y));
+    }
+    return { geometry, center, R, across: across / R + 0.02, up: up / R + 0.02 };
   });
   const target = new THREE.WebGLRenderTarget(W, H, { depthBuffer: true, type: THREE.UnsignedByteType });
   const material = new THREE.ShaderMaterial({
@@ -131,5 +138,5 @@ export async function createImpostorAtlas(renderer, geometries, finish) {
     t.needsUpdate = true;
     return t;
   };
-  return { A: tex(layers[0], levels), N: tex(layers[1]), S: tex(layers[2]), forms: forms.map(({ R, center }) => [R, center.y]) };
+  return { A: tex(layers[0], levels), N: tex(layers[1]), S: tex(layers[2]), forms: forms.map(({ R, center, across, up }) => [R, center.y, across, up]) };
 }

@@ -279,15 +279,17 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         // branch's undefined derivatives).
         float px = landPixel(vRel), land = max(canopy, smoothstep(0.06, 0.3, px)), ns = max(0.0, dot(n, sunDir)), skyL = 1.0;
         vec3 soiled = albedo, far = albedo;
-        if (land < 1.0) soiled = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
+        // Under trees litter covers the soil, wholly from half closed on.
+        float litterW = smoothstep(0.1, 0.45, cover);
+        if (land < 1.0 && litterW < 1.0) { soiled = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt); tilt *= 1.0 - litterW; }
         float lit = ns;
         if (land > 0.0) lit = landscape(far, vLocal, vRel.y + cameraPosition.y, n, ns, px, cover * mix(0.0, 1.0, canopy), W.g, mix(0.35, 1.0, smoothstep(4.0, 32.0, shadeSpacing)), skyL);
         // The floor under trees: litter, moss and herbs, not the canopy's colour from above.
-        if (cover > 0.1 && land < 1.0) {
+        if (litterW > 0.0 && land < 1.0) {
           vec4 lf = texture(landMap, vec3(vLocal * 0.41, 3.0)), pt = texture(landMap, vec3(vLocal * 0.021, 2.0));
           float herb = smoothstep(0.5, 0.75, pt.a + 0.35 * (lf.a - 0.5));
           vec3 floorA = litter * (0.7 + 0.6 * pt.b) * 2.0 * lf.r * mix(vec3(1.0), vec3(0.62, 1.25, 0.6), herb);
-          soiled = mix(soiled, floorA, smoothstep(0.1, 0.45, cover));
+          soiled = mix(soiled, floorA, litterW);
         }
         albedo = mix(soiled, far, land);
         float fi = cover * float(${FLOOR_N - 1}), f0 = floor(fi);

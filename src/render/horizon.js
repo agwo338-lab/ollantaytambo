@@ -34,9 +34,12 @@ export function createHorizon(box, curvature, cell = 100) {
   for (let b = 0; b < BINS; b++) { const a = ((b + 0.5) / BINS) * 2 * Math.PI; sin[b] = Math.sin(a); cos[b] = Math.cos(a); }
   // Per bearing and sample: the steepest slope from the eye up to that sample.
   const over = new Float32Array(BINS * S).fill(-Infinity);
-  let ex = NaN, ey = NaN, ez = NaN, version = 0, done = -1;
+  let ex = NaN, ey = NaN, ez = NaN, version = 0, done = -1, stamp = 0;
 
   return {
+    /** Changes whenever the horizon does: what was asked of `hides` holds until then. */
+    get stamp() { return stamp; },
+
     /**
      * Adds terrain vertices: flat xyz `array` (every `stride`), placed by a
      * matrix without rotation: scale and offset. Each counts in every cell
@@ -56,7 +59,7 @@ export function createHorizon(box, curvature, cell = 100) {
     update(x, y, z, lift) {
       const up = y + lift;
       if (done === version && Math.abs(x - ex) < 4 && Math.abs(z - ez) < 4 && y <= ey && ey - up < 10) return;
-      ex = x; ey = up; ez = z; done = version;
+      ex = x; ey = up; ez = z; done = version; stamp++;
       for (let b = 0; b < BINS; b++) {
         let top = -Infinity;
         for (let s = 0, k = b * S; s < S; s++, k++) {

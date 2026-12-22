@@ -35,16 +35,17 @@ import { formOf, FORMS, LEAN_MAX } from '../../shared/terrain2/crown.js';
 import VegetationWorker from './worker.js?worker';
 
 const STRIDE = 16; // floats per instance (./worker.js)
-// m, where the levels hand over; ?t2lod=near|mid|far draws one level at every distance (for checking them).
-const ONLY = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('t2lod');
-export const BANDS = ONLY === 'near' ? { near: 1e5, mid: 1e5 } : ONLY === 'mid' ? { near: 0.001, mid: 1e5 } : ONLY === 'far' ? { near: 0.001, mid: 0.002 } : { near: 40, mid: 220 };
+// m, where the levels hand over; ?t2lod=near|mid|far draws one level at every distance (for checking them),
+// ?t2bands=near,mid,thin,range tries other distances.
+const QUERY = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+const ONLY = QUERY.get('t2lod');
+const [NEAR = 40, MID = 110, THIN = 700, RANGE = 2500] = QUERY.get('t2bands')?.split(',').map(Number) ?? [];
+const BANDS = ONLY === 'near' ? { near: 1e5, mid: 1e5 } : ONLY === 'mid' ? { near: 0.001, mid: 1e5 } : ONLY === 'far' ? { near: 0.001, mid: 0.002 } : { near: NEAR, mid: MID };
 const FADE = { near: 6, mid: 20 }; // m, half-width of the hand-over
-export const RANGE = 2500; // m, the farthest trees
-const THIN = 700; // m, beyond which the far level keeps (THIN / d)² of its trees
+// THIN: m, beyond which the far level keeps (THIN / d)² of its trees; RANGE: m, the farthest trees.
 const FINE = 500; // m, within which chunks are placed on the finest heights
 const DROP = 3200; // m, beyond which chunks are let go
 const MESH = { position: 3, normal: 3, albedo: 4, sky: 1, sun0: 4, sun1: 4, i0: 4, i1: 4, i2: 4, i3: 4 };
-const RENDER_ORDER = { near: -2, mid: -1, far: 1 };
 
 /** A model's typed arrays (./tree.js) as a geometry. */
 function geometryOf({ index, attributes }) {
@@ -138,16 +139,13 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     mesh.frustumCulled = false;
     mesh.matrixAutoUpdate = false;
     mesh.raycast = () => {};
-    // The near and mid levels are drawn before everything else (they hide much of the ground,
-    // whose fragments then fail the depth test before they are shaded), the far level after the
-    // ground and buildings (which hide many of its cards: those cut out with discard pay for
-    // every fragment they cover). three sorts opaque objects by renderOrder, then by material,
-    // not by distance; the sky is drawn last (src/render/sky.js). Measured in software rendering:
-    // 7–15 % off the frame in forest, nothing elsewhere; the other orders were slower.
-    mesh.renderOrder = RENDER_ORDER[name];
+    // Each level takes its turn among the buildings and the ground's rings by distance (src/main.js, setOpaqueSort): that
+    // of its nearest tree or chunk in view (`from`). So the trees come after the buildings about the eye, which hide many
+    // of them, and before the ground they stand on, whose pattern is dearer than theirs.
+    mesh.userData.at = { distanceToSquared: () => L.from ** 2 };
     group.add(mesh);
     mesh.updateMatrixWorld(true); // static, in the site's frame (added after the group's matrices were set)
-    const L = { name, mesh, band, capacity: 0, buffer: null, sig: -1, count: 0, triangles: geometry.index.count / 3, at: null };
+    const L = { name, mesh, band, capacity: 0, buffer: null, sig: -1, count: 0, triangles: geometry.index.count / 3, at: null, from: 0 };
     grow(L, name === 'far' ? 4096 : 512);
     levels.push(L);
     return L;
@@ -169,7 +167,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
       (px, W, H) => new Promise((resolve) => { finished = resolve; worker.postMessage({ type: 'atlas', px, W, H }, px.map((a) => a.buffer)); }));
     const t0 = performance.now();
     far.uniforms.atlasA.value = atlas.A; far.uniforms.atlasN.value = atlas.N; far.uniforms.atlasS.value = atlas.S;
-    atlas.forms.forEach(([r, y], i) => far.uniforms.atlasForm.value[i].set(r, y));
+    atlas.forms.forEach((v, i) => far.uniforms.atlasForm.value[i].set(...v));
     const card = new THREE.BufferGeometry();
     card.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
     card.setIndex([0, 1, 2, 0, 2, 3]);
@@ -269,7 +267,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
   const lastView = new THREE.Matrix4(), lastProj = new THREE.Matrix4();
   let updateMs = 0, lastSlow = 0, lastPosted = 0, farWritten = 0, farDeferred = 0, streamDirty = true;
   // Frames the camera has held still; whether the far level's ranges hold just what they need, end to end.
-  let still = 0, farCompact = true;
+  let still = 0, farCompact = true, lastHorizon = -1;
   const STILL = 4;
   const lastStream = { x: Infinity, z: Infinity };
 
@@ -316,7 +314,17 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     pendingCount = order.length;
   }
 
-  function update(camera, renderer) {
+  // Whether the land hides all of a chunk (src/render/horizon.js), asked again when the horizon has changed.
+  function behind(c, horizon) {
+    if (!horizon) return false;
+    if (c.seenAt !== horizon.stamp) {
+      const { min, max } = c.box;
+      c.seenAt = horizon.stamp;
+      c.behind = horizon.hides({ x0: min.x, x1: max.x, z0: min.z, z1: max.z, top: max.y });
+    }
+    return c.behind;
+  }
+  function update(camera, renderer, horizon = null) {
     if (!ready) {
       // The leaves are being drawn, the models built; then the atlas is, over some thirty frames.
       if (starting || !models || landPending()) return;
@@ -336,6 +344,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     // Nothing to do while the camera holds still and no chunk came or went.
     const moved = !camera.matrixWorldInverse.equals(lastView) || !camera.projectionMatrix.equals(lastProj);
     still = moved ? 0 : still + 1;
+    if (horizon && horizon.stamp !== lastHorizon) { lastHorizon = horizon.stamp; dirty = true; }
     if (!moved && !dirty && farDeferred === 0 && (farCompact || still < STILL)) { finish(t0); return; }
     lastView.copy(camera.matrixWorldInverse); lastProj.copy(camera.projectionMatrix);
     dirty = false;
@@ -347,9 +356,10 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     const cam = camera.position;
     for (const G of groups) G.list = [];
     const farWant = [];
+    let farFrom = Infinity;
     for (const c of chunks.values()) {
       let inFar = false;
-      if (c.state === 'ready' && c.count && c.box && frustum.intersectsBox(c.box)) {
+      if (c.state === 'ready' && c.count && c.box && frustum.intersectsBox(c.box) && !behind(c, horizon)) {
         const b = c.box, dmin = b.distanceToPoint(cam);
         const dmax = len(Math.max(cam.x - b.min.x, b.max.x - cam.x), Math.max(cam.y - b.min.y, b.max.y - cam.y), Math.max(cam.z - b.min.z, b.max.z - cam.z));
         for (const G of groups) if (dmax >= G.band[0] && dmin <= G.band[1]) G.list.push(c);
@@ -359,6 +369,8 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
             const need = c.canopy ? rankCount(c, keepRank(dmin)) : 0;
             if (!need) { if (c.far) freeFar(c); continue; }
             inFar = true;
+            farFrom = Math.min(farFrom, dmin);
+            c.farAt = dmin;
             c.farNeed = need;
             if (!c.far || c.far.n < need) farWant.push(c, rankCount(c, keepRank(dmin - FAR_AHEAD)), dmin);
             else if (c.far.n > 2 * need + 64) {
@@ -373,6 +385,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
       }
       if (!inFar && c.far) freeFar(c);
     }
+    farL.from = farFrom === Infinity ? 0 : Math.max(farL.band[0], farFrom);
     // The far level: chunks that join or need more trees, nearest first, up to FAR_BUDGET trees a frame.
     const fo = [];
     for (let i = 0; i < farWant.length; i += 3) fo.push(i);
@@ -391,8 +404,8 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     if (still >= STILL && !farCompact && !farWant.length) {
       const S = farL.slots;
       S.clear();
-      for (const c of chunks.values()) {
-        if (!c.far) continue;
+      // Nearest first, so that the nearer cards hide the farther.
+      for (const c of [...chunks.values()].filter((c) => c.far).sort((a, b) => a.farAt - b.farAt)) {
         const start = S.alloc(c.farNeed);
         farL.buffer.set(c.data.subarray(0, c.farNeed * STRIDE), start * STRIDE);
         c.far = { start, n: c.farNeed };
@@ -415,6 +428,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     // a turn of the head does not rebuild them at once), checked again when
     // the camera has moved SLACK / 2, turned by TURN or the chunks changed.
     const SLACK = 8, CONE = Math.tan((3 * Math.PI) / 180), TURN = Math.cos((2 * Math.PI) / 180), q = (v) => Math.floor(v / (SLACK / 2));
+    const found = [];
     for (const G of groups) {
       let sig = Math.imul(q(ex), 73856093) ^ Math.imul(q(ez), 19349663) ^ Math.imul(q(ly), 83492791);
       for (const c of G.list) sig = (Math.imul(sig, 31) + c.id * 7919 + c.count) | 0;
@@ -428,6 +442,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
         if (total > L.capacity) grow(L, Math.max(total, 2 * L.capacity));
         L.count = 0;
       });
+      found.length = 0;
       const lo = Math.max(0, G.band[0] - SLACK) ** 2, hi = (G.band[1] + SLACK) ** 2;
       for (const c of G.list) {
         const D = c.data;
@@ -440,8 +455,14 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
           sphere.center.set(D[k], D[k + 1] + R.y * sy, D[k + 2]);
           sphere.radius = R.r * Math.max(sxz, sy) + R.off * sxz + LEAN_MAX * D[k + 5] + 1 + CONE * Math.sqrt(d2);
           if (!localFrustum.intersectsSphere(sphere)) continue;
-          L.buffer.set(D.subarray(k, k + STRIDE), L.count++ * STRIDE);
+          found.push({ d2, L, D, k });
         }
+      }
+      // Nearest first, so that the nearer trees hide the farther.
+      found.sort((a, b) => a.d2 - b.d2);
+      for (const { d2, L, D, k } of found) {
+        if (!L.count) L.from = Math.max(G.band[0], Math.sqrt(d2));
+        L.buffer.set(D.subarray(k, k + STRIDE), L.count++ * STRIDE);
       }
       for (const L of G.forms) {
         L.mesh.geometry.instanceCount = L.count;

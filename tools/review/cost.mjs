@@ -95,7 +95,7 @@ const measure = () => page.evaluate(async () => {
   const hooks = new Map();
   for (const o of drawn) { hooks.set(o, o.onBeforeRender); o.onBeforeRender = function (...a) {
     const k = o.userData.part ?? (o.name || 'other'), p = (parts[k] ??= { draws: 0, ktris: 0 });
-    p.draws++; p.ktris += (o.geometry.drawRange.count !== Infinity ? o.geometry.drawRange.count : (o.geometry.index ?? o.geometry.attributes.position).count) / 3000 * (o.count ?? 1);
+    p.draws++; p.ktris += (o.geometry.drawRange.count !== Infinity ? o.geometry.drawRange.count : (o.geometry.index ?? o.geometry.attributes.position).count) / 3000 * (Number.isFinite(o.geometry.instanceCount) ? o.geometry.instanceCount : o.count ?? 1);
     return hooks.get(o)?.apply(this, a);
   }; }
   renderer.info.autoReset = false; renderer.info.reset();
@@ -146,7 +146,7 @@ const measure = () => page.evaluate(async () => {
   const all = count(null);
   const by = Object.fromEntries(labels.map((l) => [l, +(count(l).sum / (size.x * size.y)).toFixed(3)]).filter(([, v]) => v > 0));
   renderer.info.autoReset = auto;
-  return { draws: calls, ktris: Math.round(triangles / 1000), drawMs: +ms[ms.length >> 1].toFixed(1),
+  return { draws: calls, ktris: Math.round(triangles / 1000), drawMs: +ms[ms.length >> 1].toFixed(1), leastMs: +ms[0].toFixed(1),
     overdraw: +(all.sum / Math.max(1, all.covered)).toFixed(3), shadedPerPixel: +(all.sum / (size.x * size.y)).toFixed(3), bySurface: by,
     parts: Object.fromEntries(Object.entries(parts).sort((a, b) => b[1].ktris - a[1].ktris).map(([k, p]) => [k, [p.draws, Math.round(p.ktris)]])) };
 });
@@ -172,7 +172,7 @@ for (const v of views) {
   await place(v); await settle(); await place(v); await settle();
   const m = await measure();
   result.views.push({ name: v.name, ...m });
-  console.log(`${v.name}: ${m.draws} draws, ${m.ktris}k tris, overdraw ${m.overdraw} (${m.shadedPerPixel} per screen pixel), draw ${m.drawMs} ms ${JSON.stringify(m.bySurface)}`);
+  console.log(`${v.name}: ${m.draws} draws, ${m.ktris}k tris, overdraw ${m.overdraw} (${m.shadedPerPixel} per screen pixel), draw ${m.drawMs} ms (least ${m.leastMs}) ${JSON.stringify(m.bySurface)}`);
   result.memory[v.page] = await memory();
 }
 for (const [k, m] of Object.entries(result.memory)) console.log(`${k}: textures ${m.texturesMB} MB, buffers ${m.buffersMB} MB, JS heap ${m.heapMB} MB`);

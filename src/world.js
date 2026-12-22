@@ -137,7 +137,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   for (const rec of records.values()) {
     if (!rec.info.terrain2) continue;
     const [{ createTerrain2 }, { createVegetation }] = await Promise.all([import('./terrain2/index.js'), import('./terrain2/vegetation/index.js')]);
-    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION });
+    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION, horizon });
     rec.terrain2.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; rec.materials.set(`terrain2:${i}`, m); });
     rec.vegetation = T2_VEGETATION ? createVegetation({ info: rec.info, root: rec.root, fog, curvature: CURVATURE, featureColors: rec.featureColors, tileUrl: rec.terrain2.tileUrl }) : null;
     if (rec.vegetation) {
@@ -441,7 +441,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       for (const g of released.splice(0, RELEASE)) g.dispose();
       for (const rec of records.values()) {
         rec.terrain2?.update(camera, renderer, hide ? horizon : null);
-        rec.vegetation?.update(camera, renderer);
+        rec.vegetation?.update(camera, renderer, hide ? horizon : null);
       }
     },
 

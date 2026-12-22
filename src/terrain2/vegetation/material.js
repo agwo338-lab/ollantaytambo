@@ -232,8 +232,8 @@ export function createImpostorMaterial(opts) {
   const u = uniforms(opts);
   Object.assign(u, {
     atlasA: { value: null }, atlasN: { value: null }, atlasS: { value: null },
-    // By row of the atlas (a form's): the model's bounding radius, its centre's height.
-    atlasForm: { value: Array.from({ length: ROWS }, () => new THREE.Vector2(1, 0)) },
+    // By row of the atlas (a form's): the model's bounding radius, its centre's height, its reach across and up (in radii).
+    atlasForm: { value: Array.from({ length: ROWS }, () => new THREE.Vector4(1, 0, 1, 1)) },
     elevations: { value: new THREE.Vector3(...ELEVATIONS.map((e) => Math.sin((e * Math.PI) / 180))) },
   });
   return new THREE.ShaderMaterial({
@@ -241,7 +241,7 @@ export function createImpostorMaterial(opts) {
     uniforms: u,
     vertexShader: /* glsl */ `
       ${COMMON}
-      uniform vec2 atlasForm[ROWS]; // the model's bounding radius, its centre's height
+      uniform vec4 atlasForm[ROWS]; // the model's bounding radius, its centre's height, its reach across and up in radii
       uniform vec3 elevations; // sines of the views' elevations
       varying vec2 vUv;
       varying float vSunAz, vYRel;
@@ -254,7 +254,7 @@ export function createImpostorMaterial(opts) {
         float sxz = i1.x / W0, sy = i1.y / H0;
         // The atlas holds the canopy's forms; bamboo (and any fern) takes the rounder canopy tree's crown, squat.
         int row = i1.z < 2.999 ? int(i1.z) : 1;
-        vec4 atlasGrid = vec4(${AZIMUTHS.toFixed(1)}, 3.0, atlasForm[row]);
+        vec4 atlasGrid = vec4(${AZIMUTHS.toFixed(1)}, 3.0, atlasForm[row].xy);
         vec3 centre = (modelMatrix * vec4(i0.xyz + vec3(0.0, atlasGrid.w * sy, 0.0), 1.0)).xyz;
         vec3 toCam = normalize(cameraPosition - centre);
         // The view nearest the camera's direction in the model's frame.
@@ -264,15 +264,18 @@ export function createImpostorMaterial(opts) {
         float e = m.y, ei = 0.0;
         if (abs(e - elevations.y) < abs(e - elevations.x)) ei = 1.0;
         if (abs(e - elevations.z) < abs(e - (ei > 0.5 ? elevations.y : elevations.x))) ei = 2.0;
-        // A card facing the camera, as wide as the model's bounding sphere.
+        // A card facing the camera, cut to what the model reaches in that view.
+        float es = ei < 0.5 ? elevations.x : ei < 1.5 ? elevations.y : elevations.z;
+        vec2 reach = min(vec2(1.0), vec2(atlasForm[row].z, atlasForm[row].w * sqrt(1.0 - es * es) + atlasForm[row].z * es));
+        vec2 at = position.xy * reach;
         vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCam));
         vec3 up = cross(toCam, right);
         float r = atlasGrid.z;
         float vs = mix(sy, sxz, abs(e));
-        vec3 world = centre + right * position.x * r * sxz + up * position.y * r * vs;
-        vUv = (vec2(ai, ei) + position.xy * 0.5 + 0.5) / vec2(atlasGrid.x, float(3 * ROWS));
+        vec3 world = centre + right * at.x * r * sxz + up * at.y * r * vs;
+        vUv = (vec2(ai, ei) + at * 0.5 + 0.5) / vec2(atlasGrid.x, float(3 * ROWS));
         vUv.y += float(row) / float(ROWS);
-        vYRel = atlasGrid.w * sy + position.y * r * vs;
+        vYRel = atlasGrid.w * sy + at.y * r * vs;
         // The sun's azimuth relative to the view's, in quarter turns.
         // (Azimuths as the model's sun azimuths: from -z towards +x; the view's camera at ai turns of 1/azimuths from +z.)
         vec3 sm = toModelDir(sunDir, cs);

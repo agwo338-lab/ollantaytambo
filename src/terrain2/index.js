@@ -25,7 +25,7 @@
 //   crowns' shadows (layer c) near the camera, and the floor elsewhere
 //   their mean.
 import * as THREE from 'three';
-import { createStore, decodeTileCompact, fillNode, readHeader, RING, spacing, TILE, triangleHeight } from '../shared/terrain2.js';
+import { createStore, decodeTileCompact, fillNode, readHeader, RING, spacing, TILE, tileValue, triangleHeight } from '../shared/terrain2.js';
 import { createTerrainMaterial } from '../render/terrainMaterial.js';
 import { createFill } from './fill.js';
 import { arcRange, ringIndices, viewArc } from './rings.js';
@@ -50,7 +50,7 @@ async function inflate(bytes) {
  * @param root the site's group (its frame in the drawn one)
  * @returns the terrain: { object (pseudo-collider), materials, update(camera), heightAt(x, z), ready, stats() }
  */
-export function createTerrain2({ info, root, frame, featureColors, fog, curvature, rock, scene: sceneId, vegetation = true }) {
+export function createTerrain2({ info, root, frame, featureColors, fog, curvature, rock, scene: sceneId, vegetation = true, horizon: land = null }) {
   const T = info.terrain2;
   const levels = T.levels, bounds = T.bounds;
   const tileUrl = (layer, k, tx, tz) => tileUrls[`../../baked/${T.paths[layer]}/${layer}${k}_${tx}_${tz}.bin`] ?? null;
@@ -102,11 +102,24 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       if (t.state !== 'loading') return; // let go meanwhile
       store.set(t.layer, t.k, t.tx, t.tz, values);
       t.state = 'loaded'; loadedCount++;
+      if (land && t.layer === 'h' && t.k === HORIZON_K) addToHorizon(t, values);
       dirty.push(t);
     } catch (e) {
       console.warn('terrain2: tile', t.url, e);
       t.state = 'failed';
     } finally { inFlight--; }
+  }
+  // The ground for the horizon (src/render/horizon.js): the coarsest level but one, whose few tiles are all
+  // in while the eye is over the tile. Its nodes are means over some 64 m, so each is taken BELOW m lower.
+  const HORIZON_K = levels.h[Math.max(0, levels.h.length - 2)], BELOW = 10;
+  function addToHorizon(t, values) {
+    const s = spacing(t.k), out = [];
+    for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) {
+      const x = t.x0 + i * s, z = t.z0 + j * s;
+      if (x < bounds.x0 || x > bounds.x1 || z < bounds.z0 || z > bounds.z1) continue;
+      out.push(frame.x + frame.scaleX * x, tileValue(values, j * TILE + i, 0, 1) - BELOW, frame.z + z);
+    }
+    land.add(Float32Array.from(out), 3, { x: 1, y: 1, z: 1 }, { x: 0, y: 0, z: 0 }, s);
   }
   function stream(eye, Lmin) {
     const want = [];
@@ -358,6 +371,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   root.add(group);
   const materials = [];
   let Lmin = 0, inside = true, hidden = false; // whether the eye is over the tile; whether nothing of it shows
+  const ringAt = lv.map(() => 0);
   const rings = lv.map((V) => {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', gridBuf);
@@ -395,6 +409,8 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       const v = mesh.userData.list, [start, count] = V.L > Lmin && inside ? arcRange(v, viewArc(camera)) : [v.start, v.count];
       geometry.setDrawRange(start, count);
     };
+    // Drawn in turn with the tiles and the trees (src/main.js, setOpaqueSort), after what stands on it.
+    mesh.userData.at = { distanceToSquared: () => ringAt[V.L] ** 2 };
     mesh.visible = false;
     group.add(mesh);
     return mesh;
@@ -514,6 +530,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
         v = holed[(oz + 1) * 3 + (ox + 1)];
       }
       mesh.userData.list = v;
+      ringAt[L] = (RING / 2) * s;
       mesh.geometry.setDrawRange(v.start, v.count);
     }
   }

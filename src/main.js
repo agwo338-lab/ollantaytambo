@@ -46,7 +46,7 @@ renderer.toneMapping = THREE.NoToneMapping;
 // Tiles are drawn nearest first, whatever their material, so that what lies
 // behind them fails the depth test before it is shaded: with most of the
 // cost in the surface patterns, a changed program costs less than a hidden
-// pixel. Things without a tile (the sky, terrain v2's rings) keep three's order after them.
+// pixel. Terrain v2's rings and trees take their turn by a distance of their own (`at`); the sky comes last.
 const toEye = (o) => o.userData.at?.distanceToSquared(camera.position) ?? Infinity;
 renderer.setOpaqueSort((a, b) => {
   if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
