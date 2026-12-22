@@ -55,6 +55,7 @@ for h in K.get('houses', []):
     o = dict(id=h['id'], label=h['label'], form=h.get('form', 'house'), ring=[[round(float(v), 3) for v in c] for c in RC], sides=[s[3] for s in sides], thickness=h.get('thickness', T0), doors=doors, open=h.get('open', []), tops=tops, face=fc, y=y, note=h.get('note'))
     if h.get('pillars'): o['pillars'] = h['pillars']
     if h.get('eave'): o['eave'] = h['eave']
+    if h.get('pitch'): o['pitch'] = h['pitch']
     if h.get('shared'): o['shared'] = h['shared'] # sides with no wall of their own: a neighbour's gable wall stands there
     # windows, read off an elevation (elev.py) as distances along a line's segment
     for q in h.get('windows', []):

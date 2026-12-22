@@ -1,0 +1,71 @@
+{
+ "id": "sacristy",
+ "label": "Sacristy of the Principal Temple",
+ "evidence": "measured",
+ "source": "cast2005",
+ "ref": "The two walls the scan sees, behind the Principal Temple: their lines, heads and the doorway's place from the 2005 laser scan (CAST); courses and joints drawn after those of the temple",
+ "note": "The doorway's lintel is a choice: only the gap in the wall is seen. The room's niches and its bench are not in the scan and are left out. Its floor takes the level of the lane before it.",
+ "joint": 0.007,
+ "cut": 0.014,
+ "chains": [
+  {
+   "points": [
+    [
+     12.4,
+     9.0
+    ],
+    [
+     5.6,
+     11.6
+    ],
+    [
+     8.85,
+     18.15
+    ]
+   ],
+   "thickness": 0.9,
+   "y0": 2446.4,
+   "lean": [
+    0.06,
+    -0.06
+   ],
+   "foot": 2445.9,
+   "heads": [
+    2446.38,
+    2446.8,
+    2447.18,
+    2447.52,
+    2447.84,
+    2448.2,
+    2448.55
+   ],
+   "len": [
+    0.5,
+    1.0
+   ],
+   "ends": {
+    "start": null,
+    "end": null
+   },
+   "faces": {
+    "out1": {
+     "openings": [
+      {
+       "foot": [
+        3.3,
+        4.15
+       ],
+       "top": [
+        3.38,
+        4.07
+       ],
+       "sill": 2446.38,
+       "head": 2448.2
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "blocks": []
+}

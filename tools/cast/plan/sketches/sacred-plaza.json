@@ -1,0 +1,628 @@
+{
+ "sector": "sacred-plaza",
+ "label": "The Sacred Plaza with its temples",
+ "source": "cast2005",
+ "note": "Read off 5 cm shaded height plots, vertical cuts and views of the cloud, and the 2009 mesh of the Principal Temple. The temples and the Sacristy are built stone by stone from data/sites/machu-picchu/monuments; here are the ground they stand on, the terraces' walls round the plaza and the priest's house. Lines drawn as seams under the temples' walls hide the change of level inside them. The plaza lies at 2445.9, the lane west of the Principal Temple at 2446.4 behind a parapet of 0.55 m, the apse's ledge at 2445.45, the strip below the plaza's west wall at 2444.6. Inferred: the Sacristy's floor (the lane's level), the floor of the priest's house (the plaza's level at its doorways) and the ground behind the house where trees stand. The house's walls stand to one height all round, so its roof's form is not known: a gable at 38 degrees, a choice, since the usual 55 would raise it 8 m over so deep a room. Below the plaza a terrace at 2443.45 ends at the lower drum, and one at 2442.35 follows south of it. Not drawn: loose stones on the plaza, the Sacristy's niches and bench, which no scan shows.",
+ "ring": [
+  [
+   2.9,
+   11.0,
+   "seam"
+  ],
+  [
+   5.6,
+   11.6,
+   "seam"
+  ],
+  [
+   12.2,
+   9.0,
+   "seam"
+  ],
+  [
+   15.4,
+   9.2,
+   "seam"
+  ],
+  [
+   22.0,
+   8.9
+  ],
+  [
+   26.25,
+   14.53,
+   "seam"
+  ],
+  [
+   32.95,
+   25.48
+  ],
+  [
+   34.9,
+   26.5,
+   "seam"
+  ],
+  [
+   37.2,
+   31.6,
+   "seam"
+  ],
+  [
+   39.0,
+   37.0,
+   "seam"
+  ],
+  [
+   39.3,
+   41.5,
+   "seam"
+  ],
+  [
+   37.0,
+   46.3,
+   "seam"
+  ],
+  [
+   33.0,
+   47.4,
+   "seam"
+  ],
+  [
+   28.3,
+   45.9
+  ],
+  [
+   22.35,
+   37.75,
+   "seam"
+  ],
+  [
+   20.0,
+   39.5,
+   "seam"
+  ],
+  [
+   15.35,
+   38.4,
+   "seam"
+  ],
+  [
+   13.1,
+   38.4,
+   "seam"
+  ],
+  [
+   10.0,
+   37.2
+  ],
+  [
+   6.6,
+   33.0
+  ],
+  [
+   4.9,
+   30.1
+  ],
+  [
+   4.9,
+   27.9
+  ],
+  [
+   5.0,
+   24.3
+  ],
+  [
+   3.95,
+   22.9
+  ],
+  [
+   -0.95,
+   11.1,
+   "seam"
+  ]
+ ],
+ "lines": {
+  "strip-top": [
+   [
+    15.35,
+    38.4
+   ],
+   [
+    13.1,
+    34.0
+   ],
+   [
+    10.65,
+    30.2
+   ]
+  ],
+  "apse": [
+   [
+    10.65,
+    30.2
+   ],
+   [
+    9.4,
+    29.15
+   ],
+   [
+    8.7,
+    29.0
+   ],
+   [
+    8.0,
+    28.5
+   ],
+   [
+    7.65,
+    27.5
+   ],
+   [
+    7.75,
+    26.2
+   ],
+   [
+    8.8,
+    24.7
+   ]
+  ],
+  "apse-ledge-end": [
+   [
+    10.65,
+    30.2
+   ],
+   [
+    9.4,
+    30.3
+   ]
+  ],
+  "lane-end": [
+   [
+    8.8,
+    24.7
+   ],
+   [
+    9.4,
+    25.0
+   ],
+   [
+    11.9,
+    24.5,
+    "seam"
+   ],
+   [
+    12.5,
+    24.0,
+    "seam"
+   ]
+  ],
+  "temple-floor": [
+   [
+    12.5,
+    24.0,
+    "seam"
+   ],
+   [
+    9.3,
+    18.15,
+    "seam"
+   ],
+   [
+    17.0,
+    14.1,
+    "seam"
+   ],
+   [
+    19.95,
+    20.0,
+    "seam"
+   ],
+   [
+    12.5,
+    24.0,
+    "seam"
+   ]
+  ],
+  "rock-foot": [
+   [
+    12.2,
+    9.0,
+    "seam"
+   ],
+   [
+    14.5,
+    14.9,
+    "seam"
+   ]
+  ],
+  "sacristy-back": [
+   [
+    14.5,
+    14.9,
+    "seam"
+   ],
+   [
+    17.0,
+    14.1,
+    "seam"
+   ]
+  ],
+  "rise": [
+   [
+    17.0,
+    14.1,
+    "seam"
+   ],
+   [
+    17.0,
+    12.0,
+    "seam"
+   ],
+   [
+    16.8,
+    9.15,
+    "seam"
+   ]
+  ],
+  "yard": [
+   [
+    28.3,
+    45.9,
+    "seam"
+   ],
+   [
+    37.1,
+    39.0,
+    "seam"
+   ],
+   [
+    39.1,
+    38.9,
+    "seam"
+   ]
+  ],
+  "strip-foot": [
+   [
+    13.1,
+    38.4
+   ],
+   [
+    11.98,
+    36.0
+   ],
+   [
+    9.4,
+    30.3
+   ]
+  ],
+  "drum": [
+   [
+    9.4,
+    30.3
+   ],
+   [
+    9.1,
+    30.0
+   ],
+   [
+    8.1,
+    29.6
+   ],
+   [
+    7.3,
+    28.6
+   ],
+   [
+    7.0,
+    27.2
+   ],
+   [
+    7.2,
+    25.7
+   ],
+   [
+    8.0,
+    24.95
+   ],
+   [
+    8.8,
+    24.7
+   ]
+  ],
+  "lane-edge": [
+   [
+    8.8,
+    24.7
+   ],
+   [
+    6.9,
+    19.8
+   ],
+   [
+    2.9,
+    11.0
+   ]
+  ],
+  "tread-step": [
+   [
+    4.9,
+    27.9
+   ],
+   [
+    7.0,
+    28.7
+   ],
+   [
+    8.1,
+    29.6
+   ]
+  ]
+ },
+ "faces": [
+  {
+   "name": "west-lane",
+   "at": [
+    8.0,
+    17.8
+   ],
+   "kind": "lane",
+   "y": 2446.4
+  },
+  {
+   "name": "temple-floor",
+   "at": [
+    14,
+    19
+   ],
+   "kind": "plaza",
+   "slope": [
+    [
+     13.3,
+     16.3,
+     2446.25
+    ],
+    [
+     16.2,
+     22.0,
+     2446.0
+    ]
+   ]
+  },
+  {
+   "name": "plaza",
+   "at": [
+    20,
+    30
+   ],
+   "kind": "plaza"
+  },
+  {
+   "name": "apse-ledge",
+   "at": [
+    7.35,
+    27.4
+   ],
+   "kind": "pad",
+   "y": 2445.45
+  },
+  {
+   "name": "west-strip",
+   "at": [
+    12.2,
+    34.2
+   ],
+   "kind": "tread",
+   "y": 2444.65
+  },
+  {
+   "name": "rock-foot",
+   "at": [
+    15.9,
+    11
+   ],
+   "kind": "lane",
+   "y": 2446.55
+  },
+  {
+   "name": "south-yard",
+   "at": [
+    35,
+    44
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     37.3,
+     40.2,
+     2446.5
+    ],
+    [
+     33,
+     45,
+     2446.95
+    ]
+   ]
+  },
+  {
+   "name": "tread-below",
+   "at": [
+    4.8,
+    20
+   ],
+   "kind": "tread",
+   "y": 2443.45
+  },
+  {
+   "name": "tread-south",
+   "at": [
+    8.5,
+    33.0
+   ],
+   "kind": "tread",
+   "y": 2442.35
+  }
+ ],
+ "houses": [
+  {
+   "id": "sacred-plaza-se",
+   "label": "House on the south-east side of the Sacred Plaza",
+   "corners": [
+    [
+     22.4,
+     37.8
+    ],
+    [
+     31.2,
+     31.6
+    ],
+    [
+     37.1,
+     39.0
+    ],
+    [
+     28.3,
+     45.7
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      25.1,
+      35.9
+     ],
+     "width": 1.2
+    },
+    {
+     "at": [
+      28.4,
+      33.5
+     ],
+     "width": 1.2
+    }
+   ],
+   "y": 2446.0,
+   "eave": 3.6,
+   "pitch": 38
+  }
+ ],
+ "free": [
+  {
+   "name": "lane-parapet",
+   "points": [
+    [
+     8.8,
+     24.7
+    ],
+    [
+     6.9,
+     19.8
+    ],
+    [
+     2.9,
+     11.0
+    ]
+   ],
+   "on": "lane-edge",
+   "toward": [
+    8,
+    18
+   ],
+   "thickness": 0.38,
+   "top": 2446.95
+  },
+  {
+   "name": "apse-rim",
+   "points": [
+    [
+     9.4,
+     29.15
+    ],
+    [
+     8.7,
+     29.0
+    ],
+    [
+     8.0,
+     28.5
+    ],
+    [
+     7.65,
+     27.5
+    ],
+    [
+     7.75,
+     26.2
+    ],
+    [
+     8.8,
+     24.7
+    ]
+   ],
+   "on": "apse",
+   "toward": [
+    10,
+    27.5
+   ],
+   "thickness": 0.8,
+   "top": 2446.42
+  },
+  {
+   "name": "west-curb",
+   "points": [
+    [
+     15.35,
+     38.4
+    ],
+    [
+     13.1,
+     34.0
+    ],
+    [
+     10.65,
+     30.2
+    ]
+   ],
+   "on": "strip-top",
+   "toward": [
+    18,
+    32
+   ],
+   "thickness": 0.5,
+   "top": 2446.3
+  },
+  {
+   "name": "passage-wall",
+   "points": [
+    [
+     32.2,
+     28.0
+    ],
+    [
+     34.8,
+     26.6
+    ]
+   ],
+   "thickness": 0.9,
+   "top": 2446.2
+  }
+ ],
+ "stairs": [],
+ "rocks": [
+  {
+   "name": "sacristy-rock",
+   "along": [
+    "rock-foot",
+    0
+   ],
+   "from": 0,
+   "to": 4.6,
+   "offsets": [
+    -0.6,
+    2.6
+   ],
+   "step": 0.3,
+   "rise": 0.2,
+   "note": "The outcrop that closes the Sacristy on the east"
+  }
+ ]
+}

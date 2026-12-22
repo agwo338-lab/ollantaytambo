@@ -19,7 +19,8 @@
 // a kancha's court, where it is shared), or on a gable end where no long
 // side has any. The Guardhouse is a three-walled wayrana open on that side;
 // the outline named the Mortars group takes Puelles's wayrana doble. The
-// sacred buildings of the hanan core are left for the next stage (STAGE3).
+// temples of the sacred core are built stone by stone (./llaqta-monuments.mjs),
+// the Royal Residence and the Condor left for a later stage (STAGE3).
 //
 // Inside an area with a frozen plan (../llaqta/plan.mjs) the houses are the
 // plan's instead: the rectangle, floor, doorways and open sides as measured
@@ -30,6 +31,7 @@ import { MP_BUILDINGS, MP_MASONRY, MP_TERRACES, TOWN, values } from '../../../sr
 import { Vector3 } from 'three';
 import { fromTriangles } from '../town/shapes.mjs';
 import { inRing, loadFeatures } from '../features.mjs';
+import { monumentRoofs } from './llaqta-monuments.mjs';
 import { addBuilding, Collector, SCENE_FRAME } from './town.mjs';
 
 const B = values(MP_BUILDINGS);
@@ -40,16 +42,10 @@ const DEG = Math.PI / 180;
 const ARTICLE = 'machu-picchu';
 const LAYER = 'llaqta-buildings';
 
-// Outlines left for stage 3, the hanan core and its fine masonry (claim id ->
+// Outlines left for a later stage, of the hanan core's fine masonry (claim id ->
 // what it is). Identified by the landmark nodes inside or beside them
 // (src/landmarks.js) and the pads they share.
 const STAGE3 = {
-  b1436032059: 'Torreón (Temple of the Sun): curved wall on its rock',
-  b844863623: 'Torreón group: the room on the Torreón\'s pad, north of it',
-  b1436032057: 'Principal Temple: the outline holding its landmark',
-  b844865406: 'Principal Temple group: the U-shaped outline beside it on the Sacred Plaza',
-  b844865407: 'Temple of the Three Windows',
-  b844865408: 'Sacred Plaza group: the outline on its south-east side',
   b1436032058: 'Temple of the Condor (its outline takes in the carved rock)',
   b844863621: 'Royal Residence: the outline holding its landmark',
   b844863620: 'Royal Residence group (within 10 m of its landmark)',
@@ -445,7 +441,7 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
       // A side the plan shares with a neighbour's gable wall has no wall of its own.
       noEnds: (h?.shared ?? []).map((k) => (k === p.side.end0 ? 0 : k === p.side.end1 ? 1 : null)),
     };
-    const spec = { L: r.L, depth: r.depth, thickness: t, eave: h ? p.eave : B.wall.eave, roof: 'gable', pitch: B.roof.pitch * DEG, front, back: { doors: backDoors }, fit, dims: DIMS, use: 'house' };
+    const spec = { L: r.L, depth: r.depth, thickness: t, eave: h ? p.eave : B.wall.eave, roof: 'gable', pitch: (h?.pitch ?? B.roof.pitch) * DEG, front, back: { doors: backDoors }, fit, dims: DIMS, use: 'house' };
     if (kind === 'wayrana') { fit.open = ['front']; spec.front = []; }
     if (kind === 'wayrana-doble') {
       const [, side, rise] = B.wayrana.morteros;
@@ -507,6 +503,7 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
     ] });
     if (p.trimmed) report.trimmed.push(`${f.id} ${p.L0.toFixed(1)}×${p.D0.toFixed(1)} → ${r.L.toFixed(1)}×${r.depth.toFixed(1)} m`);
   }
+  monumentRoofs(col, ENTRIES);
   for (const p of plans) if (p.skip) skipped.push({ id: p.f.id, why: p.skip });
   const summary = `llaqta houses: ${Object.entries(report.built).map(([k, n]) => `${n} ${k}`).join(', ')}; ${report.doors} doorways (${report.endDoor} in a gable end); `
     + `${report.trimmed.length} shortened; ${skipped.length} left out: ${skipped.map((s) => `${s.id} (${s.why})`).join('; ')}`

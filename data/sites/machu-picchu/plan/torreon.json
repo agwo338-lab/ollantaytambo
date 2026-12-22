@@ -1,0 +1,762 @@
+{
+ "sector": "torreon",
+ "label": "The Torreón, its court and the houses round it",
+ "source": "cast2005",
+ "ring": {
+  "points": [
+   [79.13, 77.439],
+   [79.928, 82.2],
+   [82.996, 95.879],
+   [85.22, 105.2],
+   [88.28, 106.21],
+   [93.517, 104.851],
+   [95.5, 104.4],
+   [97.956, 104.168],
+   [101.466, 103.019],
+   [102.344, 105.321],
+   [103.825, 108.427],
+   [108.102, 104.976],
+   [96.794, 75.968],
+   [95.6, 75.6],
+   [92.8, 72.9],
+   [93.0, 71.8],
+   [89.9, 72.9],
+   [87.9, 71.5],
+   [86.684, 68.67],
+   [78.894, 72.804]
+  ],
+  "seen": [null, null, null, null, 0.96, null, null, 0.96, 0.78, null, 0.87, null, null, null, null, null, null, null, null, null],
+  "faces": [
+   null,
+   null,
+   null,
+   null,
+   [2442.2, 2443.6],
+   null,
+   null,
+   [2435.7, 2437.45],
+   [2434.7, 2435.7],
+   null,
+   [2432.1, 2434.7],
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "lines": {
+  "climb-south": {
+   "points": [
+    [82.3, 75.1],
+    [86.615, 74.889],
+    [88.834, 76.22],
+    [91.046, 76.747],
+    [91.6, 75.1],
+    [92.8, 72.9]
+   ],
+   "seen": [1.0, 0.0, 0.69, null, null],
+   "faces": [
+    [2441.1, 2441.95],
+    null,
+    [2437.7, 2438.3],
+    null,
+    null
+   ]
+  },
+  "climb-west": {
+   "points": [
+    [78.894, 72.804],
+    [82.3, 75.1]
+   ],
+   "seen": [null],
+   "faces": [null]
+  },
+  "wayrana-w": {
+   "points": [
+    [82.3, 75.1],
+    [82.569, 81.596],
+    [82.5, 84.5]
+   ],
+   "seen": [0.68, 0.0],
+   "faces": [
+    [2442.7, 2443.1],
+    null
+   ]
+  },
+  "yard-edge": {
+   "points": [
+    [88.3, 75.9],
+    [87.8, 78.9],
+    [88.0, 82.75]
+   ],
+   "seen": [0.0, 0.0],
+   "faces": [null, null]
+  },
+  "court-n": {
+   "points": [
+    [82.5, 84.5],
+    [88.0, 82.75],
+    [90.95, 81.95],
+    [91.6, 83.6],
+    [92.1, 85.4],
+    [91.5, 86.7],
+    [90.4, 87.8],
+    [90.0, 88.3]
+   ],
+   "seen": [null, null, null, null, null, null, null],
+   "faces": [null, null, null, null, null, null, null]
+  },
+  "court-e": {
+   "points": [
+    [90.0, 88.3],
+    [90.296, 88.648],
+    [91.789, 92.836],
+    [92.588, 96.004],
+    [95.5, 104.4]
+   ],
+   "seen": [null, 0.99, 0.0, 0.9],
+   "faces": [
+    null,
+    [2438.4, 2439.8],
+    null,
+    [2437.5, 2438.3]
+   ]
+  },
+  "stair-head": {
+   "points": [
+    [90.45, 91.7],
+    [91.384, 91.7]
+   ],
+   "seen": [null],
+   "faces": [null]
+  },
+  "a-e": {
+   "points": [
+    [90.45, 91.7],
+    [89.85, 92.45],
+    [85.2, 94.1],
+    [86.35, 96.7],
+    [86.35, 96.7]
+   ],
+   "seen": [null, null, null, null],
+   "faces": [null, null, null, null]
+  },
+  "stair-foot": {
+   "points": [
+    [90.32, 93.6],
+    [91.981, 93.6]
+   ],
+   "seen": [null],
+   "faces": [null]
+  },
+  "stair-w": {
+   "points": [
+    [89.992, 92.272],
+    [90.32, 93.6]
+   ],
+   "seen": [0.81],
+   "faces": [
+    [2438.55, 2442.55]
+   ]
+  },
+  "landing-s": {
+   "points": [
+    [86.35, 96.7],
+    [91.1, 95.9],
+    [92.588, 96.004]
+   ],
+   "seen": [null, 0.0],
+   "faces": [null, null]
+  },
+  "terrace": {
+   "points": [
+    [93.9, 75.0],
+    [94.023, 78.41],
+    [94.439, 84.021],
+    [95.735, 88.043],
+    [98.172, 94.29],
+    [98.85, 96.058],
+    [101.466, 103.019]
+   ],
+   "seen": [0.0, 0.36, 0.97, 0.9, 0.63, 0.98],
+   "faces": [
+    null,
+    [2434.7, 2436.4],
+    [2435.0, 2435.9],
+    [2435.3, 2437.6],
+    [2435.2, 2435.7],
+    [2435.0, 2437.0]
+   ]
+  },
+  "stair-side": {
+   "points": [
+    [92.8, 72.9],
+    [93.9, 75.0],
+    [95.6, 75.6]
+   ],
+   "seen": [null, null],
+   "faces": [null, null]
+  },
+  "court-1": {
+   "points": [
+    [94.023, 78.41],
+    [97.217, 77.052]
+   ],
+   "seen": [1.0],
+   "faces": [
+    [2434.2, 2436.2]
+   ]
+  },
+  "court-1-2": {
+   "points": [
+    [95.999, 88.722],
+    [100.972, 86.686]
+   ],
+   "seen": [0.73],
+   "faces": [
+    [2433.6, 2434.9]
+   ]
+  },
+  "court-2-3": {
+   "points": [
+    [98.172, 94.29],
+    [103.771, 93.867]
+   ],
+   "seen": [0.0],
+   "faces": [null]
+  },
+  "a-b": {
+   "points": [
+    [86.35, 96.7],
+    [86.0, 99.0]
+   ],
+   "seen": [0.0],
+   "faces": [null]
+  },
+  "b-w": {
+   "points": [
+    [86.0, 99.0],
+    [86.4, 99.3],
+    [88.28, 106.21]
+   ],
+   "seen": [null, null],
+   "faces": [null, null]
+  }
+ },
+ "levels": [
+  {
+   "name": "west-lane",
+   "kind": "lane",
+   "at": [82.2, 88],
+   "area": 156.2,
+   "y": 2439.68,
+   "evidence": "measured",
+   "seen": 25.2,
+   "p10": 2439.55,
+   "p90": 2439.95,
+   "plane": {
+    "x": 82.25,
+    "z": 86.5,
+    "y": 2439.675,
+    "gx": -0.00639,
+    "gz": -0.03104
+   }
+  },
+  {
+   "name": "yard",
+   "kind": "lane",
+   "at": [87.2, 79],
+   "area": 46.2,
+   "y": 2438.5,
+   "evidence": "inferred",
+   "seen": 5.4,
+   "p10": 2441.75,
+   "p90": 2442.21
+  },
+  {
+   "name": "east-lane",
+   "kind": "lane",
+   "at": [92.3, 90.5],
+   "area": 155.8,
+   "y": 2435.65,
+   "evidence": "measured",
+   "seen": 20.6,
+   "p10": 2436.05,
+   "p90": 2436.25,
+   "plane": {
+    "x": 92.6,
+    "z": 86.5,
+    "y": 2435.65,
+    "gx": 0.0016,
+    "gz": 0.05996
+   }
+  },
+  {
+   "name": "house-stair",
+   "kind": "lane",
+   "at": [91.0, 92.6],
+   "area": 2.5,
+   "y": 2438.4,
+   "evidence": "measured",
+   "plane": {
+    "x": 91.12,
+    "z": 92.65,
+    "y": 2438.4,
+    "gx": -0.32604,
+    "gz": -1.06704
+   }
+  },
+  {
+   "name": "landing",
+   "kind": "lane",
+   "at": [91.7, 95],
+   "area": 19.2,
+   "y": 2437.35,
+   "evidence": "inferred",
+   "seen": 1.0,
+   "p10": 2441.65,
+   "p90": 2441.75
+  },
+  {
+   "name": "upper-path",
+   "kind": "lane",
+   "at": [93.5, 100],
+   "area": 65.4,
+   "y": 2438.0,
+   "evidence": "inferred",
+   "seen": 5.6,
+   "p10": 2437.95,
+   "p90": 2438.15
+  },
+  {
+   "name": "stair-side",
+   "kind": "pad",
+   "at": [93.7, 74.0],
+   "area": 1.1,
+   "y": 2434.8,
+   "evidence": "inferred"
+  },
+  {
+   "name": "head-corner",
+   "kind": "pad",
+   "at": [95.2, 76.4],
+   "area": 6.4,
+   "y": 2434.3,
+   "evidence": "inferred"
+  },
+  {
+   "name": "court-1",
+   "kind": "plaza",
+   "at": [97.5, 81],
+   "area": 47.2,
+   "y": 2433.65,
+   "evidence": "measured",
+   "seen": 12.3,
+   "p10": 2433.55,
+   "p90": 2433.75
+  },
+  {
+   "name": "court-2",
+   "kind": "plaza",
+   "at": [100, 90],
+   "area": 35.5,
+   "y": 2433.55,
+   "evidence": "measured",
+   "seen": 8.0,
+   "p10": 2433.45,
+   "p90": 2433.55
+  },
+  {
+   "name": "court-3",
+   "kind": "plaza",
+   "at": [103.5, 99.5],
+   "area": 71.4,
+   "y": 2433.95,
+   "evidence": "measured",
+   "seen": 16.6,
+   "p10": 2433.75,
+   "p90": 2434.05
+  },
+  {
+   "name": "climb",
+   "kind": "lane",
+   "at": [86, 73.4],
+   "area": 51.3,
+   "y": 2436.53,
+   "evidence": "measured",
+   "seen": 0.9,
+   "p10": 2437.55,
+   "p90": 2437.55,
+   "plane": {
+    "x": 87.45,
+    "z": 73.7,
+    "y": 2436.525,
+    "gx": -0.54422,
+    "gz": 0.02996
+   }
+  }
+ ],
+ "houses": [
+  {
+   "id": "torreon-wayrana",
+   "label": "Open house north of the Torreón",
+   "form": "house",
+   "ring": [
+    [82.638, 75.429],
+    [86.082, 75.191],
+    [86.507, 81.333],
+    [83.063, 81.572]
+   ],
+   "sides": [
+    "outer face",
+    "outer face",
+    "outer face",
+    "inner face"
+   ],
+   "thickness": 0.8,
+   "doors": [],
+   "open": [1],
+   "tops": [
+    [2442.15, 2443.45],
+    [2441.05, 2441.45],
+    [2442.55, 2443.55],
+    [2443.45, 2443.55]
+   ],
+   "face": "yard",
+   "y": 2438.6,
+   "note": null,
+   "eave": 2.1
+  },
+  {
+   "id": "torreon-south",
+   "label": "The house of two storeys beside the Torreón",
+   "form": "house",
+   "ring": [
+    [84.882, 94.066],
+    [90.097, 92.705],
+    [90.903, 95.795],
+    [85.688, 97.155]
+   ],
+   "sides": [
+    "outer face",
+    "outer face",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 1.57,
+     "width": 0.9,
+     "evidence": "sourced"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2442.45, 2442.82],
+    [2442.55, 2442.65],
+    [2441.75, 2442.65],
+    [2442.65, 2442.75]
+   ],
+   "face": "landing",
+   "y": 2437.35,
+   "note": null,
+   "eave": 4.9
+  },
+  {
+   "id": "torreon-south-2",
+   "label": "House south of the Torreón",
+   "form": "house",
+   "ring": [
+    [85.968, 99.282],
+    [91.408, 97.817],
+    [93.311, 104.882],
+    [87.871, 106.347]
+   ],
+   "sides": [
+    "outer face",
+    "outer face",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 4.39,
+     "width": 1.0,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2441.95, 2442.65],
+    [2441.25, 2441.85],
+    [2443.85, 2445.05],
+    [2441.95, 2442.43]
+   ],
+   "face": "upper-path",
+   "y": 2438.1,
+   "note": null,
+   "eave": 3.4
+  },
+  {
+   "id": "torreon-east-1",
+   "label": "House below the Torreón",
+   "form": "house",
+   "ring": [
+    [92.507, 89.145],
+    [95.786, 87.943],
+    [98.112, 94.289],
+    [94.833, 95.491]
+   ],
+   "sides": [
+    "inner face",
+    "outer face",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.35,
+     "width": 1.0,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2438.15, 2438.25],
+    [2437.65, 2438.05],
+    [2438.05, 2438.15],
+    [2438.15, 2438.25]
+   ],
+   "face": "east-lane",
+   "y": 2436.15,
+   "note": null,
+   "eave": 2.5
+  },
+  {
+   "id": "torreon-east-2",
+   "label": "House below the Torreón, the southern one",
+   "form": "house",
+   "ring": [
+    [95.44, 96.943],
+    [98.706, 95.718],
+    [101.404, 102.911],
+    [98.139, 104.136]
+   ],
+   "sides": [
+    "inner face",
+    "outer face",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 1.88,
+     "width": 1.0,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2437.45, 2437.55],
+    [2436.95, 2437.35],
+    [2437.65, 2437.85],
+    [2437.15, 2437.85]
+   ],
+   "face": "east-lane",
+   "y": 2436.25,
+   "note": null,
+   "eave": 2.5
+  }
+ ],
+ "free": [
+  {
+   "name": "stair-wall",
+   "points": [
+    [90.301, 88.663],
+    [91.414, 91.784]
+   ],
+   "offsets": [-0.6, 0.0],
+   "top": 2439.75,
+   "seen": 1.0
+  },
+  {
+   "name": "path-parapet",
+   "points": [
+    [92.588, 96.003],
+    [95.5, 104.4]
+   ],
+   "offsets": [-0.4, 0.0],
+   "top": 2438.3,
+   "seen": 1.0
+  },
+  {
+   "name": "court-1-n",
+   "points": [
+    [94.213, 78.33],
+    [97.217, 77.052]
+   ],
+   "offsets": [0.0, 1.1],
+   "top": 2436.1,
+   "seen": 1.0
+  },
+  {
+   "name": "court-1-2",
+   "points": [
+    [97.451, 88.119],
+    [101.373, 86.526]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2434.8,
+   "seen": 0.95
+  },
+  {
+   "name": "court-2-3",
+   "points": [
+    [99.704, 95.44],
+    [104.118, 94.086]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2435.2,
+   "seen": 0.87
+  },
+  {
+   "name": "court-3-ruin",
+   "points": [
+    [100.691, 96.803],
+    [102.978, 103.674]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2435.0,
+   "seen": 0.83
+  },
+  {
+   "name": "high-wall-south",
+   "points": [
+    [103.542, 107.832],
+    [108.102, 104.976]
+   ],
+   "offsets": [0.0, 0.8],
+   "top": 2435.3,
+   "seen": 1.0
+  },
+  {
+   "name": "terrace-parapet",
+   "points": [
+    [94.023, 78.406],
+    [94.462, 84.093],
+    [95.745, 88.069]
+   ],
+   "offsets": [-0.5, 0.0],
+   "top": 2435.9,
+   "seen": 1.0
+  },
+  {
+   "name": "gable-room-e",
+   "points": [
+    [91.913, 75.569],
+    [92.071, 78.196]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2437.8,
+   "seen": 0.91
+  },
+  {
+   "name": "gable-room-s",
+   "points": [
+    [91.394, 77.942],
+    [89.507, 80.405]
+   ],
+   "offsets": [-0.3, 0.3],
+   "top": 2437.9,
+   "seen": 0.9
+  },
+  {
+   "name": "gable-room-se",
+   "points": [
+    [91.83, 78.384],
+    [93.294, 79.732]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2437.1,
+   "seen": 0.8
+  },
+  {
+   "name": "gable-room-n",
+   "points": [
+    [88.3, 75.9],
+    [91.257, 76.119]
+   ],
+   "offsets": [-0.6, 0.0],
+   "top": 2438.2,
+   "seen": 1.0
+  }
+ ],
+ "stairs": [
+  {
+   "name": "court-stair",
+   "points": [
+    [91.45, 93.65],
+    [90.95, 91.7]
+   ],
+   "width": 1.1,
+   "against": "both",
+   "profile": [
+    [0.0, 2437.35],
+    [0.5, 2437.55],
+    [1.0, 2438.15],
+    [1.51, 2438.15],
+    [2.01, 2439.45]
+   ],
+   "note": null
+  },
+  {
+   "name": "path-steps",
+   "points": [
+    [91.75, 94.95],
+    [91.85, 95.95]
+   ],
+   "width": 1.0,
+   "against": "both",
+   "profile": [
+    [0.0, 2437.35],
+    [0.5, 2437.35],
+    [1.0, 2438.0]
+   ],
+   "note": null
+  },
+  {
+   "name": "climb",
+   "points": [
+    [92.9, 73.4],
+    [82.0, 74.0]
+   ],
+   "width": 2.0,
+   "against": "both",
+   "profile": [
+    [0.0, 2433.85],
+    [4.5, 2436.55],
+    [6.0, 2437.35],
+    [8.5, 2438.65],
+    [9.5, 2438.85],
+    [10.42, 2438.85],
+    [10.92, 2439.5]
+   ],
+   "note": null
+  }
+ ],
+ "rocks": [],
+ "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
+}

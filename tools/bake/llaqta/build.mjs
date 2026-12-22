@@ -433,6 +433,15 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     return { ...st, si, line: L, w, against, reach, ring, box: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) } };
   });
   const stairAt = (x, z, pad = 0) => stairs.find((s) => x >= s.box.x0 - pad && x <= s.box.x1 + pad && z >= s.box.z0 - pad && z <= s.box.z1 + pad && (inRing(s.ring, x, z) || (pad && ringDistance(s.ring, x, z) < pad))) ?? null;
+  // Whether a stair stops a wall at a point. On a side where it runs against a
+  // wall its band is straight between stations 2 m apart and may take in a
+  // corner of that wall's line: only its own width stops a wall there.
+  const cutAt = (x, z) => {
+    const st = stairAt(x, z);
+    if (!st?.against.length) return !!st;
+    const c = st.line.closest(x, z);
+    return !st.against.includes(Math.sign(c.o)) || Math.abs(c.o) < st.w - 0.1;
+  };
   // Masonry spans of each chain: clear of the stairs. (A wall that runs
   // into another from its upper side stands on that one's head, its end in
   // the other's face.)
@@ -455,7 +464,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     let cur = null;
     const n = Math.max(1, Math.ceil((s1 - s0) / 0.1));
     for (let i = 0; i <= n; i++) {
-      const s = s0 + ((s1 - s0) * i) / n, q = L.at(s), free = !stairAt(q.x, q.z);
+      const s = s0 + ((s1 - s0) * i) / n, q = L.at(s), free = !cutAt(q.x, q.z);
       if (free && !cur) cur = [s, s];
       else if (free) cur[1] = s;
       if ((!free || i === n) && cur) { if (cur[1] - cur[0] >= 0.3) spans.push(cur); cur = null; }

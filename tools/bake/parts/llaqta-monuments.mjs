@@ -1,0 +1,153 @@
+// The temples of Machu Picchu's sacred core, stone by stone
+// (../llaqta/ashlar.mjs, data/sites/machu-picchu/monuments/*.json): the
+// Principal Temple with its Sacristy, the Temple of the Three Windows and
+// the Torreón on its rock. The ground they stand on is their areas' plan's
+// (../llaqta/plan.mjs).
+//
+// Roofs. The Principal Temple has none: its gables were never built and its
+// inner faces were still being dressed (Bingham 1922; Cabada, Tomo II
+// pp. 103-104). The Three Windows' wings end in gables with the thatch's
+// slope, and a pillar on the plaza's side stands ready for a beam: a thatched
+// gable roof, open to the plaza (Puelles, Tomo I p. 444). For the Torreón no
+// source fixes a roof and its walls show no seat for one: left open, a
+// choice (research/machu-picchu/2026-12-12-sacred-core-and-outcrops.md).
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { SITE_DATA } from '../../../src/shared/config.js';
+import { MP_BUILDINGS, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
+import { chainFaces, rnd, stonesOf } from '../llaqta/ashlar.mjs';
+import { eaveHead, eaveSection, gableFrame, place, pole } from '../town/shapes.mjs';
+import { gableRoof } from '../town/thatch.mjs';
+import { collector } from './temple.mjs';
+import { roofLook, SCENE_FRAME } from './town.mjs';
+
+const GRANITE = values(MP_TERRACES).albedo.granite;
+const { thatch: [, THATCH], timber: [TIMBER, UNDER] } = values(TOWN).albedo;
+const ARTICLE = 'machu-picchu';
+const DIR = `${SITE_DATA}/monuments`;
+
+const load = () => (existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8'))) : []);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/** A grid of points (rows × columns, null where there is none) as a smooth surface; `flip` turns it over. */
+function sheet(rows, flip = false) {
+  const id = new Map(), pos = [], idx = [];
+  const at = (j, i) => { const k = j * 10000 + i; if (!id.has(k)) { id.set(k, pos.length / 3); pos.push(...rows[j][i]); } return id.get(k); };
+  for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i + 1 < rows[j].length; i++) {
+    if (![rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]].every(Boolean)) continue;
+    const [a, b, c, d] = [at(j, i), at(j, i + 1), at(j + 1, i + 1), at(j + 1, i)];
+    idx.push(...(flip ? [a, c, b, a, d, c] : [a, b, c, a, c, d]));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * The rock's face under a chain's walls (tools/cast/plan/skirt.py), one
+ * surface round their corners: of each skirt, out[j][i] metres out of the
+ * face's line at height j and u i.
+ */
+function skirts(m, chain, list) {
+  const runs = chainFaces(m.chains[chain]), y0 = m.chains[chain].y0, DY = 0.18, DU = 0.19;
+  const at = (a, t) => a[Math.max(0, Math.min(a.length - 1, t))];
+  const outOf = (s, u, y) => {
+    const i = Math.max(0, (u - s.u[0]) / s.u[2]), j = Math.max(0, (y - s.y[0]) / s.y[2]), i0 = Math.floor(i), j0 = Math.floor(j);
+    if (j > s.out.length - 1) return null; // over the rock's head the wall itself
+    return lerp(lerp(at(at(s.out, j0), i0), at(at(s.out, j0), i0 + 1), i - i0), lerp(at(at(s.out, j0 + 1), i0), at(at(s.out, j0 + 1), i0 + 1), i - i0), j - j0);
+  };
+  const columns = []; // (y) -> point
+  const S = [...list].sort((a, b) => +a.face.slice(3) - +b.face.slice(3)), IN = -0.35;
+  S.forEach((s, k) => {
+    const face = runs[+s.face.slice(3)].out, corner = S[k + 1] && +S[k + 1].face.slice(3) === +s.face.slice(3) + 1;
+    const u0 = k ? 0 : s.u[0], u1 = Math.min(face.L, corner ? face.L : s.u[1]), n = Math.max(1, Math.round((u1 - u0) / DU));
+    const point = (u, y, o) => { const p = face.at(u, y0, -o); return [p[0], y, p[2]]; };
+    if (!k) columns.push((y) => point(u0, y, IN));
+    for (let i = k ? 1 : 0; i <= n - (corner ? 1 : 0); i++) {
+      const u = u0 + ((u1 - u0) * i) / n;
+      columns.push((y) => { const o = outOf(s, u, y); return point(u, y, o === null ? IN : o + 0.07 * (rnd(`${m.id}|${s.face}|${i}|${y.toFixed(2)}`) - 0.5)); });
+    }
+    // Round the corner: out of both faces at once.
+    if (corner) {
+      const g = runs[+S[k + 1].face.slice(3)].out;
+      columns.push((y) => { const a = outOf(s, u1, y) ?? IN, b = outOf(S[k + 1], 0, y) ?? IN, p = face.at(face.L, y0, -a), q = g.at(0, y0, 0), r = g.at(0, y0, -b); return [p[0] + r[0] - q[0], y, p[2] + r[2] - q[2]]; });
+    } else columns.push((y) => point(u1, y, IN));
+  });
+  const lo = Math.min(...S.map((s) => s.y[0])) - 0.36, hi = Math.max(...S.map((s) => s.y[1])) + DY, rows = [];
+  for (let y = lo; y <= hi + 1e-6; y += DY) rows.push(columns.map((c) => c(y)));
+  return sheet(rows);
+}
+
+/** Rock standing inside the walls: a grid of heights, null off it. */
+const mound = (s) => sheet(s.h.map((r, j) => r.map((y, i) => (y === null ? null : [s.box[0] + i * s.step, y, s.box[1] + j * s.step]))), true);
+
+export function llaqtaMonuments() {
+  const list = load();
+  if (!list.length) return [];
+  const col = collector(), rock = collector();
+  let stones = 0;
+  for (const m of list) {
+    const entry = { key: `llaqta:monument:${m.id}`, label: m.label, kind: 'building', evidence: m.evidence, source: m.source, ref: `${m.ref}. ${m.note}`, pattern: 'dressed' };
+    for (const s of stonesOf(m)) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(s.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(s.nor, 3));
+      g.setIndex(s.idx);
+      col.add(g, GRANITE.map((c) => c * s.tone), entry);
+      stones++;
+    }
+    const bed = { key: `llaqta:monument-rock:${m.id}`, label: `Rock under the ${m.label}`, kind: 'rock', evidence: 'measured', source: m.source, ref: 'The granite the walls stand on, its surface read off the laser scan; where the scan does not reach its foot, inferred', pattern: 'outcrop' };
+    for (const c of new Set((m.skirts ?? []).map((s) => s.chain))) rock.add(skirts(m, c, m.skirts.filter((s) => s.chain === c)), GRANITE.map((v) => v * 0.94), bed);
+    for (const s of m.mounds ?? []) rock.add(mound(s), GRANITE.map((c) => c * 0.94), { ...bed, key: `llaqta:monument-altar:${m.id}`, label: 'Carved rock inside the Torreón', ref: 'Its steps and planes from the 2009 laser scan, at 20 cm', pattern: 'dressed' });
+  }
+  console.log(`llaqta monuments: ${list.length}, ${stones} stones`);
+  const R = rock.build();
+  return [
+    { name: 'llaqta-monuments', label: 'Temples of the sacred core', article: ARTICLE, evidence: 'measured', ...col.build(), surface: 'plaster', collide: 'solid',
+      footprint: 0.4, bias: 0.01, sky: 0.5, atlas: { texel: 0.08, k: 2 }, smooth: { radius: 1.2, vertical: 0.4 }, skyFootprint: 0.3 },
+    { name: 'llaqta-monument-rock', label: 'Rock under the temples', article: ARTICLE, evidence: 'measured', ...R, surface: 'plaster', collide: 'solid', footprint: 0.3, bias: 0.02 },
+  ];
+}
+
+const ROOF = {
+  thatch: { key: 'llaqta:three-windows-roof', label: 'Thatched gable roof of the Temple of the Three Windows', kind: 'part', evidence: 'inferred', source: 'puelles2020',
+    ref: 'The wings end in gables with ventilation windows and slopes for a two-pitch roof (Puelles, Tomo I p. 444); the pitch is the scanned gables\'. Excavation found the building still being worked on (Tomo I p. 195), so whether the thatch was on in 1520 is not certain' },
+  timber: { key: 'llaqta:three-windows-frame', label: 'Roof frame: beam on the standing pillar, rafters and ridge pole', kind: 'part', evidence: 'inferred', source: 'puelles2020',
+    ref: 'The pillar on the plaza\'s side carried a beam from wing to wing, let into the sockets of the wings' },
+};
+
+/** The Three Windows' roof, into the houses' collector (./llaqta-houses.mjs) with their roofs and frames. */
+export function monumentRoofs(col, entries) {
+  const m = load().find((x) => x.id === 'three-windows');
+  if (!m) return;
+  const R = { ...values(TOWN).roof, rafterSpacing: values(MP_BUILDINGS).roof.rafterSpacing };
+  const [S0, C0, C1, S1] = [3, 2, 1, 0].map((i) => ({ x: m.chains[0].points[i][0], z: m.chains[0].points[i][1] })); // front and back corner of the north-west wing, of the south-east one
+  const L = Math.hypot(C1.x - C0.x, C1.z - C0.z), e = { x: (C1.x - C0.x) / L, z: (C1.z - C0.z) / L }, d = { x: -e.z, z: e.x };
+  const deep = (a, b) => (a.x - b.x) * d.x + (a.z - b.z) * d.z;
+  const eave = m.chains[0].heads.at(-1), lean = m.chains[0].lean[0] * (eave - m.chains[0].y0), t = m.chains[0].thickness;
+  const w = [deep(S0, C0) - lean, deep(S1, C1) - lean], span = (w[0] + w[1]) / 2, len = L - 2 * lean;
+  const [[ya, sa], [yb, sb]] = m.chains[1].ends.start, pitch = Math.atan((yb - ya) / (sb - sa));
+  const seed = 4211, S = eaveSection({ eave: 0, pitch, ledge: 0.04, plate: R.plate, rafter: R.rafterDiameter });
+  const look = roofLook(seed, 0.5, THATCH);
+  const r = gableRoof({ length: len, span, eave: S.raise, pitch, overhang: R.overhang, thickness: R.thatch, look, seed, under: { rows: [S.plate.in + 0.05, t + 0.05], ends: t + 0.03 } });
+  const f = gableFrame({ span, eave: S.raise, pitch, overhang: R.overhang, spacing: R.rafterSpacing, rafter: R.rafterDiameter, ridgePole: R.ridgePole, lash: R.lashing,
+    foot: r.soffit + 0.04, length: len, x0: t + 0.2, x1: len - t - 0.2, plates: { y: S.plate.y, r: S.plate.r, in: [S.plate.in, null], ends: t } });
+  // The wings are not equally deep: the roof narrows along its length as they do.
+  const pl = { theta: Math.atan2(-e.z, e.x), x: C0.x + (e.x + d.x) * lean, z: C0.z + (e.z + d.z) * lean };
+  const put = (g) => {
+    const p = g.attributes.position.array;
+    for (let i = 0; i < p.length; i += 3) p[i + 2] *= lerp(w[0], w[1], Math.max(0, Math.min(1, p[i] / len))) / span;
+    return place(g, pl);
+  };
+  // The beam in front rests on the pillar's head and runs into the wings.
+  const top = Math.max(...m.blocks.map((b) => b.y[1])) - eave, br = 0.14, zb = span - 0.42;
+  const beam = pole(new THREE.Vector3(t - 0.15, top + br, zb), new THREE.Vector3(len - t + 0.15, top + br, zb), br, 10);
+  const upper = pole(new THREE.Vector3(t - 0.15, top + 2.6 * br, zb), new THREE.Vector3(len - t + 0.15, top + 2.6 * br, zb), 0.09, 8);
+  col.add('roofs', SCENE_FRAME, [...r.thatch, ...r.detail].map(put), THATCH, eave, ROOF.thatch);
+  col.add('timber', SCENE_FRAME, [...f.timber, ...f.plates, beam, upper].map(put), TIMBER, eave, ROOF.timber);
+  col.add('timber', SCENE_FRAME, f.cords.map(put), THATCH.map((v) => v * 0.8), eave, entries.lashing);
+  col.add('walls', SCENE_FRAME, eaveHead({ eave: 0, section: S, x0: t, x1: len - t, zo: 0, dz: 1, width: t - 0.15 }).map(put), GRANITE, eave, entries.packing);
+}

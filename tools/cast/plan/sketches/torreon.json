@@ -1,0 +1,1008 @@
+{
+ "sector": "torreon",
+ "label": "The Torreón, its court and the houses round it",
+ "source": "cast2005",
+ "note": "Read off 5 cm shaded height plots, vertical cuts and views of the cloud, and the 2009 mesh of the Torreón. The Torreón, its court's west wall and the rock under it are built from data/sites/machu-picchu/monuments/torreon.json; here are the ground, the lanes and the houses. The lane west falls from 2439.95 to 2439.4, the court lies at 2439.45, eight steps lead from it down to a landing at 2437.35 and on to a path at 2438 above the lane at 2436.1, and three courts at 2433.6 to 2433.9 lie behind the high wall of the fountains' terraces. Inferred: the climb north of the open house as a flight (points of its ground only), floors of all houses (from doorways, lanes and eaves), the ground of the rooms north of the tower (2435.2, few points). The house at the stair's foot stands two storeys high in the scan, its floor at the landing. The thatched roof the scan shows on the open house is of the restoration; its walls are below it.",
+ "ring": [
+  [
+   79.13,
+   77.439,
+   "seam"
+  ],
+  [
+   79.928,
+   82.2,
+   "seam"
+  ],
+  [
+   82.996,
+   95.879,
+   "seam"
+  ],
+  [
+   85.22,
+   105.2,
+   "seam"
+  ],
+  [
+   88.2,
+   105.9
+  ],
+  [
+   93.4,
+   104.4,
+   "seam"
+  ],
+  [
+   95.5,
+   104.4,
+   "seam"
+  ],
+  [
+   97.95,
+   104.15
+  ],
+  [
+   101.5,
+   102.9
+  ],
+  [
+   102.4,
+   105.3,
+   "seam"
+  ],
+  [
+   103.4,
+   107.9
+  ],
+  [
+   108.118,
+   104.996,
+   "seam"
+  ],
+  [
+   96.794,
+   75.968,
+   "seam"
+  ],
+  [
+   95.6,
+   75.6,
+   "seam"
+  ],
+  [
+   92.8,
+   72.9,
+   "seam"
+  ],
+  [
+   93.0,
+   71.8,
+   "seam"
+  ],
+  [
+   89.9,
+   72.9,
+   "seam"
+  ],
+  [
+   87.9,
+   71.5,
+   "seam"
+  ],
+  [
+   86.684,
+   68.67,
+   "seam"
+  ],
+  [
+   78.894,
+   72.804,
+   "seam"
+  ]
+ ],
+ "lines": {
+  "climb-south": [
+   [
+    82.3,
+    75.1
+   ],
+   [
+    86.3,
+    74.7
+   ],
+   [
+    88.3,
+    75.9
+   ],
+   [
+    91.2,
+    76.1,
+    "seam"
+   ],
+   [
+    91.6,
+    75.1,
+    "seam"
+   ],
+   [
+    92.8,
+    72.9,
+    "seam"
+   ]
+  ],
+  "climb-west": [
+   [
+    78.894,
+    72.804,
+    "seam"
+   ],
+   [
+    82.3,
+    75.1,
+    "seam"
+   ]
+  ],
+  "wayrana-w": [
+   [
+    82.3,
+    75.1
+   ],
+   [
+    82.5,
+    81.6
+   ],
+   [
+    82.5,
+    84.5,
+    "seam"
+   ]
+  ],
+  "yard-edge": [
+   [
+    88.3,
+    75.9
+   ],
+   [
+    87.8,
+    78.9
+   ],
+   [
+    88.0,
+    82.75
+   ]
+  ],
+  "court-n": [
+   [
+    82.5,
+    84.5,
+    "seam"
+   ],
+   [
+    88.0,
+    82.75,
+    "seam"
+   ],
+   [
+    90.95,
+    81.95,
+    "seam"
+   ],
+   [
+    91.6,
+    83.6,
+    "seam"
+   ],
+   [
+    92.1,
+    85.4,
+    "seam"
+   ],
+   [
+    91.5,
+    86.7,
+    "seam"
+   ],
+   [
+    90.4,
+    87.8,
+    "seam"
+   ],
+   [
+    90.0,
+    88.3,
+    "seam"
+   ]
+  ],
+  "court-e": [
+   [
+    90.0,
+    88.3,
+    "seam"
+   ],
+   [
+    90.9,
+    88.45
+   ],
+   [
+    91.9,
+    92.8
+   ],
+   [
+    92.6,
+    96.0
+   ],
+   [
+    95.5,
+    104.4
+   ]
+  ],
+  "stair-head": [
+   [
+    90.45,
+    91.7,
+    "seam"
+   ],
+   [
+    91.65,
+    91.7,
+    "seam"
+   ]
+  ],
+  "a-e": [
+   [
+    90.45,
+    91.7,
+    "seam"
+   ],
+   [
+    89.85,
+    92.45,
+    "seam"
+   ],
+   [
+    85.2,
+    94.1,
+    "seam"
+   ],
+   [
+    86.35,
+    96.7,
+    "seam"
+   ],
+   [
+    86.2,
+    97.0,
+    "seam"
+   ]
+  ],
+  "stair-foot": [
+   [
+    90.95,
+    93.6,
+    "seam"
+   ],
+   [
+    92.05,
+    93.6,
+    "seam"
+   ]
+  ],
+  "stair-w": [
+   [
+    90.45,
+    91.7
+   ],
+   [
+    90.95,
+    93.6
+   ]
+  ],
+  "landing-s": [
+   [
+    86.2,
+    97.0,
+    "seam"
+   ],
+   [
+    91.1,
+    95.9
+   ],
+   [
+    92.6,
+    96.0,
+    "seam"
+   ]
+  ],
+  "terrace": [
+   [
+    93.9,
+    75.0
+   ],
+   [
+    94.2,
+    78.4
+   ],
+   [
+    94.75,
+    84.0
+   ],
+   [
+    96.05,
+    87.95
+   ],
+   [
+    98.4,
+    94.2
+   ],
+   [
+    99.0,
+    96.0
+   ],
+   [
+    101.5,
+    102.9
+   ]
+  ],
+  "stair-side": [
+   [
+    92.8,
+    72.9,
+    "seam"
+   ],
+   [
+    93.9,
+    75.0,
+    "seam"
+   ],
+   [
+    95.6,
+    75.6,
+    "seam"
+   ]
+  ],
+  "court-1": [
+   [
+    94.2,
+    78.3
+   ],
+   [
+    97.6,
+    77.2
+   ]
+  ],
+  "court-1-2": [
+   [
+    96.05,
+    87.95
+   ],
+   [
+    101.2,
+    86.1
+   ]
+  ],
+  "court-2-3": [
+   [
+    98.4,
+    94.2
+   ],
+   [
+    104.0,
+    93.85
+   ]
+  ],
+  "a-b": [
+   [
+    86.2,
+    97.0
+   ],
+   [
+    86.0,
+    99.0,
+    "seam"
+   ]
+  ],
+  "b-w": [
+   [
+    86.0,
+    99.0,
+    "seam"
+   ],
+   [
+    86.4,
+    99.3,
+    "seam"
+   ],
+   [
+    88.2,
+    105.9,
+    "seam"
+   ]
+  ]
+ },
+ "faces": [
+  {
+   "name": "west-lane",
+   "at": [
+    82.2,
+    88
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     80.5,
+     78,
+     2439.95
+    ],
+    [
+     84.0,
+     95,
+     2439.4
+    ]
+   ]
+  },
+  {
+   "name": "yard",
+   "at": [
+    87.2,
+    79
+   ],
+   "kind": "lane",
+   "y": 2438.5
+  },
+  {
+   "name": "east-lane",
+   "at": [
+    92.3,
+    90.5
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     92.8,
+     94,
+     2436.1
+    ],
+    [
+     92.4,
+     79,
+     2435.2
+    ]
+   ]
+  },
+  {
+   "name": "house-stair",
+   "at": [
+    91.0,
+    92.6
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     90.85,
+     91.75,
+     2439.45
+    ],
+    [
+     91.4,
+     93.55,
+     2437.35
+    ]
+   ],
+   "y": 2438.4
+  },
+  {
+   "name": "landing",
+   "at": [
+    91.7,
+    95
+   ],
+   "kind": "lane",
+   "y": 2437.35
+  },
+  {
+   "name": "upper-path",
+   "at": [
+    93.5,
+    100
+   ],
+   "kind": "lane",
+   "y": 2438.0
+  },
+  {
+   "name": "stair-side",
+   "at": [
+    93.7,
+    74.0
+   ],
+   "kind": "pad",
+   "y": 2434.8
+  },
+  {
+   "name": "head-corner",
+   "at": [
+    95.2,
+    76.4
+   ],
+   "kind": "pad",
+   "y": 2434.3
+  },
+  {
+   "name": "court-1",
+   "at": [
+    97.5,
+    81
+   ],
+   "kind": "plaza"
+  },
+  {
+   "name": "court-2",
+   "at": [
+    100,
+    90
+   ],
+   "kind": "plaza"
+  },
+  {
+   "name": "court-3",
+   "at": [
+    103.5,
+    99.5
+   ],
+   "kind": "plaza"
+  },
+  {
+   "name": "climb",
+   "at": [
+    86,
+    73.4
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     82.0,
+     74.0,
+     2439.5
+    ],
+    [
+     92.9,
+     73.4,
+     2433.55
+    ]
+   ]
+  }
+ ],
+ "houses": [
+  {
+   "id": "torreon-wayrana",
+   "label": "Open house north of the Torreón",
+   "corners": [
+    [
+     82.4,
+     75.2
+    ],
+    [
+     86.1,
+     75.1
+    ],
+    [
+     86.3,
+     81.4
+    ],
+    [
+     82.6,
+     81.6
+    ]
+   ],
+   "doors": [],
+   "open": [
+    1
+   ],
+   "y": 2438.6,
+   "eave": 2.1
+  },
+  {
+   "id": "torreon-south",
+   "label": "The house of two storeys beside the Torreón",
+   "corners": [
+    [
+     84.8,
+     93.9
+    ],
+    [
+     89.95,
+     92.1
+    ],
+    [
+     91.1,
+     95.8
+    ],
+    [
+     86.2,
+     97.0
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      90.6,
+      94.2
+     ],
+     "evidence": "sourced",
+     "width": 0.9
+    }
+   ],
+   "y": 2437.35,
+   "eave": 4.9
+  },
+  {
+   "id": "torreon-south-2",
+   "label": "House south of the Torreón",
+   "corners": [
+    [
+     86.0,
+     99.0
+    ],
+    [
+     91.7,
+     97.3
+    ],
+    [
+     93.4,
+     104.4
+    ],
+    [
+     88.2,
+     105.9
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      92.75,
+      102.0
+     ],
+     "width": 1.0,
+     "evidence": "measured"
+    }
+   ],
+   "y": 2438.1,
+   "eave": 3.4
+  },
+  {
+   "id": "torreon-east-1",
+   "label": "House below the Torreón",
+   "corners": [
+    [
+     92.6,
+     89.2
+    ],
+    [
+     96.05,
+     87.95
+    ],
+    [
+     98.4,
+     94.2
+    ],
+    [
+     95.0,
+     95.3
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      93.8,
+      92.3
+     ],
+     "width": 1.0,
+     "evidence": "measured"
+    }
+   ],
+   "y": 2436.15,
+   "eave": 2.5
+  },
+  {
+   "id": "torreon-east-2",
+   "label": "House below the Torreón, the southern one",
+   "corners": [
+    [
+     95.4,
+     96.9
+    ],
+    [
+     98.6,
+     95.8
+    ],
+    [
+     101.5,
+     102.9
+    ],
+    [
+     97.95,
+     104.15
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      97.4,
+      102.4
+     ],
+     "width": 1.0,
+     "evidence": "measured"
+    }
+   ],
+   "y": 2436.25,
+   "eave": 2.5
+  }
+ ],
+ "free": [
+  {
+   "name": "stair-wall",
+   "points": [
+    [
+     90.9,
+     88.45
+    ],
+    [
+     91.65,
+     91.7
+    ]
+   ],
+   "on": "court-e",
+   "toward": [
+    89,
+    91
+   ],
+   "thickness": 0.6,
+   "top": 2439.75
+  },
+  {
+   "name": "path-parapet",
+   "points": [
+    [
+     92.6,
+     96.0
+    ],
+    [
+     95.5,
+     104.4
+    ]
+   ],
+   "on": "court-e",
+   "toward": [
+    91,
+    101
+   ],
+   "thickness": 0.4,
+   "top": 2438.3
+  },
+  {
+   "name": "court-1-n",
+   "points": [
+    [
+     94.2,
+     78.3
+    ],
+    [
+     97.6,
+     77.2
+    ]
+   ],
+   "on": "court-1",
+   "toward": [
+    95.4,
+    76.5
+   ],
+   "thickness": 1.1,
+   "top": 2436.1
+  },
+  {
+   "name": "court-1-2",
+   "points": [
+    [
+     97.2,
+     87.5
+    ],
+    [
+     101.2,
+     86.1
+    ]
+   ],
+   "thickness": 0.9,
+   "top": 2434.8
+  },
+  {
+   "name": "court-2-3",
+   "points": [
+    [
+     99.6,
+     95.1
+    ],
+    [
+     104.0,
+     93.7
+    ]
+   ],
+   "thickness": 0.9,
+   "top": 2435.2
+  },
+  {
+   "name": "court-3-ruin",
+   "points": [
+    [
+     100.7,
+     96.8
+    ],
+    [
+     103.2,
+     103.6
+    ]
+   ],
+   "thickness": 0.8,
+   "top": 2435.0
+  },
+  {
+   "name": "high-wall-south",
+   "points": [
+    [
+     103.4,
+     107.9
+    ],
+    [
+     108.118,
+     104.996
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    103,
+    103
+   ],
+   "thickness": 0.8,
+   "top": 2435.3
+  },
+  {
+   "name": "terrace-parapet",
+   "points": [
+    [
+     94.2,
+     78.4
+    ],
+    [
+     94.75,
+     84.0
+    ],
+    [
+     96.05,
+     87.95
+    ]
+   ],
+   "on": "terrace",
+   "toward": [
+    92,
+    84
+   ],
+   "thickness": 0.5,
+   "top": 2435.9
+  },
+  {
+   "name": "gable-room-e",
+   "points": [
+    [
+     91.4,
+     75.6
+    ],
+    [
+     92.0,
+     78.2
+    ]
+   ],
+   "thickness": 0.7,
+   "top": 2437.8
+  },
+  {
+   "name": "gable-room-s",
+   "points": [
+    [
+     91.6,
+     78.1
+    ],
+    [
+     89.5,
+     80.4
+    ]
+   ],
+   "thickness": 0.6,
+   "top": 2437.9
+  },
+  {
+   "name": "gable-room-se",
+   "points": [
+    [
+     92.0,
+     78.2
+    ],
+    [
+     93.6,
+     79.4
+    ]
+   ],
+   "thickness": 0.7,
+   "top": 2437.1
+  },
+  {
+   "name": "gable-room-n",
+   "points": [
+    [
+     88.3,
+     75.9
+    ],
+    [
+     91.2,
+     76.1
+    ]
+   ],
+   "on": "climb-south",
+   "toward": [
+    90,
+    77.5
+   ],
+   "thickness": 0.6,
+   "top": 2438.2
+  }
+ ],
+ "stairs": [
+  {
+   "name": "court-stair",
+   "points": [
+    [
+     91.45,
+     93.65
+    ],
+    [
+     90.95,
+     91.7
+    ]
+   ],
+   "width": 1.1,
+   "against": "both",
+   "head": 2439.45
+  },
+  {
+   "name": "path-steps",
+   "points": [
+    [
+     91.75,
+     94.95
+    ],
+    [
+     91.85,
+     95.95
+    ]
+   ],
+   "width": 1.0,
+   "against": "both",
+   "head": 2438.0
+  },
+  {
+   "name": "climb",
+   "points": [
+    [
+     92.9,
+     73.4
+    ],
+    [
+     82.0,
+     74.0
+    ]
+   ],
+   "width": 2.0,
+   "against": "both",
+   "head": 2439.5
+  }
+ ],
+ "rocks": []
+}

@@ -21,6 +21,7 @@ import { decodeGreyPng } from '../png.mjs';
 import { loadMeasured } from '../measured.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
+import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { configureTerrain, terrainParts } from '../parts/terrain.mjs';
 
@@ -220,6 +221,7 @@ export function siteParts({ LOD }) {
   });
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
+  const monuments = llaqtaMonuments();
   // The Inca Trail, the Inca bridge road and the Huayna Picchu stair (../parts/inca-roads.mjs).
   if (T2) {
     const detail = SITE.terrain2.detail;
@@ -227,7 +229,7 @@ export function siteParts({ LOD }) {
     const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip } });
     const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest, keys: { keepBox, half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
-      ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+      ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
       ...roads.parts,
       ...t2.parts,
     ];
@@ -237,7 +239,7 @@ export function siteParts({ LOD }) {
   const parts = [
     ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
       .map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
-    ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
   ];
   return { parts, spawn: spawnPoint(), llaqta, houses, roads };
