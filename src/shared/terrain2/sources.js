@@ -1,5 +1,5 @@
-// Works cited by terrain v2's parameters only (the vegetation of
-// src/shared/params/sites/machu-picchu/terrain2/). They live beside v2's
+// Works cited only by terrain v2's parameters (the vegetation of
+// src/shared/params/sites/machu-picchu/terrain2/) and by Machu Picchu's water. They live beside v2's
 // code rather than in src/shared/sources.js so that the v1 bakes' inputs
 // stay as they are (tools/bake/cache.mjs leaves terrain2 paths out of their
 // hashes); they move into SOURCES when v2 becomes the default. The parameter
@@ -25,5 +25,9 @@ export const T2_SOURCES = {
   asner2014: {
     kind: 'work',
     cite: 'Asner, G. P. et al. (2014). "Landscape-scale changes in forest structure and functional traits along an Andes-to-Amazon elevation gradient". *Biogeosciences* 11: 843–856. doi:10.5194/bg-11-843-2014.',
+  },
+  fernandez2020: {
+    kind: 'work',
+    cite: 'Fernández Flórez, Alicia (2020). "Materialización del culto al agua a través de la arquitectura hidráulica en la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura, pp. 321–336.',
   },
 };
