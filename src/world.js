@@ -84,6 +84,7 @@ function without(list, gone, of = (x) => x) {
  *   (the viewer compiles their shader programs there)
  */
 export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
+  let world = null; // (the stone and landscape maps may be drawn before it stands)
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
   // A site with terrain v2 loads the bake of the terrain asked for (baked/<id>-t2/; src/terrain2/), else the other.
   const manifestOf = (id) => manifests[`../baked/${bakeDir(id, TERRAIN_V2)}/manifest.json`] ?? manifests[`../baked/${bakeDir(id, !TERRAIN_V2)}/manifest.json`];
@@ -113,7 +114,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     scene.add(root);
     const table = manifest.features ?? [];
     // Scenes with masonry need the stone maps.
-    if (table.some((e) => e.pattern === 'terrace' || e.pattern === 'house' || e.pattern === 'fitted')) loadStones(() => { world.changed = true; });
+    if (table.some((e) => e.pattern === 'terrace' || e.pattern === 'house' || e.pattern === 'fitted')) loadStones(() => { if (world) world.changed = true; });
     // The near region and the tile in the drawn frame (a site's), for streaming and the active site.
     const box = (b) => b && { x0: frame.x + frame.scaleX * b.x0, x1: frame.x + frame.scaleX * b.x1, z0: frame.z + b.z0, z1: frame.z + b.z1 };
     records.set(id, {
@@ -129,7 +130,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     });
   });
   const home = records.get(SITE.id);
-  loadLandscape(home.info.sun.direction, () => { world.changed = true; });
+  loadLandscape(home.info.sun.direction, () => { if (world) world.changed = true; });
   exposure = home.info.lighting.exposure;
   const fog = { color: home.info.sky.horizon, range: fogRange };
   // Terrain v2: the ground drawn by a clipmap from image tiles, in place of the terrain group.
@@ -370,7 +371,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   const eye = { x: 0, z: 0 }; // where the camera was last known to be
   const footing = []; // bounds trees round the starting point, during the first load
 
-  const world = {
+  world = {
     records, tiles, colliders, solids, pickables, home, corridor, horizon,
     /** Set when groups come or go (the minimap redraws). */
     changed: false,

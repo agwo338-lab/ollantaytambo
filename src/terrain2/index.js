@@ -151,31 +151,38 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   // Only the heights are kept on the CPU (the normals are taken from them);
   // the other images are written into rectangles that are uploaded and let
   // go, the textures' storage allocated empty on the GPU.
-  const tex = (data, format, type, filter, internal = null) => {
-    const t = new THREE.DataTexture(data, N, N, format, type);
+  // Each image is one array texture, a layer a level: a graphics card reads
+  // 16 textures in a shader (WebGL 2 promises no more), and with a texture a
+  // level the rings' shader read 17 (tools/review/limits.mjs counts them).
+  const tex = (format, type, filter, internal = null, depth = LMAX + 1) => {
+    const t = new THREE.DataArrayTexture(null, N, N, depth);
+    t.format = format;
+    t.type = type;
     t.magFilter = t.minFilter = filter;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.generateMipmaps = false;
     t.colorSpace = THREE.NoColorSpace;
     t.unpackAlignment = 1;
     if (internal) t.internalFormat = internal;
-    if (!data) t.source.dataReady = false;
+    t.source.dataReady = false;
     t.needsUpdate = true;
     return t;
+  };
+  const images = {
+    H: tex(THREE.RedFormat, THREE.FloatType, THREE.NearestFilter, 'R32F'),
+    A: tex(THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // sRGB albedo, code
+    N: tex(THREE.RGFormat, THREE.FloatType, THREE.LinearFilter, 'RG16F'), // the normal's x, z
+    L: tex(THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'), // sky and bounce light
+    W: tex(THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // wet, rock, hollow
+    S: tex(THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter), // the sun's distance field
+    V: tex(THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // canopy cover, height, class
+    C: crowns ? tex(THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter, null, 1) : null, // the crowns' shadows (level 0)
   };
   const lv = [];
   for (let L = 0; L <= LMAX; L++) {
     const h = new Float32Array(N * N).fill(NaN);
     lv.push({
       L, c: null, h,
-      tH: tex(h, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter, 'R32F'),
-      tA: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // sRGB albedo, code
-      tN: tex(null, THREE.RGFormat, THREE.FloatType, THREE.LinearFilter, 'RG16F'), // the normal's x, z
-      tL: tex(null, THREE.RGBAFormat, THREE.FloatType, THREE.LinearFilter, 'RGBA16F'), // sky and bounce light
-      tW: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // wet, rock, hollow
-      tS: tex(null, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter), // the sun's distance field
-      tV: tex(null, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter), // canopy cover, height, class
-      tC: L === 0 && crowns ? tex(null, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter) : null, // the crowns' shadows
       // What changed since the last upload: { tex, data, w, i0, i1, j0, j1 }
       // (data w nodes wide from node (i0, j0); the heights' straight from h).
       rects: [],
@@ -199,7 +206,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       const X = fillLayer(layer, V.L, i0, i1, j0, j1);
       if (layer === 'h') {
         for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) V.h[wrap(j) * N + wrap(i)] = X[(j - j0) * w + (i - i0)];
-        V.rects.push({ tex: V.tH, data: null, i0, i1, j0, j1 });
+        V.rects.push({ tex: images.H, data: null, i0, i1, j0, j1 });
         normals(V, i0, i1, j0, j1);
       } else if (layer === 'm') {
         const A = new Uint8Array(n * 4), W = new Uint8Array(n * 4);
@@ -208,11 +215,11 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
           W[o * 4] = X[o * 7 + 4]; W[o * 4 + 1] = X[o * 7 + 6]; // wet, rock
           W[o * 4 + 2] = Number.isNaN(X[o * 7 + 5]) ? 127 : X[o * 7 + 5]; // hollow (none: below 0.5)
         }
-        V.rects.push({ tex: V.tA, data: A, w, i0, i1, j0, j1 }, { tex: V.tW, data: W, w, i0, i1, j0, j1 });
+        V.rects.push({ tex: images.A, data: A, w, i0, i1, j0, j1 }, { tex: images.W, data: W, w, i0, i1, j0, j1 });
       } else if (layer === 'l') {
         const D = new Float32Array(n * 4);
         for (let o = 0; o < n; o++) for (let c = 0; c < 3; c++) D[o * 4 + c] = Number.isNaN(X[o * 3 + c]) ? 0 : X[o * 3 + c];
-        V.rects.push({ tex: V.tL, data: D, w, i0, i1, j0, j1 });
+        V.rects.push({ tex: images.L, data: D, w, i0, i1, j0, j1 });
       } else if (layer === 'v') {
         // Cover (r), the stand's height (g), class (b).
         const Hs = fillHeight('v', V.L, i0, i1, j0, j1), D = new Uint8Array(n * 4);
@@ -221,12 +228,12 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
           D[o * 4 + 1] = Number.isNaN(Hs[o * 3 + 2]) ? 0 : Math.round(Hs[o * 3 + 2]);
           D[o * 4 + 2] = Number.isNaN(X[o * 3]) ? 0 : Math.round(X[o * 3]);
         }
-        V.rects.push({ tex: V.tV, data: D, w, i0, i1, j0, j1 });
+        V.rects.push({ tex: images.V, data: D, w, i0, i1, j0, j1 });
       } else {
         // The sun's field, or the crowns' (none stored: no crown shades).
         const D = new Uint8Array(n);
         for (let o = 0; o < n; o++) D[o] = Number.isNaN(X[o]) ? 255 : X[o];
-        V.rects.push({ tex: layer === 'c' ? V.tC : V.tS, data: D, w, i0, i1, j0, j1 });
+        V.rects.push({ tex: layer === 'c' ? images.C : images.S, data: D, w, i0, i1, j0, j1 });
       }
     }
   }
@@ -250,7 +257,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
         D[o + 1] = Number.isFinite(gz) ? -gz / l : 0;
       }
     }
-    V.rects.push({ tex: V.tN, data: D, w, i0: a0, i1: a1, j0: b0, j1: b1 });
+    V.rects.push({ tex: images.N, data: D, w, i0: a0, i1: a1, j0: b0, j1: b1 });
   }
 
   /**
@@ -287,7 +294,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   }
 
   // Uploads what changed in level V's images, each rectangle split where it wraps.
-  const box = new THREE.Box2(), at2 = new THREE.Vector2();
+  const box = new THREE.Box2(), at2 = new THREE.Vector3();
   const src = { isDataTexture: true, image: { data: null, width: 0, height: 0 } };
   let uploaded = 0;
   function upload(V, renderer) {
@@ -297,7 +304,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
         // Where the piece starts in the source: the rectangle's own data, or h itself.
         if (data) { const da = (a0 - wrap(i0) + N) % N, db = (b0 - wrap(j0) + N) % N; box.min.set(da, db); box.max.set(da + a1 - a0, db + b1 - b0); }
         else { box.min.set(a0, b0); box.max.set(a1, b1); }
-        at2.set(a0, b0);
+        at2.set(a0, b0, V.L);
         renderer.copyTextureToTexture(src, t, box, at2);
         uploaded += (a1 - a0) * (b1 - b0);
       }
@@ -388,16 +395,11 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     const u = material.uniforms;
     u.spacing.value = spacing(V.L);
     u.morphs.value = V.L < LMAX ? 1 : 0;
-    u.hFine.value = V.tH; u.hCoarse.value = C.tH;
-    u.aFine.value = F.tA; u.aCoarse.value = V.tA;
-    u.nFine.value = F.tN; u.nCoarse.value = V.tN;
-    u.lFine.value = F.tL; u.lCoarse.value = V.tL;
-    u.sFine.value = F.tS; u.sCoarse.value = V.tS;
-    u.wFine.value = F.tW; u.wCoarse.value = V.tW;
-    u.vHere.value = V.tV; u.vNext.value = C.tV;
+    u.layers.value.set(F.L, V.L, C.L);
+    for (const k of ['H', 'A', 'N', 'L', 'S', 'W', 'V']) u[`im${k}`].value = images[k];
     u.shadeSpacing.value = spacing(F.L);
     // The crowns' shadows: the finest two rings' finer images.
-    if (crowns && F.L === 0) u.cFine.value = F.tC;
+    if (crowns && F.L === 0) u.imC.value = images.C;
     materials.push(material);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
@@ -552,7 +554,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   function attachCrowns(material) {
     if (!crowns || !material.uniforms?.sunDir) return;
     material.defines = { ...material.defines, CROWNS: 1 };
-    Object.assign(material.uniforms, { crownMap: { value: lv[0].tC }, crownHeights: { value: lv[0].tH }, crownLight: { value: lv[0].tL }, crownWin, crownBox });
+    Object.assign(material.uniforms, { crownMap: { value: images.C }, crownHeights: { value: images.H }, crownLight: { value: images.L }, crownWin, crownBox });
     material.needsUpdate = true;
   }
 

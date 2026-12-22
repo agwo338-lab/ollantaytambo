@@ -1061,15 +1061,15 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // as what the irradiance holds above the ground's own sky and bounce
       // (the clipmap's light image), up to the face's full sun, and that
       // share is shaded.
-      uniform sampler2D crownMap, crownHeights, crownLight;
+      uniform highp sampler2DArray crownMap, crownHeights, crownLight; // the clipmap's images: a layer a level, read at level 0
       uniform vec4 crownWin; // N, reach (m; 0: none), the clipmap's centre x, z
       uniform vec4 crownBox; // the detail box: x0, z0, x1, z1
       float groundAt(vec2 p) {
         int n = int(crownWin.x);
         vec2 f = floor(p), u = p - f;
         ivec2 i = ivec2(f);
-        float a = texelFetch(crownHeights, ((i % n) + n) % n, 0).r, b = texelFetch(crownHeights, (((i + ivec2(1, 0)) % n) + n) % n, 0).r;
-        float c = texelFetch(crownHeights, (((i + ivec2(0, 1)) % n) + n) % n, 0).r, d = texelFetch(crownHeights, (((i + ivec2(1, 1)) % n) + n) % n, 0).r;
+        float a = texelFetch(crownHeights, ivec3(((i % n) + n) % n, 0), 0).r, b = texelFetch(crownHeights, ivec3((((i + ivec2(1, 0)) % n) + n) % n, 0), 0).r;
+        float c = texelFetch(crownHeights, ivec3((((i + ivec2(0, 1)) % n) + n) % n, 0), 0).r, d = texelFetch(crownHeights, ivec3((((i + ivec2(1, 1)) % n) + n) % n, 0), 0).r;
         return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
       }
       vec2 crownAt; // where the last crownShade() read the field
@@ -1084,7 +1084,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float w = step(max(abs(p.x - crownWin.z), abs(p.y - crownWin.w)), crownWin.y + 16.0);
         w *= step(crownBox.x, q.x) * step(q.x, crownBox.z) * step(crownBox.y, q.y) * step(q.y, crownBox.w);
         w *= 1.0 - smoothstep(crownWin.y - 24.0, crownWin.y, max(abs(q.x - crownWin.z), abs(q.y - crownWin.w)));
-        float c = mix(1.0, texture2D(crownMap, (q + 0.5) / crownWin.x).r, w) - 128.0 / 255.0;
+        float c = mix(1.0, texture(crownMap, vec3((q + 0.5) / crownWin.x, 0.0)).r, w) - 128.0 / 255.0;
         float fw = max(fwidth(c), 1e-4);
         return smoothstep(-fw, fw, c);
       }
@@ -1256,7 +1256,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         else if (crowns < 1.0) {
           vec3 Es = sunRadiance * max(0.0, dot(nr, sunDir));
           vec3 lum = vec3(0.2126, 0.7152, 0.0722);
-          float full = dot(Es, lum), sky = dot(texture2D(crownLight, (crownAt + 0.5) / crownWin.x).rgb * irradianceScale, lum);
+          float full = dot(Es, lum), sky = dot(texture(crownLight, vec3((crownAt + 0.5) / crownWin.x, 0.0)).rgb * irradianceScale, lum);
           float lit = full > 1e-4 ? clamp((dot(E, lum) - sky) / full, 0.0, 1.0) : 0.0;
           E -= (1.0 - crowns) * lit * Es;
         }
