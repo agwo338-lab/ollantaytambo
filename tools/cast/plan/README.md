@@ -19,8 +19,10 @@ Mortars), which is also the example to read, `pisonay` (the Plaza del
 Pisonay and the compounds west of it), `south-rows` (the house rows at the
 southern end), `plaza-north` (the rest of the Main Plaza's lawn and the
 terraces east of it), `east-compounds` (the house compounds above those
-terraces) and `fountains` (the stair of the fountains and the long terraces
-below the high wall).
+terraces) `fountains` (the stair of the fountains and the long terraces below the
+high wall), `sacred-plaza` and `torreon` (the ground of the sacred core), and
+`intihuatana` (the terraced hill with its summit and bare granite; the example
+for terraces and rock).
 
 ## Set up
 
@@ -57,6 +59,17 @@ All coordinates are scene metres: x east, z **south**, y above sea level.
 - **Views:** step 4's side-by-side views, before the model is right, for what
   a thing is.
 
+- **Shaded ground:** `python3 tools/cast/plan/shade.py <s> <box> out.png --px 60
+  --levels` draws the cloud from above as a lit surface at 5 cm: single steps,
+  small courts, narrow treads.
+
+**Terraced slopes: let the scan draw first.** `python3 tools/cast/plan/draft.py
+<s> ring.json out.json --draw out.png` grows every patch of level ground until
+it meets the next and draws a line where two meet (10 s for the Intihuatana
+hill). It follows the walls to about 0.3 m. Straighten its corners by hand on
+`shade.py`'s plots, name the faces, add stairs, then fit. It is no help among
+houses or rubble.
+
 What the marks mean:
 
 - A line of faces with ground at two heights is a **retaining wall**; with
@@ -82,7 +95,11 @@ them. Give a point where a wall turns or another meets it.
 | `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, pitch?, note? }`. `pitch`: degrees, where the usual 55° cannot be (a very wide house). `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
 | `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below |
 | `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
-| `rocks` | bare granite: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }`, a strip beside a line, built with the scan's surface |
+| `rocks` | a wide face: `{ name, bed, step, note }`, the scan's surface over the whole face named `bed`, whose own level is let down under it, carried 1 m behind the walls round it. A strip beside a line: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }` |
+
+A third entry `"pin"` keeps a point where it is drawn: give it to a corner that
+several lines share, and to edges under 0.6 m apart, which the fit would
+confuse.
 
 A third entry `"seam"` in a point marks the segment that starts there as
 **not a wall**: the fit leaves it where it is drawn. Use it where the ring
@@ -187,6 +204,8 @@ openings, niches and pegs; `blocks`, single stones), built by
 - `python3 tools/cast/plan/ortho.py <mesh> x0,z0,x1,z1 out.png` shows one wall
   straight on at any scale; more points unroll a curved wall. Read courses and
   openings off it.
+- `python3 tools/cast/plan/facets.py <monument> <mesh>` fits the hand-drawn
+  `facets` of a carved stone (the Intihuatana) to its mesh.
 - `python3 tools/cast/plan/skirt.py <monument> <mesh>` fills in the rock under a
   wall (`skirts`) and inside it (`mounds`).
 

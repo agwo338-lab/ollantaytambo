@@ -37,7 +37,7 @@ def meet(l1, l2):
     M = np.array([l1[1], -l2[1]]).T
     return None if abs(np.linalg.det(M)) < .3 else l1[0]+l1[1]*np.linalg.solve(M, l2[0]-l1[0])[0]
 def polyline(pts, closed=False):
-    P = [np.array(p[:2], float) for p in pts]; seam = [len(p) > 2 for p in pts]; n = len(P); ns = n if closed else n-1; L = []
+    P = [np.array(p[:2], float) for p in pts]; seam = [p[2:3] == ['seam'] for p in pts]; pin = [p[2:3] == ['pin'] for p in pts]; n = len(P); ns = n if closed else n-1; L = []
     for i in range(ns):
         a, b = P[i], P[(i+1) % n]
         L.append((a, (b-a)/np.hypot(*(b-a)), None, None) if seam[i] else fit(a, b))
@@ -51,7 +51,7 @@ def polyline(pts, closed=False):
             elif A[2] is None and B[2] is None: q = p
             elif q is None or np.hypot(*(q-p)) > 1.5: q = ((A[0]+A[1]*((p-A[0])@A[1]))+(B[0]+B[1]*((p-B[0])@B[1])))/2
         else: l = A if B is None else B; q = p if l[2] is None else l[0]+l[1]*((p-l[0])@l[1])
-        out.append(q)
+        out.append(p if pin[i] else q)
     return out, [None if l[2] is None else round(l[2], 2) for l in L]
 ring, rs = polyline(K['ring'], True); lines = {}
 for k, v in K['lines'].items():
@@ -86,7 +86,7 @@ for a, b in segs(None): D.line([px(a), px(b)], fill=255, width=2)
 from scipy import ndimage as ni
 A = np.array(im); lab, n = ni.label(A == 128); area = ni.sum(np.ones_like(lab), lab, np.arange(n+1))*(R/Q)**2
 i0, j0 = round((x0+190)/R), round((z0+200)/R); G = lo[j0:j0+H, i0:i0+W]; RN = run[j0:j0+H, i0:i0+W]
-clear = ni.distance_transform_edt(A != 255)[Q//2::Q, Q//2::Q]*R/Q > .5; near = ni.binary_dilation(RN >= 4, iterations=2)
+narrow = ni.distance_transform_edt(A != 255)[Q//2::Q, Q//2::Q]*R/Q; clear = narrow > .5; near = ni.binary_dilation(RN >= 4, iterations=2)
 labc = lab[Q//2::Q, Q//2::Q]; X, Z = np.meshgrid(x0+(np.arange(W)+.5)*R, z0+(np.arange(H)+.5)*R); F = []; got = {}
 stair = np.zeros_like(clear)
 # A stair given along a fitted line's segment: straight, `offset` to the line's `against`-less side (the stair stands on the side the wall faces).
@@ -104,6 +104,7 @@ for f in K['faces']:
     got[k] = f['name']; m = (labc == k) & clear & ~near & ~stair & np.isfinite(G); h = G[m]; o = dict(name=f['name'], kind=f['kind'], at=f['at'], area=round(float(area[k]), 1))
     o.update({q: f[q] for q in ('label', 'ground') if q in f})
     if 'y' in f: o['y'] = f['y']; o['evidence'] = 'inferred'
+    if len(h) < 20 and 'y' not in f and 'slope' not in f: m = (labc == k) & (narrow > .3) & ~stair & np.isfinite(G); h = G[m] # a narrow tread: closer to its edges
     if len(h) >= 20:
         # the ground, not the plants and rubble on it: the densest 0.5 m, then its median (or plane)
         hs = np.sort(h); c = np.searchsorted(hs, hs+.5)-np.arange(len(hs)); s = hs[c.argmax()]; ok = (h >= s-.6)&(h <= s+1.1) if f.get('tilt') else (h >= s)&(h <= s+.5)

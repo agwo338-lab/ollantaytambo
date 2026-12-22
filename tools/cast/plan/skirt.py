@@ -42,7 +42,11 @@ def skirt(S):
             if m.sum() > 5: A[j, i] = np.median(o[m])
     print(S['face'], 'L', round(L, 2), 'seen', np.isfinite(A).mean().round(2)); print(np.round(A[::-1, ::2], 1))
     B = np.maximum(fill(A, S['y'][2]), S.get('least', .06)); g = S.get('smooth', 0)  # smoothed, but never behind what the scan sees by much
-    if g: B = np.maximum(ni.gaussian_filter(B, g, mode='nearest'), S.get('least', .06))
+    if g:
+        B = ni.gaussian_filter(B, g, mode='nearest')
+        # What no scan line reached is drawn evenly, not as the streaks its nearest seen places would leave.
+        away = np.clip(ni.distance_transform_edt(np.isnan(A), sampling=(S['y'][2], S['u'][2]))/.4, 0, 1)
+        B = np.maximum(B*(1-away)+ni.gaussian_filter(B, (.3/S['y'][2], .5/S['u'][2]), mode='nearest')*away, S.get('least', .06))
     S['out'] = np.round(B, 2).tolist()
 
 def mound(S):

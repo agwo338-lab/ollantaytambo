@@ -311,6 +311,7 @@ export function llaqtaParts({ area }) {
       { name: 'llaqta-ground', label: 'Terraces of Machu Picchu', article: ARTICLE, evidence: 'inferred',
         geometry: T.ground.geometry, albedo: T.ground.albedo, features: { keys, ids: T.ground.ids },
         collide: 'ground', footprint: P.ground.step * 0.4, bias: 0.05, surface: 'earth', sky: 0.5,
+        smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, // the rays' noise, which reads as blotches on a floor under a roof
         sunTexture: { texel: 0.25, k: 2, up: 0.75 } },
       { name: 'llaqta-walls', label: 'Terrace walls of Machu Picchu', article: ARTICLE, evidence: 'sourced', ...M, surface: 'stone', collide: 'solid',
         footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: 0.15, k: 2 }, smooth: { radius: 3, vertical: 0.4 } },

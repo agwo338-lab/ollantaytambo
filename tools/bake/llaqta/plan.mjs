@@ -150,9 +150,11 @@ export function planLineBeside(plan, p, n, path) {
  * A plan's bare rock ({ origin, u, n, s, o, y }: the scan's surface on a grid
  * along a line) as a mesh: broken a little between the measured points as
  * granite is, its edges run down out of sight into the ground, the stair and
- * the wall round it.
+ * the wall round it. `box` with `h` is a wide face on the scene's own grid,
+ * null outside its outline.
  */
 export function rockGeometry(r, { noise, groundAt }) {
+  if (r.box) return rockFace(r, { noise, groundAt });
   const S = subdivide(r.s), O = subdivide(r.o), at = (i, j) => {
     const [i0, fi] = S[i], [j0, fj] = O[j], g = (a, b) => r.y[Math.min(a, r.s.length - 1)][Math.min(b, r.o.length - 1)];
     const s = lerp(r.s[i0], r.s[Math.min(i0 + 1, r.s.length - 1)], fi), o = lerp(r.o[j0], r.o[Math.min(j0 + 1, r.o.length - 1)], fj);
@@ -175,6 +177,31 @@ export function rockGeometry(r, { noise, groundAt }) {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap((p) => [p.x, p.y, p.z]), 3));
+  geometry.setIndex(idx);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+function rockFace({ box, step, h }, { noise, groundAt }) {
+  const nz = h.length, nx = h[0].length, id = new Map(), P = [], idx = [], known = (i, j) => (h[j]?.[i] ?? null) !== null;
+  // Quads whose four corners are known; each split across the diagonal that bends less.
+  const cell = (i, j) => known(i, j) && known(i + 1, j) && known(i, j + 1) && known(i + 1, j + 1);
+  const point = (i, j) => {
+    const key = j * nx + i;
+    if (id.has(key)) return id.get(key);
+    const x = box[0] + i * step, z = box[1] + j * step, rim = !(cell(i, j) && cell(i - 1, j) && cell(i, j - 1) && cell(i - 1, j - 1));
+    let y = h[j][i] + 0.12 * (noise(x * 1.7, z * 1.7 + h[j][i], 71) - 0.5);
+    if (rim) y = Math.min(y, groundAt(x, z)) - 0.5;
+    P.push(x, y, z); id.set(key, P.length / 3 - 1);
+    return P.length / 3 - 1;
+  };
+  for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
+    if (!cell(i, j)) continue;
+    const a = point(i, j), b = point(i, j + 1), c = point(i + 1, j + 1), d = point(i + 1, j);
+    if (Math.abs(h[j][i] - h[j + 1][i + 1]) < Math.abs(h[j + 1][i] - h[j][i + 1])) idx.push(a, b, c, a, c, d);
+    else idx.push(a, b, d, b, c, d);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geometry.setIndex(idx);
   geometry.computeVertexNormals();
   return geometry;

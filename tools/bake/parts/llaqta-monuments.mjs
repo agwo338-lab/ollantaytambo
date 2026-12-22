@@ -25,14 +25,13 @@ import { roofLook, SCENE_FRAME } from './town.mjs';
 
 const GRANITE = values(MP_TERRACES).albedo.granite;
 const ROCK = values(TERRAIN).cover.rockGranite; // rock as it lies, crusted: darker than the dressed stone
-// One boulder, without the ledges' joints: its grain lighter than the mean,
-// dark warm crusts over about half of it in patches drawn out down the face
-// (their colours as in the outcrop pattern, src/render/bakedMaterial.js; its
-// photograph TS2 shows both).
+// One boulder, without the ledges' joints: grey granite with warm dark crusts
+// that run down the face from its head and thin out below, their edges broad
+// (photograph TS2 shows both).
 const boulder = (x, y, z) => {
-  const s = (x + z) * 0.8, crust = smooth((noise(s * 1.1, y * 0.5, 61) * 0.65 + noise(s * 3.1, y * 1.7, 62) * 0.35 - 0.38) / 0.24);
-  const a = mix3([ROCK[0] * 1.25, ROCK[1] * 1.28, ROCK[2] * 1.34], [ROCK[0] * 0.75, ROCK[1] * 0.7, ROCK[2] * 0.62], crust);
-  return scale3(a, 0.9 + 0.2 * noise(x * 4 + y * 3, z * 4 - y * 2, 63));
+  const s = (x + z) * 0.8, crust = smooth((noise(s * 0.9, y * 0.35, 61) * 0.6 + noise(s * 2.7, y * 1.2, 62) * 0.4 - 0.22) / 0.6);
+  const a = mix3([ROCK[0] * 1.14, ROCK[1] * 1.16, ROCK[2] * 1.2], [ROCK[0] * 0.86, ROCK[1] * 0.83, ROCK[2] * 0.78], crust);
+  return scale3(a, 0.93 + 0.14 * noise(x * 4 + y * 3, z * 4 - y * 2, 63));
 };
 const { thatch: [, THATCH], timber: [TIMBER, UNDER] } = values(TOWN).albedo;
 const ARTICLE = 'machu-picchu';
@@ -40,6 +39,8 @@ const DIR = `${SITE_DATA}/monuments`;
 
 const load = () => (existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8'))) : []);
 const lerp = (a, b, t) => a + (b - a) * t;
+/** Unevenness below the 12 cm at which the scan was read, a hand's breadth across. */
+const relief = (u, y) => 0.05 * (noise(u * 2.6, y * 2.2, 71) - 0.5) + 0.03 * (noise(u * 6.5, y * 5.5, 72) - 0.5);
 
 /** A grid of points (rows × columns, null where there is none) as a smooth surface; `flip` turns it over. */
 function sheet(rows, flip = false) {
@@ -63,7 +64,7 @@ function sheet(rows, flip = false) {
  * face's line at height j and u i.
  */
 function skirts(m, chain, list) {
-  const runs = chainFaces(m.chains[chain]), y0 = m.chains[chain].y0, DY = 0.18, DU = 0.19;
+  const runs = chainFaces(m.chains[chain]), y0 = m.chains[chain].y0, DY = 0.12, DU = 0.12;
   const at = (a, t) => a[Math.max(0, Math.min(a.length - 1, t))];
   const outOf = (s, u, y) => {
     const i = Math.max(0, (u - s.u[0]) / s.u[2]), j = Math.max(0, (y - s.y[0]) / s.y[2]), i0 = Math.floor(i), j0 = Math.floor(j);
@@ -79,7 +80,7 @@ function skirts(m, chain, list) {
     if (!k) columns.push((y) => point(u0, y, IN));
     for (let i = k ? 1 : 0; i <= n - (corner ? 1 : 0); i++) {
       const u = u0 + ((u1 - u0) * i) / n;
-      columns.push((y) => { const o = outOf(s, u, y); return point(u, y, o === null ? IN : o + 0.07 * (rnd(`${m.id}|${s.face}|${i}|${y.toFixed(2)}`) - 0.5)); });
+      columns.push((y) => { const o = outOf(s, u, y); return point(u, y, o === null ? IN : o + relief(u + 20 * k, y)); });
     }
     // Round the corner: out of both faces at once.
     if (corner) {
@@ -95,6 +96,23 @@ function skirts(m, chain, list) {
 /** Rock standing inside the walls: a grid of heights, null off it. */
 const mound = (s) => sheet(s.h.map((r, j) => r.map((y, i) => (y === null ? null : [s.box[0] + i * s.step, y, s.box[1] + j * s.step]))), true);
 
+/** A carved stone's facets (tools/cast/plan/facets.py), each with its own flat normal, cut small enough to carry the light. */
+function facets({ v, faces }, most = 0.22) {
+  const pos = [], split = (a, b, c) => {
+    const l = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)], k = l.indexOf(Math.max(...l));
+    if (l[k] <= most) { for (const p of [a, b, c]) pos.push(p.x, p.y, p.z); return; }
+    const [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]][k], m = p.clone().add(q).multiplyScalar(0.5);
+    split(p, m, r); split(m, q, r);
+  };
+  const P = v.map((p) => new THREE.Vector3(...p));
+  for (const f of faces) for (let i = 1; i + 1 < f.length; i++) split(P[f[0]], P[f[i]], P[f[i + 1]]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(pos.slice(0, pos.length / 3).map((_, i) => i));
+  g.computeVertexNormals();
+  return g;
+}
+
 export function llaqtaMonuments() {
   const list = load();
   if (!list.length) return [];
@@ -102,7 +120,8 @@ export function llaqtaMonuments() {
   let stones = 0;
   for (const m of list) {
     const entry = { key: `llaqta:monument:${m.id}`, label: m.label, kind: 'building', evidence: m.evidence, source: m.source, ref: `${m.ref}. ${m.note}`, pattern: 'dressed' };
-    for (const s of stonesOf(m)) {
+    if (m.facets) col.add(facets(m.facets), boulder, { ...entry, kind: 'rock', pattern: 'pecked' });
+    if (m.chains) for (const s of stonesOf(m)) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(s.pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(s.nor, 3));
