@@ -1,0 +1,580 @@
+{
+ "sector": "north-houses",
+ "label": "House compounds north of the east compounds, and the long lane",
+ "source": "cast2005",
+ "note": "Read off sheets, shaded plots, sections and cloud views. The scanners saw wall heads and outer faces; floors are seen at 2445.4 (west court and beside the lane), 2443.5 (ledge) and 2442.2 to 2441.8 (lane). The other courts are taken level with these. Seam to the east with three-doorways along the lane wall, which that sketch builds.",
+ "ring": [
+  [
+   26.583,
+   -115.441,
+   "seam"
+  ],
+  [
+   33.5,
+   -120.5,
+   "seam"
+  ],
+  [
+   40,
+   -127,
+   "seam"
+  ],
+  [
+   54,
+   -124,
+   "seam"
+  ],
+  [
+   62,
+   -121,
+   "seam"
+  ],
+  [
+   74,
+   -115,
+   "seam"
+  ],
+  [
+   80,
+   -107,
+   "seam"
+  ],
+  [
+   82.6,
+   -102.8,
+   "seam"
+  ],
+  [
+   93.8,
+   -82,
+   "seam"
+  ],
+  [
+   89,
+   -80.3,
+   "seam"
+  ],
+  [
+   79.5,
+   -81.0,
+   "seam"
+  ],
+  [
+   77.9,
+   -84.1,
+   "seam"
+  ],
+  [
+   75.6,
+   -85.9,
+   "seam"
+  ],
+  [
+   67.5,
+   -91.7,
+   "seam"
+  ],
+  [
+   60.4,
+   -88.55,
+   "seam"
+  ],
+  [
+   56.2,
+   -92.5,
+   "seam"
+  ],
+  [
+   47.3,
+   -89.1,
+   "seam"
+  ],
+  [
+   41.928,
+   -85.114,
+   "seam"
+  ]
+ ],
+ "lines": {
+  "north-terrace": [
+   [
+    33.5,
+    -120.5,
+    "seam"
+   ],
+   [
+    39.75,
+    -121.4
+   ],
+   [
+    47.5,
+    -116.1
+   ],
+   [
+    54.7,
+    -110.5
+   ],
+   [
+    57.8,
+    -113.4
+   ],
+   [
+    60,
+    -112.6,
+    "pin"
+   ],
+   [
+    65.1,
+    -104.4
+   ],
+   [
+    72,
+    -99
+   ],
+   [
+    74,
+    -100.5
+   ],
+   [
+    78.2,
+    -93.8
+   ],
+   [
+    81.5,
+    -87.5
+   ],
+   [
+    79.5,
+    -81.0
+   ]
+  ],
+  "ledge-step": [
+   [
+    60,
+    -112.6,
+    "pin"
+   ],
+   [
+    60.8,
+    -117
+   ],
+   [
+    62,
+    -121
+   ]
+  ]
+ },
+ "faces": [
+  {
+   "name": "north terrace",
+   "at": [
+    52,
+    -96
+   ],
+   "kind": "lane",
+   "y": 2445.45,
+   "label": "Courts and yards of the north compounds"
+  },
+  {
+   "name": "north ledge",
+   "at": [
+    48,
+    -118
+   ],
+   "kind": "lane",
+   "y": 2443.5,
+   "label": "Ledge below the north compounds"
+  },
+  {
+   "name": "north lane",
+   "at": [
+    78,
+    -108
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     75,
+     -110,
+     2441.9
+    ],
+    [
+     90,
+     -85,
+     2442.15
+    ]
+   ],
+   "label": "Lane below the north compounds"
+  }
+ ],
+ "houses": [
+  {
+   "id": "a",
+   "label": "House of three doorways at the north corner",
+   "corners": [
+    [
+     29.4,
+     -112.75
+    ],
+    [
+     39.75,
+     -121.4
+    ],
+    [
+     44.4,
+     -114.8
+    ],
+    [
+     34.1,
+     -107.0
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      41.5,
+      -112.8
+     ],
+     "evidence": "inferred"
+    },
+    {
+     "at": [
+      38.8,
+      -110.6
+     ],
+     "evidence": "inferred"
+    },
+    {
+     "at": [
+      36.3,
+      -108.7
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "eave": 3.0,
+   "y": 2445.5,
+   "note": "three walls stand with level heads and the south-east side is a row of piers: doorways in its gaps"
+  },
+  {
+   "id": "d",
+   "label": "Gabled house over the plaza terraces",
+   "corners": [
+    [
+     33.2,
+     -103.9
+    ],
+    [
+     37.2,
+     -106.6
+    ],
+    [
+     41.2,
+     -101.2
+    ],
+    [
+     37.2,
+     -98.2
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      39.3,
+      -103.8
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "eave": 3.3,
+   "y": 2445.5,
+   "note": "both gables stand (heads 2452); the long sides are not seen; the doorway to the court is filled in"
+  },
+  {
+   "id": "e",
+   "label": "House of two doorways to the north court",
+   "corners": [
+    [
+     55.1,
+     -108.2
+    ],
+    [
+     60,
+     -112.6
+    ],
+    [
+     65.1,
+     -104.4
+    ],
+    [
+     61.1,
+     -100.1
+    ]
+   ],
+   "doors": [
+    {
+     "at": [
+      57.0,
+      -105.6
+     ],
+     "evidence": "inferred"
+    },
+    {
+     "at": [
+      59.2,
+      -102.7
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "eave": 2.7,
+   "y": 2445.5,
+   "note": "all four walls seen in part; two gaps in the south-west wall are doorways"
+  }
+ ],
+ "free": [
+  {
+   "name": "long-wall",
+   "points": [
+    [
+     40.45,
+     -97.07
+    ],
+    [
+     53.1,
+     -108.28
+    ]
+   ],
+   "thickness": 0.9
+  },
+  {
+   "name": "passage-north",
+   "points": [
+    [
+     48.63,
+     -107.83
+    ],
+    [
+     52.66,
+     -111.21
+    ]
+   ],
+   "thickness": 0.9
+  },
+  {
+   "name": "yard-end",
+   "points": [
+    [
+     44.41,
+     -112.5
+    ],
+    [
+     47.75,
+     -115.96
+    ]
+   ],
+   "thickness": 1.0
+  },
+  {
+   "name": "passage-cross",
+   "points": [
+    [
+     45.3,
+     -105.8
+    ],
+    [
+     47.3,
+     -108.0
+    ]
+   ],
+   "thickness": 0.6,
+   "top": 2447.8
+  },
+  {
+   "name": "lane-wall-south",
+   "points": [
+    [
+     49.3,
+     -92.52
+    ],
+    [
+     56.93,
+     -96.47
+    ]
+   ],
+   "thickness": 0.7
+  },
+  {
+   "name": "corner-room-a",
+   "points": [
+    [
+     59.25,
+     -94.74
+    ],
+    [
+     63.24,
+     -97.42
+    ]
+   ],
+   "thickness": 0.7,
+   "top": 2447.4
+  },
+  {
+   "name": "corner-room-b",
+   "points": [
+    [
+     63.3,
+     -97.3
+    ],
+    [
+     61.5,
+     -99.6
+    ]
+   ],
+   "thickness": 0.7,
+   "top": 2447.4
+  },
+  {
+   "name": "ledge-end",
+   "points": [
+    [
+     44.17,
+     -89.76
+    ],
+    [
+     47.33,
+     -91.34
+    ]
+   ],
+   "thickness": 0.8
+  },
+  {
+   "name": "east-yard-wall",
+   "points": [
+    [
+     64.26,
+     -94.48
+    ],
+    [
+     72.11,
+     -98.8
+    ]
+   ],
+   "thickness": 0.7,
+   "top": 2447.4
+  },
+  {
+   "name": "gate-west",
+   "points": [
+    [
+     73.9,
+     -100.35
+    ],
+    [
+     75.7,
+     -101.5
+    ]
+   ],
+   "thickness": 0.9,
+   "top": 2444.9,
+   "note": "cross wall at the head of the lane, in three lengths with a doorway-wide gap between each"
+  },
+  {
+   "name": "gate-middle",
+   "points": [
+    [
+     76.6,
+     -102.1
+    ],
+    [
+     78.7,
+     -103.45
+    ]
+   ],
+   "thickness": 0.9,
+   "top": 2443.3
+  },
+  {
+   "name": "gate-east",
+   "points": [
+    [
+     79.6,
+     -104.05
+    ],
+    [
+     81.85,
+     -105.5
+    ]
+   ],
+   "thickness": 0.9,
+   "top": 2444.7
+  },
+  {
+   "name": "ledge-wall-a",
+   "points": [
+    [
+     55.56,
+     -114.76
+    ],
+    [
+     59.58,
+     -120.72
+    ]
+   ],
+   "thickness": 0.8,
+   "top": 2446.6
+  },
+  {
+   "name": "ledge-wall-b",
+   "points": [
+    [
+     54.34,
+     -123.89
+    ],
+    [
+     59.69,
+     -120.45
+    ]
+   ],
+   "thickness": 0.8,
+   "top": 2445.6
+  }
+ ],
+ "stairs": [
+  {
+   "name": "lane-terrace-stair",
+   "points": [
+    [
+     73.2,
+     -101.0
+    ],
+    [
+     68.2,
+     -104.9
+    ]
+   ],
+   "width": 1.2,
+   "head": 2445.45,
+   "foot": 2441.95,
+   "against": "left",
+   "note": "no stair is seen: the terrace stands 3.5 m over the lane and needs a way up beside the gate"
+  },
+  {
+   "name": "ledge-stair",
+   "points": [
+    [
+     64.6,
+     -116.6
+    ],
+    [
+     60.6,
+     -116.4
+    ]
+   ],
+   "width": 1.2,
+   "head": 2443.5,
+   "foot": 2442.0,
+   "note": "filled in: the way from the lane to the ledge"
+  }
+ ]
+}
