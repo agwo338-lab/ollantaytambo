@@ -119,6 +119,9 @@ if (box) {
     if (Number.isFinite(y) && Number.isFinite(b)) g.push(b - y);
   }
   const a = g.map(Math.abs);
+  // Among close-set houses a scan standing well over the model is a wall head, not ground (tools/cast/plan/README.md, 5).
+  const floor = g.filter((v) => v >= -1.2).map(Math.abs);
+  console.log(`ground − scan without wall heads (scan over 1.2 m above the model) over ${floor.length} cells: median |d| ${floor.length ? q(floor, 0.5).toFixed(2) : '-'} m`);
   console.log(`ground − scan (edge cells included) over ${g.length} cells: median |d| ${g.length ? q(a, 0.5).toFixed(2) : '-'} m, p10 ${g.length ? q(g, 0.1).toFixed(2) : '-'}, p90 ${g.length ? q(g, 0.9).toFixed(2) : '-'}, over 1 m ${g.length ? ((100 * a.filter((v) => v > 1).length) / g.length).toFixed(0) : '-'} %, over 3 m ${g.length ? ((100 * a.filter((v) => v > 3).length) / g.length).toFixed(0) : '-'} %`);
 }
 
