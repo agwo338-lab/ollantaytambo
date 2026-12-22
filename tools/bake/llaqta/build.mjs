@@ -853,11 +853,19 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const pts = [0, ...st.line.breaks, st.line.length].map((s) => st.line.at(s, sg * (st.w + st.sh - 0.005)));
     for (let k = 1; k < pts.length; k++) segs.push({ a: pts[k - 1], b: pts[k], tag: { stair: st.si } });
   }
+  // (Where two stairs' bands lie over each other the ground is the one's whose steps are there: along the steps' edges.)
+  for (const st of stairs) {
+    const o = stairs.some((t) => t !== st && t.box.x0 < st.box.x1 && t.box.x1 > st.box.x0 && t.box.z0 < st.box.z1 && t.box.z1 > st.box.z0);
+    if (!o) continue;
+    const S0 = [0.01, ...st.line.breaks, st.line.length - 0.01], L = S0.map((s) => st.line.at(s, -st.w)), R = S0.map((s) => st.line.at(s, st.w)), ring = [...L, ...R.reverse()];
+    for (let k = 0; k < ring.length; k++) segs.push({ a: ring[k], b: ring[(k + 1) % ring.length], tag: { stair: st.si } });
+  }
   const mesh = meshCells({
     cells: { x0: BOX.x0, z0: BOX.z0, nx: nx - 1, nz: nz - 1, step: S, used: cellOf },
     segs, ownerAt, cellOwner: (i, j) => ownerAt(X(i) + S / 2, Z(j) + S / 2), height,
-    walled: (tag, t) => {
-      if (tag.stair !== undefined) return true;
+    walled: (tag, t, ol, or) => {
+      // (A stair's own side wall closes the step beside it; where two flights cross neither has one.)
+      if (tag.stair !== undefined) return !(ol <= -2 && or <= -2);
       const e = E[tag.e], A = V[e.a], B = V[e.b];
       if (e.tags.some((x) => x.tag.cls === 'open')) return true; // something the plan does not draw stands there
       return walledAt(A.x + (B.x - A.x) * t, A.z + (B.z - A.z) * t);

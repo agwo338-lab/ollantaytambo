@@ -28,7 +28,7 @@ function clip(a, b, x0, z0, x1, z1) {
  * @param o.ownerAt (x, z) => owner id at an interior point
  * @param o.cellOwner (i, j) => owner of a cell no line crosses (its centre's)
  * @param o.height (owner, x, z) => y
- * @param o.walled (tag, t) => whether a wall stands on the line there
+ * @param o.walled (tag, t, left, right) => whether a wall stands on the line there, between those owners
  * @returns {{ pos: number[], owner: number[], tri: number[], skirts: [{ quad: [[x, y, z] × 4], owner, out: {x, z} }] }}
  */
 export function meshCells({ cells, segs, ownerAt, cellOwner, height, walled }) {
@@ -117,7 +117,7 @@ export function meshCells({ cells, segs, ownerAt, cellOwner, height, walled }) {
       // Where along the segment: for the wall test.
       const s = segs[tg.si], len2 = (s.b.x - s.a.x) ** 2 + (s.b.z - s.a.z) ** 2 || 1;
       const tm = (((A.x + B.x) / 2 - s.a.x) * (s.b.x - s.a.x) + ((A.z + B.z) / 2 - s.a.z) * (s.b.z - s.a.z)) / len2;
-      if (walled(s.tag, tm)) return;
+      if (walled(s.tag, tm, ol, or)) return;
       const hA = [height(ol, A.x, A.z), height(or, A.x, A.z)], hB = [height(ol, B.x, B.z), height(or, B.x, B.z)];
       if (Math.abs(hA[0] - hA[1]) < 0.01 && Math.abs(hB[0] - hB[1]) < 0.01) return;
       // The face of the strip looks to the lower side.
