@@ -56,27 +56,24 @@ md.renderer.rules.image = (tokens, i, options, env, self) => {
   return `<figure><a href="${e(src)}">${img}</a>${title ? `<figcaption>${e(title)}</figcaption>` : ''}</figure>\n`;
 };
 
-// The viewer's palette and motifs (src/ui/motifs.css), inlined in each page.
 const STYLE = `
-  ${readFileSync(new URL('../src/ui/motifs.css', import.meta.url), 'utf8')}
-  body { margin: 0; background: #f5efe0; color: #221a14; font: 17px/1.6 Georgia, 'Times New Roman', serif; }
-  header { background: var(--tocapu) left bottom / 80px 10px repeat-x, var(--ink); font: 13px/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: .7rem 1.2rem calc(.7rem + 10px); }
-  header a { color: var(--gold); text-decoration: none; margin-right: 1.4rem; }
+  body { margin: 0; background: #f4eee1; color: #1b1512; font: 17px/1.6 Georgia, 'Times New Roman', serif; }
+  header { background: #1b1512; color: #f1e7d4; font: 14px/1.4 system-ui, sans-serif; padding: 0 1.2rem; line-height: 40px; }
+  header a { color: inherit; text-decoration: none; margin-right: 1.2rem; }
   main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
-  h1 { font-weight: normal; font-size: 2rem; padding-bottom: .5rem; border-bottom: 4px double var(--cochineal); }
-  h2 { font-weight: normal; font-size: 1.45rem; border-bottom: 1px solid #cdbb98; margin-top: 2rem; }
-  h2::before { content: ''; display: inline-block; width: .42em; height: .42em; margin-right: .5em; vertical-align: .12em; background: var(--cochineal); transform: rotate(45deg); }
+  h1 { font-weight: normal; font-size: 2rem; border-bottom: 1px solid #c8c0b2; padding-bottom: .3rem; }
+  h2 { font-weight: normal; font-size: 1.45rem; border-bottom: 1px solid #ddd6ca; margin-top: 2rem; }
   h3 { font-size: 1.1rem; }
-  a { color: var(--cochineal); }
+  a { color: #96202a; }
   table { border-collapse: collapse; font-size: .9rem; margin: 1rem 0; }
-  th, td { border: 1px solid #cbbb9a; padding: .3rem .5rem; vertical-align: top; text-align: left; }
-  th { background: #e9ddc2; }
-  code { font-size: .88em; background: #e9ddc2; padding: 0 .2em; }
+  th, td { border: 1px solid #ccc4b6; padding: .3rem .5rem; vertical-align: top; text-align: left; }
+  th { background: #ebe5da; }
+  code { font-size: .88em; background: #ebe5da; padding: 0 .2em; }
   pre code { display: block; padding: .6rem; overflow-x: auto; }
   .footnotes { font-size: .9rem; }
   figure { margin: 1.5rem 0; }
-  figure img { display: block; width: 100%; height: auto; border: 1px solid #cdbb98; background: #fff; }
-  figcaption { font-size: .88rem; line-height: 1.45; color: #4a3f35; margin-top: .45rem; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid #ddd6ca; background: #fff; }
+  figcaption { font-size: .88rem; line-height: 1.45; color: #444; margin-top: .45rem; }
 `;
 
 /** Article slug → path under encyclopedia/, README included. */

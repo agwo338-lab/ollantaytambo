@@ -1,102 +1,108 @@
-/* The viewer's interface. Linked from index.html's head, so it is in place
-   before the start card paints. Motifs and palette: motifs.css. */
-@import './motifs.css';
+/* The viewer's interface (ART-DIRECTION.md, Interface). Linked from
+   index.html's head, so it is in place before the start card paints. */
+@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: fallback; src: url(./fonts/alegreya-sans-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: fallback; src: url(./fonts/alegreya-sans-latin-700-normal.woff2) format('woff2'); }
 
-:root { --reader: clamp(min(20rem, 100vw), 36vw, 34rem); }
+:root {
+  --black: #1b1512;     /* dark camelid fibre */
+  --ivory: #f1e7d4;     /* undyed fibre */
+  --dim: #c9bca6;
+  --cochineal: #96202a;
+  --reader: clamp(min(20rem, 100vw), 36vw, 34rem);
+}
 html, body { margin: 0; height: 100%; overflow: hidden; background: #8aa4c4; }
 canvas { display: block; }
-body { font: 14px/1.4 system-ui, sans-serif; color: var(--ivory); }
-a { color: var(--gold); }
-kbd { display: inline-block; min-width: 1.2em; padding: 0 .6em; font: 600 11px/18px system-ui, sans-serif; letter-spacing: .04em; text-align: center; color: var(--ivory); background: var(--cochineal); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
-.chip { display: inline-block; width: .8em; height: .8em; margin-right: .5em; vertical-align: -.05em; outline: 1px solid var(--ink); }
+body { font: 16px/1.3 'Alegreya Sans', system-ui, sans-serif; color: var(--ivory); }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+.chip { display: inline-block; width: .7em; height: .7em; margin-right: .5em; }
 
-/* In the scene: small plaques, one edge each. */
-#hud, #keyhint, #flyspeed, #lookat, #minimap .heading { background-color: var(--panel); }
-#hud { position: fixed; top: 12px; left: 14px; padding: 4px 12px 4px 16px; background: var(--checker) left top / 6px 6px repeat-y, var(--panel); font-variant-numeric: tabular-nums; pointer-events: none; }
-#keyhint { position: fixed; top: 44px; left: 14px; padding: 3px 10px 3px 4px; font-size: 12px; color: var(--cotton); pointer-events: none; }
-#keyhint kbd { margin-right: .5em; }
-#hud:empty, #lookat:empty { display: none; }
-#crosshair { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: var(--ivory); outline: 1px solid #0007; pointer-events: none; }
-#flyspeed { position: fixed; left: 50%; top: calc(50% + 18px); transform: translateX(-50%); padding: 2px 10px; border-bottom: 2px solid var(--cochineal); font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .4s; }
+/* In the scene: words on the picture, no boxes. The shadow is a dark rim and
+   a soft ground, enough to read over snow. */
+#hud, #keyhint, #flyspeed, #lookat, #landmarks, #minimap .heading, #map .map-title, #map .map-help {
+  color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 2px #000, 0 0 6px #0009; font-variant-numeric: lining-nums tabular-nums; pointer-events: none;
+}
+#hud { position: fixed; top: 14px; left: 18px; }
+#keyhint { position: fixed; top: 36px; left: 18px; font-size: 14px; }
+#crosshair { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #fffc; box-shadow: 0 0 2px #0008; pointer-events: none; }
+#flyspeed { position: fixed; left: 50%; top: calc(50% + 18px); transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity .4s; }
 #flyspeed.shown { opacity: 1; transition: none; }
-#lookat { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 12px 16px 5px; background: var(--waistband) center top / 16px 8px repeat-x, var(--panel); white-space: nowrap; pointer-events: none; }
-#legend { position: fixed; right: 14px; top: 236px; min-width: 8rem; padding: 14px 14px 8px; background: var(--waistband) center top / 16px 8px repeat-x, var(--panel); font-size: 13px; display: none; pointer-events: none; }
+#lookat { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); white-space: nowrap; }
+#lookat .chip { box-shadow: 0 0 2px #000; }
+#landmarks { position: fixed; inset: 0; overflow: hidden; }
+#landmarks .landmark { position: absolute; left: 0; top: 0; padding-bottom: 9px; font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity .4s; will-change: transform; }
+#landmarks .landmark::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 7px; background: #fff; box-shadow: 0 0 2px #000a; }
+#minimap { position: fixed; right: 18px; top: 16px; width: 168px; pointer-events: none; }
+#minimap canvas { width: 168px; height: 168px; border-radius: 50%; }
+#minimap .heading { margin-top: 4px; text-align: center; font-size: 14px; }
+/* The legend's colours are the ones the scene wears while it shows, so it has a ground of its own. */
+#legend { position: fixed; right: 18px; top: 220px; box-sizing: border-box; width: 168px; padding: 10px 14px 12px; background: var(--black); display: none; pointer-events: none; }
 #legend.shown { display: block; }
-#legend::before { content: 'Evidence'; display: block; margin-bottom: .3rem; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
-
-/* Place names: a small gold rhombus at the foot of each leader. */
-#landmarks { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-#landmarks .landmark { position: absolute; left: 0; top: 0; padding-bottom: 12px; font-size: 12px; letter-spacing: .06em; color: #fff; text-shadow: 0 1px 3px #000c, 0 0 2px #000; white-space: nowrap; opacity: 0; transition: opacity .4s; will-change: transform; }
-#landmarks .landmark::before { content: ''; position: absolute; left: calc(50% - 3px); bottom: 0; width: 7px; height: 7px; background: var(--gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-#landmarks .landmark::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 1px; height: 6px; background: var(--ivory); box-shadow: 0 0 2px #000a; }
-
-/* The minimap in a ring of the checkerboard. */
-#minimap { position: fixed; right: 22px; top: 20px; width: 168px; pointer-events: none; }
-#minimap::before { content: ''; position: absolute; left: -8px; top: -8px; width: 184px; height: 184px; background: var(--checker-ring) center / contain no-repeat; }
-#minimap:empty::before { display: none; }
-#minimap canvas { position: relative; width: 168px; height: 168px; border-radius: 50%; }
-#minimap .heading { width: max-content; margin: 14px auto 0; padding: 1px 10px; border-bottom: 2px solid var(--cochineal); font-size: 12px; font-variant-numeric: tabular-nums; }
-#minimap .heading:empty { display: none; }
+#legend::before { content: 'Evidence'; display: block; margin-bottom: 2px; font-weight: 700; }
 
 body.arriving > canvas { filter: brightness(.3); }
 body.drag-look canvas { cursor: grab; }
 body.drag-look canvas:active { cursor: grabbing; }
 
-/* The start card: a trapezoidal niche with double jambs, a row of tocapu
-   across its head that fills as the scene loads. */
-#overlay { position: fixed; inset: 0; display: grid; place-items: center; background: #0006; cursor: progress; }
+/* The start card: the checkerboard tunic's red yoke at the head of a length
+   of black cloth, beside the scene in its own light. --s is the tunic's
+   square: ten to the width, the yoke steps in by one a course, and the key
+   columns start on the same grid. */
+#overlay { position: fixed; inset: 0; cursor: progress; }
 #overlay.ready { cursor: pointer; }
 #overlay.hidden { display: none; }
-.card { box-sizing: border-box; width: min(44rem, 100% - 16px); max-height: calc(100vh - 16px); overflow: auto; padding: 22px 38px 18px; background: var(--niche) center / 100% 100% no-repeat; }
-.card .band { position: relative; aspect-ratio: 32; margin: 0 0 14px; }
-.card .band::before, .card .band::after { content: ''; position: absolute; inset: 0; background: var(--tocapu) left top / 25% 100%; }
-.card .band::before { opacity: .22; }
-.card .band::after { clip-path: inset(0 calc((1 - var(--load, 0)) * 100%) 0 0); }
-#overlay.ready .band::after { clip-path: none; }
-.card .project { margin: 0; font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); text-align: center; }
-.card h1 { margin: 2px 0 0; font-size: 1.55rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; text-align: center; }
-.card #moment { margin: 2px 0 14px; color: var(--cotton); text-align: center; }
-.card dl { columns: 17rem 2; column-gap: 1.6rem; margin: 0 0 12px; padding: 10px 0 6px; border-block: 1px solid #d8ac5566; }
-.card dl > div { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0 .7rem; break-inside: avoid; margin-bottom: 5px; }
-.card dt { text-align: right; color: var(--gold); white-space: nowrap; }
-.card dd { margin: 0; }
-.card .links { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 1rem; }
-.card .links p { margin: 0; }
-#status { padding: 3px 14px; background: var(--cochineal); color: var(--ivory); font-weight: 600; letter-spacing: .04em; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 100%, 0 100%); }
-#attribution { margin-top: 10px; }
-.attribution { font-size: 10.5px; line-height: 1.35; color: #ab9d84; margin: 0; }
-@media (max-height: 640px) {
-  .card { padding-top: 14px; padding-bottom: 12px; }
-  .card .band { margin-bottom: 8px; }
-  .card #moment { margin-bottom: 8px; }
-  .card dl { padding: 7px 0 2px; margin-bottom: 8px; }
-  .card dl > div { margin-bottom: 3px; }
-  #attribution { margin-top: 6px; }
+.card { --s: min(clamp(46px, 7.8vh, 72px), 10vw); position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: calc(10 * var(--s)); height: 100%; overflow: auto; background: var(--black); }
+.yoke { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 10 / 5.5; fill: #561c1e; }
+.yoke .woven { fill: var(--cochineal); clip-path: inset(0 0 calc((5 - var(--courses, 0)) / 5.5 * 100%) 0); }
+#overlay.ready .woven { clip-path: none; }
+/* One line to a course: site, moment, status. */
+.head { position: relative; flex: none; height: calc(5 * var(--s)); padding-top: calc(.5 * var(--s)); text-align: center; white-space: nowrap; }
+.head > * { height: var(--s); margin: 0; font-size: max(13px, .31 * var(--s)); line-height: var(--s); }
+.head h1 { font-size: calc(.94 * var(--s)); font-weight: 400; }
+#status { font-weight: 700; }
+.body { margin-top: auto; padding: calc(.3 * var(--s)) calc(.5 * var(--s)); font-size: max(12.5px, .267 * var(--s)); }
+.keys { display: flex; }
+.keys dl { width: calc(5 * var(--s)); margin: 0; }
+.keys dl + dl { width: calc(4 * var(--s)); }
+.keys div { display: grid; grid-template-columns: calc(1.5 * var(--s)) 1fr; padding: .1em 0; }
+.keys dl + dl div { grid-template-columns: calc(.6 * var(--s)) 1fr; }
+.keys dt { font-weight: 700; white-space: nowrap; }
+.keys dd { margin: 0; color: var(--dim); }
+.keys dl:first-child dd { padding-right: 1em; }
+.body > p { margin: .6em 0; }
+#attribution { font-size: max(11.5px, .2 * var(--s)); line-height: 1.3; color: var(--dim); }
+.attribution { display: inline; }
+@media (max-width: 459px) {
+  .body { font-size: 15px; }
+  .keys { display: block; }
+  .keys dl, .keys dl + dl { width: auto; }
+  .keys div, .keys dl + dl div { grid-template-columns: 5.5em 1fr; }
 }
+/* Until the first step inside, the scene beside the card is only a picture. */
+body.start :is(#hud, #keyhint, #landmarks, #minimap), body:has(#overlay:not(.hidden)) :is(#crosshair, #lookat) { display: none; }
 
-/* The reading panel (Q), edged like a jamb: two lines of dye. */
-#reader { position: fixed; left: 0; top: 0; bottom: 0; width: var(--reader); background: #f5efe0; box-shadow: 0 0 10px #0006; display: none; }
-#reader::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 3px; background: var(--cochineal); border-left: 1px solid var(--ink); border-right: 4px solid var(--ink); outline: 1px solid var(--gold); outline-offset: -1px; }
-#reader iframe { display: block; width: calc(100% - 8px); height: 100%; border: 0; }
-#reader-close { position: absolute; top: .4rem; right: 16px; padding: 2px 10px; border: 0; background: var(--cochineal); color: var(--ivory); font: 600 12px/1.5 system-ui, sans-serif; clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 100%, 0 100%); cursor: pointer; }
-#reader-close:hover { background: #a93a3c; }
+/* The reading panel (Q). */
+#reader { position: fixed; left: 0; top: 0; bottom: 0; width: var(--reader); background: #f4eee1; box-shadow: 0 0 10px #0006; display: none; }
+#reader iframe { display: block; width: 100%; height: 100%; border: 0; }
+#reader-close { position: absolute; top: 0; right: 0; height: 40px; padding: 0 1.2rem; border: 0; background: none; color: var(--ivory); font: inherit; cursor: pointer; }
+#reader-close:hover, #map .map-close:hover { background: var(--cochineal); }
 body.reading #reader { display: block; }
-body.reading #hud, body.reading #keyhint { left: calc(var(--reader) + 14px); }
+body.reading #hud, body.reading #keyhint { left: calc(var(--reader) + 18px); }
 body.reading #lookat { left: calc(50% + var(--reader) / 2); }
 body.reading #overlay { left: var(--reader); }
 
 /* The map (M). */
-#map { position: fixed; inset: 0; background: #7fa6c4; z-index: 20; font: 13px/1.4 system-ui, sans-serif; }
+#map { position: fixed; inset: 0; background: #7fa6c4; z-index: 20; }
 #map[hidden] { display: none; }
 #map canvas { width: 100%; height: 100%; cursor: grab; touch-action: none; }
-#map .map-title { position: absolute; left: 14px; top: 12px; box-sizing: border-box; width: 288px; padding: 8px 16px 22px; background: var(--tocapu) left bottom / 96px 12px repeat-x, var(--panel); font: 500 18px/1.3 system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; pointer-events: none; }
-#map .map-title span { display: block; font-size: 12px; letter-spacing: normal; text-transform: none; color: var(--cotton); }
-#map .map-help { position: absolute; right: 14px; bottom: 14px; padding: 4px 12px; background: var(--panel); border-bottom: 2px solid var(--cochineal); font-size: 12px; pointer-events: none; }
-#map .map-close { position: absolute; right: 12px; top: 10px; width: 34px; height: 32px; border: 0; background: var(--cochineal); color: var(--ivory); font: 20px/1 system-ui, sans-serif; clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); cursor: pointer; }
-#map .map-card { position: absolute; max-width: 248px; padding: 16px 14px 9px; background: var(--waistband) center top / 16px 8px repeat-x, var(--panel); box-shadow: 0 2px 8px #0008; }
-#map .map-card b { letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
-#map .map-card p { margin: .3rem 0 0; color: var(--cotton); }
-#map .map-card .map-here { color: #ab9d84; font-style: italic; }
+#map .map-title { position: absolute; left: 18px; top: 10px; font-size: 30px; line-height: 1.1; }
+#map .map-title span { display: block; font-size: 16px; }
+#map .map-help { position: absolute; right: 18px; bottom: 16px; font-size: 14px; }
+#map .map-close { position: absolute; right: 0; top: 0; width: 44px; height: 40px; border: 0; background: var(--black); color: var(--ivory); font: 24px/1 'Alegreya Sans', system-ui, sans-serif; cursor: pointer; }
+#map .map-card { position: absolute; box-sizing: border-box; width: 264px; padding: 12px 16px 14px; background: var(--black); font-size: 15px; }
+#map .map-card b { font-size: 20px; font-weight: 400; }
+#map .map-card p { margin: .4em 0 0; }
+#map .map-card .map-here { color: var(--dim); }
 body.mapping #overlay, body.mapping #hud, body.mapping #keyhint, body.mapping #minimap { display: none; }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

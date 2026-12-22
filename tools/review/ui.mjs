@@ -1,20 +1,20 @@
 // Screenshots of the interface's states from one page load of the viewer:
-// the start card at three window sizes (loading and ready), the readout over
+// the start card at four window sizes (loading and ready), the readout over
 // bright and dark ground with place names, look-at, legend (U), article (Q),
 // flight speed, the map (M) with a card, and an article page.
 //
-//   node tools/review/ui.mjs <outdir> [--url http://localhost:5173/]
+//   node tools/review/ui.mjs <outdir> [--url http://localhost:5173/] [--scale 1]
 //
 // Writes <state>.png; sheet.mjs lays two such folders side by side. Exits 1
 // on page errors.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { args, launch } from './lib.mjs';
+import { args, enter, launch } from './lib.mjs';
 
 const A = args();
 const [outdir] = A._;
 if (!outdir) {
-  console.error('usage: node tools/review/ui.mjs <outdir> [--url U]');
+  console.error('usage: node tools/review/ui.mjs <outdir> [--url U] [--scale N]');
   process.exit(2);
 }
 mkdirSync(outdir, { recursive: true });
@@ -23,7 +23,7 @@ url.searchParams.set('res', 'fixed');
 url.searchParams.set('site', 'ollantaytambo');
 
 const browser = await launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: Number(A.scale ?? 1) });
 const errors = [];
 page.on('pageerror', (e) => { errors.push(e.message); console.error(`page error: ${e.message}`); });
 const shot = async (name) => { await page.screenshot({ path: join(outdir, `${name}.png`), timeout: 120000 }); console.log(name); };
@@ -34,14 +34,14 @@ await page.goto(url.href, { waitUntil: 'commit' });
 await page.waitForFunction(() => /^Loading [1-9]/.test(document.getElementById('status')?.textContent ?? ''), null, { timeout: 600000, polling: 100 })
   .then(() => shot('card-loading'), () => console.warn('no loading state seen'));
 await page.waitForFunction(() => document.getElementById('overlay')?.classList.contains('ready'), null, { timeout: 600000 });
-for (const [w, h] of [[1280, 720], [1920, 1080], [900, 600]]) {
+for (const [w, h] of [[1280, 720], [1920, 1080], [900, 600], [420, 800]]) {
   await size(w, h);
   await shot(`card-${w}x${h}`);
   const over = await page.evaluate(() => { const c = document.querySelector('.card'); return { card: c.getBoundingClientRect().height, scroll: c.scrollHeight - c.clientHeight, window: innerHeight }; });
   console.log(`  card ${over.card.toFixed(0)} px of ${over.window}, scrolls ${over.scroll} px`);
 }
 await size(1280, 720);
-await page.evaluate(() => document.getElementById('overlay').classList.add('hidden'));
+await enter(page);
 
 // Stands the player at a point of the site's frame, `up` m over the ground.
 const place = async (x, z, bearing, tilt, up = 0, ms = 6000) => {

@@ -4,11 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tawantinsuyu</title>
+  <link rel="preload" href="/src/ui/fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/src/ui/fonts/alegreya-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/src/ui/style.css" />
 </head>
-<body>
+<body class="start">
   <div id="hud"></div>
-  <div id="keyhint"><kbd>Q</kbd><span>read about this place</span></div>
+  <div id="keyhint">Q: read about this place</div>
   <div id="crosshair"></div>
   <div id="flyspeed"></div>
   <div id="lookat"></div>
@@ -22,31 +24,40 @@
   </aside>
   <div id="overlay">
     <div class="card">
-      <div class="band" aria-hidden="true"></div>
-      <p class="project">Tawantinsuyu</p>
-      <h1 id="site-name"></h1>
-      <p id="moment"></p>
-      <dl>
-        <div><dt><kbd>WASD</kbd></dt><dd>Move</dd></div>
-        <div><dt><kbd>F</kbd></dt><dd>Sprint (or double-tap W)</dd></div>
-        <div><dt><kbd>Ctrl</kbd></dt><dd>Crouch</dd></div>
-        <div><dt><kbd>Mouse</kbd></dt><dd>Look</dd></div>
-        <div><dt><kbd>Space</kbd></dt><dd>Jump; double-tap to fly or to stop flying</dd></div>
-        <div><dt><kbd>Space</kbd> / <kbd>Ctrl</kbd></dt><dd>Fly up / down (Shift also sinks); flight passes through walls</dd></div>
-        <div><dt><kbd>Wheel</kbd></dt><dd>Flight speed</dd></div>
-        <div><dt><kbd>U</kbd></dt><dd>Show how each part is known</dd></div>
-        <div><dt><kbd>Q</kbd></dt><dd>Read about where you stand</dd></div>
-        <div><dt><kbd>L</kbd></dt><dd>Show or hide place names</dd></div>
-        <div><dt><kbd>M</kbd></dt><dd>Map of the Andes</dd></div>
-        <div><dt><kbd>G</kbd></dt><dd>Graphics: auto, low or high</dd></div>
-        <div><dt><kbd>Esc</kbd></dt><dd>Release mouse</dd></div>
-      </dl>
-      <div class="links">
+      <!-- In squares of the tunic: ten wide, then nine, seven, five, three, one. -->
+      <svg class="yoke" viewBox="0 0 10 5.5" aria-hidden="true">
+        <path id="yoke" d="M0 0H10V.5H9.5V1.5H8.5V2.5H7.5V3.5H6.5V4.5H5.5V5.5H4.5V4.5H3.5V3.5H2.5V2.5H1.5V1.5H.5V.5H0Z" />
+        <use class="woven" href="#yoke" />
+      </svg>
+      <div class="head">
+        <h1 id="site-name">Tawantinsuyu</h1>
+        <p id="moment"></p>
         <p id="status">Loading…</p>
-        <p><a href="encyclopedia/index.html" target="_blank">Encyclopedia</a></p>
       </div>
-      <!-- Filled from src/shared/sources.js. -->
-      <div id="attribution"></div>
+      <div class="body">
+        <div class="keys">
+          <dl>
+            <div><dt>W A S D</dt><dd>Move</dd></div>
+            <div><dt>F</dt><dd>Sprint (or double-tap W)</dd></div>
+            <div><dt>Ctrl</dt><dd>Crouch</dd></div>
+            <div><dt>Mouse</dt><dd>Look</dd></div>
+            <div><dt>Space</dt><dd>Jump; double-tap to fly or to stop flying</dd></div>
+            <div><dt>Space / Ctrl</dt><dd>Fly up / down (Shift also sinks); flight passes through walls</dd></div>
+            <div><dt>Wheel</dt><dd>Flight speed</dd></div>
+          </dl>
+          <dl>
+            <div><dt>Q</dt><dd>Read about where you stand</dd></div>
+            <div><dt>U</dt><dd>Show how each part is known</dd></div>
+            <div><dt>L</dt><dd>Show or hide place names</dd></div>
+            <div><dt>M</dt><dd>Map of the Andes</dd></div>
+            <div><dt>G</dt><dd>Graphics: auto, low or high</dd></div>
+            <div><dt>Esc</dt><dd>Release mouse</dd></div>
+          </dl>
+        </div>
+        <p><a href="encyclopedia/index.html" target="_blank">Encyclopedia</a></p>
+        <!-- Filled from src/shared/sources.js. -->
+        <div id="attribution"></div>
+      </div>
     </div>
   </div>
   <script type="module" src="/src/main.js"></script>

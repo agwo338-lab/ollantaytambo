@@ -18,7 +18,7 @@
 // before each shot, to see what one part of the scene costs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { args, launch } from './lib.mjs';
+import { args, enter, launch } from './lib.mjs';
 
 const A = args(process.argv.slice(2), ['stats', 'labels', 'readout']);
 const [file, outdir] = A._;
@@ -80,7 +80,7 @@ async function open(v) {
   if (A.stats) u.hash = 'stats';
   const t = Date.now();
   await page.goto(u.href);
-  await page.waitForFunction(() => document.getElementById('overlay')?.classList.contains('ready'), null, { timeout: 600000 });
+  await enter(page);
   await page.addStyleTag({ content: `${HIDE.join(', ')} { display: none !important; }` });
   // Each view is placed and settled at half density (quicker frames), then drawn at full.
   await page.evaluate(() => {

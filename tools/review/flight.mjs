@@ -27,7 +27,7 @@
 // summary (p50/p95/max of the intervals, the updates' mean and p95).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { args, launch } from './lib.mjs';
+import { args, enter, launch } from './lib.mjs';
 
 const A = args(process.argv.slice(2));
 const [file, out] = A._;
@@ -57,7 +57,7 @@ u.searchParams.set('res', 'fixed');
 for (const [k, v] of new URLSearchParams(A.query ?? '')) u.searchParams.set(k, v);
 const t0 = Date.now();
 await page.goto(u.href);
-await page.waitForFunction(() => document.getElementById('overlay')?.classList.contains('ready'), null, { timeout: 600000 });
+await enter(page);
 await page.addStyleTag({ content: '#overlay, #keyhint, #flyspeed { display: none !important; }' });
 console.log(`loaded ${u.href} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 const cdp = await page.context().newCDPSession(page);

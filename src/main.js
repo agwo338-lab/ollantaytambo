@@ -73,7 +73,7 @@ for (const line of attributions()) {
   const el = document.createElement('p');
   el.className = 'attribution';
   el.textContent = line;
-  document.getElementById('attribution').append(el);
+  document.getElementById('attribution').append(el, ' ');
 }
 // The scenes: the site, or its whole region (src/world.js). The moment to
 // show: ?moment=<id>, else the first the bake wrote.
@@ -109,8 +109,8 @@ const spawn = world.spawnOf(SITE.id);
 try {
   await world.start((f) => {
     status.textContent = `Loading ${Math.round(f * 100)}%`;
-    // The start card's row of tocapu fills a square at a time.
-    document.getElementById('overlay').style.setProperty('--load', Math.floor(f * 32) / 32);
+    // The start card's yoke is woven course by course.
+    document.getElementById('overlay').style.setProperty('--courses', Math.floor(f * 5));
   }, spawn);
 } catch (err) {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
@@ -233,6 +233,7 @@ const overlay = document.getElementById('overlay');
 overlay.addEventListener('click', () => controls.engage());
 controls.onActiveChange = (active, dragMode) => {
   overlay.classList.toggle('hidden', active || andesMap.open);
+  if (active) document.body.classList.remove('start');
   document.body.classList.toggle('drag-look', active && dragMode);
   if (!active && dragMode) status.textContent = 'Click to continue (drag to look)';
 };
@@ -343,7 +344,7 @@ function updateReader(now) {
 function toggleReader() {
   if (reader.open) reader.close();
   else reader.show(articleAt(player.position), true);
-  keyHint.lastElementChild.textContent = reader.open ? 'close article' : 'read about this place';
+  keyHint.textContent = reader.open ? 'Q: close article' : 'Q: read about this place';
 }
 document.getElementById('reader-close').addEventListener('click', toggleReader);
 

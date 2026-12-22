@@ -193,10 +193,10 @@ export function createMinimap(el) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.beginPath();
       ctx.arc(R, R, R - dpr, 0, Math.PI * 2);
-      ctx.strokeStyle = '#d8ac55';
+      ctx.strokeStyle = '#f1e7d4';
       ctx.lineWidth = 1.5 * dpr;
       ctx.stroke();
-      ctx.font = `600 ${12 * dpr}px system-ui, sans-serif`;
+      ctx.font = `700 ${14 * dpr}px 'Alegreya Sans', system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (const [letter, at] of LETTERS) {
@@ -206,7 +206,7 @@ export function createMinimap(el) {
         ctx.lineWidth = 3 * dpr;
         ctx.strokeStyle = '#000b';
         ctx.strokeText(letter, lx, ly);
-        ctx.fillStyle = letter === 'N' ? '#f2c766' : '#f0e6cf';
+        ctx.fillStyle = '#fff';
         ctx.fillText(letter, lx, ly);
       }
 

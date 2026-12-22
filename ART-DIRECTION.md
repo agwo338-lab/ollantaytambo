@@ -65,3 +65,18 @@ labelled as such, so the two never blur.
 - The encyclopedia carries the argument; the scene carries the picture.
   Fills are described there too, as reconstruction, with the comparative
   evidence they rest on.
+- One Inca form, shown once, large and exact: the red stepped yoke of the
+  black-and-white checkerboard tunic, at the head of the start card. It is
+  drawn to the count of Met 2017.674 (87 × 76.5 cm, 1400–1535; Met 2018.5 is
+  the same design in small): ten squares to the width, nine whole and a half
+  at each side, the yoke stepping in by one square a course to a single one
+  on the axis. Guaman Poma draws the tunic on officials and soldiers (pp. 196,
+  1163). The card's cloth is plain black: the squares themselves are left out.
+- Three colours, sampled from the photograph of that tunic and so
+  display values, not reflectances: black-brown and undyed ivory fibre, and
+  cochineal red, which is only ever a field or a small square, never text on
+  black. The encyclopedia's links are the same red on ivory.
+- Everything else is type (Alegreya Sans, `src/ui/fonts/`) and spacing. Words
+  over the scene have a shadow and no box; the evidence legend and the map's
+  card have a plain black ground. No borders, patterns, bevels or gold, no
+  chakana, and no tocapu, which at the size of an interface turns to noise.
