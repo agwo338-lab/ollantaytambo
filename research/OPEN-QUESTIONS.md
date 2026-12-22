@@ -533,3 +533,9 @@ history), **dropped**.
 | MP275 | The cross wall at the head of that lane, in three lengths: a gateway | north-houses plan (log 2026-12-22) | open | built as scanned |
 | MP276 | Court and floor levels of the compounds north of the east compounds, and how the lane reached them | north-houses plan (log 2026-12-22) | open | one level at 2,445.45 m; stairs inferred |
 | MP277 | The two walls on the ledge north of those compounds: a ruined house or a yard | north-houses plan (log 2026-12-22) | open | built as free walls |
+| MP310 | Measured shape, size and footing of the Sacred Rock and of the masonry base it stands on | north-lawn | open | not drawn; the scan has only its crest, about 7 m long, to 2442.7 m |
+| MP311 | How one passed from the northern lawns up to the Sacred Rock's court, and between the lawns | north-lawn | open | no steps seen on most walls; two short stairs inferred |
+| MP312 | Courses of the terrace walls in the scan's shadow, and the jog near (-20, -130) | north-lawn | open | carried straight |
+| MP313 | Floor level and paving of the court of the Sacred Rock | north-lawn | open | 2438.6 m from few returns |
+| MP314 | The window or niche in the south-west end wall of the western house (about 0.5 by 0.9 m, sill about 2440 m), and whether there are others | north-lawn | open | not drawn |
+| MP315 | Whether the bank below the upper walk (about (0, -130)) is a fallen wall | north-lawn | open | drawn as an earth bank between walls |
