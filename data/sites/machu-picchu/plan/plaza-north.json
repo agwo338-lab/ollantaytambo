@@ -90,7 +90,7 @@
   ]
  },
  "lines": {
-  "north-bench": {
+  "north-bench-front": {
    "points": [
     [15.31, -109.037],
     [16.3, -107.382],
@@ -226,7 +226,7 @@
    "seen": [null],
    "faces": [null]
   },
-  "bastion": {
+  "bastion-wall": {
    "points": [
     [0.531, -88.213],
     [3.166, -87.213],

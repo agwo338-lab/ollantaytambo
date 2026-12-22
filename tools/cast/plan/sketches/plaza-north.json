@@ -184,7 +184,7 @@
   ]
  ],
  "lines": {
-  "north-bench": [
+  "north-bench-front": [
    [
     15.2,
     -109.3
@@ -376,7 +376,7 @@
     -56.0
    ]
   ],
-  "bastion": [
+  "bastion-wall": [
    [
     0.3,
     -88.3

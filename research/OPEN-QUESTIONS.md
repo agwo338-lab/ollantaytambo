@@ -417,6 +417,11 @@ history), **dropped**.
 | MP202 | Niches of the Plaza del Pisonay's east wall: the scan shows about 7 on the north stretch (spacing 1.4 m, sill 2429.1) and about 8 on the south (spacing 1.9 m); their count and form, from photographs or a measured drawing | pisonay plan (log 2026-12-21) | open | not built: free walls carry no openings |
 | MP203 | The west sides and doorways of the two northern houses of the compounds (round 66,44 and 73,49) and the north end of the middle wall (72..77, 30..44) | pisonay plan (log 2026-12-21) | open | doorways inferred |
 | MP204 | The stairs at the south end of the passage (x 89..97, z 69..76): the scan shows two flights, the model's OpenStreetMap stair runs elsewhere; how they connect | pisonay plan (log 2026-12-21) | open | south of the plan's ring |
+| MP205 | The low wall with regular gaps at the north-east of the Main Plaza (x 16.5..23.7, z -107..-94.5): what the gaps are (the scan shows them open to the top, about 0.6 m wide) and the wall's east face, which the scan does not see | plaza-north plan (log 2026-12-21) | open | built as three free walls, thickness from one cut |
+| MP206 | West side of the Main Plaza's north end (x -12..2, z -112..-30): the builder's old rules set the terrace walls 2 to 3 m off the scan and level ground to the plaza beyond them; the north-west corner's rock mound (about -4,-106, to 2440) | plaza-north plan (log 2026-12-21) | open | plaza-north takes one tread and the raised platform; the rest needs its own plan |
+| MP207 | The low bench below the east terraces (x 19..33, z -96..-83): its surface runs from about 2437.6 to 2438.8 with fallen stone; level built ground under rubble, or a slope or steps | plaza-north plan (log 2026-12-21) | open | built flat at 2438.15 |
+| MP208 | Loose stones on the plaza's north and east edges, among them a long block on the lawn (18.6,-98.9 to 20,-96.6, 0.75 m high): in place in 1520, fallen later, or stored | plaza-north plan (log 2026-12-21) | open | only the long block is drawn, as a low wall |
+| MP209 | The small raised bench at the plaza's north-east corner (x 15..20, z -111..-107, 2437.45): how far south it runs behind the low wall, where the scan is in shadow | plaza-north plan (log 2026-12-21) | open | south edge inferred |
 
 ## Slopes and surface (Urubamba corridor)
 
