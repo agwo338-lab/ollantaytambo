@@ -1,0 +1,14 @@
+{
+ "site": "machu-picchu",
+ "note": "The stair of the fountains and the long terraces below the high wall",
+ "views": [
+  {"name": "f-above", "x": 122, "z": 112, "up": 28, "look": [103, 82]},
+  {"name": "f-strip-above", "x": 108, "z": 88, "up": 14, "look": [103, 70]},
+  {"name": "f-stair-foot", "x": 112.5, "z": 70.8, "up": 1.6, "look": [100, 74], "lookUp": 4},
+  {"name": "f-stair-head", "x": 101.5, "z": 73.6, "up": 2.2, "look": [112, 70.5]},
+  {"name": "f-bench", "x": 101, "z": 82, "up": 1.6, "look": [108, 105], "lookUp": 1.2},
+  {"name": "f-terrace-c", "x": 113, "z": 100, "up": 1.6, "look": [103, 74], "lookUp": 4},
+  {"name": "f-seam", "x": 99, "z": 60, "up": 6, "look": [103, 72], "lookUp": -1},
+  {"name": "f-upper-flight", "x": 99, "z": 79, "up": 3, "look": [92, 71], "lookUp": 0.5}
+ ]
+}

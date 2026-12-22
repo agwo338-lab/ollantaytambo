@@ -1,0 +1,954 @@
+{
+ "sector": "fountains",
+ "label": "The stair of the fountains and the long terraces below the high wall",
+ "source": "cast2005",
+ "note": "Read off sheet.py's sheets, shaded height plots of the cloud (5 to 25 cm cells) and vertical cuts (scene metres, x east, z south). Four treads descend east below the high wall: a narrow bench at 2431.4 at its foot, then 2429.8 to 2429.2, 2427.3 to 2426.75 and 2424 (2422 to 2422.5 south of the cross wall); the south wall climbs beside them in three steps of head (2430.5, 2428.5, 2427.6). North of their ends one straight stair (12.9 m, 2431 down to 2423) runs ENE, with a short flight from the west onto its head; along its north side a row of small courts steps down from 2431.75 to 2423.6, their levels read on the returns round each. Rectangular voids in the courts, where the scan saw no floor, are where the basins and their channels are expected (a later stage; not drawn except the diamond-shaped enclosure's): about x 99.7..100.9, z 71.4..72.5; x 102.5..103.6, z 71..72.2; x 106.7..107.7, z 68..69.3; x 103.8..105.3, z 67.6..69.0. No spout or channel is resolved. Inferred: the floor of the diamond-shaped basin (2426.2), the levels of the courts the fit marks inferred (read off a few returns, not off open ground), the ground of the north corner, and the unseen walls marked not-on-a-face by the fit (short returns between courts, the bench's north end, the head landing's edges, the lines across the stair). Not drawn: low ridges and a stone box on the middle terraces (about x 111..115, z 101..107), the lattice the scan shows along the bench at the high wall's foot (a modern fitting), bushes, the rounded boulder at x 121, z 98, and the houses east of the terraces. The diamond enclosure's north corner reaches into the Pisonay plan (about x 104.2, z 66.8), which this plan does not change.",
+ "ring": [
+  [
+   108.0,
+   65.0,
+   "seam"
+  ],
+  [
+   106.0,
+   67.0,
+   "seam"
+  ],
+  [
+   103.416,
+   67.666,
+   "seam"
+  ],
+  [
+   97.385,
+   69.105,
+   "seam"
+  ],
+  [
+   96.482,
+   69.894,
+   "seam"
+  ],
+  [
+   94.6,
+   71.2,
+   "seam"
+  ],
+  [
+   93.0,
+   71.8,
+   "seam"
+  ],
+  [
+   92.8,
+   72.9
+  ],
+  [
+   95.6,
+   75.6
+  ],
+  [
+   96.9,
+   76.0
+  ],
+  [
+   108.1,
+   105.0
+  ],
+  [
+   109.9,
+   110.9,
+   "seam"
+  ],
+  [
+   112.4,
+   110.7
+  ],
+  [
+   116.5,
+   106.9
+  ],
+  [
+   120.7,
+   103.2
+  ],
+  [
+   122.9,
+   101.2,
+   "seam"
+  ],
+  [
+   120.2,
+   99.0,
+   "seam"
+  ],
+  [
+   118.8,
+   93.5,
+   "seam"
+  ],
+  [
+   119.5,
+   88.0,
+   "seam"
+  ],
+  [
+   117.2,
+   81.8,
+   "seam"
+  ],
+  [
+   118.8,
+   77.8
+  ],
+  [
+   116.5,
+   78.2
+  ],
+  [
+   114.4,
+   75.4
+  ],
+  [
+   111.7,
+   72.2,
+   "seam"
+  ],
+  [
+   111.3,
+   70.3
+  ],
+  [
+   111.4,
+   67.0,
+   "seam"
+  ],
+  [
+   111.0,
+   66.3,
+   "seam"
+  ]
+ ],
+ "lines": {
+  "stair-north": [
+   [
+    99.0,
+    73.4,
+    "seam"
+   ],
+   [
+    101.729,
+    72.904,
+    "seam"
+   ],
+   [
+    104.133,
+    72.351,
+    "seam"
+   ],
+   [
+    107.636,
+    71.212,
+    "seam"
+   ],
+   [
+    110.475,
+    70.1,
+    "seam"
+   ],
+   [
+    111.128,
+    70.258,
+    "seam"
+   ]
+  ],
+  "stair-south": [
+   [
+    98.9,
+    75.15,
+    "seam"
+   ],
+   [
+    101.347,
+    74.23,
+    "seam"
+   ],
+   [
+    104.911,
+    73.584,
+    "seam"
+   ],
+   [
+    108.417,
+    72.759,
+    "seam"
+   ],
+   [
+    112.229,
+    71.757,
+    "seam"
+   ]
+  ],
+  "stair-head": [
+   [
+    99.0,
+    73.4,
+    "seam"
+   ],
+   [
+    98.9,
+    75.15,
+    "seam"
+   ]
+  ],
+  "bench-edge": [
+   [
+    98.9,
+    75.15
+   ],
+   [
+    110.0,
+    106.0
+   ],
+   [
+    111.9,
+    110.75
+   ]
+  ],
+  "edge-bc": [
+   [
+    101.55,
+    74.55
+   ],
+   [
+    109.2,
+    90.0
+   ],
+   [
+    115.7,
+    103.8
+   ],
+   [
+    117.0,
+    106.45
+   ]
+  ],
+  "edge-cd": [
+   [
+    105.0,
+    73.8
+   ],
+   [
+    116.1,
+    92.0
+   ],
+   [
+    118.3,
+    96.0
+   ],
+   [
+    120.2,
+    99.0
+   ]
+  ],
+  "c-mid": [
+   [
+    109.2,
+    90.0,
+    "seam"
+   ],
+   [
+    113.0,
+    87.3,
+    "seam"
+   ]
+  ],
+  "cross-wall": [
+   [
+    118.8,
+    77.8
+   ],
+   [
+    111.9,
+    85.1
+   ]
+  ],
+  "bench-n": [
+   [
+    96.794,
+    75.968,
+    "seam"
+   ],
+   [
+    98.9,
+    75.15,
+    "seam"
+   ]
+  ],
+  "upper-foot": [
+   [
+    97.397,
+    73.763,
+    "seam"
+   ],
+   [
+    96.794,
+    75.968,
+    "seam"
+   ]
+  ],
+  "head-ne": [
+   [
+    96.482,
+    69.894
+   ],
+   [
+    98.2,
+    72.35
+   ],
+   [
+    99.0,
+    73.4
+   ]
+  ],
+  "head-sw": [
+   [
+    99.0,
+    73.4
+   ],
+   [
+    97.3,
+    74.2
+   ],
+   [
+    95.0,
+    71.0
+   ],
+   [
+    94.6,
+    71.2
+   ]
+  ],
+  "a-east": [
+   [
+    98.36,
+    69.1
+   ],
+   [
+    99.55,
+    71.45
+   ],
+   [
+    100.1,
+    73.1
+   ]
+  ],
+  "a-a2": [
+   [
+    98.2,
+    72.35
+   ],
+   [
+    99.55,
+    71.45
+   ]
+  ],
+  "b-b2": [
+   [
+    99.55,
+    71.45
+   ],
+   [
+    100.8,
+    71.25
+   ],
+   [
+    101.9,
+    70.45
+   ]
+  ],
+  "b-c": [
+   [
+    100.9,
+    68.36
+   ],
+   [
+    101.9,
+    70.45
+   ]
+  ],
+  "b2-c2": [
+   [
+    100.8,
+    71.25
+   ],
+   [
+    101.7,
+    72.82
+   ]
+  ],
+  "c-c2": [
+   [
+    101.9,
+    70.45
+   ],
+   [
+    102.45,
+    70.9
+   ],
+   [
+    102.8,
+    72.65
+   ]
+  ],
+  "c-c3": [
+   [
+    102.45,
+    70.9
+   ],
+   [
+    103.6,
+    70.65
+   ]
+  ],
+  "c-east": [
+   [
+    103.1,
+    68.75
+   ],
+   [
+    103.95,
+    70.3
+   ],
+   [
+    103.6,
+    70.65
+   ]
+  ],
+  "c3-east": [
+   [
+    103.6,
+    70.65
+   ],
+   [
+    104.1,
+    72.25
+   ]
+  ],
+  "diamond-w": [
+   [
+    103.42,
+    67.67
+   ],
+   [
+    103.1,
+    68.75
+   ],
+   [
+    104.75,
+    69.7
+   ],
+   [
+    106.0,
+    68.2
+   ],
+   [
+    105.1,
+    67.23
+   ]
+  ],
+  "court-n": [
+   [
+    106.0,
+    68.2
+   ],
+   [
+    107.15,
+    67.75
+   ],
+   [
+    108.1,
+    67.3
+   ],
+   [
+    108.7,
+    66.4
+   ],
+   [
+    111.0,
+    66.3
+   ]
+  ],
+  "e-f": [
+   [
+    107.15,
+    67.75
+   ],
+   [
+    107.65,
+    69.5
+   ],
+   [
+    107.6,
+    71.1
+   ]
+  ],
+  "f-g": [
+   [
+    108.1,
+    67.3
+   ],
+   [
+    108.95,
+    69.65
+   ],
+   [
+    107.65,
+    69.5
+   ]
+  ],
+  "g-h": [
+   [
+    108.1,
+    67.3
+   ],
+   [
+    110.1,
+    68.0
+   ],
+   [
+    109.9,
+    69.6
+   ],
+   [
+    108.95,
+    69.65
+   ]
+  ],
+  "h-s": [
+   [
+    109.9,
+    69.6
+   ],
+   [
+    109.9,
+    70.3
+   ]
+  ]
+ },
+ "faces": [
+  {
+   "name": "head",
+   "at": [
+    96.4,
+    70.9
+   ],
+   "kind": "pad",
+   "y": 2431.75
+  },
+  {
+   "name": "stair-head-landing",
+   "at": [
+    98.9,
+    74.5
+   ],
+   "kind": "lane",
+   "y": 2431.0
+  },
+  {
+   "name": "court-a",
+   "at": [
+    97.6,
+    70.5
+   ],
+   "kind": "lane"
+  },
+  {
+   "name": "court-a2",
+   "at": [
+    99.0,
+    72.6
+   ],
+   "kind": "lane",
+   "y": 2430.4
+  },
+  {
+   "name": "court-b",
+   "at": [
+    100.0,
+    69.6
+   ],
+   "kind": "lane"
+  },
+  {
+   "name": "court-b2",
+   "at": [
+    100.6,
+    72.2
+   ],
+   "kind": "lane",
+   "y": 2429.65
+  },
+  {
+   "name": "court-c",
+   "at": [
+    102.3,
+    69.5
+   ],
+   "kind": "lane"
+  },
+  {
+   "name": "court-c2",
+   "at": [
+    102.0,
+    71.8
+   ],
+   "kind": "lane",
+   "y": 2428.2
+  },
+  {
+   "name": "court-c3",
+   "at": [
+    103.2,
+    71.6
+   ],
+   "kind": "lane",
+   "y": 2427.9
+  },
+  {
+   "name": "diamond",
+   "at": [
+    104.4,
+    68.4
+   ],
+   "kind": "pad",
+   "y": 2426.2
+  },
+  {
+   "name": "court-e",
+   "at": [
+    106.0,
+    70.3
+   ],
+   "kind": "lane"
+  },
+  {
+   "name": "court-f",
+   "at": [
+    107.8,
+    68.7
+   ],
+   "kind": "lane",
+   "y": 2424.9
+  },
+  {
+   "name": "court-g",
+   "at": [
+    109.2,
+    68.6
+   ],
+   "kind": "lane",
+   "y": 2424.3
+  },
+  {
+   "name": "court-h",
+   "at": [
+    110.5,
+    67.3
+   ],
+   "kind": "lane",
+   "y": 2423.6
+  },
+  {
+   "name": "court-low",
+   "at": [
+    108.5,
+    70.2
+   ],
+   "kind": "lane",
+   "y": 2423.8
+  },
+  {
+   "name": "north-corner",
+   "at": [
+    107.4,
+    66.6
+   ],
+   "kind": "lane",
+   "y": 2425.3
+  },
+  {
+   "name": "bench",
+   "at": [
+    104.0,
+    90.0
+   ],
+   "kind": "tread"
+  },
+  {
+   "name": "terrace-b",
+   "at": [
+    108.5,
+    90.0
+   ],
+   "kind": "tread",
+   "tilt": true
+  },
+  {
+   "name": "terrace-c",
+   "at": [
+    108.5,
+    80.0
+   ],
+   "kind": "tread",
+   "tilt": true
+  },
+  {
+   "name": "terrace-c-south",
+   "at": [
+    113.0,
+    95.0
+   ],
+   "kind": "tread",
+   "tilt": true
+  },
+  {
+   "name": "terrace-d",
+   "at": [
+    110.0,
+    77.0
+   ],
+   "kind": "tread",
+   "tilt": true
+  },
+  {
+   "name": "terrace-d-south",
+   "at": [
+    116.0,
+    87.0
+   ],
+   "kind": "tread",
+   "y": 2422.5
+  },
+  {
+   "name": "stair-corridor",
+   "at": [
+    105.0,
+    72.9
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     99.2,
+     74.3,
+     2430.9
+    ],
+    [
+     111.0,
+     71.3,
+     2422.8
+    ]
+   ]
+  },
+  {
+   "name": "upper-stair",
+   "at": [
+    95.0,
+    73.5
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     93.6,
+     72.9,
+     2433.4
+    ],
+    [
+     96.8,
+     75.1,
+     2431.5
+    ]
+   ]
+  }
+ ],
+ "houses": [],
+ "free": [
+  {
+   "name": "diamond-rim-s",
+   "points": [
+    [
+     103.1,
+     68.75
+    ],
+    [
+     104.75,
+     69.7
+    ]
+   ],
+   "on": "diamond-w",
+   "toward": [
+    104.3,
+    68.5
+   ],
+   "thickness": 0.35,
+   "top": 2426.8
+  },
+  {
+   "name": "diamond-rim-e",
+   "points": [
+    [
+     104.75,
+     69.7
+    ],
+    [
+     106.0,
+     68.2
+    ]
+   ],
+   "on": "diamond-w",
+   "toward": [
+    104.3,
+    68.5
+   ],
+   "thickness": 0.35,
+   "top": 2426.8
+  },
+  {
+   "name": "diamond-rim-n",
+   "points": [
+    [
+     106.0,
+     68.2
+    ],
+    [
+     105.1,
+     67.23
+    ]
+   ],
+   "on": "diamond-w",
+   "toward": [
+    104.3,
+    68.5
+   ],
+   "thickness": 0.35,
+   "top": 2426.8
+  },
+  {
+   "name": "high-wall",
+   "points": [
+    [
+     96.9,
+     76.0
+    ],
+    [
+     108.1,
+     105.0
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    101,
+    92
+   ],
+   "thickness": 0.6,
+   "top": 2434.65,
+   "inset": -0.04
+  },
+  {
+   "name": "south-wall-a",
+   "points": [
+    [
+     112.4,
+     110.7
+    ],
+    [
+     116.5,
+     106.9
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    112,
+    106
+   ],
+   "thickness": 0.9,
+   "top": 2430.5
+  },
+  {
+   "name": "south-wall-b",
+   "points": [
+    [
+     116.5,
+     106.9
+    ],
+    [
+     120.7,
+     103.2
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    115,
+    104
+   ],
+   "thickness": 0.9,
+   "top": 2428.5
+  },
+  {
+   "name": "south-wall-c",
+   "points": [
+    [
+     120.7,
+     103.2
+    ],
+    [
+     122.9,
+     101.2
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    119,
+    101
+   ],
+   "thickness": 0.9,
+   "top": 2427.6
+  }
+ ],
+ "stairs": [
+  {
+   "name": "fountain-stair",
+   "points": [
+    [
+     111.3,
+     71.2
+    ],
+    [
+     105.0,
+     72.95
+    ],
+    [
+     98.8,
+     74.3
+    ]
+   ],
+   "width": 1.3,
+   "head": 2431.0
+  },
+  {
+   "name": "upper-flight",
+   "points": [
+    [
+     96.9,
+     75.2
+    ],
+    [
+     93.4,
+     72.8
+    ]
+   ],
+   "width": 1.3,
+   "head": 2433.45
+  }
+ ]
+}
