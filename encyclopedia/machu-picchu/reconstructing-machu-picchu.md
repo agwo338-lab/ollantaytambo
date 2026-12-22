@@ -23,7 +23,7 @@ those terraces, the Group of the Mortars, the Plaza del Pisonay, the stair of
 the fountains, the house rows at the southern end, the Sacred Plaza and the Torreón with
 their temples, the Intihuatana hill, and the agricultural terraces with the
 storehouses and the Guardhouse. In the current
-build, 535 of the 733 levelled faces carry a level measured by the scan.
+build, 557 of the 734 levelled faces carry a level measured by the scan.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
 
@@ -437,18 +437,21 @@ of grass, 2.30 ha of banks, 0.14 ha of rock and 0.02 ha of lanes.
 
 ![Plan of the llaqta, its walls coloured by what placed each line and its ground by what set each level](figures/llaqta-sources.svg "Figure 2. The source plan of the current build. Walls are coloured by what placed their line (OpenStreetMap, the scan, a line fitted to a step in the scan, a design tie-break, a closure, the hillside and rock rules, or an outline of a platform or plaza); faces and hillside by what set their level. Shares are of the built wall and of the area inside the site's outline. The bake draws the plan from the build itself, so it changes with the model.")
 
-Of the 11.6 km of built wall, 32 % follows an OpenStreetMap trace, 31 % a
-wall or edge read from the scan and 5 % a line fitted to a step in the scan;
-11 % is the outline of a building platform or plaza, 13 % a closure drawn by
-the network, 7 % a cut, return or rock wall set by the hillside and rock
-rules, and 1 % a line chosen by a design tie-break. Of the 11.5 ha inside the
-site's outline, 28 % carries a level measured by the scan and 17 % is
-hillside on the scan's own ground; 3 % is levelled by the design rules,
-2 % by single corrections, 19 % takes the elevation model's shape in the
-scan's holes, 2 % is rock and banks, 2 % stairs, and 27 % lies beyond the worked plan, on the elevation
-model moved onto the scan.
+Of the 15.2 km of built wall, 65 % follows a wall or edge read from the scan,
+12 % an OpenStreetMap trace and 3 % a line fitted to a step in the scan; 7 %
+is the outline of a building platform or plaza, 8 % a closure drawn by the
+network, 5 % a cut, return or rock wall set by the hillside and rock rules,
+and under 1 % a line chosen by a design tie-break. The outline of the works is
+OpenStreetMap's, grown round the redrawn areas it cuts through. Of the 12.0 ha
+inside it, 37 % carries a level measured by the scan and 12 % is hillside on
+the scan's own ground; 2 % is levelled by the design rules, 5 % by single
+corrections, 17 % takes the elevation model's shape in the scan's holes, 2 %
+is rock and banks, 1 % stairs, and 25 % lies beyond the worked plan, on the
+elevation model moved onto the scan.
 
-Measured against the scan, the built ground lies within 0.31 m of the scan's
+The levels of the faces lie within 0.08 m of the scan's at the median. The
+figures that follow are of the build before the agricultural terraces were
+redrawn. Measured against the scan, the built ground lies within 0.31 m of the scan's
 ground cells at the median (28,414 cells; 10 % of them more than 1.0 m above
 the scan and 10 % more than 1.5 m below), from 0.15 m in the Sacred Plaza
 sector to 0.68 m in the southern group. The 68 building floors and plazas the
