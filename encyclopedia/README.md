@@ -19,6 +19,7 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 ### Machu Picchu
 - [Machu Picchu](machu-picchu/machu-picchu.md)
 - [Inca Trail to Machu Picchu](machu-picchu/inca-trail.md)
+- [Water works of Machu Picchu](machu-picchu/water-works-of-machu-picchu.md)
 - [Reconstructing Machu Picchu](machu-picchu/reconstructing-machu-picchu.md)
 
 ### Inca towns and building

@@ -200,8 +200,8 @@ the Plaza del Pisonay, holds the stair beside the fountains with the small
 courts along it, the heads of the long terraces below the high wall, and the
 short flight up to the plaza. Its levels lie within 0.08 m of the scan's and
 its ground within 0.10 m. The floors of the fountains' basins are hidden from
-the scan; one basin is sunk, to an inferred depth, and the channels and the
-water are not built.
+the scan; how they and the channels between them are drawn is described in
+[Water works of Machu Picchu](water-works-of-machu-picchu.md).
 
 The seventh area, 0.09 ha, is the Sacred Plaza with the ground its temples
 stand on, the house on its south side and the two curved walls that hold it up
