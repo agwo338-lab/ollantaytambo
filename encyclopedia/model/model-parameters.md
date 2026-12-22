@@ -755,6 +755,52 @@ surface reflectances in red, green and blue.
 | Urban platform and terrace walls: riser (median, p10, p90) | (3.42, 2.07, 4.73) m | Measured[^cast2005] | 94 walls with coverage of 30 % or more; the current model gives 2.1 m (0.9-3.8 m) on all measured walls, so its steps are too low by about a metre and a half. |
 | Intihuatana hill: riser of the terrace wall on its east flank (OSM ways 1460878298, 1460878299) | 4.8 m | Measured[^cast2005] | 4.74 and 4.81 m (44 and 41 stations). The 2009 measurement (2.25 m) came from the mesh placed a half turn wrong. The current model gives 1.58 m. |
 
+## Masonry: Machu Picchu
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Stone maps: length and height of the tile | (9.6, 3.2) m | Modelling choice | Each kind of masonry is one periodic map, repeating along a wall every 9.6 m from an offset of the wall's own and every 3.2 m up. |
+| Stone maps: texels of the tile | (1536, 512) texels | Modelling choice | 6.25 mm a texel; three kinds of 1536 × 512 RGBA with their mipmaps take 12.6 MB of graphics memory. |
+| Stone maps: greatest slope of a face stored | 1.4 m/m | Modelling choice | The range of the two slope channels. |
+| Terrace and platform walls: lengths of the common stones | (0.17, 0.55) m | Inferred[^commonsMasonry] | UT2, GH2, ET2 and IH2: irregular, angular split granite, most stones 0.15–0.5 m. |
+| Terrace walls: height of a stone over its length | (0.5, 0.9) | Inferred[^commonsMasonry] |  |
+| Terrace walls: large stones per tile, their length and height | (26, 0.6, 1.1, 0.36, 0.62) (count, m, m, m, m) | Inferred[^commonsMasonry] | A few stones over half a metre and some over a metre, more of them at the foot (GH2, ET2, UT2); about one in three square metres here. |
+| Terrace walls: share of the large stones in the lowest metre of the tile | 0.6 | Inferred[^commonsMasonry] |  |
+| Terrace walls: chance a stone's head is set level with its neighbour's | 0.25 | Inferred[^commonsMasonry] | Beds run level for a metre or two and break (UT2, GH2). |
+| Terrace walls: corners cut off the stones, share of the shorter side | 0.5 | Modelling choice | Angular, many-sided stones. |
+| Terrace walls: greatest width of the open joint | 0.02 m | Inferred[^commonsMasonry] | Narrow, dry, uneven; many stones touch (width down to none). |
+| Terrace walls: stand of the faces one before another, and tilt of a split face | (0.05, 0.42) (m, m/m) | Inferred[^commonsMasonry] |  |
+| Terrace walls: depth of an open joint | 0.09 m | Modelling choice | Dry-laid: the joints are dark because they are deep. |
+| Terrace walls: width over which a face breaks away into its joint | 0.022 m | Modelling choice |  |
+| Terrace walls: smallest packing stone, radius | 0.018 m | Inferred[^commonsMasonry] | Small stones, a hand's size and less, in every gap. |
+| House and enclosure walls: lengths of the stones | (0.2, 0.42) m | Inferred[^commonsMasonry] | MG2 above the lintel, SR3, IH2's upper storey, TS1, GH2's gable: more even, roughly squared. |
+| House walls: height of a stone over its length | (0.55, 0.8) | Inferred[^commonsMasonry] |  |
+| House walls: large stones per tile, their length and height | (6, 0.45, 0.65, 0.3, 0.4) (count, m, m, m, m) | Inferred[^commonsMasonry] |  |
+| House walls: share of the large stones in the lowest metre of the tile | 0.7 | Modelling choice |  |
+| House walls: chance a stone's head is set level with its neighbour's | 0.75 | Inferred[^commonsMasonry] | Clearer courses than the terraces'. |
+| House walls: corners cut off the stones, share of the shorter side | 0.3 | Modelling choice |  |
+| House walls: greatest width of the joint | 0.026 m | Inferred[^commonsMasonry] |  |
+| House walls: stand of the faces one before another, and tilt of a face | (0.025, 0.2) (m, m/m) | Inferred[^commonsMasonry] |  |
+| House walls: set-back of the clay in the joints | 0.025 m | Inferred[^commonsMasonry] | Clay in the joints set back from the face (SR3, TS1); how much is conservation work is open (MP227). |
+| House walls: clay of the joints, albedo over the granite's | (1.15, 0.92, 0.7) (r, g, b) | Modelling choice[^puelles2020] | A yellow-brown clay mortar (Puelles, Tomo I p. 418, "with mortar"). |
+| House walls: width over which a face breaks away into its joint | 0.02 m | Modelling choice |  |
+| House walls: smallest packing stone, radius | 0.022 m | Modelling choice |  |
+| Fitted walls: lengths of the blocks | (0.4, 1) m | Inferred[^commonsMasonry] | IH2 (the lower third of the house on the hill), MG1, MG2, TW2, MG3: large, polygonal or nearly rectangular blocks. |
+| Fitted walls: height of a block over its length | (0.55, 0.9) | Inferred[^commonsMasonry] |  |
+| Fitted walls: large blocks per tile, their length and height | (6, 0.8, 1.1, 0.55, 0.7) (count, m, m, m, m) | Inferred[^commonsMasonry] |  |
+| Fitted walls: share of the large blocks in the lowest metre of the tile | 0.6 | Modelling choice |  |
+| Fitted walls: chance a block's head is set level with its neighbour's | 0.55 | Modelling choice |  |
+| Fitted walls: corners cut off the blocks, share of the shorter side | 0.3 | Inferred[^commonsMasonry] | Polygonal fitting. |
+| Fitted walls: width of the joint | 0.007 m | Inferred[^commonsMasonry] | Closed hairline joints. |
+| Fitted walls: stand of the faces one before another, and tilt of a face | (0.006, 0.05) (m, m/m) | Modelling choice |  |
+| Fitted walls: depth of the joint | 0.02 m | Modelling choice |  |
+| Fitted walls: width over which a face is cushioned into its joint | 0.075 m | Inferred[^commonsMasonry] | The cushioned faces of the fitted work. |
+| Fitted walls: smallest packing stone, radius | 1 m | Modelling choice | None: the blocks are fitted to each other. |
+| Stones: spread of the tone from stone to stone (of one, standard deviation) | 0.12 | Inferred[^commonsMasonry] | Mid grey to warm buff, varied from stone to stone. |
+| Stones: greatest shift of a stone towards cool grey or warm buff, red over and blue under | 0.1 | Inferred[^commonsMasonry] |  |
+| Stones: share of the faces under dark crust, and its albedo over the stone's | (0.2, 0.62) | Inferred[^commonsMasonry] | Dark crust and streaks; less than today in 1520, the walls then 50 to 70 years old. |
+| Stones: pale lichen spots per square metre, their radius and albedo over the stone's | (9, 0.035, 1.45) (1/m², m, ×) | Inferred[^commonsMasonry] | Spots a few centimetres across. |
+
 ## Inca roads
 
 | Parameter | Value | Basis | Notes |
@@ -947,6 +993,7 @@ surface reflectances in red, green and blue.
 [^gibaja2020]: Gibaja Oviedo, Arminda M. (2020). Chapter on the plasters and paints of the llaqta. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 329–330 read (conjunto 14 room 17, conjuntos 23 and 36).
 [^wrightValencia2000]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2000). *Machu Picchu: A Civil Engineering Marvel*. Reston: ASCE Press. Chapters 2 and 5 in the Spanish edition (UNI, 2006), reprinted in Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I (Lima: Ministerio de Cultura, 2020), pp. 335–352.
 [^cast2009]: Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), with the Instituto Nacional de Cultura (2009). Machu Picchu: Optech ILRIS-3D scans as OBJ meshes at 50 % resolution of the Principal Temple, Intiwatana, Temple of the Sun (collected 2009), Temple of the Condor, Water Mirrors Room and Knob Room (year not stated). https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/. Placed in the 2005 cloud and used with it: data/sites/machu-picchu/levels/ (tools/cast). Credited in the overlay with cast2005.
+[^commonsMasonry]: Openly licensed photographs of the masonry of Machu Picchu on Wikimedia Commons (research/machu-picchu/2026-12-16-photo-sources.md, ids UT2, ET2, GH2, SR3, IH2, TS1, TW2, MG1–MG3): terraces (bobistraveling, 2014, CC BY 2.0), Guardhouse and its terraces (RG72, 2014, CC BY-SA 4.0), Intihuatana hill (pululante, 2013, CC BY 2.0), Torreón and Royal Residence (Laslovarga, 2017, CC BY-SA 4.0), main gate (Codas, 2025, CC BY-SA 4.0; McKay Savage, 2012, CC BY 2.0). Looked at, not reproduced: the stone maps are drawn by the project's own code. Sizes were read by eye against people in the pictures, and the photographs show the restored ruin.
 [^fejos1944]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund. The roads of the Machu Picchu estate, pp. 54–57.
 [^quispecusi2025]: Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura (excavated sections of the Vitkus to Machupicchu road).
 [^floraWiki]: Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).

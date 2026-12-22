@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { bakeDir, memberTile, regionBox, regionOf, SITE, SITES, siteFrame, TERRAIN_V2 } from './shared/config.js';
 import { createHorizon } from './render/horizon.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
+import { loadStones, stonesPending } from './render/stoneMap.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
 import { createTerrain2 } from './terrain2/index.js';
@@ -79,6 +80,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     root.updateMatrixWorld(true);
     scene.add(root);
     const table = manifest.features ?? [];
+    // Scenes with masonry need the stone maps.
+    if (table.some((e) => e.pattern === 'terrace' || e.pattern === 'house' || e.pattern === 'fitted')) loadStones(() => { world.changed = true; });
     // The near region and the tile in the drawn frame (a site's), for streaming and the active site.
     const box = (b) => b && { x0: frame.x + frame.scaleX * b.x0, x1: frame.x + frame.scaleX * b.x1, z0: frame.z + b.z0, z1: frame.z + b.z1 };
     records.set(id, {
@@ -387,7 +390,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
      * round the camera (world.update must have seen its position).
      */
     busy() {
-      let n = queue.length + world.pending.length;
+      let n = queue.length + world.pending.length + (stonesPending() ? 1 : 0);
       for (const rec of records.values()) {
         for (const e of rec.groups.values()) if (e.state === 'loading') n++;
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);

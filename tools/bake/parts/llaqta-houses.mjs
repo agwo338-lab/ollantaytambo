@@ -83,8 +83,8 @@ const ENTRIES = {
     'Most of the buildings were thatched (Wright and Valencia, Tomo I p. 345); gables at 55° and roundwood rafters at about 1 m under ichu (Puelles, Tomo I pp. 429–432); the thatch laid as at Ollantaytambo'),
   timber: part('roof-frame', 'Roof frame of roundwood: rafters and ridge pole', 'sourced', 'puelles2020', 'Rafter pairs on a ridge pole and wall plates, roundwood at about 1 m (Puelles, Tomo I pp. 430–432)'),
   plate: part('wall-plate', 'Wall plate on the wall head', 'sourced', 'puelles2020', 'Plate beams under the rafters (Puelles, Tomo I p. 430)'),
-  head: part('eave-head', 'Wall head rebated to a ledge, its outer half raised', 'inferred', 'protzen2014', 'As at Ollantaytambo (Protzen ch. 13, Fig. 13.15)', { pattern: 'granite' }),
-  packing: part('eave-packing', 'Stones and clay packed between the rafter feet', 'choice', null, 'Closes the joint between plate and mat', { pattern: 'granite' }),
+  head: part('eave-head', 'Wall head rebated to a ledge, its outer half raised', 'inferred', 'protzen2014', 'As at Ollantaytambo (Protzen ch. 13, Fig. 13.15)', { pattern: 'house' }),
+  packing: part('eave-packing', 'Stones and clay packed between the rafter feet', 'choice', null, 'Closes the joint between plate and mat', { pattern: 'house' }),
   lashing: part('roof-lashing', 'Cord lashings of the roof frame', 'inferred', 'cobo1895', 'Bk. 14 ch. 3: tied with cords, no nails'),
   cords: part('gable-cords', 'Cords tying the thatch to the gable pegs', 'inferred', 'puelles2020', 'The roof was lashed to stone pegs set in the gables (Puelles, Tomo I p. 430)'),
   capCords: part('cap-cords', 'Cords over the ridge cap', 'choice', 'commonsThatch2014', 'A minority of modern caps are tied; nothing Inca is recorded'),
@@ -412,7 +412,7 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
     const ref = h ? `${p.area.label}: walls${h.doors.some((d) => d.evidence === 'measured') ? ' and doorways' : ''} where the 2005 laser scan shows them (data/sites/machu-picchu/plan/${p.area.sector}.json)${h.doors.some((d) => d.evidence === 'inferred') ? ', a doorway inferred' : ''}${h.note ? `; ${h.note}` : ''}. Granite fieldstone in clay mortar battered 4° (Puelles, Tomo I pp. 418, 432); eaves at ${p.eave.toFixed(1)} m`
       : `OpenStreetMap way ${id}: the outline${p.trimmed ? ', shortened clear of the ground round it' : ''}. Granite fieldstone in clay mortar, ${t.toFixed(2)} m thick and battered 4°, eaves at ${B.wall.eave} m (Puelles, Tomo I pp. 418, 432)`
       + (kind === 'wayrana' ? '; three walls (Wright and Valencia, Tomo I p. 336)' : kind === 'wayrana-doble' ? '; measured by Puelles (Tomo I pp. 435–437)' : '');
-    const walls = { key: f.key, label: h?.label ?? label, kind: 'building', evidence: h || kind === 'wayrana-doble' ? 'measured' : 'sourced', source: h ? p.area.source : kind === 'wayrana-doble' ? 'puelles2020' : 'osm', ref, pattern: 'granite' };
+    const walls = { key: f.key, label: h?.label ?? label, kind: 'building', evidence: h || kind === 'wayrana-doble' ? 'measured' : 'sourced', source: h ? p.area.source : kind === 'wayrana-doble' ? 'puelles2020' : 'osm', ref, pattern: 'house' };
     // The inner faces take the plaster: faces whose normal, followed half a
     // metre, enters the room (niche backs too, not their jambs).
     const room = { t, L: r.L, depth: r.depth, divider: spec.divider?.thickness ?? 0, open: new Set(fit.open ?? []) };

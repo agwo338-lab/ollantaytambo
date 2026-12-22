@@ -263,39 +263,40 @@ export function llaqtaParts({ area }) {
   // --- Masonry ---------------------------------------------------------------
   const granite = P.albedo.granite;
   const stone = (x, y, z, low) => {
-    // Stone to stone the shade varies; soil splashed up the foot.
-    const k = 0.82 + 0.3 * noise(x * 1.1 + y * 0.7, z * 1.1 - y * 0.5, 31);
+    // Stretches of wall weathered a little darker or lighter (stone to stone
+    // the stone maps vary, src/render/stones.js); soil splashed up the foot.
+    const k = 0.92 + 0.16 * noise(x * 0.3 + y * 0.2, z * 0.3 - y * 0.15, 31);
     return scale3(granite, k * (0.84 + 0.16 * smooth((y - low) / 0.6)));
   };
   const masonry = collector();
   const WALLS = {
     step: entry('step-walls', 'Retaining wall where a terrace steps', 'inferred', 'astete2020',
-      'Where two faces of the wall network meet at levels more than a step apart along a line no traced wall follows (a tread closed by a return or a back line, a lane before a platform), a retaining wall holds the step: the llaqta\'s terraces and platforms end in returns of masonry, not in slopes of earth (Astete, Tomo I pp. 315–316, 322: retaining walls built before the houses throughout the works)', { pattern: 'granite' }),
+      'Where two faces of the wall network meet at levels more than a step apart along a line no traced wall follows (a tread closed by a return or a back line, a lane before a platform), a retaining wall holds the step: the llaqta\'s terraces and platforms end in returns of masonry, not in slopes of earth (Astete, Tomo I pp. 315–316, 322: retaining walls built before the houses throughout the works)', { pattern: 'terrace' }),
     link: entry('link-walls', 'Retaining wall run on to the next wall', 'inferred', 'osm',
-      'A traced wall that stops short of another (within 2.5 m) is run on to it along its direction, or joined to the corner both make, or returned to the nearest wall behind it: a gap in the trace, not in the masonry', { pattern: 'granite' }),
+      'A traced wall that stops short of another (within 2.5 m) is run on to it along its direction, or joined to the corner both make, or returned to the nearest wall behind it: a gap in the trace, not in the masonry', { pattern: 'terrace' }),
     split: entry('step-lines', 'Retaining wall where the scan shows a step', 'inferred', 'cast2005',
-      'Where the 2005 laser scan shows the ground of one face of the wall network on two levels at least half a metre apart along a straight line no traced wall follows, a wall is fitted along that line (one straight line per step)', { pattern: 'granite' }),
+      'Where the 2005 laser scan shows the ground of one face of the wall network on two levels at least half a metre apart along a straight line no traced wall follows, a wall is fitted along that line (one straight line per step)', { pattern: 'terrace' }),
     pad: entry('pad-walls', 'Retaining wall of a building platform', 'inferred', 'osm',
-      'Holds the level platform under a traced building outline where the ground or the face before it lies lower', { pattern: 'granite' }),
+      'Holds the level platform under a traced building outline where the ground or the face before it lies lower', { pattern: 'terrace' }),
     cut: entry('cut-walls', 'Retaining wall of a platform cut into the slope', 'inferred', 'osm',
-      'Holds the hillside behind a traced platform or terrace where it stands above the level before it', { pattern: 'granite' }),
+      'Holds the hillside behind a traced platform or terrace where it stands above the level before it', { pattern: 'terrace' }),
     return: entry('return-walls', 'Return wall where a terrace ends above the slope', 'inferred', 'cast2005',
-      'Where a face of the plan ends along a line no traced wall follows and the 2005 laser scan sees the ground beyond it more than two metres lower, a retaining wall holds its end, as the llaqta\'s terraces and platforms end in returns of masonry (Astete, Tomo I pp. 315–316, 322), rather than a bank of loose fill steeper than it can stand', { pattern: 'granite' }),
+      'Where a face of the plan ends along a line no traced wall follows and the 2005 laser scan sees the ground beyond it more than two metres lower, a retaining wall holds its end, as the llaqta\'s terraces and platforms end in returns of masonry (Astete, Tomo I pp. 315–316, 322), rather than a bank of loose fill steeper than it can stand', { pattern: 'terrace' }),
     rock: entry('rock-walls', 'Retaining wall founded on the rock', 'inferred', 'cast2005',
-      'Where a face of the plan stands more than a metre above the bare rock beside it (the scan\'s lowest surface, steeper than fill can lie) along a line no traced wall follows, a wall founded on the rock holds its edge: the fill cannot bank down the rock face', { pattern: 'granite' }),
+      'Where a face of the plan stands more than a metre above the bare rock beside it (the scan\'s lowest surface, steeper than fill can lie) along a line no traced wall follows, a wall founded on the rock holds its edge: the fill cannot bank down the rock face', { pattern: 'terrace' }),
   };
   for (const w of T.walls) {
     const f = w.tag && byKey.get(w.tag.key);
-    const key = w.kind === 'plan' ? { ...planKeys.get(w.tag.key), pattern: 'granite' } : (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'granite' }) : WALLS[w.kind] ?? WALLS.step;
+    const key = w.kind === 'plan' ? { ...planKeys.get(w.tag.key), pattern: 'terrace' } : (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'terrace' }) : WALLS[w.kind] ?? WALLS.step;
     masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), key);
     // The fill behind the head: the ground of the face above.
     masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.kind === 'pad' ? padKey : w.use === 'field' ? fieldKey : platformKey);
   }
-  for (const w of T.free) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), planKeys.has(w.key) ? { ...planKeys.get(w.key), pattern: 'granite' } : entryOf(byKey.get(w.key), { pattern: 'granite' }));
+  for (const w of T.free) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), planKeys.has(w.key) ? { ...planKeys.get(w.key), pattern: 'house' } : entryOf(byKey.get(w.key), { pattern: 'house' }));
   // Stair side walls: their own entry, coursed as the terrace walls (the
   // stair's key is taken by its ground and steps, which are not coursed).
   const sideKey = entry('stair-sides', 'Side wall of a stair', 'inferred', 'astete2020',
-    'Each side of a stair a wall of the terraces\' coursed granite holds the flight against the treads it climbs past, run 0.3 m past each end and as high as the higher of the stair and the ground behind it; stairs and their walls were built with the terraces (Astete, Tomo I pp. 315–316, 322)', { pattern: 'granite' });
+    'Each side of a stair a wall of the terraces\' coursed granite holds the flight against the treads it climbs past, run 0.3 m past each end and as high as the higher of the stair and the ground behind it; stairs and their walls were built with the terraces (Astete, Tomo I pp. 315–316, 322)', { pattern: 'terrace' });
   for (const w of T.sides) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), sideKey);
   // The outcrops' jointed blocks (../llaqta/outcrop.mjs).
   if (T.outcrop) masonry.add(T.outcrop, (x, y, z) => outcropColour(x, y, z), outcropKey);

@@ -1,8 +1,16 @@
-{"site":"machu-picchu","note":"Masonry close up","views":[
-{"name":"m-terrace","x":27,"z":-84,"up":1.6,"look":[33,-80]},
-{"name":"m-terrace-close","x":40,"z":-86,"up":1.6,"look":[43,-83.5]},
+{"site":"machu-picchu","note":"Masonry: terrace and house walls sunlit and shaded, corners, doorways, a terrace at 2 m, 10 m, 50 m and 200 m","views":[
+{"name":"m-terrace-sun-2m","x":122.94,"z":1.91,"up":1.6,"look":[121,1.4]},
+{"name":"m-terrace-raking","x":122.6,"z":4.5,"up":1.6,"look":[120.4,0]},
+{"name":"m-terrace-10m","x":16.4,"z":-37.2,"up":1.6,"look":[7.7,-32.3]},
+{"name":"m-terraces-50m","x":169.45,"z":11.0,"up":1.6,"look":[121,2.4]},
+{"name":"m-terraces-200m","x":189.9,"z":37.0,"up":1.6,"look":[64.3,49.8]},
 {"name":"m-lane","x":85.69,"z":111.74,"up":1.6,"look":[79.48,100]},
-{"name":"m-house","x":69.56,"z":107.01,"up":1.6,"look":[75.16,115.28,2451.0]},
 {"name":"m-pisonay","x":88,"z":45,"up":1.6,"look":[80,38]},
-{"name":"m-mortars","x":84,"z":-5,"up":1.6,"look":[92,2]}
+{"name":"m-terrace","x":27,"z":-84,"up":1.6,"look":[33,-80]},
+{"name":"m-wall-shade","x":44.09,"z":-68.48,"up":1.6,"look":[47.6,-67.7]},
+{"name":"m-houses-8m","x":89.26,"z":98.96,"up":1.6,"look":[81.5,100.8]},
+{"name":"m-door-sun","x":105.06,"z":97.43,"up":1.6,"look":[101,98.2]},
+{"name":"m-door-pisonay","x":70.93,"z":42.68,"up":1.6,"look":[66.9,43.5]},
+{"name":"m-corner-shade","x":-19.78,"z":17.44,"up":1.6,"look":[-10.3,10]},
+{"name":"m-house-corner","x":82.13,"z":131.36,"up":1.6,"look":[74.3,129.3]}
 ]}
