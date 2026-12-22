@@ -79,7 +79,7 @@ them. Give a point where a wall turns or another meets it.
 | `ring` | the area's outline, `[[x, z], …]`, not closed. Follow walls where you can |
 | `lines` | retaining walls and edges between two levels: `{ "name": [[x, z], …] }`, each with a name of its own. An outline repeats its first point |
 | `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane; `slope: [[x, z, y], [x, z, y]]` gives one by two points read off the sheets, where shadow or rubble throws the fit off. `y` only where the scan sees no ground; it is then marked inferred. Optional `label` (its name in the viewer) and `ground: "earth"` (packed earth, not grass) |
-| `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, note? }`. `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
+| `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, pitch?, note? }`. `pitch`: degrees, where the usual 55° cannot be (a very wide house). `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
 | `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below |
 | `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
 | `rocks` | bare granite: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }`, a strip beside a line, built with the scan's surface |
@@ -174,6 +174,21 @@ no view from a distance showed.)
 Then the numbers over the area:
 
     node tools/review/llaqta.mjs --log --box <box>        # 75 s
+
+## Temples: stone by stone
+
+Fine ashlar is not drawn from the stone maps. A monument is a file in
+`data/sites/machu-picchu/monuments/` (chains of wall with courses, lean,
+openings, niches and pegs; `blocks`, single stones), built by
+`tools/bake/parts/llaqta-monuments.mjs`; its area's plan holds only the ground.
+
+- `python3 tools/cast/place_mesh.py <s> <mesh> x,z --write` places a CAST 2009
+  mesh on the cloud where its building is known to stand.
+- `python3 tools/cast/plan/ortho.py <mesh> x0,z0,x1,z1 out.png` shows one wall
+  straight on at any scale; more points unroll a curved wall. Read courses and
+  openings off it.
+- `python3 tools/cast/plan/skirt.py <monument> <mesh>` fills in the rock under a
+  wall (`skirts`) and inside it (`mounds`).
 
 ## 5. An area is done when
 

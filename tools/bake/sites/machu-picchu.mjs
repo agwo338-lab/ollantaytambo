@@ -8,8 +8,8 @@
 // patch cut into it; and the buildings on the outlines OpenStreetMap traces,
 // each on its pad (../parts/llaqta-houses.mjs); and the Inca roads that reach
 // it, the Inca Trail over Intipunku, the Inca bridge road and the Huayna
-// Picchu stair (../parts/inca-roads.mjs). The hanan core's temples,
-// water works and life are the next stages
+// Picchu stair (../parts/inca-roads.mjs); and the temples of the sacred core
+// (../parts/llaqta-monuments.mjs). Water works and life are the next stages
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
 import { existsSync, readFileSync } from 'node:fs';

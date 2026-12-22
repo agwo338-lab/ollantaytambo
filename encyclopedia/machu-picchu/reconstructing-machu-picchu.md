@@ -17,11 +17,12 @@ faces at different levels; and the hillside between the works is fitted to
 the scan's ground. Where the sources disagree the scan prevails over a
 trace, and where two traced lines stand for one wall and the scan cannot
 choose between them, rules drawn from Inca building decide. The llaqta is being redrawn area by
-area from the scan's own walls; six areas, 1.4 ha together, are done: most
+area from the scan's own walls; eight areas, 1.5 ha together, are done: most
 of the Main Plaza with the terraces east of it, the house compounds above
 those terraces, the Group of the Mortars, the Plaza del Pisonay, the stair of
-the fountains and the house rows at the southern end. In the current
-build, 537 of the 725 levelled faces carry a level measured by the scan.
+the fountains, the house rows at the southern end, and the Sacred Plaza and the
+Torreón with their temples. In the current
+build, 535 of the 733 levelled faces carry a level measured by the scan.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
 
@@ -202,6 +203,17 @@ its ground within 0.10 m. The floors of the fountains' basins are hidden from
 the scan; one basin is sunk, to an inferred depth, and the channels and the
 water are not built.
 
+The seventh area, 0.09 ha, is the Sacred Plaza with the ground its temples
+stand on, the house on its south side and the two curved walls that hold it up
+on the west. Its levels lie within 0.07 m of the scan's at the median and its ground
+within 0.17 m where wall heads are left out. The house, 11 by 10 m, is wider
+than any other so far redrawn; its gables are drawn at 38°, not the usual 55°,
+which would raise them 8 m, a choice. The eighth area, 0.07 ha, is the Torreón with
+the lanes, courts and five houses round it. Its courts and lanes lie within
+0.1 m of the scan's where the scan sees their ground; the yard and the climb
+north of the tower and the landing at its stair it hardly sees, and their
+levels are inferred from the walls and steps beside them.
+
 Roofs, plaster and the heads of walls the scan shows broken follow the
 evidence for Inca building in general, as elsewhere.
 
@@ -287,7 +299,7 @@ the face where the scan sees the ground more than 2 m below it; elsewhere the
 face meets the hillside in a bank. A face more than 1 m above bare rock is
 held by a wall founded on the rock; rock standing above a face holds itself.
 The walls are battered 4° and built of coursed granite.[^puelles] The
-build has 1,175 walls, 11.6 km together; of their length about 2.3 km
+build has 1,221 walls, 11.6 km together; of their length about 2.3 km
 is under 1 m high, 3.5 km 1 to 2 m, 2.7 km 2 to 3 m, 1.6 km 3 to 4 m,
 1.0 km 4 to 6 m and 0.3 km higher.
 
@@ -305,8 +317,8 @@ The terrace walls are of irregular split granite, most stones 0.15 to 0.5 m
 long with a few over a metre, laid dry with small stones packed in the gaps.
 The house walls are of more even, roughly squared stones in clearer courses
 with clay in the joints. The lower part of some walls is of large blocks
-fitted to one another.[^pululante] The finest work, the coursed ashlar of the temples, is not yet
-modelled. Everywhere the corners are of larger squared stones laid long and
+fitted to one another.[^pululante] The finest work is the
+coursed ashlar of the temples. Everywhere the corners are of larger squared stones laid long and
 short in turn, and the doorways have jambs of large dressed blocks under a
 single lintel.
 
@@ -320,6 +332,30 @@ read by eye against people in the photographs, which show the restored ruin.
 The colour of the granite is a satellite mean over rock with its crust and
 joints; how weathered the walls were in 1520 is not known. The steps of the
 stairs are rows of two to five squared blocks.
+
+### The temples
+
+The Principal Temple with the Sacristy behind it, the Temple of the Three
+Windows and the Torreón are built stone by stone and not from the maps. Two
+of them were scanned separately in 2009, the Principal Temple and the
+Torreón,[^cast2009] and those scans were placed on the scan of 2005 to 3 and
+5 cm. The lines and lean of the walls, the heights of the courses, the
+windows, niches, pegs and great blocks are read from the scans; most upright
+joints between them are too fine to be read and are drawn by rule. The great
+blocks between the three windows follow photographs.[^tw1][^tw2] The rock
+under the Torreón has the scanned shape on the two sides the scan sees.
+
+The Principal Temple has no roof. Bingham saw no sign that it had been
+covered,[^bingham] and its inner faces were still being dressed when work
+stopped; Puelles argues from the sockets in its side walls that a gabled roof
+was intended.[^puelles] Its north-eastern corner, which has sunk by up to
+0.4 m, is drawn at its first height, since the date of the settling is not
+known. The Temple of the Three Windows carries a thatched gabled roof, open to
+the plaza, after Puelles's reading of its gables and beam
+sockets.[^puelles] No source settles whether the Torreón was roofed;
+Lumbreras supposes a conical roof,[^lumbreras] but no seat for one has been found on the
+curved wall, and the model leaves it open. The cave under the Torreón
+and the Intihuatana stone are not yet built.
 
 ### Hillside and rock
 
@@ -347,16 +383,16 @@ east of the stair on the terraces at the Main Plaza's southern end, which
 the scan sees only as wall feet and steps sloping at about 35°, too gentle
 for the rock rule to tell from a bank of fill, is bare rock on the scan's
 surface, and the stair runs against it without a side wall, as the two
-photographs show.[^leclercq][^pululante] Inside the site's outline the hillside covers 4.3 ha: 1.76 ha
-of grass, 2.35 ha of banks, 0.18 ha of rock and 0.01 ha of lanes.
+photographs show.[^leclercq][^pululante] Inside the site's outline the hillside covers 4.1 ha: 1.66 ha
+of grass, 2.30 ha of banks, 0.14 ha of rock and 0.02 ha of lanes.
 
 ## Provenance and fit
 
 ![Plan of the llaqta, its walls coloured by what placed each line and its ground by what set each level](figures/llaqta-sources.svg "Figure 2. The source plan of the current build. Walls are coloured by what placed their line (OpenStreetMap, the scan, a line fitted to a step in the scan, a design tie-break, a closure, the hillside and rock rules, or an outline of a platform or plaza); faces and hillside by what set their level. Shares are of the built wall and of the area inside the site's outline. The bake draws the plan from the build itself, so it changes with the model.")
 
-Of the 11.6 km of built wall, 32 % follows an OpenStreetMap trace, 29 % a
+Of the 11.6 km of built wall, 32 % follows an OpenStreetMap trace, 31 % a
 wall or edge read from the scan and 5 % a line fitted to a step in the scan;
-13 % is the outline of a building platform or plaza, 12 % a closure drawn by
+11 % is the outline of a building platform or plaza, 13 % a closure drawn by
 the network, 7 % a cut, return or rock wall set by the hillside and rock
 rules, and 1 % a line chosen by a design tie-break. Of the 11.5 ha inside the
 site's outline, 28 % carries a level measured by the scan and 17 % is
@@ -377,12 +413,12 @@ the risers 1.3 m lower than the scan's: a traced line that yields to the
 scan's riser beside it is scored where it was drawn, not where the wall
 stands.
 
-The network's own quality is measured on its lines. The 363 traced lines
+The network's own quality is measured on its lines. The 362 traced lines
 run side by side, one wall drawn twice or two walls close together, for 539 m;
-after cleaning the network keeps 120 m of this and the built walls 201 m, in
-118 pairs, among them the walls of the fountains' courts, 1 to 2 m apart.
-Of the built walls' ends, 97 stop short of another wall ahead of them, and
-95 pieces are shorter than 1.5 m. The hillside stands above the head of the
+after cleaning the network keeps 120 m of this and the built walls 209 m, in
+126 pairs, among them the walls of the fountains' courts, 1 to 2 m apart.
+Of the built walls' ends, 95 stop short of another wall ahead of them, and
+104 pieces are shorter than 1.5 m. The hillside stands above the head of the
 wall before it along 54 m of wall, and it is heaped more than 0.5 m above a
 wall's foot along 1 m.
 
@@ -456,3 +492,7 @@ sheets and a few steep joints into rounded slabs.
 [^ts1]: Laslovarga (2017). "Machu Picchu, Peru - Laslovarga (63)". Photograph, 5 October 2017. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru_-_Laslovarga_(63).jpg
 [^mg2]: Codas (2025). "Main gate (Machu Picchu) 03". Photograph, 17 May 2025. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Main_gate_(Machu_Picchu)_03.jpg
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
+[^cast2009]: Center for Advanced Spatial Technologies, University of Arkansas; Cotsen Institute of Archaeology, UCLA; Instituto Nacional de Cultura (2009). Machu Picchu: Optech ILRIS-3D scans as meshes of the Principal Temple, the Intihuatana, the Temple of the Sun and other parts of the llaqta. https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/. CC BY-NC 3.0.
+[^tw1]: Savage, McKay (2012). "Peru - Machu Picchu 081 - Temple of the Three Windows". Photograph, 28 May 2012. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_081_-_Temple_of_the_Three_Windows_(7367154016).jpg
+[^tw2]: Arabsalam (2018). "Machu Picchu Peru 16". Photograph, 13 January 2018. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu_Peru_16.jpg
+[^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*. Boston and New York: Houghton Mifflin, ch. XVII.

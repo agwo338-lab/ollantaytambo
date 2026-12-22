@@ -15,7 +15,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { SITE_DATA } from '../../../src/shared/config.js';
-import { MP_BUILDINGS, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
+import { MP_BUILDINGS, MP_TERRACES, TERRAIN, TOWN, values } from '../../../src/shared/params/index.js';
+import { mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { chainFaces, rnd, stonesOf } from '../llaqta/ashlar.mjs';
 import { eaveHead, eaveSection, gableFrame, place, pole } from '../town/shapes.mjs';
 import { gableRoof } from '../town/thatch.mjs';
@@ -23,6 +24,16 @@ import { collector } from './temple.mjs';
 import { roofLook, SCENE_FRAME } from './town.mjs';
 
 const GRANITE = values(MP_TERRACES).albedo.granite;
+const ROCK = values(TERRAIN).cover.rockGranite; // rock as it lies, crusted: darker than the dressed stone
+// One boulder, without the ledges' joints: its grain lighter than the mean,
+// dark warm crusts over about half of it in patches drawn out down the face
+// (their colours as in the outcrop pattern, src/render/bakedMaterial.js; its
+// photograph TS2 shows both).
+const boulder = (x, y, z) => {
+  const s = (x + z) * 0.8, crust = smooth((noise(s * 1.1, y * 0.5, 61) * 0.65 + noise(s * 3.1, y * 1.7, 62) * 0.35 - 0.38) / 0.24);
+  const a = mix3([ROCK[0] * 1.25, ROCK[1] * 1.28, ROCK[2] * 1.34], [ROCK[0] * 0.75, ROCK[1] * 0.7, ROCK[2] * 0.62], crust);
+  return scale3(a, 0.9 + 0.2 * noise(x * 4 + y * 3, z * 4 - y * 2, 63));
+};
 const { thatch: [, THATCH], timber: [TIMBER, UNDER] } = values(TOWN).albedo;
 const ARTICLE = 'machu-picchu';
 const DIR = `${SITE_DATA}/monuments`;
@@ -99,16 +110,16 @@ export function llaqtaMonuments() {
       col.add(g, GRANITE.map((c) => c * s.tone), entry);
       stones++;
     }
-    const bed = { key: `llaqta:monument-rock:${m.id}`, label: `Rock under the ${m.label}`, kind: 'rock', evidence: 'measured', source: m.source, ref: 'The granite the walls stand on, its surface read off the laser scan; where the scan does not reach its foot, inferred', pattern: 'outcrop' };
-    for (const c of new Set((m.skirts ?? []).map((s) => s.chain))) rock.add(skirts(m, c, m.skirts.filter((s) => s.chain === c)), GRANITE.map((v) => v * 0.94), bed);
-    for (const s of m.mounds ?? []) rock.add(mound(s), GRANITE.map((c) => c * 0.94), { ...bed, key: `llaqta:monument-altar:${m.id}`, label: 'Carved rock inside the Torreón', ref: 'Its steps and planes from the 2009 laser scan, at 20 cm', pattern: 'dressed' });
+    const bed = { key: `llaqta:monument-rock:${m.id}`, label: `Rock under the ${m.label}`, kind: 'rock', evidence: 'measured', source: m.source, ref: 'The granite the walls stand on, its surface read off the laser scan; where the scan does not reach its foot, inferred', pattern: 'pecked' };
+    for (const c of new Set((m.skirts ?? []).map((s) => s.chain))) rock.add(skirts(m, c, m.skirts.filter((s) => s.chain === c)), boulder, bed);
+    for (const s of m.mounds ?? []) rock.add(mound(s), boulder, { ...bed, key: `llaqta:monument-altar:${m.id}`, label: 'Carved rock inside the Torreón', ref: 'Its steps and planes from the 2009 laser scan, at 20 cm', pattern: 'pecked' });
   }
   console.log(`llaqta monuments: ${list.length}, ${stones} stones`);
   const R = rock.build();
   return [
     { name: 'llaqta-monuments', label: 'Temples of the sacred core', article: ARTICLE, evidence: 'measured', ...col.build(), surface: 'plaster', collide: 'solid',
       footprint: 0.4, bias: 0.01, sky: 0.5, atlas: { texel: 0.08, k: 2 }, smooth: { radius: 1.2, vertical: 0.4 }, skyFootprint: 0.3 },
-    { name: 'llaqta-monument-rock', label: 'Rock under the temples', article: ARTICLE, evidence: 'measured', ...R, surface: 'plaster', collide: 'solid', footprint: 0.3, bias: 0.02 },
+    { name: 'llaqta-monument-rock', label: 'Rock under the temples', article: ARTICLE, evidence: 'measured', ...R, surface: 'stone', collide: 'solid', footprint: 0.3, bias: 0.02 },
   ];
 }
 
