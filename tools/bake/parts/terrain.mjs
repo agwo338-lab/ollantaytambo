@@ -168,15 +168,16 @@ export function loadTerrain() {
 
 /**
  * The tile's albedo and cover as images (../groundImages.mjs), every 15 m
- * from the 10 m land cover. `near`: the near ground takes its forest from
- * them too, where no plants are placed on it.
+ * from the 10 m land cover. `near`: the share of
+ * its trees and shrubs the near ground's shader draws (half where plants are
+ * placed on it: those too thin to place).
  */
 export function terrainImages() {
   const t = loadTerrain(), { meta } = t, spacing = 15;
   const side = Math.floor(((t.n - 1) * meta.spacing) / spacing) + 1;
   return {
-    ...groundImages({ albedoAt: (x, z) => t.albedoAt(x, z, spacing), classAt: t.classAt, grid: { x0: meta.originX, z0: meta.originZ, spacing, width: side, height: side } }),
-    near: !RULES.plants,
+    ...groundImages({ albedoAt: (x, z) => t.albedoAt(x, z, spacing), classAt: t.classAt, grass: () => RULES.grassShrubs, grid: { x0: meta.originX, z0: meta.originZ, spacing, width: side, height: side } }),
+    near: RULES.plants ? 0.5 : 1,
   };
 }
 

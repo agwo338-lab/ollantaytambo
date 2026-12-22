@@ -190,6 +190,27 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
   }
   let initMs = 0;
 
+  // How finely the forest is drawn (src/render/quality.js; at most 1): the
+  // levels hand over, and the far trees thin out, at `k` times their
+  // distances, so with fewer pixels a tree changes form at the same size on
+  // the screen, and a slow machine draws fewer triangles and cards.
+  let detail = 1;
+  function setDetail(k) {
+    k = Math.min(1, Math.max(0.3, Math.round(k * 20) / 20));
+    if (ONLY || (k === detail && ready) || !ready) return;
+    detail = k;
+    const near = BANDS.near * k, mid = BANDS.mid * k, fn = FADE.near * k, fm = FADE.mid * k;
+    materials[0].uniforms.band.value.set(0, near, 0, fn);
+    materials[1].uniforms.band.value.set(near, mid, fn, fm);
+    far.uniforms.band.value.set(mid, 0, fm, 0);
+    far.uniforms.thin.value = THIN * k;
+    groups[0].band = [0, near + fn];
+    groups[1].band = [near - fn, mid + fm];
+    farL.band = [mid - fm, RANGE];
+    for (const G of groups) G.sig = -1;
+    dirty = true;
+  }
+
   // --- The far level's ranges ---------------------------------------------------------
   // Each chunk drawn by the far level holds a range of its buffer with its
   // canopy trees of rank below what the shader keeps at the chunk's nearest
@@ -203,7 +224,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
   // trees cost a vertex shader run each).
   const FAR_AHEAD = 128, FAR_BUDGET = 12000, DEAD = 1e9;
   const len = (x, y, z = 0) => Math.sqrt(x * x + y * y + z * z); // (Math.hypot is several times slower)
-  const keepRank = (d) => (d <= THIN ? Infinity : Math.min(1.08, (THIN / d) ** 2));
+  const keepRank = (d) => (d <= THIN * detail ? Infinity : Math.min(1.08, ((THIN * detail) / d) ** 2));
   /** The chunk's trees of rank below r: they come first (sorted by rank). */
   function rankCount(c, r) {
     if (r === Infinity) return c.canopy;
@@ -441,6 +462,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
 
   return {
     update,
+    setDetail,
     materials,
     /** The attributes of a tree's mesh and of its card, for the stand-ins that compile the programs (src/render/programs.js). */
     attributes: [MESH, MESH, { position: 3, i0: 4, i1: 4, i2: 4, i3: 4 }],

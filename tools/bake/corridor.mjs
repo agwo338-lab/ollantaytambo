@@ -291,6 +291,6 @@ export function siteParts() {
     trailPart,
   ].filter(Boolean);
   const classAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
-  const ground = { ...groundImages({ albedoAt, classAt, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: false };
+  const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: false };
   return { parts, spawn: { x: 0, z: 0, yaw: 0 }, ground };
 }

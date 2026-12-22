@@ -118,9 +118,14 @@ export const LANDSCAPE_GLSL = /* glsl */ `
     if (landOn < 0.5) return ns;
     float sh = max(0.05, length(sunDir.xz)), tanS = sunDir.y / sh, up = max(n.y, 0.25);
     vec2 su = sunDir.xz / sh;
+    // A face too steep to be seen from above (patterns laid out from above would be drawn out down it) is seen from the
+    // front: across it and up.
+    bool front = n.y < ${f(P.canopy.upright)};
+    vec2 face = abs(n.x) > abs(n.z) ? vec2(xz.y, y) : vec2(xz.x + 37.0, y);
     // Relief, in two sizes; less of it on level ground.
-    vec4 r1 = texture(landMap, vec3(xz * ${f(1 / (LAND_N * LAND_TEXEL[2]))}, 2.0));
-    vec4 r2 = texture(landMap, vec3(xz * ${f(1 / 331)} + 0.21, 2.0));
+    vec2 rz = front ? face : xz;
+    vec4 r1 = texture(landMap, vec3(rz * ${f(1 / (LAND_N * LAND_TEXEL[2]))}, 2.0));
+    vec4 r2 = texture(landMap, vec3(rz * ${f(1 / 331)} + 0.21, 2.0));
     float steep = smoothstep(0.995, 0.82, up);
     vec2 g = ((r1.rg * 2.0 - 1.0) * ${f(3 * P.slope.relief[0])} * rough + (r2.rg * 2.0 - 1.0) * ${f(3 * P.slope.relief[1])} * mix(rough, 1.0, 0.5)) * mix(0.08, 1.0, steep);
     float forest = smoothstep(0.45, 0.72, woody);
@@ -151,7 +156,8 @@ export const LANDSCAPE_GLSL = /* glsl */ `
       float want = clamp(shrubs * (0.35 + 1.3 * r2.a) + 0.12 * (0.5 - r1.b) * step(0.02, shrubs), 0.0, 0.95);
       vec3 c = crownsAt(xz + 91.0, ${f(P.canopy.shrub)}, along + gs, tanS, px, want);
       float here = 1.0 - smoothstep(-0.03 - 0.2 * fadeS, 0.03 + 0.2 * fadeS, c.z - want);
-      vec3 rest = max(open * 0.6, (open - leaf * want) / max(0.05, 1.0 - want));
+      // (What stands between them: as much lighter as they are darker, in the ground's own hue.)
+      vec3 rest = open * clamp((1.0 - want * dot(leaf, vec3(0.3, 0.6, 0.1)) / dot(open, vec3(0.3, 0.6, 0.1))) / max(0.05, 1.0 - want), 0.6, 1.8);
       ground = mix(mix(rest, leaf, here), open, fadeS);
       sun = mix(sun * mix(1.0, ${f(P.canopy.through)} + ${f(1 - P.canopy.through)} * c.x, here), sun, fadeS);
       sky *= mix(mix(1.0, 0.6 + 0.5 * c.y, here), 1.0, fadeS);
@@ -159,23 +165,34 @@ export const LANDSCAPE_GLSL = /* glsl */ `
     // The forest's crowns.
     if (forest > 0.0) {
       float want = forest * 1.02;
-      vec3 c = crownsAt(xz, 1.0, along + 0.5 * gs, tanS, px, want);
+      // From the front, up the face in place of towards the sun, whose height over the face is what it is over the slope.
+      vec2 at = xz;
+      float rise = along + 0.5 * gs;
+      if (front) {
+        at = face.y * su + face.x * vec2(-su.y, su.x);
+        rise = tanS - clamp(sun / sqrt(max(0.05, 1.0 - sun * sun)), 0.08, 4.0);
+      }
+      // Leaves: a ragged outline, clumps within the crown, while a pixel is smaller than they are.
+      vec4 lf = texture(landMap, vec3(at * ${f(1 / 34)}, 3.0));
+      at += (lf.gb - 0.5) * ${f(P.canopy.clumps[0])};
+      vec3 c = crownsAt(at, 1.0, rise, tanS, px, want);
       float fadeC = smoothstep(2.2, 9.0, px);
       float here = 1.0 - smoothstep(-0.02 - 0.3 * fadeC, 0.02 + 0.3 * fadeC, c.z - want);
-      float m = canopyMean(along + 0.5 * gs);
+      float m = canopyMean(rise);
       float lit = mix(${f(P.canopy.through)} + ${f(1 - P.canopy.through)} * c.x / m, 1.0, fadeC);
       float tint = 2.0 * c.z - 1.0, hue = sin(c.z * 23.0);
       float k = 1.0 - fadeC;
       float closed = smoothstep(0.4, 0.95, want);
-      ground = mix(ground, mix(ground, max(ground * 0.6, (ground - leaf * want) / max(0.05, 1.0 - want)), 1.0 - closed), k);
-      vec3 crown = mix(open, mix(leaf, open, closed), k) * (1.0 + ${f(P.canopy.tint[0])} * tint * k) * (1.0 + ${f(P.canopy.tint[1])} * hue * k * vec3(1.0, 0.25, -0.5));
+      ground = mix(ground, mix(ground, ground * clamp((1.0 - want * dot(leaf, vec3(0.3, 0.6, 0.1)) / dot(ground, vec3(0.3, 0.6, 0.1))) / max(0.05, 1.0 - want), 0.6, 1.8), 1.0 - closed), k);
+      vec3 crown = mix(open, mix(leaf, open, closed), k) * (1.0 + ${f(P.canopy.tint[0])} * tint * k) * (1.0 + ${f(P.canopy.tint[1])} * hue * k * vec3(1.0, 0.25, -0.5)) * (1.0 + ${f(2 * P.canopy.clumps[1])} * (lf.r - 0.5) * k);
+      lit *= max(0.3, 1.0 + ${f(2 * P.canopy.clumps[1])} * dot(lf.gb - 0.5, su) * k);
       // Gaps between crowns show the floor: dark, and what the thinner cover stands on.
       ground = mix(ground, crown, here);
       sun = mix(sun, seen * lit, here);
       sky = mix(sky, mix(c.y / landSky, 1.0, fadeC), here);
     }
     // Bare rock, in ragged patches: where the images show it, and in part of the open ground too steep to hold soil.
-    float bare = max(clamp(rock, 0.0, 1.0), 0.5 * (1.0 - forest) * smoothstep(${f(Math.cos((P.rock.steep[0] * Math.PI) / 180))}, ${f(Math.cos((P.rock.steep[1] * Math.PI) / 180))}, n.y));
+    float bare = max(clamp(rock, 0.0, 1.0), (1.0 - forest) * (0.5 * smoothstep(${f(Math.cos((P.rock.steep[0] * Math.PI) / 180))}, ${f(Math.cos((P.rock.steep[1] * Math.PI) / 180))}, n.y) + 0.4 * smoothstep(${f(Math.cos((P.rock.steep[1] * Math.PI) / 180))}, ${f(Math.cos((P.rock.steep[2] * Math.PI) / 180))}, n.y)));
     if (bare > 0.02) {
       float edge = 0.5 * (r2.a - 0.5) + 0.7 * (r1.a - 0.5) - 0.5 * (r2.b - 0.5);
       float aa = 0.04 + 0.25 * smoothstep(3.0, 25.0, px);

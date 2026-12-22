@@ -24,16 +24,16 @@ const LEVEL = {
  * @param albedoAt (x, z) => [r, g, b], linear, for a patch of `spacing` metres
  * @param classAt (x, z) => the class (COVER) there
  * @param grid { x0, z0, spacing, width, height } of the images' nodes
- * @param grass the grassland's share of shrubs, if not the common one
+ * @param grass (x, z) => the grassland's share of shrubs there, where it is not the common one
  */
-export function groundImages({ albedoAt, classAt, grid, grass = LEVEL[COVER.GRASS] }) {
+export function groundImages({ albedoAt, classAt, grid, grass = () => undefined }) {
   const { x0, z0, spacing, width, height } = grid;
   const rgb = new Uint8Array(width * height * 3), cover = new Uint8Array(width * height);
   for (let r = 0; r < height; r++) for (let c = 0; c < width; c++) {
     const x = x0 + c * spacing, z = z0 + r * spacing, i = r * width + c;
     const a = albedoAt(x, z), k = classAt(x, z);
     for (let j = 0; j < 3; j++) rgb[i * 3 + j] = Math.round(linearToSrgb(a[j]) * 255);
-    cover[i] = Math.round(128 + 127 * (k === COVER.GRASS ? grass : LEVEL[k] ?? 0));
+    cover[i] = Math.round(128 + 127 * ((k === COVER.GRASS ? grass(x, z) : undefined) ?? LEVEL[k] ?? 0));
   }
   return { grid, rgb, cover };
 }

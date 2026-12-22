@@ -18,6 +18,9 @@ export const LANDSCAPE = {
       'A canopy of 45 species in a hectare (Monteagudo et al. 2021): silvery Cecropia, dark Clusia, reddish young leaves of Weinmannia.'),
     through: c('Share of a crown\'s sunlight that reaches its shaded side through the leaves', 0.15, '',
       'Leaves pass about as much light as they reflect; the trees\' foliage does the same (src/terrain2/vegetation/material.js).'),
+    upright: c('Ground on which crowns are drawn as seen from the front of the face, not from above: normal\'s height below', 0.56, '',
+      'Steeper than about 56° a pattern laid out from above is drawn out down the face to twice its length and more.'),
+    clumps: c('Clumps of leaves in a crown: how far they fray its outline (m), their brightness and turn to the sun', [2.2, 0.8], ''),
     shrub: c('Size of shrubs relative to the forest\'s crowns', 0.3, '', 'Shrubs of 2–3 m, drawn from the same pattern.'),
   },
   rock: {
@@ -27,7 +30,7 @@ export const LANDSCAPE = {
     ledges: c('Share of a cliff\'s ledges and joints under plants', 0.3, '',
       'Bromeliads, grass and shrubs on the ledges of the gorge\'s cliffs (recollection).'),
     streak: c('Darkening of the wettest streaks under the ledges', 0.45, '', 'Seepage and the dark biofilm it feeds (recollection).'),
-    steep: c('Slopes over which open ground bares its rock', [40, 58], '°',
+    steep: c('Slopes over which open ground bares its rock: from, half, nearly all', [40, 58, 70], '°',
       'Rock is under 3 % of steep ground at 10 m (slopes-surface note), because it is mixed with grass below the pixel: it shows in patches, not whole pixels.'),
   },
   slope: {

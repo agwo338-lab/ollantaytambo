@@ -125,7 +125,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
   const b = sunMap?.bounds ?? [0, 0, 1, 1];
   return new THREE.ShaderMaterial({
     // SUN_UV: the part's shadow texture is an atlas addressed per vertex.
-    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5, land: 6 }[surface] ?? 0, ...(ground && (surface === 'land' || (surface === 'soil' && ground.near)) ? { GROUND: 1 } : {}), ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}), ...(decal ? { DECAL: 1 } : {}) },
+    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5, land: 6 }[surface] ?? 0, ...(ground && (surface === 'land' || ((surface === 'soil' || surface === 'earth') && ground.near)) ? { GROUND: 1 } : {}), ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}), ...(decal ? { DECAL: 1 } : {}) },
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
@@ -147,8 +147,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       curvature: { value: curvature }, // m of drop per m² of horizontal distance
       // The open ground's images (./groundImages.js) and the landscape's patterns (./landscape.js).
       groundAlbedo: { value: ground?.albedo ?? null }, groundCover: { value: ground?.cover ?? null },
-      groundBox: { value: new THREE.Vector4(...(ground ? [ground.x0, ground.z0, ground.spacing, 0] : [0, 0, 1, 0])) },
-      ...(surface === 'land' || surface === 'soil' ? landUniforms : {}),
+      groundBox: { value: new THREE.Vector4(...(ground ? [ground.x0, ground.z0, ground.spacing, Number(ground.near)] : [0, 0, 1, 0])) },
+      ...(['land', 'soil', 'earth'].includes(surface) ? landUniforms : {}),
     },
     vertexShader: /* glsl */ `
       attribute vec4 color;      // rgb: albedo, sRGB; a = n·S for shadow-mapped faces
@@ -254,7 +254,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #endif
       #ifdef GROUND
       uniform sampler2D groundAlbedo, groundCover;
-      uniform vec4 groundBox; // x0, z0 of the first node, m a node
+      uniform vec4 groundBox; // x0, z0 of the first node, m a node, the near ground's share of the trees and shrubs
       ${LANDSCAPE_GLSL}
       #endif
       #if SURFACE == 4
@@ -1121,6 +1121,18 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
             albedo = c;
             tilt = w.y * t1 + (w.x * t2 + w.z * t3) * 0.5;
           }
+          #ifdef GROUND
+          // A hillside a patch of ground runs up (a town's foot, the ground between terraces): the near ground's relief, as round the patch.
+          float pl = landPixel(vRel), far = smoothstep(0.3, 0.6, pl) * smoothstep(0.985, 0.93, nr.y) * (pattern == 0 ? 1.0 : 0.0), skyL;
+          if (far > 0.0) {
+            float woody = groundBox.w * max(0.0, texture2D(groundCover, groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z)).r * 2.0 - 1.0);
+            vec3 c = vAlbedo;
+            float ns = max(vIrradiance.a, 0.0), lit = landscape(c, vWorldXZ, vWorld.y, nr, ns, pl, woody, 0.0, 0.6, skyL);
+            albedo = mix(albedo, c, far);
+            tilt = mix(tilt, lit - ns, far);
+            landSkyShare = mix(1.0, skyL, far);
+          }
+          #endif
         }
         #elif SURFACE == 4
         soilY = vWorld.y - 2850.0; soilYOn = 1.0;
@@ -1129,7 +1141,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         {
           // The forest's crowns and the rock's faces over the soil, from where a crown spans a few pixels.
           float pl = landPixel(vRel), far = smoothstep(0.06, 0.2, pl), skyL;
-          float woody = max(0.0, texture2D(groundCover, groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z)).r * 2.0 - 1.0);
+          float woody = groundBox.w * max(0.0, texture2D(groundCover, groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z)).r * 2.0 - 1.0);
           vec3 nl = normalize(cross(dFdx(vRel), dFdy(vRel)));
           vec3 c = vAlbedo;
           float ns = max(vIrradiance.a, 0.0);

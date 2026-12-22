@@ -387,6 +387,7 @@ let lodScale = 1;
 const placeTiles = () => {
   lodScale = Math.min(1.25, (renderer.domElement.height / 720) * quality.step.detail);
   for (const t of tiles.values()) placeTile(t);
+  world.setDetail(lodScale);
 };
 function placeTile(t) {
   const d = t.centre.distanceTo(camera.position) - t.radius;

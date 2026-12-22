@@ -56,7 +56,7 @@ function releaseArray() { this.array = null; }
 // The materials the bakes use (surface, shadow texture, decal), so that every
 // site's shader programs exist before it is reached (src/render/programs.js).
 // One missing here is compiled when its group arrives.
-const VARIANTS = [['land', null, false, true], ['earth', 'top'], ['soil', 'top'], ['soil'], ['soil', 'top', false, true], ['soil', null, false, true], [null, 'top'], [null], [null, null, true],
+const VARIANTS = [['land', null, false, true], ['earth', 'top'], ['earth', 'top', false, true], ['soil', 'top'], ['soil'], ['soil', 'top', false, true], ['soil', null, false, true], [null, 'top'], [null], [null, null, true],
   ['stone', 'uv'], ['stone'], ['plaster', 'uv'], ['thatch', 'uv'], ['thatch']];
 /** Lets go of the main thread when a slice of `ms` is over: `const p = pause(); if (p) await p`. */
 function slices(ms) {
@@ -454,6 +454,9 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       }
       return list;
     },
+
+    /** How finely terrain v2's forest is drawn, against its distances for 720 lines (src/render/quality.js). */
+    setDetail(k) { for (const rec of records.values()) rec.vegetation?.setDetail(k); },
 
     /** Every material of every scene. */
     *materials() { for (const rec of records.values()) yield* rec.materials.values(); },
