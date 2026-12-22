@@ -1,0 +1,14 @@
+{
+ "site": "machu-picchu",
+ "note": "The house compounds east of the Main Plaza (area east-compounds of the plan)",
+ "views": [
+  {"name": "c-south-above", "x": 100, "z": 6, "up": 30, "look": [72, -42]},
+  {"name": "c-north-above", "x": 40, "z": -115, "up": 26, "look": [68, -68]},
+  {"name": "c-from-plaza", "x": 18, "z": -52, "up": 1.7, "look": [56, -62, 2447.5]},
+  {"name": "c-ledge-lane", "x": 56.3, "z": -55, "up": 1.6, "look": [50.5, -76, 2447.6]},
+  {"name": "c-court", "x": 62, "z": -68, "up": 1.6, "look": [72, -70, 2448.2]},
+  {"name": "c-south-court", "x": 70.5, "z": -30.5, "up": 1.6, "look": [80.5, -29, 2448]},
+  {"name": "c-east-lane", "x": 82, "z": -61, "up": 1.6, "look": [75, -82, 2448]},
+  {"name": "c-stair-foot", "x": 68.1, "z": -31.2, "up": 1.6, "look": [64.4, -39.5, 2445.8]}
+ ]
+}

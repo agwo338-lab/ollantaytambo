@@ -724,7 +724,7 @@
     [66.2, -33.6]
    ],
    "on": "pass-w",
-   "toward": [65, -36.5],
+   "toward": [62.5, -35],
    "thickness": 0.9,
    "top": 2445.6
   },
@@ -742,11 +742,12 @@
   {
    "name": "passage-stair",
    "points": [
-    [66.85, -33.85],
-    [64.4, -39.5]
+    [66.75, -34.1],
+    [64.7, -39.4]
    ],
-   "width": 1.3,
+   "width": 1.0,
    "head": 2446.0,
+   "against": "right",
    "note": "steps seen in part between the great wall and the passage wall"
   }
  ]
