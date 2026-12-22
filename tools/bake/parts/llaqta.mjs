@@ -88,8 +88,8 @@ export function llaqtaParts({ area }) {
     for (const w of p.free) planKeys.set(w.key, w.inferred ? { ...free, key: w.key, label: w.label ?? free.label, evidence: 'inferred', ref: `${p.label}: ${w.note ?? 'inferred'}` } : free);
     for (const r of p.rocks) planKeys.set(r.key, { ...planEntry(p, r.name, 'Bare granite', 'part', r.note ?? 'the scanned rock surface'), pattern: 'outcrop' });
     for (const b of p.boulders) {
-      planKeys.set(b.key, { ...planEntry(p, b.name, 'Granite boulder', 'part', b.note ?? 'a block through the points the laser scan sees of it'), pattern: 'outcrop' });
-      planKeys.set(`${b.key}*`, { ...planEntry(p, b.name, b.label ?? 'Granite boulder', 'part', b.label ? b.note : 'where the scan is in shadow: its own boulders again, as thick on the ground as where it sees them'), key: `${b.key}*`, evidence: 'inferred', pattern: 'outcrop' });
+      planKeys.set(b.key, { ...planEntry(p, b.name, 'Granite boulder', 'part', b.note ?? 'a block through the points the laser scan sees of it'), pattern: 'boulder' });
+      planKeys.set(`${b.key}*`, { ...planEntry(p, b.name, b.label ?? 'Granite boulder', 'part', b.label ? b.note : 'where the scan is in shadow: its own boulders again, as thick on the ground as where it sees them'), key: `${b.key}*`, evidence: 'inferred', pattern: 'boulder' });
     }
     for (const st of p.stairs) byKey.set(st.key, { key: st.key, label: 'Stair, from the laser scan', kind: 'path', evidence: 'measured', source: p.source, ref: `${p.label}: line, width and profile from the 2005 laser scan; the steps' riser a rule${st.note ? `; ${st.note}` : ''}` });
     const ground = { plaza: planEntry(p, 'plaza', 'Plaza or court', 'part', 'level and tilt measured by the 2005 laser scan'), tread: planEntry(p, 'platforms', 'Platform or terrace', 'part', 'level measured by the 2005 laser scan'),

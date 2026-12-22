@@ -269,9 +269,11 @@ export function boulderGeometry({ p }, { noise, groundAt, cell = 0.7 }) {
   }
   const near = V.map(() => new Set());
   for (const [a, b, c] of T) { near[a].add(b).add(c); near[b].add(a).add(c); near[c].add(a).add(b); }
-  const W = V.map((q, i) => {
-    const s = [0, 0, 0]; for (const j of near[i]) for (let c = 0; c < 3; c++) s[c] += V[j][c] / near[i].size;
-    return q.map((v, c) => v + 0.35 * (s[c] - v) + 0.14 * (noise(q[0] * 1.3 + 17 * c, q[2] * 1.3 + q[1] * 1.1, 81 + c) - 0.5));
+  // Edges rounded twice, then roughened at two sizes.
+  let W = V;
+  for (let k = 0; k < 2; k++) W = W.map((q, i) => { const s = [0, 0, 0]; for (const j of near[i]) for (let c = 0; c < 3; c++) s[c] += W[j][c] / near[i].size; return q.map((v, c) => v + 0.4 * (s[c] - v)); });
+  W = W.map((q) => {
+    return q.map((v, c) => v + 0.18 * (noise(q[0] * 1.3 + 17 * c, q[2] * 1.3 + q[1] * 1.1, 81 + c) - 0.5));
   });
   const low = W.map(([x, y, z]) => y < groundAt(x, z) - 0.12), index = T.filter((t) => !t.every((i) => low[i])).flat();
   const geometry = new THREE.BufferGeometry();
