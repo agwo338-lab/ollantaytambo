@@ -7,7 +7,7 @@
 // server goes without.
 import { existsSync, readFileSync } from 'node:fs';
 import { bakeDir, bakesV2, regionOf, SITE_IDS } from '../src/shared/config.js';
-import { START_SITE } from '../src/start.js';
+import { openAt, START_SITE } from '../src/start.js';
 
 // A site's bake, with the default terrain where that is baked (as src/world.js chooses it).
 const folderOf = (id) => [bakesV2(id), !bakesV2(id)].map((v2) => bakeDir(id, v2)).find((d) => existsSync(new URL(`../baked/${d}/manifest.json`, import.meta.url)));
@@ -24,6 +24,14 @@ function start(sites, code) {
   const at = files.map(([url, size]) => ({ url: new URL(url, document.baseURI).href, size }));
   for (const f of at) worker.postMessage(f);
   window.__early = { worker, told, files: at };
+}
+
+// The address holds the site before any module asks for it (src/start.js).
+export function startPlugin() {
+  return {
+    name: 'start-site',
+    transformIndexHtml: () => [{ tag: 'script', injectTo: 'head-prepend', children: `(${openAt})(${JSON.stringify(START_SITE)})` }],
+  };
 }
 
 export function earlyPlugin() {
