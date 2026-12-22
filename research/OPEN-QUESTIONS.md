@@ -517,3 +517,8 @@ history), **dropped**.
 | MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | five built, about 0.11 m thick |
 | MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
 | MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
+| MP300 | Eastern terraces, z 0 to 3: what the narrow gap between the two flights holds (stair, drain, or a fallen stretch) | east-terraces (log 2026-12-22) | open | Scan sees nothing in it; drawn as a steep channel |
+| MP301 | The house with windows over the eastern terraces (x 128..135, z -64..-51): floor level, doorway, and whether it had two storeys | east-terraces (log 2026-12-22) | open | Floor unseen; ground at 2427.3 m in the north-west corner |
+| MP302 | How the eastern treads were reached and linked: stairs or projecting steps in the risers not resolved by the scan | east-terraces (log 2026-12-22) | open | None drawn |
+| MP303 | The ledges at x 148..156, z -12..28: fallen terraces, unfinished work or natural rock | east-terraces (log 2026-12-22) | open | Drawn sloping |
+| MP304 | The linear feature at x 171..176, z -36..-12 below the terraces | east-terraces (log 2026-12-22) | open | Not drawn |
