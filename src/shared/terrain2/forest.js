@@ -1,4 +1,4 @@
-// The forest of terrain v2 (prototype, ?terrain=v2): where its trees stand.
+// The forest of terrain v2: where its trees stand.
 // Shared by the viewer (src/terrain2/vegetation/, which places them in a
 // worker as the tiles stream in) and the bake (tools/bake/terrain2/
 // vegetation.mjs writes the maps they are placed on; tools/bake/terrain2/

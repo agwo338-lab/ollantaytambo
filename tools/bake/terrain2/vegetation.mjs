@@ -1,4 +1,4 @@
-// Terrain v2's vegetation maps (layer v, src/shared/terrain2.js; prototype):
+// Terrain v2's vegetation maps (layer v, src/shared/terrain2.js):
 // per node a class (VEG, src/shared/terrain2/forest.js), the canopy cover
 // and the canopy height, from which the viewer places its trees and raises
 // the far ground into the canopy. Read from

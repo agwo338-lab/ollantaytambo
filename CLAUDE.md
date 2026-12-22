@@ -188,12 +188,12 @@ layout.
 - `TERRAIN_DEFAULT` (`src/shared/config.js`) is the terrain the viewer, the
   bake and CI use where a site has v2: one line switches all three;
   `?terrain=v1|v2` overrides it in the viewer.
-- Terrain v2 (prototype, Machu Picchu only; `?terrain=v2`): the open ground
+- Terrain v2 (Machu Picchu only, where it is the default): the open ground
   as images instead of a baked mesh. A separate bake target
   (`BAKE_TERRAIN=v2`, `baked/<site>-t2/`, its own input hash and light
-  cache; baked only on request: `npm run bake` and CI leave it out, and
-  `allSitesHash` counts it only with `BAKE_TERRAIN=v2`; the viewer falls
-  back to v1 where the v2 bake is absent; code under
+  cache; `npm run bake` and CI make the default target only, so the published
+  build has no v1 bake of Machu Picchu; the viewer falls back to the other
+  version where the one asked for is absent; code under
   `tools/bake/terrain2/`, `src/shared/terrain2.js` and `src/terrain2/`,
   filtered out of the v1 hash by `cache.mjs`) writes a pyramid of tiles,
   128² nodes, level k every 2^k m: heights (1 m along the roads, 2 m within
@@ -236,8 +236,8 @@ layout.
   `src/render/terrainMaterial.js` (reuses bakedMaterial's soil pattern
   without editing it; `?t2rings` tints the rings). Walking, picking and
   labels read `heightAt`, the finest ring's surface from the same values,
-  through a pseudo-collider whose raycast marches over it. Vegetation
-  (prototype): a third tile layer `v` (levels 2 and 4: canopy cover, stand
+  through a pseudo-collider whose raycast marches over it. Vegetation:
+  a third tile layer `v` (levels 2 and 4: canopy cover, stand
   height at level 4 only, class; `tools/bake/terrain2/vegetation.mjs` from
   land cover, the llaqta's cleared ring, terrace margins and road verges;
   params in `src/shared/params/sites/machu-picchu/terrain2/vegetation.js`,
@@ -271,8 +271,13 @@ layout.
   model, times its neighbours' crowns along two sun rays from its crown
   (the worker, near chunks; the canopy's mean for far ones), a choice
   recorded in the params. `?t2veg=0` turns it off, `?t2lod=near|
-  mid|far` forces one level. v1 stays the
-  default until v2 is accepted; Ollantaytambo and the corridor are v1.
+  mid|far` forces one level, `?t2bands=near,mid,thin,range` tries other
+  hand-over distances. Trees and rings take their turn in the draw order by
+  distance (`userData.at`): buildings first, trees, then the ground under
+  them, whose shader is the dearest. Software rendering overstates the
+  trees: SwiftShader does not reject hidden fragments early in shaders with
+  `discard`; compare `overdraw` in `cost.mjs`, not only the time.
+  Ollantaytambo and the corridor are v1.
 - Machu Picchu's walls take their stonework from stone maps
   (`src/render/stones.js`: periodic maps of laid stones per kind, drawn by
   seeded code in a worker at start; `tools/review/stones.mjs` shows them), one
@@ -312,6 +317,9 @@ layout.
   Flying altitude must stay exactly constant without vertical input.
 
 ## Log
+
+`HANDOFF.md` holds the current state, known faults and what is ready to build;
+rewrite it at the end of a session.
 
 Keep `log/YYYY-MM-DD.md`, one file per day (see `log/README.md`): append an
 entry for each piece of work with what changed, why, decisions and rejected

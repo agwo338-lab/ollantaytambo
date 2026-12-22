@@ -104,8 +104,9 @@ const half = SITE.extent / 2 - 10;
 const box = REGION ? regionBox(REGION) : { x0: -half, x1: half, z0: -half, z1: half };
 const bounds = { minX: box.x0 + 10, maxX: box.x1 - 10, minZ: box.z0 + 10, maxZ: box.z1 - 10, maxY: 9000 };
 const spawn = world.spawnOf(SITE.id);
-// Every site's shader programs, so that none is compiled in flight: made
-// and drawn once while the files come in. The canvas joins the page only when
+// The starting site's shader programs, made and drawn once while the files
+// come in; the other sites' after the first picture, so that none is
+// compiled in flight. The canvas joins the page only when
 // there is a picture: shown, it would hold this thread, and the setting up of
 // what has come in, until the graphics card is through with them.
 const compiled = programs.prepare([...world.variants(), { material: sky.material, attributes: { position: 3 } }])
@@ -124,6 +125,7 @@ try {
 status.textContent = 'Preparing…';
 await Promise.race([compiled, new Promise((r) => setTimeout(r, 20000))]);
 document.body.appendChild(renderer.domElement);
+setTimeout(() => programs.prepare(world.variants(true)).catch((e) => console.warn('programs', e)), 3000);
 // The minimap is drawn from above once the required groups are in, and again
 // when groups come and go (in the frame loop, which owns the culling).
 let mapDirty = true;

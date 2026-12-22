@@ -1,4 +1,4 @@
-// Terrain v2 (prototype; BAKE_TERRAIN=v2, baked/<site>-t2/): the open
+// Terrain v2 (BAKE_TERRAIN=v2, baked/<site>-t2/): the open
 // ground of a site's tile as images in a pyramid of tiles
 // (src/shared/terrain2.js), drawn by the viewer's clipmap (src/terrain2/).
 //

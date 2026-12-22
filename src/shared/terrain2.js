@@ -1,4 +1,4 @@
-// Terrain v2 (a prototype over Machu Picchu's tile, ?terrain=v2): the open
+// Terrain v2 (over Machu Picchu's tile): the open
 // ground as images in a pyramid of tiles rather than as a baked mesh. Shared
 // by the bake (tools/bake/terrain2/), which writes the tiles, and the viewer
 // (src/terrain2/), which streams them, fills its clipmap's textures from them

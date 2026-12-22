@@ -191,10 +191,11 @@ imagery, (0.024, 0.034, 0.019) in the bands and (0.023, 0.030, 0.013) in
 linear sRGB. Bare rock, which ESA WorldCover maps on the cliffs of Huayna
 Picchu, Putucusi and the gorge, takes the colour of the weathered granite
 (see [terrain model](terrain-model.md)) rather than the warmer rock and scree
-of Ollantaytambo. Because the elevation model records the top of
-the canopy, the forest's surface is its crowns; no individual trees are
-placed at Machu Picchu, and the crown correction of the valley floor is not
-applied. Inside the site the colour of today's lawns is not used.
+of Ollantaytambo. At Machu Picchu the ground under
+closed forest is lowered by 13 m, the height at which the elevation model
+reads the canopy above it, and individual trees are placed on it; beyond
+2.5 km, and along the valley between the sites, the forest's surface is its
+crowns. Inside the site the colour of today's lawns is not used.
 
 Grass, scrub and the trees beside the river take medians of the same tile
 rather than those of the dry valley: in linear sRGB 0.059, 0.052, 0.020 for

@@ -1,4 +1,4 @@
-// Terrain v2's crown shadows (prototype): the forest's trees, placed as the
+// Terrain v2's crown shadows: the forest's trees, placed as the
 // viewer places them, drawn into the sun field of the ground under them.
 //
 // The bake decodes the vegetation and height tiles it has just written (the

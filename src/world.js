@@ -398,11 +398,12 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       // The line is free again before the last of them is set up: on to the home site's next group.
       const next = home.info.groups.find((g) => !g.required);
       if (next) Promise.all(files).then(() => fetchGroup(home.groups.get(next.name)));
+      // Terrain v2's tiles round the starting point come in beside them.
+      const at = world.toLocal(home, p.x, p.z), ground = home.terrain2?.ready(at);
       await Promise.all(first.map(([rec, g]) => loadGroup(rec, g.name, false)));
       await Promise.all(footing);
       footing.length = 0;
-      // Terrain v2's tiles round the starting point.
-      await Promise.all([...records.values()].filter((r) => r.terrain2).map((r) => r.terrain2.ready(world.toLocal(r, p.x, p.z))));
+      await ground;
       // Near things first (the queue goes by distance), and every member's terrain.
       world.update(p);
       for (const rec of sites) if (rec.groups.has('terrain')) enqueue(rec, 'terrain');
@@ -464,21 +465,33 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       return { ...world.toFrame(rec, s.x, s.z), yaw: s.yaw };
     },
 
-    /** Stand-ins for every material the bakes use, for `prepare`. */
-    variants() {
+    /**
+     * Stand-ins for every material the bakes use, for `prepare`: those the
+     * home site and the corridor are drawn with, or the `others`, which
+     * the way to another site needs.
+     */
+    variants(others = false) {
       const texture = new THREE.DataTexture(new Uint8Array(4), 1, 1);
       texture.needsUpdate = true;
       const blank = { albedo: texture, cover: texture, x0: 0, z0: 0, spacing: 1, near: true };
-      const list = VARIANTS.map(([surface, map, decal = false, ground = false]) => ({
-        material: createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, fog, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
-          home.featureColors, TOWN.street.stoneSize.value, surface, home.frame, CURVATURE, decal, ground ? blank : null),
-        attributes: { position: 3 },
-      }));
-      // Terrain v2's rings and its forest, which are made with their scene.
+      const list = [];
+      const made = (rec) => VARIANTS.forEach(([surface, map, decal = false, ground = false]) => {
+        // Terrain v2 has its own ground, and the crowns' shadows on what stands on it; the corridor has only ground.
+        if (rec.terrain2 ? ground : rec === corridor && !ground) return;
+        const material = createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, fog, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
+          home.featureColors, TOWN.street.stoneSize.value, surface, home.frame, CURVATURE, decal, ground ? blank : null);
+        rec.terrain2?.attachCrowns(material);
+        list.push({ material, attributes: { position: 3 } });
+      });
       for (const rec of records.values()) {
+        if (!rec.site || (rec === home) === others) continue;
+        made(rec);
+        // Terrain v2's rings and its forest, which are made with their scene.
         if (rec.terrain2) list.push({ material: rec.terrain2.materials[0], attributes: { position: 3 } });
         rec.vegetation?.materials.forEach((material, i) => list.push({ material, attributes: rec.vegetation.attributes[i] }));
       }
+      // The corridor's.
+      if (!others && corridor && home.terrain2) made(corridor);
       return list;
     },
 
@@ -504,6 +517,11 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);
       }
       return n;
+    },
+
+    /** What terrain v2 and its forest are at, for checks: { id: { terrain2, vegetation } }. */
+    terrain2Stats() {
+      return Object.fromEntries([...records.values()].filter((r) => r.terrain2).map((r) => [r.id, { terrain2: r.terrain2.stats(), vegetation: r.vegetation?.stats() }]));
     },
 
     /** Groups loaded, by scene, for checks: { id: [names] }. */

@@ -1,4 +1,4 @@
-// Terrain v2's forest in the viewer (prototype, ?terrain=v2; ?t2veg=0
+// Terrain v2's forest in the viewer (?t2veg=0
 // leaves it out). No tree is downloaded: a worker (./worker.js) places the
 // trees of each chunk of CHUNK m from the vegetation images the bake wrote
 // (layer v) by the seeded pattern of src/shared/terrain2/forest.js, and

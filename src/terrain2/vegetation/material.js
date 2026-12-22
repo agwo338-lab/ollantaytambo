@@ -1,4 +1,4 @@
-// The forest's materials (prototype; ./index.js): one per level of detail,
+// The forest's materials (./index.js): one per level of detail,
 // drawn instanced, opaque, without blending. Each instance carries its
 // place, turn, size, tint and rank, and the light at its foot as the worker
 // read it from terrain v2's images (./worker.js): sky and bounce, and the

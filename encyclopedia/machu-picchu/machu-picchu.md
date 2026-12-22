@@ -97,8 +97,11 @@ ridge, the peaks and the river loop. Its colours come from modern land cover
 read as the cover of the period: the forest of the gorge's slopes stays
 forest, and the ground inside the archaeological site's outer outline is
 shown as worked terraces (see [Ground-cover model](../model/ground-cover-model.md)).
-The elevation model is a surface model, so the forest canopy is part of the
-ground. Its 30 m cells average the narrow summits of Machu Picchu mountain
+The elevation model is a surface model, which records a height within the
+canopy where there is forest. Under closed forest the ground is lowered by
+13 m, and trees stand on it: a pattern of canopy trees, emergents, understory
+trees, tree ferns and bamboo, placed by the cover the satellite images show
+and kept off the terraces, buildings and roads. The model's 30 m cells average the narrow summits of Machu Picchu mountain
 and Putucusi with the slopes round them, reading them 60 to 100 m low; the
 model raises each summit to the height OpenStreetMap records for it (3,061
 and 2,620 m) and blends the correction out over 250 m. Huayna Picchu and

@@ -1,4 +1,4 @@
-// Terrain v2 in the viewer (prototype, ?terrain=v2): a site's open ground
+// Terrain v2 in the viewer: a site's open ground
 // drawn by a clipmap from the image tiles its bake wrote
 // (src/shared/terrain2.js, tools/bake/terrain2/).
 //
@@ -38,7 +38,7 @@ const tileUrls = {
 // Nodes a side of a level's textures: twice a ring's, so that ring L + 1
 // is shaded from level L's images, at twice its vertices' density.
 const N = 2 * RING + 8;
-const PARALLEL = 8; // tile fetches in flight
+const PARALLEL = 8, PARALLEL_FIRST = 32; // tile fetches in flight; before the first picture
 
 async function inflate(bytes) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
@@ -121,7 +121,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     }
     land.add(Float32Array.from(out), 3, { x: 1, y: 1, z: 1 }, { x: 0, y: 0, z: 0 }, s);
   }
-  function stream(eye, Lmin) {
+  function stream(eye, Lmin, parallel = PARALLEL) {
     const want = [];
     for (const t of catalogue) {
       const w = wanted(t, eye, Lmin);
@@ -139,7 +139,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     want.sort((a, b) => b.k - a.k || (Math.abs((a.x0 + a.x1) / 2 - eye.x) + Math.abs((a.z0 + a.z1) / 2 - eye.z)) - (Math.abs((b.x0 + b.x1) / 2 - eye.x) + Math.abs((b.z0 + b.z1) / 2 - eye.z)));
     const started = [];
     for (const t of want) {
-      if (inFlight >= PARALLEL) break;
+      if (inFlight >= parallel) break;
       started.push(load(t));
     }
     wantCount = want.length - started.length;
@@ -539,7 +539,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   async function ready(p) {
     const eye = { x: Math.min(bounds.x1, Math.max(bounds.x0, p.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, p.z)) };
     for (;;) {
-      const { pending, started } = stream(eye, 0);
+      const { pending, started } = stream(eye, 0, PARALLEL_FIRST);
       if (!pending && !inFlight) break;
       if (started.length) await Promise.race(started); else await new Promise((r) => setTimeout(r, 20));
     }

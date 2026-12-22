@@ -1,4 +1,4 @@
-// The vegetation of Machu Picchu's terrain v2 (prototype, ?terrain=v2): the
+// The vegetation of Machu Picchu's terrain v2: the
 // maps the bake writes (tools/bake/terrain2/vegetation.mjs: class, canopy
 // cover and height) and the trees the viewer places on them
 // (src/shared/terrain2/forest.js, src/terrain2/vegetation/). The basis is

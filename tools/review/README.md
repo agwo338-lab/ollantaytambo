@@ -84,10 +84,10 @@ eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-photos.json`
 (photographs of the Intihuatana hill, the Main Plaza and the Sacred Plaza,
 fitted), `machu-picchu-peaks.json`
 (Huayna Picchu and Huchuy Picchu from the llaqta and the air), `machu-picchu-forest.json`
-(terrain v2: shoot with `--query terrain=v2`), `ollantaytambo.json`, `landscape.json`
+(terrain v2's forest), `ollantaytambo.json`, `landscape.json`
 (the open ground by distance, from a forest's edge to the horizon, along the
 flight from Ollantaytambo to Machu Picchu; `near-`, `mid-` and `far-` views
-with and without `--query terrain=v2`).
+in v2, the default, and with `--query terrain=v1`).
 
 ## Conventions
 

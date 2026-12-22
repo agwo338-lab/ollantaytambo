@@ -48,7 +48,7 @@ export const SITES = {
     near: { x0: -1800, x1: 2100, z0: -1500, z1: 1800, step: 7.5 },
     trees: { x0: -1800, x1: 2100, z0: -1500, z1: 1800 },
     minimap: 2048,
-    // Terrain v2 (prototype, ?terrain=v2; tools/bake/terrain2/, src/terrain2/):
+    // Terrain v2 (tools/bake/terrain2/, src/terrain2/):
     // the ground as height and light images over the whole tile, drawn by a
     // clipmap on the GPU. `detail`: the box with 4 m images, gullies traced
     // as finely as the near mesh's and the Inca roads built in full (the
@@ -105,7 +105,7 @@ export const SITE = activeSite();
  * The terrain a site with both shows, and `npm run bake` and CI make: 'v1' (a
  * mesh) or 'v2' (images and a placed forest). This line is the switch.
  */
-export const TERRAIN_DEFAULT = 'v1';
+export const TERRAIN_DEFAULT = 'v2';
 /**
  * Terrain v2: the browser shows it where a site has it and it is the default
  * or the URL asks for it (?terrain=v2, ?terrain=v1); the bake makes it as a
