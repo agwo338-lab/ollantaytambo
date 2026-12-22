@@ -22,6 +22,7 @@
 // then uses the previous albedo; --strict, as in `npm run build`, traces the
 // bounce again where albedo changed). --relight traces everything.
 
+import { MASONRY_PATTERNS, masonryAreas, wallCoords } from './bake/masonry.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, totalmem } from 'node:os';
@@ -267,6 +268,14 @@ function facingOf(geometry) {
     out[i * 2 + 1] = u16(l > 1e-3 ? (z / l) * 0.5 + 0.5 : 0.5);
   }
   return out;
+}
+
+/** The facing direction, and on walls of masonry patterns their unrolled coordinates (./bake/masonry.mjs). */
+function facingAttribute(p, features) {
+  const facing = facingOf(p.geometry);
+  const drawn = (v) => MASONRY_PATTERNS.includes(featureTable[features[v]]?.pattern);
+  if (!features.some((_, v) => drawn(v))) return facing;
+  return wallCoords(p.geometry, drawn, facing, masonryAreas(SITE.id));
 }
 
 /**
@@ -932,7 +941,7 @@ async function bakeMoment(MOMENT) {
         // triangle's normal by up to a degree, and the pattern's coordinate
         // along the face, taken about the scene origin hundreds of metres
         // away, would jump by metres from one triangle to the next.
-        ...(p.surface === 'stone' || p.surface === 'plaster' ? { _FACING: facingOf(p.geometry) } : {}),
+        ...(p.surface === 'stone' || p.surface === 'plaster' ? { _FACING: facingAttribute(p, vertexFeatures[pi]) } : {}),
         // A draped strip: each vertex's offset across it (drape.mjs), for widening far off.
         ...(p.decal && p.across ? { _FACING: Uint16Array.from(p.across, (v) => u16(v * 0.5 + 0.5)) } : {}),
         // Soil: steepness, gully floors, hollows and bare rock (terrain.mjs,

@@ -36,8 +36,12 @@ import { TONEMAP_GLSL } from './tonemap.js';
 import { ROADS } from '../shared/params/roads.js';
 import { TOWN } from '../shared/params/town.js';
 import { STONE_SIZE, STONE_SLOPE, WARMTH } from './stones.js';
+import { S_UNIT } from '../shared/masonry.js';
+import { MP_MASONRY } from '../shared/params/sites/machu-picchu/masonry.js';
+import { values } from '../shared/params/schema.js';
 import { stoneMap } from './stoneMap.js';
 
+const QUOIN = values(MP_MASONRY).quoin;
 // Granite blocks of the roads beyond the towns (pattern `flags`), m.
 const FLAG_SIZE = ROADS.paving.value;
 // The face of the plaster (src/shared/params/town.js, wall.finish).
@@ -157,8 +161,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec4 vSlope;
       #endif
       #if SURFACE == 1 || SURFACE == 5
-      attribute vec2 facing;     // the normal's horizontal direction (xz, 0..1): the masonry pattern's frame
+      // The normal's horizontal direction (xz, 0..1), the plaster's frame; on
+      // walls of masonry their unrolled coordinates instead (tools/bake/masonry.mjs).
+      attribute vec4 facing;
       varying vec2 vFacing;
+      varying vec4 vWall;        // along the wall, above its foot, to the corners at its start and end (m)
+      varying float vFit;        // height of the fitted blocks above the foot (m)
       #elif defined(DECAL)
       attribute vec2 facing;     // a draped strip's offset across it over its half width (xz, 0..1; tools/bake/drape.mjs)
       #endif
@@ -185,7 +193,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vSlope = slope;
         #endif
         #if SURFACE == 1 || SURFACE == 5
-        vFacing = facing;
+        vFacing = facing.xy;
+        vec4 f = floor(facing * 65535.0 + 0.5);
+        float k = floor(f.y / 1600.0);
+        vWall = vec4(f.x * ${S_UNIT}, (f.y - 1600.0 * k) * 0.01, f.zw * ${S_UNIT});
+        vFit = 0.25 * k;
         #endif
         vFeature = int(feature + 0.5);
         vec4 world = modelMatrix * vec4(position, 1.0);
@@ -231,6 +243,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #endif
       #if SURFACE == 1 || SURFACE == 5
       varying vec2 vFacing;
+      varying vec4 vWall;
+      varying float vFit;
       #endif
       uniform sampler2D sunMap, featureColors, noiseMap;
       uniform float sunTexel;
@@ -655,6 +669,34 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         skyTilt = clamp(-0.4 * (g.x * T.y + g.y * B.y), -0.35, 0.35);
         return albedo * v * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * w);
       }
+      // The corner stones of an outer corner, drawn over the wall's map near
+      // it: squared blocks in courses, long and short in turn (the other face
+      // of the corner takes the other turn), tight joints, each face with its
+      // own tone and lean. d: along the face from the corner, m; end: 1 at the
+      // wall's end, 0 at its start.
+      vec3 quoins(vec3 col, vec3 albedo, vec2 q, float d, float end, vec3 T, vec3 B, inout float tilt) {
+        float cv = q.y * ${f3(1 / QUOIN.course)};
+        float i = floor(cv), fy = fract(cv);
+        vec2 h = hash2(vec2(i, 5.0 + 11.0 * end));
+        float len = (mod(i + end, 2.0) < 0.5 ? ${f3(QUOIN.length[0])} : ${f3(QUOIN.length[1])}) * (0.85 + 0.3 * h.x);
+        float px = length(fwidth(q));
+        if (d >= len || px > 0.12) return col;
+        float ey = min(fy, 1.0 - fy) * ${f3(QUOIN.course)}, e = min(len - d, ey);
+        float jw = 0.003 + 0.022 * max(0.0, vnoise(q * 11.0 + 3.0) - 0.3);
+        float inStone = smoothstep(jw - 0.5 * px, jw + 0.5 * px + 0.003, e);
+        // Weathered as the wall's: broad mottling and dark crust.
+        float m = vnoise(q * 6.0 + h * 31.0), k = vnoise(q * 19.0 + h.yx * 17.0);
+        float mottle = 1.0 + (0.34 * (m - 0.5) + 0.22 * (k - 0.5) - 0.28 * smoothstep(0.55, 0.75, 0.6 * m + 0.4 * k)) * (1.0 - smoothstep(0.015, 0.08, px));
+        vec3 stone = albedo * (0.82 + 0.34 * h.y) * mottle * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * (fract(h.x * 7.0) - 0.5) * 1.8);
+        vec3 c = mix(albedo * 0.22, stone, inStone);
+        // Rounding off into the beds, and the face's own lean.
+        float lean = (1.0 - smoothstep(0.0, 0.035, ey)) * (fy < 0.5 ? 0.6 : -0.6);
+        vec2 g = vec2((h.x - 0.5) * 0.3, (h.y - 0.5) * 0.3 + lean);
+        float near = 1.0 - smoothstep(0.04, 0.12, px);
+        tilt = faceTilt(g * near, T, B);
+        skyTilt = clamp(-0.4 * g.y * B.y * near, -0.35, 0.35);
+        return mix(albedo, c, near);
+      }
       #endif
       // Granite left as it lies (the outcrops of Machu Picchu, pattern
       // outcrop). Granite weathers in sheets parallel to its surface
@@ -1012,8 +1054,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           #if SURFACE == 1 || SURFACE == 5
           // The baked direction where there is one: the face's own normal is
           // too noisy for a pattern frame (bake.mjs, facingOf).
+          // Masonry walls carry their own coordinates there.
           vec2 hf = vFacing * 2.0 - 1.0;
-          if (dot(hf, hf) > 0.25) h = normalize(hf);
+          bool wall = pattern == 6 || pattern >= 10;
+          if (!wall && dot(hf, hf) > 0.25) h = normalize(hf);
           #endif
           // Pattern coordinates about a nearby origin, for the same reason.
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
@@ -1026,11 +1070,15 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 T = level ? vec3(1.0, 0.0, 0.0) : vec3(-h.y, 0.0, h.x);
           vec3 B = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
           if (level) q = P.xz;
+          else if (wall) q = vWall.xy;
           float stoneLayer = pattern == 6 ? 0.0 : pattern == 10 ? 1.0 : 2.0;
+          if (wall && !level && vWall.y < vFit) stoneLayer = 2.0;
           #if SURFACE == 5
           albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 || pattern >= 10 ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 9 ? outcrop(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
+          if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #else
           albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 || pattern >= 10 ? masonry(albedo, q, T, B, stoneLayer, tilt) : plaster(albedo, q, T, B, tilt);
+          if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #endif
           #else
           // Thatch takes its pattern frame from the slope's unbent fall line,

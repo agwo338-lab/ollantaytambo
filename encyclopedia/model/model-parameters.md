@@ -800,6 +800,8 @@ surface reflectances in red, green and blue.
 | Stones: greatest shift of a stone towards cool grey or warm buff, red over and blue under | 0.1 | Inferred[^commonsMasonry] |  |
 | Stones: share of the faces under dark crust, and its albedo over the stone's | (0.2, 0.62) | Inferred[^commonsMasonry] | Dark crust and streaks; less than today in 1520, the walls then 50 to 70 years old. |
 | Stones: pale lichen spots per square metre, their radius and albedo over the stone's | (9, 0.035, 1.45) (1/m², m, ×) | Inferred[^commonsMasonry] | Spots a few centimetres across. |
+| Corner stones: height of a course | 0.34 m | Inferred[^commonsMasonry] | Everywhere at corners larger squared stones laid long and short in turn, so the corner is a straight strong line (GH2, TS1, IH2). |
+| Corner stones: length from the corner, long and short, in turn on each face | (0.72, 0.4) m | Inferred[^commonsMasonry] | A long stone on one face is the short end on the other. |
 
 ## Inca roads
 
