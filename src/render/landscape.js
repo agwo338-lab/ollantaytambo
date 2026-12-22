@@ -202,9 +202,9 @@ export const LANDSCAPE_GLSL = /* glsl */ `
         vec3 w = pow(abs(n) + vec3(0.0, -0.25, 0.0), vec3(5.0));
         w.y = n.y > 0.8 ? w.y : 0.0;
         w /= w.x + w.y + w.z + 1e-5;
-        vec4 a = texture(landMap, vec3(vec2(xz.y, y) * ${f(1 / (LAND_N * LAND_TEXEL[1]))}, 1.0));
-        vec4 b = texture(landMap, vec3(vec2(xz.x, y) * ${f(1 / (LAND_N * LAND_TEXEL[1]))} + 0.31, 1.0));
-        vec4 c = texture(landMap, vec3(xz * ${f(1 / (LAND_N * LAND_TEXEL[1]))} + 0.67, 1.0));
+        vec4 a = w.x < 0.004 ? vec4(0.5) : texture(landMap, vec3(vec2(xz.y, y) * ${f(1 / (LAND_N * LAND_TEXEL[1]))}, 1.0));
+        vec4 b = w.z < 0.004 ? vec4(0.5) : texture(landMap, vec3(vec2(xz.x, y) * ${f(1 / (LAND_N * LAND_TEXEL[1]))} + 0.31, 1.0));
+        vec4 c = w.y < 0.004 ? vec4(0.5) : texture(landMap, vec3(xz * ${f(1 / (LAND_N * LAND_TEXEL[1]))} + 0.67, 1.0));
         vec2 ga = (a.rg - 0.5) * ${f(2 * SLOPE)}, gb = (b.rg - 0.5) * ${f(2 * SLOPE)}, gc = (c.rg - 0.5) * ${f(2 * SLOPE)};
         float tiltR = -(w.x * (ga.x * sunDir.z + ga.y * sunDir.y) + w.z * (gb.x * sunDir.x + gb.y * sunDir.y) + w.y * dot(gc, sunDir.xz));
         float tone = 2.0 * (w.x * a.b + w.z * b.b + w.y * c.b), plant = w.x * a.a + w.z * b.a + w.y * c.a;

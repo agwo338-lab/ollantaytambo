@@ -436,11 +436,11 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       }
     },
 
-    /** Before each frame: terrain v2's rings follow the camera. */
-    frame(camera, renderer) {
+    /** Before each frame: terrain v2's rings follow the camera (`hide`: not drawn where the land hides the whole tile). */
+    frame(camera, renderer, hide = true) {
       for (const g of released.splice(0, RELEASE)) g.dispose();
       for (const rec of records.values()) {
-        rec.terrain2?.update(camera, renderer);
+        rec.terrain2?.update(camera, renderer, hide ? horizon : null);
         rec.vegetation?.update(camera, renderer);
       }
     },

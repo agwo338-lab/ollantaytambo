@@ -6,12 +6,11 @@
 // its manifests to the browser; src/files.js takes over from there. The dev
 // server goes without.
 import { existsSync, readFileSync } from 'node:fs';
-import { regionOf, SITE_IDS } from '../src/shared/config.js';
+import { bakeDir, bakesV2, regionOf, SITE_IDS } from '../src/shared/config.js';
 
-const manifestOf = (id) => {
-  const file = new URL(`../baked/${id}/manifest.json`, import.meta.url);
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
-};
+// A site's bake, with the default terrain where that is baked (as src/world.js chooses it).
+const folderOf = (id) => [bakesV2(id), !bakesV2(id)].map((v2) => bakeDir(id, v2)).find((d) => existsSync(new URL(`../baked/${d}/manifest.json`, import.meta.url)));
+const manifestOf = (id) => (folderOf(id) ? JSON.parse(readFileSync(new URL(`../baked/${folderOf(id)}/manifest.json`, import.meta.url), 'utf8')) : null);
 
 // Runs in the page. `sites`: { id: { files: [[url, size]], modules: [url] } }, the default site first.
 function start(sites, code) {
@@ -44,8 +43,15 @@ export function earlyPlugin() {
           const groups = [...home.moments[0].groups.filter((g) => g.required), ...(corridor?.moments[0].groups ?? [])];
           sites[id] = {
             files: groups.map((g) => [asset(`baked/${g.file}`), g.bytes]),
-            modules: (region ? [...region.members, region.id] : [id]).map((m) => files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith(`/baked/${m}/manifest.json`))?.fileName).filter(Boolean),
+            modules: (region ? [...region.members, region.id] : [id]).map((m) => files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith(`/baked/${folderOf(m)}/manifest.json`))?.fileName).filter(Boolean),
           };
+          // Terrain v2's code, where a scene of the page has it (its first tiles it asks for itself).
+          if ((region?.members ?? [id]).some((m) => manifestOf(m)?.moments[0].terrain2)) {
+            for (const path of ['/src/terrain2/index.js', '/src/terrain2/vegetation/index.js']) {
+              const chunk = files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith(path))?.fileName;
+              if (chunk) sites[id].modules.push(chunk);
+            }
+          }
           if (sites[id].files.some(([url]) => !url)) throw new Error(`early files: a file of ${id} is not in the build`);
         }
         if (!code || !Object.keys(sites).length) return html;

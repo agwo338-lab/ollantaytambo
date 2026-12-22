@@ -609,7 +609,7 @@ function frame(time) {
   camera.position.set(player.position.x, player.position.y + PLAYER.eyeHeight - PLAYER.crouchDrop * player.crouch, player.position.z);
   updateTravel(performance.now());
   camera.rotation.set(player.pitch, player.yaw, 0);
-  world.frame(camera, renderer); // terrain v2's rings follow the camera
+  world.frame(camera, renderer, HORIZON); // terrain v2's rings follow the camera
   sky.position.copy(camera.position);
   sky.updateMatrixWorld();
   updateHud(hud, player, toLonLat, boost);

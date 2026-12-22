@@ -262,19 +262,11 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
           crownW = inCrowns * (1.0 - smoothstep(crownReach - 24.0, crownReach, cheb));
           Sfloor = min(S, mix(1.0, texture2D(cFine, uf).r, crownW));
         }
-        // The feature at the nearest node of the finer level.
-        ivec2 at = ivec2(floor(vLocal / shadeSpacing + 0.5));
-        vec4 code = texelFetch(aFine, ((at % texN) + texN) % texN, 0);
-        vec4 ix = texelFetch(codeTable, ivec2(int(code.a * 255.0 + 0.5), 0), 0);
-        int feature = int(ix.r * 255.0 + 0.5) + 256 * int(ix.g * 255.0 + 0.5);
-        int w = textureSize(featureColors, 0).x;
-        vec4 entry = texelFetch(featureColors, ivec2(feature % w, feature / w), 0);
         vec3 c = A.rgb;
         vec3 albedo = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
         vec3 n = vec3(Nm.x, 0.0, Nm.y);
         n.y = sqrt(max(0.0, 1.0 - dot(n.xz, n.xz)));
         float tilt = 0.0;
-        vec3 soiled = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
         // Raised into the canopy: the canopy's albedo, no soil pattern, open
         // sky. On the floor under it: the sky and bounce the canopy lets
         // through (2E3(tau c)), the sun through the drawn crowns or, where
@@ -283,11 +275,15 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         float canopy = smoothstep(0.0, 0.3, vCanopy.y);
         // The landscape's crowns, rock faces and rills (landscape.js): the raised canopy, and open ground from where
         // a metre is a few pixels, in place of the soil's finer pattern.
-        float px = landPixel(vRel), land = max(canopy, smoothstep(0.06, 0.3, px)), ns = max(0.0, dot(n, sunDir)), skyL;
-        vec3 far = albedo;
-        float lit = landscape(far, vLocal, vRel.y + cameraPosition.y, n, ns, px, cover * mix(0.0, 1.0, canopy), W.g, mix(0.35, 1.0, smoothstep(4.0, 32.0, shadeSpacing)), skyL);
+        // Each is worked out only where some of it shows (where one starts it has no weight yet, so nothing is seen of the
+        // branch's undefined derivatives).
+        float px = landPixel(vRel), land = max(canopy, smoothstep(0.06, 0.3, px)), ns = max(0.0, dot(n, sunDir)), skyL = 1.0;
+        vec3 soiled = albedo, far = albedo;
+        if (land < 1.0) soiled = soil(albedo, vLocal, vec4(n.y, W.r, W.b, W.g), tilt);
+        float lit = ns;
+        if (land > 0.0) lit = landscape(far, vLocal, vRel.y + cameraPosition.y, n, ns, px, cover * mix(0.0, 1.0, canopy), W.g, mix(0.35, 1.0, smoothstep(4.0, 32.0, shadeSpacing)), skyL);
         // The floor under trees: litter, moss and herbs, not the canopy's colour from above.
-        if (cover > 0.1 && canopy < 1.0) {
+        if (cover > 0.1 && land < 1.0) {
           vec4 lf = texture(landMap, vec3(vLocal * 0.41, 3.0)), pt = texture(landMap, vec3(vLocal * 0.021, 2.0));
           float herb = smoothstep(0.5, 0.75, pt.a + 0.35 * (lf.a - 0.5));
           vec3 floorA = litter * (0.7 + 0.6 * pt.b) * 2.0 * lf.r * mix(vec3(1.0), vec3(0.62, 1.25, 0.6), herb);
@@ -310,6 +306,13 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
         vec3 color = tonemap(radiance, exposure, toe);
         if (evidenceMix > 0.0) {
+          // The feature at the nearest node of the finer level.
+          ivec2 at = ivec2(floor(vLocal / shadeSpacing + 0.5));
+          vec4 code = texelFetch(aFine, ((at % texN) + texN) % texN, 0);
+          vec4 ix = texelFetch(codeTable, ivec2(int(code.a * 255.0 + 0.5), 0), 0);
+          int feature = int(ix.r * 255.0 + 0.5) + 256 * int(ix.g * 255.0 + 0.5);
+          int w = textureSize(featureColors, 0).x;
+          vec4 entry = texelFetch(featureColors, ivec2(feature % w, feature / w), 0);
           float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
           color = mix(color, entry.rgb * (0.3 + 1.2 * l), evidenceMix);
         }

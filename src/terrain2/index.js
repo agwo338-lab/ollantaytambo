@@ -28,6 +28,7 @@ import * as THREE from 'three';
 import { createStore, decodeTileCompact, fillNode, readHeader, RING, spacing, TILE, triangleHeight } from '../shared/terrain2.js';
 import { createTerrainMaterial } from '../render/terrainMaterial.js';
 import { createFill } from './fill.js';
+import { arcRange, ringIndices, viewArc } from './rings.js';
 
 const tileUrls = {
   ...import.meta.glob('../../baked/*/t2/*.bin', { query: '?url', import: 'default', eager: true }),
@@ -317,25 +318,9 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   // The vertex's place in the ring (x, z; 0..RING) as its position.
   const gridAttr = new Float32Array(G * G * 3);
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) gridAttr.set([i, 0, j], (j * G + i) * 3);
-  const variants = [];
-  const indices = [];
-  const quad = (i, j) => { const v = j * G + i; indices.push(v, v + G, v + 1, v + 1, v + G, v + G + 1); };
-  {
-    let start = 0;
-    for (let j = 0; j < RING; j++) for (let i = 0; i < RING; i++) quad(i, j);
-    variants.push({ start, count: indices.length - start });
-    for (let oz = -1; oz <= 1; oz++) for (let ox = -1; ox <= 1; ox++) {
-      start = indices.length;
-      const q = RING / 4;
-      for (let j = 0; j < RING; j++) for (let i = 0; i < RING; i++) {
-        if (i >= q + ox && i < 3 * q + ox && j >= q + oz && j < 3 * q + oz) continue;
-        quad(i, j);
-      }
-      variants.push({ start, count: indices.length - start });
-    }
-  }
+  const { indices, whole, holed } = ringIndices();
   const gridBuf = new THREE.BufferAttribute(gridAttr, 3);
-  const indexBuf = new THREE.BufferAttribute(new Uint16Array(indices), 1);
+  const indexBuf = new THREE.BufferAttribute(indices, 1);
   const holes = T.holes;
   const holeBits = Uint8Array.from(atob(holes.bits), (ch) => ch.charCodeAt(0));
   const holeData = new Uint8Array(holes.width * holes.height);
@@ -372,6 +357,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   group.matrixAutoUpdate = false;
   root.add(group);
   const materials = [];
+  let Lmin = 0, inside = true, hidden = false; // whether the eye is over the tile; whether nothing of it shows
   const rings = lv.map((V) => {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', gridBuf);
@@ -404,6 +390,11 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     mesh.matrixAutoUpdate = false;
     mesh.name = `terrain2 ring ${V.L}`;
     mesh.raycast = () => {}; // the pseudo-collider answers for the terrain
+    // Of a ring about the eye, only the quads on the bearings in view (./rings.js).
+    mesh.onBeforeRender = (renderer, scene, camera) => {
+      const v = mesh.userData.list, [start, count] = V.L > Lmin && inside ? arcRange(v, viewArc(camera)) : [v.start, v.count];
+      geometry.setDrawRange(start, count);
+    };
     mesh.visible = false;
     group.add(mesh);
     return mesh;
@@ -462,9 +453,33 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   };
 
   // --- Per frame -------------------------------------------------------------------
-  let Lmin = 0, lastEye = null;
+  let lastEye = null;
+  // Seen from outside the tile, the land in front of it may hide all of it: whether the horizon
+  // (src/render/horizon.js) does is asked for the tile in SPLIT² squares, each as high as the coarsest
+  // level's heights there and PEAK m, what that level's filter may take off a summit and the canopy adds.
+  const SPLIT = 4, PEAK = 400;
+  let squares = null, squaresOf = -1;
+  function hiddenBy(horizon) {
+    const V = lv[LMAX], s = spacing(LMAX);
+    if (!V.c || wantCount + inFlight) return false;
+    if (squaresOf !== loadedCount) {
+      squaresOf = loadedCount;
+      squares = [];
+      const w = (bounds.x1 - bounds.x0) / SPLIT, d = (bounds.z1 - bounds.z0) / SPLIT;
+      for (let r = 0; r < SPLIT; r++) for (let c = 0; c < SPLIT; c++) {
+        const x0 = bounds.x0 + c * w, z0 = bounds.z0 + r * d;
+        let top = -Infinity;
+        for (let j = Math.floor(z0 / s); j <= Math.ceil((z0 + d) / s); j++) for (let i = Math.floor(x0 / s); i <= Math.ceil((x0 + w) / s); i++) {
+          const h = V.h[wrap(j) * N + wrap(i)];
+          if (h > top) top = h; else if (!(h <= top)) return (squares = null, squaresOf = -1, false); // not all in yet
+        }
+        squares.push({ x0: frame.x + frame.scaleX * x0, x1: frame.x + frame.scaleX * (x0 + w), z0: frame.z + z0, z1: frame.z + z0 + d, top: top + PEAK });
+      }
+    }
+    return !!squares && squares.every((q) => horizon.hides(q));
+  }
   const local = new THREE.Vector3();
-  function update(camera, renderer = null) {
+  function update(camera, renderer = null, horizon = null) {
     local.copy(camera.position).applyMatrix4(inv.copy(root.matrixWorld).invert());
     const eye = { x: Math.min(bounds.x1, Math.max(bounds.x0, local.x)), z: Math.min(bounds.z1, Math.max(bounds.z0, local.z)) };
     const out = Math.hypot(local.x - eye.x, local.z - eye.z);
@@ -474,6 +489,8 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     // ring spans 64 of its spacings either side of the camera).
     Lmin = Math.max(0, Math.min(LMAX, Math.floor(Math.log2(Math.max(1, clearance) / 100))));
     lastEye = eye;
+    inside = out === 0;
+    hidden = out > 2000 && !!horizon && hiddenBy(horizon);
     stream(eye, Lmin);
     if (crowns) crownWin.value.set(N, Lmin === 0 ? crownReach : 0, eye.x, eye.z);
     // Tiles that came in: fill the levels they touch.
@@ -484,18 +501,19 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
       if (L >= Lmin - 1 && (!V.c || c[0] !== V.c[0] || c[1] !== V.c[1])) recentre(V, c);
       if (V.rects.length && renderer) upload(V, renderer);
       const mesh = rings[L];
-      mesh.visible = L >= Lmin && !!V.c;
+      mesh.visible = L >= Lmin && !!V.c && !hidden;
       if (!mesh.visible) continue;
       const u = mesh.material.uniforms;
       u.centre.value.set(V.c[0], V.c[1]);
       u.eye.value.set(eye.x, eye.z);
       // Layer c's tiles are loaded within their reach of the eye while the finest ring is drawn.
       u.crownReach.value = crowns && Lmin === 0 && L <= 1 ? crownReach : 0;
-      let v = variants[0];
+      let v = whole;
       if (L > Lmin) {
         const F = lv[L - 1].c, ox = F[0] / 2 - V.c[0], oz = F[1] / 2 - V.c[1];
-        v = variants[1 + (oz + 1) * 3 + (ox + 1)];
+        v = holed[(oz + 1) * 3 + (ox + 1)];
       }
+      mesh.userData.list = v;
       mesh.geometry.setDrawRange(v.start, v.count);
     }
   }

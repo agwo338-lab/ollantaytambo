@@ -1136,21 +1136,27 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         #elif SURFACE == 4
         soilY = vWorld.y - 2850.0; soilYOn = 1.0;
-        albedo = soil(albedo, vWorldXZ, vCover, tilt);
         #ifdef GROUND
         {
-          // The forest's crowns and the rock's faces over the soil, from where a crown spans a few pixels.
-          float pl = landPixel(vRel), far = smoothstep(0.06, 0.2, pl), skyL;
-          float woody = groundBox.w * max(0.0, texture2D(groundCover, groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z)).r * 2.0 - 1.0);
-          vec3 nl = normalize(cross(dFdx(vRel), dFdy(vRel)));
-          vec3 c = vAlbedo;
-          float ns = max(vIrradiance.a, 0.0);
-          float lit = landscape(c, vWorldXZ, vWorld.y, nl, ns, pl, woody, vCover.w, 0.6, skyL);
-          far *= max(smoothstep(0.4, 0.7, woody), smoothstep(0.3, 0.6, pl));
-          albedo = mix(albedo, c, far);
-          tilt = mix(tilt, lit - ns, far);
-          landSkyShare = mix(1.0, skyL, far);
+          // The forest's crowns and the rock's faces over the soil, from where a crown spans a few pixels; each
+          // worked out only where some of it shows.
+          float pl = landPixel(vRel), far = smoothstep(0.06, 0.2, pl);
+          if (far > 0.0) {
+            float woody = groundBox.w * max(0.0, texture2D(groundCover, groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z)).r * 2.0 - 1.0);
+            far *= max(smoothstep(0.4, 0.7, woody), smoothstep(0.3, 0.6, pl));
+            vec3 nl = normalize(cross(dFdx(vRel), dFdy(vRel))), c = vAlbedo;
+            if (far < 1.0) albedo = soil(albedo, vWorldXZ, vCover, tilt);
+            if (far > 0.0) {
+              float ns = max(vIrradiance.a, 0.0), skyL;
+              float lit = landscape(c, vWorldXZ, vWorld.y, nl, ns, pl, woody, vCover.w, 0.6, skyL);
+              albedo = mix(albedo, c, far);
+              tilt = mix(tilt, lit - ns, far);
+              landSkyShare = mix(1.0, skyL, far);
+            }
+          } else albedo = soil(albedo, vWorldXZ, vCover, tilt);
         }
+        #else
+        albedo = soil(albedo, vWorldXZ, vCover, tilt);
         #endif
         #elif SURFACE == 6
         #ifdef GROUND

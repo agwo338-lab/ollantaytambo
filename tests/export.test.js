@@ -202,3 +202,34 @@ test('the horizon never hides ground that the eye can see', () => {
   }
   assert.ok(hidden > 200, `${hidden} tiles hidden`);
 });
+
+// Of a clipmap ring only the quads on the bearings in view are drawn
+// (src/terrain2/rings.js): none that shows may be missing, whichever way
+// the camera looks and wherever in its cell it stands.
+test('the drawn arc of a clipmap ring holds every quad in view', async () => {
+  const { ringIndices, viewArc, arcRange } = await import('../src/terrain2/rings.js');
+  const { RING } = await import('../src/shared/terrain2.js');
+  const THREE = await import('three');
+  const { indices, holed } = ringIndices(), G = RING + 1, p = new THREE.Vector3();
+  let drawn = 0, all = 0;
+  for (let t = 0; t < 60; t++) {
+    const list = holed[t % 9], camera = new THREE.PerspectiveCamera(70, 1.78, 0.1, 1e5);
+    const ex = Math.sin(t * 7.1), ez = Math.cos(t * 3.3), yaw = t * 0.71, pitch = ((t % 7) - 3) * 0.3;
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    camera.position.set(ex, 30, ez);
+    camera.updateMatrixWorld();
+    const [start, count] = arcRange(list, viewArc(camera)), kept = new Set();
+    for (let i = start; i < start + count; i += 3) kept.add(indices.slice(i, i + 3).join());
+    drawn += count; all += list.count;
+    for (let i = list.start; i < list.start + list.count; i += 3) {
+      const tri = indices.slice(i, i + 3);
+      if (kept.has(tri.join())) continue;
+      for (const v of tri) for (const y of [-400, 0, 30, 60, 500]) {
+        p.set((v % G) - RING / 2, y, Math.floor(v / G) - RING / 2).project(camera);
+        const front = camera.worldToLocal(new THREE.Vector3((v % G) - RING / 2, y, Math.floor(v / G) - RING / 2)).z < 0;
+        assert.ok(!(front && Math.abs(p.x) < 1 && Math.abs(p.y) < 1), `view ${t}: a quad in view is left out`);
+      }
+    }
+  }
+  assert.ok(drawn < 0.6 * all, `${(drawn / all).toFixed(2)} of the rings drawn`);
+});
