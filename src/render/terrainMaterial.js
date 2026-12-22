@@ -121,14 +121,10 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       eye: { value: new THREE.Vector2() }, // the clipmap's centre, site m
       morphs: { value: 1 }, // 0 for the outermost ring
       texN: { value: N },
-      hFine: { value: null }, hCoarse: { value: null },
-      aFine: { value: null }, aCoarse: { value: null },
-      nFine: { value: null }, nCoarse: { value: null },
-      lFine: { value: null }, lCoarse: { value: null },
-      sFine: { value: null }, sCoarse: { value: null },
-      wFine: { value: null }, wCoarse: { value: null },
-      // The forest: this level's and the next's cover and height (vertex), raising and floor shade.
-      vHere: { value: dummy }, vNext: { value: dummy },
+      // The images, array textures with a layer a level: heights, albedo and code, normal, light, sun, soil cover,
+      // forest (cover, height); and the layers this ring reads: the images' finer level, its own, the next coarser.
+      imH: { value: null }, imA: { value: null }, imN: { value: null }, imL: { value: null }, imS: { value: null }, imW: { value: null }, imV: { value: null },
+      layers: { value: new THREE.Vector3() },
       vegetationOn: { value: vegetation ? 1 : 0 },
       canopyRaise: { value: new THREE.Vector4(CANOPY_RAISE[0], CANOPY_RAISE[2], CANOPY_RAISE[4], CANOPY_RAISE[1]) },
       canopyFull: { value: CANOPY_RAISE[3] },
@@ -142,26 +138,28 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       leafScatter: { value: vegetation ? (vegetation.trees.leaf.reduce((a, b) => a + b, 0) / 3) * 2 : 0 },
       crownBox: { value: new THREE.Vector4(...(crowns && detail ? [detail.x0, detail.z0, detail.x1, detail.z1] : [0, 0, 0, 0])) },
       crownReach: { value: 0 }, // m (Chebyshev) about the clipmap's centre; 0 where layer c is not read
-      cFine: { value: dummy }, // the crowns' shadows on the ring's finer images (level 0)
+      imC: { value: null }, // the crowns' shadows on the ring's finer images (level 0)
     },
     vertexShader: /* glsl */ `
       uniform float spacing, morphs, curvature, vegetationOn, canopyFull;
       uniform vec2 centre, eye;
       uniform vec4 bounds, siteFrame, canopyRaise, holeBox;
       uniform int texN;
-      uniform highp sampler2D hFine, hCoarse;
-      uniform sampler2D vHere, vNext, holeNear;
+      uniform highp sampler2DArray imH;
+      uniform mediump sampler2DArray imV;
+      uniform sampler2D holeNear;
+      uniform vec3 layers;
       varying vec2 vLocal;
       varying float vMorph;
       varying vec2 vCanopy; // cover, share of the canopy height raised
       varying vec3 vRel;
       varying float vDepth;
-      float node(highp sampler2D t, ivec2 p) {
-        return texelFetch(t, ((p % texN) + texN) % texN, 0).r;
+      float node(int layer, ivec2 p) {
+        return texelFetch(imH, ivec3(((p % texN) + texN) % texN, layer), 0).r;
       }
       // Height at p (in the level's nodes) on its triangles, split along
       // each cell's anti-diagonal (as src/shared/terrain2.js, triangleHeight).
-      float surface(highp sampler2D t, vec2 p) {
+      float surface(int t, vec2 p) {
         vec2 c = floor(p), f = p - c;
         ivec2 i = ivec2(c);
         if (f.x + f.y <= 1.0) {
@@ -176,8 +174,8 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         vec2 xz = clamp(n * spacing, bounds.xy, bounds.zw);
         vec2 d = abs(xz - eye);
         float a = morphs * clamp((max(d.x, d.y) / spacing - (float(RING_N / 2) - 1.0 - MORPH_W)) / MORPH_W, 0.0, 1.0);
-        float y = surface(hFine, xz / spacing);
-        if (a > 0.0) y = mix(y, surface(hCoarse, xz / (2.0 * spacing)), a);
+        float y = surface(int(layers.y), xz / spacing);
+        if (a > 0.0) y = mix(y, surface(int(layers.z), xz / (2.0 * spacing)), a);
         vMorph = a;
         vLocal = xz;
         vec4 world = modelMatrix * vec4(xz.x, y, xz.y, 1.0);
@@ -185,8 +183,8 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         if (vegetationOn > 0.0) {
           // Cover and canopy height from this level's images, morphing as the heights do.
           float N = float(texN);
-          vec4 g = textureLod(vHere, (xz / spacing + 0.5) / N, 0.0);
-          if (a > 0.0) g = mix(g, textureLod(vNext, (xz / (2.0 * spacing) + 0.5) / N, 0.0), a);
+          vec4 g = textureLod(imV, vec3((xz / spacing + 0.5) / N, layers.y), 0.0);
+          if (a > 0.0) g = mix(g, textureLod(imV, vec3((xz / (2.0 * spacing) + 0.5) / N, layers.z), 0.0), a);
           float d = distance(world.xyz, cameraPosition);
           float f = d < canopyRaise.y ? canopyRaise.w * smoothstep(canopyRaise.x, canopyRaise.y, d) : mix(canopyRaise.w, canopyFull, smoothstep(canopyRaise.y, canopyRaise.z, d));
           float raise = g.g * 255.0 * ${HEIGHT_STEP.toFixed(2)} * smoothstep(0.25, 0.75, g.r) * f;
@@ -207,15 +205,15 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize, spacing, shadeSpacing, debugRings;
       uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
       uniform sampler2D sunMap, featureColors, noiseMap, codeTable, holeMask;
-      uniform sampler2D aFine, aCoarse, nFine, nCoarse, lFine, lCoarse, sFine, sCoarse, wFine, wCoarse;
+      // (16 textures at most in all: tools/review/limits.mjs.)
+      uniform highp sampler2DArray imA, imN, imL, imS, imW, imV, imC;
+      uniform vec3 layers;
       uniform float sunTexel;
       uniform float hotspot, floorTau, leafScatter, crownReach;
-      uniform sampler2D cFine;
       uniform float floorSky[${FLOOR_N}];
       uniform vec4 crownBox;
       uniform vec2 eye;
       uniform vec3 litter;
-      uniform sampler2D vHere, vNext;
       uniform float vegetationOn;
       varying vec2 vCanopy;
       uniform vec4 holeBox;
@@ -239,17 +237,17 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         vec2 wf = (at0 / shadeSpacing + 0.5) / N, wc = (at0 / spacing + 0.5) / N;
         // A: sRGB albedo and code; Nm: the normal's x and z; L: sky and
         // bounce light; W: wetness, rock, hollow; S: the sun's distance field.
-        vec4 A = texture2D(aFine, wf), L = texture2D(lFine, uf), W = texture2D(wFine, wf);
-        float cover = vegetationOn > 0.0 ? texture2D(vHere, wc).r : 0.0;
-        vec2 Nm = texture2D(nFine, uf).rg;
-        float S = texture2D(sFine, uf).r;
+        vec4 A = texture(imA, vec3(wf, layers.x)), L = texture(imL, vec3(uf, layers.x)), W = texture(imW, vec3(wf, layers.x));
+        float cover = vegetationOn > 0.0 ? texture(imV, vec3(wc, layers.y)).r : 0.0;
+        vec2 Nm = texture(imN, vec3(uf, layers.x)).rg;
+        float S = texture(imS, vec3(uf, layers.x)).r;
         if (vMorph > 0.0) {
-          A = mix(A, texture2D(aCoarse, wc), vMorph);
-          if (vegetationOn > 0.0) cover = mix(cover, texture2D(vNext, (at0 / (2.0 * spacing) + 0.5) / N).r, vMorph);
-          Nm = mix(Nm, texture2D(nCoarse, uc).rg, vMorph);
-          L = mix(L, texture2D(lCoarse, uc), vMorph);
-          W = mix(W, texture2D(wCoarse, wc), vMorph);
-          S = mix(S, texture2D(sCoarse, uc).r, vMorph);
+          A = mix(A, texture(imA, vec3(wc, layers.y)), vMorph);
+          if (vegetationOn > 0.0) cover = mix(cover, texture(imV, vec3((at0 / (2.0 * spacing) + 0.5) / N, layers.z)).r, vMorph);
+          Nm = mix(Nm, texture(imN, vec3(uc, layers.y)).rg, vMorph);
+          L = mix(L, texture(imL, vec3(uc, layers.y)), vMorph);
+          W = mix(W, texture(imW, vec3(wc, layers.y)), vMorph);
+          S = mix(S, texture(imS, vec3(uc, layers.y)).r, vMorph);
         }
         // The sun field: the ground's own for the canopy's surface; on the
         // floor near the camera the lesser of it and the crowns' (crownW:
@@ -260,7 +258,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
           float inCrowns = step(crownBox.x, vLocal.x) * step(vLocal.x, crownBox.z) * step(crownBox.y, vLocal.y) * step(vLocal.y, crownBox.w);
           float cheb = max(abs(vLocal.x - eye.x), abs(vLocal.y - eye.y));
           crownW = inCrowns * (1.0 - smoothstep(crownReach - 24.0, crownReach, cheb));
-          Sfloor = min(S, mix(1.0, texture2D(cFine, uf).r, crownW));
+          Sfloor = min(S, mix(1.0, texture(imC, vec3(uf, 0.0)).r, crownW));
         }
         vec3 c = A.rgb;
         vec3 albedo = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
@@ -310,7 +308,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         if (evidenceMix > 0.0) {
           // The feature at the nearest node of the finer level.
           ivec2 at = ivec2(floor(vLocal / shadeSpacing + 0.5));
-          vec4 code = texelFetch(aFine, ((at % texN) + texN) % texN, 0);
+          vec4 code = texelFetch(imA, ivec3(((at % texN) + texN) % texN, int(layers.x)), 0);
           vec4 ix = texelFetch(codeTable, ivec2(int(code.a * 255.0 + 0.5), 0), 0);
           int feature = int(ix.r * 255.0 + 0.5) + 256 * int(ix.g * 255.0 + 0.5);
           int w = textureSize(featureColors, 0).x;
