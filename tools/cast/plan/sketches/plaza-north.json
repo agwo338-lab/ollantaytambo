@@ -2,7 +2,7 @@
  "sector": "plaza-north",
  "label": "Main Plaza, northern part, and the terraces along its east side",
  "source": "cast2005",
- "note": "x",
+ "note": "Read off sheets of the cloud coloured by level and height, oblique views and vertical cuts (scene metres, x east, z south). The lawn is one gently tilted face, stepping down about 0.4 m in its southern part; north of it a lower floor and a narrow ledge; east of it a low bench, a bastion and two long terraces with zigzag ends, split into several faces where the scan's tread changes slope, with seams where the planes meet within 0.25 m. The ring's east side is the foot of the highest terrace front or house front that can be followed. On the west the ring takes, beyond the lawn's wall, one tread of the west terraces and the raised platform to their back lines: the old rules level the ground outside a ring there to the lawn and set their walls 2 to 3 m off the scan. The low wall with regular gaps is three free walls; its east side is not seen, and its thickness is from a cut. Inferred: ground in the scan's shadows (behind the low wall, the north floor's east part, under the north end of the bench), the south edge of the small raised bench at the north end (z -108, in shadow), and the foot of walls hidden by fallen stone. Not drawn: boulders, the rock mound at the north-west corner (about x -4, z -106), loose stones at the lawn's foot, a half-metre step within the low bench at z -84.",
  "ring": [
   [
    36.725,
@@ -184,6 +184,20 @@
   ]
  ],
  "lines": {
+  "north-bench": [
+   [
+    15.2,
+    -109.3
+   ],
+   [
+    16.4,
+    -107.4
+   ],
+   [
+    20.05,
+    -108.05
+   ]
+  ],
   "west-wall": [
    [
     -4.4,
@@ -639,6 +653,14 @@
    ],
    "kind": "plaza",
    "tilt": true
+  },
+  {
+   "name": "north bench",
+   "at": [
+    18,
+    -109.4
+   ],
+   "kind": "tread"
   },
   {
    "name": "low bench",
