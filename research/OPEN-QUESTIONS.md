@@ -545,3 +545,8 @@ history), **dropped**.
 | MP293 | The storey under the house beside the temple (six windows, openings above): rooms, entrance | condor (log 2026-12-22) | open | not drawn |
 | MP294 | Shape of the cave and the overhanging wing rocks of the Temple of the Condor | condor (log 2026-12-22) | open | rocks drawn as height fields; cave not drawn |
 | MP295 | How the lower terraces below the Condor group are reached from the houses above | condor (log 2026-12-22) | open | only the diagonal stair and the east stair lane drawn |
+| MP300 | Eastern terraces, z 0 to 3: what the narrow gap between the two flights holds (stair, drain, or a fallen stretch) | east-terraces (log 2026-12-22) | open | Scan sees nothing in it; drawn as a steep channel |
+| MP301 | The house with windows over the eastern terraces (x 128..135, z -64..-51): floor level, doorway, and whether it had two storeys | east-terraces (log 2026-12-22) | open | Floor unseen; ground at 2427.3 m in the north-west corner |
+| MP302 | How the eastern treads were reached and linked: stairs or projecting steps in the risers not resolved by the scan | east-terraces (log 2026-12-22) | open | None drawn |
+| MP303 | The ledges at x 148..156, z -12..28: fallen terraces, unfinished work or natural rock | east-terraces (log 2026-12-22) | open | Drawn sloping |
+| MP304 | The linear feature at x 171..176, z -36..-12 below the terraces | east-terraces (log 2026-12-22) | open | Not drawn |
