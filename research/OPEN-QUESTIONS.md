@@ -539,3 +539,9 @@ history), **dropped**.
 | MP313 | Floor level and paving of the court of the Sacred Rock | north-lawn | open | 2438.6 m from few returns |
 | MP314 | The window or niche in the south-west end wall of the western house (about 0.5 by 0.9 m, sill about 2440 m), and whether there are others | north-lawn | open | not drawn |
 | MP315 | Whether the bank below the upper walk (about (0, -130)) is a fallen wall | north-lawn | open | drawn as an earth bank between walls |
+| MP290 | Where the double-jamb gate with four steps into the Temple of the Condor group stands | condor (log 2026-12-22) | open | not placed |
+| MP291 | Floors of the Condor group's lower rooms and houses, all in the scanner's shadow (excavation plans) | condor (log 2026-12-22) | open | levels inferred from wall heads and neighbours |
+| MP292 | The south-east corner below the Condor group (about x 135-155, z 80-95): no scan; terraces or slope | condor (log 2026-12-22) | open | an interpolated slope |
+| MP293 | The storey under the house beside the temple (six windows, openings above): rooms, entrance | condor (log 2026-12-22) | open | not drawn |
+| MP294 | Shape of the cave and the overhanging wing rocks of the Temple of the Condor | condor (log 2026-12-22) | open | rocks drawn as height fields; cave not drawn |
+| MP295 | How the lower terraces below the Condor group are reached from the houses above | condor (log 2026-12-22) | open | only the diagonal stair and the east stair lane drawn |
