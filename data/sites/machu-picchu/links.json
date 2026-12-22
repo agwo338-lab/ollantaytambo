@@ -152,6 +152,7 @@
   {"name":"north-lawn 149","area":"north-lawn","form":"flying","evidence":"inferred","points":[[1.22,-119.34],[-2.73,-123.02]],"out":[-0.68,0.73],"steps":14,"foot":2436.06,"head":2440},
   {"name":"west-terraces 150","area":"west-terraces","form":"flight","evidence":"inferred","points":[[16.24,65.48],[20.19,69.01]],"width":1.2,"side":0.4,"foot":2442.74,"head":2446.74},
   {"name":"farm 151","area":"farm","form":"flight","evidence":"inferred","points":[[199.99,112.52],[203.97,115.21]],"width":1.2,"side":0.4,"foot":2410.09,"head":2413.7},
-  {"name":"west-lawns 152","area":"west-lawns","form":"flying","evidence":"inferred","points":[[63.94,49.31],[66.32,54.57]],"out":[0.91,-0.41],"steps":15,"foot":2436.99,"head":2441.21}
+  {"name":"west-lawns 152","area":"west-lawns","form":"flying","evidence":"inferred","points":[[63.94,49.31],[66.32,54.57]],"out":[0.91,-0.41],"steps":15,"foot":2436.99,"head":2441.21},
+  {"name":"pisonay 153","area":"pisonay","form":"flight","evidence":"inferred","hand":true,"note":"to the strip below the plaza, whose lower end the stall of fountain 10 closes","points":[[101.95,57.75],[101.05,56.15]],"width":1.2,"side":0.4,"foot":2426.55,"head":2427.57}
  ]
 }

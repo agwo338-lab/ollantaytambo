@@ -2,7 +2,7 @@
  "sector": "farm",
  "label": "The agricultural terraces",
  "source": "cast2005",
- "note": "The slopes west of the gate and the Guardhouse (x under 54) are inferred: the scan sees the ridge's edge fall there at 1.2 to 1.5 in 1 and no further down.",
+ "note": "The slopes west of the gate and the Guardhouse (x under 54) are inferred: the scan sees the ridge's edge fall there at 1.2 to 1.5 in 1 and no further down. The moat is the town's main drain; terrace f30, a strip 0.7 to 1 m wide and 41 m long at the foot of the long slope directly above the canal's terrace f32, is the interceptor drain (42 m, Wright and Valencia).",
  "plants": [
   [[203, 107], [219, 107], [236, 112], [241, 140], [235, 147], [225.5, 143], [224, 137], [212, 129], [202, 121]]
  ],
@@ -105,7 +105,7 @@
  },
  "faces": [
   {
-   "name": "moat lower 2",
+   "name": "moat lower 2", "label": "Dry Moat, the main drain",
    "at": [143, 87.0],
    "kind": "lane",
    "slope": [[127.5, 100, 2422], [158.3, 75, 2400.5]]
@@ -187,7 +187,7 @@
    "evidence": "inferred"
   },
   {
-   "name": "moat lower 1",
+   "name": "moat lower 1", "label": "Dry Moat, the main drain",
    "at": [121.4, 106.1],
    "kind": "lane",
    "slope": [[115, 110.5, 2429.8], [127.5, 100, 2422]]
@@ -212,12 +212,12 @@
    "tilt": 0.05
   },
   {
-   "name": "moat a",
+   "name": "moat a", "label": "Dry Moat, the main drain",
    "at": [106.8, 110.5],
    "kind": "lane"
   },
   {
-   "name": "moat b",
+   "name": "moat b", "label": "Dry Moat, the main drain",
    "at": [103.6, 112.8],
    "kind": "lane"
   },
@@ -231,7 +231,7 @@
    "tilt": 0.05
   },
   {
-   "name": "moat c",
+   "name": "moat c", "label": "Dry Moat, the main drain",
    "at": [101.2, 115.2],
    "kind": "lane"
   },
@@ -245,7 +245,7 @@
    "tilt": 0.05
   },
   {
-   "name": "moat d",
+   "name": "moat d", "label": "Dry Moat, the main drain",
    "at": [98.6, 117.6],
    "kind": "lane"
   },
@@ -275,7 +275,7 @@
    "slope": [[110, 116.5, 2432.5], [95, 131, 2442.8]]
   },
   {
-   "name": "moat e",
+   "name": "moat e", "label": "Dry Moat, the main drain",
    "at": [96.2, 120.4],
    "kind": "lane",
    "tilt": true
@@ -299,7 +299,7 @@
    "tilt": 0.05
   },
   {
-   "name": "moat f",
+   "name": "moat f", "label": "Dry Moat, the main drain",
    "at": [93.4, 123.6],
    "kind": "lane",
    "y": 2440.5
@@ -311,7 +311,7 @@
    "slope": [[205, 113, 2412.5], [183, 143, 2431.5]]
   },
   {
-   "name": "moat g",
+   "name": "moat g", "label": "Dry Moat, the main drain",
    "at": [90.9, 126.3],
    "kind": "lane",
    "tilt": true
@@ -427,7 +427,7 @@
    "tilt": 0.05
   },
   {
-   "name": "moat upper",
+   "name": "moat upper", "label": "Dry Moat, the main drain",
    "at": [79.0, 138.3],
    "kind": "lane",
    "tilt": true
@@ -460,7 +460,7 @@
    "tilt": 0.05
   },
   {
-   "name": "f30",
+   "name": "f30", "label": "Interceptor drain above the canal",
    "at": [101.3, 145.05],
    "kind": "tread",
    "along": [
@@ -478,7 +478,7 @@
    "tilt": 0.05
   },
   {
-   "name": "f32",
+   "name": "f32", "label": "Terrace of the canal",
    "at": [112.21, 147.05],
    "kind": "tread",
    "along": [
@@ -535,7 +535,7 @@
    "tilt": true
   },
   {
-   "name": "f37",
+   "name": "f37", "label": "Terrace of the canal",
    "at": [141.64, 154.54],
    "kind": "tread",
    "along": [
@@ -761,7 +761,7 @@
    "tilt": 0.05
   },
   {
-   "name": "f58",
+   "name": "f58", "label": "Terrace of the canal",
    "at": [175.87, 172.44],
    "kind": "tread",
    "along": [

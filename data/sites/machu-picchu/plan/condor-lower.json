@@ -567,6 +567,52 @@
     [2409.2, 2410.0],
     null
    ]
+  },
+  "fountain-13": {
+   "points": [
+    [112.46, 66.285],
+    [113.41, 66.935],
+    [114.88, 64.78],
+    [113.929, 64.13]
+   ],
+   "seen": [0.0, 0.92, 0.0],
+   "faces": [
+    null,
+    [null, null],
+    null
+   ]
+  },
+  "fountain-14": {
+   "points": [
+    [114.72, 62.97],
+    [115.78, 63.43],
+    [116.83, 62.22],
+    [116.226, 61.24]
+   ],
+   "seen": [0.0, 0.0, 0.0],
+   "faces": [null, null, null]
+  },
+  "fountain-15": {
+   "points": [
+    [116.7, 60.424],
+    [117.65, 60.98],
+    [118.72, 59.13],
+    [117.77, 58.583]
+   ],
+   "seen": [0.0, 0.0, 0.0],
+   "faces": [null, null, null]
+  },
+  "fountain-16": {
+   "points": [
+    [119.878, 55.3],
+    [121.75, 56.3],
+    [121.298, 57.594]
+   ],
+   "seen": [0.0, 0.6],
+   "faces": [
+    null,
+    [2418.55, 2419.0]
+   ]
   }
  },
  "levels": [
@@ -609,7 +655,7 @@
    "name": "terrace three",
    "kind": "tread",
    "at": [126, 49],
-   "area": 68.5,
+   "area": 64.9,
    "plane": {
     "x": 127.92,
     "z": 46.89,
@@ -619,7 +665,7 @@
    },
    "y": 2416.91,
    "evidence": "measured",
-   "seen": 4.3,
+   "seen": 4.0,
    "p10": 2416.65,
    "p90": 2417.25
   },
@@ -809,22 +855,22 @@
    "name": "passage two",
    "kind": "lane",
    "at": [114, 69],
-   "area": 54.0,
+   "area": 50.8,
    "y": 2421.9,
    "evidence": "inferred",
-   "seen": 6.3,
-   "p10": 2421.25,
+   "seen": 5.4,
+   "p10": 2421.15,
    "p90": 2421.65
   },
   {
    "name": "passage three",
    "kind": "lane",
    "at": [118.5, 61],
-   "area": 35.7,
+   "area": 31.0,
    "y": 2419.9,
    "evidence": "inferred",
-   "seen": 4.5,
-   "p10": 2419.65,
+   "seen": 4.0,
+   "p10": 2419.55,
    "p90": 2420.05
   },
   {
@@ -929,6 +975,42 @@
    "seen": 11.0,
    "p10": 2421.35,
    "p90": 2421.85
+  },
+  {
+   "name": "fountain-13",
+   "kind": "lane",
+   "at": [113.67, 65.53],
+   "area": 2.6,
+   "label": "Fountain 13",
+   "y": 2420.9,
+   "evidence": "inferred"
+  },
+  {
+   "name": "fountain-14",
+   "kind": "lane",
+   "at": [115.9, 62.46],
+   "area": 1.9,
+   "label": "Fountain 14",
+   "y": 2419.4,
+   "evidence": "inferred"
+  },
+  {
+   "name": "fountain-15",
+   "kind": "lane",
+   "at": [117.7, 59.8],
+   "area": 2.1,
+   "label": "Fountain 15",
+   "y": 2417.95,
+   "evidence": "inferred"
+  },
+  {
+   "name": "fountain-16",
+   "kind": "lane",
+   "at": [120.6, 56.6],
+   "area": 3.3,
+   "label": "Fountain 16",
+   "y": 2416.3,
+   "evidence": "inferred"
   }
  ],
  "houses": [

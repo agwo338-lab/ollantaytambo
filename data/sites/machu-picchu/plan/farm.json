@@ -1310,6 +1310,7 @@
    "kind": "lane",
    "at": [143, 87.0],
    "area": 166.6,
+   "label": "Dry Moat, the main drain",
    "plane": {
     "x": 142.9,
     "z": 87.5,
@@ -1523,6 +1524,7 @@
    "kind": "lane",
    "at": [121.4, 106.1],
    "area": 62.3,
+   "label": "Dry Moat, the main drain",
    "y": 2425.9,
    "evidence": "measured",
    "seen": 2.8,
@@ -1604,6 +1606,7 @@
    "kind": "lane",
    "at": [106.8, 110.5],
    "area": 43.3,
+   "label": "Dry Moat, the main drain",
    "y": 2431.75,
    "evidence": "measured",
    "seen": 13.8,
@@ -1615,6 +1618,7 @@
    "kind": "lane",
    "at": [103.6, 112.8],
    "area": 15.1,
+   "label": "Dry Moat, the main drain",
    "y": 2433.65,
    "evidence": "measured",
    "seen": 4.5,
@@ -1660,6 +1664,7 @@
    "kind": "lane",
    "at": [101.2, 115.2],
    "area": 26.7,
+   "label": "Dry Moat, the main drain",
    "y": 2435.05,
    "evidence": "measured",
    "seen": 9.8,
@@ -1704,6 +1709,7 @@
    "kind": "lane",
    "at": [98.6, 117.6],
    "area": 31.7,
+   "label": "Dry Moat, the main drain",
    "y": 2436.95,
    "evidence": "measured",
    "seen": 10.7,
@@ -1800,6 +1806,7 @@
    "kind": "lane",
    "at": [96.2, 120.4],
    "area": 23.0,
+   "label": "Dry Moat, the main drain",
    "plane": {
     "x": 95.69,
     "z": 119.8,
@@ -1884,6 +1891,7 @@
    "kind": "lane",
    "at": [93.4, 123.6],
    "area": 25.3,
+   "label": "Dry Moat, the main drain",
    "y": 2440.5,
    "evidence": "inferred",
    "seen": 8.4,
@@ -1910,6 +1918,7 @@
    "kind": "lane",
    "at": [90.9, 126.3],
    "area": 18.0,
+   "label": "Dry Moat, the main drain",
    "plane": {
     "x": 90.42,
     "z": 125.96,
@@ -2239,6 +2248,7 @@
    "kind": "lane",
    "at": [79.0, 138.3],
    "area": 138.2,
+   "label": "Dry Moat, the main drain",
    "plane": {
     "x": 72.45,
     "z": 143.63,
@@ -2344,6 +2354,7 @@
    "kind": "tread",
    "at": [101.3, 145.05],
    "area": 63.9,
+   "label": "Interceptor drain above the canal",
    "off": 0.28,
    "seen": 3.2,
    "along": [
@@ -2393,6 +2404,7 @@
    "kind": "tread",
    "at": [112.21, 147.05],
    "area": 164.1,
+   "label": "Terrace of the canal",
    "off": 0.1,
    "along": [
     [
@@ -2545,6 +2557,7 @@
    "kind": "tread",
    "at": [141.64, 154.54],
    "area": 21.2,
+   "label": "Terrace of the canal",
    "along": [
     [
      [128.05, 149.32, 2445.68],
@@ -3096,6 +3109,7 @@
    "kind": "tread",
    "at": [175.87, 172.44],
    "area": 142.4,
+   "label": "Terrace of the canal",
    "off": 0.8,
    "seen": 10.2,
    "along": [
