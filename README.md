@@ -62,6 +62,7 @@ A still view is not redrawn (`?idle=0` draws every frame; `#stats` and `?res=fix
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
 | L | Show or hide the floating names over the sites (town, plazas, Temple of the Sun, fountains, storehouses) |
 | M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo; Machu Picchu, so far its ground) and where you stand; drag to pan, wheel to zoom, M or Esc to close. Travel to a site in the same valley puts you at its start without a reload |
+| G | Graphics: auto (fits the picture to what the machine manages and remembers it), low, high; edge smoothing follows at the next visit |
 | Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |
 
 Flight is close to Minecraft's creative mode: horizontal movement ignores the

@@ -13,6 +13,7 @@ import { formatMoment, updateHud } from './hud.js';
 import { attributions, SOURCES as BASE_SOURCES } from './shared/sources.js';
 import { T2_SOURCES } from './shared/terrain2/sources.js';
 import { STATUS } from './shared/params/schema.js';
+import { createQuality } from './render/quality.js';
 import { createStats } from './render/stats.js';
 import { createReader } from './reader.js';
 import { createMinimap } from './minimap.js';
@@ -34,9 +35,10 @@ const DPR = Math.min(window.devicePixelRatio, 2);
 // precision nearly even from the near plane to the horizon, where a standard
 // buffer resolves about 0.6 m at 1 km and 60 m at 10 km with a 0.1 m near plane.
 // ?depth=standard turns it off, for comparisons.
+const quality = createQuality();
 const reversedDepthBuffer = new URLSearchParams(location.search).get('depth') !== 'standard';
-const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5, powerPreference: 'high-performance', reversedDepthBuffer });
-renderer.setPixelRatio(DPR);
+const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5 && quality.smooth, powerPreference: 'high-performance', reversedDepthBuffer });
+renderer.setPixelRatio(DPR * quality.step.res);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // Lighting and tone mapping are baked into the vertex colours.
 renderer.toneMapping = THREE.NoToneMapping;
@@ -241,12 +243,15 @@ const hud = document.getElementById('hud');
 // (and when it returns to 100% at rest).
 const flySpeed = document.getElementById('flyspeed');
 let shownScale = player.flyScale, flySpeedTimer = 0;
-function showFlySpeed(scale) {
-  shownScale = scale;
-  flySpeed.textContent = `Fly speed ${Math.round(scale * 100)}%`;
+function showNotice(text, ms = 1800) {
+  flySpeed.textContent = text;
   flySpeed.classList.add('shown');
   clearTimeout(flySpeedTimer);
-  flySpeedTimer = setTimeout(() => flySpeed.classList.remove('shown'), 900);
+  flySpeedTimer = setTimeout(() => flySpeed.classList.remove('shown'), ms);
+}
+function showFlySpeed(scale) {
+  shownScale = scale;
+  showNotice(`Fly speed ${Math.round(scale * 100)}%`, 900);
 }
 controls.onFlySpeed = showFlySpeed;
 
@@ -338,6 +343,7 @@ function onKey(e) {
   if (e.code === 'KeyU') toggleEvidence();
   if (e.code === 'KeyQ') toggleReader();
   if (e.code === 'KeyL') landmarks.toggle();
+  if (e.code === 'KeyG') showNotice(quality.next());
   if (e.code === 'KeyM') { e.stopPropagation(); toggleMap(); return; }
   if (e.code === 'Escape' && andesMap.open) { e.stopPropagation(); toggleMap(); return; }
   if (e.code === 'Escape' && reader.open && !controls.active) toggleReader();
@@ -353,49 +359,32 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Dynamic resolution: when frames run long, the drawing buffer shrinks in
-// steps (down to 60% of the screen's density) and grows back when there is
-// headroom, measured over half a second at a time.
-// ?res=fixed leaves the density alone (screenshots and timings, tools/review/).
-const resolution = { scale: 1, frames: 0, time: 0, hold: 0, keep: 0, full: Infinity };
-const FIXED_RES = new URLSearchParams(location.search).get('res') === 'fixed';
-function adaptResolution(dt) {
-  if (FIXED_RES) return;
-  resolution.frames++;
-  resolution.time += dt;
-  if (resolution.time < 0.5) return;
-  const ms = (resolution.time / resolution.frames) * 1000;
-  resolution.frames = 0; resolution.time = 0;
-  // Each change reallocates the drawing buffer (a hitch, and the image
-  // sharpens or softens), so it changes rarely: down after a slow half
-  // second, up only after 4 s of fast frames, and never up within 10 s of
-  // going down (so it does not swing between two scales).
-  const now = performance.now();
-  let next = resolution.scale;
-  if (ms > 24) {
-    // Fewer pixels help only where pixels are the limit. When the smallest
-    // buffer is no faster than the full one was (a display or a battery
-    // saver capped at 30 Hz, a busy processor), the sharpness comes back and
-    // stays for five minutes.
-    if (resolution.scale === 1) resolution.full = ms;
-    if (now < resolution.keep) return;
-    if (resolution.scale > 0.6) next = Math.max(0.6, resolution.scale - 0.1);
-    else if (ms > 0.9 * resolution.full) { next = 1; resolution.keep = now + 300000; }
-    resolution.fast = 0; resolution.hold = now + 10000;
-  }
-  else if (ms < 14 && now > resolution.hold) { resolution.fast = (resolution.fast || 0) + 1; if (resolution.fast >= 8) { next = Math.min(1, resolution.scale + 0.05); resolution.fast = 0; } }
-  else resolution.fast = 0;
-  if (next !== resolution.scale) { resolution.scale = next; renderer.setPixelRatio(DPR * next); }
-}
+// When frames run long, the picture steps down the ladder in
+// src/render/quality.js (fewer pixels, then simpler shapes sooner) and climbs
+// back when there is headroom. G sets it by hand.
+// ?res=fixed draws at one quality throughout, full unless ?quality=low (screenshots and timings, tools/review/).
+const FIXED_RES = quality.fixed;
+quality.onChange = () => {
+  renderer.setPixelRatio(DPR * quality.step.res);
+  lastCull = 0;
+};
 // Five times a second: each tile shows the level for its distance (from the
 // camera to its bounds), or nothing beyond its cull distance or behind the
 // land (src/render/horizon.js; ?horizon=0 draws those too).
 const HORIZON = new URLSearchParams(location.search).get('horizon') !== '0';
 let lastCull = 0;
+// The levels' distances are for a view 720 pixels high (tools/bake.mjs, LOD):
+// with fewer pixels each comes nearer, so its error stays the same fraction
+// of one, and with more it goes a little further off.
+let lodScale = 1;
+const placeTiles = () => {
+  lodScale = Math.min(1.25, (renderer.domElement.height / 720) * quality.step.detail);
+  for (const t of tiles.values()) placeTile(t);
+};
 function placeTile(t) {
   const d = t.centre.distanceTo(camera.position) - t.radius;
-  let shown = d < t.cull && !t.pending && !(HORIZON && world.horizon.hides(t.box)) ? 0 : -1;
-  if (shown === 0) for (let i = 1; i < t.levels.length; i++) if (d >= t.levels[i].far) shown = i;
+  let shown = d < t.cull * quality.step.detail && !t.pending && !(HORIZON && world.horizon.hides(t.box)) ? 0 : -1;
+  if (shown === 0) for (let i = 1; i < t.levels.length; i++) if (d >= t.levels[i].far * lodScale) shown = i;
   for (let i = 0; i < t.levels.length; i++) t.levels[i].o.visible = i === shown;
 }
 // Streamed tiles join the drawing a few megabytes of vertex data a frame, so
@@ -425,7 +414,7 @@ function updateTiles(now) {
   const p = player.position, eye = camera.position;
   // The eye is taken higher by what it may move before the next update.
   if (HORIZON) world.horizon.update(eye.x, eye.y, eye.z, 4 + 0.4 * Math.hypot(player.velocity.x, player.velocity.y, player.velocity.z));
-  for (const t of tiles.values()) placeTile(t);
+  placeTiles();
   nearSolids = solids.filter((s) => s.centre.distanceTo(p) - s.radius < REACH).map((s) => s.o);
 }
 
@@ -569,7 +558,7 @@ function frame(time) {
   const raw = lastFrame === null ? 1 / 60 : Math.max(0, (time - lastFrame) / 1000);
   lastFrame = time;
   const dt = Math.min(raw, 0.05);
-  if (rested <= 1) adaptResolution(raw); // frames not drawn say nothing about drawing
+  if (rested <= 1) quality.frame(raw); // frames not drawn say nothing about drawing
   // Flight ends on landing (in stepPlayer) or by a double-tap of Space
   // between frames: compare with the last frame's state.
   if (arrival) holdArrival(frameStart);
@@ -646,7 +635,7 @@ if (location.hash.includes('bench')) {
         sky.updateMatrixWorld();
         world.frame(camera, renderer);
         if (HORIZON) world.horizon.update(x, y, z, 4);
-        for (const t of tiles.values()) placeTile(t);
+        placeTiles();
       },
     });
     renderer.setAnimationLoop(frame);
@@ -654,4 +643,4 @@ if (location.hash.includes('bench')) {
 }
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation, world, travelTo, andesMap, toggleMap };
+window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation, quality, world, travelTo, andesMap, toggleMap };

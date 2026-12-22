@@ -208,7 +208,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null }) {
   }
   const parts = [
     { name: 'road-ground', label: 'Inca roads', article: ARTICLE, evidence: 'inferred', geometry: G.geometry, albedo: G.albedo, features: G.features, cover: G.cover,
-      collide: 'ground', footprint: 0.3, bias: 0.05, sky: 1 / 3, surface: 'soil', group: 'terrain', tile: 1000 },
+      collide: 'ground', footprint: 0.3, bias: 0.05, sky: 1 / 3, surface: 'soil', group: 'terrain', tile: 250, lod: [{ far: 45, error: 0.03 }, ...LOD.ground] },
     paving && { name: 'road-paving', label: 'Inca roads', evidence: 'inferred', ...paving, surface: 'stone', collide: 'ground', footprint: 0.2, bias: 0.02, sky: 1 / 4, ...common },
     walls && { name: 'road-walls', label: 'Retaining walls of the Inca roads', evidence: 'inferred', ...walls, surface: 'stone', collide: 'solid', footprint: 0.3, bias: 0.02, sky: 1 / 4, ...common },
     timber && { name: 'road-logs', label: 'Log crossing of the Inca bridge road', evidence: 'sourced', ...timber, collide: 'ground', footprint: 0.1, bias: 0.01, sky: 1 / 4, ...common },

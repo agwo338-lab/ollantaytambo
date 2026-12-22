@@ -236,7 +236,7 @@ export function siteParts({ LOD }) {
   const roads = incaRoadParts({ holes: llaqta.holes, LOD });
   const parts = [
     ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
-      .map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
+      .map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
     ...[...llaqta.parts, ...houses.parts].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
   ];

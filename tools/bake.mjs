@@ -174,13 +174,17 @@ const GROUPS = [
 const GROUND_STEP = [0.02, 0.02, 0.02];
 // Simplified levels per tile (tools/bake/export.mjs): beyond `far` metres
 // from a tile's bounds the viewer draws a level whose error stays under about
-// half a pixel at that distance (1280×720, 70° field of view). Town tiles are
-// 50 m so that the full detail is drawn only close by.
+// 0.4 of a pixel at that distance (720 pixels high, 70° field of view: a pixel
+// is 1.9 mm a metre), nearer in a smaller window or at a lowered resolution
+// (src/main.js). Town tiles are 50 m, so that the full detail is drawn only
+// close by; within about 16 m it is what the vertices' light needs, less what
+// differs by under 2 mm and 3 % of the light (far 0).
 const LOD = {
-  town: [{ far: 60, error: 0.03 }, { far: 250, error: 0.12 }],
-  vegetation: [{ far: 150, error: 0.08 }, { far: 600, error: 0.3 }],
+  town: [{ far: 0, error: 0.002, light: 0.01 }, { far: 16, error: 0.012, light: 0.03 }, { far: 45, error: 0.03 }, { far: 180, error: 0.12 }, { far: 650, error: 0.45 }],
+  vegetation: [{ far: 150, error: 0.08 }, { far: 400, error: 0.3 }, { far: 1500, error: 1 }],
   // 25 m tiles of small things, all hidden beyond 90 m (src/main.js).
-  life: [{ far: 20, error: 0.015 }, { far: 45, error: 0.035 }],
+  life: [{ far: 0, error: 0.0015, light: 0.01 }, { far: 10, error: 0.008, light: 0.03 }, { far: 20, error: 0.015 }, { far: 45, error: 0.035 }],
+  ground: [{ far: 160, error: 0.12 }, { far: 660, error: 0.5 }, { far: 2000, error: 1.5 }, { far: 5300, error: 4 }],
 };
 // The active site's parts (tools/bake/sites/<site>.mjs), or a region's corridor.
 const { siteParts } = await import(IS_REGION ? './bake/corridor.mjs' : `./bake/sites/${SITE.id}.mjs`);

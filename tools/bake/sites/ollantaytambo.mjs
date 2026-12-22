@@ -61,7 +61,7 @@ export function siteParts({ LOD }) {
   const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry), crews);
   const parts = [
     ...terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes],
-      article: 'landscape-of-ollantaytambo' }).map((p) => ({ ...p, tile: 1000, group: 'terrain' })),
+      article: 'landscape-of-ollantaytambo' }).map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
     ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...temple.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),

@@ -130,8 +130,10 @@ export function quantize(positions, step) {
 function reorderTile(t) {
   const index = Uint32Array.from(t.index);
   const [remap, unique] = MeshoptEncoder.reorderMesh(index, true, true);
+  // `remap` ends at the last vertex used, which need not be the last one.
+  const count = t.positions.length / 3;
   const permute = (src) => {
-    const n = src.length / remap.length;
+    const n = src.length / count;
     const out = new src.constructor(unique * n);
     for (let v = 0; v < remap.length; v++) {
       const r = remap[v];
@@ -149,10 +151,28 @@ function reorderTile(t) {
 }
 
 /**
+ * One simplification for close views: `error` metres off the surface at most,
+ * with the light held to about `light` × 4 stops (0.01: 3 %) and the albedo
+ * to `albedo`. The light counts in stops, so that dark interiors, which the
+ * viewer's eye adapts to, keep their gradients as sunlit walls do.
+ */
+function simplifyNear(t, { error, light, albedo = light * 2 }, lockBorder) {
+  const n = t.positions.length / 3, attrs = new Float32Array(n * 6);
+  const c = t.attributes.COLOR_0, k = c.length / n, max = c instanceof Uint8Array ? 255 : 65535;
+  for (let v = 0; v < n; v++) {
+    const d = unpackRGBE(t.attributes._IRRADIANCE, v);
+    for (let j = 0; j < 3; j++) { attrs[v * 6 + j] = c[v * k + j] / max; attrs[v * 6 + 3 + j] = Math.log2(d[j] + 0.002) / 4; }
+  }
+  const w = [1, 1, 1].fill(error / albedo).concat([1, 1, 1].fill(error / light));
+  const flags = ['ErrorAbsolute', ...(error > 0.005 ? ['Prune'] : []), ...(lockBorder ? ['LockBorder'] : [])];
+  return MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, 6, w, null, 0, error, flags)[0];
+}
+
+/**
  * Simplified index buffers for a tile: one per level { far, error } (error in
- * metres), skipped when a level saves less than a fifth of the triangles of
- * the one before. Albedo and irradiance weigh in, so shadow edges and colour
- * boundaries hold.
+ * metres), skipped when a level saves less than three tenths of the triangles
+ * of the one before. Albedo and irradiance weigh in, so shadow edges and colour
+ * boundaries hold. A level with `light` is one for close views (simplifyNear).
  */
 function lodLevels(t, levels, lockBorder) {
   const n = t.positions.length / 3;
@@ -177,10 +197,13 @@ function lodLevels(t, levels, lockBorder) {
   }
   const out = [];
   let last = t.index.length;
-  for (const { far, error } of levels) {
+  for (const level of levels) {
+    const { far, error } = level;
+    if (far === 0) continue; // the tile itself (writeScene)
     const flags = ['ErrorAbsolute', 'Prune', ...(lockBorder ? ['LockBorder'] : [])];
-    const [index] = MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, stride, w, null, 0, error, flags);
-    if (index.length > last * 0.8 || index.length === 0) continue;
+    const index = level.light ? simplifyNear(t, level, lockBorder)
+      : MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, stride, w, null, 0, error, flags)[0];
+    if (index.length > last * 0.7 || index.length === 0) continue;
     out.push({ far, index });
     last = index.length;
   }
@@ -202,7 +225,9 @@ function lodLevels(t, levels, lockBorder) {
  *   step: quantization step [x, y, z] in metres; parts that meet at seams
  *   must use the same step.
  *   lod: [{ far, error }] simplified levels, drawn beyond `far` metres from
- *   the tile's bounds; error is the simplifier's bound in metres.
+ *   the tile's bounds; error is the simplifier's bound in metres. With
+ *   `light`, a level for close views (simplifyNear); one at far 0 replaces
+ *   the tile's own mesh, whose unused vertices go.
  */
 export async function writeScene(file, parts, extras) {
   // file: path of the .glb to write.
@@ -233,7 +258,11 @@ export async function writeScene(file, parts, extras) {
     const step = part.step ?? [DEFAULT_STEP, DEFAULT_STEP, DEFAULT_STEP];
     const tiles = tileMesh(g.attributes.position.array, part.attributes, g.index.array, part.tile ?? DEFAULT_TILE);
     for (const raw of tiles) {
-      const t = reorderTile(raw);
+      // The tile's own mesh, less what no one can see (far 0). Where little
+      // would be left, its things are no larger than the error: they stay whole.
+      const base = part.lod?.find((l) => l.far === 0), whole = Uint32Array.from(raw.index);
+      const less = base ? simplifyNear({ ...raw, index: whole }, base, part.collide === 'ground') : whole;
+      const t = reorderTile({ ...raw, index: less.length < whole.length / 4 ? whole : less });
       const extras = {
         collide: part.collide || false, part: part.name, tile: t.key, label: part.label ?? part.name, article: part.article ?? null,
         evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null, sunTexel: part.sunMap?.texel ?? null, surface: part.surface ?? null,

@@ -252,6 +252,12 @@ layout.
   scene's terrain, five times a second; it must err towards drawing), nearest
   tiles first (`setOpaqueSort` in `src/main.js`), and no frame at all while
   nothing changes (`resting`). Rays go through `castFirst` (`src/cast.js`).
+  A level's `far` (`LOD`, `tools/bake.mjs`) is where its error is about 0.4
+  of a pixel at 720 lines; the viewer scales it by the picture's height. A
+  level at `far: 0` trims the tile's own mesh. Near-site ground is cut into
+  250 m tiles so that it has levels too. `src/render/quality.js` lowers
+  pixels and detail together on a slow machine and remembers the step in that
+  browser (G; `?quality=low|high`; `?res=fixed` holds one quality for shots).
   Development machines have no graphics card: judge changes by
   `tools/review/cost.mjs` (draws, triangles, fragments shaded, memory), and
   let shader patterns return early once they have faded to their mean.
