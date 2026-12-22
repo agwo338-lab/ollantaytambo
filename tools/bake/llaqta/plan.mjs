@@ -226,9 +226,42 @@ function rockFace({ box, step, h }, { noise, groundAt }) {
     if (Math.abs(h[j][i] - h[j + 1][i + 1]) < Math.abs(h[j + 1][i] - h[j][i + 1])) idx.push(a, b, c, a, c, d);
     else idx.push(a, b, d, b, c, d);
   }
+  // The outline follows the grid in steps; hung to the ground they would stand as ribs, so it is rounded.
+  let V = [], T = [];
+  for (let i = 0; i < P.length; i += 3) V.push([P[i], P[i + 1], P[i + 2]]);
+  for (let i = 0; i < idx.length; i += 3) T.push([idx[i], idx[i + 1], idx[i + 2]]);
+  const uses = new Map(), edge = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`);
+  for (const t of T) for (let k = 0; k < 3; k++) { const e = edge(t[k], t[(k + 1) % 3]); uses.set(e, (uses.get(e) ?? 0) + 1); }
+  const beside = V.map(() => []);
+  for (const [e, c] of uses) if (c === 1) { const [a, b] = e.split(',').map(Number); beside[a].push(b); beside[b].push(a); }
+  for (let pass = 0; pass < 16; pass++) V = V.map((q, i) => (beside[i].length === 2 ? [0, 1, 2].map((c) => q[c] / 2 + (V[beside[i][0]][c] + V[beside[i][1]][c]) / 4) : q));
+  // The stations just inside follow it, or the steps would show in them.
+  const near = V.map(() => new Set()), ring = beside.map((l) => (l.length ? 0 : 9));
+  for (const [a, b, c] of T) { near[a].add(b).add(c); near[b].add(a).add(c); near[c].add(a).add(b); }
+  for (let r = 1; r < 4; r++) for (let i = 0; i < V.length; i++) if (ring[i] === 9 && [...near[i]].some((j) => ring[j] === r - 1)) ring[i] = r;
+  for (let pass = 0; pass < 8; pass++) V = V.map((q, i) => {
+    if (!ring[i] || ring[i] === 9) return q;
+    let x = 0, z = 0, y = 0, n = 0; for (const j of near[i]) { x += V[j][0]; z += V[j][2]; if (ring[j]) { y += V[j][1]; n++; } }
+    return [(q[0] + x / near[i].size) / 2, n && pass < 4 ? (q[1] + y / n) / 2 : q[1], (q[2] + z / near[i].size) / 2];
+  });
+  // The tall faces between two stations are divided and broken along their normals: broad bulges and clefts, then grain.
+  T = refine(V, T, 0.6);
+  const N = V.map(() => [0, 0, 0]);
+  for (const [a, b, c] of T) {
+    const u = V[b].map((v, k) => v - V[a][k]), w = V[c].map((v, k) => v - V[a][k]);
+    const m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    for (const q of [a, b, c]) for (let k = 0; k < 3; k++) N[q][k] += m[k];
+  }
+  const at3 = (q, f, seed) => (noise(q[0] * f + q[1] * f * 0.8, q[2] * f - q[1] * f * 0.6, seed) + noise(q[0] * f - q[2] * f, q[1] * f, seed + 1)) / 2;
+  V = V.map((q, i) => {
+    const l = Math.hypot(...N[i]) || 1, steep = 1 - Math.abs(N[i][1]) / l;
+    const cleft = 1 - Math.min(1, Math.abs(at3(q, 0.55, 91) - 0.5) * 9);
+    const d = (0.15 + 0.85 * steep) * (1.1 * (at3(q, 0.45, 93) - 0.5) - 0.3 * cleft + 0.3 * (at3(q, 1.6, 95) - 0.5));
+    return q.map((v, k) => v + (N[i][k] / l) * d);
+  });
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  geometry.setIndex(idx);
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(V.flat(), 3));
+  geometry.setIndex(T.flat());
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -236,17 +269,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /** The grid's stations and one between each two: [index, fraction]. */
 const subdivide = (a) => a.flatMap((_, i) => (i + 1 < a.length ? [[i, 0], [i, 0.5]] : [[i, 0]]));
 
-/**
- * A plan's boulder (`p`: the corners of a convex block, flat x, y, z) as a mesh: its faces divided to about `cell` metres,
- * the edges worn round and the faces a little uneven, as granite weathers; what lies under the ground left out.
- */
-export function boulderGeometry({ p }, { noise, groundAt, cell = 0.7 }) {
-  const pts = [];
-  for (let i = 0; i < p.length; i += 3) pts.push(new THREE.Vector3(p[i], p[i + 1], p[i + 2]));
-  const hull = new ConvexGeometry(pts).getAttribute('position').array, id = new Map(), V = [];
-  const vert = (x, y, z) => { const k = `${Math.round(x * 200)},${Math.round(y * 200)},${Math.round(z * 200)}`; if (!id.has(k)) { id.set(k, V.length); V.push([x, y, z]); } return id.get(k); };
-  let T = [];
-  for (let i = 0; i < hull.length; i += 9) T.push([0, 3, 6].map((k) => vert(hull[i + k], hull[i + k + 1], hull[i + k + 2])));
+/** Triangles T over the points V (added to), their edges halved until none is longer than `cell`. */
+function refine(V, T, cell) {
   // Longest edges first, on both sides of each at once, so that no crack opens.
   const len = (a, b) => Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1], V[a][2] - V[b][2]);
   for (let pass = 0; pass < 6; pass++) {
@@ -267,6 +291,21 @@ export function boulderGeometry({ p }, { noise, groundAt, cell = 0.7 }) {
     T = next;
     if (!mid.size) break;
   }
+  return T;
+}
+
+/**
+ * A plan's boulder (`p`: the corners of a convex block, flat x, y, z) as a mesh: its faces divided to about `cell` metres,
+ * the edges worn round and the faces a little uneven, as granite weathers; what lies under the ground left out.
+ */
+export function boulderGeometry({ p }, { noise, groundAt, cell = 0.7 }) {
+  const pts = [];
+  for (let i = 0; i < p.length; i += 3) pts.push(new THREE.Vector3(p[i], p[i + 1], p[i + 2]));
+  const hull = new ConvexGeometry(pts).getAttribute('position').array, id = new Map(), V = [];
+  const vert = (x, y, z) => { const k = `${Math.round(x * 200)},${Math.round(y * 200)},${Math.round(z * 200)}`; if (!id.has(k)) { id.set(k, V.length); V.push([x, y, z]); } return id.get(k); };
+  let T = [];
+  for (let i = 0; i < hull.length; i += 9) T.push([0, 3, 6].map((k) => vert(hull[i + k], hull[i + k + 1], hull[i + k + 2])));
+  T = refine(V, T, cell);
   const near = V.map(() => new Set());
   for (const [a, b, c] of T) { near[a].add(b).add(c); near[b].add(a).add(c); near[c].add(a).add(b); }
   // Edges rounded twice, then roughened at two sizes.
