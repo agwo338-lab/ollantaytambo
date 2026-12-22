@@ -910,7 +910,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // over the ground between them, blades. Each fades to its mean.
       vec3 turf(vec3 albedo, vec2 xz, float px, out float tilt) {
         vec2 a = vnoise2(xz * 0.31 + 8.0) - 0.5, b = vnoise2(xz * 1.9 + 3.0) - 0.5;
-        float f1 = 1.0 - smoothstep(0.1, 0.35, px), f2 = 1.0 - smoothstep(0.02, 0.07, px), f3 = 1.0 - smoothstep(0.003, 0.012, px);
+        float f1 = 1.0 - smoothstep(0.1, 0.35, px), f2 = 1.0 - smoothstep(0.01, 0.045, px), f3 = 1.0 - smoothstep(0.0012, 0.0045, px);
         // Tufts (two sizes), and blades lying two ways.
         vec2 t = vec2(0.0), l = vec2(0.0);
         if (f2 > 0.0) t = (0.6 * vnoise2(xz * 11.0 + 1.5 * b) + 0.4 * vnoise2(mat2(0.8, -0.6, 0.6, 0.8) * xz * 29.0) - 0.5) * f2;
