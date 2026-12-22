@@ -135,21 +135,10 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
     for (const s of SITES) {
       const x = toX(s.lon), y = toY(s.lat);
       const here = SITE_IDS.includes(s.id);
-      ctx.beginPath();
-      ctx.arc(x, y, 6 * dpr, 0, Math.PI * 2);
-      ctx.fillStyle = here ? '#e8c88a' : '#f3eee6';
-      ctx.fill();
-      ctx.lineWidth = 2 * dpr;
-      ctx.strokeStyle = here ? '#5a3a10' : '#6d6458';
-      ctx.stroke();
-      if (!here) {
-        ctx.beginPath();
-        ctx.arc(x, y, 2.5 * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = '#6d6458';
-        ctx.fill();
-      }
-      free(x - 7 * dpr, y - 7 * dpr, 14 * dpr, 14 * dpr);
-      label(s.name, x, y, 15, here ? '#ffe3ad' : '#fff', 600);
+      rhombus(x, y, 8, here ? '#d8ac55' : '#f0e6cf', '#1a1310');
+      rhombus(x, y, 3.5, here ? '#8a272b' : '#6d6458');
+      free(x - 8 * dpr, y - 8 * dpr, 16 * dpr, 16 * dpr);
+      label(s.name, x + 2 * dpr, y, 15, here ? '#ffdf9c' : '#fff', 600);
     }
     for (const p of PLACES) {
       if (view.scale < p.minScale || view.scale > (p.maxScale ?? Infinity)) continue;
@@ -186,10 +175,10 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
       ctx.lineTo(0, 4 * dpr);
       ctx.lineTo(-7 * dpr, 8 * dpr);
       ctx.closePath();
-      ctx.fillStyle = '#d33';
+      ctx.fillStyle = '#a3302f';
       ctx.fill();
       ctx.lineWidth = 2 * dpr;
-      ctx.strokeStyle = '#fff';
+      ctx.strokeStyle = '#f0e6cf';
       ctx.stroke();
       ctx.restore();
     }
@@ -197,19 +186,36 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
     drawNorth(W);
   }
 
-  // A scale bar of a round number of kilometres, about 120 px long.
+  function rhombus(x, y, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * dpr);
+    ctx.lineTo(x + r * dpr, y);
+    ctx.lineTo(x, y + r * dpr);
+    ctx.lineTo(x - r * dpr, y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (!stroke) return;
+    ctx.lineWidth = 2 * dpr;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+
+  // A scale bar of a round number of kilometres, about 120 px long, in
+  // checkered quarters.
   function drawScale(W, H) {
     const pxPerKm = (view.scale * dpr) / KM_PER_DEG;
     const target = 120 * dpr / pxPerKm;
     const pow = 10 ** Math.floor(Math.log10(target));
     const km = [1, 2, 5, 10].map((m) => m * pow).filter((v) => v <= target).pop() || pow;
     const len = km * pxPerKm, x = 20 * dpr, y = H - 24 * dpr;
-    ctx.fillStyle = '#000a';
-    ctx.fillRect(x - 6 * dpr, y - 18 * dpr, len + 12 * dpr + 60 * dpr, 28 * dpr);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(x, y, len, 3 * dpr);
-    ctx.fillRect(x, y - 5 * dpr, 2 * dpr, 8 * dpr);
-    ctx.fillRect(x + len - 2 * dpr, y - 5 * dpr, 2 * dpr, 8 * dpr);
+    ctx.fillStyle = '#1c1410e6';
+    ctx.fillRect(x - 8 * dpr, y - 16 * dpr, len + 76 * dpr, 30 * dpr);
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = (i + (i >> 2)) % 2 ? '#8a272b' : '#f0e6cf';
+      ctx.fillRect(x + (i % 4) * len / 4, y - 6 * dpr + (i >> 2) * 4 * dpr, len / 4, 4 * dpr);
+    }
+    ctx.fillStyle = '#f0e6cf';
     ctx.font = `${12 * dpr}px system-ui, sans-serif`;
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(`${km >= 1 ? km : km.toFixed(1)} km`, x + len + 8 * dpr, y + 4 * dpr);
@@ -217,16 +223,20 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
 
   function drawNorth(W) {
     const x = W - 36 * dpr, y = 74 * dpr;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = '#f0e6cf';
+    ctx.strokeStyle = '#1a1310';
+    ctx.lineWidth = 3 * dpr;
     ctx.beginPath();
     ctx.moveTo(x, y - 16 * dpr);
     ctx.lineTo(x + 7 * dpr, y + 6 * dpr);
     ctx.lineTo(x, y + 1 * dpr);
     ctx.lineTo(x - 7 * dpr, y + 6 * dpr);
     ctx.closePath();
+    ctx.stroke();
     ctx.fill();
     ctx.font = `600 ${12 * dpr}px system-ui, sans-serif`;
     ctx.textBaseline = 'alphabetic';
+    ctx.strokeText('N', x - 4 * dpr, y + 21 * dpr);
     ctx.fillText('N', x - 4 * dpr, y + 21 * dpr);
   }
 

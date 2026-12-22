@@ -107,7 +107,11 @@ const box = REGION ? regionBox(REGION) : { x0: -half, x1: half, z0: -half, z1: h
 const bounds = { minX: box.x0 + 10, maxX: box.x1 - 10, minZ: box.z0 + 10, maxZ: box.z1 - 10, maxY: 9000 };
 const spawn = world.spawnOf(SITE.id);
 try {
-  await world.start((f) => { status.textContent = `Loading ${Math.round(f * 100)}%`; }, spawn);
+  await world.start((f) => {
+    status.textContent = `Loading ${Math.round(f * 100)}%`;
+    // The start card's row of tocapu fills a square at a time.
+    document.getElementById('overlay').style.setProperty('--load', Math.floor(f * 32) / 32);
+  }, spawn);
 } catch (err) {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
@@ -339,7 +343,7 @@ function updateReader(now) {
 function toggleReader() {
   if (reader.open) reader.close();
   else reader.show(articleAt(player.position), true);
-  keyHint.textContent = reader.open ? 'Q: close article' : 'Q: read about this place';
+  keyHint.lastElementChild.textContent = reader.open ? 'close article' : 'read about this place';
 }
 document.getElementById('reader-close').addEventListener('click', toggleReader);
 

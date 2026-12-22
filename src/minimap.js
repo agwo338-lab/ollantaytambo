@@ -193,7 +193,7 @@ export function createMinimap(el) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.beginPath();
       ctx.arc(R, R, R - dpr, 0, Math.PI * 2);
-      ctx.strokeStyle = '#e8c88aaa';
+      ctx.strokeStyle = '#d8ac55';
       ctx.lineWidth = 1.5 * dpr;
       ctx.stroke();
       ctx.font = `600 ${12 * dpr}px system-ui, sans-serif`;
@@ -206,7 +206,7 @@ export function createMinimap(el) {
         ctx.lineWidth = 3 * dpr;
         ctx.strokeStyle = '#000b';
         ctx.strokeText(letter, lx, ly);
-        ctx.fillStyle = letter === 'N' ? '#e8c88a' : '#fff';
+        ctx.fillStyle = letter === 'N' ? '#f2c766' : '#f0e6cf';
         ctx.fillText(letter, lx, ly);
       }
 
