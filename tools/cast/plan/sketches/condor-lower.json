@@ -2,7 +2,7 @@
  "sector": "condor-lower",
  "label": "Houses and terraces below the Temple of the Condor",
  "source": "cast2005",
- "note": "Read off the 2005 cloud. Long terrace walls run south-west to north-east and step down eastwards from 2422 to 2403; cross walls divide the lower terraces; three roofed houses stand in the south. Much of this ground is in the scanner's shadow: floors of rooms and yards not seen are inferred from the foot of the walls about them, and the south-east corner, not scanned at all, is a slope interpolated between its neighbours. The line to the area above is the retaining wall under the Temple of the Condor group.",
+ "note": "Read off the 2005 cloud. Long terrace walls run south-west to north-east and step down eastwards from 2422 to 2403; cross walls divide the lower terraces; three roofed houses stand in the south. Much of this ground is in the scanner's shadow: floors of rooms and yards not seen are inferred from the foot of the walls about them, and the south-east corner, not scanned at all, is a slope interpolated between its neighbours. The line to the area above is the retaining wall under the Temple of the Condor group. Fountains 13 to 16 (levels inferred from the heads of their outer walls (research/machu-picchu/2026-12-22-water-positions.md)): three narrow boxes the scan shows end to end at the foot of the long wall, and the head of the court behind the curved wall.",
  "ring": [
   [
    109.232,
@@ -956,6 +956,89 @@
     71.03,
     "pin"
    ]
+  ],
+  "fountain-13": [
+   [
+    112.46,
+    66.285,
+    "pin"
+   ],
+   [
+    113.41,
+    66.935,
+    "pin"
+   ],
+   [
+    114.88,
+    64.78,
+    "pin"
+   ],
+   [
+    113.93,
+    64.13,
+    "pin"
+   ]
+  ],
+  "fountain-14": [
+   [
+    114.95,
+    62.706,
+    "pin"
+   ],
+   [
+    115.78,
+    63.43,
+    "pin"
+   ],
+   [
+    116.83,
+    62.22,
+    "pin"
+   ],
+   [
+    116.0,
+    61.5,
+    "pin"
+   ]
+  ],
+  "fountain-15": [
+   [
+    116.7,
+    60.424,
+    "pin"
+   ],
+   [
+    117.65,
+    60.98,
+    "pin"
+   ],
+   [
+    118.72,
+    59.13,
+    "pin"
+   ],
+   [
+    117.77,
+    58.583,
+    "pin"
+   ]
+  ],
+  "fountain-16": [
+   [
+    119.878,
+    55.3,
+    "pin"
+   ],
+   [
+    121.75,
+    56.3,
+    "pin"
+   ],
+   [
+    121.3,
+    57.588,
+    "pin"
+   ]
   ]
  },
  "faces": [
@@ -1265,6 +1348,46 @@
    "kind": "lane",
    "y": 2421.6,
    "label": "Yard of the southern houses"
+  },
+  {
+   "name": "fountain-13",
+   "at": [
+    113.67,
+    65.53
+   ],
+   "kind": "lane",
+   "y": 2420.9,
+   "label": "Fountain 13"
+  },
+  {
+   "name": "fountain-14",
+   "at": [
+    115.9,
+    62.46
+   ],
+   "kind": "lane",
+   "y": 2419.4,
+   "label": "Fountain 14"
+  },
+  {
+   "name": "fountain-15",
+   "at": [
+    117.7,
+    59.8
+   ],
+   "kind": "lane",
+   "y": 2417.95,
+   "label": "Fountain 15"
+  },
+  {
+   "name": "fountain-16",
+   "at": [
+    120.6,
+    56.6
+   ],
+   "kind": "lane",
+   "y": 2416.3,
+   "label": "Fountain 16"
   }
  ],
  "houses": [

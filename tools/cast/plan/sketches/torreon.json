@@ -2,7 +2,7 @@
  "sector": "torreon",
  "label": "The Torreón, its court and the houses round it",
  "source": "cast2005",
- "note": "Read off 5 cm shaded height plots, vertical cuts and views of the cloud, and the 2009 mesh of the Torreón. The Torreón, its court's west wall and the rock under it are built from data/sites/machu-picchu/monuments/torreon.json; here are the ground, the lanes and the houses. The lane west falls from 2439.95 to 2439.4, the court lies at 2439.45, eight steps lead from it down to a landing at 2437.35 and on to a path at 2438 above the lane at 2436.1, and three courts at 2433.6 to 2433.9 lie behind the high wall of the fountains' terraces. Inferred: the climb north of the open house as a flight (points of its ground only), floors of all houses (from doorways, lanes and eaves), the ground of the rooms north of the tower (2435.2, few points). The house at the stair's foot stands two storeys high in the scan, its floor at the landing. The thatched roof the scan shows on the open house is of the restoration; its walls are below it. The court before the cave (2434.95, from the published section) and the steps down to it lie in shadow in the scan; photographs show them.",
+ "note": "Read off 5 cm shaded height plots, vertical cuts and views of the cloud, and the 2009 mesh of the Torreón. The Torreón, its court's west wall and the rock under it are built from data/sites/machu-picchu/monuments/torreon.json; here are the ground, the lanes and the houses. The lane west falls from 2439.95 to 2439.4, the court lies at 2439.45, eight steps lead from it down to a landing at 2437.35 and on to a path at 2438 above the lane at 2436.1, and three courts at 2433.6 to 2433.9 lie behind the high wall of the fountains' terraces. Inferred: the climb north of the open house as a flight (points of its ground only), floors of all houses (from doorways, lanes and eaves), the ground of the rooms north of the tower (2435.2, few points). The house at the stair's foot stands two storeys high in the scan, its floor at the landing. The thatched roof the scan shows on the open house is of the restoration; its walls are below it. The court before the cave (2434.95, from the published section) and the steps down to it lie in shadow in the scan; photographs show them. Fountains 3 and 4 (inferred levels (research/machu-picchu/2026-12-22-water-positions.md)): the shadow between the yard and the diagonal wall north of the tower is fountain 3, walled on every side with heads at 2437.9 to 2438.5; fountain 4 lies in the yard's north corner, on the stair.",
  "ring": [
   [
    79.13,
@@ -456,6 +456,45 @@
     94.35,
     79.55
    ]
+  ],
+  "fountain-3": [
+   [
+    90.95,
+    76.724,
+    "pin"
+   ],
+   [
+    91.2,
+    78.0,
+    "pin"
+   ],
+   [
+    89.35,
+    80.5,
+    "pin"
+   ],
+   [
+    87.904,
+    80.9,
+    "pin"
+   ]
+  ],
+  "fountain-4": [
+   [
+    87.0,
+    75.12,
+    "pin"
+   ],
+   [
+    87.05,
+    76.7,
+    "pin"
+   ],
+   [
+    88.167,
+    76.7,
+    "pin"
+   ]
   ]
  },
  "faces": [
@@ -624,11 +663,31 @@
   {
    "name": "rooms-north",
    "at": [
-    90,
-    79
+    92.6,
+    78.0
    ],
    "kind": "lane",
    "y": 2435.2
+  },
+  {
+   "name": "fountain-3",
+   "at": [
+    89.3,
+    78.6
+   ],
+   "kind": "lane",
+   "y": 2437.4,
+   "label": "Fountain 3"
+  },
+  {
+   "name": "fountain-4",
+   "at": [
+    87.6,
+    76.1
+   ],
+   "kind": "lane",
+   "y": 2436.25,
+   "label": "Fountain 4"
   }
  ],
  "houses": [
@@ -951,8 +1010,8 @@
    "name": "gable-room-e",
    "points": [
     [
-     91.4,
-     75.6
+     91.45,
+     76.3
     ],
     [
      92.0,
@@ -975,7 +1034,7 @@
     ]
    ],
    "thickness": 0.6,
-   "top": 2437.9
+   "top": 2438.3
   },
   {
    "name": "gable-room-se",
@@ -1019,7 +1078,10 @@
      91.75,
      81.0
     ],
-    [93.3, 80.17]
+    [
+     93.3,
+     80.17
+    ]
    ],
    "on": "cave-north",
    "toward": [

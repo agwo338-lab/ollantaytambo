@@ -9,7 +9,8 @@
 // each on its pad (../parts/llaqta-houses.mjs); and the Inca roads that reach
 // it, the Inca Trail over Intipunku, the Inca bridge road and the Huayna
 // Picchu stair (../parts/inca-roads.mjs); and the temples of the sacred core
-// (../parts/llaqta-monuments.mjs). Water works and life are the next stages
+// (../parts/llaqta-monuments.mjs); and the spring's canal, the fountains and
+// the drains (../parts/llaqta-water.mjs). Life is the next stage
 // (research/machu-picchu/2026-12-10-build-scope.md).
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -22,6 +23,7 @@ import { loadMeasured } from '../measured.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
+import { llaqtaWater } from '../parts/llaqta-water.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
@@ -246,23 +248,36 @@ export function siteParts({ LOD, only = null }) {
     const C = values(ROADS).causeway;
     const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip }, planOnly: only === 'plan' });
     if (only === 'plan') return { roads, llaqta };
-    if (only === 'roads') return { roads, llaqta };
-    const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
+    const water = llaqtaWater({ llaqta, LOD });
+    if (only === 'roads') return { roads, llaqta, water };
+    const t2 = T2.terrain2Parts({ llaqta, roads: withCanal(roads, water.terrace), detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+      ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
       ...roads.parts,
       ...t2.parts,
     ];
-    return { parts, spawn: spawnPoint(), llaqta, houses, roads, afterLight: t2.afterLight, t2 };
+    return { parts, spawn: spawnPoint(), llaqta, houses, roads, water, afterLight: t2.afterLight, t2 };
   }
   const roads = incaRoadParts({ holes: llaqta.holes, LOD });
+  const water = llaqtaWater({ llaqta, LOD });
   const parts = [
     ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
       .map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
     ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
     ...roads.parts,
   ];
-  return { parts, spawn: spawnPoint(), llaqta, houses, roads, ground: terrainImages() };
+  return { parts, spawn: spawnPoint(), llaqta, houses, roads, water, ground: terrainImages() };
+}
+
+/** The roads with the canal's terrace among them, for terrain v2's ground: its levels where no road's reach. */
+function withCanal(roads, { plan }) {
+  const own = (x, z) => { const L = plan.designed(x, z); return L ? { ...L, canal: true } : null; };
+  return { ...roads,
+    plan: { ...roads.plan, roads: [...roads.plan.roads, ...plan.roads], designed: (x, z) => roads.plan.designed(x, z) ?? own(x, z) },
+    groundKeys: [...roads.groundKeys, { key: 'water:canal-bank', label: 'Hillside at the canal terrace', kind: 'part', evidence: 'inferred', source: 'wright2021', article: 'water-works-of-machu-picchu', ref: 'Cut and fill of the terrace that carries the canal' }],
+  };
 }
 
 // On the slope just north of the Guardhouse, looking north-north-west over

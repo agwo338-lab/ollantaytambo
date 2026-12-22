@@ -52,6 +52,16 @@
   ]
  },
  "lines": {
+  "fountain-1": {
+   "points": [
+    [79.216, 77.95],
+    [78.35, 78.1],
+    [78.75, 80.2],
+    [79.576, 80.1]
+   ],
+   "seen": [0.0, 0.0, 0.0],
+   "faces": [null, null, null]
+  },
   "c": {
    "points": [
     [60.25, 83.25],
@@ -164,6 +174,15 @@
  },
  "levels": [
   {
+   "name": "fountain-1",
+   "kind": "lane",
+   "at": [79.0, 79.1],
+   "area": 1.7,
+   "label": "Fountain 1",
+   "y": 2439.95,
+   "evidence": "inferred"
+  },
+  {
    "name": "upper row yard",
    "kind": "lane",
    "at": [63.47, 99.91],
@@ -251,10 +270,10 @@
    "name": "lane north",
    "kind": "lane",
    "at": [78.57, 82.57],
-   "area": 24.6,
+   "area": 22.6,
    "y": 2442.15,
    "evidence": "measured",
-   "seen": 8.0,
+   "seen": 6.9,
    "p10": 2442.05,
    "p90": 2442.15
   },

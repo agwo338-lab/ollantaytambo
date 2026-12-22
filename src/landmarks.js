@@ -47,6 +47,11 @@ const LANDMARKS = {
     { name: 'Main gate', lat: -13.164764, lon: -72.545037, rank: 2, near: 12, lift: 5 }, // OSM node 874540069
     { name: 'Guardhouse', lat: -13.165258, lon: -72.544663, rank: 1, near: 15, lift: 6 }, // OSM way 1591393591
     { name: 'Agricultural terraces', lat: -13.165697, lon: -72.544482, rank: 1, near: 40, lift: 10 }, // OSM way 942151331 (derived centre)
+    // The water (data/sites/machu-picchu/water.json).
+    { name: 'Stair of the Fountains', lat: -13.163981, lon: -72.544610, rank: 1, near: 15, lift: 6 },
+    { name: 'First fountain', lat: -13.164047, lon: -72.544826, rank: 2, near: 8, lift: 4 },
+    { name: 'Dry Moat', lat: -13.164334, lon: -72.544518, rank: 2, near: 20, lift: 6 },
+    { name: 'Spring of the canal', lat: -13.168548, lon: -72.540320, rank: 2, near: 15, lift: 6 },
     { name: 'Huchuy Picchu', lat: -13.16097, lon: -72.54671, rank: 2, near: 25, lift: 10 }, // OSM node 3675820727
     { name: 'Sun Gate (Intipunku)', lat: -13.16964, lon: -72.53393, rank: 1, near: 30, lift: 10 }, // OSM node 257715976
     { name: 'Inca bridge', lat: -13.17078, lon: -72.54383, rank: 1, near: 25, lift: 8 }, // OSM node 2283176602

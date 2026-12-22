@@ -2,7 +2,7 @@
  "sector": "south-rows",
  "label": "Rows of houses in the south of the city",
  "source": "cast2005",
- "note": "Read off sheet.py's sheets, plots of the cloud turned 16 degrees (so the long walls stand upright), sections and elevations of every long wall. Three rows of gabled houses step down between parallel terrace faces: the upper row (floor about 2454.6, inferred: its floor is seen only in places, the height rests on the gable walls' feet and the window sills), the middle row (passage 2449.6, measured) and two narrow houses against the face above the lane. The windows in the three long walls (3, 3 and 4 to a house) are through-holes in the scan. Inferred: the doorways (no house front is seen whole), the upper row's fronts, the stair at the lane's south end. Kept as drawn: the seam closing the upper row's yard on the north, where the scan sees only vegetation. Left out: the small enclosure north-west of the upper row (round 58, 82), the deeper passage east of the lane's east wall, the ground outside the city wall down to the moat, the two-level enclosure at the south-east corner east of x 89, niches in the house walls (the builder sets its own).",
+ "note": "Read off sheet.py's sheets, plots of the cloud turned 16 degrees (so the long walls stand upright), sections and elevations of every long wall. Three rows of gabled houses step down between parallel terrace faces: the upper row (floor about 2454.6, inferred: its floor is seen only in places, the height rests on the gable walls' feet and the window sills), the middle row (passage 2449.6, measured) and two narrow houses against the face above the lane. The windows in the three long walls (3, 3 and 4 to a house) are through-holes in the scan. Inferred: the doorways (no house front is seen whole), the upper row's fronts, the stair at the lane's south end. Kept as drawn: the seam closing the upper row's yard on the north, where the scan sees only vegetation. Left out: the small enclosure north-west of the upper row (round 58, 82), the deeper passage east of the lane's east wall, the ground outside the city wall down to the moat, the two-level enclosure at the south-east corner east of x 89, niches in the house walls (the builder sets its own). Fountain 1 (inferred level (research/machu-picchu/2026-12-22-water-positions.md)): a shadow of 1.1 by 1.9 m with sharp edges in the north end of the lane's terrace, open to the lane by the Torreon at 2440.",
  "ring": [
   [54.41, 85.76, "seam"],
   [60.25, 83.25],
@@ -27,6 +27,7 @@
   [56.26, 90.01]
  ],
  "lines": {
+  "fountain-1": [[79.215, 77.95, "pin"], [78.35, 78.1, "pin"], [78.75, 80.2, "pin"], [79.577, 80.1, "pin"]],
   "c": [
    [60.25, 83.25],
    [62.03, 88.36],
@@ -80,6 +81,7 @@
   ]
  },
  "faces": [
+  {"name": "fountain-1", "at": [79.0, 79.1], "kind": "lane", "y": 2439.95, "label": "Fountain 1"},
   {
    "name": "upper row yard",
    "at": [63.47, 99.91],

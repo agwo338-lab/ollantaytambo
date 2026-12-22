@@ -1,0 +1,961 @@
+{
+ "note": "Places read off the 2005 scan (CAST, CC BY-NC 3.0) and Wright 2021, Figs 3, 7; research/machu-picchu/2026-12-22-water-positions.md. Scene metres [x, z], levels y above sea level. canal.outside is written by tools/canal-route.mjs.",
+ "canal": {
+  "level": 2448.4,
+  "insideLength": 176,
+  "inside": [
+   [195.4, 183.5],
+   [190, 180.1],
+   [185, 177.2],
+   [180, 174.4],
+   [175, 171.5],
+   [170, 168.5],
+   [165, 165.6],
+   [160, 162.6],
+   [158, 161.4],
+   [156.6, 160],
+   [152, 158.1],
+   [147, 156.4],
+   [142, 154.6],
+   [138, 153.3],
+   [134, 151.95],
+   [131.2, 150.6],
+   [129.6, 150.35],
+   [128.4, 150.35],
+   [126.8, 149.75],
+   [124, 149.1],
+   [120, 148.3],
+   [115, 147.3],
+   [112, 146.6],
+   [108, 145],
+   [103, 142.8],
+   [98, 140.6],
+   [95, 139.2],
+   [92.5, 137.9],
+   [91.2, 137.1],
+   [90.9, 136.4],
+   [91.5, 134.2],
+   [92.05, 131.5],
+   [91.9, 129.35],
+   [89.68, 126.9],
+   [88.4, 121.5],
+   [87.2, 118.2],
+   [86.4, 116],
+   [85.1, 111],
+   [83.1, 103.5],
+   [81.2, 95.5],
+   [80, 88.5],
+   [79.2, 84.5],
+   [78.6, 82.2],
+   [78.1, 80.6],
+   [78.05, 79.6],
+   [78.3, 79.15]
+  ],
+  "covered": [
+   {
+    "from": [91.25, 137.15],
+    "to": [91.9, 129.35],
+    "as": "conduit"
+   },
+   {
+    "from": [91.9, 129.35],
+    "to": [89.68, 126.9],
+    "as": "aqueduct",
+    "bed": [2443.52, 2443.49]
+   },
+   {
+    "from": [89.68, 126.9],
+    "to": [87.2, 118.2],
+    "as": "buried"
+   }
+  ],
+  "blocks": [
+   {"at": [96.3, 136.6], "bearing": 111, "n": 6, "rough": 1},
+   {"at": [96.0, 137.41], "bearing": 110, "n": 6, "rough": 1},
+   {"at": [95.69, 138.22], "bearing": 112, "n": 6, "rough": 1},
+   {"at": [103.0, 139.6], "bearing": 110, "n": 6, "rough": 2},
+   {"at": [102.7, 140.41], "bearing": 109, "n": 6, "rough": 2},
+   {"at": [102.39, 141.22], "bearing": 111, "n": 6, "rough": 2},
+   {"at": [109.8, 142.1], "bearing": 109, "n": 6, "rough": 4},
+   {"at": [109.5, 142.91], "bearing": 108, "n": 6, "rough": 4},
+   {"at": [109.19, 143.72], "bearing": 110, "n": 6, "rough": 4}
+  ],
+  "outside": [
+   [567.82, 576.95, 2460.32],
+   [565.83, 576.76, 2460.22],
+   [559.9, 575.94, 2459.93],
+   [554.09, 574.51, 2459.64],
+   [548.49, 572.39, 2459.36],
+   [543.17, 569.65, 2459.07],
+   [538.13, 566.41, 2458.78],
+   [533.35, 562.79, 2458.49],
+   [528.65, 559.07, 2458.2],
+   [523.86, 555.45, 2457.92],
+   [519.02, 551.91, 2457.63],
+   [514.18, 548.37, 2457.34],
+   [509.33, 544.83, 2457.05],
+   [504.41, 541.4, 2456.76],
+   [499.41, 538.09, 2456.48],
+   [494.41, 534.77, 2456.19],
+   [489.57, 531.23, 2455.9],
+   [484.89, 527.48, 2455.75],
+   [480.39, 523.52, 2455.6],
+   [476.17, 519.26, 2455.45],
+   [472.1, 514.85, 2455.3],
+   [467.84, 510.64, 2455.15],
+   [463.27, 506.77, 2455],
+   [458.56, 503.05, 2454.85],
+   [453.92, 499.25, 2454.7],
+   [449.45, 495.25, 2454.55],
+   [445.13, 491.09, 2454.4],
+   [440.82, 486.91, 2454.25],
+   [436.41, 482.84, 2454.1],
+   [431.98, 478.8, 2453.95],
+   [427.72, 474.58, 2453.8],
+   [423.57, 470.25, 2453.65],
+   [419.3, 466.04, 2453.5],
+   [414.95, 461.91, 2453.35],
+   [410.78, 457.61, 2453.2],
+   [406.69, 453.21, 2453.05],
+   [402.5, 448.93, 2452.9],
+   [398.25, 444.69, 2452.75],
+   [393.99, 440.46, 2452.6],
+   [389.59, 436.39, 2452.45],
+   [385.02, 432.5, 2452.3],
+   [380.4, 428.68, 2452.15],
+   [375.78, 424.85, 2452],
+   [371.15, 421.04, 2451.85],
+   [366.24, 417.64, 2451.7],
+   [360.81, 415.2, 2451.55],
+   [355.08, 413.45, 2451.4],
+   [349.36, 411.65, 2451.34],
+   [343.74, 409.55, 2451.28],
+   [338.22, 407.21, 2451.22],
+   [332.76, 404.73, 2451.16],
+   [327.3, 402.23, 2451.1],
+   [321.94, 399.55, 2451.04],
+   [316.81, 396.47, 2450.98],
+   [311.79, 393.18, 2450.92],
+   [306.84, 389.78, 2450.86],
+   [301.93, 386.35, 2450.8],
+   [296.89, 383.1, 2450.74],
+   [291.72, 380.04, 2450.68],
+   [286.57, 376.98, 2450.62],
+   [281.51, 373.74, 2450.56],
+   [276.62, 370.28, 2450.5],
+   [271.97, 366.5, 2450.44],
+   [267.65, 362.35, 2450.38],
+   [263.63, 357.9, 2450.32],
+   [259.78, 353.3, 2450.26],
+   [255.89, 348.74, 2450.2],
+   [251.92, 344.24, 2450.14],
+   [248, 339.7, 2450.08],
+   [244.41, 334.91, 2450.02],
+   [241.44, 329.72, 2449.96],
+   [239, 324.25, 2449.9],
+   [236.69, 318.71, 2449.84],
+   [234.36, 313.18, 2449.78],
+   [232.14, 307.61, 2449.72],
+   [230.17, 301.94, 2449.66],
+   [228.39, 296.21, 2449.6],
+   [226.99, 290.39, 2449.54],
+   [226.24, 284.45, 2449.48],
+   [225.93, 278.47, 2449.42],
+   [225.72, 272.47, 2449.36],
+   [225.28, 266.49, 2449.3],
+   [224.58, 260.53, 2449.24],
+   [223.73, 254.6, 2449.18],
+   [222.65, 248.7, 2449.12],
+   [221.34, 242.84, 2449.06],
+   [219.91, 237.02, 2449],
+   [218.54, 231.17, 2448.94],
+   [217.22, 225.32, 2448.88],
+   [215.75, 219.51, 2448.82],
+   [214.14, 213.73, 2448.76],
+   [212.17, 208.12, 2448.7],
+   [209.05, 203.12, 2448.64],
+   [205.81, 198.13, 2448.58],
+   [202.6, 193.09, 2448.52],
+   [198.97, 188.32, 2448.46],
+   [195.4, 183.5, 2448.4]
+  ]
+ },
+ "interceptor": {
+  "line": [
+   [124.6, 156.7],
+   [122, 155.5],
+   [118, 154],
+   [114, 152.4],
+   [110, 150.2],
+   [105, 147.3],
+   [100, 144.2],
+   [95, 141],
+   [92, 139.1],
+   [90, 137.7]
+  ],
+  "conduit": [
+   [90, 137.7],
+   [89.3, 136],
+   [90.2, 133],
+   [91, 130.7]
+  ],
+  "out": 2443.4
+ },
+ "fountains": [
+  {
+   "n": "1",
+   "label": "Fountain 1",
+   "floor": 2440.1,
+   "lip": 2441.42,
+   "cell": [
+    [78.35, 78.1],
+    [80.5, 77.8],
+    [80.8, 80.45],
+    [78.75, 80.6]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 1.3
+   },
+   "masonry": "fitted",
+   "walls": [
+    {
+     "edge": 0,
+     "top": 2442.2,
+     "niches": [
+      [1.25, 0.75]
+     ]
+    },
+    {
+     "edge": 1,
+     "top": 2441.75,
+     "to": 1.15
+    },
+    {
+     "edge": 2,
+     "top": 2442.05,
+     "niches": [
+      [1, 0.75]
+     ]
+    },
+    {
+     "edge": 3,
+     "top": 2442.22
+    }
+   ],
+   "ref": "Place: Wright 2021, Fig. 7, and the shadowed bay the 2005 scan shows in the lane's terrace. Slab walls, a carved floor with basin and curved drain: Fernández 2020, Fig. 10. Its floor is not scanned; levels from the lane"
+  },
+  {
+   "n": "2",
+   "label": "Fountain 2",
+   "floor": 2438.66,
+   "lip": 2439.36,
+   "cell": [
+    [83.25, 81.6],
+    [85.55, 81.75],
+    [85.75, 83.35],
+    [83.45, 84]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 1.2
+   },
+   "masonry": "fitted",
+   "slab": true,
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2439.52,
+     "t": 0.2
+    },
+    {
+     "edge": 0,
+     "top": 2439.3,
+     "to": 0.7
+    }
+   ],
+   "ref": "Place: Wright 2021, Fig. 7, between the Torreón's north wall and the wayrana, where the scan sees nothing. A back of slabs with a notched spout, the basin in the paving, no front wall: Fernández 2020, Figs 17, 18"
+  },
+  {
+   "n": "3",
+   "label": "Fountain 3",
+   "floor": 2437.55,
+   "lip": 2438.36,
+   "cell": [
+    [87.93, 80.85],
+    [87.83, 78.75],
+    [89.95, 78.6],
+    [89.6, 80.2],
+    [89.3, 80.5]
+   ],
+   "spout": {
+    "edge": 0,
+    "at": 0.75
+   },
+   "masonry": "fitted",
+   "walls": [
+    {
+     "edge": 0,
+     "top": 2438.75
+    },
+    {
+     "edge": 1,
+     "top": 2438.5,
+     "niches": [
+      [0.65, 0.42],
+      [1.3, 0.42]
+     ]
+    },
+    {
+     "edge": 2,
+     "top": 2438.4,
+     "from": 0.85
+    },
+    {
+     "edge": 3,
+     "top": 2438.4
+    },
+    {
+     "edge": 4,
+     "top": 2438.6,
+     "niches": [
+      [0.75, 0.42]
+     ]
+    }
+   ],
+   "steps": {
+    "at": [88.05, 77.65],
+    "bearing": 90,
+    "from": 2438.26,
+    "to": 2437.4,
+    "n": 2
+   },
+   "ref": "Place: Wright 2021, Fig. 7, and the scan's shadow between the yard and the diagonal wall north of the tower, whose heads stand at 2437.9–2438.5 m. Fine slabs, two niches in the left wall and one by the spout, a square basin: Fernández 2020, Fig. 12. Floor inferred"
+  },
+  {
+   "n": "4",
+   "label": "Fountain 4",
+   "floor": 2436.4,
+   "lip": 2437.22,
+   "cell": [
+    [87.05, 76.7],
+    [87, 75.25],
+    [88.15, 75.95],
+    [88.167, 76.7]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 0.55
+   },
+   "masonry": "house",
+   "slab": true,
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2437.75,
+     "t": 0.16
+    },
+    {
+     "edge": 0,
+     "top": 2438.3,
+     "t": 0.1
+    },
+    {
+     "edge": 2,
+     "top": 2437.6,
+     "t": 0.14
+    }
+   ],
+   "ref": "Place: Wright 2021, Fig. 7, in the yard's north corner on the stair. A large slab at the back with a notch, a rectangular basin, rustic sides without niches: Fernández 2020, Fig. 16. Levels inferred"
+  },
+  {
+   "n": "5",
+   "label": "Fountain 5",
+   "floor": 2434.98,
+   "lip": 2435.6,
+   "base": 2434,
+   "cell": [
+    [89.05, 72],
+    [90.75, 71.62],
+    [90.8, 72.62],
+    [89.05, 72.72]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 0.36
+   },
+   "masonry": "house",
+   "basin": [0.34, 0.4, 0.12],
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2435.86,
+     "t": 0.22
+    },
+    {
+     "edge": 0,
+     "top": 2435.5,
+     "t": 0.16
+    },
+    {
+     "edge": 2,
+     "top": 2435.42,
+     "t": 0.14
+    }
+   ],
+   "wedge": {
+    "cell": [
+     [90.75, 71.62],
+     [92.85, 71.3],
+     [92.95, 72.5],
+     [90.8, 72.62]
+    ],
+    "y": 2434.62,
+    "stone": [
+     [91.05, 72.05],
+     [92.45, 71.72],
+     [92.5, 72.22]
+    ],
+    "h": 0.34
+   },
+   "ref": "Place: Wright 2021, Fig. 7: the irregular fountain in the fork of the two flights, thin channels round a triangular stone. The scan sees only the fork's edges; levels from the flights beside it"
+  },
+  {
+   "n": "6",
+   "label": "Fountain 6",
+   "floor": 2433.86,
+   "lip": 2434.5,
+   "base": 2432.4,
+   "cell": [
+    [92.95, 71.28],
+    [94.7, 70.98],
+    [94.78, 72.42],
+    [93, 72.5]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 0.6
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2434.95,
+     "t": 0.24
+    },
+    {
+     "edge": 0,
+     "top": 2434.95,
+     "t": 0.26,
+     "niches": [
+      [1, 0.4]
+     ]
+    },
+    {
+     "edge": 2,
+     "top": 2434.5,
+     "t": 0.2
+    },
+    {
+     "edge": 1,
+     "top": 2434.55,
+     "t": 0.24,
+     "from": 0.85
+    }
+   ],
+   "ref": "Place: Wright 2021, Fig. 7, in the wedge between the flights, drawn 1 m east of it where the plan has room. Rustic, with a niche: Fernández 2020. Levels from the flights"
+  },
+  {
+   "n": "7",
+   "label": "Fountain 7",
+   "floor": 2430.45,
+   "lip": 2431.45,
+   "cell": [
+    [96.3, 72.3],
+    [97.24, 71.64],
+    [97.84, 72.5],
+    [96.9, 73.16]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 0.52
+   },
+   "masonry": "house",
+   "out": true,
+   "basin": [0.4, 0.36, 0.13],
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2432.15
+    },
+    {
+     "edge": 0,
+     "top": 2432.25
+    },
+    {
+     "edge": 1,
+     "top": 2432.2
+    },
+    {
+     "edge": 2,
+     "top": 2432.3
+    }
+   ],
+   "ref": "The scan shows a walled bay of 1.0 by 1.1 m in the platform at the stair's head, rims at 2431.7–2431.8 m (measured); its access walled up, the spout slab on the uphill side: Fernández 2020, Fig. 20. Floor inferred"
+  },
+  {
+   "n": "8",
+   "label": "Fountain 8",
+   "floor": 2429,
+   "lip": 2430,
+   "cell": [
+    [98.2, 72.35],
+    [99.55, 71.45],
+    [100.1, 73.1],
+    [99, 73.4]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 0.62
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2430.6,
+     "t": 0.18
+    },
+    {
+     "edge": 0,
+     "top": 2430.45,
+     "t": 0.2,
+     "niches": [
+      [0.95, 0.6]
+     ]
+    },
+    {
+     "edge": 2,
+     "top": 2430.3,
+     "t": 0.18
+    }
+   ],
+   "ref": "The bay at the head of the fountain stair, court a2 of the plan, its walls' heads measured (2430.4–2431 m); entered from the bay below it (a reading of low confidence, MP341). Rustic, with niches: Fernández 2020. Floor inferred"
+  },
+  {
+   "n": "9",
+   "label": "Fountain 9",
+   "floor": 2427,
+   "lip": 2427.95,
+   "cell": [
+    [102.45, 70.9],
+    [103.6, 70.65],
+    [104.1, 72.25],
+    [102.8, 72.65]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 1.15
+   },
+   "masonry": "house",
+   "basin": [0.42, 0.4, 0.2],
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2428.45,
+     "t": 0.18
+    },
+    {
+     "edge": 0,
+     "top": 2428.3,
+     "t": 0.2,
+     "niches": [
+      [0.6, 0.55]
+     ]
+    },
+    {
+     "edge": 1,
+     "top": 2427.75,
+     "t": 0.22
+    }
+   ],
+   "ref": "The bay in court c3 of the plan, heads measured at 2427.9 m. A niche in the right-hand wall and a deep basin in a corner: Fernández 2020, Fig. 15. Floor inferred"
+  },
+  {
+   "n": "10",
+   "label": "Fountain 10",
+   "floor": 2425.8,
+   "lip": 2426.55,
+   "cell": [
+    [103.42, 67.67],
+    [105.1, 67.23],
+    [106, 68.2],
+    [104.75, 69.7],
+    [103.1, 68.75]
+   ],
+   "spout": {
+    "edge": 1,
+    "at": 0.66
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 1,
+     "top": 2426.95,
+     "t": 0.3
+    },
+    {
+     "edge": 3,
+     "top": 2426.75,
+     "t": 0.3,
+     "niches": [
+      [0.95, 0.3]
+     ]
+    },
+    {
+     "edge": 4,
+     "top": 2426.9,
+     "t": 0.24
+    },
+    {
+     "edge": 0,
+     "top": 2426.95,
+     "t": 0.24,
+     "niches": [
+      [0.9, 0.35]
+     ]
+    }
+   ],
+   "ref": "The enclosure set askew to all the others: the only spout that runs east and west (Wright and Valencia 2000, Fig. 8). Rims measured at 2426.75–2426.85 m; a rustic stall with niches: Fernández 2020. Floor inferred"
+  },
+  {
+   "n": "11",
+   "label": "Fountain 11",
+   "floor": 2424.55,
+   "lip": 2425.4,
+   "cell": [
+    [107.15, 67.75],
+    [108.1, 67.3],
+    [108.95, 69.65],
+    [107.65, 69.5]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 1
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2425.85,
+     "t": 0.2
+    },
+    {
+     "edge": 0,
+     "top": 2425.8,
+     "t": 0.18
+    },
+    {
+     "edge": 1,
+     "top": 2425.55,
+     "t": 0.22,
+     "niches": [
+      [1.2, 0.45]
+     ]
+    }
+   ],
+   "ref": "Court f of the plan, a walled bay beside the stair (heads measured). Rustic, with niches: Fernández 2020. Floor inferred"
+  },
+  {
+   "n": "12",
+   "label": "Fountain 12",
+   "floor": 2423.74,
+   "lip": 2424.38,
+   "cell": [
+    [110.12, 68.15],
+    [111.35, 68.15],
+    [111.3, 69.62],
+    [110.02, 69.55]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 0.7
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2424.95,
+     "t": 0.22
+    },
+    {
+     "edge": 0,
+     "top": 2424.8,
+     "t": 0.22,
+     "to": 0.45
+    },
+    {
+     "edge": 1,
+     "top": 2424.8,
+     "t": 0.24,
+     "niches": [
+      [0.7, 0.4]
+     ]
+    },
+    {
+     "edge": 2,
+     "top": 2424.85,
+     "t": 0.22
+    }
+   ],
+   "ref": "The bay the scan shows at the foot of the stair's upper run, in court h of the plan. Rustic, with niches: Fernández 2020. Floor inferred"
+  },
+  {
+   "n": "13",
+   "label": "Fountain 13",
+   "floor": 2421.04,
+   "lip": 2422,
+   "cell": [
+    [112.46, 66.285],
+    [113.41, 66.935],
+    [114.88, 64.78],
+    [113.93, 64.13]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 1.3
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 1,
+     "top": 2422.45,
+     "out": true,
+     "to": 1.55
+    },
+    {
+     "edge": 3,
+     "top": 2422.5,
+     "t": 0.14
+    }
+   ],
+   "steps": {
+    "at": [114.35, 65.05],
+    "bearing": 214,
+    "from": 2421.9,
+    "to": 2420.9,
+    "n": 3
+   },
+   "ref": "The first of three narrow boxes the scan shows at the foot of the long wall, between that wall and a low outer one (head measured, 2422.1–2423.2 m). Rustic, without niches: Fernández 2020. Floor inferred"
+  },
+  {
+   "n": "14",
+   "label": "Fountain 14",
+   "floor": 2419.55,
+   "lip": 2420.5,
+   "cell": [
+    [114.95, 62.706],
+    [115.78, 63.43],
+    [116.83, 62.22],
+    [116, 61.5]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 0.8
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 1,
+     "top": 2420.5,
+     "out": true,
+     "to": 1
+    },
+    {
+     "edge": 3,
+     "top": 2421.1,
+     "t": 0.14
+    }
+   ],
+   "ref": "The second of the three boxes at the foot of the long wall (outer wall's head measured, 2420.5–2420.8 m). Rustic, without niches: Fernández 2020. Floor inferred"
+  },
+  {
+   "n": "15",
+   "label": "Fountain 15",
+   "floor": 2418.09,
+   "lip": 2419.1,
+   "cell": [
+    [116.7, 60.424],
+    [117.65, 60.98],
+    [118.72, 59.13],
+    [117.77, 58.583]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 1.05
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 1,
+     "top": 2420.35,
+     "out": true
+    },
+    {
+     "edge": 0,
+     "top": 2420,
+     "t": 0.2,
+     "niches": [
+      [0.55, 0.7]
+     ]
+    },
+    {
+     "edge": 2,
+     "top": 2420,
+     "t": 0.2,
+     "niches": [
+      [0.55, 0.7]
+     ]
+    },
+    {
+     "edge": 3,
+     "top": 2419.7,
+     "t": 0.14
+    }
+   ],
+   "ref": "The third of the three boxes at the foot of the long wall (heads measured, 2419.3–2419.7 m). Rustic, with niches: Fernández 2020. Floor inferred"
+  },
+  {
+   "n": "16",
+   "label": "Fountain 16",
+   "floor": 2416.46,
+   "lip": 2417.92,
+   "cell": [
+    [119, 56.6],
+    [119.878, 55.3],
+    [121.75, 56.3],
+    [121.3, 57.588]
+   ],
+   "spout": {
+    "edge": 3,
+    "at": 1.25
+   },
+   "masonry": "house",
+   "walls": [
+    {
+     "edge": 3,
+     "top": 2418.9,
+     "t": 0.26,
+     "niches": [
+      [0.45, 0.8],
+      [2, 0.8]
+     ]
+    },
+    {
+     "edge": 0,
+     "top": 2418.8,
+     "t": 0.2,
+     "niches": [
+      [0.8, 0.8]
+     ]
+    },
+    {
+     "edge": 2,
+     "top": 2417.9,
+     "t": 0.26,
+     "to": 0.9
+    }
+   ],
+   "ref": "The head of the court under the Condor group, behind the curved wall (head measured, 2419.2 m): entered only from the Condor's side (Wright 2021). Three niches, the spout a person's height over the basin, a cut block with a recess: Fernández 2020, Fig. 19. Floor inferred"
+  }
+ ],
+ "unfinished": {
+  "n": "1A",
+  "label": "Fountain 1A, unfinished",
+  "cell": [
+   [79.35, 75.55],
+   [81, 75.4],
+   [81.1, 76.95],
+   [79.4, 77.1]
+  ],
+  "floor": 2440.03,
+  "walls": [
+   {
+    "edge": 3,
+    "top": 2441.15,
+    "t": 0.38
+   },
+   {
+    "edge": 0,
+    "top": 2440.85,
+    "t": 0.38
+   },
+   {
+    "edge": 2,
+    "top": 2440.6,
+    "t": 0.36,
+    "to": 0.9
+   }
+  ],
+  "ref": "A rough rectangular pit beside fountain 1, without a link to the canal, left while the works were changed: Fernández 2020, Fig. 7. Its place beside fountain 1 (Wright 2021, Fig. 7); size and state inferred"
+ },
+ "links": [
+  {
+   "from": "1",
+   "to": "2",
+   "points": [
+    [81, 79.9],
+    [82.3, 81.9],
+    [83.2, 82.75]
+   ],
+   "cover": [
+    [81, 79.9],
+    [82.2, 81.75]
+   ],
+   "bridge": [
+    [82.2, 81.75],
+    [83.25, 82.8]
+   ]
+  },
+  {
+   "from": "2",
+   "to": "3",
+   "points": [
+    [85.7, 82.55],
+    [87, 81.75],
+    [87.85, 80.2]
+   ],
+   "open": true
+  },
+  {
+   "from": "3",
+   "to": "4",
+   "points": [
+    [88.7, 78.75],
+    [88.3, 77.6],
+    [87.7, 76.75]
+   ],
+   "cover": [
+    [88.7, 78.6],
+    [88, 76.9]
+   ]
+  },
+  {
+   "from": "6",
+   "to": "7",
+   "points": [
+    [94.8, 71.6],
+    [95.5, 72.15],
+    [96.5, 72.75]
+   ]
+  }
+ ],
+ "after16": {
+  "points": [
+   [121.4, 55.9],
+   [122.6, 53.8],
+   [125.2, 51.6],
+   [127.2, 51]
+  ],
+  "y": [2416.4, 2416.25, 2416.0, 2415.8]
+ }
+}

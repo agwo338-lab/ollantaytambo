@@ -76,7 +76,8 @@ in mortar.[^puelles]
 A canal 749 m long brought water from a spring on the slope of Machu Picchu
 mountain to the first of sixteen fountains, beside the entrance of the Royal
 Residence; the others follow in series down the long stair below it. The canal did not irrigate the terraces, which were
-watered by rain.[^wright2000][^wright2021]
+watered by rain.[^wright2000][^wright2021] The canal, the fountains and the drains
+are described in [Water works of Machu Picchu](water-works-of-machu-picchu.md).
 
 ### Construction
 
@@ -185,8 +186,7 @@ laboratory spectrum, since the satellite's red and blue bands are not the
 eye's primaries and a lawn seen across its blades hides the soil a satellite
 sees between them.[^usgs] The elevation model
 reads the canopy outside the cleared ruin, so walls under the forest, and the
-terraces of Huayna Picchu, are not built; the canal and fountains are later
-stages.
+terraces of Huayna Picchu, are not built.
 
 The buildings stand on these platforms. Every traced outline outside the
 sacred buildings of the upper town carries a building of the common kind

@@ -977,6 +977,44 @@ surface reflectances in red, green and blue.
 |---|---|---|---|
 | Visual range of the haze | 80000 m | Modelling choice | The distance at which a dark ridge keeps 2% of its contrast against the horizon sky; the viewer fades the ground's light towards the horizon's radiance by 1 − exp(−3.912 d / range) along the line of sight (Koschmieder's law). Chosen for a clear dry-season morning, the same judgement as the turbidity: ridges 10 km off keep about 60% of their contrast, Machu Picchu's mountains seen from Ollantaytambo (30 km) about 23%. No visibility record for the valley has been found. |
 
+## Water: Machu Picchu
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Canal: length from the spring to fountain 1 | 749 m | Documented[^wright2021] |  |
+| Canal: width and depth of the channel | (0.13, 0.12) m | Documented[^wright2021] | Mean section, 13 × 12 cm, of cut stones. |
+| Canal above the terraces: length and fall of each reach, going up | (300, 0.01); (180, 0.025); (93, 0.048) (m, m/m) | Inferred[^wrightValencia2000] | About 1 % beside the terraces and 2.5–4.8 % on the steep run; the lengths of the reaches are not published and are set so that the spring stands 18 m above fountain 1. |
+| Spring: height above the first fountain | 18 m | Documented[^wrightValencia2000] | About 2,458 m in the published levels. The scan's heights at the fountains stand 4–5 m above them, so the spring here is at about 2,460 m. |
+| Canal terrace: width of its level top | 1.6 m | Inferred[^wright2021] | A narrow terrace; the platform at the spring is 1.5–2 m wide. |
+| Canal terrace: greatest height of its wall | 4 m | Documented[^wright2021] | Up to 4 m; Burger gives 1.8–5.5 m. |
+| Water in the canal: depth | 0.022 m | Inferred[^wright2021] | Manning's formula for the May flow in the 13 cm channel at 1–2.4 %: 2–3.5 cm. |
+| Flow of the spring in May | 95 L/min | Measured[^wright2021] | Fig. 6; between 23 (September) and 125 L/min (February). |
+| Canal: edging stones, length, width and height over the ground | (0.3, 0.8, 0.14, 0.26, 0.03, 0.08) m | Inferred[^wright2021] | Rough stones both sides of the channel in the photographs; least and greatest of each. |
+| Spring works: height of the permeable collection wall | 1.4 m | Documented[^wright2021] | Fig. 4. |
+| Spring works: length of the collection wall | 14.6 m | Modelling choice | 48 ft in a popular account (Omrania); not in the published papers read. |
+| Spring works: width of the trench at its foot | 0.8 m | Documented[^wright2021] | Fig. 4: paved with slabs. |
+| Spring works: height of the outer wall over the trench | 0.6 m | Documented[^wright2021] | Fig. 4. |
+| Spring works: width of the access platform behind the outer wall | 1.6 m | Documented[^wright2021] | Fig. 4: 1.5–2 m. |
+| Fountains: width of the jet at the lip | 0.075 m | Inferred[^fernandez2020] | A cut lip that throws the water clear; the narrow notch of the photographs. |
+| Fountains: distance of the jet's foot from the wall | 0.2 m | Modelling choice | About the middle of the basin; the initial speed follows from the drop. |
+| Fountains: basin, width, length and depth | (0.46, 0.4, 0.13) m | Inferred[^fernandez2020] | A small cut basin, about a third of the floor; no measured list is published. |
+| Fountains: thickness of the side walls | 0.3 m | Inferred[^fernandez2020] |  |
+| Fountains: niches, width at the sill and head, height, depth | (0.3, 0.26, 0.36, 0.2) m | Inferred[^fernandez2020] | Read by eye off the photographs. |
+| Drain outlets in the town's walls | 129 | Documented[^wright1999] |  |
+| Drain outlets: ground served by each | 200 m² | Documented[^wright1999] |  |
+| Drain outlets: width and height | (0.1, 0.13) m | Documented[^wright1999] |  |
+| Drain outlets: share in the walls of houses | 0.2 | Modelling choice | Wright notes outlets at floor level in houses but gives no count. |
+| Drain outlets: height of the sill over the ground below | (0.12, 0.5) m | Inferred[^wright2021] | Near the foot of the wall in most photographs; one in the Artisans' Wall at half height. |
+| Drain outlets: least distance between two | 6 m | Modelling choice |  |
+| Interceptor drain above the canal: length | 42 m | Documented[^wright1999] | Terrace strip f30 of the farm plan, 41 m long, at the foot of the long slope above the canal. |
+| Cut granite of the fountains and channels | (0.15, 0.135, 0.112) | Modelling choice | A little darker than the granite of the walls: damp and handled. |
+| Edging stones of the canal | (0.145, 0.13, 0.105) | Modelling choice |  |
+| Wet stone: albedo factor | 0.55 | Modelling choice | As at Ollantaytambo's fountains. |
+| Water in channels and basins | (0.045, 0.055, 0.06) | Modelling choice | As at Ollantaytambo's fountains: dark stone under a little reflected sky. |
+| Falling water | (0.26, 0.28, 0.3) | Modelling choice | Partly aerated; a diffuse stand-in. |
+| Splash at the foot of a jet | (0.42, 0.44, 0.45) | Modelling choice |  |
+| Mouth of a drain | (0.012, 0.011, 0.01) | Modelling choice | The dark of a hole some decimetres deep, drawn on the wall's face. |
+
 ## Vegetation (terrain v2): Machu Picchu
 
 | Parameter | Value | Basis | Notes |
@@ -1068,6 +1106,7 @@ surface reflectances in red, green and blue.
 [^floraWiki]: Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).
 [^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
+[^fernandez2020]: Fernández Flórez, Alicia (2020). "Materialización del culto al agua a través de la arquitectura hidráulica en la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura, pp. 321–336.
 [^planMaestroShm]: SERNANP; Ministerio de Cultura (2024). *Plan Maestro del Santuario Histórico de Machupicchu*, diagnóstico y anexos: sistemas ecológicos del Santuario (Cuadro 2). Cusco. https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-11-DIAGNOSTICO-Y-ANEXOS-PLAN-MAESTRO-DEL-SHM.pdf
 [^monteagudo2021]: Monteagudo, A. et al. (2021). "Diversidad, estructura y dinámica de dos parcelas permanentes en el Santuario Histórico de Machupicchu". *Q'EUÑA* 12(1): 21–43. https://eprints.whiterose.ac.uk/179695/
 [^breon2002]: Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.

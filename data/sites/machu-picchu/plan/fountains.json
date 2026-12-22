@@ -367,19 +367,64 @@
    ],
    "seen": [0.0],
    "faces": [null]
+  },
+  "fountain-7": {
+   "points": [
+    [96.3, 72.3],
+    [97.24, 71.64],
+    [97.84, 72.5],
+    [96.9, 73.16],
+    [96.3, 72.3]
+   ],
+   "seen": [0.0, 0.0, 0.0, 0.84],
+   "faces": [
+    null,
+    null,
+    null,
+    [null, null]
+   ]
+  },
+  "fountain-6-7": {
+   "points": [
+    [94.6, 71.2],
+    [95.071, 70.964]
+   ],
+   "seen": [0.0],
+   "faces": [null]
+  },
+  "fountain-7-6": {
+   "points": [
+    [95.95, 71.96],
+    [96.3, 72.3]
+   ],
+   "seen": [0.0],
+   "faces": [null]
+  },
+  "fountain-7-entry": {
+   "points": [
+    [95.35, 71.1],
+    [96.29, 70.44],
+    [96.89, 71.3],
+    [95.95, 71.96],
+    [95.35, 71.1]
+   ],
+   "seen": [1.0, 0.0, 0.0, 0.78],
+   "faces": [
+    [null, null],
+    null,
+    null,
+    [2431.85, 2432.7]
+   ]
   }
  },
  "levels": [
   {
    "name": "head",
    "kind": "pad",
-   "at": [96.4, 70.9],
-   "area": 7.1,
+   "at": [97.1, 73.55],
+   "area": 4.1,
    "y": 2431.75,
-   "evidence": "inferred",
-   "seen": 1.0,
-   "p10": 2431.65,
-   "p90": 2431.85
+   "evidence": "inferred"
   },
   {
    "name": "stair-head-landing",
@@ -405,7 +450,8 @@
    "kind": "lane",
    "at": [99.0, 72.6],
    "area": 1.8,
-   "y": 2430.4,
+   "label": "Fountain 8",
+   "y": 2428.85,
    "evidence": "inferred"
   },
   {
@@ -424,7 +470,8 @@
    "kind": "lane",
    "at": [100.6, 72.2],
    "area": 2.6,
-   "y": 2429.65,
+   "label": "Entry of fountain 8",
+   "y": 2429.2,
    "evidence": "inferred"
   },
   {
@@ -451,7 +498,8 @@
    "kind": "lane",
    "at": [103.2, 71.6],
    "area": 2.0,
-   "y": 2427.9,
+   "label": "Fountain 9",
+   "y": 2426.85,
    "evidence": "inferred"
   },
   {
@@ -459,7 +507,8 @@
    "kind": "pad",
    "at": [104.4, 68.4],
    "area": 3.8,
-   "y": 2426.2,
+   "label": "Fountain 10",
+   "y": 2425.65,
    "evidence": "inferred"
   },
   {
@@ -478,7 +527,8 @@
    "kind": "lane",
    "at": [107.8, 68.7],
    "area": 2.2,
-   "y": 2424.9,
+   "label": "Fountain 11",
+   "y": 2424.4,
    "evidence": "inferred"
   },
   {
@@ -636,6 +686,24 @@
    },
    "y": 2432.45,
    "evidence": "measured"
+  },
+  {
+   "name": "fountain-7-entry",
+   "kind": "lane",
+   "at": [96.12, 71.2],
+   "area": 1.0,
+   "label": "Entry of fountain 7",
+   "y": 2430.6,
+   "evidence": "inferred"
+  },
+  {
+   "name": "fountain-7",
+   "kind": "lane",
+   "at": [97.07, 72.4],
+   "area": 1.0,
+   "label": "Fountain 7",
+   "y": 2430.3,
+   "evidence": "inferred"
   }
  ],
  "houses": [],
@@ -654,7 +722,7 @@
    "name": "diamond-rim-e",
    "points": [
     [104.783, 69.658],
-    [105.949, 68.167]
+    [105.525, 68.816]
    ],
    "offsets": [0.0, 0.35],
    "top": 2426.8,

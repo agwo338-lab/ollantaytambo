@@ -229,6 +229,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     ...roads.groundKeys.slice(1),
   ];
   const ROAD_CODE = [null, 2, 3, 4]; // roadColour ids: hillside, tread/shoulder, bank, gap
+  const CANAL_CODE = codes.length - 1; // the canal terrace's ground, the last of the ground keys
   // The trees of the forest (src/terrain2/vegetation/), for the readout and the evidence overlay.
   const vegetationCode = codes.length;
   codes.push({ key: 't2:cloud-forest', label: 'Cloud forest (trees placed by rule)', kind: 'part', evidence: 'inferred', source: 'planMaestroShm', article,
@@ -247,7 +248,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     if (L) {
       const c = roadColour(albedo, x, z, L);
       albedo = c.albedo;
-      if (c.id) code = ROAD_CODE[c.id];
+      if (c.id) code = L.canal ? CANAL_CODE : ROAD_CODE[c.id];
       if (!(L.kind === 'bank' && L.cut < 0.05 && L.fill < 0.05)) cover = [nrm[1], L.kind === 'bank' ? cover[1] * 0.5 : 0, 0.5, L.kind === 'bank' && L.cut > 0.05 && L.rock > 0.5 ? cover[3] : 0];
       if (L.kind === 'gap') cover[3] = Math.max(cover[3], roads.cliff?.(x, z) ?? 0);
     }
