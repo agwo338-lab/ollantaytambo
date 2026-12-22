@@ -633,7 +633,7 @@
     5,
     -112
    ],
-   "kind": "plaza",
+   "kind": "plaza", "label": "Tread of the Main Plaza",
    "tilt": true
   },
   {
@@ -642,7 +642,7 @@
     22,
     -65
    ],
-   "kind": "plaza",
+   "kind": "plaza", "label": "Tread of the Main Plaza",
    "tilt": true
   },
   {
@@ -651,7 +651,7 @@
     33,
     -30
    ],
-   "kind": "plaza",
+   "kind": "plaza", "label": "Tread of the Main Plaza",
    "tilt": true
   },
   {

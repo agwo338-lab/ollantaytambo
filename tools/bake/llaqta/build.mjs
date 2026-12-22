@@ -806,7 +806,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     }
     if (o >= 0) {
       const f = faces[o];
-      const kind = KINDS[f.kind] ?? (f.upLength > 0 ? KIND.TREAD : KIND.LANE);
+      // (What a plan calls a tread is one, whether or not a wall of it stands below.)
+      const kind = KINDS[f.kind] ?? (f.plan || f.upLength > 0 ? KIND.TREAD : KIND.LANE);
       return { kind, y, face: f, use: f.use, crop: f.walls[0]?.key ?? `face:${f.id}`, plan: f.plan ?? null, plaza: f.kind === 'plaza' ? f.plaza : null, pad: f.kind === 'pad' ? f.pad : null, masonry: masonryAt(x, z) };
     }
     // The hillside's surface class (hillside.mjs): its shares here, for the colours.

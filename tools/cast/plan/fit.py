@@ -102,6 +102,7 @@ for f in K['faces']:
     if not k: print(f"  face {f['name']}: its point lies on a line or outside"); continue
     if k in got: print(f"  face {f['name']}: the same face as {got[k]}"); continue
     got[k] = f['name']; m = (labc == k) & clear & ~near & ~stair & np.isfinite(G); h = G[m]; o = dict(name=f['name'], kind=f['kind'], at=f['at'], area=round(float(area[k]), 1))
+    o.update({q: f[q] for q in ('label', 'ground') if q in f})
     if 'y' in f: o['y'] = f['y']; o['evidence'] = 'inferred'
     if len(h) >= 20:
         # the ground, not the plants and rubble on it: the densest 0.5 m, then its median (or plane)

@@ -448,6 +448,7 @@
    "kind": "plaza",
    "at": [5, -112],
    "area": 148.9,
+   "label": "Tread of the Main Plaza",
    "plane": {
     "x": 2.8,
     "z": -110.02,
@@ -466,6 +467,7 @@
    "kind": "plaza",
    "at": [22, -65],
    "area": 1747.4,
+   "label": "Tread of the Main Plaza",
    "plane": {
     "x": 18.42,
     "z": -77.97,
@@ -484,6 +486,7 @@
    "kind": "plaza",
    "at": [33, -30],
    "area": 809.7,
+   "label": "Tread of the Main Plaza",
    "plane": {
     "x": 32.78,
     "z": -38.34,

@@ -58,7 +58,7 @@
   "d-north": [[60.9, 42.0], [65.6, 39.4]]
  },
  "faces": [
-  {"name": "plaza", "at": [96, 40], "kind": "plaza", "tilt": true},
+  {"name": "plaza", "at": [96, 40], "kind": "plaza", "label": "Plaza del Pisonay", "tilt": true},
   {"name": "long terrace", "at": [92, 47], "kind": "tread"},
   {"name": "strip below the terrace", "at": [103, 61], "kind": "tread"},
   {"name": "lower terrace corner", "at": [107, 61.5], "kind": "tread"},

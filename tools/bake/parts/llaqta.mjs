@@ -14,8 +14,6 @@
 
 import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures, ringDistance } from '../features.mjs';
-import { inRings } from '../llaqta/planar.mjs';
-import { lonLatToScene } from '../../../src/shared/config.js';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
 import { loadEdits } from '../llaqta/edits.mjs';
@@ -88,9 +86,11 @@ export function llaqtaParts({ area }) {
     for (const w of p.free) planKeys.set(w.key, free);
     for (const r of p.rocks) planKeys.set(r.key, { ...planEntry(p, r.name, 'Bare granite', 'part', r.note ?? 'the scanned rock surface'), pattern: 'outcrop' });
     for (const st of p.stairs) byKey.set(st.key, { key: st.key, label: 'Stair, from the laser scan', kind: 'path', evidence: 'measured', source: p.source, ref: `${p.label}: line, width and profile from the 2005 laser scan; the steps' riser a rule${st.note ? `; ${st.note}` : ''}` });
-    const ground = { plaza: planEntry(p, 'plaza', 'Tread of the Main Plaza', 'part', 'level and tilt measured by the 2005 laser scan'), tread: planEntry(p, 'platforms', 'Platform or terrace', 'part', 'level measured by the 2005 laser scan'),
+    const ground = { plaza: planEntry(p, 'plaza', 'Plaza or court', 'part', 'level and tilt measured by the 2005 laser scan'), tread: planEntry(p, 'platforms', 'Platform or terrace', 'part', 'level measured by the 2005 laser scan'),
       lane: planEntry(p, 'courts', 'Court or lane', 'part', 'level measured by the 2005 laser scan; trodden earth, swept') };
-    for (const l of p.levels) planKeys.set(l.key, l.kind === 'lane' || l.kind === 'pad' ? ground.lane : { ...(l.kind === 'plaza' ? ground.plaza : ground.tread), pattern: 'sward' });
+    // (A face may carry its own name, `label`, and say its ground is packed earth, `ground: 'earth'`.)
+    const named = (l, e) => (l.label ? { ...e, key: l.key, label: l.label } : e);
+    for (const l of p.levels) planKeys.set(l.key, l.ground === 'earth' ? { ...named(l, ground.plaza), key: l.key, ref: `${ground.plaza.ref}; packed earth, dry and swept, grass only along the wall feet, as the photographs of the Sacred Plaza show it today (PT1, PT2), a choice; Reinhard's white sand (Tomo I pp. 290–291) not built` } : named(l, l.kind === 'lane' || l.kind === 'pad' ? ground.lane : { ...(l.kind === 'plaza' ? ground.plaza : ground.tread), pattern: 'sward' }));
   }
   if (trail) byKey.set(trail.key, trail);
   const net = measuredLevels(mine, terrain, area);
@@ -142,16 +142,9 @@ export function llaqtaParts({ area }) {
   };
   // earth: what the worn ground is (WORN on the lawns; EARTH, bare, on the lanes and round the houses).
   const grassy = (x, z, k, earth = WORN) => mix3(earth, SW, smooth((wearAt(x, z) - patchQ(1 - k)) / edge + 0.5));
-  // The Sacred Plaza (P.cover.sacred): the face of the wall network holding its node is packed earth.
-  const SACRED = (() => { const [lon, lat] = P.cover.sacred; return lonLatToScene(lon, lat); })();
-  const FILL = scale3(mix3(LC.bareSoil, P.albedo.granite, P.cover.sacred[3]), P.cover.sacred[2]);
-  const sacredFaces = new WeakMap();
-  const isSacred = (f) => {
-    if (!sacredFaces.has(f)) sacredFaces.set(f, !!f.rings && inRings(f.rings, SACRED.x, SACRED.z));
-    return sacredFaces.get(f);
-  };
-  const sacredKey = entry('sacred-plaza', 'Sacred Plaza', 'choice', 'commonsSacredPlaza',
-    'Packed earth: the bare soil with the fill\'s granite in it, dry and swept, grass only along the wall feet, as the photographs of the plaza before the Principal Temple and the Three Windows show it today (PT1, PT2); Reinhard\'s white sand (Tomo I pp. 290–291) not built');
+  // Packed earth (a plan's face with `ground: 'earth'`: the Sacred Plaza, the
+  // Torreón's floor): the bare soil with the fill's granite in it, dry and swept.
+  const FILL = scale3(mix3(LC.bareSoil, P.albedo.granite, P.cover.packed[1]), P.cover.packed[0]);
   // The hillside's surfaces (../llaqta/hillside.mjs): grass, grass and
   // scrub, the granite; each mottled at a few metres.
   const sward = (x, z) => {
@@ -189,6 +182,11 @@ export function llaqtaParts({ area }) {
       const lanes = lane > 0 ? scale3(grassy(x, z, 0.3, EARTH), jit) : [0, 0, 0];
       a = [0, 1, 2].map((c) => (grass * sward(x, z)[c] + bank * scrub(x, z)[c] + rock * outcropColour(x, L.y, z)[c] + lane * lanes[c]) / sum);
       fid = rock > 0.5 ? id(outcropKey) : bank > 0.5 ? id(bankKey) : lane > 0.5 ? id(laneKey) : id(hillKey);
+    } else if (L.plan?.ground === 'earth') {
+      // Packed earth, grass along the wall feet.
+      const feet = smooth((1.1 - L.masonry) / 0.7 + 0.25 * noise(x * 1.3, z * 1.3, 25));
+      a = mix3(scale3(FILL, 0.92 + 0.16 * noise(x * 0.4, z * 0.4, 24)), scale3(SW, jit), feet);
+      fid = id(laneKey);
     } else if (L.kind === KIND.LANE) {
       // Lanes and courts: trodden earth, swept, the grass worn away but
       // for a fringe along the walls.
@@ -217,11 +215,6 @@ export function llaqtaParts({ area }) {
       // Cured grass along the walls.
       if (L.masonry < 1.2) a = mix3(a, LAWN, 0.6 * (1 - L.masonry / 1.2));
       fid = id(fieldKey);
-    } else if (L.face && isSacred(L.face)) {
-      // The Sacred Plaza: packed earth, grass along the wall feet.
-      const feet = smooth((1.1 - L.masonry) / 0.7 + 0.25 * noise(x * 1.3, z * 1.3, 25));
-      a = mix3(scale3(FILL, 0.92 + 0.16 * noise(x * 0.4, z * 0.4, 24)), scale3(SW, jit), feet);
-      fid = id(feet > 0.5 ? platformKey : sacredKey);
     } else {
       // Platforms and the treads inside the plazas: short grass worn thin.
       const plaza = padOf(x, z);

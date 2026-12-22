@@ -55,9 +55,9 @@
   "yard-east": [[93.8, -14.9, "seam"], [94.9, -14.4], [96.9, -13.1, "seam"], [99.1, -13.3], [97.3, -16.9, "seam"], [104.9, -20.1, "seam"], [105.3, -22.9]]
  },
  "faces": [
-  {"name": "plaza tread 1", "at": [45, -10], "kind": "plaza", "tilt": true},
-  {"name": "plaza tread 2", "at": [60, 0], "kind": "plaza", "tilt": true},
-  {"name": "plaza floor", "at": [78, 8], "kind": "plaza", "tilt": true},
+  {"name": "plaza tread 1", "at": [45, -10], "kind": "plaza", "label": "Tread of the Main Plaza", "tilt": true},
+  {"name": "plaza tread 2", "at": [60, 0], "kind": "plaza", "label": "Tread of the Main Plaza", "tilt": true},
+  {"name": "plaza floor", "at": [78, 8], "kind": "plaza", "label": "Tread of the Main Plaza", "tilt": true},
   {"name": "platform 4", "at": [70, -14], "kind": "tread"},
   {"name": "platform 3", "at": [68, -18], "kind": "tread"},
   {"name": "platform 2", "at": [68, -22], "kind": "tread"},

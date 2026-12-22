@@ -294,6 +294,7 @@
    "kind": "plaza",
    "at": [96, 40],
    "area": 580.6,
+   "label": "Plaza del Pisonay",
    "plane": {
     "x": 98.57,
     "z": 35.65,

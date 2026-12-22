@@ -1,0 +1,121 @@
+{
+ "site": "machu-picchu",
+ "note": "The sacred core: the Sacred Plaza with its temples and the Torreón with its court. The first six stand on the ground.",
+ "views": [
+  {
+   "name": "plaza-principal-temple",
+   "x": 21.5,
+   "z": 32,
+   "look": [
+    14,
+    18,
+    2447.5
+   ]
+  },
+  {
+   "name": "plaza-three-windows",
+   "x": 15.5,
+   "z": 27,
+   "look": [
+    27,
+    20,
+    2447.3
+   ]
+  },
+  {
+   "name": "three-windows-inside",
+   "x": 24.3,
+   "z": 24.5,
+   "look": [
+    29,
+    17.5,
+    2447.2
+   ]
+  },
+  {
+   "name": "principal-temple-stones",
+   "x": 15.6,
+   "z": 22.5,
+   "look": [
+    12.8,
+    15.8,
+    2447.6
+   ]
+  },
+  {
+   "name": "torreon-from-stair",
+   "x": 92.3,
+   "z": 97.5,
+   "look": [
+    90,
+    85,
+    2440.5
+   ]
+  },
+  {
+   "name": "torreon-below",
+   "x": 96.5,
+   "z": 82,
+   "look": [
+    91,
+    84,
+    2438.6
+   ],
+   "y": 2437.4
+  },
+  {
+   "name": "torreon-court",
+   "x": 84.3,
+   "z": 90.5,
+   "look": [
+    89,
+    84,
+    2440.8
+   ]
+  },
+  {
+   "name": "sacred-plaza-air",
+   "x": -4,
+   "z": 48,
+   "look": [
+    20,
+    26,
+    2446
+   ],
+   "y": 2468
+  },
+  {
+   "name": "torreon-air",
+   "x": 108,
+   "z": 78,
+   "look": [
+    89,
+    87,
+    2438
+   ],
+   "y": 2453
+  },
+  {
+   "name": "apse-below",
+   "x": 4.5,
+   "z": 34,
+   "look": [
+    9.5,
+    25,
+    2445
+   ],
+   "y": 2446.5
+  },
+  {
+   "name": "core-from-east",
+   "x": 150,
+   "z": 30,
+   "look": [
+    50,
+    50,
+    2445
+   ],
+   "y": 2475
+  }
+ ]
+}
