@@ -1,0 +1,420 @@
+{
+ "sector": "north-houses",
+ "label": "House compounds north of the east compounds, and the long lane",
+ "source": "cast2005",
+ "ring": {
+  "points": [
+   [26.583, -115.441],
+   [33.5, -120.5],
+   [40.0, -127.0],
+   [54.0, -124.0],
+   [62.0, -121.0],
+   [74.0, -115.0],
+   [80.0, -107.0],
+   [82.6, -102.8],
+   [93.8, -82.0],
+   [89.0, -80.3],
+   [79.5, -81.0],
+   [77.9, -84.1],
+   [75.6, -85.9],
+   [67.5, -91.7],
+   [60.4, -88.55],
+   [56.2, -92.5],
+   [47.3, -89.1],
+   [41.928, -85.114]
+  ],
+  "seen": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+  "faces": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+ },
+ "lines": {
+  "north-terrace": {
+   "points": [
+    [33.5, -120.5],
+    [39.75, -121.4],
+    [47.5, -116.1],
+    [54.646, -110.542],
+    [57.685, -113.442],
+    [60.0, -112.6],
+    [65.065, -104.375],
+    [72.0, -99.0],
+    [73.672, -100.254],
+    [77.899, -93.626],
+    [81.5, -87.5],
+    [79.5, -81.0]
+   ],
+   "seen": [null, 0.0, 0.0, 0.85, 0.0, 0.91, 0.0, 0.0, 0.4, 0.0, 0.0],
+   "faces": [
+    null,
+    null,
+    null,
+    [2444.1, 2446.5],
+    null,
+    [2447.1, 2447.7],
+    null,
+    null,
+    [2444.9, 2445.4],
+    null,
+    null
+   ]
+  },
+  "ledge-step": {
+   "points": [
+    [60.0, -112.6],
+    [60.8, -117.0],
+    [62.0, -121.0]
+   ],
+   "seen": [0.0, 0.0],
+   "faces": [null, null]
+  }
+ },
+ "levels": [
+  {
+   "name": "north terrace",
+   "kind": "lane",
+   "at": [52, -96],
+   "area": 1003.8,
+   "label": "Courts and yards of the north compounds",
+   "y": 2445.45,
+   "evidence": "inferred",
+   "seen": 75.2,
+   "p10": 2445.35,
+   "p90": 2445.75
+  },
+  {
+   "name": "north ledge",
+   "kind": "lane",
+   "at": [48, -118],
+   "area": 214.7,
+   "label": "Ledge below the north compounds",
+   "y": 2443.5,
+   "evidence": "inferred",
+   "seen": 31.8,
+   "p10": 2443.45,
+   "p90": 2443.75
+  },
+  {
+   "name": "north lane",
+   "kind": "lane",
+   "at": [78, -108],
+   "area": 473.6,
+   "label": "Lane below the north compounds",
+   "y": 2442.03,
+   "evidence": "measured",
+   "seen": 44.9,
+   "p10": 2441.85,
+   "p90": 2442.25,
+   "plane": {
+    "x": 82.5,
+    "z": -97.5,
+    "y": 2442.025,
+    "gx": 0.00441,
+    "gz": 0.00735
+   }
+  }
+ ],
+ "houses": [
+  {
+   "id": "a",
+   "label": "House of three doorways at the north corner",
+   "form": "house",
+   "ring": [
+    [29.593, -112.722],
+    [39.692, -120.859],
+    [44.197, -115.268],
+    [34.098, -107.131]
+   ],
+   "sides": [
+    "outer face",
+    "inner face",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 2,
+     "s": 3.65,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 2,
+     "s": 7.13,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 2,
+     "s": 10.27,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2448.35, 2448.75],
+    [2448.85, 2448.95],
+    [2448.55, 2448.85],
+    [2448.85, 2448.85]
+   ],
+   "face": "north terrace",
+   "y": 2445.5,
+   "note": "three walls stand with level heads and the south-east side is a row of piers: doorways in its gaps",
+   "eave": 3.0
+  },
+  {
+   "id": "d",
+   "label": "Gabled house over the plaza terraces",
+   "form": "house",
+   "ring": [
+    [32.825, -103.516],
+    [37.004, -106.743],
+    [41.403, -101.047],
+    [37.224, -97.82]
+   ],
+   "sides": [
+    "outer face",
+    "sketch",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 3.73,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2450.45, 2451.85],
+    [2449.35, 2449.71],
+    [2450.85, 2452.05],
+    [2447.95, 2448.55]
+   ],
+   "face": "north terrace",
+   "y": 2445.5,
+   "note": "both gables stand (heads 2452); the long sides are not seen; the doorway to the court is filled in",
+   "eave": 3.3
+  },
+  {
+   "id": "e",
+   "label": "House of two doorways to the north court",
+   "form": "house",
+   "ring": [
+    [54.604, -108.165],
+    [59.202, -112.04],
+    [65.433, -104.646],
+    [60.835, -100.771]
+   ],
+   "sides": [
+    "outer face",
+    "outer face",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 6.16,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 3,
+     "s": 2.53,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2448.25, 2448.25],
+    [2447.65, 2448.15],
+    [2447.85, 2448.15],
+    [2447.75, 2447.95]
+   ],
+   "face": "north terrace",
+   "y": 2445.5,
+   "note": "all four walls seen in part; two gaps in the south-west wall are doorways",
+   "eave": 2.7
+  }
+ ],
+ "free": [
+  {
+   "name": "long-wall",
+   "points": [
+    [40.039, -97.56],
+    [52.977, -108.426]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2448.35,
+   "seen": 0.54
+  },
+  {
+   "name": "passage-north",
+   "points": [
+    [48.366, -108.139],
+    [52.367, -111.554]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2448.65,
+   "seen": 0.99
+  },
+  {
+   "name": "yard-end",
+   "points": [
+    [44.694, -112.223],
+    [48.053, -115.664]
+   ],
+   "offsets": [-0.5, 0.5],
+   "top": 2448.55,
+   "seen": 0.92
+  },
+  {
+   "name": "passage-cross",
+   "points": [
+    [45.473, -105.616],
+    [47.633, -107.645]
+   ],
+   "offsets": [-0.3, 0.3],
+   "top": 2447.8,
+   "seen": 0.4
+  },
+  {
+   "name": "lane-wall-south",
+   "points": [
+    [49.176, -92.758],
+    [56.793, -96.732]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2448.45,
+   "seen": 0.98
+  },
+  {
+   "name": "corner-room-a",
+   "points": [
+    [59.025, -95.164],
+    [63.246, -97.408]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2447.4,
+   "seen": 1.0
+  },
+  {
+   "name": "corner-room-b",
+   "points": [
+    [63.13, -97.172],
+    [61.374, -99.506]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2447.4,
+   "seen": 0.68
+  },
+  {
+   "name": "ledge-end",
+   "points": [
+    [44.384, -89.346],
+    [47.521, -90.97]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2448.85,
+   "seen": 0.91
+  },
+  {
+   "name": "east-yard-wall",
+   "points": [
+    [64.097, -94.784],
+    [71.99, -99.023]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2447.4,
+   "seen": 0.8
+  },
+  {
+   "name": "gate-west",
+   "points": [
+    [73.984, -100.221],
+    [75.776, -101.382]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.9,
+   "seen": 0.94
+  },
+  {
+   "name": "gate-middle",
+   "points": [
+    [76.708, -101.938],
+    [78.789, -103.316]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2443.3,
+   "seen": 0.8
+  },
+  {
+   "name": "gate-east",
+   "points": [
+    [79.739, -103.83],
+    [82.0, -105.264]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.7,
+   "seen": 0.9
+  },
+  {
+   "name": "ledge-wall-a",
+   "points": [
+    [55.307, -114.929],
+    [59.312, -120.9]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2446.6,
+   "seen": 0.89
+  },
+  {
+   "name": "ledge-wall-b",
+   "points": [
+    [54.213, -123.707],
+    [59.427, -120.073]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2445.6,
+   "seen": 0.25
+  }
+ ],
+ "stairs": [
+  {
+   "name": "lane-terrace-stair",
+   "points": [
+    [73.2, -101.0],
+    [68.2, -104.9]
+   ],
+   "width": 1.2,
+   "against": "left",
+   "profile": [
+    [0.0, 2441.95],
+    [6.34, 2445.45]
+   ],
+   "note": "no stair is seen: the terrace stands 3.5 m over the lane and needs a way up beside the gate"
+  },
+  {
+   "name": "ledge-stair",
+   "points": [
+    [64.6, -116.6],
+    [60.6, -116.4]
+   ],
+   "width": 1.2,
+   "against": null,
+   "profile": [
+    [0.0, 2442.0],
+    [4.0, 2443.5]
+   ],
+   "note": "filled in: the way from the lane to the ledge"
+  }
+ ],
+ "rocks": [],
+ "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
+}

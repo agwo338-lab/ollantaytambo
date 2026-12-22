@@ -1,0 +1,1174 @@
+{
+ "sector": "three-doorways",
+ "label": "Group of the Three Doorways",
+ "source": "cast2005",
+ "ring": {
+  "points": [
+   [82.6, -102.8],
+   [86.3, -106.0],
+   [90.0, -106.5],
+   [93.5, -99.0],
+   [97.5, -85.0],
+   [103.0, -86.0],
+   [107.0, -85.4],
+   [112.0, -78.0],
+   [118.6, -72.5],
+   [125.3, -75.0],
+   [127.637, -66.83],
+   [126.185, -58.97],
+   [125.2, -49.9],
+   [128.0, -49.9],
+   [125.33, -30.979],
+   [123.138, -19.146],
+   [126.258, -16.375],
+   [124.04, -3.031],
+   [123.085, 1.017],
+   [122.5, 6.6],
+   [122.014, 6.791],
+   [115.385, -20.521],
+   [115.2, -22.6],
+   [109.4, -21.4],
+   [106.3, -21.2],
+   [104.0, -25.0],
+   [102.0, -23.7],
+   [99.3, -27.6],
+   [93.053, -30.195],
+   [92.587, -36.198],
+   [91.202, -41.311],
+   [88.763, -47.048],
+   [88.738, -55.749],
+   [86.686, -61.074],
+   [82.633, -70.555],
+   [79.5, -81.0],
+   [89.0, -80.3],
+   [93.8, -82.0]
+  ],
+  "seen": [null, null, null, null, null, null, null, null, null, 0.38, 0.91, 0.0, 1.0, 0.98, 0.0, 0.61, 0.0, 0.96, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+  "faces": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [2430.1, 2430.5],
+   [2428.9, 2431.3],
+   null,
+   [2431.75, 2432.3],
+   [2430.0, 2431.9],
+   null,
+   [2431.2, 2432.3],
+   null,
+   [2432.7, 2433.5],
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "lines": {
+  "r1": {
+   "points": [
+    [93.8, -82.0],
+    [90.156, -75.796],
+    [92.612, -68.671],
+    [93.594, -65.298],
+    [95.911, -58.471],
+    [98.3, -53.0],
+    [99.308, -50.068],
+    [97.5, -41.0],
+    [99.3, -27.6]
+   ],
+   "seen": [0.0, 0.91, 0.0, 0.89, 0.0, 0.0, 0.44, 0.0],
+   "faces": [
+    null,
+    [2443.6, 2444.2],
+    null,
+    [2443.1, 2443.9],
+    null,
+    null,
+    [2440.75, 2441.3],
+    null
+   ]
+  },
+  "north-end": {
+   "points": [
+    [93.8, -82.0],
+    [97.5, -85.0]
+   ],
+   "seen": [0.0],
+   "faces": [null]
+  },
+  "r2": {
+   "points": [
+    [97.5, -85.0],
+    [96.6, -77.5],
+    [98.92, -70.474],
+    [99.654, -67.986],
+    [101.877, -60.743],
+    [104.4, -55.0],
+    [104.9, -49.7],
+    [103.3, -40.3],
+    [109.667, -35.361],
+    [103.985, -24.855],
+    [104.0, -25.0]
+   ],
+   "seen": [0.26, 0.59, 0.0, 0.26, 0.0, 0.68, 0.92, 0.39, 0.97, 0.0],
+   "faces": [
+    [null, null],
+    [2441.1, 2441.65],
+    null,
+    [2440.8, 2441.5],
+    null,
+    [2439.2, 2441.1],
+    [2440.4, 2441.55],
+    [2439.2, 2440.1],
+    [2436.6, 2439.6],
+    null
+   ]
+  },
+  "t6-south": {
+   "points": [
+    [97.5, -41.0],
+    [103.3, -40.3]
+   ],
+   "seen": [0.89],
+   "faces": [
+    [2439.1, 2441.8]
+   ]
+  },
+  "e-south": {
+   "points": [
+    [104.4, -55.0],
+    [104.1, -62.3],
+    [107.5, -63.9],
+    [109.2, -67.0]
+   ],
+   "seen": [0.27, 0.96, 0.0],
+   "faces": [
+    [2438.9, 2439.7],
+    [2438.9, 2441.0],
+    null
+   ]
+  },
+  "r3": {
+   "points": [
+    [107.0, -85.4],
+    [109.0, -72.0],
+    [109.2, -67.0],
+    [110.6, -61.6],
+    [108.8, -54.1],
+    [114.35, -53.6],
+    [111.25, -39.3]
+   ],
+   "seen": [0.0, 0.0, 0.93, 0.0, 0.93, 0.98],
+   "faces": [
+    null,
+    null,
+    [2435.0, 2435.9],
+    null,
+    [2436.6, 2438.4],
+    [2436.3, 2437.9]
+   ]
+  },
+  "diagonal": {
+   "points": [
+    [106.3, -21.2],
+    [106.693, -21.331],
+    [112.7, -29.4],
+    [111.25, -39.3]
+   ],
+   "seen": [0.0, 0.94, 0.44],
+   "faces": [
+    null,
+    [2434.8, 2436.4],
+    [2435.85, 2436.5]
+   ]
+  },
+  "strip-head": {
+   "points": [
+    [116.968, -14.001],
+    [119.198, -13.935],
+    [123.6, -15.0]
+   ],
+   "seen": [0.0, 0.63],
+   "faces": [
+    null,
+    [2434.6, 2435.4]
+   ]
+  },
+  "corner-step": {
+   "points": [
+    [103.0, -86.0],
+    [104.4, -80.0],
+    [109.0, -72.0]
+   ],
+   "seen": [0.0, 0.0],
+   "faces": [null, null]
+  },
+  "r4": {
+   "points": [
+    [118.6, -72.5],
+    [119.8, -68.3],
+    [116.4, -57.45],
+    [112.9, -39.3],
+    [119.9, -37.45],
+    [121.8, -26.4],
+    [123.6, -15.0],
+    [123.035, -11.998],
+    [123.071, -2.997],
+    [122.5, 6.6]
+   ],
+   "seen": [0.0, 0.0, 0.39, 0.94, 0.0, 0.69, 0.0, 0.85, 0.62],
+   "faces": [
+    null,
+    null,
+    [2434.7, 2435.7],
+    [2433.7, 2436.1],
+    null,
+    [2433.8, 2435.4],
+    null,
+    [2433.7, 2435.1],
+    [2432.2, 2433.5]
+   ]
+  }
+ },
+ "levels": [
+  {
+   "name": "north enclosure",
+   "kind": "lane",
+   "at": [89, -100],
+   "area": 162.6,
+   "y": 2441.2,
+   "evidence": "inferred",
+   "seen": 2.4,
+   "p10": 2444.65,
+   "p90": 2444.8
+  },
+  {
+   "name": "upper terrace",
+   "kind": "lane",
+   "at": [92, -50],
+   "area": 432.6,
+   "y": 2441.48,
+   "evidence": "measured",
+   "seen": 5.5,
+   "p10": 2440.75,
+   "p90": 2441.15,
+   "plane": {
+    "x": 92.0,
+    "z": -60.0,
+    "y": 2441.475,
+    "gx": -0.00865,
+    "gz": -0.04327
+   }
+  },
+  {
+   "name": "second terrace",
+   "kind": "lane",
+   "at": [98, -55],
+   "area": 259.5,
+   "y": 2439.2,
+   "evidence": "inferred",
+   "seen": 8.4,
+   "p10": 2441.35,
+   "p90": 2441.55
+  },
+  {
+   "name": "house terrace",
+   "kind": "tread",
+   "at": [100, -37],
+   "area": 123.6,
+   "y": 2437.2,
+   "evidence": "inferred",
+   "seen": 11.2,
+   "p10": 2436.95,
+   "p90": 2437.25
+  },
+  {
+   "name": "north terrace",
+   "kind": "lane",
+   "at": [103, -75],
+   "area": 199.9,
+   "y": 2438.2,
+   "evidence": "inferred"
+  },
+  {
+   "name": "passage",
+   "kind": "lane",
+   "at": [108, -31],
+   "area": 255.1,
+   "ground": "earth",
+   "y": 2435.95,
+   "evidence": "measured",
+   "seen": 51.1,
+   "p10": 2436.15,
+   "p90": 2436.35,
+   "plane": {
+    "x": 108.0,
+    "z": -40.0,
+    "y": 2435.95,
+    "gx": -0.0,
+    "gz": 0.02188
+   }
+  },
+  {
+   "name": "third terrace",
+   "kind": "lane",
+   "at": [113.2, -46],
+   "area": 444.4,
+   "y": 2434.5,
+   "evidence": "inferred",
+   "seen": 15.4,
+   "p10": 2435.35,
+   "p90": 2435.65
+  },
+  {
+   "name": "south-east passage",
+   "kind": "lane",
+   "at": [119.5, -8],
+   "area": 72.1,
+   "y": 2433.0,
+   "evidence": "inferred",
+   "seen": 2.9,
+   "p10": 2432.75,
+   "p90": 2432.75
+  },
+  {
+   "name": "north-east corner",
+   "kind": "lane",
+   "at": [106, -82],
+   "area": 33.0,
+   "y": 2436.2,
+   "evidence": "inferred"
+  },
+  {
+   "name": "east ledge",
+   "kind": "tread",
+   "at": [122, -46],
+   "area": 456.3,
+   "y": 2431.3,
+   "evidence": "inferred",
+   "seen": 15.0,
+   "p10": 2431.15,
+   "p90": 2431.25
+  }
+ ],
+ "houses": [
+  {
+   "id": "a",
+   "label": "Gabled house of the Three Doorways group, upper row",
+   "form": "house",
+   "ring": [
+    [86.799, -74.364],
+    [90.234, -75.554],
+    [92.594, -68.74],
+    [89.16, -67.551]
+   ],
+   "sides": [
+    "outer face",
+    "on r1",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.8,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2447.2, 2447.75],
+    [2444.75, 2445.45],
+    [2447.15, 2447.85],
+    [2447.55, 2447.85]
+   ],
+   "face": "upper terrace",
+   "y": 2442.1,
+   "note": null,
+   "eave": 2.6
+  },
+  {
+   "id": "c",
+   "label": "Gabled house of the Three Doorways group, upper row",
+   "form": "house",
+   "ring": [
+    [89.743, -64.121],
+    [93.616, -65.381],
+    [95.867, -58.46],
+    [91.995, -57.201]
+   ],
+   "sides": [
+    "outer face",
+    "on r1",
+    "outer face",
+    "inner face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.6,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2446.85, 2447.55],
+    [2444.45, 2445.35],
+    [2446.75, 2447.55],
+    [2446.55, 2446.95]
+   ],
+   "face": "upper terrace",
+   "y": 2441.8,
+   "note": null,
+   "eave": 2.6
+  },
+  {
+   "id": "b",
+   "label": "Gabled house of the Three Doorways group, second row",
+   "form": "house",
+   "ring": [
+    [93.198, -76.087],
+    [96.707, -77.227],
+    [98.895, -70.493],
+    [95.386, -69.353]
+   ],
+   "sides": [
+    "outer face",
+    "on r2",
+    "outer face",
+    "sketch"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.61,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2443.65, 2444.65],
+    [2441.75, 2441.85],
+    [2444.15, 2444.74],
+    [2444.55, 2444.65]
+   ],
+   "face": "second terrace",
+   "y": 2439.2,
+   "note": null,
+   "eave": 2.5
+  },
+  {
+   "id": "d",
+   "label": "House of the Three Doorways group, second row",
+   "form": "house",
+   "ring": [
+    [96.029, -66.793],
+    [99.574, -67.966],
+    [102.031, -60.539],
+    [98.485, -59.367]
+   ],
+   "sides": [
+    "inner face",
+    "on r2",
+    "outer face",
+    "sketch"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.73,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2441.55, 2441.55],
+    [2441.45, 2441.55],
+    [2441.45, 2441.45],
+    [2441.45, 2441.45]
+   ],
+   "face": "second terrace",
+   "y": 2439.2,
+   "note": null,
+   "eave": 2.5
+  },
+  {
+   "id": "e",
+   "label": "Small gabled house of the Three Doorways group",
+   "form": "house",
+   "ring": [
+    [101.628, -68.509],
+    [105.093, -70.14],
+    [107.933, -64.104],
+    [104.468, -62.473]
+   ],
+   "sides": [
+    "inner face",
+    "sketch",
+    "on e-south",
+    "sketch"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.59,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2441.15, 2441.75],
+    [2440.15, 2441.05],
+    [2441.05, 2441.65],
+    [2441.05, 2441.55]
+   ],
+   "face": "north terrace",
+   "y": 2438.2,
+   "note": null,
+   "eave": 2.5
+  },
+  {
+   "id": "n",
+   "label": "Gabled house behind the lane wall",
+   "form": "house",
+   "ring": [
+    [86.0, -103.146],
+    [89.184, -105.128],
+    [93.387, -98.375],
+    [90.203, -96.393]
+   ],
+   "sides": [
+    "inner face",
+    "sketch",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.85,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2441.95, 2443.41],
+    [2441.85, 2442.26],
+    [2445.25, 2445.35],
+    [2445.25, 2445.35]
+   ],
+   "face": "north enclosure",
+   "y": 2441.2,
+   "note": "only the two gables are seen",
+   "eave": 2.5
+  },
+  {
+   "id": "t5",
+   "label": "Small room of the second row",
+   "form": "house",
+   "ring": [
+    [98.285, -54.332],
+    [104.393, -54.368],
+    [104.41, -51.343],
+    [98.303, -51.307]
+   ],
+   "sides": [
+    "sketch",
+    "outer face",
+    "sketch",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 2,
+     "s": 3.91,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2441.55, 2441.55],
+    [2441.55, 2441.55],
+    [2441.55, 2441.55],
+    [2441.55, 2441.65]
+   ],
+   "face": "second terrace",
+   "y": 2439.2,
+   "note": null,
+   "eave": 2.5
+  },
+  {
+   "id": "t6",
+   "label": "House of the second row over the passage",
+   "form": "house",
+   "ring": [
+    [98.958, -50.429],
+    [104.744, -49.623],
+    [103.435, -40.227],
+    [97.65, -41.033]
+   ],
+   "sides": [
+    "inner face",
+    "on r2",
+    "on t6-south",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 4.54,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2441.95, 2442.05],
+    [2441.55, 2441.65],
+    [2442.15, 2442.25],
+    [2441.65, 2442.05]
+   ],
+   "face": "second terrace",
+   "y": 2439.4,
+   "note": null,
+   "eave": 2.6
+  },
+  {
+   "id": "t7",
+   "label": "Long house between the passages",
+   "form": "house",
+   "ring": [
+    [108.711, -54.093],
+    [114.069, -53.065],
+    [111.404, -39.177],
+    [106.046, -40.205]
+   ],
+   "sides": [
+    "outer face",
+    "on r3",
+    "outer face",
+    "sketch"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 9.26,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 3,
+     "s": 4.58,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2438.05, 2438.65],
+    [2437.85, 2437.95],
+    [2438.65, 2438.75],
+    [2438.05, 2438.05]
+   ],
+   "face": "passage",
+   "y": 2435.5,
+   "note": null,
+   "eave": 2.6
+  },
+  {
+   "id": "t8",
+   "label": "Great hall of the Three Doorways group",
+   "form": "house",
+   "ring": [
+    [116.616, -57.848],
+    [123.666, -56.385],
+    [119.746, -37.494],
+    [112.696, -38.957]
+   ],
+   "sides": [
+    "inner face",
+    "outer face",
+    "outer face",
+    "on r4"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 3.53,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 1,
+     "s": 7.71,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 1,
+     "s": 11.88,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2435.85, 2435.85],
+    [2434.25, 2434.91],
+    [2436.15, 2436.15],
+    [2435.75, 2435.95]
+   ],
+   "face": "east ledge",
+   "y": 2431.5,
+   "note": "long walls and gables seen from outside; the gaps in the east wall are its doorways; the west wall holds the terrace behind it",
+   "eave": 3.6,
+   "pitch": 50
+  },
+  {
+   "id": "t9",
+   "label": "House with four windows over the passage",
+   "form": "house",
+   "ring": [
+    [105.53, -37.555],
+    [109.61, -35.419],
+    [104.085, -24.87],
+    [100.006, -27.006]
+   ],
+   "sides": [
+    "outer face",
+    "on r2",
+    "outer face",
+    "inner face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 8.05,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 3,
+     "s": 3.39,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2439.75, 2440.05],
+    [2439.65, 2439.65],
+    [2439.95, 2439.95],
+    [2439.75, 2439.75]
+   ],
+   "face": "house terrace",
+   "y": 2437.2,
+   "note": "floor seen at 2437.2 beside its west side; the four windows are seen in the east wall",
+   "eave": 2.5,
+   "windows": [
+    {
+     "side": 0,
+     "s": -1.08,
+     "width": 0.45,
+     "sill": 2438.1,
+     "head": 2439.0
+    },
+    {
+     "side": 0,
+     "s": 1.87,
+     "width": 0.45,
+     "sill": 2438.1,
+     "head": 2439.0
+    },
+    {
+     "side": 0,
+     "s": 4.82,
+     "width": 0.45,
+     "sill": 2438.1,
+     "head": 2439.0
+    },
+    {
+     "side": 0,
+     "s": 7.68,
+     "width": 0.45,
+     "sill": 2438.1,
+     "head": 2439.0
+    }
+   ]
+  },
+  {
+   "id": "t10",
+   "label": "House at the head of the south-east terraces",
+   "form": "house",
+   "ring": [
+    [117.154, -26.072],
+    [121.79, -26.767],
+    [123.632, -14.485],
+    [118.996, -13.79]
+   ],
+   "sides": [
+    "inner face",
+    "on r4",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 6.29,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2435.45, 2435.47],
+    [2435.35, 2435.45],
+    [2435.35, 2435.35],
+    [2435.35, 2435.45]
+   ],
+   "face": "third terrace",
+   "y": 2433.0,
+   "note": null,
+   "eave": 2.5
+  },
+  {
+   "id": "ne",
+   "label": "Small house at the north-east corner",
+   "form": "house",
+   "ring": [
+    [119.47, -71.097],
+    [124.594, -70.369],
+    [124.15, -67.237],
+    [119.025, -67.965]
+   ],
+   "sides": [
+    "inner face",
+    "outer face",
+    "outer face",
+    "sketch"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 1.95,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2434.35, 2434.45],
+    [2434.35, 2434.65],
+    [2434.35, 2434.55],
+    [2434.35, 2434.35]
+   ],
+   "face": "east ledge",
+   "y": 2431.7,
+   "note": null,
+   "eave": 2.5
+  }
+ ],
+ "free": [
+  {
+   "name": "lane-pier-0",
+   "points": [
+    [82.73, -102.87],
+    [82.97, -102.43]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.6,
+   "seen": 0.0
+  },
+  {
+   "name": "lane-pier-1",
+   "points": [
+    [82.932, -101.467],
+    [83.996, -99.779]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.6,
+   "seen": 1.0
+  },
+  {
+   "name": "lane-pier-2",
+   "points": [
+    [84.386, -98.979],
+    [85.443, -97.168]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.7,
+   "seen": 0.95
+  },
+  {
+   "name": "lane-pier-3",
+   "points": [
+    [85.851, -96.478],
+    [86.843, -94.742]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2443.7,
+   "seen": 0.6
+  },
+  {
+   "name": "lane-pier-4",
+   "points": [
+    [87.299, -93.975],
+    [88.233, -92.206]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.7,
+   "seen": 1.0
+  },
+  {
+   "name": "lane-pier-5",
+   "points": [
+    [88.883, -91.418],
+    [89.707, -89.6]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2443.2,
+   "seen": 0.6
+  },
+  {
+   "name": "lane-pier-6",
+   "points": [
+    [90.099, -89.009],
+    [91.18, -87.092]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.7,
+   "seen": 0.91
+  },
+  {
+   "name": "lane-pier-7",
+   "points": [
+    [91.446, -86.426],
+    [92.512, -84.631]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.7,
+   "seen": 0.96
+  },
+  {
+   "name": "lane-pier-8",
+   "points": [
+    [93.12, -83.996],
+    [93.63, -82.02]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.8,
+   "seen": 0.79
+  },
+  {
+   "name": "enclosure-south-a",
+   "points": [
+    [89.062, -80.489],
+    [93.845, -82.525]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2444.9,
+   "seen": 0.92
+  },
+  {
+   "name": "enclosure-south-b",
+   "points": [
+    [94.2, -82.3],
+    [97.1, -83.6]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2444.9,
+   "seen": 0.0
+  },
+  {
+   "name": "north-stub-a",
+   "points": [
+    [100.396, -84.112],
+    [102.815, -84.957]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2439.9,
+   "seen": 0.94
+  },
+  {
+   "name": "north-stub-b",
+   "points": [
+    [104.442, -83.682],
+    [106.793, -84.52]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2437.8,
+   "seen": 0.96
+  },
+  {
+   "name": "terrace-stub-a",
+   "points": [
+    [110.037, -69.172],
+    [113.087, -70.142]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2435.5,
+   "seen": 0.62
+  },
+  {
+   "name": "terrace-stub-b",
+   "points": [
+    [115.847, -63.341],
+    [118.352, -62.761]
+   ],
+   "offsets": [-0.35, 0.35],
+   "top": 2435.4,
+   "seen": 0.62
+  },
+  {
+   "name": "ledge-parapet",
+   "points": [
+    [124.789, -49.726],
+    [123.998, -45.06]
+   ],
+   "offsets": [-0.3, 0.3],
+   "top": 2432.3,
+   "seen": 0.5
+  },
+  {
+   "name": "south-east-parapet",
+   "points": [
+    [124.024, -11.962],
+    [123.519, -2.973]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2435.2,
+   "seen": 0.93
+  }
+ ],
+ "stairs": [
+  {
+   "name": "upper-stair",
+   "points": [
+    [96.0, -67.7],
+    [92.6, -66.9]
+   ],
+   "width": 1.1,
+   "against": null,
+   "profile": [
+    [0.0, 2439.2],
+    [3.49, 2442.0]
+   ],
+   "note": "filled in: between the two upper houses down to the second terrace"
+  },
+  {
+   "name": "passage-stair",
+   "points": [
+    [106.6, -40.2],
+    [103.4, -38.0]
+   ],
+   "width": 1.1,
+   "against": null,
+   "profile": [
+    [0.0, 2436.0],
+    [3.88, 2437.2]
+   ],
+   "note": "filled in: from the passage up to the house terrace"
+  },
+  {
+   "name": "terrace-stair",
+   "points": [
+    [100.3, -38.0],
+    [96.9, -37.0]
+   ],
+   "width": 1.1,
+   "against": null,
+   "profile": [
+    [0.0, 2437.2],
+    [3.54, 2440.9]
+   ],
+   "note": "filled in: from the house terrace up to the upper terrace"
+  },
+  {
+   "name": "north-stair",
+   "points": [
+    [107.6, -60.2],
+    [104.9, -64.4]
+   ],
+   "width": 1.1,
+   "against": null,
+   "profile": [
+    [0.0, 2435.6],
+    [4.99, 2438.2]
+   ],
+   "note": "filled in: from the passage up to the north terrace"
+  },
+  {
+   "name": "hall-stair",
+   "points": [
+    [114.6, -33.4],
+    [111.3, -33.9]
+   ],
+   "width": 1.1,
+   "against": null,
+   "profile": [
+    [0.0, 2434.4],
+    [3.34, 2436.2]
+   ],
+   "note": "filled in: from the passage down to the terrace south of the great hall"
+  },
+  {
+   "name": "ledge-stair",
+   "points": [
+    [123.4, -32.2],
+    [119.9, -31.4]
+   ],
+   "width": 1.1,
+   "against": null,
+   "profile": [
+    [0.0, 2431.3],
+    [3.59, 2434.4]
+   ],
+   "note": "filled in: from the third terrace down to the ledge before the hall"
+  }
+ ],
+ "rocks": [],
+ "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
+}

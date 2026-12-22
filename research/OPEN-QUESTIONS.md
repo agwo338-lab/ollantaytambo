@@ -525,3 +525,11 @@ history), **dropped**.
 | MP281 | The two halls west of the south rows, beside the main lane: floor levels inside, and whether their three doorways each are original | upper-houses plan (log 2026-12-22) | open | floors 2,462.9 and 2,463.05 m |
 | MP282 | What stood on the strip between the halls and the south rows (only scraps of wall and one gable end near x 58, z 102 are seen) | upper-houses plan (log 2026-12-22) | open | built as a bare terrace |
 | MP283 | Whether the main gate had a cover, and how it was closed (the boss over the lintel; the recesses in the jambs seen in photograph MG2) | upper-houses plan (log 2026-12-22) | open | boss built, recesses not |
+| MP270 | Group of the Three Doorways: which side its small gabled houses open to, and whether they were three-walled | three-doorways plan (log 2026-12-22) | open | no front seen; a doorway in a west wall, inferred |
+| MP271 | Floor levels and the stairs between the terraces of the north-east compounds | three-doorways plan (log 2026-12-22) | open | floors from gable shoulders; all stairs inferred |
+| MP272 | The great hall east of the group: its floor (on the ledge at 2,431.5 m, or raised) and which of the four gaps in its east wall are doorways | three-doorways plan (log 2026-12-22) | open | floor on the ledge, three doorways, inferred |
+| MP273 | Where the three doorways that name the group stand, and their form (jambs, bar holds) | three-doorways plan (log 2026-12-22) | open | no double-jamb doorway read from the scan |
+| MP274 | The wall of 2 m piers and 1 m gaps along the lane north of the group: doorways, or breaks | north-east plans (log 2026-12-22) | open | built with the gaps open |
+| MP275 | The cross wall at the head of that lane, in three lengths: a gateway | north-houses plan (log 2026-12-22) | open | built as scanned |
+| MP276 | Court and floor levels of the compounds north of the east compounds, and how the lane reached them | north-houses plan (log 2026-12-22) | open | one level at 2,445.45 m; stairs inferred |
+| MP277 | The two walls on the ledge north of those compounds: a ruined house or a yard | north-houses plan (log 2026-12-22) | open | built as free walls |
