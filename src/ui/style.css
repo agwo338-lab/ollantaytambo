@@ -1,0 +1,108 @@
+/* The viewer's interface (ART-DIRECTION.md, Interface). Linked from
+   index.html's head, so it is in place before the start card paints. */
+@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: fallback; src: url(./fonts/alegreya-sans-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: fallback; src: url(./fonts/alegreya-sans-latin-700-normal.woff2) format('woff2'); }
+
+:root {
+  --black: #1b1512;     /* dark camelid fibre */
+  --ivory: #f1e7d4;     /* undyed fibre */
+  --dim: #c9bca6;
+  --cochineal: #96202a;
+  --reader: clamp(min(20rem, 100vw), 36vw, 34rem);
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8aa4c4; }
+canvas { display: block; }
+body { font: 16px/1.3 'Alegreya Sans', system-ui, sans-serif; color: var(--ivory); }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+.chip { display: inline-block; width: .7em; height: .7em; margin-right: .5em; }
+
+/* In the scene: words on the picture, no boxes. The shadow is a dark rim and
+   a soft ground, enough to read over snow. */
+#hud, #keyhint, #flyspeed, #lookat, #landmarks, #minimap .heading, #map .map-title, #map .map-help {
+  color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 2px #000, 0 0 6px #0009; font-variant-numeric: lining-nums tabular-nums; pointer-events: none;
+}
+#hud { position: fixed; top: 14px; left: 18px; }
+#keyhint { position: fixed; top: 36px; left: 18px; font-size: 14px; }
+#crosshair { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #fffc; box-shadow: 0 0 2px #0008; pointer-events: none; }
+#flyspeed { position: fixed; left: 50%; top: calc(50% + 18px); transform: translateX(-50%); white-space: nowrap; opacity: 0; transition: opacity .4s; }
+#flyspeed.shown { opacity: 1; transition: none; }
+#lookat { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); white-space: nowrap; }
+#lookat .chip { box-shadow: 0 0 2px #000; }
+#landmarks { position: fixed; inset: 0; overflow: hidden; }
+#landmarks .landmark { position: absolute; left: 0; top: 0; padding-bottom: 9px; font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity .4s; will-change: transform; }
+#landmarks .landmark::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 7px; background: #fff; box-shadow: 0 0 2px #000a; }
+#minimap { position: fixed; right: 18px; top: 16px; width: 168px; pointer-events: none; }
+#minimap canvas { width: 168px; height: 168px; border-radius: 50%; }
+#minimap .heading { margin-top: 4px; text-align: center; font-size: 14px; }
+/* The legend's colours are the ones the scene wears while it shows, so it has a ground of its own. */
+#legend { position: fixed; right: 18px; top: 220px; box-sizing: border-box; width: 168px; padding: 10px 14px 12px; background: var(--black); display: none; pointer-events: none; }
+#legend.shown { display: block; }
+#legend::before { content: 'Evidence'; display: block; margin-bottom: 2px; font-weight: 700; }
+
+body.arriving > canvas { filter: brightness(.3); }
+body.drag-look canvas { cursor: grab; }
+body.drag-look canvas:active { cursor: grabbing; }
+
+/* The start card: the checkerboard tunic's red yoke at the head of a length
+   of black cloth, beside the scene in its own light. --s is the tunic's
+   square: ten to the width, the yoke steps in by one a course, and the key
+   columns start on the same grid. */
+#overlay { position: fixed; inset: 0; cursor: progress; }
+#overlay.ready { cursor: pointer; }
+#overlay.hidden { display: none; }
+.card { --s: min(clamp(46px, 7.8vh, 72px), 10vw); position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: calc(10 * var(--s)); height: 100%; overflow: auto; background: var(--black); }
+.yoke { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 10 / 5.5; fill: #561c1e; }
+.yoke .woven { fill: var(--cochineal); clip-path: inset(0 0 calc((5 - var(--courses, 0)) / 5.5 * 100%) 0); }
+#overlay.ready .woven { clip-path: none; }
+/* One line to a course: site, moment, status. */
+.head { position: relative; flex: none; height: calc(5 * var(--s)); padding-top: calc(.5 * var(--s)); text-align: center; white-space: nowrap; }
+.head > * { height: var(--s); margin: 0; font-size: max(13px, .31 * var(--s)); line-height: var(--s); }
+.head h1 { font-size: calc(.94 * var(--s)); font-weight: 400; }
+#status { font-weight: 700; }
+.body { margin-top: auto; padding: calc(.3 * var(--s)) calc(.5 * var(--s)); font-size: max(12.5px, .267 * var(--s)); }
+.keys { display: flex; }
+.keys dl { width: calc(5 * var(--s)); margin: 0; }
+.keys dl + dl { width: calc(4 * var(--s)); }
+.keys div { display: grid; grid-template-columns: calc(1.5 * var(--s)) 1fr; padding: .1em 0; }
+.keys dl + dl div { grid-template-columns: calc(.6 * var(--s)) 1fr; }
+.keys dt { font-weight: 700; white-space: nowrap; }
+.keys dd { margin: 0; color: var(--dim); }
+.keys dl:first-child dd { padding-right: 1em; }
+.body > p { margin: .6em 0; }
+#attribution { font-size: max(11.5px, .2 * var(--s)); line-height: 1.3; color: var(--dim); }
+.attribution { display: inline; }
+@media (max-width: 459px) {
+  .body { font-size: 15px; }
+  .keys { display: block; }
+  .keys dl, .keys dl + dl { width: auto; }
+  .keys div, .keys dl + dl div { grid-template-columns: 5.5em 1fr; }
+}
+/* Until the first step inside, the scene beside the card is only a picture. */
+body.start :is(#hud, #keyhint, #landmarks, #minimap), body:has(#overlay:not(.hidden)) :is(#crosshair, #lookat) { display: none; }
+
+/* The reading panel (Q). */
+#reader { position: fixed; left: 0; top: 0; bottom: 0; width: var(--reader); background: #f4eee1; box-shadow: 0 0 10px #0006; display: none; }
+#reader iframe { display: block; width: 100%; height: 100%; border: 0; }
+#reader-close { position: absolute; top: 0; right: 0; height: 40px; padding: 0 1.2rem; border: 0; background: none; color: var(--ivory); font: inherit; cursor: pointer; }
+#reader-close:hover, #map .map-close:hover { background: var(--cochineal); }
+body.reading #reader { display: block; }
+body.reading #hud, body.reading #keyhint { left: calc(var(--reader) + 18px); }
+body.reading #lookat { left: calc(50% + var(--reader) / 2); }
+body.reading #overlay { left: var(--reader); }
+
+/* The map (M). */
+#map { position: fixed; inset: 0; background: #7fa6c4; z-index: 20; }
+#map[hidden] { display: none; }
+#map canvas { width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#map .map-title { position: absolute; left: 18px; top: 10px; font-size: 30px; line-height: 1.1; }
+#map .map-title span { display: block; font-size: 16px; }
+#map .map-help { position: absolute; right: 18px; bottom: 16px; font-size: 14px; }
+#map .map-close { position: absolute; right: 0; top: 0; width: 44px; height: 40px; border: 0; background: var(--black); color: var(--ivory); font: 24px/1 'Alegreya Sans', system-ui, sans-serif; cursor: pointer; }
+#map .map-card { position: absolute; box-sizing: border-box; width: 264px; padding: 12px 16px 14px; background: var(--black); font-size: 15px; }
+#map .map-card b { font-size: 20px; font-weight: 400; }
+#map .map-card p { margin: .4em 0 0; }
+#map .map-card .map-here { color: var(--dim); }
+body.mapping #overlay, body.mapping #hud, body.mapping #keyhint, body.mapping #minimap { display: none; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

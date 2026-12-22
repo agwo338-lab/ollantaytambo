@@ -14,6 +14,7 @@ const URLS = { andes: andesUrl, urubamba: urubambaUrl };
 const COS = Math.cos((13.5 * Math.PI) / 180);
 const KM_PER_DEG = 111.32;
 const MIN_SCALE = 14, MAX_SCALE = 9000; // px per degree of latitude
+const FACE = "'Alegreya Sans', system-ui, sans-serif";
 const START_SCALE = 1500; // Ollantaytambo and Machu Picchu both on screen
 
 // where(): the player's { lon, lat, yaw }; here(): the id of the site the
@@ -120,7 +121,7 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
       return true;
     };
     const label = (text, x, y, size, color, weight = 400) => {
-      ctx.font = `${weight} ${size * dpr}px system-ui, sans-serif`;
+      ctx.font = `${weight} ${size * dpr}px ${FACE}`;
       const w = ctx.measureText(text).width;
       const lx = x + 8 * dpr, ly = y - size * dpr * 0.6;
       if (!free(lx, ly, w, size * dpr * 1.2)) return;
@@ -131,25 +132,21 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
       ctx.fillText(text, lx, y);
     };
 
-    // The model's sites first, so they win any overlap.
+    // The model's sites first, so they win any overlap; where the player
+    // stands on one, the arrow takes the square's place.
+    const me = where();
     for (const s of SITES) {
       const x = toX(s.lon), y = toY(s.lat);
       const here = SITE_IDS.includes(s.id);
-      ctx.beginPath();
-      ctx.arc(x, y, 6 * dpr, 0, Math.PI * 2);
-      ctx.fillStyle = here ? '#e8c88a' : '#f3eee6';
-      ctx.fill();
-      ctx.lineWidth = 2 * dpr;
-      ctx.strokeStyle = here ? '#5a3a10' : '#6d6458';
-      ctx.stroke();
-      if (!here) {
-        ctx.beginPath();
-        ctx.arc(x, y, 2.5 * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = '#6d6458';
-        ctx.fill();
+      // One square of cloth: dyed where the site is built.
+      if (!me || Math.hypot(toX(me.lon) - x, toY(me.lat) - y) > 12 * dpr) {
+        ctx.fillStyle = '#f1e7d4';
+        ctx.fillRect(x - 7 * dpr, y - 7 * dpr, 14 * dpr, 14 * dpr);
+        ctx.fillStyle = here ? '#96202a' : '#1b1512';
+        ctx.fillRect(x - 5 * dpr, y - 5 * dpr, 10 * dpr, 10 * dpr);
       }
       free(x - 7 * dpr, y - 7 * dpr, 14 * dpr, 14 * dpr);
-      label(s.name, x, y, 15, here ? '#ffe3ad' : '#fff', 600);
+      label(s.name, x + 3 * dpr, y, 18, '#fff', 700);
     }
     for (const p of PLACES) {
       if (view.scale < p.minScale || view.scale > (p.maxScale ?? Infinity)) continue;
@@ -160,7 +157,7 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
         ctx.arc(x, y, 2.5 * dpr, 0, Math.PI * 2);
         ctx.fillStyle = '#2b2118';
         ctx.fill();
-        label(p.name, x, y, 12, '#f1e9dc');
+        label(p.name, x, y, 14, '#fff');
       } else {
         ctx.font = `italic 400 ${14 * dpr}px Georgia, serif`;
         const w = ctx.measureText(p.name).width;
@@ -174,7 +171,6 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
     }
 
     // The player: an arrow along the view.
-    const me = where();
     if (me) {
       const x = toX(me.lon), y = toY(me.lat);
       ctx.save();
@@ -186,15 +182,17 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
       ctx.lineTo(0, 4 * dpr);
       ctx.lineTo(-7 * dpr, 8 * dpr);
       ctx.closePath();
-      ctx.fillStyle = '#d33';
+      ctx.fillStyle = '#fff';
       ctx.fill();
-      ctx.lineWidth = 2 * dpr;
-      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.strokeStyle = '#1b1512';
       ctx.stroke();
       ctx.restore();
     }
+    ctx.save();
     drawScale(W, H);
     drawNorth(W);
+    ctx.restore();
   }
 
   // A scale bar of a round number of kilometres, about 120 px long.
@@ -204,19 +202,19 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
     const pow = 10 ** Math.floor(Math.log10(target));
     const km = [1, 2, 5, 10].map((m) => m * pow).filter((v) => v <= target).pop() || pow;
     const len = km * pxPerKm, x = 20 * dpr, y = H - 24 * dpr;
-    ctx.fillStyle = '#000a';
-    ctx.fillRect(x - 6 * dpr, y - 18 * dpr, len + 12 * dpr + 60 * dpr, 28 * dpr);
+    ctx.shadowColor = '#000';
+    ctx.shadowBlur = 4 * dpr;
     ctx.fillStyle = '#fff';
     ctx.fillRect(x, y, len, 3 * dpr);
     ctx.fillRect(x, y - 5 * dpr, 2 * dpr, 8 * dpr);
     ctx.fillRect(x + len - 2 * dpr, y - 5 * dpr, 2 * dpr, 8 * dpr);
-    ctx.font = `${12 * dpr}px system-ui, sans-serif`;
+    ctx.font = `${14 * dpr}px ${FACE}`;
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(`${km >= 1 ? km : km.toFixed(1)} km`, x + len + 8 * dpr, y + 4 * dpr);
   }
 
   function drawNorth(W) {
-    const x = W - 36 * dpr, y = 74 * dpr;
+    const x = W - 22 * dpr, y = 74 * dpr;
     ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.moveTo(x, y - 16 * dpr);
@@ -225,7 +223,7 @@ export function createAndesMap(root, { where, onClose, here = () => SITE.id, nea
     ctx.lineTo(x - 7 * dpr, y + 6 * dpr);
     ctx.closePath();
     ctx.fill();
-    ctx.font = `600 ${12 * dpr}px system-ui, sans-serif`;
+    ctx.font = `700 ${14 * dpr}px ${FACE}`;
     ctx.textBaseline = 'alphabetic';
     ctx.fillText('N', x - 4 * dpr, y + 21 * dpr);
   }

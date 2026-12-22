@@ -14,7 +14,7 @@
 // writes them to <out.json>.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { args, launch } from './lib.mjs';
+import { args, enter, launch } from './lib.mjs';
 
 const A = args(process.argv.slice(2));
 const out = A._[0];
@@ -34,7 +34,7 @@ u.searchParams.set('site', from);
 u.searchParams.set('res', 'fixed');
 for (const [k, v] of new URLSearchParams(A.query ?? '')) u.searchParams.set(k, v);
 await page.goto(u.href);
-await page.waitForFunction(() => document.getElementById('overlay')?.classList.contains('ready'), null, { timeout: 300000 });
+await enter(page);
 const settle = () => page.waitForFunction(() => window.__app.world.busy() === 0, null, { timeout: 200000, polling: 300 });
 await settle();
 await page.evaluate(({ begin }) => {

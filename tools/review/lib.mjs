@@ -37,6 +37,15 @@ export function launch() {
 const bytes = (a) => (ArrayBuffer.isView(a) ? Buffer.from(a.buffer, a.byteOffset, a.byteLength) : Buffer.from(Float64Array.from(a).buffer));
 const digest = (fill) => { const h = createHash('sha256'); fill(h); return h.digest('hex').slice(0, 12); };
 
+/** Waits for the viewer to be ready and puts the start card away, as a click on it would. */
+export async function enter(page) {
+  await page.waitForFunction(() => document.getElementById('overlay')?.classList.contains('ready'), null, { timeout: 600000 });
+  await page.evaluate(() => {
+    document.getElementById('overlay').classList.add('hidden');
+    document.body.classList.remove('start');
+  });
+}
+
 /**
  * Hashes of each part's outputs as the bake receives them from siteParts:
  * { name: { vertices, triangles, geometry, albedo, features } }, geometry

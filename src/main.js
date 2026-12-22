@@ -73,7 +73,7 @@ for (const line of attributions()) {
   const el = document.createElement('p');
   el.className = 'attribution';
   el.textContent = line;
-  document.getElementById('attribution').append(el);
+  document.getElementById('attribution').append(el, ' ');
 }
 // The scenes: the site, or its whole region (src/world.js). The moment to
 // show: ?moment=<id>, else the first the bake wrote.
@@ -107,7 +107,11 @@ const box = REGION ? regionBox(REGION) : { x0: -half, x1: half, z0: -half, z1: h
 const bounds = { minX: box.x0 + 10, maxX: box.x1 - 10, minZ: box.z0 + 10, maxZ: box.z1 - 10, maxY: 9000 };
 const spawn = world.spawnOf(SITE.id);
 try {
-  await world.start((f) => { status.textContent = `Loading ${Math.round(f * 100)}%`; }, spawn);
+  await world.start((f) => {
+    status.textContent = `Loading ${Math.round(f * 100)}%`;
+    // The start card's yoke is woven course by course.
+    document.getElementById('overlay').style.setProperty('--courses', Math.floor(f * 5));
+  }, spawn);
 } catch (err) {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
@@ -229,6 +233,7 @@ const overlay = document.getElementById('overlay');
 overlay.addEventListener('click', () => controls.engage());
 controls.onActiveChange = (active, dragMode) => {
   overlay.classList.toggle('hidden', active || andesMap.open);
+  if (active) document.body.classList.remove('start');
   document.body.classList.toggle('drag-look', active && dragMode);
   if (!active && dragMode) status.textContent = 'Click to continue (drag to look)';
 };

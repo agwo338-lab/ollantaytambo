@@ -21,7 +21,7 @@
 // (the CPU profiler; self time under the frame callback).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { args, launch } from './lib.mjs';
+import { args, enter, launch } from './lib.mjs';
 
 const A = args(process.argv.slice(2));
 const [file, out] = A._;
@@ -50,8 +50,7 @@ async function open(v) {
   u.searchParams.set('res', 'fixed');
   for (const [k, val] of new URLSearchParams(A.query ?? '')) u.searchParams.set(k, val);
   await page.goto(u.href);
-  await page.waitForFunction(() => document.getElementById('overlay')?.classList.contains('ready'), null, { timeout: 600000 });
-  await page.addStyleTag({ content: '#overlay { display: none !important; }' });
+  await enter(page);
   if (A.eval) await page.evaluate(A.eval); // an experiment, e.g. another draw order
   loaded = v.page;
 }

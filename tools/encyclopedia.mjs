@@ -57,14 +57,14 @@ md.renderer.rules.image = (tokens, i, options, env, self) => {
 };
 
 const STYLE = `
-  body { margin: 0; background: #f7f4ee; color: #222; font: 17px/1.6 Georgia, 'Times New Roman', serif; }
-  header { background: #1b1712; color: #d9cfc2; font: 14px/1.4 system-ui, sans-serif; padding: .6rem 1.2rem; }
-  header a { color: #e8c88a; text-decoration: none; margin-right: 1.2rem; }
+  body { margin: 0; background: #f4eee1; color: #1b1512; font: 17px/1.6 Georgia, 'Times New Roman', serif; }
+  header { background: #1b1512; color: #f1e7d4; font: 14px/1.4 system-ui, sans-serif; padding: 0 1.2rem; line-height: 40px; }
+  header a { color: inherit; text-decoration: none; margin-right: 1.2rem; }
   main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
   h1 { font-weight: normal; font-size: 2rem; border-bottom: 1px solid #c8c0b2; padding-bottom: .3rem; }
   h2 { font-weight: normal; font-size: 1.45rem; border-bottom: 1px solid #ddd6ca; margin-top: 2rem; }
   h3 { font-size: 1.1rem; }
-  a { color: #2a5d9f; }
+  a { color: #96202a; }
   table { border-collapse: collapse; font-size: .9rem; margin: 1rem 0; }
   th, td { border: 1px solid #ccc4b6; padding: .3rem .5rem; vertical-align: top; text-align: left; }
   th { background: #ebe5da; }
