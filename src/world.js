@@ -18,8 +18,6 @@ import { loadStones, stonesPending } from './render/stoneMap.js';
 import { redTexture } from './render/redMaps.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
-import { createTerrain2 } from './terrain2/index.js';
-import { createVegetation } from './terrain2/vegetation/index.js';
 
 const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
 const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
@@ -126,8 +124,10 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   exposure = home.info.lighting.exposure;
   const fog = { color: home.info.sky.horizon, range: fogRange };
   // Terrain v2: the ground drawn by a clipmap from image tiles, in place of the terrain group.
+  // Its code (and the addresses of its thousands of tiles) loads only where it is used.
   for (const rec of records.values()) {
     if (!rec.info.terrain2) continue;
+    const [{ createTerrain2 }, { createVegetation }] = await Promise.all([import('./terrain2/index.js'), import('./terrain2/vegetation/index.js')]);
     rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION });
     rec.terrain2.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; rec.materials.set(`terrain2:${i}`, m); });
     rec.vegetation = T2_VEGETATION ? createVegetation({ info: rec.info, root: rec.root, fog, curvature: CURVATURE, featureColors: rec.featureColors, tileUrl: rec.terrain2.tileUrl }) : null;
