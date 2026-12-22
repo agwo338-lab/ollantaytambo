@@ -2,7 +2,7 @@
  "sector": "east-compounds",
  "label": "House compounds east of the Main Plaza",
  "source": "cast2005",
- "note": "Read off sheets of the cloud turned 21 degrees, coloured by the highest point, and off elevations of the walls and sections. West of the compounds a level lane (2446.0) runs on a ledge above the plaza terraces. Courts enclosed by cross walls open to the lane through doorways; each has a narrow gabled house on the lane and a house with doorways in its east side. Court floors are seen only in patches: they are drawn as one gentle slope from 2446.0 to 2446.6 and the houses' floors come from doorway sills, niche sills less 1.1 m and gable shoulders. The court fronts of the houses along the lane are not seen. Left out: the boulder and bushes at the south-west corner, loose stones and the leaning slabs east of the south court.",
+ "note": "Read off sheets of the cloud turned 21 degrees, coloured by the highest point, and off elevations of the walls and sections. West of the compounds a level lane (2446.0) runs on a ledge above the plaza terraces. Courts enclosed by cross walls open to the lane through doorways; each has a narrow gabled house on the lane and a house with doorways in its east side. Court floors are seen only in patches: they are drawn as one gentle slope from 2446.0 to 2446.6 and the houses' floors come from doorway sills, niche sills less 1.1 m and gable shoulders. The court fronts of the houses along the lane are not seen. Left out: the boulder and bushes at the south-west corner, loose stones and a slab leaning at about 45 degrees east of the south court (86 to 89, -33 to -39).",
  "ring": [
   [54.8, -30.6, "seam"],
   [55.3, -31.4, "seam"],
@@ -108,8 +108,8 @@
    "at": [77, -72],
    "kind": "lane",
    "slope": [
-    [79, -80, 2447.6],
-    [84, -58, 2446.5]
+    [80, -72, 2447.75],
+    [87, -59, 2447.0]
    ]
   },
   {
@@ -580,6 +580,40 @@
  ],
  "free": [
   {
+   "name": "great-wall-south",
+   "points": [
+    [69.4, -31.3],
+    [73.45, -24.2],
+    [75.05, -21.75]
+   ],
+   "on": "ring",
+   "toward": [76, -28],
+   "thickness": 0.9,
+   "top": 2448.1
+  },
+  {
+   "name": "south-parapet-west",
+   "points": [
+    [84.9, -26.15],
+    [85.3, -26.35]
+   ],
+   "on": "ring",
+   "toward": [88, -31],
+   "thickness": 0.7,
+   "top": 2446.9
+  },
+  {
+   "name": "south-parapet",
+   "points": [
+    [85.3, -26.35],
+    [93.05, -30.2]
+   ],
+   "on": "ring",
+   "toward": [88, -31],
+   "thickness": 0.7,
+   "top": 2446.9
+  },
+  {
    "name": "corner-fill-face",
    "points": [
     [78.44, -23.45],
@@ -615,7 +649,7 @@
    "name": "cross-wall-north",
    "points": [
     [57.5, -72.85],
-    [64.0, -75.3]
+    [63.55, -75.1]
    ],
    "thickness": 0.9,
    "top": 2450.25
@@ -624,7 +658,7 @@
    "name": "cross-wall-south",
    "points": [
     [62.3, -60.65],
-    [68.15, -62.9]
+    [67.9, -62.8]
    ],
    "thickness": 0.9,
    "top": 2450.35
