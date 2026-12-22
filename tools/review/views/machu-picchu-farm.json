@@ -1,0 +1,14 @@
+{
+  "site": "machu-picchu",
+  "note": "The agricultural terraces and the shoulder of the Guardhouse.",
+  "views": [
+    { "name": "farm-air", "x": 250, "z": 60, "y": 2490, "look": [130, 160, 2440], "fov": 60, "note": "the fields from the north-east" },
+    { "name": "farm-walk", "x": 128, "z": 165, "up": 1.6, "look": [175, 150, 2440], "fov": 65, "note": "on a tread of the main field, along the walls" },
+    { "name": "farm-stores", "x": 160, "z": 190, "up": 8, "look": [212, 176, 2432], "fov": 55, "note": "the storehouses down the eastern edge" },
+    { "name": "farm-corner", "x": 250, "z": 85, "y": 2425, "look": [205, 118, 2414], "fov": 60, "note": "the lower field's outer corner" },
+    { "name": "guard-flight", "x": 45, "z": 190, "y": 2500, "look": [82, 226, 2490], "fov": 65, "note": "the curved flight from the north-west" },
+    { "name": "guard-front", "x": 130, "z": 180, "y": 2496, "look": [98, 218, 2494], "fov": 55, "note": "the platforms and stairs below the Guardhouse" },
+    { "name": "guard-house", "x": 78, "z": 246, "up": 1.6, "look": [98, 225, 2501], "fov": 60, "note": "the Guardhouse's open side from its terrace" },
+    { "name": "guard-gate", "x": 75, "z": 160, "up": 1.6, "look": [54, 176, 2471], "fov": 60, "note": "the lane and the stair at the gate" }
+  ]
+}

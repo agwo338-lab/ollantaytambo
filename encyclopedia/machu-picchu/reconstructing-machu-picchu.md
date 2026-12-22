@@ -17,11 +17,12 @@ faces at different levels; and the hillside between the works is fitted to
 the scan's ground. Where the sources disagree the scan prevails over a
 trace, and where two traced lines stand for one wall and the scan cannot
 choose between them, rules drawn from Inca building decide. The llaqta is being redrawn area by
-area from the scan's own walls; nine areas, 1.8 ha together, are done: most
+area from the scan's own walls; eleven areas, 3.8 ha together, are done: most
 of the Main Plaza with the terraces east of it, the house compounds above
 those terraces, the Group of the Mortars, the Plaza del Pisonay, the stair of
 the fountains, the house rows at the southern end, the Sacred Plaza and the Torreón with
-their temples, and the Intihuatana hill. In the current
+their temples, the Intihuatana hill, and the agricultural terraces with the
+storehouses and the Guardhouse. In the current
 build, 535 of the 733 levelled faces carry a level measured by the scan.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
@@ -213,6 +214,22 @@ the lanes, courts and five houses round it. Its courts and lanes lie within
 0.1 m of the scan's where the scan sees their ground; the yard and the climb
 north of the tower and the landing at its stair it hardly sees, and their
 levels are inferred from the walls and steps beside them.
+
+The tenth and eleventh areas are the agricultural terraces. The tenth, 1.51 ha,
+holds the fields between the main gate and the eastern edge, with 3.6 km of
+terrace wall, the stair strip that divides them and five storehouses. The
+scanners stood below and across from these fields, so the scan holds the
+walls nearly whole and the treads only in strips. The walls are therefore
+followed along their faces and their heads read every metre, and each tread
+takes its level from the head of the wall that holds it. Where the scan does
+see a tread, the two readings agree within about 0.3 m on nearly all. The
+eleventh area, 0.40 ha, is the shoulder of the Guardhouse: the curved flight of
+terraces on the west, the stepped platforms on the north, the two stairs by
+which the Inca trail comes down to the gate, and the Guardhouse on its
+terrace. The house is drawn with three walls and open to the terrace behind
+it. The ground behind the terrace, which the elevation model puts 4 to 8 m too
+low, is the scan's. The eastern foot of the fields, hidden by bushes, and the
+bedrock under the western ends of the curved flight are inferred.
 
 Roofs, plaster and the heads of walls the scan shows broken follow the
 evidence for Inca building in general, as elsewhere.

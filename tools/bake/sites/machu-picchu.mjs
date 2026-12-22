@@ -25,17 +25,12 @@ import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { configureTerrain, terrainParts } from '../parts/terrain.mjs';
 
-// The outline of the archaeological site in OpenStreetMap ("Ciudadela de
-// Machu Picchu", 11.5 ha: the urban and agricultural sectors inside the
-// outer walls), from data/sites/machu-picchu/osm/llaqta.json.
-const SITE_WAY = 157376572;
-
+// The outline of the works: the archaeological site's in OpenStreetMap
+// ("Ciudadela de Machu Picchu", way 157376572, 11.5 ha: the urban and
+// agricultural sectors inside the outer walls) grown round the areas planned
+// from the laser scan, some of which it cuts through (tools/cast/plan/estate.py).
 function estateOutline() {
-  const osm = JSON.parse(readFileSync(`${SITE_DATA}/osm/llaqta.json`, 'utf8'));
-  const way = osm.ways.find((w) => w.id === SITE_WAY);
-  if (!way) throw new Error(`machu-picchu: OSM way ${SITE_WAY} (the site's outline) is missing from llaqta.json`);
-  const ring = way.coords.map(([lat, lon]) => lonLatToScene(lon, lat));
-  ring.pop(); // closed way: the last node repeats the first
+  const ring = JSON.parse(readFileSync(`${SITE_DATA}/estate.json`, 'utf8')).ring.map(([x, z]) => ({ x, z }));
   const box = {
     x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)),
     z0: Math.min(...ring.map((p) => p.z)), z1: Math.max(...ring.map((p) => p.z)),

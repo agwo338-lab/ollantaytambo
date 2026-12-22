@@ -18,8 +18,9 @@
 //   outline. `liftHeights` moves the elevation grid itself by the same
 //   difference on the 30 m scale, round the llaqta and fading out beyond it,
 //   so the hillside outside meets the measured edge.
+// - Beyond the outline the grid stops at, a coarse layer (ground-beyond.json).
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { SITE_DATA } from '../../src/shared/config.js';
 import { inRing, ringDistance } from './features.mjs';
 import { decodeGreyPng } from './png.mjs';
@@ -60,12 +61,16 @@ export function loadMeasured() {
   const W = G.width, H = G.height, R = G.res;
   if (ground.width !== W || ground.height !== H || mask.width !== W) throw new Error('measured: grid size does not match cast-levels.json');
 
+  // Outlines a plan calls plants ("plants" in its sketch): what the scan's grid took for ground there is bushes.
+  const plants = existsSync(`${SITE_DATA}/plan`) ? readdirSync(`${SITE_DATA}/plan`).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => JSON.parse(readFileSync(`${SITE_DATA}/plan/${f}`, 'utf8')).plants ?? []).map((r) => r.map(([x, z]) => ({ x, z }))) : [];
   // The ground grid, steps and walls left out.
   const raw = new Float32Array(W * H).fill(NaN), rawAll = new Float32Array(W * H).fill(NaN), rawMask = mask.data;
   for (let k = 0; k < W * H; k++) {
     if ((rawMask[k] === MASK.GROUND || rawMask[k] === MASK.EDGE) && ground.data[k]) rawAll[k] = G.base + ground.data[k] / 100;
     if (rawMask[k] !== MASK.GROUND || !ground.data[k]) continue;
     const i = k % W, j = (k - i) / W;
+    if (plants.length && plants.some((r) => inRing(r, G.x0 + (i + 0.5) * R, G.z0 + (j + 0.5) * R))) { rawAll[k] = NaN; continue; }
     let near = false;
     for (let b = -1; b <= 1 && !near; b++) for (let a = -1; a <= 1; a++) {
       const ii = i + a, jj = j + b;
@@ -74,6 +79,23 @@ export function loadMeasured() {
       if (m === MASK.EDGE || m === MASK.TOP || m === MASK.PLANT) { near = true; break; }
     }
     if (!near) raw[k] = G.base + ground.data[k] / 100;
+  }
+  // What is known of the ground beyond the outline the grid stops at (ground-beyond.json, tools/cast/plan/ground.py):
+  // the scan's thin coverage there in coarse cells, and points set by hand (each a 3 m square).
+  if (existsSync(`${DIR}/ground-beyond.json`)) {
+    const B = JSON.parse(readFileSync(`${DIR}/ground-beyond.json`, 'utf8')), v = (i, j) => (i < 0 || j < 0 || i >= B.width || j >= B.height ? null : B.cm[j * B.width + i]);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i;
+      if (rawMask[k] !== MASK.OUT) continue;
+      const fx = (G.x0 + (i + 0.5) * R - B.x0) / B.res - 0.5, fz = (G.z0 + (j + 0.5) * R - B.z0) / B.res - 0.5, a = Math.floor(fx), b = Math.floor(fz), u = fx - a, w = fz - b;
+      const q = [v(a, b), v(a + 1, b), v(a, b + 1), v(a + 1, b + 1)];
+      if (q.includes(null)) continue;
+      raw[k] = rawAll[k] = B.base + ((q[0] * (1 - u) + q[1] * u) * (1 - w) + (q[2] * (1 - u) + q[3] * u) * w) / 100;
+    }
+    for (const [x, z, y] of B.points) for (let d = -3; d < 3; d++) for (let c = -3; c < 3; c++) {
+      const i = Math.floor((x - G.x0) / R) + c, j = Math.floor((z - G.z0) / R) + d;
+      if (i >= 0 && j >= 0 && i < W && j < H && (rawMask[j * W + i] === MASK.OUT || Number.isNaN(raw[j * W + i]))) raw[j * W + i] = y;
+    }
   }
   const cell = (x, z) => { const i = Math.floor((x - G.x0) / R), j = Math.floor((z - G.z0) / R); return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; };
   const grid = raw, all = rawAll, outside = Uint8Array.from(rawMask, (m) => (m === MASK.OUT ? 1 : 0));

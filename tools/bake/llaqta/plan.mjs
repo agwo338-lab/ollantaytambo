@@ -134,8 +134,20 @@ export function splicePlans(N, plans) {
   return { ...N, V, E, F: polygonize({ V, E }) };
 }
 
-/** The level of a plan's face at a point: its plane where the scan shows it tilted. */
-export const planeAt = (l) => (l.plane ? (x, z) => l.plane.y + l.plane.gx * (x - l.plane.x) + l.plane.gz * (z - l.plane.z) : () => l.y);
+/**
+ * The level of a plan's face at a point: its plane where the scan shows it tilted; or, for a terrace, the head of the
+ * wall that holds it (`along`: polylines of x, z, y) at the nearest point of that wall, rising by `tilt` away from it.
+ */
+export const planeAt = (l) => (l.along ? alongAt(l) : l.plane ? (x, z) => l.plane.y + l.plane.gx * (x - l.plane.x) + l.plane.gz * (z - l.plane.z) : () => l.y);
+
+function alongAt({ along, tilt = 0 }) {
+  const segs = along.flatMap((q) => q.slice(1).map((b, i) => [xz([q[i][0], q[i][1]]), xz([b[0], b[1]]), q[i][2], b[2]]));
+  return (x, z) => {
+    let d = Infinity, y = 0;
+    for (const [a, b, ya, yb] of segs) { const c = closestOnSeg({ x, z }, a, b); if (c.d < d) { d = c.d; y = ya + (yb - ya) * c.t; } }
+    return y + tilt * d;
+  };
+}
 
 /** How far along n from p, on the stair `path`, a line of the plan stands beside it (not one the stair crosses), or Infinity. */
 export function planLineBeside(plan, p, n, path) {
