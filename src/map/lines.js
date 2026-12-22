@@ -85,7 +85,7 @@ export async function loadLines() {
     const near = scale / Math.max(set.from, 14); // 1 where the set takes over
     for (let rank = 0; rank <= 5; rank++) {
       // Small streams only once there is room for them.
-      const show = smooth(0.7 + 0.35 * (2 - rank), 1.2 + 0.7 * (2 - rank), near);
+      const show = rank > 1 ? 1 : smooth(0.7 + 0.35 * (2 - rank), 1.2 + 0.7 * (2 - rank), near);
       if (show <= 0) continue;
       ctx.beginPath();
       for (const l of set.lines) if (l.rank === rank && seen(l)) trace(l);

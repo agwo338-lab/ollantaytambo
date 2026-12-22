@@ -45,7 +45,7 @@
   "north": -12.90782,
   "east": -71.45,
   "south": -13.98689,
-  "density": 900
+  "density": 1200
  },
  {
   "id": "urubamba",
@@ -53,6 +53,6 @@
   "north": -13.12326,
   "east": -72.06,
   "south": -13.53413,
-  "density": 2700
+  "density": 3600
  }
 ]

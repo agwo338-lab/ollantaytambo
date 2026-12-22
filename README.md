@@ -84,9 +84,9 @@ drawn from above, and widens while you fly.
 | `src/world.js` | The scenes the viewer draws: a site, or a region's members placed in its frame with the corridor terrain; streaming of groups by distance |
 | `src/files.js`, `src/fetchWorker.js` | The scenes' files, fetched in a worker; `tools/early.mjs` (a Vite plugin) has the built page start the first ones before the program has loaded |
 | `src/render/` | Baked-scene shader, sky dome, evidence overlay, `#stats` readout |
-| `src/map/` | The map (M): base images, places, roads and sites |
+| `src/map/` | The map (M): its ground (`ground/`), camera, lines, names and panel; sites, places and roads as data in `places.js`. Loaded when first opened, or when the page is idle |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/sites/<site>/terrain/` (or a region's corridor grid to `data/regions/<region>/terrain/`) |
-| `tools/make-map.py` | Makes the map's base images in `src/map/` (Natural Earth relief, and the Urubamba valley from the DEM); run by hand, output committed |
+| `tools/map/` | Makes the map's ground, by hand, output committed: `fetch.py` (ETOPO 2022, Copernicus DEM, WorldCover), `draw.py` (the relief sheets and shores), `lines.mjs` (rivers and the roads of unknown course); a new site's sheet is one line in `sheets.py`. `roads-plugin.mjs` takes the roads the model lays from their feature layers at build time |
 | `tools/fetch-osm.mjs` | Downloads OpenStreetMap features of the site's core (streets, walls, ruins, land use) to `data/sites/<site>/osm/` |
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/sites/<site>/osm/waterways.json` |
 | `tools/fetch-landcover.mjs` | Downloads ESA WorldCover and a June Sentinel-2 composite, resampled to `data/sites/<site>/landcover/` |

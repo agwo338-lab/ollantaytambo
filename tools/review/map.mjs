@@ -2,11 +2,12 @@
 // and closes it, photographs it at several places and zooms, and measures the
 // main thread while it moves.
 //
-//   node tools/review/map.mjs <outdir> [--url http://localhost:5173/] [--scale 1] [--size 1280x720] [--shots only|none]
+//   node tools/review/map.mjs <outdir> [--url http://localhost:5173/] [--site ollantaytambo] [--scale 1] [--size 1280x720] [--shots only|none]
 //
 // Main-thread time a frame is Chromium's own count (Performance.getMetrics:
 // task, script, layout and style time over the gesture, divided by the frames
-// the page was given). Drawing here is in software, on a thread of its own
+// the page was given); `longest` is the longest single task that held it (the
+// browser reports those over 50 ms). Drawing here is in software, on a thread of its own
 // but on the same cores: compare two builds, do not read frame rates.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +22,7 @@ if (!outdir) {
 mkdirSync(outdir, { recursive: true });
 const [width, height] = String(A.size ?? '1280x720').split('x').map(Number);
 const url = new URL(A.url ?? 'http://localhost:5173/');
-url.searchParams.set('site', 'ollantaytambo');
+url.searchParams.set('site', A.site ?? 'ollantaytambo');
 
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(A.scale ?? 1) });
@@ -42,21 +43,26 @@ async function measure(name, gesture) {
     const s = (window.__frames = { n: 0, gaps: [], last: 0, on: true });
     const f = (t) => { if (!s.on) return; if (s.last) s.gaps.push(t - s.last); s.last = t; s.n++; requestAnimationFrame(f); };
     requestAnimationFrame(f);
+    s.long = 0;
+    s.watch = new PerformanceObserver((l) => { for (const e of l.getEntries()) s.long = Math.max(s.long, e.duration); });
+    s.watch.observe({ type: 'longtask' });
+    s.drawn = window.__app.renderer.info.render.frame;
   });
   const a = await metrics();
   await gesture();
   const b = await metrics();
-  const f = await page.evaluate(() => { const s = window.__frames; s.on = false; return { n: s.n, gaps: s.gaps.sort((p, q) => p - q) }; });
+  const f = await page.evaluate(() => { const s = window.__frames; s.on = false; s.watch.disconnect(); return { n: s.n, long: s.long, scene: window.__app.renderer.info.render.frame - s.drawn, gaps: s.gaps.sort((p, q) => p - q) }; });
   const per = (k) => ((b[k] - a[k]) * 1000) / f.n, q = (p) => f.gaps[Math.floor(p * (f.gaps.length - 1))] ?? 0;
-  out[name] = { frames: f.n, task: per('TaskDuration'), script: per('ScriptDuration'), layout: per('LayoutDuration') + per('RecalcStyleDuration'), layouts: (b.LayoutCount - a.LayoutCount) / f.n, p50: q(0.5), p95: q(0.95) };
+  out[name] = { frames: f.n, task: per('TaskDuration'), script: per('ScriptDuration'), layout: per('LayoutDuration') + per('RecalcStyleDuration'), layouts: (b.LayoutCount - a.LayoutCount) / f.n, p50: q(0.5), p95: q(0.95), max: q(1), longest: f.long, sceneDraws: f.scene };
   const r = out[name];
-  console.log(`${name.padEnd(12)} ${r.frames} frames; main thread ${r.task.toFixed(2)} ms a frame (script ${r.script.toFixed(2)}, layout and style ${r.layout.toFixed(2)}); interval ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)}`);
+  console.log(`${name.padEnd(12)} ${r.frames} frames; main thread ${r.task.toFixed(2)} ms a frame (script ${r.script.toFixed(2)}, layout and style ${r.layout.toFixed(2)}); interval ${r.p50.toFixed(1)} ms, p95 ${r.p95.toFixed(1)}, max ${r.max.toFixed(1)}; longest task ${r.longest ? `${r.longest} ms` : 'under 50 ms'}; scene drawn ${r.sceneDraws} times`);
 }
 const shot = async (name) => { await page.waitForTimeout(700); await page.screenshot({ path: join(outdir, `${name}.png`), timeout: 120000 }); };
 const cx = width / 2, cy = height / 2;
 const wheel = async (dy, n) => { for (let i = 0; i < n; i++) { await page.mouse.wheel(0, dy); await page.waitForTimeout(16); } };
 
-await page.keyboard.press('KeyM');
+if (A.shots !== 'only') await measure('open', async () => { await page.keyboard.press('KeyM'); await page.waitForTimeout(3000); });
+else await page.keyboard.press('KeyM');
 await page.waitForTimeout(3000);
 if (A.shots !== 'none') await shot('open');
 if (A.shots !== 'only') {
@@ -85,6 +91,30 @@ if (A.shots !== 'none') {
       await shot(name);
     }
   }
+}
+// The other site: hovered, picked and travelled to; then the map again, and closed.
+if (await page.evaluate(() => typeof window.__app.andesMap.markOf === 'function')) {
+  const other = url.searchParams.get('site') === 'machu-picchu' ? 'ollantaytambo' : 'machu-picchu';
+  const active = () => page.evaluate(() => window.__app.world.active.id);
+  const again = async () => { await page.keyboard.press('KeyM'); await page.waitForTimeout(600); };
+  await again(); await again(); // closed and opened, so that it stands at the player
+  await page.waitForTimeout(1500);
+  const mark = () => page.evaluate((id) => window.__app.andesMap.markOf(id), other);
+  await page.mouse.move(...await mark());
+  if (A.shots !== 'none') await shot('hover');
+  await page.mouse.click(...await mark());
+  if (A.shots !== 'none') await shot('picked');
+  await measure('fly to', async () => { await page.click('#map [data-site]:not(.open) button'); await page.waitForTimeout(2000); });
+  await page.click(`#map [data-site="${other}"] button`);
+  await page.waitForTimeout(1500);
+  await page.click(`#map [data-site="${other}"] .go a`);
+  await page.waitForFunction((id) => window.__app.world.active.id === id && document.getElementById('map').hidden, other, { timeout: 60000 });
+  console.log(`travelled to ${await active()}`);
+  await again();
+  await page.waitForTimeout(1500);
+  if (A.shots !== 'none') await shot('arrived');
+  await measure('close', async () => { await page.click('#map .map-close'); await page.waitForTimeout(800); });
+  console.log(`closed: map ${await page.evaluate(() => (window.__app.andesMap.open || !document.getElementById('map').hidden ? 'STILL SHOWN' : 'away'))}`);
 }
 writeFileSync(join(outdir, 'map.json'), `${JSON.stringify(out, null, 1)}\n`);
 await browser.close();
