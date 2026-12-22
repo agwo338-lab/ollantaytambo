@@ -517,3 +517,7 @@ history), **dropped**.
 | MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | five built, about 0.11 m thick |
 | MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
 | MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
+| MP280 | The floor south of the main gate and the steps down to it: not in the 2005 scan; their profile needs a survey or a measured photograph | upper-houses plan (log 2026-12-22) | open | gate floor 2,465.45 m from the scan inside it |
+| MP281 | The two halls west of the south rows, beside the main lane: floor levels inside, and whether their three doorways each are original | upper-houses plan (log 2026-12-22) | open | floors 2,462.9 and 2,463.05 m |
+| MP282 | What stood on the strip between the halls and the south rows (only scraps of wall and one gable end near x 58, z 102 are seen) | upper-houses plan (log 2026-12-22) | open | built as a bare terrace |
+| MP283 | Whether the main gate had a cover, and how it was closed (the boss over the lintel; the recesses in the jambs seen in photograph MG2) | upper-houses plan (log 2026-12-22) | open | boss built, recesses not |

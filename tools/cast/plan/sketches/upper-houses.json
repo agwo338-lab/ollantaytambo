@@ -1,0 +1,1349 @@
+{
+ "sector": "upper-houses",
+ "label": "Upper houses and the city gate",
+ "source": "cast2005",
+ "note": "Drawn from sheet.py and shade.py plots, sections every few metres and the cloud from several cameras; the gate checked against the photographs MG1 and MG2. The floors inside houses are mostly unseen and are set from the ground at their walls. East of the halls and south of the southern one the scan sees almost nothing: terraces at about 2459-2461 m inside the south rows' and the city wall (inferred). The gate itself is a monument (monuments/main-gate.json).",
+ "ring": [
+  [
+   54.41,
+   85.76,
+   "seam"
+  ],
+  [
+   56.26,
+   90.01,
+   "seam"
+  ],
+  [
+   59.6,
+   98.42,
+   "seam"
+  ],
+  [
+   60.69,
+   102.2,
+   "seam"
+  ],
+  [
+   64.9,
+   116.9,
+   "seam"
+  ],
+  [
+   66.5,
+   122.45,
+   "seam"
+  ],
+  [
+   69.3,
+   136.21,
+   "seam"
+  ],
+  [
+   70.83,
+   142.64,
+   "seam"
+  ],
+  [
+   70.937,
+   142.633,
+   "seam"
+  ],
+  [
+   57.991,
+   151.551,
+   "seam"
+  ],
+  [
+   54.953,
+   159.349,
+   "seam"
+  ],
+  [
+   51.198,
+   159.677
+  ],
+  [
+   51.26,
+   164.7,
+   "seam"
+  ],
+  [
+   51.3,
+   171.0,
+   "seam"
+  ],
+  [
+   48.6,
+   169.0,
+   "seam"
+  ],
+  [
+   45,
+   165.5,
+   "seam"
+  ],
+  [
+   45.5,
+   159.5,
+   "seam"
+  ],
+  [
+   40.65,
+   152.85,
+   "seam"
+  ],
+  [
+   38,
+   149.3,
+   "seam"
+  ],
+  [
+   34.8,
+   148
+  ],
+  [
+   34.55,
+   127.3,
+   "seam"
+  ],
+  [
+   34.5,
+   126,
+   "seam"
+  ],
+  [
+   33,
+   125.5,
+   "seam"
+  ],
+  [
+   32.3,
+   120,
+   "seam"
+  ],
+  [
+   35,
+   114.5,
+   "seam"
+  ],
+  [
+   39.5,
+   111,
+   "seam"
+  ],
+  [
+   39.8,
+   104.5,
+   "seam"
+  ],
+  [
+   49.5,
+   104,
+   "seam"
+  ],
+  [
+   49.5,
+   95,
+   "seam"
+  ],
+  [
+   52,
+   93.3,
+   "seam"
+  ]
+ ],
+ "lines": {
+  "lane-wall": [
+   [
+    49.5,
+    104,
+    "pin"
+   ],
+   [
+    49.0,
+    105.5
+   ],
+   [
+    49.5,
+    113
+   ],
+   [
+    50.3,
+    119.9,
+    "pin"
+   ],
+   [
+    50.45,
+    123
+   ],
+   [
+    50.4,
+    126
+   ],
+   [
+    50.85,
+    137
+   ],
+   [
+    51.45,
+    145.3,
+    "pin"
+   ],
+   [
+    51.8,
+    148.6,
+    "pin"
+   ]
+  ],
+  "yard-edge": [
+   [
+    50.3,
+    119.9,
+    "pin"
+   ],
+   [
+    48.6,
+    124.0
+   ],
+   [
+    45.9,
+    128.6,
+    "pin"
+   ]
+  ],
+  "yard-step": [
+   [
+    34.55,
+    127.3,
+    "pin"
+   ],
+   [
+    40.2,
+    129.6,
+    "pin"
+   ],
+   [
+    45.9,
+    128.6,
+    "pin"
+   ]
+  ],
+  "upper-east": [
+   [
+    45.9,
+    128.6,
+    "pin"
+   ],
+   [
+    46.8,
+    139.3
+   ],
+   [
+    47.6,
+    151.3,
+    "pin"
+   ]
+  ],
+  "platform-north": [
+   [
+    40.65,
+    152.85,
+    "pin"
+   ],
+   [
+    47.6,
+    151.3,
+    "pin"
+   ]
+  ],
+  "forecourt-west": [
+   [
+    47.6,
+    151.3,
+    "pin"
+   ],
+   [
+    49.6,
+    154.8
+   ],
+   [
+    50.3,
+    158.45
+   ],
+   [
+    51.198,
+    159.677,
+    "pin"
+   ]
+  ],
+  "upper-lane-end": [
+   [
+    47.6,
+    151.3,
+    "seam"
+   ],
+   [
+    51.8,
+    148.6,
+    "pin"
+   ]
+  ],
+  "lane-join": [
+   [
+    51.45,
+    145.3,
+    "seam"
+   ],
+   [
+    54.4,
+    145.2,
+    "pin"
+   ]
+  ],
+  "forecourt-east": [
+   [
+    54.4,
+    145.2,
+    "pin"
+   ],
+   [
+    55.4,
+    149.8
+   ],
+   [
+    57.991,
+    151.551,
+    "pin"
+   ]
+  ],
+  "block-south": [
+   [
+    45,
+    165.5,
+    "pin"
+   ],
+   [
+    46.9,
+    165.75
+   ],
+   [
+    51.26,
+    164.7,
+    "pin"
+   ]
+  ],
+  "bank-edge": [
+   [
+    39.5,
+    111,
+    "seam"
+   ],
+   [
+    49.4,
+    111.6,
+    "seam"
+   ]
+  ],
+  "hall-north": [
+   [
+    50.1,
+    105.5,
+    "pin"
+   ],
+   [
+    56.5,
+    104.1,
+    "pin"
+   ]
+  ],
+  "hall-east": [
+   [
+    56.5,
+    104.1,
+    "pin"
+   ],
+   [
+    60.2,
+    121.45,
+    "pin"
+   ]
+  ],
+  "hall-south": [
+   [
+    60.2,
+    121.45,
+    "pin"
+   ],
+   [
+    53.6,
+    122.0,
+    "pin"
+   ]
+  ],
+  "hall-front": [
+   [
+    50.1,
+    105.5,
+    "seam"
+   ],
+   [
+    53.6,
+    122.0,
+    "pin"
+   ]
+  ],
+  "north-end": [
+   [
+    49.5,
+    104,
+    "seam"
+   ],
+   [
+    50.1,
+    105.5,
+    "pin"
+   ]
+  ],
+  "north-join": [
+   [
+    56.5,
+    104.1,
+    "seam"
+   ],
+   [
+    60.69,
+    102.2,
+    "pin"
+   ]
+  ],
+  "h5-north": [
+   [
+    52.0,
+    126.7,
+    "pin"
+   ],
+   [
+    58.8,
+    125.8,
+    "pin"
+   ]
+  ],
+  "h5-east": [
+   [
+    58.8,
+    125.8,
+    "pin"
+   ],
+   [
+    61.0,
+    144.9,
+    "pin"
+   ]
+  ],
+  "h5-south": [
+   [
+    61.0,
+    144.9,
+    "pin"
+   ],
+   [
+    54.4,
+    145.2,
+    "pin"
+   ]
+  ],
+  "h5-front": [
+   [
+    52.0,
+    126.7,
+    "seam"
+   ],
+   [
+    54.4,
+    145.2,
+    "pin"
+   ]
+  ],
+  "terrace-join": [
+   [
+    61.0,
+    144.9,
+    "seam"
+   ],
+   [
+    70.83,
+    142.64,
+    "pin"
+   ]
+  ],
+  "rock-foot": [
+   [
+    33.6,
+    117.0,
+    "seam"
+   ],
+   [
+    35.8,
+    114.2,
+    "seam"
+   ],
+   [
+    39.7,
+    114.4,
+    "seam"
+   ],
+   [
+    39.9,
+    120.2,
+    "seam"
+   ],
+   [
+    34.0,
+    121.4,
+    "seam"
+   ],
+   [
+    33.6,
+    117.0,
+    "seam"
+   ]
+  ],
+  "passage-front": [
+   [
+    53.6,
+    122.0,
+    "seam"
+   ],
+   [
+    52.0,
+    126.7,
+    "pin"
+   ]
+  ],
+  "passage-mouth": [
+   [
+    58.8,
+    125.8,
+    "seam"
+   ],
+   [
+    64.9,
+    116.9,
+    "pin"
+   ]
+  ]
+ },
+ "faces": [
+  {
+   "name": "north slope",
+   "at": [
+    55,
+    93
+   ],
+   "kind": "tread",
+   "tilt": true,
+   "label": "Slope above the north end of the upper row"
+  },
+  {
+   "name": "main lane",
+   "at": [
+    51.3,
+    134
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     52,
+     122,
+     2463.25
+    ],
+    [
+     52,
+     145,
+     2464.05
+    ]
+   ]
+  },
+  {
+   "name": "gate forecourt",
+   "at": [
+    52,
+    154
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     52.6,
+     145.5,
+     2464.1
+    ],
+    [
+     52.6,
+     158.4,
+     2465.45
+    ]
+   ],
+   "label": "Lane within the city gate"
+  },
+  {
+   "name": "upper lane",
+   "at": [
+    48.6,
+    137
+   ],
+   "kind": "lane",
+   "y": 2465.22
+  },
+  {
+   "name": "house yard",
+   "at": [
+    45,
+    122
+   ],
+   "kind": "lane",
+   "y": 2466.05,
+   "label": "Yard of the upper houses"
+  },
+  {
+   "name": "rock ground",
+   "at": [
+    36.5,
+    118
+   ],
+   "kind": "lane",
+   "y": 2466.0
+  },
+  {
+   "name": "north bank",
+   "at": [
+    45,
+    107
+   ],
+   "kind": "tread",
+   "tilt": true
+  },
+  {
+   "name": "upper yard",
+   "at": [
+    37,
+    138
+   ],
+   "kind": "lane",
+   "y": 2467.45,
+   "label": "Upper yard of the houses on the hill"
+  },
+  {
+   "name": "gate platform",
+   "at": [
+    47.8,
+    161
+   ],
+   "kind": "tread",
+   "slope": [
+    [
+     47,
+     153,
+     2468.5
+    ],
+    [
+     47,
+     161,
+     2469.35
+    ]
+   ],
+   "label": "Rock platform west of the gate"
+  },
+  {
+   "name": "gate landing",
+   "at": [
+    49,
+    167
+   ],
+   "kind": "lane",
+   "y": 2468.15
+  },
+  {
+   "name": "hall floor",
+   "at": [
+    54,
+    113
+   ],
+   "kind": "pad",
+   "y": 2462.9
+  },
+  {
+   "name": "second hall floor",
+   "at": [
+    55.5,
+    135
+   ],
+   "kind": "pad",
+   "y": 2463.05
+  },
+  {
+   "name": "cross passage",
+   "at": [
+    56.5,
+    123.8
+   ],
+   "kind": "lane",
+   "slope": [
+    [
+     53,
+     124,
+     2463.15
+    ],
+    [
+     61,
+     123,
+     2460.6
+    ]
+   ]
+  },
+  {
+   "name": "east terrace",
+   "at": [
+    63,
+    135
+   ],
+   "kind": "tread",
+   "slope": [
+    [
+     60,
+     104,
+     2459.8
+    ],
+    [
+     64,
+     134,
+     2461.6
+    ]
+   ],
+   "label": "Terrace below the halls"
+  },
+  {
+   "name": "south-east terrace",
+   "at": [
+    60,
+    147
+   ],
+   "kind": "tread",
+   "y": 2460.9
+  }
+ ],
+ "houses": [
+  {
+   "id": "hall",
+   "label": "Hall beside the main lane (the northern of two)",
+   "corners": [
+    [
+     50.1,
+     105.5
+    ],
+    [
+     56.5,
+     104.1
+    ],
+    [
+     60.2,
+     121.45
+    ],
+    [
+     53.6,
+     122.0
+    ]
+   ],
+   "on": {
+    "0": "hall-north",
+    "1": "hall-east",
+    "2": "hall-south"
+   },
+   "y": 2462.9,
+   "doors": [
+    {
+     "at": [
+      51.3,
+      110.2
+     ]
+    },
+    {
+     "at": [
+      52.1,
+      114.0
+     ]
+    },
+    {
+     "at": [
+      52.9,
+      118.0
+     ]
+    }
+   ],
+   "note": "walls all round stand in the scan; the three gaps in the lane front are its doorways"
+  },
+  {
+   "id": "hall2",
+   "label": "Hall beside the main lane (the southern of two)",
+   "corners": [
+    [
+     52.0,
+     126.7
+    ],
+    [
+     58.8,
+     125.8
+    ],
+    [
+     61.0,
+     144.9
+    ],
+    [
+     54.4,
+     145.2
+    ]
+   ],
+   "on": {
+    "0": "h5-north",
+    "1": "h5-east",
+    "2": "h5-south"
+   },
+   "y": 2463.05,
+   "doors": [
+    {
+     "at": [
+      52.5,
+      129.8
+     ]
+    },
+    {
+     "at": [
+      53.0,
+      133.8
+     ]
+    },
+    {
+     "at": [
+      53.7,
+      138.4
+     ]
+    }
+   ],
+   "note": "the west front in broken lengths, the south end whole; the floor is seen only in scraps at the north end and is set just below the lane (inferred)"
+  },
+  {
+   "id": "h1a",
+   "label": "Upper house, west room of the pair",
+   "corners": [
+    [
+     40.1,
+     112.35
+    ],
+    [
+     44.9,
+     111.7
+    ],
+    [
+     45.6,
+     116.55
+    ],
+    [
+     40.85,
+     117.25
+    ]
+   ],
+   "y": 2465.8,
+   "doors": [
+    {
+     "at": [
+      43,
+      116.9
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "all walls seen, the floor not: taken from the yard south of it; the doorway is filled in"
+  },
+  {
+   "id": "h1b",
+   "label": "Upper house, east room of the pair",
+   "corners": [
+    [
+     44.95,
+     111.7
+    ],
+    [
+     47.95,
+     111.15
+    ],
+    [
+     48.8,
+     115.75
+    ],
+    [
+     45.65,
+     116.5
+    ]
+   ],
+   "y": 2465.8,
+   "shared": [
+    3
+   ],
+   "doors": [
+    {
+     "at": [
+      47.2,
+      116.1
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "shares its west wall with the other room"
+  },
+  {
+   "id": "h2",
+   "label": "Upper house below the great rock",
+   "corners": [
+    [
+     33.7,
+     122.35
+    ],
+    [
+     40.2,
+     120.6
+    ],
+    [
+     41.1,
+     125.15
+    ],
+    [
+     34.4,
+     126.0
+    ]
+   ],
+   "y": 2466.2,
+   "doors": [
+    {
+     "at": [
+      37.6,
+      125.6
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "four wall heads seen; floor and doorway filled in from the ground south of it"
+  },
+  {
+   "id": "h3",
+   "label": "Upper house over the lane (north)",
+   "corners": [
+    [
+     40.2,
+     129.6
+    ],
+    [
+     45.9,
+     128.6
+    ],
+    [
+     46.8,
+     139.3
+    ],
+    [
+     41.0,
+     140.0
+    ]
+   ],
+   "on": {
+    "0": "yard-step",
+    "1": "upper-east"
+   },
+   "y": 2467.4,
+   "doors": [
+    {
+     "at": [
+      40.6,
+      135.0
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "its doorway onto the upper yard is filled in"
+  },
+  {
+   "id": "h4a",
+   "label": "Three-walled house on the upper yard",
+   "corners": [
+    [
+     41.0,
+     140.0
+    ],
+    [
+     46.8,
+     139.3
+    ],
+    [
+     47.25,
+     146.3
+    ],
+    [
+     41.0,
+     148.0
+    ]
+   ],
+   "open": [
+    3
+   ],
+   "shared": [
+    0
+   ],
+   "on": {
+    "1": "upper-east"
+   },
+   "y": 2467.9,
+   "doors": [],
+   "note": "north, east and south walls seen, none to the west: a wayrana open to the yard (inferred)"
+  },
+  {
+   "id": "h4b",
+   "label": "Upper house over the lane (south)",
+   "corners": [
+    [
+     40.1,
+     148.1
+    ],
+    [
+     46.7,
+     146.3
+    ],
+    [
+     47.6,
+     151.3
+    ],
+    [
+     40.8,
+     153.1
+    ]
+   ],
+   "on": {
+    "1": "upper-east",
+    "2": "platform-north"
+   },
+   "y": 2468.0,
+   "doors": [
+    {
+     "at": [
+      43.0,
+      147.3
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "all four walls seen; the doorway towards the three-walled house is filled in"
+  },
+  {
+   "id": "store",
+   "label": "Small store house",
+   "corners": [
+    [
+     35.5,
+     135.7
+    ],
+    [
+     39.1,
+     135.4
+    ],
+    [
+     39.5,
+     139.3
+    ],
+    [
+     35.9,
+     139.6
+    ]
+   ],
+   "y": 2467.4,
+   "doors": [
+    {
+     "at": [
+      37.5,
+      139.4
+     ],
+     "width": 0.8,
+     "evidence": "inferred"
+    }
+   ],
+   "note": "a small walled box with a division, read as a store"
+  },
+  {
+   "id": "n1",
+   "label": "Small house north of the halls",
+   "corners": [
+    [
+     49.6,
+     95.9
+    ],
+    [
+     53.1,
+     94.2
+    ],
+    [
+     55.2,
+     100.7
+    ],
+    [
+     50.9,
+     101.7
+    ]
+   ],
+   "y": 2459.6,
+   "doors": [
+    {
+     "at": [
+      54.2,
+      97.5
+     ],
+     "evidence": "inferred"
+    }
+   ],
+   "note": "north, east and south wall heads seen; the west side against the slope, the floor and the doorway are filled in"
+  }
+ ],
+ "free": [
+  {
+   "name": "lane-parapet",
+   "points": [
+    [
+     50.4,
+     126
+    ],
+    [
+     50.85,
+     137
+    ],
+    [
+     51.45,
+     145.3
+    ],
+    [
+     51.8,
+     148.6
+    ]
+   ],
+   "on": "lane-wall",
+   "toward": [
+    48,
+    137
+   ],
+   "thickness": 0.8,
+   "top": 2466.3
+  },
+  {
+   "name": "approach-wall",
+   "points": [
+    [
+     51.198,
+     159.677
+    ],
+    [
+     51.26,
+     164.7
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    48,
+    162
+   ],
+   "thickness": 1.2,
+   "top": 2470.6
+  },
+  {
+   "name": "gate-east-1",
+   "points": [
+    [
+     54.953,
+     159.349
+    ],
+    [
+     55.7,
+     157.4
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    53,
+    156
+   ],
+   "thickness": 0.9,
+   "top": 2469.8
+  },
+  {
+   "name": "gate-east-2",
+   "points": [
+    [
+     55.7,
+     157.4
+    ],
+    [
+     56.6,
+     155.1
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    53,
+    154
+   ],
+   "thickness": 0.9,
+   "top": 2468.2
+  },
+  {
+   "name": "gate-east-3",
+   "points": [
+    [
+     56.6,
+     155.1
+    ],
+    [
+     57.991,
+     151.551
+    ]
+   ],
+   "on": "ring",
+   "toward": [
+    54,
+    152
+   ],
+   "thickness": 0.9,
+   "top": 2466.4
+  },
+  {
+   "name": "terrace-gable",
+   "points": [
+    [
+     56.9,
+     103.3
+    ],
+    [
+     60.4,
+     102.3
+    ]
+   ],
+   "thickness": 0.8,
+   "top": 2462.4
+  },
+  {
+   "name": "store-yard",
+   "points": [
+    [
+     35.85,
+     139.6
+    ],
+    [
+     35.9,
+     142.6
+    ]
+   ],
+   "thickness": 0.6,
+   "top": 2468.3
+  }
+ ],
+ "stairs": [
+  {
+   "name": "yard steps",
+   "points": [
+    [
+     48.6,
+     127.0
+    ],
+    [
+     46.7,
+     125.7
+    ]
+   ],
+   "width": 1.4,
+   "foot": 2465.22,
+   "head": 2466.05,
+   "against": "both",
+   "note": "filled in: the yard of the upper houses stands 0.8 m over the lane"
+  },
+  {
+   "name": "upper yard stair",
+   "points": [
+    [
+     37.2,
+     126.4
+    ],
+    [
+     37.6,
+     129.6
+    ]
+   ],
+   "width": 1.2,
+   "foot": 2466.05,
+   "head": 2467.45,
+   "note": "filled in: no flight is seen between the two yards"
+  },
+  {
+   "name": "passage stair",
+   "points": [
+    [
+     60.8,
+     123.3
+    ],
+    [
+     54.0,
+     124.1
+    ]
+   ],
+   "width": 1.6,
+   "foot": 2460.75,
+   "head": 2463.1,
+   "against": "both",
+   "note": "filled in between the two halls"
+  },
+  {
+   "name": "upper lane steps",
+   "points": [
+    [
+     50.6,
+     151.0
+    ],
+    [
+     49.6,
+     147.8
+    ]
+   ],
+   "width": 2.0,
+   "foot": 2464.65,
+   "head": 2465.22,
+   "against": "both",
+   "note": "filled in where the upper lane comes down to the lane within the gate"
+  }
+ ],
+ "rocks": [
+  {
+   "name": "gate rock",
+   "along": [
+    "forecourt-west",
+    1
+   ],
+   "from": 0.0,
+   "to": 3.4,
+   "offsets": [
+    0.15,
+    2.8
+   ],
+   "step": 0.25,
+   "rise": 2.6,
+   "note": "the great boulder beside the gate, on its west (photograph MG2)"
+  },
+  {
+   "name": "great rock",
+   "bed": "rock ground",
+   "step": 0.3,
+   "note": "a block of granite in place, 3 m over the yards, between the upper houses"
+  }
+ ]
+}
