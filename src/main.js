@@ -276,6 +276,7 @@ const legend = document.getElementById('legend');
 fillLegend(legend);
 function toggleEvidence() {
   world.setEvidence(legend.classList.toggle('shown') ? 0.75 : 0);
+  mapDirty = true; // the minimap is a picture of the same materials
 }
 
 // What the crosshair rests on, named in the readout.
