@@ -417,6 +417,11 @@ history), **dropped**.
 | MP202 | Niches of the Plaza del Pisonay's east wall: the scan shows about 7 on the north stretch (spacing 1.4 m, sill 2429.1) and about 8 on the south (spacing 1.9 m); their count and form, from photographs or a measured drawing | pisonay plan (log 2026-12-21) | open | not built: free walls carry no openings |
 | MP203 | The west sides and doorways of the two northern houses of the compounds (round 66,44 and 73,49) and the north end of the middle wall (72..77, 30..44) | pisonay plan (log 2026-12-21) | open | doorways inferred |
 | MP204 | The stairs at the south end of the passage (x 89..97, z 69..76): the scan shows two flights, the model's OpenStreetMap stair runs elsewhere; how they connect | pisonay plan (log 2026-12-21) | open | south of the plan's ring |
+| MP210 | The fronts and doorways of the four upper-row houses of the southern quarter (u1-u4, round x 63..72, z 90..134) and of its middle row (m2-m4, m0, m1): the 2005 scan sees the gables and the back walls with their windows but no front whole. A photograph from the upper terrace, or a measured plan, would settle them | south-rows plan (log 2026-12-21) | open | doorways inferred in `sketches/south-rows.json` |
+| MP211 | The floor of the upper row (built 2454.6) and of the court behind the city wall (2450.1): seen in a few square metres or only as wall tops | south-rows plan (log 2026-12-21) | open | inferred |
+| MP212 | The south end of the lane above the narrow houses (x 85..90, z 122..132): the scan loses the ground between the lane at 2443.7 and the upper lane at 2446.2; a short stair is filled in | south-rows plan (log 2026-12-21) | open | inferred |
+| MP213 | What the five stubs of wall are that stand out from the upper terrace face into the middle row's passage every 4 m (x 70..76, z 108..128): buttresses, the remains of small rooms, or supports of steps up to the upper row | south-rows plan (log 2026-12-21) | open | built as the scan shows them |
+| MP214 | The narrow houses against the terrace face above the lane (two, 3.6 x 7 m, four windows each): whether their west side had a wall of its own against the face, and where they were entered | south-rows plan (log 2026-12-21) | open | built on the face, doorways in the facing gables inferred |
 
 ## Slopes and surface (Urubamba corridor)
 
