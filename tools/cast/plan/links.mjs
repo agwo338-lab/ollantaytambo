@@ -37,6 +37,11 @@ const areaAt = (x, z) => plans.find((p) => inRing(p.ring.points ?? p.ring, x, z)
 const areaOf = new Map(walk.pieces.map((p) => [p.id, p]));
 const segDist = (x, z, [ax, az], [bx, bz]) => { const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); return Math.hypot(x - ax - ex * t, z - az - ez * t); };
 const flights = plans.flatMap((p) => (p.stairs ?? []).map((s) => s.points));
+// What a link may not run into: the houses, the walls standing free, the monuments' walls (within half their thickness and a little).
+const monuments = readdirSync(`${SITE}monuments`).flatMap((f) => JSON.parse(readFileSync(`${SITE}monuments/${f}`, 'utf8')).chains ?? []).map((c) => c.points ?? c.line).filter(Boolean);
+const rings = plans.flatMap((p) => (p.houses ?? []).map((h) => h.ring));
+const standing = [...plans.flatMap((p) => (p.free ?? []).map((w) => ({ pts: w.points, t: Math.max(...w.offsets.map(Math.abs)) }))), ...monuments.map((pts) => ({ pts, t: 0.5 })), ...rings.map((r) => ({ pts: [...r, r[0]], t: 0.1 }))].flatMap(({ pts, t }) => pts.slice(1).map((q, i) => [pts[i], q, t]));
+const barred = (a, c, half) => { for (let k = 0, m = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.2); k <= m; k++) { const x = a[0] + ((c[0] - a[0]) * k) / m, z = a[1] + ((c[1] - a[1]) * k) / m; if (rings.some((r) => inRing(r, x, z)) || standing.some(([p, q, t]) => segDist(x, z, p, q) < half + t)) return true; } return false; };
 const doors = walk.doors.map((d) => [d.x + d.out[0] * 0.6, d.z + d.out[1] * 0.6]);
 const old = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { links: [] };
 
@@ -80,6 +85,7 @@ for (const pts of walls) {
           if ((w > 0 ? seg[1] : seg[0]) < run + 0.4 || ends < 0.8) continue;
           const uw = [u[0] * w, u[1] * w], under = floor(p, uw, n, -0.75, run, 0.5, 1, 0.3), over = floor(p, uw, [-n[0], -n[1]], run - 0.5, run + 0.25, 0.75, 1.25);
           if (!under || under.id !== lo.id || !over || over.id !== hi.id) continue;
+          if (barred([p[0] + n[0] * 0.5, p[1] + n[1] * 0.5], [p[0] + uw[0] * run + n[0] * 0.5, p[1] + uw[1] * run + n[1] * 0.5], 0.3) || barred([p[0] + uw[0] * run - n[0] * 0.9, p[1] + uw[1] * run - n[1] * 0.9], [p[0] + uw[0] * (run - 0.4) - n[0] * 0.9, p[1] + uw[1] * (run - 0.4) - n[1] * 0.9], 0.3)) continue;
           spots.push({ ...base, form: 'flying', dir: w, steps: N, run, cost: 0.9 + h * 0.8 + (field ? 0 : 2.2) });
         }
         // A flight straight through the wall: let into the ground above, else out on the ground below, else half and half.
@@ -89,6 +95,7 @@ for (const pts of walls) {
             const inT = 0.25 + (L - 0.25) * share, outT = L - inT + 0.3; // from the wall: head behind it, foot before it
             const up = floor(p, u, [-n[0], -n[1]], -half, half, 0.75, inT + 0.9), down = floor(p, u, n, -half, half, 0.5, outT + 0.9);
             if (!up || !down || up.id !== hi.id || down.id !== lo.id || Math.min(...seg) < half) continue;
+            if (barred([p[0] + n[0] * (outT + 0.8), p[1] + n[1] * (outT + 0.8)], [p[0] - n[0] * (inT + 0.8), p[1] - n[1] * (inT + 0.8)], half)) continue;
             spots.push({ ...base, form: 'flight', width: wide, inT, outT: outT, cost: 1 + h * 0.7 + k + (field ? 1.6 : 0) });
             break;
           }

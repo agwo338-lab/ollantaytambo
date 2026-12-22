@@ -127,7 +127,11 @@ layout.
   inside its ring the bake builds what the plan says and decides nothing
   (`tools/bake/llaqta/plan.mjs`; recipe and acceptance in
   `tools/cast/plan/README.md`). Fix a planned area in its sketch, never by a
-  rule or by hand in the plan. Everywhere else the
+  rule or by hand in the plan. What the plans leave cut off is joined by
+  inferred ways (`links.json`: stones let into a terrace wall, short flights),
+  and the ground worn along `ways.json`; both are drawn from a walk of the site
+  (`tools/review/walk.mjs`, to be run before a push that touches the llaqta:
+  every house reached; recipe at the end of `tools/cast/plan/README.md`). Everywhere else the
   llaqta (`tools/bake/llaqta/`) is drawn as a plan first: the
   traced lines cleaned into one planar wall network (merged, closed,
   straightened; exceptions in `features/llaqta-edits.json`), one level per

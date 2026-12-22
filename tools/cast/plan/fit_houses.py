@@ -107,7 +107,8 @@ for st in K.get('stairs', []):
     if abs(prof[-1][1]-prof[0][1]) > .3: # a flight climbs all the way: readings that fall back are levelled with their neighbours
         v = np.array([r[1] for r in prof]); sg = np.sign(v[-1]-v[0]); v = v*sg; v = (np.maximum.accumulate(v)+np.minimum.accumulate(v[::-1])[::-1])/2*sg; prof = [[r[0], round(float(y), 2)] for r, y in zip(prof, v)]
     r0, v = np.array([r[0] for r in prof]), np.array([r[1] for r in prof]) # and none so steep that a step of it is a wall
-    if len(v) > 2 and abs(v[-1]-v[0]) < STEEP*(r0[-1]-r0[0]):
+    if len(v) > 2 and v[-1] != v[0] and abs(v[-1]-v[0]) >= STEEP*(r0[-1]-r0[0]): prof = [prof[0], prof[-1]] # (steep from end to end: even steps)
+    elif len(v) > 2:
         up, dn = v.copy(), v.copy()
         for i in range(1, len(v)): d = STEEP*(r0[i]-r0[i-1]); up[i] = np.clip(up[i], up[i-1]-d, up[i-1]+d)
         for i in range(len(v)-2, -1, -1): d = STEEP*(r0[i+1]-r0[i]); dn[i] = np.clip(dn[i], dn[i+1]-d, dn[i+1]+d)

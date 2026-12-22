@@ -2,7 +2,7 @@
 // shoot.mjs, each looking down the way, so that a route can be judged as someone walking it sees it.
 //
 //   node tools/review/route.mjs <walk dir> <out.json> <name> x,z x,z [x,z ...] [--every 14]
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { args } from './lib.mjs';
 
@@ -13,6 +13,9 @@ const home = JSON.parse(readFileSync(join(dir, 'walk.json'), 'utf8')).home, X = 
 const cell = (s) => { const [x, z] = s.split(',').map(Number); let best = -1, bd = 9; for (let k = 0; k < W * H; k++) if (comp[k] === home) { const d = Math.hypot(X(k) - x, Z(k) - z); if (d < bd) { bd = d; best = k; } } if (best < 0) throw new Error(`nothing walkable within 9 m of ${s}`); return best; };
 // (Close to a wall costs more: people walk down the middle.)
 const edge = new Float32Array(W * H); for (let k = 0; k < W * H; k++) if (comp[k] === home) { let n = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (comp[k + j * W + i] !== home) n++; edge[k] = n / 49; }
+// (And round the houses, not through them.)
+const PLANS = 'data/sites/machu-picchu/plan/', inRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [p, q] = r[i], [s, t] = r[j]; if ((q > z) !== (t > z) && x < ((s - p) * (z - q)) / (t - q) + p) c = !c; } return c; };
+for (const r of readdirSync(PLANS).flatMap((f) => (JSON.parse(readFileSync(PLANS + f, 'utf8')).houses ?? []).map((h) => h.ring))) { const xs = r.map((p) => p[0]), zs = r.map((p) => p[1]); for (let z = Math.min(...zs); z < Math.max(...zs); z += C) for (let x = Math.min(...xs); x < Math.max(...xs); x += C) if (inRing(r, x, z)) edge[Math.floor((z - Z0) / C) * W + Math.floor((x - X0) / C)] = 2; }
 const path = (a, c) => {
   const D = new Float64Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), Q = []; D[a] = 0;
   const put = (d, k) => { (Q[Math.floor(d * 4)] ??= []).push(k); }; put(0, a);

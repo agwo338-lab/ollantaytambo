@@ -16,14 +16,13 @@ scan where it sees the face; a retaining wall stands on every edge between
 faces at different levels; and the hillside between the works is fitted to
 the scan's ground. Where the sources disagree the scan prevails over a
 trace, and where two traced lines stand for one wall and the scan cannot
-choose between them, rules drawn from Inca building decide. The llaqta is being redrawn area by
-area from the scan's own walls; eleven areas, 3.8 ha together, are done: most
-of the Main Plaza with the terraces east of it, the house compounds above
-those terraces, the Group of the Mortars, the Plaza del Pisonay, the stair of
-the fountains, the house rows at the southern end, the Sacred Plaza and the Torreón with
-their temples, the Intihuatana hill, and the agricultural terraces with the
-storehouses and the Guardhouse. In the current
-build, 557 of the 734 levelled faces carry a level measured by the scan.
+choose between them, rules drawn from Inca building decide. The llaqta has been redrawn area by
+area from the scan's own walls, in 23 areas, 6.5 ha together, from the
+agricultural terraces and the Guardhouse in the south to the group of the
+Sacred Rock in the north. Of their 555 levelled faces 391 carry a level
+measured by the scan; the others are inferred from the walls and faces beside
+them. Every house and nearly all of the ground can be walked to from the main
+gate.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
 
@@ -231,6 +230,14 @@ it. The ground behind the terrace, which the elevation model puts 4 to 8 m too
 low, is the scan's. The eastern foot of the fields, hidden by bushes, and the
 bedrock under the western ends of the curved flight are inferred.
 
+The remaining twelve areas close the plan: the upper houses with the main
+gate, the quarry, the lawns between the two plazas, the group of the Temple of
+the Condor with the houses below it, the Group of the Three Doorways, the
+northern compounds and lawns with the Sacred Rock, and the terraces on the
+western, eastern and north-eastern flanks. Those of the north-eastern flank and
+most of the western the scan does not see; they are inferred from the terraces
+above them.
+
 Roofs, plaster and the heads of walls the scan shows broken follow the
 evidence for Inca building in general, as elsewhere.
 
@@ -326,6 +333,33 @@ the walls, in steps of 0.2 m. In the redrawn areas a flight climbs as the scan
 measures it and runs from wall to wall where the scan shows it between two
 walls; elsewhere it is no steeper than 0.75 in rise over run and has a coursed
 side wall each side.
+
+### Ways through the llaqta
+
+The scan and the photographs show 45 stairs in the redrawn areas, a few of
+them completed by inference. They do not show how every terrace, court and
+lawn was reached: many of the walls between them are hidden, broken or
+rebuilt. The model tests the plan by walking it. From the main gate every
+patch of ground is reached that lies no more than 0.6 m above or below its
+neighbour and is not closed off by a wall. With the recorded stairs alone,
+64 % of the ground is reached.
+
+Where a terrace or court has no recorded way in, one is added, and marked as
+inferred. On the terraces it is a row of long stones let into the face of the
+retaining wall, one above another, of the kind Hiram Bingham described at the
+site in 1913.[^bingham1913] In the courts and on the lawns it is a short
+flight between side walls, set into the terrace it climbs. There are 114 of
+the first and 38 of the second. Each stands where the climb is lowest and
+nearest to the last, so that the climbs of a flight of terraces follow one
+another; which walls had such steps in 1520 is not known. With them 98 % of
+the ground and every house is reached.
+
+The ground is worn where people would have walked. The ways are the ones of
+least effort between each doorway, the gate, the fountains, the nearest open
+place and the neighbouring houses, those already used being preferred. They
+gather into two streets: one from the gate down past the fountains and north
+along the eastern side of the plazas, the other from the gate to the Sacred
+Plaza. The wear is an inference from the plan, not a record.
 
 ### Stonework
 
@@ -547,6 +581,7 @@ sheets and a few steep joints into rounded slabs.
 [^gh2]: RG72 (2014). "Domo de la Gardistoj (Maĉupikĉuo) 01". Photograph, 6 August 2014. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Domo_de_la_Gardistoj_(Ma%C4%89upik%C4%89uo)_01.jpg
 [^ts1]: Laslovarga (2017). "Machu Picchu, Peru - Laslovarga (63)". Photograph, 5 October 2017. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru_-_Laslovarga_(63).jpg
 [^mg2]: Codas (2025). "Main gate (Machu Picchu) 03". Photograph, 17 May 2025. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Main_gate_(Machu_Picchu)_03.jpg
+[^bingham1913]: Bingham, Hiram (1913). "In the Wonderland of Peru". *National Geographic Magazine* 24(4): 387–573.
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
 [^cast2009]: Center for Advanced Spatial Technologies, University of Arkansas; Cotsen Institute of Archaeology, UCLA; Instituto Nacional de Cultura (2009). Machu Picchu: Optech ILRIS-3D scans as meshes of the Principal Temple, the Intihuatana, the Temple of the Sun and other parts of the llaqta. https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/. CC BY-NC 3.0.
 [^tw1]: Savage, McKay (2012). "Peru - Machu Picchu 081 - Temple of the Three Windows". Photograph, 28 May 2012. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_081_-_Temple_of_the_Three_Windows_(7367154016).jpg

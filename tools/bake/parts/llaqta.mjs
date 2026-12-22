@@ -24,6 +24,7 @@ import { loadPlans, boulderGeometry, rockGeometry } from '../llaqta/plan.mjs';
 import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR, nearCover } from './terrain.mjs';
+import { loadWays } from '../llaqta/ways.mjs';
 
 /** The feature layers this part builds. */
 export const LLAQTA_LAYERS = ['llaqta-terraces', 'llaqta-buildings', 'llaqta-plazas', 'llaqta-cast'];
@@ -126,6 +127,7 @@ export function llaqtaParts({ area }) {
   const outcropKey = entry('outcrop', 'Granite outcrop', 'inferred', 'cast2005',
     'Where the 2005 laser scan sees the hillside steeper than earth or fill can lie (45°), over 6 m² or more clear of the masonry, or sees a slope of the works whole but nowhere as ground (the Intihuatana hill\'s east face above the Main Plaza, 55–75°, with no tread in it, no vegetation and the strongest returns of any surface), the ground is the rock itself, kept at the scan\'s surface: the granite the llaqta is built on and round (Astete, Tomo I pp. 315–316), jointed in sheets and blocks, lichened, with grass on its ledges', OUTCROP);
   // Crop state per agricultural tread (the wall below it): cut, or standing.
+  const wayKey = entry('ways', 'Worn way', 'inferred', 'cast2005', 'Where people walk: the least-cost ways between the doorways, the gate, the fountains and the open places over the reconstructed ground, worn by the count of those passing (data/sites/machu-picchu/ways.json, tools/cast/plan/ways.mjs)');
   const cutShare = P.cover.shares[0];
   const isCut = (key) => hash(`${key}#crop`) < cutShare;
   const padOf = (x, z) => plazas.find((p) => inPoly(p.ring, x, z)) ?? null;
@@ -153,6 +155,7 @@ export function llaqtaParts({ area }) {
   const grassy = (x, z, k, earth = WORN) => mix3(earth, SW, smooth((wearAt(x, z) - patchQ(1 - k)) / edge + 0.5));
   // Packed earth (a plan's face with `ground: 'earth'`: the Sacred Plaza, the
   // Torreón's floor): the bare soil with the fill's granite in it, dry and swept.
+  const TROD = scale3(LC.bareSoil, P.cover.ways[3]);
   const FILL = scale3(mix3(LC.bareSoil, P.albedo.granite, P.cover.packed[1]), P.cover.packed[0]);
   // The hillside's surfaces (../llaqta/hillside.mjs): grass, grass and
   // scrub, the granite; each mottled at a few metres.
@@ -176,6 +179,9 @@ export function llaqtaParts({ area }) {
     const k = 0.86 + 0.28 * noise(x * 0.4 + y * 0.3, z * 0.4 - y * 0.2, 12);
     return scale3(OUTCROP_ROCK, k);
   };
+  // The worn ways (data/sites/machu-picchu/ways.json): how far the feet of a
+  // day have worn the ground here, 0 .. 1, by the way's count of passing.
+  const wayAt = loadWays(P.cover.ways, noise);
   // L: the designed ground at (x, z) (../llaqta/build.mjs, designed), or null beyond the plan.
   const colour = (x, z, L, blend) => {
     const base = terrain.albedoAt(x, z, NEAR.step, true);
@@ -237,6 +243,12 @@ export function llaqtaParts({ area }) {
       fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
     }
     if (L.plan) fid = id(planKeys.get(L.plan.key));
+    // Where people walk the grass is gone, the earth trodden hard and a little pale.
+    const way = L.stair || (L.hill && L.hill.rock > 0.3) ? 0 : wayAt(x, z);
+    if (way > 0) {
+      a = mix3(a, scale3(TROD, 0.94 + 0.12 * noise(x * 0.6, z * 0.6, 26)), way);
+      if (way > 0.5) fid = id(wayKey);
+    }
     return { albedo: mix3(base, a, blend), id: fid };
   };
 
@@ -311,12 +323,13 @@ export function llaqtaParts({ area }) {
   const offStairs = (g) => {
     const q = g.getAttribute('position'), box = new THREE.Box3().setFromBufferAttribute(q);
     let cut = false;
+    const R = 1.5; // m: beside the flight the rock is cut back this far, three up to one across
     for (const st of T.stairs) {
-      if (st.box.x1 < box.min.x || st.box.x0 > box.max.x || st.box.z1 < box.min.z || st.box.z0 > box.max.z) continue;
+      if (st.box.x1 + R < box.min.x || st.box.x0 - R > box.max.x || st.box.z1 + R < box.min.z || st.box.z0 - R > box.max.z) continue;
       for (let i = 0; i < q.count; i++) {
-        const x = q.getX(i), z = q.getZ(i); if (x < st.box.x0 || x > st.box.x1 || z < st.box.z0 || z > st.box.z1) continue;
-        const c = st.line.closest(x, z); if (Math.abs(c.o) > st.w + st.sh) continue;
-        const y = st.rampAt(c.s) - 0.4; if (q.getY(i) > y) { q.setY(i, y); cut = true; }
+        const x = q.getX(i), z = q.getZ(i); if (x < st.box.x0 - R || x > st.box.x1 + R || z < st.box.z0 - R || z > st.box.z1 + R) continue;
+        const c = st.line.closest(x, z), p = st.line.at(c.s), d = Math.max(0, Math.hypot(x - p.x, z - p.z) - st.w - st.sh); if (d > R) continue;
+        const y = st.rampAt(c.s) - 0.4 + 3 * d; if (q.getY(i) > y) { q.setY(i, y); cut = true; }
       }
     }
     if (cut) g.computeVertexNormals();

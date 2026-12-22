@@ -480,8 +480,11 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const n = Math.max(1, Math.ceil((s1 - s0) / 0.1));
     for (let i = 0; i <= n; i++) {
       const s = s0 + ((s1 - s0) * i) / n, q = L.at(s), free = !cutAt(q.x, q.z);
-      if (free && !cur) cur = [s, s];
+      // (To the stair's band exactly, and a hand into its side wall: no slit stands between the two.)
+      const edgeOf = (u, v) => { for (let k = 0; k < 7; k++) { const m = (u + v) / 2, p = L.at(m); if (cutAt(p.x, p.z)) v = m; else u = m; } return u; }, d = (s1 - s0) / n;
+      if (free && !cur) cur = i ? [Math.max(0, edgeOf(s, s - d) - 0.06), s] : [s, s];
       else if (free) cur[1] = s;
+      else if (cur) cur[1] = Math.min(s1, edgeOf(s - d, s) + 0.06);
       if ((!free || i === n) && cur) { if (cur[1] - cur[0] >= 0.3) spans.push(cur); cur = null; }
     }
     c.spans = spans;
@@ -824,6 +827,13 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const segs = [];
   E.forEach((e, ei) => { if (ownerOfFace(FO[2 * ei]) !== ownerOfFace(FO[2 * ei + 1])) segs.push({ a: V[e.a], b: V[e.b], tag: { e: ei } }); });
   for (const st of stairs) for (let k = 0; k < st.ring.length; k++) segs.push({ a: st.ring[k], b: st.ring[(k + 1) % st.ring.length], tag: { stair: st.si } });
+  // (Under a side wall the ground steps from the stair's to that outside: broken along the wall's middle, or a triangle
+  // reaching from its far side into the flight stands up through the steps.)
+  for (const st of stairs) for (const sg of [-1, 1]) {
+    if (st.against.includes(sg)) continue;
+    const pts = [0, ...st.line.breaks, st.line.length].map((s) => st.line.at(s, sg * (st.w + st.sh - 0.005)));
+    for (let k = 1; k < pts.length; k++) segs.push({ a: pts[k - 1], b: pts[k], tag: { stair: st.si } });
+  }
   const mesh = meshCells({
     cells: { x0: BOX.x0, z0: BOX.z0, nx: nx - 1, nz: nz - 1, step: S, used: cellOf },
     segs, ownerAt, cellOwner: (i, j) => ownerAt(X(i) + S / 2, Z(j) + S / 2), height,
@@ -966,7 +976,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
         if (bare(t)) { r = null; continue; }
         if (r) r[1] = t; else runs.push((r = [t, t]));
       }
-      for (const [s0, s1] of runs) if (s1 - s0 >= 0.5) sides.push({ key: st.key, geometry: prism(s0, s1, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * st.sh : -w), inner: () => (sg > 0 ? w : -(w + 2 * st.sh)), step: 1, rise: 1, breaks: LX.breaks }) });
+      for (const [s0, s1] of runs) if (s1 - s0 >= 0.5) sides.push({ key: st.key, geometry: prism(s0, s1, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * st.sh : -w), inner: () => (sg > 0 ? w : -(w + 2 * st.sh)), step: st.side ? 0.25 : 1, rise: 1, breaks: LX.breaks }) });
     }
     const m = st.ramp.length - 1, y0 = st.ramp[0], rise = Math.abs(st.ramp[m] - y0), R = rise > 0.1 ? rise / Math.max(1, Math.round(rise / SP.riser)) : SP.riser; // (whole steps from end to end)
     const frame = (s, o, yy) => { const p = L.at(s, o); return [p.x, yy, p.z]; };

@@ -1586,14 +1586,14 @@
    "name": "house steps",
    "points": [
     [136.0, -52.8],
-    [134.3, -53.03]
+    [133.95, -53.08]
    ],
    "width": 1.2,
    "against": null,
    "side": 0.35,
    "profile": [
     [0.0, 2423.4],
-    [1.72, 2424.6]
+    [2.07, 2424.6]
    ],
    "note": "inferred: steps up to the house's doorway from the shelf before it, 1.2 m lower"
   }

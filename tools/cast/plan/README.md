@@ -114,7 +114,7 @@ them. Give a point where a wall turns or another meets it.
 | `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane; `slope: [[x, z, y], [x, z, y]]` gives one by two points read off the sheets, where shadow or rubble throws the fit off. `y` only where the scan sees no ground; it is then marked inferred. Optional `label` (its name in the viewer) and `ground: "earth"` (packed earth, not grass) |
 | `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, pitch?, note? }`. `pitch`: degrees, where the usual 55° cannot be (a very wide house). `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
 | `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below. Where the scan does not see one: `inferred: true`, `label`, `note`, `top` |
-| `stairs` | `{ name, points: [foot, …, head], width, against?, head?, foot?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches; `foot` with it, for a flight the scan does not see, climbs evenly between the two |
+| `stairs` | `{ name, points: [foot, …, head], width, against?, head?, foot?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `side`: the thickness of its side walls (0.6 m unless given). Ends take the level of the face beyond them; a reading that breaks the climb is dropped. `head`: the level its top step reaches; `foot` with it, for a flight the scan does not see, climbs evenly between the two |
 | `plants` | outlines where the scan's ground grid stands on bushes: the hillside is not fitted to it there |
 | `slopes` | `[[x, z, y], …]`: the hillside just outside the ring where the scan does not see it (inferred) |
 | `flank` | `[[x, z, y], …]`: points on the open slope further off (inferred), which only steer the 30 m elevation grid: for a flank the grid carries a neighbour's lift onto |
@@ -268,3 +268,20 @@ Where the scan shows nothing, fill in as an Inca builder would and mark it
 (`evidence: "inferred"`, `y`, `note`); do not leave a hole.
 `score.py <s>` (after `model-plan.mjs <s>`) says how much of all the model's
 walls lies on a scanned one, beside chance.
+
+## Ways between the areas
+
+A plan draws only the stairs the scan or a photograph shows, so finished areas
+can stand cut off from one another. After fitting an area:
+
+1. `LINKS=0 node tools/review/walk.mjs <dir>` walks the bare plans.
+2. `node tools/cast/plan/links.mjs <dir>` adds the least it takes to reach the
+   rest, into `data/sites/machu-picchu/links.json`: stones let into the wall's
+   face on the terraces, short flights elsewhere, all inferred. An entry with
+   `"hand": true` is kept by later runs; edit or add one there, not in the bake.
+3. `node tools/review/walk.mjs <dir2>` checks the result, and
+   `node tools/cast/plan/ways.mjs <dir2> --write` draws the worn ways
+   (`ways.json`), along which the bake wears the ground.
+
+A house the walk does not reach usually has its doorway on a drop: look at the
+door first, before adding a way to it.
