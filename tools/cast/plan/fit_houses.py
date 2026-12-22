@@ -78,6 +78,13 @@ for st in K.get('stairs', []):
         i = min(len(p)-2, np.searchsorted(L, s, 'right')-1); d = (p[i+1]-p[i])/(L[i+1]-L[i]); c = p[i]+d*(s-L[i]); n = np.array([-d[1], d[0]]); q = c+n*np.arange(-.6, .61, .1)[:, None]
         q = np.concatenate([q-d*.1, q, q+d*.1]); h = lo[((q[:, 1]+200)/R).astype(int), ((q[:, 0]+190)/R).astype(int)]; h = h[np.isfinite(h)]
         if len(h) > 6: prof.append([round(float(s), 2), round(float(np.median(h)), 2)])
+    if 'head' in st: # a flight climbs to its head: readings off a wall or a plant beside it break the climb and are dropped
+        q = [r for r in prof if r[1] <= st['head']+.1]; best = []
+        for r in q: best.append(max((b for b in best if b[-1][1] <= r[1]), key=len, default=[])+[r])
+        keep = max(best, key=len, default=[])
+        if len(keep) >= 2:
+            if len(keep) < len(prof): print(f"  stair {st['name']}: {len(prof)-len(keep)} of {len(prof)} readings break the climb, dropped")
+            prof = keep
     if 'head' in st: prof = [q for q in prof if q[0] < L[-1]-.55]; prof += [[round(float(L[-1])-.5, 2), prof[-1][1]], [round(float(L[-1]), 2), st['head']]] # the last steps up to the face it reaches
     o = dict(name=st['name'], points=p.tolist(), width=st['width'], against=st.get('against'), profile=prof, note=st.get('note')); out['stairs'].append(o)
     print(f"  stair {st['name']}: {L[-1]:.1f} m, {prof[0]} .. {prof[-1]}")

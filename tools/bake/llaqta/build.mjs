@@ -428,7 +428,9 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const right = [ext(0, -wb(0, -1), -0.3), ...L.breaks.map((s) => L.at(s, -wb(s, -1))), ext(L.length, -wb(L.length, -1), 0.3)];
     const ring = [...left, ...right.reverse()];
     const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
-    return { ...st, si, line: L, w, against, ring, box: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) } };
+    // (The steps' half width on a side: up to the wall it runs against, else over the side wall's face.)
+    const reach = (s, sg) => (against.includes(sg) ? Math.min(wb(s, sg), w + 0.6) + 0.06 : w + 0.05);
+    return { ...st, si, line: L, w, against, reach, ring, box: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) } };
   });
   const stairAt = (x, z, pad = 0) => stairs.find((s) => x >= s.box.x0 - pad && x <= s.box.x1 + pad && z >= s.box.z0 - pad && z <= s.box.z1 + pad && (inRing(s.ring, x, z) || (pad && ringDistance(s.ring, x, z) < pad))) ?? null;
   // Masonry spans of each chain: clear of the stairs. (A wall that runs
@@ -746,17 +748,21 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     if (st.profile) { // a plan's stair: its own profile
       const at = (s) => { const pr = st.profile; let i = 0; while (i < pr.length - 2 && s > pr[i + 1][0]) i++; const [a, ya] = pr[i], [b, yb] = pr[i + 1]; return lerp(ya, yb, Math.min(1, Math.max(0, (s - a) / (b - a)))); };
       for (let i = 0; i <= m; i++) ramp[i] = at(i * ds);
+      // (Two equal readings within a flight are a tread of it, not a landing: the slope is over a metre.)
+      st.slopeAt = (s) => { const a = Math.max(0, s - 0.5), b = Math.min(L.length, s + 0.5); return Math.abs(st.rampAt(b) - st.rampAt(a)) / (b - a); };
     }
     st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * SH + 0.15)); return levelOf(q.x, q.z); };
     st.heightAt = (x, z) => {
       const c = L.closest(x, z), y = st.rampAt(c.s), flight = st.slopeAt(c.s) > 0.02 && c.s > 0.01 && c.s < L.length - 0.01; // (past its ends no step covers the ground)
       if (Math.abs(c.o) <= st.w + SH) return flight ? y - 0.3 : y;
-      if (st.against.includes(Math.sign(c.o))) return y - 0.05;
+      if (st.against.includes(Math.sign(c.o))) return flight && Math.abs(c.o) <= st.reach(c.s, Math.sign(c.o)) + 0.3 ? y - 0.3 : y - 0.05;
       return st.outside(c.s, Math.sign(c.o));
     };
   }
   const roughOf = (x, z) => 0.03 * (noise(x * 0.9, z * 0.9, 3) - 0.5);
-  const rawHeight = (o, x, z) => (o >= 0 ? levelIn(o, x, z) + roughOf(x, z) : o === -1 ? hillside(x, z) : stairs[-2 - o].heightAt(x, z));
+  // (The last few centimetres between a stair and the wall it runs up to are the stair's.)
+  const besideStair = (o, x, z) => { const st = stairAt(x, z, 0.1); if (!st?.against.length) return null; const c = st.line.closest(x, z), q = st.line.at(c.s); return st.against.includes(Math.sign(c.o)) && faceAt(q.x, q.z)?.id === o ? st : null; };
+  const rawHeight = (o, x, z) => (o >= 0 ? besideStair(o, x, z)?.heightAt(x, z) ?? levelIn(o, x, z) + roughOf(x, z) : o === -1 ? hillside(x, z) : stairs[-2 - o].heightAt(x, z));
   const edgeW = new Float32Array(nx * nz);
   for (let k = 0; k < edgeW.length; k++) edgeW[k] = smooth(edgeD[k] / GP.edge);
   const blendAt = (x, z) => (inBox(x, z) ? bilinear(edgeW, x, z) : 0);
@@ -840,7 +846,12 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     for (const [a, b] of c.spans) {
       // (The head follows the face above it where a plan's face is tilted.)
       const headAt = (s) => { const w = wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, s))]]; if (!faces[w.hi]?.plane) return w.yHi; const q = L.at(s); return levelIn(w.hi, q.x, q.z); };
-      const top = c.yHi !== null ? (s) => headAt(s) + 0.04 : (s) => { const q = L.at(s, 0.5); return groundAt(q.x, q.z) + 0.04; };
+      const level = c.yHi !== null ? (s) => headAt(s) + 0.04 : (s) => { const q = L.at(s, 0.5); return groundAt(q.x, q.z) + 0.04; };
+      // (Where the wall carries a stair that runs up to it, its head stays under the steps.)
+      const top = (s) => {
+        const q = L.at(Math.min(L.length, Math.max(0, s)), 0.3), st = stairAt(q.x, q.z);
+        return st?.against.length ? Math.min(level(s), st.rampAt(st.line.closest(q.x, q.z).s) - 0.2) : level(s);
+      };
       const lowAt = (s) => { const p = L.at(s, -0.3), q = L.at(s, -0.9); return Math.min(groundAt(p.x, p.z), groundAt(q.x, q.z)); };
       const foot = (s) => Math.min(lowAt(s), top(s) - 0.2) - 0.45;
       const kindAt = (s) => wallEdges[c.edges[Math.min(c.edges.length - 1, Math.max(0, upper(c.S, s)))]];
@@ -909,10 +920,10 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const emit = () => {
       if (!cur || cur.s1 - cur.s0 < 0.05) return;
       const top = y0 + cur.n * R;
-      steps.push({ key: st.key, geometry: prism(Math.max(0, cur.s0 - 0.02), Math.min(L.length, cur.s1 + 0.02), { frame, foot: () => top - R - 0.5, top: () => top, outer: () => w + 0.05, inner: () => -w - 0.05, step: 2, rise: 2, breaks: L.breaks }) });
+      steps.push({ key: st.key, geometry: prism(Math.max(0, cur.s0 - 0.02), Math.min(L.length, cur.s1 + 0.02), { frame, foot: () => top - R - 0.5, top: () => top, outer: (s) => st.reach(s, 1), inner: (s) => -st.reach(s, -1), step: 2, rise: 2, breaks: L.breaks }) });
     };
     for (let i = 0; i < m; i++) {
-      const flight = Math.abs(st.ramp[i + 1] - st.ramp[i]) / st.ds > 0.02;
+      const flight = st.slopeAt((i + 0.5) * st.ds) > 0.02;
       const n = Math.round(((st.ramp[i] + st.ramp[i + 1]) / 2 - y0) / R);
       if (!flight) { emit(); cur = null; continue; }
       if (cur && cur.n === n) cur.s1 = (i + 1) * st.ds;

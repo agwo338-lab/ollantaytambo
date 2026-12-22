@@ -18,8 +18,9 @@ Done so far: `mortars` (the Main Plaza's south end and the Group of the
 Mortars), which is also the example to read, `pisonay` (the Plaza del
 Pisonay and the compounds west of it), `south-rows` (the house rows at the
 southern end), `plaza-north` (the rest of the Main Plaza's lawn and the
-terraces east of it) and `east-compounds` (the house compounds above those
-terraces).
+terraces east of it), `east-compounds` (the house compounds above those
+terraces) and `fountains` (the stair of the fountains and the long terraces
+below the high wall).
 
 ## Set up
 
@@ -110,6 +111,14 @@ its neighbours, few square metres seen).
 
 `windows`: `{ along: [line, segment], s, width, sill, head }`, `s` metres
 along that line's segment, read off an elevation of it.
+
+**Stairs between walls.** Most flights run from wall to wall. Draw the wall
+lines on both sides, a sloping face between them, and give the stair
+`against: "both"`; without it the builder adds a side wall 0.6 m wide on each
+side, which the scan rarely shows.
+
+**Small courts** (1 to 3 m across) read best on a shaded height plot of the
+cloud at 5 cm a cell. Give their levels: too little floor is seen to fit one.
 
 **Ruins.** Before drawing loose stubs, test whether they lie on one house:
 turn the view to the walls' direction and see if the fragments fall on the
