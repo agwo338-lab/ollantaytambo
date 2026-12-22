@@ -533,7 +533,8 @@ export function building({ L, depth, eave, roof, foundation, front = [], back = 
     taper: [hasBack ? LEAN.outer : 0, LEAN.outer], doors: endDoors(k), niches: clearOf(endNiches(k), fit.windows?.ends[k]), holes: [...windows, ...(fit.windows?.ends[k] ?? [])], pegs: gablePegs,
     // The building's corners are the end walls' ends.
     arris: arris && { ...arris, ends: [hasBack, true] } });
-  walls.push(...endWall(0, { x: 1, z: 0 }, 0), ...endWall(L, { x: -1, z: 0 }, 1));
+  // (`fit.noEnds`: an end whose wall is a neighbouring building's.)
+  for (const [k, x, sx] of [[0, 0, 1], [1, L, -1]]) if (!fit.noEnds?.includes(k)) walls.push(...endWall(x, { x: sx, z: 0 }, k));
 
   const runLength = L - 2 * t;
   const frontFit = (doors) => ({

@@ -55,9 +55,10 @@ for h in K.get('houses', []):
     o = dict(id=h['id'], label=h['label'], form=h.get('form', 'house'), ring=[[round(float(v), 3) for v in c] for c in RC], sides=[s[3] for s in sides], thickness=h.get('thickness', T0), doors=doors, open=h.get('open', []), tops=tops, face=fc, y=y, note=h.get('note'))
     if h.get('pillars'): o['pillars'] = h['pillars']
     if h.get('eave'): o['eave'] = h['eave']
+    if h.get('shared'): o['shared'] = h['shared'] # sides with no wall of their own: a neighbour's gable wall stands there
     # windows, read off an elevation (elev.py) as distances along a line's segment
     for q in h.get('windows', []):
-        k, i = q['along']; a, b = lines[k][0][i], lines[k][0][i+1]; p = a+(b-a)/np.hypot(*(b-a))*q['s']; j = min(range(4), key=lambda j: abs(p@sides[j][1]-sides[j][2]))
+        k, i = q['along']; a, b = named[k][i], named[k][i+1]; p = a+(b-a)/np.hypot(*(b-a))*q['s']; j = min(range(4), key=lambda j: abs(p@sides[j][1]-sides[j][2]))
         o.setdefault('windows', []).append(dict(side=j, s=round(float((p-RC[j])@sides[j][0]), 2), width=q['width'], sill=q['sill'], head=q['head']))
     out['houses'].append(o)
     print(f"  {h['id']:4s} {sz[0]:.1f} x {sz[1]:.1f} m, sides within {sp:.1f} deg, moved up to {max(np.hypot(*(a-b)) for a, b in zip(C, RC)):.2f} m; {', '.join(o['sides'])}; floor {y} ({fc}); tops {[t[1] and round(t[1]-(y or 0), 1) for t in tops]}; doors {[(d['side'], d['s'], d.get('gap'), d['evidence']) for d in doors]}")

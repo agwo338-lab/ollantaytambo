@@ -1,0 +1,1097 @@
+{
+ "sector": "east-compounds",
+ "label": "House compounds east of the Main Plaza",
+ "source": "cast2005",
+ "ring": {
+  "points": [
+   [54.8, -30.6],
+   [55.3, -31.4],
+   [56.0, -31.8],
+   [57.0, -32.6],
+   [58.744, -36.719],
+   [52.355, -48.937],
+   [58.776, -53.314],
+   [50.256, -76.048],
+   [46.002, -75.755],
+   [41.071, -83.618],
+   [41.928, -85.114],
+   [47.3, -89.1],
+   [56.2, -92.5],
+   [60.4, -88.55],
+   [67.5, -91.7],
+   [75.708, -86.035],
+   [78.08, -84.144],
+   [79.555, -81.027],
+   [82.633, -70.555],
+   [86.686, -61.074],
+   [88.738, -55.749],
+   [88.763, -47.048],
+   [91.202, -41.311],
+   [92.587, -36.198],
+   [93.053, -30.195],
+   [85.275, -26.349],
+   [84.336, -26.022],
+   [78.44, -23.313],
+   [76.55, -25.88],
+   [73.428, -24.158],
+   [67.511, -34.248],
+   [66.2, -33.6],
+   [70.504, -24.784],
+   [64.15, -23.109],
+   [62.0, -21.6],
+   [56.8, -21.8],
+   [54.7, -22.0]
+  ],
+  "seen": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.82, 0.69, 0.0, 0.81, 0.56, 0.63, 0.36, 0.54, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+  "faces": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [2447.5, 2448.8],
+   [2447.5, 2448.6],
+   null,
+   [2445.6, 2446.25],
+   [2445.3, 2446.3],
+   [2442.0, 2444.45],
+   [2441.7, 2442.65],
+   [2444.8, 2445.4],
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "lines": {
+  "west": {
+   "points": [
+    [47.3, -89.1],
+    [49.949, -82.081],
+    [53.929, -71.45],
+    [57.098, -63.145],
+    [58.734, -58.935],
+    [61.948, -50.746],
+    [65.7, -40.8]
+   ],
+   "seen": [0.96, 0.88, 0.99, 0.97, 1.0, 0.98],
+   "faces": [
+    [2448.2, 2449.6],
+    [2446.3, 2449.2],
+    [2446.2, 2449.2],
+    [2446.1, 2449.0],
+    [2446.1, 2448.9],
+    [2446.8, 2449.7]
+   ]
+  },
+  "g3": {
+   "points": [
+    [52.355, -48.937],
+    [57.439, -51.291],
+    [63.581, -39.261],
+    [58.744, -36.719]
+   ],
+   "seen": [1.0, 0.21, 0.98],
+   "faces": [
+    [2445.8, 2447.9],
+    [2446.7, 2447.7],
+    [2446.4, 2447.9]
+   ]
+  },
+  "gate": {
+   "points": [
+    [65.7, -40.8],
+    [65.206, -37.862]
+   ],
+   "seen": [null],
+   "faces": [null]
+  },
+  "great-n": {
+   "points": [
+    [65.206, -37.862],
+    [67.511, -34.248]
+   ],
+   "seen": [0.93],
+   "faces": [
+    [2445.7, 2448.6]
+   ]
+  },
+  "pass-w": {
+   "points": [
+    [63.581, -39.261],
+    [66.2, -33.6]
+   ],
+   "seen": [null],
+   "faces": [null]
+  },
+  "lane-mouth": {
+   "points": [
+    [63.581, -39.261],
+    [65.7, -40.8]
+   ],
+   "seen": [null],
+   "faces": [null]
+  },
+  "b-east": {
+   "points": [
+    [67.5, -91.7],
+    [71.53, -79.9],
+    [71.865, -77.838],
+    [75.599, -66.828],
+    [76.684, -64.184],
+    [80.325, -53.283]
+   ],
+   "seen": [0.0, 0.0, 0.83, 0.0, 0.82],
+   "faces": [
+    null,
+    null,
+    [2448.45, 2449.6],
+    null,
+    [2448.5, 2449.4]
+   ]
+  },
+  "lane-s": {
+   "points": [
+    [80.325, -53.283],
+    [88.742, -54.412]
+   ],
+   "seen": [null],
+   "faces": [null]
+  }
+ },
+ "levels": [
+  {
+   "name": "ledge lane",
+   "kind": "lane",
+   "at": [55.5, -66],
+   "area": 172.1,
+   "y": 2446.0,
+   "evidence": "inferred",
+   "seen": 32.3,
+   "p10": 2445.85,
+   "p90": 2446.25
+  },
+  {
+   "name": "courts and yards",
+   "kind": "lane",
+   "at": [72, -30],
+   "area": 1433.7,
+   "y": 2446.3,
+   "evidence": "measured",
+   "seen": 54.6,
+   "p10": 2448.85,
+   "p90": 2449.25,
+   "plane": {
+    "x": 68.0,
+    "z": -55.0,
+    "y": 2446.3,
+    "gx": 0.0,
+    "gz": -0.012
+   }
+  },
+  {
+   "name": "east lane",
+   "kind": "lane",
+   "at": [77, -72],
+   "area": 288.5,
+   "y": 2447.05,
+   "evidence": "measured",
+   "seen": 23.6,
+   "p10": 2447.65,
+   "p90": 2447.85,
+   "plane": {
+    "x": 81.5,
+    "z": -69.0,
+    "y": 2447.05,
+    "gx": -0.01081,
+    "gz": -0.04754
+   }
+  },
+  {
+   "name": "house floor behind the plaza terraces",
+   "kind": "pad",
+   "at": [57, -42],
+   "area": 74.0,
+   "y": 2445.2,
+   "evidence": "inferred",
+   "seen": 3.5,
+   "p10": 2447.65,
+   "p90": 2447.85
+  },
+  {
+   "name": "stair passage",
+   "kind": "lane",
+   "at": [65.0, -36.5],
+   "area": 7.8,
+   "y": 2444.4,
+   "evidence": "inferred"
+  },
+  {
+   "name": "platform west of the stair head",
+   "kind": "tread",
+   "at": [60, -24.5],
+   "area": 177.3,
+   "y": 2443.55,
+   "evidence": "inferred",
+   "seen": 37.4,
+   "p10": 2443.35,
+   "p90": 2443.65
+  }
+ ],
+ "houses": [
+  {
+   "id": "w0",
+   "label": "Gabled house on the plaza terraces, five windows over the plaza",
+   "form": "house",
+   "ring": [
+    [40.948, -83.869],
+    [44.389, -85.997],
+    [49.461, -77.799],
+    [46.02, -75.67]
+   ],
+   "sides": [
+    "outer face",
+    "sketch",
+    "outer face",
+    "on ring"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 4.58,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2450.15, 2451.05],
+    [2448.75, 2449.45],
+    [2450.25, 2451.15],
+    [2448.55, 2448.87]
+   ],
+   "face": "ledge lane",
+   "y": 2446.0,
+   "note": "the west wall with its five windows and both gable stubs are seen; the lane side and its doorway are filled in",
+   "eave": 2.6,
+   "windows": [
+    {
+     "side": 3,
+     "s": 1.28,
+     "width": 0.4,
+     "sill": 2447.1,
+     "head": 2448.0
+    },
+    {
+     "side": 3,
+     "s": 3.03,
+     "width": 0.4,
+     "sill": 2447.1,
+     "head": 2448.0
+    },
+    {
+     "side": 3,
+     "s": 4.78,
+     "width": 0.4,
+     "sill": 2447.1,
+     "head": 2448.0
+    },
+    {
+     "side": 3,
+     "s": 6.48,
+     "width": 0.4,
+     "sill": 2447.1,
+     "head": 2448.0
+    },
+    {
+     "side": 3,
+     "s": 8.23,
+     "width": 0.4,
+     "sill": 2447.1,
+     "head": 2448.0
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "label": "House at the north end of the western compounds",
+   "form": "house",
+   "ring": [
+    [47.279, -89.21],
+    [56.38, -92.594],
+    [58.979, -85.604],
+    [49.878, -82.219]
+   ],
+   "sides": [
+    "outer face",
+    "inner face",
+    "outer face",
+    "on west"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 2,
+     "s": 6.02,
+     "width": null,
+     "evidence": "measured",
+     "gap": 3.86
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2449.15, 2449.65],
+    [2449.85, 2449.95],
+    [2449.25, 2449.85],
+    [2449.65, 2449.65]
+   ],
+   "face": "courts and yards",
+   "y": 2446.5,
+   "note": "all four walls stand with level heads: gables built, or it may have had a hipped roof (MP215)",
+   "eave": 2.9
+  },
+  {
+   "id": "w1",
+   "label": "Gabled house along the ledge lane, north of the entrance",
+   "form": "house",
+   "ring": [
+    [50.585, -80.222],
+    [53.855, -81.492],
+    [57.135, -73.045],
+    [53.865, -71.776]
+   ],
+   "sides": [
+    "outer face",
+    "inner face",
+    "outer face",
+    "on west"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 6.21,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 1,
+     "s": 6.95,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2451.05, 2451.75],
+    [2449.15, 2449.41],
+    [2449.3, 2451.09],
+    [2449.25, 2449.45]
+   ],
+   "face": "courts and yards",
+   "y": 2446.4,
+   "note": "the gable walls are seen; the court front and its two doorways are filled in",
+   "eave": 2.4
+  },
+  {
+   "id": "w2a",
+   "label": "Small gabled room north of the court entrance",
+   "form": "house",
+   "ring": [
+    [53.775, -71.731],
+    [57.322, -73.148],
+    [59.292, -68.216],
+    [55.745, -66.799]
+   ],
+   "sides": [
+    "outer face",
+    "sketch",
+    "outer face",
+    "on west"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 3.79,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2451.2, 2451.85],
+    [2450.25, 2450.25],
+    [2449.8, 2451.85],
+    [2449.25, 2449.75]
+   ],
+   "face": "courts and yards",
+   "y": 2446.4,
+   "note": "gable on the south seen; its north gable is the cross wall shared with the house to the north; doorway filled in",
+   "eave": 2.4,
+   "shared": [0]
+  },
+  {
+   "id": "w2b",
+   "label": "Small gabled room south of the court entrance",
+   "form": "house",
+   "ring": [
+    [57.11, -63.098],
+    [60.7, -64.505],
+    [62.214, -60.642],
+    [58.624, -59.235]
+   ],
+   "sides": [
+    "outer face",
+    "sketch",
+    "outer face",
+    "on west"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 2.27,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2449.05, 2451.55],
+    [null, null],
+    [2449.05, 2451.65],
+    [2449.05, 2449.05]
+   ],
+   "face": "courts and yards",
+   "y": 2446.4,
+   "note": "gable on the north seen; its south gable is the cross wall shared with the house to the south; doorway filled in",
+   "eave": 2.4
+  },
+  {
+   "id": "w3",
+   "label": "Gabled house along the ledge lane, south court",
+   "form": "house",
+   "ring": [
+    [58.586, -59.189],
+    [61.857, -60.509],
+    [65.27, -52.053],
+    [61.999, -50.733]
+   ],
+   "sides": [
+    "outer face",
+    "inner face",
+    "outer face",
+    "on west"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 2.38,
+     "width": null,
+     "evidence": "inferred"
+    },
+    {
+     "side": 1,
+     "s": 6.69,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2451.25, 2451.75],
+    [2449.05, 2450.25],
+    [2449.05, 2451.35],
+    [2448.95, 2449.25]
+   ],
+   "face": "courts and yards",
+   "y": 2446.35,
+   "note": "the gable walls are seen; the court front and its doorways are filled in",
+   "eave": 2.4,
+   "shared": [0]
+  },
+  {
+   "id": "n3",
+   "label": "House of the northern compound, three doorways to the court",
+   "form": "house",
+   "ring": [
+    [60.403, -88.573],
+    [67.419, -91.265],
+    [71.801, -79.844],
+    [64.784, -77.152]
+   ],
+   "sides": [
+    "outer face",
+    "on b-east",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 8.73,
+     "width": 1.3,
+     "evidence": "measured",
+     "gap": 1.82
+    },
+    {
+     "side": 3,
+     "s": 5.76,
+     "width": 1.1,
+     "evidence": "measured",
+     "gap": 1.97
+    },
+    {
+     "side": 3,
+     "s": 2.47,
+     "width": 1.1,
+     "evidence": "measured",
+     "gap": 0.96
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2449.65, 2449.65],
+    [2449.65, 2449.75],
+    [2449.65, 2449.75],
+    [2449.25, 2449.65]
+   ],
+   "face": "courts and yards",
+   "y": 2446.8,
+   "note": "walls level-headed all round: gables built (MP215)",
+   "eave": 2.8
+  },
+  {
+   "id": "n4",
+   "label": "House of the middle compound, three doorways to the court",
+   "form": "house",
+   "ring": [
+    [65.231, -75.333],
+    [71.766, -77.719],
+    [75.707, -66.923],
+    [69.172, -64.537]
+   ],
+   "sides": [
+    "outer face",
+    "on b-east",
+    "outer face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 8.43,
+     "width": 1.2,
+     "evidence": "measured",
+     "gap": 1.57
+    },
+    {
+     "side": 3,
+     "s": 5.81,
+     "width": 1.2,
+     "evidence": "measured",
+     "gap": 2.79
+    },
+    {
+     "side": 3,
+     "s": 2.45,
+     "width": 1.2,
+     "evidence": "measured",
+     "gap": 2.29
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2449.65, 2449.75],
+    [2449.65, 2449.75],
+    [2449.35, 2449.51],
+    [2449.15, 2449.55]
+   ],
+   "face": "courts and yards",
+   "y": 2446.75,
+   "note": "walls level-headed all round: gables built (MP215)",
+   "eave": 2.8
+  },
+  {
+   "id": "h5",
+   "label": "House of the southern compound, doorways to the court",
+   "form": "house",
+   "ring": [
+    [70.626, -62.122],
+    [76.704, -64.145],
+    [80.281, -53.392],
+    [74.203, -51.37]
+   ],
+   "sides": [
+    "inner face",
+    "on b-east",
+    "outer face",
+    "sketch"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 8.19,
+     "width": 1.2,
+     "evidence": "measured",
+     "gap": 1.9
+    },
+    {
+     "side": 3,
+     "s": 5.37,
+     "width": 1.2,
+     "evidence": "inferred"
+    },
+    {
+     "side": 3,
+     "s": 2.21,
+     "width": 1.2,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2449.45, 2449.55],
+    [2449.45, 2449.55],
+    [2449.25, 2449.25],
+    [2449.35, 2449.45]
+   ],
+   "face": "courts and yards",
+   "y": 2446.6,
+   "note": "one doorway seen; two filled in to match the houses to the north; walls level-headed: gables built (MP215)",
+   "eave": 2.7
+  },
+  {
+   "id": "g4",
+   "label": "Gabled house at the head of the stair passage",
+   "form": "house",
+   "ring": [
+    [62.961, -47.748],
+    [72.4, -51.651],
+    [75.295, -44.652],
+    [65.856, -40.749]
+   ],
+   "sides": [
+    "outer face",
+    "outer face",
+    "outer face",
+    "on west"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 0,
+     "s": 3.44,
+     "width": 1.4,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2449.05, 2449.95],
+    [2451.75, 2452.85],
+    [2449.15, 2449.35],
+    [2451.75, 2452.15]
+   ],
+   "face": "courts and yards",
+   "y": 2446.4,
+   "note": "both gable walls and the niches are seen; the north front is broken and its doorway is filled in",
+   "eave": 2.7
+  },
+  {
+   "id": "g2",
+   "label": "House with two doorways to the south court",
+   "form": "house",
+   "ring": [
+    [65.59, -37.647],
+    [75.704, -43.261],
+    [79.516, -36.394],
+    [69.402, -30.78]
+   ],
+   "sides": [
+    "inner face",
+    "inner face",
+    "outer face",
+    "on great-n"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 2,
+     "s": 7.22,
+     "width": 1.2,
+     "evidence": "measured",
+     "gap": 1.26
+    },
+    {
+     "side": 2,
+     "s": 2.99,
+     "width": 1.2,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2448.95, 2449.05],
+    [2449.55, 2449.65],
+    [2448.25, 2449.25],
+    [2449.15, 2449.15]
+   ],
+   "face": "courts and yards",
+   "y": 2446.0,
+   "note": "level heads on all four walls: gables built (MP215)",
+   "eave": 3.0
+  },
+  {
+   "id": "g1",
+   "label": "Gabled house with three windows over the terraces",
+   "form": "house",
+   "ring": [
+    [74.001, -27.764],
+    [81.515, -31.315],
+    [84.054, -25.943],
+    [76.54, -22.392]
+   ],
+   "sides": [
+    "outer face",
+    "outer face",
+    "on ring",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 0,
+     "s": 4.18,
+     "width": null,
+     "evidence": "measured",
+     "gap": 2.86
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2448.35, 2448.95],
+    [2450.25, 2451.75],
+    [2448.35, 2448.75],
+    [2450.05, 2451.45]
+   ],
+   "face": "courts and yards",
+   "y": 2446.0,
+   "note": "the windows are through the south wall; the north doorway is read from the gap in the wall heads",
+   "eave": 2.4,
+   "windows": [
+    {
+     "side": 2,
+     "s": 1.81,
+     "width": 0.45,
+     "sill": 2446.6,
+     "head": 2447.6
+    },
+    {
+     "side": 2,
+     "s": 4.01,
+     "width": 0.45,
+     "sill": 2446.6,
+     "head": 2447.6
+    },
+    {
+     "side": 2,
+     "s": 5.96,
+     "width": 0.45,
+     "sill": 2446.6,
+     "head": 2447.6
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "label": "Small gabled house east of the south court",
+   "form": "house",
+   "ring": [
+    [77.467, -43.782],
+    [83.077, -46.343],
+    [84.851, -42.455],
+    [79.241, -39.895]
+   ],
+   "sides": [
+    "inner face",
+    "outer face",
+    "inner face",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 2,
+     "s": 3.16,
+     "width": null,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2448.85, 2448.95],
+    [2450.35, 2451.35],
+    [2449.35, 2449.75],
+    [2450.35, 2451.35]
+   ],
+   "face": "courts and yards",
+   "y": 2446.1,
+   "note": "both gables stand; the south side is not seen and its doorway is filled in",
+   "eave": 2.5
+  },
+  {
+   "id": "g3",
+   "label": "Three-windowed house behind the plaza terraces",
+   "form": "house",
+   "ring": [
+    [52.443, -48.958],
+    [57.377, -51.458],
+    [63.568, -39.24],
+    [58.635, -36.74]
+   ],
+   "sides": [
+    "outer face",
+    "on g3",
+    "outer face",
+    "on ring"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 1,
+     "s": 5.65,
+     "width": 1.1,
+     "evidence": "inferred"
+    },
+    {
+     "side": 1,
+     "s": 11.46,
+     "width": 1.1,
+     "evidence": "inferred"
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2447.95, 2447.95],
+    [2447.75, 2448.05],
+    [2447.95, 2448.05],
+    [2447.75, 2447.95]
+   ],
+   "face": "house floor behind the plaza terraces",
+   "y": 2445.2,
+   "note": "the windows are seen; the floor is 1.0 m below their sills; doorways to the lane are read from the gaps in the east wall heads; level heads: gables built (MP215)",
+   "eave": 2.9,
+   "windows": [
+    {
+     "side": 3,
+     "s": 3.03,
+     "width": 0.4,
+     "sill": 2446.2,
+     "head": 2447.2
+    },
+    {
+     "side": 3,
+     "s": 6.68,
+     "width": 0.4,
+     "sill": 2446.2,
+     "head": 2447.2
+    },
+    {
+     "side": 3,
+     "s": 10.33,
+     "width": 0.4,
+     "sill": 2446.2,
+     "head": 2447.2
+    }
+   ]
+  }
+ ],
+ "free": [
+  {
+   "name": "corner-fill-face",
+   "points": [
+    [78.44, -23.45],
+    [76.406, -26.214],
+    [73.577, -24.212]
+   ],
+   "offsets": [-0.2, 0.2],
+   "top": 2447.75,
+   "seen": 0.0
+  },
+  {
+   "name": "ledge-wall-entrance-n",
+   "points": [
+    [55.724, -66.748],
+    [56.056, -65.876]
+   ],
+   "offsets": [0.0, 0.8],
+   "top": 2449.4,
+   "seen": 1.0
+  },
+  {
+   "name": "ledge-wall-entrance-s",
+   "points": [
+    [56.463, -64.81],
+    [57.098, -63.146]
+   ],
+   "offsets": [0.0, 0.8],
+   "top": 2449.2,
+   "seen": 1.0
+  },
+  {
+   "name": "cross-wall-north",
+   "points": [
+    [57.612, -72.568],
+    [64.071, -75.12]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2450.25,
+   "seen": 0.58
+  },
+  {
+   "name": "cross-wall-south",
+   "points": [
+    [62.315, -60.61],
+    [68.207, -62.742]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2450.35,
+   "seen": 0.7
+  },
+  {
+   "name": "court-east-north",
+   "points": [
+    [62.229, -78.037],
+    [64.19, -72.355]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2450.2,
+   "seen": 0.93
+  },
+  {
+   "name": "court-east-middle",
+   "points": [
+    [66.827, -64.934],
+    [68.941, -59.424]
+   ],
+   "offsets": [-0.45, 0.45],
+   "top": 2450.2,
+   "seen": 0.68
+  },
+  {
+   "name": "wall-north-of-small-house",
+   "points": [
+    [76.847, -46.625],
+    [81.662, -48.593]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2449.4,
+   "seen": 0.46
+  },
+  {
+   "name": "southeast-room-west",
+   "points": [
+    [84.644, -33.234],
+    [86.059, -30.531]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2448.4,
+   "seen": 0.79
+  },
+  {
+   "name": "southeast-room-south",
+   "points": [
+    [86.199, -30.577],
+    [89.683, -31.929]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2448.2,
+   "seen": 0.64
+  },
+  {
+   "name": "east-ruin-wall",
+   "points": [
+    [86.118, -40.364],
+    [89.039, -41.76]
+   ],
+   "offsets": [-0.4, 0.4],
+   "top": 2448.6,
+   "seen": 0.62
+  },
+  {
+   "name": "passage-wall",
+   "points": [
+    [63.581, -39.261],
+    [66.2, -33.6]
+   ],
+   "offsets": [0.0, 0.9],
+   "top": 2445.6,
+   "seen": 1.0
+  },
+  {
+   "name": "southwest-wall",
+   "points": [
+    [61.022, -29.316],
+    [65.696, -34.459]
+   ],
+   "offsets": [-0.5, 0.5],
+   "top": 2446.4,
+   "seen": 0.92
+  }
+ ],
+ "stairs": [
+  {
+   "name": "passage-stair",
+   "points": [
+    [66.85, -33.85],
+    [64.4, -39.5]
+   ],
+   "width": 1.3,
+   "against": null,
+   "profile": [
+    [0.0, 2444.05],
+    [0.5, 2444.35],
+    [1.0, 2444.55],
+    [1.5, 2444.45],
+    [2.0, 2444.65],
+    [2.5, 2444.65],
+    [3.0, 2446.55],
+    [3.5, 2447.15],
+    [4.0, 2447.15],
+    [4.5, 2445.65],
+    [5.66, 2445.65],
+    [6.16, 2446.0]
+   ],
+   "note": "steps seen in part between the great wall and the passage wall"
+  }
+ ],
+ "rocks": [],
+ "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
+}

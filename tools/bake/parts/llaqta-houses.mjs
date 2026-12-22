@@ -393,6 +393,8 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
     const spacing = B.niche.spacing;
     const fit = {
       backNiches: Math.max(1, Math.floor(run / spacing)), endNiches: r.depth - 2 * t > 4 ? 2 : 1, frontNiches: true, gablePegs: true, legs: false, endDoors, windows: holes,
+      // A side the plan shares with a neighbour's gable wall has no wall of its own.
+      noEnds: (h?.shared ?? []).map((k) => (k === p.side.end0 ? 0 : k === p.side.end1 ? 1 : null)),
     };
     const spec = { L: r.L, depth: r.depth, thickness: t, eave: h ? p.eave : B.wall.eave, roof: 'gable', pitch: B.roof.pitch * DEG, front, back: { doors: backDoors }, fit, dims: DIMS, use: 'house' };
     if (kind === 'wayrana') { fit.open = ['front']; spec.front = []; }
