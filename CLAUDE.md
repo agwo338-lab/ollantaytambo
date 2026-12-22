@@ -54,8 +54,13 @@ layout.
   disposes of them beyond 6 km. Nothing of that may block a frame: an
   arriving group is set up in 4 ms slices, its images and bounds trees in
   workers, its uploads and the minimap's redraw a few megabytes a frame, and
-  every shader variant is compiled at the start and kept
-  (`src/render/programs.js`; add a new surface to `VARIANTS`); check with
+  every shader variant is compiled during the first download and kept
+  (`src/render/programs.js`; add a new surface to `VARIANTS`; draw into
+  textures through `screenTarget`, or three.js compiles a second program).
+  Files are fetched in a worker (`src/files.js`), the first ones started by
+  the built page itself (`tools/early.mjs`; the dev server goes without).
+  Bounds trees are indirect: the index keeps the export's order. Check
+  loading with `tools/review/load.mjs` and arriving with
   `tools/review/arrive.mjs`; the active site (the
   tile under the camera) drives the name, labels, Q fallback, minimap and
   readout. The baked material lowers every vertex by the Earth's curvature

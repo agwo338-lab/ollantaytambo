@@ -82,6 +82,7 @@ drawn from above, and widens while you fly.
 | `src/shared/` | Code used by both the bake and the browser: the site registry and scene frames (`config.js`), solar position, sky, parameter and source registries (site-specific parameters in `params/sites/<site>/`), feature schema |
 | `src/player/` | Player physics (pure, tested) and DOM input |
 | `src/world.js` | The scenes the viewer draws: a site, or a region's members placed in its frame with the corridor terrain; streaming of groups by distance |
+| `src/files.js`, `src/fetchWorker.js` | The scenes' files, fetched in a worker; `tools/early.mjs` (a Vite plugin) has the built page start the first ones before the program has loaded |
 | `src/render/` | Baked-scene shader, sky dome, evidence overlay, `#stats` readout |
 | `src/map/` | The map (M): base images, places, roads and sites |
 | `tools/fetch-dem.mjs` | Downloads the DEM tile and resamples it to `data/sites/<site>/terrain/` (or a region's corridor grid to `data/regions/<region>/terrain/`) |
