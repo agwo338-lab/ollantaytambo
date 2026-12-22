@@ -2915,13 +2915,13 @@
    "at": [56.5, 163.5],
    "area": 166.7,
    "plane": {
-    "x": 56.5,
-    "z": 162.0,
-    "y": 2462.75,
-    "gx": -0.26393,
-    "gz": 0.60328
+    "x": 52.8,
+    "z": 165.3,
+    "y": 2467.275,
+    "gx": 0.0,
+    "gz": 0.32018
    },
-   "y": 2462.75,
+   "y": 2467.27,
    "evidence": "measured"
   },
   {
@@ -3913,5 +3913,6 @@
  "free": [],
  "stairs": [],
  "rocks": [],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }
