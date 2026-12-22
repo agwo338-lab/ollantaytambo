@@ -201,7 +201,8 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
     const e = { x: (q.x - o.x) / l, z: (q.z - o.z) / l }, d = { x: -e.z, z: e.x }, u0 = dot(o, e), v0 = dot(o, d);
     const mid = (k) => { const g = h.tops?.[k]?.[0]; return Number.isFinite(g) ? g - h.y : 0; };
     return { fixed: h, area: a, fl: { y: h.y }, r: withSize({ e, d, u0, u1: u0 + L, v0, v1: v0 + depth }), side: { back, front: f, end0: (back + 3) % 4, end1: (back + 1) % 4 },
-      eave: Math.min(3.2, Math.max(B.wall.eave, mid(back), mid(f))) };
+      // A sketch may give the eave, read off the gables' shoulders; else the walls' tops, no lower than the wall's own.
+      eave: h.eave ?? Math.min(3.2, Math.max(B.wall.eave, mid(back), mid(f))) };
   }));
 
   // --- Clear the ground ----------------------------------------------------------

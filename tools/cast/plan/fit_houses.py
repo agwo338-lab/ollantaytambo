@@ -54,6 +54,7 @@ for h in K.get('houses', []):
     tops = [heads(RC[i], RC[(i+1) % 4], .9, mid) for i in range(4)]; fc = faceAt(*mid); y = h.get('y') or next((f['y'] for f in F if f['name'] == fc), None)
     o = dict(id=h['id'], label=h['label'], form=h.get('form', 'house'), ring=[[round(float(v), 3) for v in c] for c in RC], sides=[s[3] for s in sides], thickness=h.get('thickness', T0), doors=doors, open=h.get('open', []), tops=tops, face=fc, y=y, note=h.get('note'))
     if h.get('pillars'): o['pillars'] = h['pillars']
+    if h.get('eave'): o['eave'] = h['eave']
     # windows, read off an elevation (elev.py) as distances along a line's segment
     for q in h.get('windows', []):
         k, i = q['along']; a, b = lines[k][0][i], lines[k][0][i+1]; p = a+(b-a)/np.hypot(*(b-a))*q['s']; j = min(range(4), key=lambda j: abs(p@sides[j][1]-sides[j][2]))
