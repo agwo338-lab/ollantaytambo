@@ -183,7 +183,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       const f = faces.find((g) => g.inside(l.at.x, l.at.z));
       if (!f?.planned) { console.warn(`${log}: ${l.key}: no face of the plan at ${l.at.x}, ${l.at.z}`); continue; }
       if (f.plan) console.warn(`${log}: ${l.key} lies in the same face as ${f.plan.key}`);
-      Object.assign(f, { plan: l, forced: l.y, plane: l.plane ? planeAt(l) : null, level: true, rock: false, kind: l.kind === 'plaza' && f.plaza ? 'plaza' : l.kind === 'pad' ? 'floor' : l.kind === 'lane' ? 'lane' : 'tread' });
+      Object.assign(f, { plan: l, forced: l.y, plane: l.plane || l.along ? planeAt(l) : null, level: true, rock: false, kind: l.kind === 'plaza' && f.plaza ? 'plaza' : l.kind === 'pad' ? 'floor' : l.kind === 'lane' ? 'lane' : 'tread' });
     }
     return { faces, levels: solveLevels(faces, N, { profiles: edgeProfiles(N), weight, P: FP }) };
   };
