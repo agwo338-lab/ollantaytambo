@@ -37,7 +37,7 @@ import { TONEMAP_GLSL } from './tonemap.js';
 import { ROADS } from '../shared/params/roads.js';
 import { TOWN } from '../shared/params/town.js';
 import { STONE_SIZE, STONE_SLOPE, WARMTH } from './stones.js';
-import { S_UNIT } from '../shared/masonry.js';
+import { FIT, S_UNIT } from '../shared/masonry.js';
 import { MP_MASONRY } from '../shared/params/sites/machu-picchu/masonry.js';
 import { values } from '../shared/params/schema.js';
 import { stoneMap } from './stoneMap.js';
@@ -181,6 +181,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       uniform vec4 siteFrame;
       uniform float curvature;
       flat varying int vFeature;
+      #if SURFACE == 3
+      uniform sampler2D featureColors;
+      varying vec2 vKind;        // the shares of sward and of rock: the ground goes over from one to the other, not a triangle at a time
+      #endif
       varying vec3 vAlbedo;
       varying vec4 vIrradiance;
       varying vec2 vSunUv;
@@ -206,12 +210,16 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #if SURFACE == 1 || SURFACE == 5
         vFacing = facing.xy;
         vec4 f = floor(facing * 65535.0 + 0.5);
-        float k = floor(f.y / 1600.0);
-        vWall = vec4(f.x * ${S_UNIT}, (f.y - 1600.0 * k) * 0.01, f.zw * ${S_UNIT});
+        float fy = f.y - ${FIT}.0, k = fy < 0.0 ? 0.0 : floor(fy / 1600.0) + 1.0;
+        vWall = vec4(f.x * ${S_UNIT}, (k > 0.0 ? fy - 1600.0 * (k - 1.0) : f.y) * 0.01, f.zw * ${S_UNIT});
         vFit = 0.25 * k;
         vNose = f.y * ${S_UNIT};
         #endif
         vFeature = int(feature + 0.5);
+        #if SURFACE == 3
+        int fw = textureSize(featureColors, 0).x, kind = int(texelFetch(featureColors, ivec2(vFeature % fw, vFeature / fw), 0).a * 255.0 + 0.5);
+        vKind = vec2(kind == 7 ? 1.0 : 0.0, kind == 9 ? 1.0 : 0.0);
+        #endif
         vec4 world = modelMatrix * vec4(position, 1.0);
         // The site's own coordinates, for its patterns and sun texture.
         vec3 local = vec3((world.x - siteFrame.x) * siteFrame.z, world.y, world.z - siteFrame.y);
@@ -273,6 +281,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #endif
       uniform sampler2D sunMap, featureColors, noiseMap;
       uniform float sunTexel;
+      #if SURFACE == 3
+      varying vec2 vKind;
+      #endif
       flat varying int vFeature;
       varying vec3 vAlbedo;
       varying vec4 vIrradiance;
@@ -917,8 +928,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = 0.5 * dot(b * f1 * 0.4 + t * 1.1 + l * 1.3, sunDir.xz);
         return albedo * hue * max(0.35, 1.0 + 0.25 * b.y * f1 + 0.8 * t.x + 1.1 * l.x);
       }
-      vec3 earth(vec3 albedo, vec2 xz, float px, float stony, out float tilt) { // px: metres per pixel
-        if (stony == 0.0) return turf(albedo, xz, px, tilt);
+      vec3 stonyEarth(vec3 albedo, vec2 xz, float px, float stony, out float tilt) { // px: metres per pixel
         float broad = 1.0 + 0.2 * (vnoise(xz * 0.3) + 0.5 * vnoise(xz * 1.1 + 3.0) + 0.25 * vnoise(xz * 0.07 + 8.0) - 0.875);
         vec3 hue = mix(vec3(1.0), vec3(1.05, 0.98, 0.9), smoothstep(0.35, 0.75, vnoise(xz * 0.18 + 21.0)) * stony);
         hue = mix(hue, vec3(0.96, 0.98, 1.02), smoothstep(0.5, 0.85, vnoise(xz * 0.25 + 33.0)) * stony);
@@ -944,6 +954,16 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // Cast shadows of the stones take the sun (n·S + tilt clamps at 0).
         tilt = mix(-2.0, tilt, shade);
         return c;
+      }
+      // Trodden, stony earth (stony 1) or short grass (0), and one worn into the other.
+      vec3 earth(vec3 albedo, vec2 xz, float px, float stony, out float tilt) {
+        if (stony <= 0.0) return turf(albedo, xz, px, tilt);
+        vec3 c = stonyEarth(albedo, xz, px, 1.0, tilt);
+        if (stony >= 1.0) return c;
+        float t;
+        vec3 g = turf(albedo, xz, px, t);
+        tilt = mix(t, tilt, stony);
+        return mix(g, c, stony);
       }
       // Ground of the valley and its slopes. The gullies and spurs are in the
       // mesh (tools/bake/drainage.mjs); what the 7.5 m mesh cannot carry is
@@ -1108,7 +1128,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float tilt = 0.0; // added to n·S by relief finer than the mesh
         float landSkyShare = 1.0; // of the sky's light, left by the landscape's crowns and hollows
         #if SURFACE == 3
-        if (pattern == 9) {
+        // Ragged where one kind of ground meets another: tufts reach into the earth, soil lies up against the rock.
+        bool mixed = fwidth(vKind.x) + fwidth(vKind.y) > 0.0 || (vKind.x > 0.0 && vKind.x < 1.0) || (vKind.y > 0.0 && vKind.y < 1.0);
+        float ragged = mixed ? 0.7 * (0.6 * vnoise(vWorldXZ * 5.0 + 31.0) + 0.4 * vnoise(vWorldXZ * 17.0 + 7.0) - 0.5) : 0.0;
+        if (vKind.y + ragged > 0.5) {
           // Rock on the ground: the outcrop pattern projected three ways
           // (face normal from the derivatives of camera-relative positions).
           vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
@@ -1117,7 +1140,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // On steep ground (banks) the earth is drawn on the vertical
           // planes too, so it does not smear down the fall line.
           vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
-          float stony = pattern == 7 ? 0.0 : 1.0;
+          float stony = 1.0 - smoothstep(0.38, 0.62, vKind.x / max(0.01, 1.0 - vKind.y) + ragged);
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
           float pxz = length(fwidth(P.xz)), pzy = length(fwidth(P.zy)), pxy = length(fwidth(P.xy));
           if (abs(nr.y) > 0.8) albedo = earth(albedo, vWorldXZ, pxz, stony, tilt);

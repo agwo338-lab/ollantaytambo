@@ -7,12 +7,13 @@
 // laid. A face stops being the same wall where it turns more than SHARP.
 //
 // Per vertex, VEC4 uint16: s / S_UNIT (from an offset of the wall's own),
-// (v + 1600 k) in cm, the distances to the corner at the wall's start and end
-// (/ S_UNIT; far where there is none). k: the fitted blocks of
-// data/sites/<site>/masonry.json reach k / 4 m above the wall's foot.
+// v in cm (under 327 m: a wall that climbs with a stair is one face), or, where
+// data/sites/<site>/masonry.json has fitted blocks at its foot, FIT + v + 1600 k,
+// which reach k / 4 m up (at most 5 m; v at most 16 m); the distances to the
+// corner at the wall's start and end (/ S_UNIT; far where there is none).
 
 import { existsSync, readFileSync } from 'node:fs';
-import { S_UNIT } from '../../src/shared/masonry.js';
+import { FIT, S_UNIT } from '../../src/shared/masonry.js';
 
 export const MASONRY_PATTERNS = ['terrace', 'house', 'fitted'];
 const SHARP = Math.cos((35 * Math.PI) / 180);
@@ -145,14 +146,15 @@ export function wallCoords(geometry, isMasonry, facing, areas = [], isStep = () 
     // Fitted blocks, where the areas name them: asked just before the face.
     const l = Math.hypot(nx, nz) || 1;
     const area = areas.find((a) => inRing(a.ring, cx + (0.2 * nx) / l, cz + (0.2 * nz) / l) || inRing(a.ring, cx, cz));
-    const fit = area ? Math.max(0, Math.min(40, Math.round((area.top - y0) * 4))) : 0;
+    const fit = area ? Math.max(0, Math.min(20, Math.round((area.top - y0) * 4))) : 0;
     // Each wall starts the map at its own place.
     const offset = Math.abs(Math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453) % 1 * 9.6;
     const q16 = (m) => Math.min(65535, Math.max(0, Math.round(m / S_UNIT)));
     for (const q of verts) {
       const s = P.s.get(weld[q]);
       out[q * 4] = q16(s - s0 + offset);
-      out[q * 4 + 1] = Math.min(1599, Math.round((pos[q * 3 + 1] - y0) * 100)) + 1600 * fit;
+      const v = Math.round((pos[q * 3 + 1] - y0) * 100);
+      out[q * 4 + 1] = fit ? FIT + Math.min(1599, v) + 1600 * (fit - 1) : Math.min(FIT - 1, v);
       out[q * 4 + 2] = atStart ? q16(s - s0) : 65535;
       out[q * 4 + 3] = atEnd ? q16(s1 - s) : 65535;
     }

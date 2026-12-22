@@ -926,6 +926,81 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     }
     return best?.q ?? null;
   };
+  // The heads' heights: the face above a wall's edge (which may be tilted), or the ground behind.
+  const headOf = (c) => {
+    const L = c.line;
+    const headAt = (s) => { const w = wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, s))]]; if (!faces[w.hi]?.plane) return w.yHi; const q = L.at(s); return levelIn(w.hi, q.x, q.z); };
+    const level = c.yHi !== null ? (s) => headAt(s) + 0.04 : (s) => { const q = L.at(s, 0.5); return groundAt(q.x, q.z) + 0.04; };
+    // (Where the wall carries a stair that runs up to it, its head stays under the steps.)
+    return (s) => {
+      const q = L.at(Math.min(L.length, Math.max(0, s)), 0.3), st = stairAt(q.x, q.z);
+      return st?.against.length ? Math.min(level(s), st.rampAt(st.line.closest(q.x, q.z).s) - 0.2) : level(s);
+    };
+  };
+  // The height each wall's face leans from (walls.mjs, plane): the heads' upper envelope falling WP.plane m a metre along the
+  // wall, and on into the walls that run on from its ends within 35°, so that the masonry of one line lies in one plane.
+  const PLANE = WP.plane, planes = new Map();
+  {
+    const ends = new Map(), at = (v) => { let l = ends.get(v); if (!l) ends.set(v, (l = [])); return l; };
+    for (const c of chains) {
+      if (!c.spans.length) continue;
+      const top = headOf(c), S1 = [];
+      for (const [a, b] of c.spans) { const n = Math.max(1, Math.ceil((b - a) / 0.5)); for (let i = 0; i <= n; i++) { const s = Math.min(b - 1e-3, Math.max(a + 1e-3, a + ((b - a) * i) / n)); S1.push([s, top(s)]); } }
+      planes.set(c, S1);
+      if (c.loop) continue;
+      const d = (p, q) => { const l = Math.hypot(q.x - p.x, q.z - p.z) || 1; return { x: (q.x - p.x) / l, z: (q.z - p.z) / l }; };
+      at(c.vs[0]).push({ c, s: 0, d: d(c.pts[0], c.pts[1]), out: true }); at(c.vs.at(-1)).push({ c, s: c.line.length, d: d(c.pts.at(-2), c.pts.at(-1)), out: false });
+    }
+    const env = (S1, s) => { let y = -Infinity; for (const [t, h] of S1) y = Math.max(y, h - PLANE * Math.abs(t - s)); return y; };
+    for (let round = 0; round < 4; round++) {
+      const more = [];
+      for (const l of ends.values()) for (const a of l) for (const b of l) {
+        if (a === b || a.out === b.out || a.d.x * b.d.x + a.d.z * b.d.z < Math.cos((35 * Math.PI) / 180)) continue;
+        const y = env(planes.get(b.c), b.s);
+        if (y > env(planes.get(a.c), a.s) + 1e-3) more.push([a, y]);
+      }
+      if (!more.length) break;
+      for (const [a, y] of more) planes.get(a.c).push([a.s, y]);
+    }
+    for (const [c, S1] of planes) planes.set(c, (s) => env(S1, s));
+  }
+  // A house or a free wall built on a terrace's wall, on the same line to a few decimetres, is one masonry with it: drawn
+  // each on its own line the two weave through each other. There the terrace's wall comes forward to stand FLUSH[1] m proud
+  // of what it carries, and goes back to its own line within FLUSH[2] m past the end of it.
+  const FLUSH = WP.flush, stands = [];
+  const houseLean = Math.tan((WP.houseBatter * Math.PI) / 180);
+  for (const p of plans) {
+    for (const h of p.houses) {
+      const area2 = h.ring.reduce((t, q, i) => { const r = h.ring[(i + 1) % h.ring.length]; return t + q.x * r.z - r.x * q.z; }, 0), sg = Math.sign(area2);
+      h.ring.forEach((q, i) => { const r = h.ring[(i + 1) % h.ring.length], l = Math.hypot(r.x - q.x, r.z - q.z); if (l > 0.5) stands.push({ a: q, l, d: { x: (r.x - q.x) / l, z: (r.z - q.z) / l }, n: { x: (sg * (r.z - q.z)) / l, z: (-sg * (r.x - q.x)) / l }, back: (y) => houseLean * (y - h.y), top: h.y + (h.eave ?? 2) }); });
+    }
+    for (const w of p.free) for (let i = 1; i < w.points.length; i++) for (const sg of [-1, 1]) {
+      const [q, r] = [w.points[i - 1], w.points[i]], l = Math.hypot(r.x - q.x, r.z - q.z), n = { x: (sg * (r.z - q.z)) / l, z: (-sg * (r.x - q.x)) / l };
+      const o = sg > 0 ? Math.max(...w.offsets) : -Math.min(...w.offsets); // (offsets run to the left of the line, as n for sg 1)
+      if (l > 0.5) stands.push({ a: { x: q.x + n.x * o, z: q.z + n.z * o }, l, d: { x: (r.x - q.x) / l, z: (r.z - q.z) / l }, n, back: () => 0, top: w.top });
+    }
+  }
+  const flushed = { walls: 0, length: 0 };
+  const shiftOf = (c) => {
+    const L = c.line, top = headOf(c), pl = planes.get(c), S1 = [], n = Math.max(1, Math.ceil(L.length / 0.5));
+    const batterAt = (s) => wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, s))]].tag?.batter ?? TAN_B;
+    for (let i = 0; i <= n; i++) {
+      const s = (L.length * i) / n, q = L.at(s), k = L.seg(s), out = { x: -L.n[k].x, z: -L.n[k].z }, t = top(Math.min(L.length - 1e-3, Math.max(1e-3, s))), low = L.at(s, -0.6), foot = Math.min(t, groundAt(low.x, low.z));
+      let v = 0;
+      for (const H of stands) {
+        if (H.n.x * out.x + H.n.z * out.z < Math.cos((8 * Math.PI) / 180) || H.top < t - 0.2) continue;
+        const u = (q.x - H.a.x) * H.d.x + (q.z - H.a.z) * H.d.z; if (u < -0.6 || u > H.l + 0.6) continue;
+        const ahead = (H.a.x - q.x) * H.n.x + (H.a.z - q.z) * H.n.z;
+        const d = Math.max(...[t, foot].map((y) => ahead - H.back(y) - (pl(s) - y) * batterAt(s)));
+        if (Math.abs(ahead - H.back(t) - (pl(s) - t) * batterAt(s)) < FLUSH[0] && d > -FLUSH[1]) v = Math.max(v, d + FLUSH[1]);
+      }
+      S1.push([s, v]);
+    }
+    const on = S1.filter(([, v]) => v > 0); if (!on.length) return () => 0;
+    flushed.walls++; flushed.length += on.length * (L.length / n);
+    const near = (s) => { let v = 0; for (const [t, w] of on) v = Math.max(v, w * Math.max(0, 1 - Math.abs(t - s) / FLUSH[2])); return v; };
+    return (s) => near(Math.min(L.length, Math.max(0, s)));
+  };
   const out = [];
   for (const c of chains) {
     const L = c.line;
@@ -935,23 +1010,15 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     if (LX.p.length !== L.p.length + (pre ? 1 : 0) + (post ? 1 : 0)) LX = L;
     const off = LX !== L && pre ? LX.S[1] : 0;
     for (const [a, b] of c.spans) {
-      // (The head follows the face above it where a plan's face is tilted.)
-      const headAt = (s) => { const w = wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, s))]]; if (!faces[w.hi]?.plane) return w.yHi; const q = L.at(s); return levelIn(w.hi, q.x, q.z); };
-      const level = c.yHi !== null ? (s) => headAt(s) + 0.04 : (s) => { const q = L.at(s, 0.5); return groundAt(q.x, q.z) + 0.04; };
-      // (Where the wall carries a stair that runs up to it, its head stays under the steps.)
-      const top = (s) => {
-        const q = L.at(Math.min(L.length, Math.max(0, s)), 0.3), st = stairAt(q.x, q.z);
-        return st?.against.length ? Math.min(level(s), st.rampAt(st.line.closest(q.x, q.z).s) - 0.2) : level(s);
-      };
+      const top = headOf(c), plane = planes.get(c), shift = c.spans.length ? shiftOf(c) : null, behind = (s) => { const q = L.at(Math.min(L.length, Math.max(0, s)), WP.head + 0.06); return groundAt(q.x, q.z); };
       const lowAt = (s) => { const p = L.at(s, -0.3), q = L.at(s, -0.9); return Math.min(groundAt(p.x, p.z), groundAt(q.x, q.z)); };
       const foot = (s) => Math.min(lowAt(s), top(s) - 0.2) - 0.45;
       const kindAt = (s) => wallEdges[c.edges[Math.min(c.edges.length - 1, Math.max(0, upper(c.S, s)))]];
-      const body = c.edges.some((i) => wallEdges[i].kind === 'pad') ? WP.padBody : WP.body;
-      const g = wallMesh(LX, a + off, b + off, { top: (s) => top(s - off), foot: (s) => foot(s - off), batter: c.edges.some((i) => wallEdges[i].tag?.batter) ? (s) => kindAt(s - off).tag?.batter ?? TAN_B : TAN_B, head: WP.head, body, step: 1, rise: 1 });
+      const g = wallMesh(LX, a + off, b + off, { top: (s) => top(s - off), foot: (s) => foot(s - off), batter: c.edges.some((i) => wallEdges[i].tag?.batter) ? (s) => kindAt(s - off).tag?.batter ?? TAN_B : TAN_B, head: WP.head, plane: (s) => plane(s - off), shift: (s) => shift(s - off), behind: (s) => behind(s - off), step: 1, rise: 1 });
       for (const q of g.pieces) {
         const pc = { ...q, a: q.a - off, b: q.b - off };
         const w = kindAt((pc.a + pc.b) / 2);
-        out.push({ geometry: pc.geometry, strip: pc.strip, kind: w.kind, tag: w.tag, tags: w.tags, hi: c.hi, lo: w.lo, use: c.hi >= 0 ? faces[c.hi]?.use : null,
+        out.push({ geometry: pc.geometry, kind: w.kind, tag: w.tag, tags: w.tags, hi: c.hi, lo: w.lo, use: c.hi >= 0 ? faces[c.hi]?.use : null,
           lowY: lowAt((pc.a + pc.b) / 2), T: top((pc.a + pc.b) / 2) - 0.04, length: pc.b - pc.a });
       }
     }

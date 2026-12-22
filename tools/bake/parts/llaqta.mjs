@@ -14,7 +14,7 @@
 
 import * as THREE from 'three';
 import { TERRAIN_V2 } from '../../../src/shared/config.js';
-import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, TERRAIN, values } from '../../../src/shared/params/index.js';
+import { LANDCOVER, MP_BUILDINGS, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures, ringDistance } from '../features.mjs';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
@@ -30,6 +30,7 @@ import { loadWays } from '../llaqta/ways.mjs';
 export const LLAQTA_LAYERS = ['llaqta-terraces', 'llaqta-buildings', 'llaqta-plazas', 'llaqta-cast'];
 
 const P = values(MP_TERRACES);
+const HOUSE = values(MP_BUILDINGS);
 const RD = values(ROADS);
 // The Inca Trail's line through the main gate (data/sites/machu-picchu/features/inca-roads.geojson)
 // and how far beyond the site's outline its stretch in the works begins
@@ -270,7 +271,7 @@ export function llaqtaParts({ area }) {
       treads: { cut: P.ground.cut, depth: PL.treads, minOpen: PL.open, shut: PL.shut },
       faces: { natural: PL.hillside, slope: PL.slope, rock: PL.rock, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
       pads: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], scanMerge: P.ground.padMeasured, snap: PL.floor[0], share: PL.floor[1], fill: P.ground.padFill },
-      walls: { min: PL.wall, batter: P.walls.batter, head: P.walls.top[0], body: P.walls.top[1], padBody: P.ground.pad[3], side: P.walls.side, minLength: PL.stub, free: PL.free, join: PL.join, cut: PL.cut, fill: PL.fill, ease: NET.ease },
+      walls: { min: PL.wall, batter: P.walls.batter, head: P.walls.top, plane: P.walls.plane, flush: P.walls.flush, houseBatter: HOUSE.wall.batter.outer, side: P.walls.side, minLength: PL.stub, free: PL.free, join: PL.join, cut: PL.cut, fill: PL.fill, ease: NET.ease },
       stairs: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
       split: { area: PL.split[0], minN: PL.split[1], spread: PL.split[2], step: PL.split[3], explain: PL.split[4], share: 0.15, least: 2, rounds: 2 },
       ground: { step: P.ground.step, patch: [28, 3], edge: 6, rockBlend: P.ground.rock, heap: P.hill.heap,
@@ -308,8 +309,6 @@ export function llaqtaParts({ area }) {
     const f = w.tag && byKey.get(w.tag.key);
     const key = w.kind === 'plan' ? { ...planKeys.get(w.tag.key), pattern: 'terrace' } : (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'terrace' }) : WALLS[w.kind] ?? WALLS.step;
     masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), key);
-    // The fill behind the head: the ground of the face above.
-    masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.kind === 'pad' ? padKey : w.use === 'field' ? fieldKey : platformKey);
   }
   for (const w of T.free) masonry.add(w.geometry, (x, y, z) => stone(x, y, z, -Infinity), planKeys.has(w.key) ? { ...planKeys.get(w.key), pattern: 'house' } : entryOf(byKey.get(w.key), { pattern: 'house' }));
   // Stair side walls: their own entry, coursed as the terrace walls (the

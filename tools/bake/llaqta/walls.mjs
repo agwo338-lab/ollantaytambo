@@ -8,14 +8,18 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 /**
  * A retaining wall along line L (the upper side on its left) between arc
  * lengths s0 and s1: the face battered back from foot(s) to top(s), the head
- * `head` m wide, end faces; and apart (`strip`) the top of the buried body
- * `body` m back, 6 cm under the head. Each span between the line's corners
- * keeps its own vertices, so its faces stay flat for the sun atlas.
- * @returns {{ pieces: [{ a, b, geometry, strip }] }} per span (a, b: its arc
+ * `head` m wide, end faces, and a back from the head down to behind(s), the
+ * ground there, so that a wall whose fill has sunk or slopes away stands as a
+ * wall and not as a sheet. The face leans from plane(s), a height at least the
+ * head's that changes only gently along the wall: a head that steps up or down
+ * then leaves the face in one plane (from the head's own height it would step
+ * sideways with it), and stands shift(s) m further out. Each span between the line's corners keeps its own
+ * vertices, so its faces stay flat for the sun atlas.
+ * @returns {{ pieces: [{ a, b, geometry }] }} per span (a, b: its arc
  *   lengths; the end faces with the first and last), indexed BufferGeometries
  *   with normals
  */
-export function wallMesh(L, s0, s1, { top, foot, batter, head, body, step = 1, rise = 1 }) {
+export function wallMesh(L, s0, s1, { top, foot, batter, head, plane = top, shift = () => 0, behind = null, step = 1, rise = 1 }) {
   const cuts = [s0, ...L.breaks.filter((b) => b > s0 + 0.05 && b < s1 - 0.05), s1];
   const lean = typeof batter === 'function' ? batter : () => batter; // tangent of the face's lean at s
   const pieces = [];
@@ -53,26 +57,28 @@ export function wallMesh(L, s0, s1, { top, foot, batter, head, body, step = 1, r
     const ny = Math.max(1, Math.ceil(Math.max(...Ss.map((s) => top(s) - foot(s))) / rise));
     const mid = L.at((a + b) / 2), mo = L.at((a + b) / 2, -1);
     const out = [mo.x - mid.x, 0.25, mo.z - mid.z];
-    const parts = [], strips = [];
-    parts.push(quadGrid(Ss.length, ny + 1, (i, j) => { const s = Ss[i], t = top(s), y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, -(t - y) * lean(Math.min(b - 1e-4, Math.max(a + 1e-4, s))), y); }, out));
-    parts.push(quadGrid(Ss.length, 3, (i, j) => P3(Ss[i], (head * j) / 2, top(Ss[i])), [0, 1, 0]));
-    const nb = Math.max(1, Math.ceil((b - a) / 1.5));
-    strips.push(quadGrid(nb + 1, 2, (i, j) => { const s = a + ((b - a) * i) / nb; return P3(s, head + (body - head) * j, top(s) - 0.06); }, [0, 1, 0]));
-    pieces.push({ a, b, parts, strips, top, foot });
+    const parts = [], off = (s, y) => -(Math.max(plane(s), top(s)) - y) * lean(Math.min(b - 1e-4, Math.max(a + 1e-4, s))) - shift(s);
+    parts.push(quadGrid(Ss.length, ny + 1, (i, j) => { const s = Ss[i], t = top(s), y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, off(s, y), y); }, out));
+    parts.push(quadGrid(Ss.length, 3, (i, j) => { const s = Ss[i], o = off(s, top(s)); return P3(s, o + ((head - o) * j) / 2, top(s)); }, [0, 1, 0]));
+    if (behind) {
+      const low = Ss.map((s) => Math.min(behind(Math.min(b - 1e-4, Math.max(a + 1e-4, s))), top(s)));
+      if (Ss.some((s, i) => top(s) - low[i] > 0.05)) parts.push(quadGrid(Ss.length, 2, (i, j) => P3(Ss[i], head, j ? top(Ss[i]) : low[i] - 0.15), [mid.x - mo.x, 0, mid.z - mo.z]));
+    }
+    pieces.push({ a, b, parts, off, top, foot });
   }
   for (let c = 1; c < pieces.length; c++) {
     const s = cuts[c], A = pieces[c - 1], B = pieces[c], ta = A.top(s), tb = B.top(s);
     if (Math.abs(ta - tb) < 0.005) continue;
     // The higher span's end above the lower's head, facing along the lower.
     const [hi, lo, sg] = ta > tb ? [A, tb, 1] : [B, ta, -1], t = Math.max(ta, tb);
-    const d = L.at(Math.min(L.length, Math.max(0, s + 0.01 * sg))), q = L.at(s);
-    hi.parts.push(quadGrid(2, 2, (i, j) => { const y = lo + (t - lo) * j; return P3(s, i ? head : -(t - y) * lean(s - 1e-3 * sg), y); }, [(d.x - q.x) * sg, 0, (d.z - q.z) * sg]));
+    const q = L.at(s - 0.01 * sg), d = L.at(s); // (from inside the wall outward: past the line's end there is no point to look to)
+    hi.parts.push(quadGrid(2, 2, (i, j) => { const y = lo + (t - lo) * j; return P3(s, i ? head : hi.off(s, y), y); }, [d.x - q.x, 0, d.z - q.z]));
   }
   for (const [s, sg] of [[s0, -1], [s1, 1]]) {
-    const { top, foot } = sg < 0 ? pieces[0] : pieces.at(-1);
+    const { top, foot, off } = sg < 0 ? pieces[0] : pieces.at(-1);
     const t = top(s), ny = Math.max(1, Math.ceil((t - foot(s)) / rise));
-    const d = L.at(Math.min(L.length, Math.max(0, s + 0.01 * sg))), q = L.at(s);
-    (sg < 0 ? pieces[0] : pieces.at(-1)).parts.push(quadGrid(2, ny + 1, (i, j) => { const y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, i ? head : -(t - y) * lean(s), y); }, [(d.x - q.x) * sg, 0, (d.z - q.z) * sg]));
+    const q = L.at(s - 0.01 * sg), d = L.at(s); // (from inside the wall outward: past the line's end there is no point to look to)
+    (sg < 0 ? pieces[0] : pieces.at(-1)).parts.push(quadGrid(2, ny + 1, (i, j) => { const y = foot(s) + ((t - foot(s)) * j) / ny; return P3(s, i ? head : off(s, y), y); }, [d.x - q.x, 0, d.z - q.z]));
   }
-  return { pieces: pieces.map((p) => ({ a: p.a, b: p.b, geometry: mergeGeometries(p.parts), strip: mergeGeometries(p.strips) })) };
+  return { pieces: pieces.map((p) => ({ a: p.a, b: p.b, geometry: mergeGeometries(p.parts) })) };
 }

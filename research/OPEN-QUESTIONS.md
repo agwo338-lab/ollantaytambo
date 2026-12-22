@@ -577,3 +577,19 @@ history), **dropped**.
 | MP371 | Which hall holds the two round mortars: the scan of the Water Mirrors Room is not placed in the 2005 frame | 2026-12-22 | open | Set in the southern of the two halls with three doorways, whose inside (6.3 by 11.6 m) agrees with the scanned room's (6.4 by 12 m); the northern is 1.5 m narrower |
 | MP372 | Flat face, foot and plinth of the Sacred Rock: the 2005 scan sees only its crest | 2026-12-22 | open | |
 | MP373 | Positions and measures of the carved outcrops outside the temples (stepped seats, altars, the carved rocks among the houses) | 2026-12-22 | open | None built |
+| MP374 | Position, buried length, original height and 1520 setting of the Plaza Principal standing stone; was its enclosure still standing? (Valcárcel and Chambi photographs; Cabada 1958; the UE25 report.) | 2026-12-22 | open | |
+| MP375 | Which compound entrances have bar-holds and a ring, and on which face (inside the passage)? Needs a list from Valencia and Gibaja or photographs. | 2026-12-22 | open | |
+| MP376 | The carved lug with a vertical hole at the south end of the Intihuatana hilltop: size, exact position, Inca or not, and whether others exist. | 2026-12-22 | open | |
+| MP377 | The two carved rings (Royal Residence cell; landing below the Intihuatana): size and height. | 2026-12-22 | open | |
+| MP378 | Heights of the Royal Residence plaster line and incised line, and which rooms have them. | 2026-12-22 | open | |
+| MP379 | Which rooms of conjunto 36 and 23 are the painted and plastered ones in the model's numbering; Munsell values (none published in what was read; Castillo's or the park's conservation files). | 2026-12-22 | open | |
+| MP380 | Did any rough exterior at Machu Picchu keep render? (Conservation surveys; 1912 photographs.) | 2026-12-22 | open | |
+| MP381 | Is rooms 9 and 12 "yellow" of conjunto 36 paint or iron staining? | 2026-12-22 | open | |
+| MP382 | The saywa of the Huayna Picchu sector: form and place (Hancco and Mormontoy 2005). | 2026-12-22 | open | |
+| MP383 | Guaman Poma's field-guard drawings (February to April): the guard's hut, sling, drum and skins, to be checked on kb.dk. | 2026-12-22 | open | |
+| MP384 | The post holes of conjunto 13: number, spacing and date (Torres 1997). | 2026-12-22 | open | |
+| MP385 | Niles 1999 on standards, awnings and outdoor furnishings at royal estates when the lord was away. | 2026-12-22 | open | |
+| MP386 | Whether the terraces below the Three Windows or the Sacred Rock had standing posts or sockets for poles; none found in the text read. | 2026-12-22 | open | |
+| MP387 | Eaton 1916 and Burger and Salazar 2012 for wooden objects, cord and textile finds that could stand outdoors. | 2026-12-22 | open | |
+| MP388 | Where the main gate's leaf stood when open. | 2026-12-22 | open | |
+| MP389 | Dean 2010 and other work on cloth-dressed rocks: any Inca (not colonial) evidence that a rock at an estate was kept dressed. | 2026-12-22 | open | |
