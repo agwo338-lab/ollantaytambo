@@ -1,0 +1,15 @@
+{ "site": "machu-picchu", "views": [
+ {"name":"mp-air-south","x":1600,"z":4000,"up":500,"look":[600,3000],"note":"The trail above Winay Wayna"},
+ {"name":"mp-air-winay","x":1500,"z":3300,"up":350,"look":[760,2900]},
+ {"name":"mp-air-contour","x":2000,"z":1700,"up":500,"look":[900,1700],"note":"Winay Wayna to Intipunku from across the gorge"},
+ {"name":"mp-gully-1100","x":1220,"z":1130,"up":45,"look":[1090,1225]},
+ {"name":"mp-gully-below-intipunku","x":1180,"z":600,"up":45,"look":[1050,718]},
+ {"name":"mp-air-intipunku","x":1000,"z":350,"up":160,"look":[1300,650]},
+ {"name":"mp-air-llaqta-road","x":700,"z":0,"up":350,"look":[700,560],"note":"Intipunku to the llaqta from the north"},
+ {"name":"mp-gate-end","x":60,"z":330,"up":45,"look":[150,250]},
+ {"name":"mp-bridge-road","x":-250,"z":800,"up":260,"look":[60,660],"note":"The Inca bridge road from the west, over the gorge"},
+ {"name":"mp-bridge","x":130,"z":870,"up":25,"look":[178,832]},
+ {"name":"mp-wayna","x":300,"z":-480,"y":2600,"look":[-40,-520,2560],"note":"The Huayna Picchu stair from the east"},
+ {"name":"mp-wayna-foot","x":-90,"z":-250,"up":40,"look":[-50,-420]},
+ {"name":"mp-far","x":2300,"z":-400,"y":3000,"look":[700,900,2600],"note":"The Intipunku road from 2 km"}
+]}

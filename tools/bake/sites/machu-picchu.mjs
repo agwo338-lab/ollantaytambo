@@ -167,8 +167,9 @@ function scanPeaks(heights, meta, keepBox) {
  * { parts, spawn, llaqta }: the site's parts with their groups and levels of
  * detail; `llaqta` is the terrace builder's result (../parts/llaqta.mjs),
  * whose `floors` give each building claim's floor level for the buildings.
+ * `only: 'roads'` stops once the roads are planned (tools/review/roads.mjs).
  */
-export function siteParts({ LOD }) {
+export function siteParts({ LOD, only = null }) {
   const estate = estateOutline();
   const { box } = estate;
   const keepBox = { x0: box.x0 - 20, x1: box.x1 + 20, z0: box.z0 - 20, z1: box.z1 + 20 };
@@ -222,6 +223,7 @@ export function siteParts({ LOD }) {
     const detail = SITE.terrain2.detail;
     const C = values(ROADS).causeway;
     const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip } });
+    if (only === 'roads') return { roads, llaqta };
     const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest, keys: { keepBox, half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),

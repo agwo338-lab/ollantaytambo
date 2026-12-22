@@ -198,7 +198,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null }) {
     const lines = mine.filter((f) => f.id.startsWith('trail-') && f.attr('structure') !== 'tunnel').flatMap((f) => runs(dense(f), (p) => !inBox(outer, p.x, p.z), 2)
       .map((points) => ({ points, hw: RD.width.trail / 2, verge: RD.verge, key: f.key, tread: f.attr('surface') === 'paved' ? GRANITE : EARTH })));
     return {
-      holes: [], plan, groundKeys, lines, cliff,
+      holes: [], plan, nat, groundKeys, lines, cliff,
       parts: [
         paving && { name: 'road-paving', label: 'Inca roads', evidence: 'inferred', ...paving, surface: 'stone', collide: 'ground', footprint: 0.2, bias: 0.02, sky: 1 / 4, ...common },
         walls && { name: 'road-walls', label: 'Retaining walls of the Inca roads', evidence: 'inferred', ...walls, surface: 'stone', collide: 'solid', footprint: 0.3, bias: 0.02, sky: 1 / 4, ...common },
