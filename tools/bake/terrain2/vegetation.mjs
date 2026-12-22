@@ -5,7 +5,7 @@
 // - the ground cover of the model's date (../landcover.mjs, classAt: modern
 //   WorldCover read by the site's rules), so forest, scrub, grass, puna,
 //   rock and water stand where they do on the ground's colours;
-// - the clearings of 1520: the llaqta's works, the
+// - the clearings of 1520: the llaqta's works (its plans' areas whole), the
 //   terrace walls OpenStreetMap traces round it, and the Inca roads (their
 //   tread and verge, and the trail beyond the detail box), each cleared and
 //   ringed by a cut margin where the forest regrows lower and thinner

@@ -183,7 +183,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       const f = faces.find((g) => g.inside(l.at.x, l.at.z));
       if (!f?.planned) { console.warn(`${log}: ${l.key}: no face of the plan at ${l.at.x}, ${l.at.z}`); continue; }
       if (f.plan) console.warn(`${log}: ${l.key} lies in the same face as ${f.plan.key}`);
-      Object.assign(f, { plan: l, forced: l.y, plane: l.plane ? planeAt(l) : null, level: true, rock: false, kind: l.kind === 'plaza' && f.plaza ? 'plaza' : l.kind === 'pad' ? 'floor' : l.kind === 'lane' ? 'lane' : 'tread' });
+      Object.assign(f, { plan: l, forced: l.y, plane: l.plane || l.along ? planeAt(l) : null, level: true, rock: false, kind: l.kind === 'plaza' && f.plaza ? 'plaza' : l.kind === 'pad' ? 'floor' : l.kind === 'lane' ? 'lane' : 'tread' });
     }
     return { faces, levels: solveLevels(faces, N, { profiles: edgeProfiles(N), weight, P: FP }) };
   };
@@ -579,8 +579,14 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   };
   for (const f of faces) if (f.level) scanFill(f.rings, f.box, (k) => { own[k] = f.id; });
   for (const st of stairs) scanFill([st.ring], st.box, (k) => { own[k] = -2 - st.si; });
-  // Distance from the works (any face, pad or stair), for the ground that is left to the hillside.
-  const worksD = chamfer((k) => own[k] !== -1);
+  // Distance from the works (any face, pad or stair, and all a plan holds: the slopes between a field's terraces are the
+  // plan's), for the ground that is left to the hillside.
+  const planned = new Uint8Array(nx * nz);
+  for (const p of plans) {
+    const xs = p.ring.map((q) => q.x), zs = p.ring.map((q) => q.z);
+    scanFill([p.ring], { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }, (k) => { planned[k] = 1; });
+  }
+  const worksD = chamfer((k) => own[k] !== -1 || planned[k] > 0);
   // The hillside (./hillside.mjs): banks are seeded on the faces' edges
   // where no wall stands, reaching the hillside over 0.8 m per metre of
   // height (about 50°), at most 10 m, and never before a wall's face.

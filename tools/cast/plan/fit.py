@@ -97,6 +97,13 @@ for st in K.get('stairs', []):
 for st in K.get('stairs', []):
     q = Image.new('1', (W, H)); d = ImageDraw.Draw(q); c = [((p[0]-x0)/R, (p[1]-z0)/R) for p in st['points']]; d.line(c, fill=1, width=int((st['width']+1.2)/R)); stair |= np.array(q)
 house = np.zeros_like(clear)
+def level_along(al, tilt, x, z):
+    best = (9e9, 0)
+    for l in al:
+        for a_, b_ in zip(l[:-1], l[1:]):
+            v = (b_[0]-a_[0], b_[1]-a_[1]); t = min(1, max(0, ((x-a_[0])*v[0]+(z-a_[1])*v[1])/max(1e-9, v[0]**2+v[1]**2))); d = np.hypot(x-a_[0]-v[0]*t, z-a_[1]-v[1]*t)
+            if d < best[0]: best = (d, a_[2]+(b_[2]-a_[2])*t)
+    return best[1]+tilt*best[0]
 for f in K['faces']:
     x, z = f['at']; k = lab[int((z-z0)/R*Q), int((x-x0)/R*Q)]
     if not k: print(f"  face {f['name']}: its point lies on a line or outside"); continue
@@ -104,8 +111,8 @@ for f in K['faces']:
     got[k] = f['name']; m = (labc == k) & clear & ~near & ~stair & np.isfinite(G); h = G[m]; o = dict(name=f['name'], kind=f['kind'], at=f['at'], area=round(float(area[k]), 1))
     o.update({q: f[q] for q in ('label', 'ground') if q in f})
     if 'y' in f: o['y'] = f['y']; o['evidence'] = 'inferred'
-    if len(h) < 20 and 'y' not in f and 'slope' not in f: m = (labc == k) & (narrow > .3) & ~stair & np.isfinite(G); h = G[m] # a narrow tread: closer to its edges
-    if len(h) >= 20:
+    if len(h) < 20 and not {'y', 'slope', 'along'} & {*f}: m = (labc == k) & (narrow > .3) & ~stair & np.isfinite(G); h = G[m] # a narrow tread: closer to its edges
+    if len(h) >= 20 and 'along' not in f:
         # the ground, not the plants and rubble on it: the densest 0.5 m, then its median (or plane)
         hs = np.sort(h); c = np.searchsorted(hs, hs+.5)-np.arange(len(hs)); s = hs[c.argmax()]; ok = (h >= s-.6)&(h <= s+1.1) if f.get('tilt') else (h >= s)&(h <= s+.5)
         xs, zs, hh = X[m][ok], Z[m][ok], h[ok]
@@ -117,7 +124,14 @@ for f in K['faces']:
         else: y = float(np.median(hh))
         if 'y' not in f: o['y'] = round(y, 2); o['evidence'] = 'measured'
         o.update(seen=round(len(h)*R*R, 1), p10=round(float(np.percentile(hh, 10)), 2), p90=round(float(np.percentile(hh, 90)), 2))
-    elif 'y' not in f: print(f"  face {f['name']}: the scan sees no ground in it; give it a \"y\" in the sketch"); o['y'] = None
+    elif not {'y', 'slope', 'along'} & {*f}: print(f"  face {f['name']}: the scan sees no ground in it; give it a \"y\" in the sketch"); o['y'] = None
+    if 'along' in f: # a terrace: the heads of the walls that hold it (terraces.py), moved to the ground the scan sees on it
+        q = np.array([v for l in f['along'] for v in l]); o.pop('plane', None); al = f['along']; t_ = f.get('tilt', 0); m2 = (labc == k) & (narrow > .4) & ~near & ~stair & np.isfinite(G); h2 = G[m2]
+        if len(h2) >= 40:
+            e = [level_along(al, t_, a_, b_) for a_, b_ in zip(X[m2], Z[m2])]; r = np.sort(h2-e); c = np.searchsorted(r, r+.4)-np.arange(len(r)); s_ = c.argmax(); by = float(np.median(r[(r >= r[s_]) & (r <= r[s_]+.4)])); o['off'] = round(by, 2)
+            if c.max()/len(r) > .5 and abs(by) < 1.2: al = [[[x_, z_, round(y_+by, 2)] for x_, z_, y_ in l] for l in al]; q = np.array([v for l in al for v in l]); o['seen'] = round(len(h2)*R*R, 1)
+            else: print(f"  {f['name']}: the ground seen ({len(h2)*R*R:.0f} m2) lies {by:+.2f} m from its walls' heads ({100*c.max()/len(r):.0f} % within 0.4 m)")
+        o.update(along=al, tilt=t_, y=round(float(np.median(q[:, 2])), 2), evidence=f.get('evidence', 'measured'))
     if 'slope' in f: # two points read off the sheets, the ground sloping straight from one to the other
         (ax, az, ay), (bx, bz, by) = f['slope']; L2 = (bx-ax)**2+(bz-az)**2; k2 = (by-ay)/L2
         o.update(plane=dict(x=round((ax+bx)/2, 2), z=round((az+bz)/2, 2), y=round((ay+by)/2, 3), gx=round(k2*(bx-ax), 5), gz=round(k2*(bz-az), 5)), y=round((ay+by)/2, 2), evidence='measured')
@@ -133,6 +147,8 @@ def pack(p, share, closed=False):
     n = len(p) if closed else len(p)-1
     return dict(points=[[round(float(v), 3) for v in q] for q in p], seen=share, faces=[side(p[i], p[(i+1) % len(p)]) if share[i] else None for i in range(n)])
 out = dict(sector=name, label=K['label'], source=K['source'], ring=pack(ring, rs, True), lines={k: {**pack(*v), **({'batter': (K['batter'][k]+[None]*len(v[0]))[:len(v[0])-1]} if k in K.get('batter', {}) else {})} for k, v in lines.items()}, levels=F)
+if K.get('slopes'): out['slopes'] = K['slopes'] # the hillside beyond the ring where the scan does not see it (ground.py)
+if K.get('plants'): out['plants'] = K['plants'] # outlines where the scan's ground grid (levels/cast-ground.png) stands on bushes
 for k, (p, s) in [('ring', (ring+[ring[0]], rs)), *lines.items()]:
     sk = K['ring'] if k == 'ring' else K['lines'][k]
     if any(q[2:3] == ['open'] for q in sk): (out['ring'] if k == 'ring' else out['lines'][k])['open'] = [i for i, q in enumerate(sk) if q[2:3] == ['open']]

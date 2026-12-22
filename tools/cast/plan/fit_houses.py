@@ -28,6 +28,7 @@ for h in K.get('houses', []):
         L_, best = fit(a, b, .6), None
         info.append((L_[2] and 'face', L_[0], L_[2])); 
         if L_[2]: th.append((np.arctan2(L_[1][1], L_[1][0])-i*np.pi/2, L_[2]*np.hypot(*(b-a))))
+    if not th: th = [(np.arctan2(*(C[1]-C[0])[::-1]), 1)] # no side seen: the sketch's own bearing
     w4 = sum(w*np.exp(4j*t) for t, w in th); base = np.angle(w4)/4; e0 = C[1]-C[0]; k = round((np.arctan2(e0[1], e0[0])-base)/(np.pi/2)); ang = base+k*np.pi/2
     sp = max(abs(np.degrees((t-ang+np.pi/4) % (np.pi/2)-np.pi/4)) for t, w in th); sides = []
     for i in range(4):

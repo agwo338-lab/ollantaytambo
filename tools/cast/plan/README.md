@@ -70,6 +70,22 @@ hill). It follows the walls to about 0.3 m. Straighten its corners by hand on
 `shade.py`'s plots, name the faces, add stairs, then fit. It is no help among
 houses or rubble.
 
+**Fields of terraces: trace the walls, then assemble.** On the farm terraces the
+scan sees the walls well and the treads in strips, so the plan is built from
+the walls (all of it for 2 ha runs in under a minute):
+
+1. `walls.py <s> <box> walls.json --draw out.png` follows every terrace wall
+   along its face and reads its head and foot every metre.
+2. A spec (keys at the head of `terraces.py`) names the ring, the lines that
+   cross the walls (stairs, field edges), traces to join or drop, and houses.
+3. `terraces.py <s> spec.json walls.json sketches/<area>.json` carries every
+   wall to the next line, closes the faces and gives each one its level from
+   the heads of the walls that hold it (`along`): a tread stands level with
+   its wall's head and rises by `tilt` behind it. It prints wall ends that meet
+   nothing and faces without a level; name those in the spec.
+4. `fit.py` as below. A face whose ground the scan sees in enough places is
+   moved onto it; where the two disagree it says so.
+
 What the marks mean:
 
 - A line of faces with ground at two heights is a **retaining wall**; with
@@ -95,11 +111,18 @@ them. Give a point where a wall turns or another meets it.
 | `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, pitch?, note? }`. `pitch`: degrees, where the usual 55° cannot be (a very wide house). `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
 | `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below |
 | `stairs` | `{ name, points: [foot, …, head], width, against?, head?, foot?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches; `foot` with it, for a flight the scan does not see, climbs evenly between the two |
+| `plants` | outlines where the scan's ground grid stands on bushes: the hillside is not fitted to it there |
+| `slopes` | `[[x, z, y], …]`: the hillside just outside the ring where the scan does not see it (inferred) |
 | `rocks` | a wide face: `{ name, bed, step, note }`, the scan's surface over the whole face named `bed`, whose own level is let down under it, carried 1 m behind the walls round it. A strip beside a line: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }` |
 
 `"open"` is a seam where no wall may be built although the levels differ,
 because something the plan does not draw stands there (the Torreón's rock,
 with the cave under it).
+
+**Beyond the outline.** The scan's ground grid stops at OpenStreetMap's outline.
+When a ring crosses it, run `estate.py` (the outline of the works grown round
+the plans) and `ground.py <s>` (the ground beyond it in 3 m cells, with the
+sketches' `slopes`), so that the hillside meets the area's edge.
 
 A third entry `"pin"` keeps a point where it is drawn: give it to a corner that
 several lines share, and to edges under 0.6 m apart, which the fit would

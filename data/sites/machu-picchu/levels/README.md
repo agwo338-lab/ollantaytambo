@@ -38,6 +38,7 @@ in strips.
 
 | File | Content |
 |---|---|
+| `ground-beyond.json` | ground beyond the outline the grids stop at, 3 m cells from the same cloud round the Guardhouse and the ridge behind it, with points set by hand from the plans (`tools/cast/plan/ground.py`) |
 | `cast-ground.png` | 16-bit grey, 0.5 m grid: the built surface per cell (floor, tread, plaza, ground: the lowest dense surface, walls and vegetation removed), in cm above `grid.base`; 0 = no data or outside the outline |
 | `cast-top.png` | the same grid and coding: the highest dense surface per cell (wall tops) |
 | `cast-mask.png` | 8-bit: 0 no data, 1 ground, 2 edge (a wall foot or step in the cell; ground is its lowest dense surface), 3 wall top (no ground seen), 4 vegetation or overhang, 5 outside the llaqta outline (OSM way 157376572) |
