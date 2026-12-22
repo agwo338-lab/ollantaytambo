@@ -15,7 +15,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { bakeDir, lonLatToScene, SITE, SITE_DATA, TERRAIN_V2 } from '../../../src/shared/config.js';
 import { MP_LEVELS, MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
-import { inRing } from '../features.mjs';
+import { inRing, ringDistance } from '../features.mjs';
 import { HeightField } from '../../../src/shared/heightfield.js';
 import { decodeGreyPng } from '../png.mjs';
 import { loadMeasured } from '../measured.mjs';
@@ -35,7 +35,12 @@ function estateOutline() {
     x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)),
     z0: Math.min(...ring.map((p) => p.z)), z1: Math.max(...ring.map((p) => p.z)),
   };
-  return { ring, box };
+  // How far a point lies outside the outline (0 inside; far off, no less than the distance from its box).
+  const outside = (x, z) => {
+    const d = Math.max(box.x0 - x, x - box.x1, box.z0 - z, z - box.z1);
+    return d > 250 ? d : inRing(ring, x, z) ? 0 : ringDistance(ring, x, z);
+  };
+  return { ring, box, outside };
 }
 
 const TERRAIN = values(MP_TERRAIN);
@@ -82,8 +87,8 @@ function raisePeaks(heights, meta) {
 // Returns the corrected 30 m grid (each node on that surface) and
 // `detail(x, z)`, the surface less the corrected grid's own triangles, which
 // the ground adds where the scan reaches (`shape`), weighted to nothing in
-// the box kept round the llaqta.
-function scanPeaks(heights, meta, keepBox) {
+// the llaqta's outline.
+function scanPeaks(heights, meta, outside) {
   const dir = `${SITE_DATA}/levels`;
   if (!existsSync(`${dir}/cast-peaks.json`)) return null;
   const G = JSON.parse(readFileSync(`${dir}/cast-peaks.json`, 'utf8')).grid;
@@ -131,9 +136,9 @@ function scanPeaks(heights, meta, keepBox) {
     const c = Math.floor(fx), r = Math.floor(fz), u = fx - c, v = fz - r, k = r * W + c;
     return (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + W] * (1 - u) + F[k + W + 1] * u) * v;
   };
-  // Nothing inside the box kept round the llaqta, all of it S.margin beyond.
+  // Nothing inside the llaqta's outline, all of it S.margin beyond.
   const weight = (x, z) => {
-    const d = Math.max(keepBox.x0 - x, x - keepBox.x1, keepBox.z0 - z, z - keepBox.z1);
+    const d = outside(x, z);
     const t = Math.min(1, Math.max(0, d / S.margin));
     return t * t * (3 - 2 * t);
   };
@@ -170,8 +175,7 @@ function scanPeaks(heights, meta, keepBox) {
  */
 export function siteParts({ LOD }) {
   const estate = estateOutline();
-  const { box } = estate;
-  const keepBox = { x0: box.x0 - 20, x1: box.x1 + 20, z0: box.z0 - 20, z1: box.z1 + 20 };
+  const { box, outside } = estate;
   const measured = loadMeasured();
   // Terrain v2: the forest's ground (the surface model lowered under the
   // canopy) before the summits are raised, and relief over the whole tile.
@@ -183,9 +187,9 @@ export function siteParts({ LOD }) {
     // ground (../measured.mjs, liftHeights), fading out beyond the outline,
     // so the hillside meets the measured works.
     heights: (h, meta) => {
-      const base = T2 ? (forest = T2.forestCorrection(h, meta, keepBox)).heights : h;
+      const base = T2 ? (forest = T2.forestCorrection(h, meta, outside)).heights : h;
       let raised = raisePeaks(base, meta);
-      peaks = scanPeaks(raised, meta, keepBox);
+      peaks = scanPeaks(raised, meta, outside);
       if (peaks) raised = peaks.heights;
       if (!measured) return raised;
       const { heights, nodes, max } = measured.liftHeights(raised, meta, estate.ring, { fade: values(MP_LEVELS).network.fade });
@@ -211,7 +215,7 @@ export function siteParts({ LOD }) {
     // The llaqta keeps the measured surface, free of sub-grid relief, for
     // the terraces and platforms to come; so does the ground 20 m round it,
     // and the peaks' surface where the scan sees it.
-    keep: () => [keepBox, ...(peaks ? [peaks.box] : [])],
+    keep: () => [{ out: outside }, ...(peaks ? [peaks.box] : [])],
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
   const llaqta = llaqtaParts({ area: estate.ring });
@@ -222,7 +226,7 @@ export function siteParts({ LOD }) {
     const detail = SITE.terrain2.detail;
     const C = values(ROADS).causeway;
     const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip } });
-    const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest, keys: { keepBox, half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
+    const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
       ...roads.parts,

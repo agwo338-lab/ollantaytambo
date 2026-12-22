@@ -4,7 +4,8 @@
 # line and level rests on. Rules: a segment takes the line through the vertical-face cells within 0.7 m of it and 25° of
 # its bearing (total least squares, twice trimmed); segments with too few keep the sketch's line and say so. Corners are
 # the fitted lines' intersections; a free end runs on or back to the line it points at (within 1.2 m).
-import json, sys, numpy as np
+import json, os, sys, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 S, name = sys.argv[1], sys.argv[2]; arg = lambda k, d=None: sys.argv[sys.argv.index(k)+1] if k in sys.argv else d
 R = .2; g = np.load(f'{S}/grid.npz'); lo, hi, run, top, foot = (g[k] for k in ('lo', 'hi', 'run', 'top', 'foot'))
@@ -104,6 +105,7 @@ def level_along(al, tilt, x, z):
             v = (b_[0]-a_[0], b_[1]-a_[1]); t = min(1, max(0, ((x-a_[0])*v[0]+(z-a_[1])*v[1])/max(1e-9, v[0]**2+v[1]**2))); d = np.hypot(x-a_[0]-v[0]*t, z-a_[1]-v[1]*t)
             if d < best[0]: best = (d, a_[2]+(b_[2]-a_[2])*t)
     return best[1]+tilt*best[0]
+ROUGH = {}
 for f in K['faces']:
     x, z = f['at']; k = lab[int((z-z0)/R*Q), int((x-x0)/R*Q)]
     if not k: print(f"  face {f['name']}: its point lies on a line or outside"); continue
@@ -132,6 +134,14 @@ for f in K['faces']:
             if c.max()/len(r) > .5 and abs(by) < 1.2: al = [[[x_, z_, round(y_+by, 2)] for x_, z_, y_ in l] for l in al]; q = np.array([v for l in al for v in l]); o['seen'] = round(len(h2)*R*R, 1)
             else: print(f"  {f['name']}: the ground seen ({len(h2)*R*R:.0f} m2) lies {by:+.2f} m from its walls' heads ({100*c.max()/len(r):.0f} % within 0.4 m)")
         o.update(along=al, tilt=t_, y=round(float(np.median(q[:, 2])), 2), evidence=f.get('evidence', 'measured'))
+    if f.get('rough'): # a slope strewn with boulders (rough.py): the ground between them, a smooth surface on a 1 m grid
+        from rough import surfaces
+        ins = labc == k; gr, sf = surfaces(np.where(ins & (narrow > .3) & ~stair, G, np.nan)); kn = np.array(f.get('known', []), float).reshape(-1, 3)
+        for kx, kz, ky in kn: # a level read off the borders where the scan is in shadow
+            d = np.hypot(X-kx, Z-kz); w = np.exp(-(d/4)**2)*ins*(ni.distance_transform_edt(~(ins & np.isfinite(G)))*R > 1); gr = gr+w*(ky-gr[int((kz-z0)/R), int((kx-x0)/R)])
+        jj, ii = np.nonzero(ins); st_ = 1.; a0, b0 = np.floor(x0+ii.min()*R)-1, np.floor(z0+jj.min()*R)-1; ni_, nj_ = int(np.ceil(x0+ii.max()*R-a0))+2, int(np.ceil(z0+jj.max()*R-b0))+2
+        at_ = lambda A_, x, z: float(A_[min(A_.shape[0]-1, max(0, int((z-z0)/R))), min(A_.shape[1]-1, max(0, int((x-x0)/R)))])
+        o.pop('plane', None); o.update(rough=dict(box=[float(a0), float(b0)], step=st_, h=[[round(at_(gr, a0+i*st_, b0+j*st_), 2) for i in range(ni_)] for j in range(nj_)]), y=round(float(np.median(gr[ins])), 2), evidence='measured'); ROUGH[f['name']] = (gr, sf, ins)
     if 'slope' in f: # two points read off the sheets, the ground sloping straight from one to the other
         (ax, az, ay), (bx, bz, by) = f['slope']; L2 = (bx-ax)**2+(bz-az)**2; k2 = (by-ay)/L2
         o.update(plane=dict(x=round((ax+bx)/2, 2), z=round((az+bz)/2, 2), y=round((ay+by)/2, 3), gx=round(k2*(bx-ax), 5), gz=round(k2*(bz-az), 5)), y=round((ay+by)/2, 2), evidence='measured')
@@ -147,6 +157,7 @@ def pack(p, share, closed=False):
     n = len(p) if closed else len(p)-1
     return dict(points=[[round(float(v), 3) for v in q] for q in p], seen=share, faces=[side(p[i], p[(i+1) % len(p)]) if share[i] else None for i in range(n)])
 out = dict(sector=name, label=K['label'], source=K['source'], ring=pack(ring, rs, True), lines={k: {**pack(*v), **({'batter': (K['batter'][k]+[None]*len(v[0]))[:len(v[0])-1]} if k in K.get('batter', {}) else {})} for k, v in lines.items()}, levels=F)
+out.update({q: K[q] for q in ('evidence', 'basis') if q in K}) # an area the scan does not see
 if K.get('slopes'): out['slopes'] = K['slopes'] # the hillside beyond the ring where the scan does not see it (ground.py)
 if K.get('plants'): out['plants'] = K['plants'] # outlines where the scan's ground grid (levels/cast-ground.png) stands on bushes
 for k, (p, s) in [('ring', (ring+[ring[0]], rs)), *lines.items()]:
@@ -154,7 +165,8 @@ for k, (p, s) in [('ring', (ring+[ring[0]], rs)), *lines.items()]:
     if any(q[2:3] == ['open'] for q in sk): (out['ring'] if k == 'ring' else out['lines'][k])['open'] = [i for i, q in enumerate(sk) if q[2:3] == ['open']]
     mv = max(np.hypot(*(np.array(a[:2])-b)) for a, b in zip(sk, p)); weak = [i for i, q in enumerate(s) if q == 0]
     print(f'  {k:14s} seen {" ".join("--" if q is None else "%2d%%" % (100*q) for q in s)}  moved up to {mv:.2f} m' + (f'  NOT ON A FACE: segments {weak}' if weak else ''))
-exec(open('tools/cast/plan/fit_houses.py').read()) if K.get('houses') or K.get('free') or K.get('stairs') or K.get('rocks') else None
+out.update(houses=[], free=[], stairs=[])
+exec(open('tools/cast/plan/fit_houses.py').read()) if K.get('houses') or K.get('free') or K.get('stairs') or K.get('rocks') or K.get('boulders') else None
 out['frame'] = "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 import os; os.makedirs('data/sites/machu-picchu/plan', exist_ok=True)
 import re

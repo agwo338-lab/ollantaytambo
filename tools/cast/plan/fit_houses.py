@@ -124,3 +124,21 @@ for r in K.get('rocks', []):
     out['rocks'].append(dict(name=r['name'], origin=[round(float(v), 3) for v in a], u=[round(float(v), 5) for v in u], n=[round(float(v), 5) for v in n], s=[round(float(v), 2) for v in S_], o=[round(float(v), 2) for v in O_],
         y=[[round(float(v), 2) for v in row] for row in Y], note=r.get('note')))
     print(f"  rock {r['name']}: {len(S_)} x {len(O_)}, {Y.min():.1f} .. {Y.max():.1f}, {100*hole.mean():.0f} % filled")
+# Boulders (rough.py): on a face, every block standing out of its ground (`least` m or more), or one stone inside `ring` (`base`: its foot);
+# `scatter`: the scan's shadow strewn with the same stones, as thick as where it sees them, marked inferred.
+out['boulders'] = []; stone_ = np.zeros_like(clear)
+for b in sorted(K.get('boulders', []), key=lambda b: 'ring' not in b): # single stones first, then what is left
+    from rough import surfaces, boulders, scatter
+    k = lab[int((b['at'][1]-z0)/R*Q), int((b['at'][0]-x0)/R*Q)]; ins = labc == k; fc = next(f for f in F if lab[int((f['at'][1]-z0)/R*Q), int((f['at'][0]-x0)/R*Q)] == k)
+    if fc['name'] in ROUGH: gr, sf, _ = ROUGH[fc['name']]
+    else: gr = np.full(G.shape, fc['y']) if 'plane' not in fc else fc['plane']['y']+fc['plane']['gx']*(X-fc['plane']['x'])+fc['plane']['gz']*(Z-fc['plane']['z']); sf = surfaces(np.where(ins, G, np.nan))[1]
+    if 'along' in fc: gr = np.array([[level_along(fc['along'], fc.get('tilt', 0), x_, z_) for x_ in X[0]] for z_ in Z[:, 0]])
+    m = ins & (narrow > b.get('clear', .35)) & ~house & ~stair
+    if 'ring' in b: q = Image.new('1', (W, H)); ImageDraw.Draw(q).polygon([((p[0]-x0)/R, (p[1]-z0)/R) for p in b['ring']], fill=1); m = np.array(q) & (ins | ('base' in b))
+    if 'base' in b: gr = np.full(G.shape, float(b['base'])); sf = surfaces(np.where(m, G, np.nan))[1] # it stands across a wall's line: down to this level
+    m &= ~stone_; stone_ |= ni.binary_dilation(m, iterations=2) if 'ring' in b else False
+    hi_ = hi[j0:j0+H, i0:i0+W]; B = boulders(np.where(m, G, np.nan), hi_, RN, gr, sf, m, x0, z0, least=b.get('least', .55), small=b.get('small', .5), one='ring' in b)
+    if b.get('scatter'):
+        see = np.isfinite(G) & m; hole = m & (ni.distance_transform_edt(np.isfinite(G))*0+ni.distance_transform_edt(~see)*R > .5); share = sum(c['a'] for c in B)/max(1, see.sum()*R*R); B += scatter(B, gr, hole, narrow > 1.2, x0, z0, share*b['scatter'], 7)
+    out['boulders'].append(dict(name=b['name'], note=b.get('note'), stones=[dict(p=[round(float(v), 2) for v in c['p'].ravel()], **({'inferred': True} if c.get('inferred') else {})) for c in B]))
+    print(f"  boulders {b['name']}: {len(B)} ({sum('inferred' in c for c in B)} inferred), {sum(c['a'] for c in B):.0f} m2, up to {max([c['h'] for c in B] or [0]):.1f} m high")

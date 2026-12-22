@@ -19,7 +19,7 @@ import { inRing, loadFeatures, ringDistance } from '../features.mjs';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
 import { loadEdits } from '../llaqta/edits.mjs';
-import { loadPlans, rockGeometry } from '../llaqta/plan.mjs';
+import { loadPlans, boulderGeometry, rockGeometry } from '../llaqta/plan.mjs';
 import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR, nearCover } from './terrain.mjs';
@@ -79,14 +79,18 @@ export function llaqtaParts({ area }) {
   const byKey = new Map(mine.map((f) => [f.key, f]));
   // The frozen plans of single areas (../llaqta/plan.mjs): their walls, stairs and ground, each named once per area.
   const plans = loadPlans();
-  const planEntry = (p, key, label, kind, ref) => ({ key: `plan:${p.sector}/${key}`, label, kind, evidence: 'measured', source: p.source, ref: `${p.label}: ${ref} (data/sites/machu-picchu/plan/${p.sector}.json)` });
+  const planEntry = (p, key, label, kind, ref) => ({ key: `plan:${p.sector}/${key}`, label, kind, evidence: p.evidence ?? 'measured', source: p.source, ref: `${p.label}: ${p.basis ?? ref} (data/sites/machu-picchu/plan/${p.sector}.json)` });
   const planKeys = new Map();
   for (const p of plans) {
-    const walls = planEntry(p, 'walls', 'Retaining wall, from the laser scan', 'part', 'drawn on the wall faces the 2005 laser scan shows');
+    const walls = planEntry(p, 'walls', p.basis ? 'Retaining wall' : 'Retaining wall, from the laser scan', 'part', 'drawn on the wall faces the 2005 laser scan shows');
     const free = planEntry(p, 'free', 'Free-standing wall, from the laser scan', 'part', 'line and standing height from the 2005 laser scan; a ruin\'s wall may have stood higher');
     for (const l of p.lines) planKeys.set(l.key, walls);
     for (const w of p.free) planKeys.set(w.key, free);
     for (const r of p.rocks) planKeys.set(r.key, { ...planEntry(p, r.name, 'Bare granite', 'part', r.note ?? 'the scanned rock surface'), pattern: 'outcrop' });
+    for (const b of p.boulders) {
+      planKeys.set(b.key, { ...planEntry(p, b.name, 'Granite boulder', 'part', b.note ?? 'a block through the points the laser scan sees of it'), pattern: 'outcrop' });
+      planKeys.set(`${b.key}*`, { ...planEntry(p, b.name, 'Granite boulder', 'part', 'where the scan is in shadow: its own boulders again, as thick on the ground as where it sees them'), key: `${b.key}*`, evidence: 'inferred', pattern: 'outcrop' });
+    }
     for (const st of p.stairs) byKey.set(st.key, { key: st.key, label: 'Stair, from the laser scan', kind: 'path', evidence: 'measured', source: p.source, ref: `${p.label}: line, width and profile from the 2005 laser scan; the steps' riser a rule${st.note ? `; ${st.note}` : ''}` });
     const ground = { plaza: planEntry(p, 'plaza', 'Plaza or court', 'part', 'level and tilt measured by the 2005 laser scan'), tread: planEntry(p, 'platforms', 'Platform or terrace', 'part', 'level measured by the 2005 laser scan'),
       lane: planEntry(p, 'courts', 'Court or lane', 'part', 'level measured by the 2005 laser scan; trodden earth, swept') };
@@ -191,6 +195,9 @@ export function llaqtaParts({ area }) {
       const feet = smooth((1.1 - L.masonry) / 0.7 + 0.25 * noise(x * 1.3, z * 1.3, 25));
       a = mix3(scale3(FILL, 0.92 + 0.16 * noise(x * 0.4, z * 0.4, 24)), scale3(SW, jit), feet);
       fid = id(laneKey);
+    } else if (L.plan?.ground === 'slope') {
+      // Open hillside inside a plan (between the quarry's boulders): grass and scrub.
+      a = scrub(x, z);
     } else if (L.kind === KIND.LANE) {
       // Lanes and courts: trodden earth, swept, the grass worn away but
       // for a fringe along the walls.
@@ -299,6 +306,7 @@ export function llaqtaParts({ area }) {
   if (T.outcrop) masonry.add(T.outcrop, (x, y, z) => outcropColour(x, y, z), outcropKey);
   // The plans' bare rock, as scanned.
   for (const p of plans) for (const r of p.rocks) masonry.add(rockGeometry(r, { noise, groundAt: T.levelAt }), (x, y, z) => outcropColour(x, y, z), planKeys.get(r.key));
+  for (const p of plans) for (const b of p.boulders) for (const s of b.stones) masonry.add(boulderGeometry(s, { noise, groundAt: T.levelAt }), (x, y, z) => outcropColour(x, y, z), planKeys.get(s.inferred ? `${b.key}*` : b.key));
   for (const s of T.steps) masonry.add(s.geometry, (x, y, z) => scale3(stone(x, y, z, -Infinity), 0.95), entryOf(byKey.get(s.key), { pattern: 'steps' }));
   const M = masonry.build();
   const wild = splitWild(T, P.hill.wild);

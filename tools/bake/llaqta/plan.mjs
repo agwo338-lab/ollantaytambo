@@ -12,6 +12,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
+import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { SITE_DATA } from '../../../src/shared/config.js';
 import { inRing } from '../features.mjs';
 import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from './planar.mjs';
@@ -34,13 +35,15 @@ export function loadPlans(dir = `${SITE_DATA}/plan`) {
       return { key: key(name), pts, seen: l.seen, open: l.open ?? [], batter: l.batter ?? null };
     };
     return {
-      sector: d.sector, label: d.label, source: d.source, ring: d.ring.points.map(xz),
+      sector: d.sector, label: d.label, source: d.source, evidence: d.evidence, basis: d.basis, // (the last two: a plan of ground the scan does not see)
+      ring: d.ring.points.map(xz),
       lines: [line('ring', d.ring, true), ...Object.entries(d.lines).map(([n, l]) => line(n, l, false))],
       levels: d.levels.map((l) => ({ ...l, key: key(l.name), at: xz(l.at) })),
-      houses: d.houses.map((h) => ({ ...h, key: key(h.id), ring: h.ring.map(xz) })),
-      free: d.free.map((w) => ({ ...w, key: key(w.name), points: w.points.map(xz) })),
+      houses: (d.houses ?? []).map((h) => ({ ...h, key: key(h.id), ring: h.ring.map(xz) })),
+      free: (d.free ?? []).map((w) => ({ ...w, key: key(w.name), points: w.points.map(xz) })),
       rocks: (d.rocks ?? []).map((r) => ({ ...r, key: key(r.name) })),
-      stairs: d.stairs.map((s) => ({ ...s, key: key(s.name), points: s.points.map(xz) })),
+      boulders: (d.boulders ?? []).map((b) => ({ ...b, key: key(b.name) })),
+      stairs: (d.stairs ?? []).map((s) => ({ ...s, key: key(s.name), points: s.points.map(xz) })),
     };
   });
 }
@@ -136,9 +139,19 @@ export function splicePlans(N, plans) {
 
 /**
  * The level of a plan's face at a point: its plane where the scan shows it tilted; or, for a terrace, the head of the
- * wall that holds it (`along`: polylines of x, z, y) at the nearest point of that wall, rising by `tilt` away from it.
+ * wall that holds it (`along`: polylines of x, z, y) at the nearest point of that wall, rising by `tilt` away from it;
+ * or, for a slope strewn with boulders, the ground between them (`rough`: heights on a grid).
  */
-export const planeAt = (l) => (l.along ? alongAt(l) : l.plane ? (x, z) => l.plane.y + l.plane.gx * (x - l.plane.x) + l.plane.gz * (z - l.plane.z) : () => l.y);
+export const planeAt = (l) => (l.rough ? gridAt(l.rough) : l.along ? alongAt(l) : l.plane ? (x, z) => l.plane.y + l.plane.gx * (x - l.plane.x) + l.plane.gz * (z - l.plane.z) : () => l.y);
+
+function gridAt({ box, step, h }) {
+  const nx = h[0].length, nz = h.length;
+  return (x, z) => {
+    const fx = Math.min(nx - 1.000001, Math.max(0, (x - box[0]) / step)), fz = Math.min(nz - 1.000001, Math.max(0, (z - box[1]) / step));
+    const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    return (h[j][i] * (1 - u) + h[j][i + 1] * u) * (1 - v) + (h[j + 1][i] * (1 - u) + h[j + 1][i + 1] * u) * v;
+  };
+}
 
 function alongAt({ along, tilt = 0 }) {
   const segs = along.flatMap((q) => q.slice(1).map((b, i) => [xz([q[i][0], q[i][1]]), xz([b[0], b[1]]), q[i][2], b[2]]));
@@ -222,3 +235,48 @@ function rockFace({ box, step, h }, { noise, groundAt }) {
 const lerp = (a, b, t) => a + (b - a) * t;
 /** The grid's stations and one between each two: [index, fraction]. */
 const subdivide = (a) => a.flatMap((_, i) => (i + 1 < a.length ? [[i, 0], [i, 0.5]] : [[i, 0]]));
+
+/**
+ * A plan's boulder (`p`: the corners of a convex block, flat x, y, z) as a mesh: its faces divided to about `cell` metres,
+ * the edges worn round and the faces a little uneven, as granite weathers; what lies under the ground left out.
+ */
+export function boulderGeometry({ p }, { noise, groundAt, cell = 0.7 }) {
+  const pts = [];
+  for (let i = 0; i < p.length; i += 3) pts.push(new THREE.Vector3(p[i], p[i + 1], p[i + 2]));
+  const hull = new ConvexGeometry(pts).getAttribute('position').array, id = new Map(), V = [];
+  const vert = (x, y, z) => { const k = `${Math.round(x * 200)},${Math.round(y * 200)},${Math.round(z * 200)}`; if (!id.has(k)) { id.set(k, V.length); V.push([x, y, z]); } return id.get(k); };
+  let T = [];
+  for (let i = 0; i < hull.length; i += 9) T.push([0, 3, 6].map((k) => vert(hull[i + k], hull[i + k + 1], hull[i + k + 2])));
+  // Longest edges first, on both sides of each at once, so that no crack opens.
+  const len = (a, b) => Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1], V[a][2] - V[b][2]);
+  for (let pass = 0; pass < 6; pass++) {
+    const mid = new Map(), next = [], m = (a, b) => {
+      if (len(a, b) <= cell) return -1;
+      const k = a < b ? a * 1e5 + b : b * 1e5 + a;
+      if (!mid.has(k)) { mid.set(k, V.length); V.push([0, 1, 2].map((c) => (V[a][c] + V[b][c]) / 2)); }
+      return mid.get(k);
+    };
+    for (const [a, b, c] of T) {
+      const e = [m(a, b), m(b, c), m(c, a)], n = e.filter((q) => q >= 0).length;
+      if (!n) { next.push([a, b, c]); continue; }
+      if (n === 3) { next.push([a, e[0], e[2]], [e[0], b, e[1]], [e[2], e[1], c], [e[0], e[1], e[2]]); continue; }
+      const P = [a, b, c], r = n === 1 ? e.findIndex((q) => q >= 0) : (e.findIndex((q) => q < 0) + 1) % 3, [u, v, w] = [P[r], P[(r + 1) % 3], P[(r + 2) % 3]];
+      if (n === 1) next.push([u, e[r], w], [e[r], v, w]);
+      else { const f = e[r], g = e[(r + 1) % 3]; next.push([f, v, g], [u, f, g], [u, g, w]); }
+    }
+    T = next;
+    if (!mid.size) break;
+  }
+  const near = V.map(() => new Set());
+  for (const [a, b, c] of T) { near[a].add(b).add(c); near[b].add(a).add(c); near[c].add(a).add(b); }
+  const W = V.map((q, i) => {
+    const s = [0, 0, 0]; for (const j of near[i]) for (let c = 0; c < 3; c++) s[c] += V[j][c] / near[i].size;
+    return q.map((v, c) => v + 0.35 * (s[c] - v) + 0.14 * (noise(q[0] * 1.3 + 17 * c, q[2] * 1.3 + q[1] * 1.1, 81 + c) - 0.5));
+  });
+  const low = W.map(([x, y, z]) => y < groundAt(x, z) - 0.12), index = T.filter((t) => !t.every((i) => low[i])).flat();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(W.flat(), 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}

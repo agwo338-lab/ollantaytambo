@@ -31,8 +31,8 @@ export const MP_TERRAIN = {
       'Copernicus GLO-30 is a radar surface model whose return comes from within the canopy: where canopy cover exceeds 50 % its median error against the ground is 12.95 m (Hawker et al. 2022). The cloud forest round the llaqta stands 15–25 m (Plan Maestro classes) and lidar on the same flank gives means of 9–14 m (Asner et al. 2014), so the surface lies 10–20 m above the ground there (research/machu-picchu/2026-12-12-cloud-forest-edge.md §4). Terrain v2 lowers each 30 m node by this times its share of ESA WorldCover tree pixels within 50 m, the share blurred over about 90 m so the correction tapers at the forest\'s edge without steps.'),
     edge: p('Width over which the forest correction fades out at the tile\'s edge', 1000, 'm', 'choice', null,
       'The corridor round the tile keeps the surface model as it is; the correction fades from nothing at the edge to full over this width, so the seam stays where it is.'),
-    keep: p('Margin round the llaqta kept as measured, and the width over which the correction then comes in', [60, 200], 'm', 'choice', null,
-      'The llaqta\'s terraces and platforms are built on the measured surface (its clearing is grass and buildings in WorldCover, but the slopes below are forest within a few tens of metres); the correction comes in beyond this margin over the second width.'),
+    keep: p('Margin round the llaqta kept as measured, and the width over which the correction then comes in', [0, 30], 'm', 'choice', null,
+      'The llaqta\'s terraces and platforms are built on the measured surface (its clearing is grass and buildings in WorldCover, but the slopes below are forest within a few tens of metres); the correction comes in at the outline of the works over the second width, and where the laser scan sees ground there the grid is then moved onto it (liftHeights). A wider margin left the forest\'s height standing as mounds round the works.'),
   },
 };
 

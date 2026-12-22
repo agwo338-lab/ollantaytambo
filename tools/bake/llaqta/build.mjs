@@ -82,8 +82,11 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     return offs.length >= 5 ? offs[offs.length >> 1] : undefined;
   };
   // (Inside a frozen plan nothing traced counts: walls cut at its ring, outlines and stairs in it left out.)
+  // What a plan's edge leaves of a line whose ground is drawn is a scrap of the same wall, not another one: under LEFT metres it goes too.
+  const LEFT = 30;
   if (plans.length) {
-    walls = walls.flatMap((w) => outsidePlans(plans, w.points).map((points) => ({ ...w, points })));
+    walls = walls.flatMap((w) => outsidePlans(plans, w.points, LEFT).map((points) => ({ ...w, points })));
+    plazas = plazas.filter((p) => outsidePlans(plans, [...p.ring, p.ring[0]], LEFT).length);
     claims = claims.filter((c) => { const q = centroid(c.ring); return !inPlans(plans, q.x, q.z); });
     // A traced stair ends where it, or its side walls, would reach into a plan or onto a plan's own stair.
     stairIn = [...stairIn.flatMap((st) => {
@@ -99,7 +102,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
         if (!free[i]) continue;
         let k = i; while (k < n && free[k + 1]) k++;
         const a = (L.length * i) / n, b = (L.length * k) / n;
-        if (b - a >= 2) out.push({ ...st, points: [a, ...L.breaks.filter((v) => v > a + 0.1 && v < b - 0.1), b].map((v) => { const q = L.at(v); return { x: q.x, z: q.z }; }) });
+        if (b - a >= (st.smooth ? 2 : LEFT / 3)) out.push({ ...st, points: [a, ...L.breaks.filter((v) => v > a + 0.1 && v < b - 0.1), b].map((v) => { const q = L.at(v); return { x: q.x, z: q.z }; }) });
         i = k;
       }
       return out;
@@ -183,7 +186,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       const f = faces.find((g) => g.inside(l.at.x, l.at.z));
       if (!f?.planned) { console.warn(`${log}: ${l.key}: no face of the plan at ${l.at.x}, ${l.at.z}`); continue; }
       if (f.plan) console.warn(`${log}: ${l.key} lies in the same face as ${f.plan.key}`);
-      Object.assign(f, { plan: l, forced: l.y, plane: l.plane || l.along ? planeAt(l) : null, level: true, rock: false, kind: l.kind === 'plaza' && f.plaza ? 'plaza' : l.kind === 'pad' ? 'floor' : l.kind === 'lane' ? 'lane' : 'tread' });
+      Object.assign(f, { plan: l, forced: l.y, plane: l.plane || l.along || l.rough ? planeAt(l) : null, level: true, rock: false, kind: l.kind === 'plaza' && f.plaza ? 'plaza' : l.kind === 'pad' ? 'floor' : l.kind === 'lane' ? 'lane' : 'tread' });
     }
     return { faces, levels: solveLevels(faces, N, { profiles: edgeProfiles(N), weight, P: FP }) };
   };
@@ -333,6 +336,11 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const yOf = (f) => (f >= 0 && faces[f].level ? levels[f] : NaN);
   const levelIn = (f, x, z) => (faces[f].plane ? faces[f].plane(x, z) : levels[f]);
   const TRACED = new Set(['plan', 'terrace', 'plaza', 'pad', 'split']);
+  // Where a slope of a plan (its `rough` ground) meets another face within reach along a seam no wall was seen on, the
+  // ground runs through: the slope comes up or down to the face over ROUGH[1] metres, and no wall stands there.
+  const ROUGH = [1.3, 3];
+  const slopeMeets = (e, l, r, x, z) => l >= 0 && r >= 0 && !!(faces[l].plan?.rough || faces[r].plan?.rough) && faces[l].level && faces[r].level
+    && e.tags.every((t) => t.tag.cls === 'seam') && Math.abs(levelIn(l, x, z) - levelIn(r, x, z)) <= ROUGH[0];
   const wallEdges = [];
   E.forEach((e, ei) => {
     const fl = FO[2 * ei], fr = FO[2 * ei + 1];
@@ -343,7 +351,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const tagged = e.tags.filter((t) => TRACED.has(t.tag.cls)), traced = (tagged.find((t) => t.tag.cls === 'plan') ?? tagged[0])?.tag ?? null;
     let hiLeft, yHi, kind;
     if (Number.isFinite(yl) && Number.isFinite(yr)) {
-      if (Math.abs(yl - yr) <= WP.min) return;
+      if (Math.abs(yl - yr) <= WP.min || slopeMeets(e, fl, fr, mx, mz)) return;
       hiLeft = yl > yr; yHi = Math.max(yl, yr); kind = traced ? traced.cls : e.tags.some((t) => t.tag.cls === 'link') ? 'link' : 'step';
     } else {
       const natLeft = !Number.isFinite(yl), y = natLeft ? yr : yl;
@@ -785,13 +793,18 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   E.forEach((e, ei) => {
     const l = FO[2 * ei], r = FO[2 * ei + 1], A = V[e.a], B = V[e.b], x = (A.x + B.x) / 2, z = (A.z + B.z) / 2;
     if (l < 0 || r < 0 || l === r || ![l, r].every((f) => faces[f].planned && faces[f].level && faces[f].kind !== 'pad') || e.tags.some((q) => q.tag.cls === 'open')) return;
-    if (Math.abs(levelIn(l, x, z) - levelIn(r, x, z)) > WP.min || walledAt(x, z)) return;
-    for (const [f, other] of [[l, r], [r, l]]) (eased.get(f) ?? eased.set(f, []).get(f)).push({ A, B, other });
+    const slope = slopeMeets(e, l, r, x, z);
+    if ((!slope && Math.abs(levelIn(l, x, z) - levelIn(r, x, z)) > WP.min) || walledAt(x, z)) return;
+    const both = !!faces[l].plan?.rough === !!faces[r].plan?.rough;
+    for (const [f, other] of [[l, r], [r, l]]) {
+      const share = !slope || both ? 0.5 : faces[f].plan?.rough ? 1 : 0;
+      if (share) (eased.get(f) ?? eased.set(f, []).get(f)).push({ A, B, other, share, over: slope ? ROUGH[1] : WP.ease });
+    }
   });
   const easeOf = (o, x, z) => {
-    let d = WP.ease, by = 0;
-    for (const s of eased.get(o) ?? []) { const c = closestOnSeg({ x, z }, s.A, s.B); if (c.d < d) { d = c.d; by = levelIn(s.other, c.x, c.z) - levelIn(o, c.x, c.z); } }
-    return (by / 2) * (1 - smooth(d / WP.ease));
+    let best = 1, by = 0;
+    for (const s of eased.get(o) ?? []) { const c = closestOnSeg({ x, z }, s.A, s.B); if (c.d / s.over < best) { best = c.d / s.over; by = s.share * (levelIn(s.other, c.x, c.z) - levelIn(o, c.x, c.z)); } }
+    return by * (1 - smooth(best));
   };
   const rawHeight = (o, x, z) => (o >= 0 ? besideStair(o, x, z)?.heightAt(x, z) ?? levelIn(o, x, z) + easeOf(o, x, z) + roughOf(x, z) : o === -1 ? hillside(x, z) : stairs[-2 - o].heightAt(x, z));
   const edgeW = new Float32Array(nx * nz);

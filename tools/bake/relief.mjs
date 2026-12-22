@@ -35,11 +35,13 @@ function ridged(x, z) {
   return (2.2 * sum) / norm;
 }
 
+const outOf = (k, x, z) => (k.out ? k.out(x, z) : Math.max(k.x0 - x, x - k.x1, k.z0 - z, z - k.z1));
+
 /**
  * @param base the ground ({ heightAt, normalAt, touches })
  * @param hf the measured height field, for steepness
  * @param region { x0, x1, z0, z1 }: where relief may go (the near terrain)
- * @param keep [{ x0, x1, z0, z1 }]: areas left as measured (the town)
+ * @param keep [{ x0, x1, z0, z1 } or { out(x, z) }]: areas left as measured (the town): a box, or how far a point lies outside it
  * @param flat optional (x, z) => 0..1: how far the ground is held level
  *   there (surface edits; ../ground.mjs), which keeps the relief off it
  */
@@ -50,7 +52,7 @@ export function relief(base, hf, region, keep = [], flat = () => 0) {
     const gz = (hf.heightAt(x, z + d) - hf.heightAt(x, z - d)) / (2 * d);
     let a = R.amplitude * smooth(R.steep[0], R.steep[1], Math.hypot(gx, gz));
     a *= smooth(0, R.margin, Math.min(x - region.x0, region.x1 - x, z - region.z0, region.z1 - z));
-    for (const k of keep) a *= smooth(0, R.townMargin, Math.max(k.x0 - x, x - k.x1, k.z0 - z, z - k.z1));
+    for (const k of keep) a *= smooth(0, R.townMargin, outOf(k, x, z));
     return a > 0 ? a * (1 - flat(x, z)) : a;
   };
   // The measured surface, interpolated bicubically through the 30 m nodes
@@ -58,7 +60,7 @@ export function relief(base, hf, region, keep = [], flat = () => 0) {
   // triangles fold the slopes into facets 30 m across.
   const mask = (x, z) => {
     let a = smooth(0, R.margin, Math.min(x - region.x0, region.x1 - x, z - region.z0, region.z1 - z));
-    for (const k of keep) a *= smooth(0, R.townMargin, Math.max(k.x0 - x, x - k.x1, k.z0 - z, z - k.z1));
+    for (const k of keep) a *= smooth(0, R.townMargin, outOf(k, x, z));
     return a > 0 ? a * (1 - flat(x, z)) : 0;
   };
   const bend = (x, z) => { const m = mask(x, z); return m > 0 ? m * (bicubic(hf, x, z) - hf.heightAt(x, z)) : 0; };

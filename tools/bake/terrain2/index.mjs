@@ -60,7 +60,7 @@ const BLEND = 64; // m over which the box's traced light and sun give way to the
  * The surface model's forest lowered to the ground beneath it: each node by
  * FOREST.bias times its share of WorldCover tree pixels within 50 m, the
  * share blurred over about 90 m, fading out over FOREST.edge at the tile's
- * edge and round `keep` (the llaqta). Returns { heights, delta }.
+ * edge and round the llaqta (`keep(x, z)`: how far a point lies outside it). Returns { heights, delta }.
  */
 export function forestCorrection(heights, meta, keep) {
   const { meta: cm, wc } = loadWorldCover();
@@ -102,7 +102,7 @@ export function forestCorrection(heights, meta, keep) {
     for (let c = 0; c < n; c++) {
       const x = meta.originX + c * sp, z = meta.originZ + r * sp;
       const edge = Math.min(c * sp, span - c * sp, r * sp, span - r * sp);
-      const out2 = Math.max(keep.x0 - x, x - keep.x1, keep.z0 - z, z - keep.z1);
+      const out2 = keep(x, z);
       const d = FOREST.bias * share[r * n + c] * smooth(edge / FOREST.edge) * smooth((out2 - margin) / ramp);
       delta[r * n + c] = d;
       out[r * n + c] -= d;

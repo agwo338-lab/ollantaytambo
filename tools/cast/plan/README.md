@@ -114,6 +114,17 @@ them. Give a point where a wall turns or another meets it.
 | `plants` | outlines where the scan's ground grid stands on bushes: the hillside is not fitted to it there |
 | `slopes` | `[[x, z, y], …]`: the hillside just outside the ring where the scan does not see it (inferred) |
 | `rocks` | a wide face: `{ name, bed, step, note }`, the scan's surface over the whole face named `bed`, whose own level is let down under it, carried 1 m behind the walls round it. A strip beside a line: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }` |
+| `boulders` | loose blocks on a face: `{ name, at, least?, small?, scatter?, note? }` draws every block standing `least` m (0.55) out of the face's ground, `small` m² (0.5) or larger, as a convex stone through its scanned points (`rough.py`); `scatter: 1` strews the same stones, as thickly, where the scan is in shadow (inferred). One stone: give its outline, `ring`, and `base`, the level of its foot, where it stands across a wall's line |
+
+A face with `rough: true` is a slope, not a level: a smooth surface through the
+ground the scan sees between boulders and plants (with `ground: "slope"`, grass
+and scrub). Where a `"seam"` parts it from ground within 1.3 m of its own height
+the slope runs through to it and no wall is built. `python3 tools/cast/plan/rough.py
+<s> <box> out.png` shows what it reads as ground and as blocks.
+
+An area the scan does not see (`north-east-terraces`) is drawn on other sources:
+give it `source`, `evidence: "inferred"` and `basis`, a sentence on what its
+lines and levels rest on, and a `y` on every face.
 
 `"open"` is a seam where no wall may be built although the levels differ,
 because something the plan does not draw stands there (the Torreón's rock,
