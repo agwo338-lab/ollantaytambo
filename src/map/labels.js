@@ -31,13 +31,13 @@ export function createLabels(items) {
         let at = null;
         if (scale >= l.from && scale <= l.to && x > -150 && x < c.width + 150 && y > -20 && y < c.height + 20) {
           if (!l.width) { ctx.font = font(l); l.width = ctx.measureText(l.name).width + spacing(l) * l.name.length; }
-          const all = places(l, x, y), margin = l.alpha > 0 ? 1 : 5;
-          for (let i = 0; i < all.length && !at; i++) {
-            const side = (l.side + i) % all.length, [bx, by] = all[side], box = [bx, by, bx + l.width, by + l.size];
-            // While a name is up it does not jump to its other side; it goes, and comes back there.
-            if (i && l.alpha > 0) break;
-            if (free(box, margin)) { at = box; l.side = side; }
-          }
+          const margin = l.alpha > 0 ? 1 : 5;
+          const sides = places(l, x, y).map(([bx, by], side) => ({ side, box: [bx, by, bx + l.width, by + l.size] }));
+          const all = [...sides.slice(l.side), ...sides.slice(0, l.side)].filter((s) => free(s.box, margin));
+          // Whole within the window if any side allows it, else cut by its edge.
+          const best = all.find(({ box }) => box[0] >= 2 && box[2] <= c.width - 2) ?? all[0];
+          // While a name is up it does not jump to its other side; it goes, and comes back there.
+          if (best && (l.alpha === 0 || best.side === l.side)) { at = best.box; l.side = best.side; }
         }
         if (at) taken.push(at);
         const goal = at ? 1 : 0;

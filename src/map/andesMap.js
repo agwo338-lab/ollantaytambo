@@ -70,9 +70,9 @@ export function createAndesMap(root, { where, onClose, here, nearby, travel }) {
     const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60;
     last = time;
     let moving = steer(dt);
-    if (calm.matches) for (let i = 0; i < 200 && moving && !pointers.size && !keys.size; i++) moving = camera.step(0.05);
-    else moving = camera.step(dt) || moving;
-    if (calm.matches && pointers.size) camera.step(dt);
+    moving = camera.step(dt) || moving;
+    // Without motion the camera goes where it is bound for at once, unless a hand or a key holds it.
+    if (calm.matches && !pointers.size && !keys.size) for (let i = 0; i < 200 && moving; i++) moving = camera.step(0.05);
     const loading = ground.draw(camera, dt, dpr, calm.matches);
     const fading = paint(dt);
     frame = moving || loading || fading ? requestAnimationFrame(tick) : 0;
@@ -143,7 +143,7 @@ export function createAndesMap(root, { where, onClose, here, nearby, travel }) {
   function scaleBar() {
     const perKm = camera.scale() / (KM_PER_DEG * cosLat(camera.y)), most = 130 / perKm, pow = 10 ** Math.floor(Math.log10(most));
     const km = [5, 2, 1].map((m) => m * pow).find((v) => v <= most), w = km * perKm;
-    const x = camera.width - 20 - w, y = camera.height - 20, text = `${km.toLocaleString('en')} km`;
+    const x = camera.width - 20 - w, y = camera.height - 20, text = `${km} km`;
     ctx.font = "14.5px 'Alegreya Sans', system-ui, sans-serif"; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right';
     const path = () => { ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y - 5); };
     ctx.lineJoin = ctx.lineCap = 'round';
@@ -158,7 +158,8 @@ export function createAndesMap(root, { where, onClose, here, nearby, travel }) {
 
   const siteAt = (px, py, r = 13) => sites.find((s) => Math.max(Math.abs(camera.toX(s.x) - px), Math.abs(camera.toY(s.y) - py)) < r) ?? null;
 
-  // Opens a site's entry in the panel; `fly` brings it to the middle, no farther out than the view is.
+  // Opens a site's entry in the panel; `fly` brings it to the middle, no farther out than the view is;
+  // so does an entry that covers it.
   function select(s, fly) {
     if (selected) { const li = items.get(selected.id); li.classList.remove('open'); li.querySelector('.about').hidden = true; }
     selected = s;
@@ -176,9 +177,10 @@ export function createAndesMap(root, { where, onClose, here, nearby, travel }) {
         go.replaceChildren(a);
       } else go.textContent = 'Not built yet.';
       li.classList.add('open'); li.querySelector('.about').hidden = false;
-      if (fly) camera.fly(s.x, s.y, Math.max(camera.k, Math.log2(opening())));
     }
     measure();
+    // Its text may have opened over the mark itself.
+    if (s && (fly || covered(s))) camera.fly(s.x, s.y, Math.max(camera.k, Math.log2(opening())));
     wake();
   }
   panel.addEventListener('click', (e) => {
@@ -187,7 +189,8 @@ export function createAndesMap(root, { where, onClose, here, nearby, travel }) {
     const s = sites.find((t) => t.id === li.dataset.site);
     if (s === selected && !far(s)) select(null); else select(s, true);
   });
-  const far = (s) => !inView(camera.toX(s.x), camera.toY(s.y), -40);
+  const covered = (s) => { const x = camera.toX(s.x), y = camera.toY(s.y); return chrome.some((b) => x > b[0] - 12 && x < b[2] + 12 && y > b[1] - 12 && y < b[3] + 12); };
+  const far = (s) => covered(s) || !inView(camera.toX(s.x), camera.toY(s.y), -40);
 
   // --- hands -----------------------------------------------------------------
 

@@ -15,6 +15,13 @@ const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a
 const feather = (s) => FEATHER * Math.min(s.east - s.west, s.north - s.south);
 const inset = (s, x, y) => Math.min(x - s.west, s.east - x, s.north - y, y - s.south);
 
+/** What is left of a box [west, south, east, north] outside another, in up to four boxes. */
+function around([w, s, e, n], [w1, s1, e1, n1]) {
+  const s2 = Math.max(s, s1), n2 = Math.min(n, n1);
+  if (w1 >= e || e1 <= w || s2 >= n2) return [[w, s, e, n]];
+  return [[w, s, e, s2], [w, n2, e, n], [w, s2, Math.min(e, w1), n2], [Math.max(w, e1), s2, e, n2]].filter(([a, b, c, d]) => a < c && b < d);
+}
+
 export const EXTENT = SHEETS[0];
 export const GROUND_FILES = SHEETS.map((s) => URLS[`./ground/${s.id}.avif`]);
 /** The closest zoom (log2 px per degree) the ground at a place bears: its finest sheet's, eased in from the sheet's edge. */
@@ -36,28 +43,28 @@ void main() {
   gl_Position = vec4(mix(at.xy, at.zw, c), 0., 1.);
 }`;
 // Enlarged, a sheet is read with a Catmull-Rom filter (Sigg and Hadwiger's
-// way, in nine samples), which keeps ridges round and sharp where the card's
+// way, in five samples, without the corners' small share), which keeps ridges round and sharp where the card's
 // own would show the pixels' grid.
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D map;
 uniform vec2 size, soft;
-uniform float alpha, enlarged;
+uniform float alpha, enlarged, edged;
 in vec2 p;
 out vec4 colour;
-vec3 round9(vec2 q) {
+vec3 rounded(vec2 q) {
   vec2 s = q * size, c = floor(s - .5) + .5, f = s - c;
   vec2 w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f);
   vec2 m = w1 + w2, a = (c - 1.) / size, b = (c + w2 / m) / size, d = (c + 2.) / size;
-  vec3 t = textureLod(map, a, 0.).rgb * w0.x * w0.y + textureLod(map, vec2(b.x, a.y), 0.).rgb * m.x * w0.y + textureLod(map, vec2(d.x, a.y), 0.).rgb * w3.x * w0.y
-    + textureLod(map, vec2(a.x, b.y), 0.).rgb * w0.x * m.y + textureLod(map, b, 0.).rgb * m.x * m.y + textureLod(map, vec2(d.x, b.y), 0.).rgb * w3.x * m.y
-    + textureLod(map, vec2(a.x, d.y), 0.).rgb * w0.x * w3.y + textureLod(map, vec2(b.x, d.y), 0.).rgb * m.x * w3.y + textureLod(map, d, 0.).rgb * w3.x * w3.y;
-  return clamp(t, 0., 1.);
+  vec4 t = vec4(textureLod(map, b, 0.).rgb, 1.) * m.x * m.y
+    + vec4(textureLod(map, vec2(b.x, a.y), 0.).rgb, 1.) * m.x * w0.y + vec4(textureLod(map, vec2(b.x, d.y), 0.).rgb, 1.) * m.x * w3.y
+    + vec4(textureLod(map, vec2(a.x, b.y), 0.).rgb, 1.) * w0.x * m.y + vec4(textureLod(map, vec2(d.x, b.y), 0.).rgb, 1.) * w3.x * m.y;
+  return clamp(t.rgb / t.a, 0., 1.);
 }
 void main() {
-  vec2 e = smoothstep(vec2(0.), soft, min(p, 1. - p));
-  float a = alpha * e.x * e.y;
-  colour = vec4((enlarged > .5 ? round9(p) : texture(map, p).rgb) * a, a);
+  float a = alpha;
+  if (edged > .5) { vec2 e = smoothstep(vec2(0.), soft, min(p, 1. - p)); a *= e.x * e.y; }
+  colour = vec4((enlarged > .5 ? rounded(p) : texture(map, p).rgb) * a, a);
 }`;
 
 /** The ground on `canvas`; `redraw()` is called when a sheet has come in. */
@@ -75,7 +82,7 @@ export function createGround(canvas, redraw) {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`map: ${gl.getProgramInfoLog(program)}`);
     gl.useProgram(program);
-    at = Object.fromEntries(['at', 'uv', 'size', 'soft', 'alpha', 'enlarged'].map((n) => [n, gl.getUniformLocation(program, n)]));
+    at = Object.fromEntries(['at', 'uv', 'size', 'soft', 'alpha', 'enlarged', 'edged'].map((n) => [n, gl.getUniformLocation(program, n)]));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // The sea, where nothing has come in yet.
@@ -152,23 +159,28 @@ export function createGround(canvas, redraw) {
 
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      for (const [s, fade] of wanted) {
-        if (s.state !== 'ready') continue;
-        if (s.shown < 1) { s.shown = still ? 1 : Math.min(1, s.shown + dt / 0.25); busy ||= s.shown < 1; }
-        // Only the part in view, so that the corners stay exact far in.
-        const w = Math.max(s.west, view.west), e = Math.min(s.east, view.east), n = Math.min(s.north, view.north), b = Math.max(s.south, view.south);
-        const X = (x) => (2 * c.toX(x)) / c.width - 1, Y = (y) => 1 - (2 * c.toY(y)) / c.height, W = s.east - s.west, H = s.north - s.south;
-        gl.uniform4f(at.at, X(w), Y(n), X(e), Y(b));
-        gl.uniform4f(at.uv, (w - s.west) / W, (s.north - n) / H, (e - s.west) / W, (s.north - b) / H);
-        gl.uniform2f(at.size, s.width, s.height);
+      const X = (x) => (2 * c.toX(x)) / c.width - 1, Y = (y) => 1 - (2 * c.toY(y)) / c.height;
+      const ready = wanted.filter(([s]) => s.state === 'ready');
+      for (const [s] of ready) if (s.shown < 1) { s.shown = still ? 1 : Math.min(1, s.shown + dt / 0.25); busy ||= s.shown < 1; }
+      ready.forEach(([s, fade], i) => {
         // The widest sheet is the map's own edge: nothing lies under it.
-        const f = s.first ? 1e-6 : feather(s);
+        const W = s.east - s.west, H = s.north - s.south, f = s.first ? 1e-6 : feather(s);
+        gl.uniform2f(at.size, s.width, s.height);
         gl.uniform2f(at.soft, f / W, f / H);
         gl.uniform1f(at.alpha, fade * s.shown);
         gl.uniform1f(at.enlarged, scale * dpr > s.density ? 1 : 0);
         gl.bindTexture(gl.TEXTURE_2D, s.texture);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
+        // Only the part in view, so that the corners stay exact far in, and
+        // round what a finer sheet covers, so that few pixels are drawn twice.
+        const over = ready.slice(i + 1).filter(([t, g]) => g * t.shown === 1).at(-1)?.[0], g = over ? feather(over) : 0;
+        const part = [Math.max(s.west, view.west), Math.max(s.south, view.south), Math.min(s.east, view.east), Math.min(s.north, view.north)];
+        for (const [w, b, e, n] of over ? around(part, [over.west + g, over.south + g, over.east - g, over.north - g]) : [part]) {
+          gl.uniform1f(at.edged, !s.first && (w < s.west + f || e > s.east - f || b < s.south + f || n > s.north - f) ? 1 : 0);
+          gl.uniform4f(at.at, X(w), Y(n), X(e), Y(b));
+          gl.uniform4f(at.uv, (w - s.west) / W, (s.north - n) / H, (e - s.west) / W, (s.north - b) / H);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      });
       return busy;
     },
   };

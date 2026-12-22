@@ -103,7 +103,7 @@ if (await page.evaluate(() => typeof window.__app.andesMap.markOf === 'function'
   await page.mouse.move(...await mark());
   if (A.shots !== 'none') await shot('hover');
   await page.mouse.click(...await mark());
-  if (A.shots !== 'none') await shot('picked');
+  if (A.shots !== 'none') { await page.waitForTimeout(1500); await shot('picked'); }
   await measure('fly to', async () => { await page.click('#map [data-site]:not(.open) button'); await page.waitForTimeout(2000); });
   await page.click(`#map [data-site="${other}"] button`);
   await page.waitForTimeout(1500);

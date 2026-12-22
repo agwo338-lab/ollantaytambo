@@ -517,3 +517,12 @@ history), **dropped**.
 | MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | five built, about 0.11 m thick |
 | MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
 | MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
+
+## The map
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| UI1 | Openly licensed lines of the Qhapaq Ñan beyond the Urubamba, for the map's long roads (extends R1) | map (log 2026-12-22) | modelled | Drawn as the quickest walk (Tobler) over ETOPO 2022 between the centres Hyslop maps, dashed close in and keyed as approximate |
+| UI2 | The roads south of Tupiza: which centres they joined, where one crossed to Copiapó, and how the coast road ran beyond 14.9° S | map (log 2026-12-22) | open | Waypoints carried over from the first map without names or sources. The one at 25.23° S, 64.59° W, where the roads to Chile and Uspallata part, looks too far east (the Calchaquí valley lies near 66° W); check against Hyslop's map |
+| UI3 | Extent of glaciers, forest and lakes in 1520 | map (log 2026-12-22) | open | Map: today's snow and cover, with reservoirs left out and cleared Amazon and Ecuadorian forest given back by rule. Glaciers were larger in the Little Ice Age |
+| UI4 | Boundaries of the four suyus | map (log 2026-12-22) | open | Only their names are set, no borders drawn |
