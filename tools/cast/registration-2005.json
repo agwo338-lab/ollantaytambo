@@ -408,56 +408,33 @@
    }
   },
   "Temple_Sun": {
-   "ncc": 0.554,
-   "coarse_peaks": [
-    [
-     0.554,
-     210.0
-    ],
-    [
-     0.499,
-     194.0
-    ],
-    [
-     0.484,
-     36.0
-    ]
-   ],
-   "peak_used_deg": 210.0,
-   "correction": {
-    "rotation_deg": -154.51,
-    "shift_E": 7.75,
-    "shift_N": 49.55,
-    "shift_up": -11.03
-   },
-   "tilt_vs_cloud_deg": 4.27,
-   "within_10cm": 0.079,
-   "median_distance_m": 0.963,
-   "free_scale": 0.0,
-   "free_scale_within_10cm": 1.0,
-   "placed": false,
+   "placed": true,
+   "method": "place_mesh.py round scene 89,86",
+   "tilt_vs_cloud_deg": 1.58,
+   "within_10cm": 0.582,
+   "median_distance_m": 0.046,
    "affine_from_2009_scene_ENU": {
     "A": [
      [
-      -0.9007644,
-      0.4322695,
-      0.0420313
+      0.9961414,
+      0.0833476,
+      -0.0274875
      ],
      [
-      -0.4295018,
-      -0.9009726,
-      0.0614535
+      -0.0833454,
+      0.99652,
+      0.0012273
      ],
      [
-      0.0644335,
-      0.0373026,
-      0.9972246
+      0.0274941,
+      0.0010684,
+      0.9996214
      ]
     ],
     "b": [
-     107.6632,
-     -224.8462,
-     -6.7008
+     75.7572,
+     1.9152,
+     -0.3817
     ],
     "note": "ENU_cloud = A . ENU_2009 + b, where ENU_2009 = (x, -z, y) of register.apply(registration.json[name], v)"
    }
