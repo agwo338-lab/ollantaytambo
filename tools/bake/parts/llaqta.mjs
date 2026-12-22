@@ -12,6 +12,8 @@
 // themselves are a later stage, with the life layer). Urban platforms and
 // plazas are trodden earth and short grass.
 
+import * as THREE from 'three';
+import { TERRAIN_V2 } from '../../../src/shared/config.js';
 import { LANDCOVER, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, TERRAIN, values } from '../../../src/shared/params/index.js';
 import { inRing, loadFeatures, ringDistance } from '../features.mjs';
 import { loadMeasured } from '../measured.mjs';
@@ -20,7 +22,7 @@ import { loadEdits } from '../llaqta/edits.mjs';
 import { loadPlans, rockGeometry } from '../llaqta/plan.mjs';
 import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
-import { loadTerrain, NEAR } from './terrain.mjs';
+import { loadTerrain, NEAR, nearCover } from './terrain.mjs';
 
 /** The feature layers this part builds. */
 export const LLAQTA_LAYERS = ['llaqta-terraces', 'llaqta-buildings', 'llaqta-plazas', 'llaqta-cast'];
@@ -170,17 +172,19 @@ export function llaqtaParts({ area }) {
   // L: the designed ground at (x, z) (../llaqta/build.mjs, designed), or null beyond the plan.
   const colour = (x, z, L, blend) => {
     const base = terrain.albedoAt(x, z, NEAR.step, true);
-    // Beyond the plan: grass, as the hillside (the near terrain's colour
-    // here is today's ruin and lawn from imagery).
-    if (!L) return { albedo: mix3(base, sward(x, z), blend), id: id(roundKey) };
+    if (!L) return { albedo: base, id: id(roundKey) };
     const jit = 0.9 + 0.2 * noise(x * 1.7, z * 1.7, 7);
     let a, fid;
     if (L.hill) {
       // The hillside: its classes' shares here.
       // (The rock's edge is sharp: grass and scrub grow up to the outcrop.)
+      // The sward goes over to the hillside's own cover (the land cover's
+      // forest, grass or scrub, as the ground round the patch) away from the works.
+      const own = smooth((L.works - P.hill.wild[0] + 1.5) / P.hill.wild[1]);
       const { bank, lane } = L.hill, rock = smooth((L.hill.rock - 0.3) / 0.4), grass = Math.max(0, 1 - rock - bank - lane), sum = grass + rock + bank + lane || 1;
       const lanes = lane > 0 ? scale3(grassy(x, z, 0.3, EARTH), jit) : [0, 0, 0];
-      a = [0, 1, 2].map((c) => (grass * sward(x, z)[c] + bank * scrub(x, z)[c] + rock * outcropColour(x, L.y, z)[c] + lane * lanes[c]) / sum);
+      const green = mix3(sward(x, z), base, own), bushy = mix3(scrub(x, z), base, own);
+      a = [0, 1, 2].map((c) => (grass * green[c] + bank * bushy[c] + rock * outcropColour(x, L.y, z)[c] + lane * lanes[c]) / sum);
       fid = rock > 0.5 ? id(outcropKey) : bank > 0.5 ? id(bankKey) : lane > 0.5 ? id(laneKey) : id(hillKey);
     } else if (L.plan?.ground === 'earth') {
       // Packed earth, grass along the wall feet.
@@ -297,9 +301,14 @@ export function llaqtaParts({ area }) {
   for (const p of plans) for (const r of p.rocks) masonry.add(rockGeometry(r, { noise, groundAt: T.levelAt }), (x, y, z) => outcropColour(x, y, z), planKeys.get(r.key));
   for (const s of T.steps) masonry.add(s.geometry, (x, y, z) => scale3(stone(x, y, z, -Infinity), 0.95), entryOf(byKey.get(s.key), { pattern: 'steps' }));
   const M = masonry.build();
+  const wild = splitWild(T, P.hill.wild);
 
   return {
+    // `holes`: the cells of the near mesh the patch replaces; `worked`: those of them the works (or their rocks) reach;
+    // terrain v2 draws its own ground on the others, at this patch's heights (`groundAt`).
     holes: T.holes,
+    worked: wild.worked,
+    worksDist: T.worksDist,
     groundAt: T.levelAt,
     // Each building claim's floor: claim key -> { y (m a.s.l.), pad (key of
     // the pad or face it shares), on ('tread', 'plaza', 'measured' or 'fitted'), claims (on it) }.
@@ -309,14 +318,68 @@ export function llaqtaParts({ area }) {
     debug: T,
     parts: [
       { name: 'llaqta-ground', label: 'Terraces of Machu Picchu', article: ARTICLE, evidence: 'inferred',
-        geometry: T.ground.geometry, albedo: T.ground.albedo, features: { keys, ids: T.ground.ids },
+        geometry: wild.works.geometry, albedo: wild.works.albedo, features: { keys, ids: wild.works.ids },
         collide: 'ground', footprint: P.ground.step * 0.4, bias: 0.05, surface: 'earth', sky: 0.5,
         smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, // the rays' noise, which reads as blotches on a floor under a roof
         sunTexture: { texel: 0.25, k: 2, up: 0.75 } },
+      // The hillside the works leave, drawn as the near ground round the patch is (its surface, cover and colour).
+      { name: 'llaqta-hillside', label: 'Hillside round the terraces', article: ARTICLE, evidence: 'measured',
+        geometry: wild.hill.geometry, albedo: wild.hill.albedo, features: { keys, ids: wild.hill.ids }, cover: wild.hill.cover,
+        collide: 'ground', footprint: P.ground.step * 0.4, bias: 0.05, surface: 'soil', sky: 0.5,
+        smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, sunTexture: { texel: 0.5, k: 2 } },
       { name: 'llaqta-walls', label: 'Terrace walls of Machu Picchu', article: ARTICLE, evidence: 'sourced', ...M, surface: 'stone', collide: 'solid',
         footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: 0.15, k: 2 }, smooth: { radius: 3, vertical: 0.4 } },
     ],
   };
+}
+
+/**
+ * The patch's ground in two: `works`, and `hill`, the hillside from `from`
+ * metres (more or less, by a noise of a few metres) off any face, stair or
+ * outcrop, with the near ground's cover. `worked`: the patch's holes less
+ * the 7.5 m cells that are hillside throughout. For terrain v2, whose own
+ * ground takes those cells, the hill keeps only what lies within a metre of
+ * the others.
+ */
+function splitWild(T, [from]) {
+  const { geometry, albedo, ids } = T.ground, pos = geometry.attributes.position.array, nor = geometry.attributes.normal.array, index = geometry.index.array;
+  const n = pos.length / 3, isWild = new Uint8Array(n), C = NEAR.step;
+  const cellKey = (x, z) => `${Math.floor((x - NEAR.x0) / C)},${Math.floor((z - NEAR.z0) / C)}`;
+  const worked = new Set();
+  for (let v = 0; v < n; v++) {
+    const x = pos[v * 3], z = pos[v * 3 + 2], L = T.designed(x, z);
+    isWild[v] = !L || (L.hill && L.hill.rock < 0.4 && L.works > from * (0.75 + 0.7 * noise(x * 0.21, z * 0.21, 61))) ? 1 : 0;
+    if (!isWild[v]) worked.add(cellKey(x, z));
+  }
+  const nearWorked = (x, z) => [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => worked.has(cellKey(x + a, z + b))));
+  const lists = { works: [], hill: [] };
+  for (let t = 0; t < index.length; t += 3) {
+    const tri = [index[t], index[t + 1], index[t + 2]];
+    if (!tri.every((v) => isWild[v])) lists.works.push(...tri);
+    else if (!TERRAIN_V2 || tri.some((v) => nearWorked(pos[v * 3], pos[v * 3 + 2]))) lists.hill.push(...tri);
+  }
+  const coverAt = nearCover();
+  const part = (list, withCover) => {
+    const to = new Map(), P2 = [], N2 = [], A2 = [], I2 = [], cover = [];
+    const idx = list.map((v) => {
+      if (!to.has(v)) {
+        to.set(v, to.size);
+        for (let c = 0; c < 3; c++) { P2.push(pos[v * 3 + c]); N2.push(nor[v * 3 + c]); A2.push(albedo[v * 3 + c]); }
+        I2.push(ids[v]);
+        if (withCover) { const [, ...rest] = coverAt(pos[v * 3], pos[v * 3 + 2]); cover.push(nor[v * 3 + 1], ...rest); }
+      }
+      return to.get(v);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P2), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N2), 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
+    return { geometry: g, albedo: new Float32Array(A2), ids: Uint16Array.from(I2), cover: new Float32Array(cover) };
+  };
+  const cells = [];
+  for (const h of T.holes) for (let x = h.x0; x < h.x1 - 1e-6; x += C) if (worked.has(cellKey(x + C / 2, h.z0 + C / 2))) cells.push({ x0: x, x1: x + C, z0: h.z0, z1: h.z1 });
+  console.log(`llaqta: ${lists.hill.length / 3} of ${index.length / 3} ground triangles left to the hillside; the works reach ${cells.length} of ${T.holes.reduce((s, h) => s + Math.round((h.x1 - h.x0) / C), 0)} cells of the patch`);
+  return { works: part(lists.works, false), hill: part(lists.hill, true), worked: cells };
 }
 
 /**

@@ -32,13 +32,15 @@
 // nothing more.
 import { createStore, decodeTileCompact, readHeader, sampleLevel, spacing, TILE } from '../../shared/terrain2.js';
 import { CHUNK, hash3, placeTrees, TREE_STRIDE, vegetationAt } from '../../shared/terrain2/forest.js';
-import { CROWN_AXIS as AXIS, crownEnvelope, crownOf } from '../../shared/terrain2/crown.js';
+import { CROWN_AXIS as AXIS, crownOf, FORMS } from '../../shared/terrain2/crown.js';
 import { binBySun, sunTransmittance } from './shade.js';
+import { buildTree } from './tree.js';
+import { finishAtlas } from './atlasMaps.js';
 
 export const STRIDE = 16;
 const store = createStore();
 const catalogue = new Map(); // `${layer}${k}_${tx}_${tz}` → { url, state, promise, layer, k, tx, tz }
-let levels = null, V = null, sun = null, crownLevel = null, env = null;
+let levels = null, V = null, sun = null, crownLevel = null;
 const REACH = 48, SIDE = 8; // m the neighbourhood reaches beyond the chunk towards the sun, and to the other sides
 
 async function inflate(bytes) {
@@ -114,7 +116,7 @@ function placedChunk(cx, cz) {
       foot[t] = y ?? NaN;
       veg[2 * t] = v ? v.height : NaN; veg[2 * t + 1] = v ? v.cover : NaN;
       if (y === undefined) e[5 * t + 1] = NaN;
-      else e.set(crownOf(trees, o, y, env, tmp), 5 * t);
+      else e.set(crownOf(trees, o, y, undefined, tmp), 5 * t);
     }
     placeMs += performance.now() - t0;
     return { cx, cz, trees, n, cells, foot, veg, e };
@@ -276,8 +278,15 @@ self.onmessage = ({ data }) => {
   if (data.type === 'init') {
     ({ levels, params: V, sun } = data);
     crownLevel = data.crowns?.level ?? null;
-    env = crownEnvelope();
     for (const t of data.tiles) catalogue.set(`${t.layer}${t.k}_${t.tx}_${t.tz}`, { ...t, state: 'idle', promise: null, used: 0 });
+    // The trees' models, their occlusion marched here rather than on the main thread.
+    const models = FORMS.map((_, form) => buildTree({ form, leaf: V.trees.leaf, bark: V.trees.bark, sigma: V.light.extinction, sunAltitude: data.sunAltitude }));
+    self.postMessage({ type: 'models', models }, models.flatMap((m) => [m.near, m.mid].flatMap((g) => [g.index.buffer, ...Object.values(g.attributes).map((a) => a.buffer)])));
+    return;
+  }
+  if (data.type === 'atlas') {
+    const { layers, levels } = finishAtlas(data.px, data.W, data.H);
+    self.postMessage({ type: 'atlas', layers, levels }, [...layers.slice(1), ...levels.map((l) => l.data)].map((a) => a.buffer));
     return;
   }
   if (data.type === 'want') {

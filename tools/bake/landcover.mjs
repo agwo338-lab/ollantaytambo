@@ -64,15 +64,16 @@ const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 
  * woodland, and woody growth along watercourses stays as a riparian strip.
  *
  * Cloud forest (Machu Picchu): trees stay forest and built-up land returns to
- * forest, or to riparian growth by the river; inside the estate all but water
- * and bare rock becomes terraces.
+ * forest, or to riparian growth by the river; inside the estate all but
+ * water, bare rock and trees is grass (the works build their own ground on it).
  */
 export function classifyInca(wc, height, slope, waterDist, estate = false, R = RULES) {
   const floor = slope < R.floorSlope;
   if (R.scheme === 'cloud forest') {
     const nearWater = waterDist < R.riparian;
-    // Inside the estate everything but water and bare rock was worked ground.
-    if (estate && wc !== 80 && wc !== 60 && wc !== 70) return COVER.TERRACE;
+    // Inside the estate the works lay their own ground; what they leave is
+    // forest where trees stand today, else kept grass.
+    if (estate && wc !== 80 && wc !== 60 && wc !== 70) return wc === 10 ? COVER.FOREST : COVER.GRASS;
     switch (wc) {
       case 80: return COVER.WATER;
       case 40: return floor ? COVER.FIELD : COVER.TERRACE;
@@ -117,14 +118,14 @@ export function classAlbedo(cls, height, ndvi, R = RULES) {
     case COVER.WATER: return ALBEDO.water;
     case COVER.FIELD: return fieldAlbedo(ndvi);
     case COVER.TERRACE: return ALBEDO.terrace;
-    case COVER.SHRUB: return ALBEDO.shrub;
+    case COVER.SHRUB: return R.albedo?.shrub ?? ALBEDO.shrub;
     case COVER.WOOD: return ALBEDO.wood;
     case COVER.ROCK: return R.rock === 'granite' ? GRANITE : ALBEDO.rock;
-    case COVER.RIPARIAN: return ALBEDO.riparian;
+    case COVER.RIPARIAN: return R.albedo?.riparian ?? ALBEDO.riparian;
     case COVER.WETLAND: return ALBEDO.wetland;
     case COVER.FOREST: return ALBEDO.forest;
     case COVER.SNOW: return ALBEDO.snow;
-    default: return lerp3(ALBEDO.grass, ALBEDO.puna, smooth(R.puna[0], R.puna[1], height));
+    default: return lerp3(R.albedo?.grass ?? ALBEDO.grass, ALBEDO.puna, smooth(R.puna[0], R.puna[1], height));
   }
 }
 
@@ -135,14 +136,15 @@ const TINTED = new Set([COVER.GRASS, COVER.SHRUB, COVER.ROCK, COVER.TERRACE, COV
 /**
  * Relative colour of an observed pixel against its class median: a luminance
  * ratio clamped to [0.6, 1.6] and a chromatic ratio per channel clamped to
- * ±15%, so imagery modulates the class colour without replacing it.
+ * ±15%, so imagery modulates the class colour without replacing it. `range`:
+ * other limits [least, most luminance, chroma].
  */
-export function tintRatio(obs, median) {
+export function tintRatio(obs, median, [lo0, hi0, chr] = [0.6, 1.6, 0.15]) {
   const lo = obs[0] + obs[1] + obs[2], lm = median[0] + median[1] + median[2];
-  const L = Math.min(1.6, Math.max(0.6, lo / lm));
+  const L = Math.min(hi0, Math.max(lo0, lo / lm));
   return [0, 1, 2].map((c) => {
     const chroma = (obs[c] / lo) / (median[c] / lm);
-    return L * Math.min(1.15, Math.max(0.85, chroma));
+    return L * Math.min(1 + chr, Math.max(1 - chr, chroma));
   });
 }
 
@@ -438,8 +440,9 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
   const tintValid = new Uint8Array(cells);
   for (let i = 0; i < cells; i++) {
     const m = medians[cls[i]];
-    if (!m || !hasObs(i) || owned[i]) continue;
-    tint.set(tintRatio([obs[i * 3], obs[i * 3 + 1], obs[i * 3 + 2]], m), i * 3);
+    if (!m || !hasObs(i) || (owned[i] && cls[i] !== COVER.FOREST)) continue;
+    const R = rulesList[ruleOf[i]], trees = cls[i] === COVER.FOREST || cls[i] === COVER.RIPARIAN;
+    tint.set(tintRatio([obs[i * 3], obs[i * 3 + 1], obs[i * 3 + 2]], m, trees ? R.canopyTint : R.openTint), i * 3);
     tintValid[i] = 1;
   }
   // Cells without a usable observation (shadowed at acquisition, or a class
@@ -475,8 +478,10 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
     // surroundings.
     if (cls[i] !== COVER.FIELD && cls[i] !== COVER.WATER && cls[i] !== COVER.SNOW) a = a.map((v, k) => v * tint[i * 3 + k]);
     // Steep ground shows more bare rock than its class suggests (but the
-    // forest's canopy covers it: its imagery shows where rock breaks through).
-    const rock = cls[i] === COVER.ROCK || cls[i] === COVER.WATER || cls[i] === COVER.FOREST ? 0 : smooth(38, 58, slope[i]) * 0.5;
+    // forest's canopy covers it: its imagery shows where rock breaks through;
+    // and where the rules measure the classes themselves, their medians hold
+    // the steep ground's rock).
+    const rock = rulesList[ruleOf[i]].albedo || cls[i] === COVER.ROCK || cls[i] === COVER.WATER || cls[i] === COVER.FOREST ? 0 : smooth(38, 58, slope[i]) * 0.5;
     if (rock > 0) a = lerp3(a, ALBEDO.rock.map((v, k) => v * tint[i * 3 + k]), rock);
     albedo.set(a, i * 3);
   }

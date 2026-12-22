@@ -1,0 +1,22 @@
+{
+  "site": "machu-picchu",
+  "note": "The open landscape by distance range, for the forest, the rock and the ground cover of terrain v1, the corridor and terrain v2: close (0-100 m), middle (100-500 m), far (1-3 km), the horizon (5 km and more), and the flight from Ollantaytambo. Shoot with and without --query terrain=v2.",
+  "views": [
+    { "name": "near-forest-edge", "x": 290, "z": 240, "look": [180, 120], "note": "0-60 m: the forest edge east of the agricultural sector" },
+    { "name": "near-over-canopy", "x": 420, "z": 420, "up": 40, "look": [620, 560], "note": "20-300 m: just over the canopy below the Inca Trail" },
+    { "name": "mid-east-slope", "x": 330, "z": 60, "up": 120, "look": [700, -350], "note": "100-900 m: the east slope down to the river" },
+    { "name": "mid-huayna-picchu", "x": 60, "z": -330, "y": 2560, "look": [-10, -760, 2560], "note": "300-600 m: Huayna Picchu's south face, granite and scrub" },
+    { "name": "gorge-low", "x": -1050, "z": 250, "y": 2250, "look": [-700, -900, 2300], "note": "200-1500 m: in the gorge west of the ridge, walls of granite" },
+    { "name": "far-putucusi", "x": 92, "z": 204, "look": [1400, -700, 2300], "note": "1-3 km: Putucusi and the slopes across the river, from the spawn" },
+    { "name": "far-gorge-aerial", "x": -1500, "z": 1200, "y": 2901.6, "look": [300, -200, 2100], "note": "1-3 km: over the gorge from the south-west" },
+    { "name": "far-west-wall", "x": -100, "z": 0, "y": 2600, "look": [-4000, 300, 2500], "note": "1-5 km: the San Miguel wall west of the river" },
+    { "name": "horizon-north", "x": 0, "z": 600, "y": 3000, "look": [2000, -8000, 2900], "note": "5 km and more: the ranges to the north" },
+    { "name": "horizon-south", "x": 0, "z": -400, "y": 3100, "look": [-2500, 9000, 3300], "note": "5 km and more: the ranges to the south, through terrain v2's outer ground into the corridor" },
+    { "name": "corridor-forest-low", "lon": -72.455, "lat": -13.185, "up": 350, "look": { "lon": -72.485, "lat": -13.17, "y": 2500 }, "note": "the corridor's forested gorge, low: 300 m to 5 km" },
+    { "name": "corridor-transition", "lon": -72.36, "lat": -13.225, "y": 4700, "look": { "lon": -72.44, "lat": -13.19, "y": 2300 }, "note": "the forest's edge near 72.38-72.40 W, 1-10 km" },
+    { "name": "corridor-mp-east", "lon": -72.56, "lat": -13.14, "y": 4000, "look": { "lon": -72.38, "lat": -13.23, "y": 2500 }, "note": "from above Machu Picchu's gorge, east up the corridor" },
+    { "name": "corridor-dry-valley", "lon": -72.325, "lat": -13.24, "up": 300, "look": { "lon": -72.36, "lat": -13.225, "y": 2900 }, "note": "the dry valley below Ollantaytambo, low" },
+    { "name": "ot-valley-west", "site": "ollantaytambo", "x": -300, "z": 250, "up": 150, "look": [-3500, 900, 3000], "note": "1-4 km: the slopes west of Ollantaytambo" },
+    { "name": "ot-pinkuylluna", "site": "ollantaytambo", "x": -100, "z": 100, "up": 60, "look": [900, -700, 3150], "note": "200 m-2 km: the slopes over the town" }
+  ]
+}

@@ -182,7 +182,8 @@ apply there, and the mapping is different:
 |---|---|
 | Trees | Montane forest; riparian woodland within 30 m of water |
 | Built-up land | Montane forest, or riparian woodland on the floor beside the river |
-| Anything but water and bare rock inside the outline of the archaeological site | Worked terraces |
+| Trees inside the outline of the archaeological site | Montane forest, to 5 m from the terraces and buildings |
+| Anything else but water and bare rock inside that outline | Grass, where the terraces and platforms leave the hillside |
 | Grassland, shrubland, cropland outside the site | As today |
 
 The forest takes its albedo from the median of the tree cells in the
@@ -194,6 +195,17 @@ of Ollantaytambo. Because the elevation model records the top of
 the canopy, the forest's surface is its crowns; no individual trees are
 placed at Machu Picchu, and the crown correction of the valley floor is not
 applied. Inside the site the colour of today's lawns is not used.
+
+Grass, scrub and the trees beside the river take medians of the same tile
+rather than those of the dry valley: in linear sRGB 0.059, 0.052, 0.020 for
+grass, 0.046, 0.041, 0.015 for scrub and 0.028, 0.029, 0.013 for the
+riverside trees, which are about half as bright as the willows and scrub of
+Ollantaytambo's banks. The imagery is of June and July and the model's date is
+late May, soon after the rains, so grass and scrub are read from the greener
+half of their pixels. The imagery's modulation is held within 0.7 to 1.35
+times the median brightness on forest and 0.65 to 1.4 elsewhere, with a hue
+shift of at most 5 and 8%, since its brightest and reddest cells there are
+the scars of recent fires and landslides.
 
 ## Limitations
 

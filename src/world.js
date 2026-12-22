@@ -15,6 +15,8 @@ import { bakeDir, memberTile, regionBox, regionOf, SITE, SITES, siteFrame, TERRA
 import { createHorizon } from './render/horizon.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { loadStones, stonesPending } from './render/stoneMap.js';
+import { loadGroundImages } from './render/groundImages.js';
+import { landPending, loadLandscape } from './render/landscape.js';
 import { redTexture } from './render/redMaps.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { fetchFile } from './files.js';
@@ -57,7 +59,7 @@ function releaseArray() { this.array = null; }
 // The materials the bakes use (surface, shadow texture, decal), so that every
 // site's shader programs exist before it is reached (src/render/programs.js).
 // One missing here is compiled when its group arrives.
-const VARIANTS = [['earth', 'top'], ['soil', 'top'], ['soil'], [null, 'top'], [null], [null, null, true],
+const VARIANTS = [['land', null, false, true], ['earth', 'top'], ['earth', 'top', false, true], ['soil', 'top'], ['soil'], ['soil', 'top', false, true], ['soil', null, false, true], [null, 'top'], [null], [null, null, true],
   ['stone', 'uv'], ['stone'], ['plaster', 'uv'], ['thatch', 'uv'], ['thatch']];
 /** Lets go of the main thread when a slice of `ms` is over: `const p = pause(); if (p) await p`. */
 function slices(ms) {
@@ -83,8 +85,8 @@ function without(list, gone, of = (x) => x) {
  */
 export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
-  // ?terrain=v2: a site with terrain v2 loads that bake (baked/<id>-t2/; src/terrain2/).
-  const manifestOf = (id) => manifests[`../baked/${bakeDir(id, TERRAIN_V2)}/manifest.json`] ?? manifests[`../baked/${id}/manifest.json`];
+  // A site with terrain v2 loads the bake of the terrain asked for (baked/<id>-t2/; src/terrain2/), else the other.
+  const manifestOf = (id) => manifests[`../baked/${bakeDir(id, TERRAIN_V2)}/manifest.json`] ?? manifests[`../baked/${bakeDir(id, !TERRAIN_V2)}/manifest.json`];
   const loaded = await Promise.all(ids.map((id) => manifestOf(id)?.() ?? null));
   if (!loaded[ids.indexOf(SITE.id)]) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
   const records = new Map();
@@ -117,6 +119,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     records.set(id, {
       id, site, manifest, info, frame, root, table,
       featureColors: featureColorTexture(table, (e) => EVIDENCE_COLORS[e.evidence] ?? [1, 1, 1], (e) => PATTERNS[e.pattern] ?? 0),
+      ground: info.terrain2 ? null : loadGroundImages(manifest.ground), // terrain v2 has its own
       places: placesOf(table),
       materials: new Map(),
       groups: new Map(info.groups.map((g) => [g.name, { def: g, state: 'idle', root: null, meshes: [], tiles: [], own: [] }])),
@@ -126,6 +129,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     });
   });
   const home = records.get(SITE.id);
+  loadLandscape(home.info.sun.direction, () => { world.changed = true; });
   exposure = home.info.lighting.exposure;
   const fog = { color: home.info.sky.horizon, range: fogRange };
   // Terrain v2: the ground drawn by a clipmap from image tiles, in place of the terrain group.
@@ -139,7 +143,6 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     if (rec.vegetation) {
       const add = (m, i) => { m.uniforms.exposure.value = exposure; m.uniforms.evidenceMix.value = evidenceMix; rec.materials.set(`vegetation:${i}`, m); };
       rec.vegetation.materials.forEach(add);
-      rec.vegetation.onMaterial = (m) => add(m, rec.vegetation.materials.length - 1);
     }
     colliders.push(rec.terrain2.object);
     pickables.push(rec.terrain2.object);
@@ -154,7 +157,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       // vertices carry their texture coordinates.
       const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
       const material = createBakedMaterial({ ...rec.info.lighting, sunDirection: rec.info.sun.direction }, fog, map, rec.featureColors,
-        TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE, decal);
+        TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE, decal, rec.ground);
       material.uniforms.evidenceMix.value = evidenceMix;
       material.uniforms.exposure.value = exposure;
       // Terrain v2's forest: its crowns' shadows on the built parts near it.
@@ -282,7 +285,9 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     const entry = rec.groups.get(name);
     if (!entry || entry.state !== 'idle') return;
     entry.state = 'loading';
-    const bytes = await (entry.bytes ?? fetchGroup(entry));
+    const file = entry.bytes ?? fetchGroup(entry);
+    if (name === 'terrain') await rec.ground?.loaded;
+    const bytes = await file;
     entry.bytes = null;
     // Where that failed, another try, whose error says why.
     const gltf = bytes ? await loader.parseAsync(bytes, '') : await loader.loadAsync(sceneUrls[`../baked/${entry.def.file}`]);
@@ -461,13 +466,24 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
 
     /** Stand-ins for every material the bakes use, for `prepare`. */
     variants() {
-      const texture = new THREE.Texture({ width: 1, height: 1 });
-      return VARIANTS.map(([surface, map, decal = false]) => ({
+      const texture = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+      texture.needsUpdate = true;
+      const blank = { albedo: texture, cover: texture, x0: 0, z0: 0, spacing: 1, near: true };
+      const list = VARIANTS.map(([surface, map, decal = false, ground = false]) => ({
         material: createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, fog, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
-          home.featureColors, TOWN.street.stoneSize.value, surface, home.frame, CURVATURE, decal),
+          home.featureColors, TOWN.street.stoneSize.value, surface, home.frame, CURVATURE, decal, ground ? blank : null),
         attributes: { position: 3 },
       }));
+      // Terrain v2's rings and its forest, which are made with their scene.
+      for (const rec of records.values()) {
+        if (rec.terrain2) list.push({ material: rec.terrain2.materials[0], attributes: { position: 3 } });
+        rec.vegetation?.materials.forEach((material, i) => list.push({ material, attributes: rec.vegetation.attributes[i] }));
+      }
+      return list;
     },
+
+    /** How finely terrain v2's forest is drawn, against its distances for 720 lines (src/render/quality.js). */
+    setDetail(k) { for (const rec of records.values()) rec.vegetation?.setDetail(k); },
 
     /** Every material of every scene. */
     *materials() { for (const rec of records.values()) yield* rec.materials.values(); },
@@ -482,7 +498,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
      * seen its position).
      */
     busy() {
-      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0);
+      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (landPending() ? 1 : 0);
       for (const rec of records.values()) {
         for (const e of rec.groups.values()) if (e.state === 'loading') n++;
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);

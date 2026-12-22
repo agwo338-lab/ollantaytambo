@@ -29,7 +29,7 @@ export function createPrograms(renderer, camera) {
     for (const [name, size] of Object.entries(names)) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(3 * size), size));
     return g;
   };
-  const keyOf = (m) => JSON.stringify([m.defines, m.polygonOffset, m.side, m.transparent]);
+  const keyOf = (m) => JSON.stringify([m.defines, m.polygonOffset, m.side, m.transparent]) + m.vertexShader + m.fragmentShader;
 
   /** Resolves when each { material, attributes: { name: size } } has its programs; at once for variants already kept. */
   async function prepare(list) {

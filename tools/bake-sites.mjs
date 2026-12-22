@@ -2,20 +2,19 @@
 // in its own process (the bake reads its site from BAKE_SITE when its modules
 // load), then each region's corridor terrain (REGIONS; tools/bake/corridor.mjs).
 // Arguments pass through: `node tools/bake-sites.mjs --if-stale`.
-// BAKE_SITE=<id> limits it to one site or region. BAKE_TERRAIN=v2 bakes the
-// sites' terrain v2 targets instead (baked/<site>-t2/; a prototype), only on
-// request.
+// BAKE_SITE=<id> limits it to one site or region. A site with terrain v2 is
+// baked with the default terrain (TERRAIN_DEFAULT, src/shared/config.js);
+// BAKE_TERRAIN=v1 or v2 asks for one (v2 goes to baked/<site>-t2/, and bakes
+// only the sites that have it).
 
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { REGION_IDS, SITE_IDS, SITES } from '../src/shared/config.js';
+import { bakesV2, REGION_IDS, SITE_IDS, SITES } from '../src/shared/config.js';
 
 const only = process.env.BAKE_SITE, terrain = process.env.BAKE_TERRAIN;
 const ids = only ? [only] : [...SITE_IDS, ...REGION_IDS];
-// Terrain v2 targets only on request (BAKE_TERRAIN=v2): until v2 becomes the
-// default terrain they cost CI nothing, and the viewer falls back to v1
-// where a site's v2 bake is absent.
-const targets = ids.filter((id) => terrain !== 'v2' || SITES[id]?.terrain2).map((id) => ({ id, v2: terrain === 'v2' }));
+// The viewer falls back to a site's other terrain where only that is baked.
+const targets = ids.filter((id) => terrain !== 'v2' || SITES[id]?.terrain2).map((id) => ({ id, v2: terrain ? terrain === 'v2' : bakesV2(id) }));
 const bake = fileURLToPath(new URL('./bake.mjs', import.meta.url));
 for (const { id, v2 } of targets) {
   if (targets.length > 1) console.log(`\n== ${id}${v2 ? ' (terrain v2)' : ''} ==`);

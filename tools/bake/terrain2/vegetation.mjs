@@ -5,7 +5,7 @@
 // - the ground cover of the model's date (../landcover.mjs, classAt: modern
 //   WorldCover read by the site's rules), so forest, scrub, grass, puna,
 //   rock and water stand where they do on the ground's colours;
-// - the clearings of 1520: the llaqta's patch and the site's outline, the
+// - the clearings of 1520: the llaqta's works (its plans' areas whole), the
 //   terrace walls OpenStreetMap traces round it, and the Inca roads (their
 //   tread and verge, and the trail beyond the detail box), each cleared and
 //   ringed by a cut margin where the forest regrows lower and thinner
@@ -45,7 +45,6 @@ import { HEIGHT_STEP, VEG, VEG_NAMES } from '../../../src/shared/terrain2/forest
 const HEIGHT_LEVEL = 4; // the level whose nodes carry the stands' height
 import { spacing, TILE } from '../../../src/shared/terrain2.js';
 import { COVER, fbm, RULES } from '../landcover.mjs';
-import { inRing } from '../features.mjs';
 import { createBuildCache, importGraph } from './cache.mjs';
 
 export const VEGETATION = values(MP_VEGETATION);
@@ -79,7 +78,7 @@ function terraceWalls() {
  * @param t the terrain (../parts/terrain.mjs, loadTerrain)
  * @param TB the tile's bounds; D the detail box
  * @param inHole (x, z) → whether the llaqta's patch is there; HB its box
- * @param estate the site's outline (ring of { x, z })
+ * @param worksDist (x, z) → distance from the llaqta's works, m (0 on them; large off its patch)
  * @param roadClear (x, z) → distance from the edge of a road's tread and verge, m (≤ 0 on it; large far from any)
  * @param distanceGrid the chamfer distance helper of ./index.mjs
  * @param store, buildLayer, tilesOf, regions { near2 (the 4 m level), all }, local the products' local key
@@ -114,20 +113,19 @@ function recorded(V) {
 }
 const PARAMS_FILE = /\/params\/sites\/[^/]+\/terrain2\/vegetation\.js$/;
 
-export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distanceGrid, store, buildLayer, tilesOf, regions, local, cacheDir }) {
+export function vegetationLayer({ t, TB, inHole, HB, worksDist, roadClear, distanceGrid, store, buildLayer, tilesOf, regions, local, cacheDir }) {
   const t0 = Date.now();
   const R = recorded(VEGETATION), P = R.P;
   const inBox = (b, x, z) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1;
 
-  // --- The llaqta's clearing: its patch, the site's outline, and round the terrace walls.
+  // --- The llaqta's clearing: its works, and the terrace walls traced beyond them.
   const walls = terraceWalls();
   const box = { x0: HB.x0 - 400, x1: HB.x1 + 400, z0: HB.z0 - 400, z1: HB.z1 + 400 };
   for (const [a, b] of walls) for (const p of [a, b]) { box.x0 = Math.min(box.x0, p.x - 100); box.x1 = Math.max(box.x1, p.x + 100); box.z0 = Math.min(box.z0, p.z - 100); box.z1 = Math.max(box.z1, p.z + 100); }
-  const ex = estate.reduce((b, p) => ({ x0: Math.min(b.x0, p.x), x1: Math.max(b.x1, p.x), z0: Math.min(b.z0, p.z), z1: Math.max(b.z1, p.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   const C = 2;
   const siteGrid = distanceGrid(box, C, (mark) => {
     for (let z = box.z0; z <= box.z1; z += C) for (let x = box.x0; x <= box.x1; x += C) {
-      if (inHole(x, z) || (inBox(ex, x, z) && inRing(estate, x, z))) mark(x, z);
+      if (worksDist(x, z) < C / 2) mark(x, z);
     }
   });
   const wallGrid = distanceGrid(box, C, (mark) => {
@@ -137,7 +135,7 @@ export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distance
     }
   });
   /** Distance from the llaqta's cleared ground, m (≤ 0 in it). */
-  const clearDist = (x, z) => (inBox(box, x, z) ? Math.min(siteGrid(x, z) - C / 2, wallGrid(x, z) - P.clearing.walls) : 1e9);
+  const clearDist = (x, z) => (inBox(box, x, z) ? Math.min(siteGrid(x, z), wallGrid(x, z)) - P.clearing.walls : 1e9);
 
   // --- The stands' height: by elevation, relief and stand, on a 16 m grid ------------
   // read bilinearly (stands are 40–160 m across; the grid keeps the channel
@@ -175,7 +173,11 @@ export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distance
       case COVER.WATER: case COVER.ROCK: case COVER.SNOW: return [VEG.NONE, 0, h];
       case COVER.TERRACE: case COVER.FIELD: return [VEG.CLEARED, 0, h];
       case COVER.WETLAND: return [VEG.PUNA, 0, h];
-      case COVER.GRASS: return [e > RULES.puna[0] ? VEG.PUNA : VEG.GRASS, 0, h];
+      // (Below the puna, shrubs scattered in the grass, bunched.)
+      case COVER.GRASS: {
+        const thick = e > RULES.puna[0] ? 0 : P.canopy.scattered * smooth(0.5 + 0.9 * fbm(x, z, { minWave: 12, maxWave: 90, scale: s, seed: 47 }));
+        return thick > 0.02 ? [VEG.SCRUB, thick * smooth(m), h] : [e > RULES.puna[0] ? VEG.PUNA : VEG.GRASS, 0, h];
+      }
       default: break;
     }
     const edge = Math.min(TB.x1 - x, x - TB.x0, TB.z1 - z, z - TB.z0);
@@ -199,7 +201,7 @@ export function vegetationLayer({ t, TB, inHole, HB, estate, roadClear, distance
   for (const f of importGraph([fileURLToPath(import.meta.url)], PARAMS_FILE)) global.update(relative(process.cwd(), f)).update('\0').update(readFileSync(f));
   const raw = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
   global.update(raw(t.hf.h)).update(raw(t.landcover.cls)).update(readFileSync(`${SITE_DATA}/osm/llaqta.json`));
-  global.update(JSON.stringify({ TB, HB, estate, box }));
+  global.update(JSON.stringify({ TB, HB, box }));
   const cache = createBuildCache(`${cacheDir}/vegetation`, global.digest('hex'));
   // Per tile (its key without the parameters): the parameters it read when last computed.
   const depsFile = `${cacheDir}/vegetation/deps.json`;

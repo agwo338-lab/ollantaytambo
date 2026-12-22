@@ -343,6 +343,21 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
   const holeTex = new THREE.DataTexture(holeData, holes.width, holes.height, THREE.RedFormat, THREE.UnsignedByteType);
   holeTex.magFilter = holeTex.minFilter = THREE.NearestFilter;
   holeTex.needsUpdate = true;
+  // How near a hole is: 1 in it and in the next cell, down to 0 two cells further, between cells linearly. The ground is
+  // raised into the canopy only clear of the holes, or one would look in under its edge.
+  const nearData = new Uint8Array(holeData.length);
+  for (let r = 0; r < holes.height; r++) for (let c = 0; c < holes.width; c++) {
+    let d = 9;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
+      const cc = c + a, rr = r + b;
+      if (cc >= 0 && rr >= 0 && cc < holes.width && rr < holes.height && holeData[rr * holes.width + cc]) d = Math.min(d, Math.max(Math.abs(a), Math.abs(b)));
+    }
+    nearData[r * holes.width + c] = d <= 1 ? 255 : d === 2 ? 128 : 0;
+  }
+  const holeNear = new THREE.DataTexture(nearData, holes.width, holes.height, THREE.RedFormat, THREE.UnsignedByteType);
+  holeNear.magFilter = holeNear.minFilter = THREE.LinearFilter;
+  holeNear.unpackAlignment = 1;
+  holeNear.needsUpdate = true;
   const inHole = (x, z) => {
     const c = Math.floor((x - holes.x0) / holes.cell), r = Math.floor((z - holes.z0) / holes.cell);
     return c >= 0 && r >= 0 && c < holes.width && r < holes.height && holeData[r * holes.width + c] > 0;
@@ -364,7 +379,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e7);
     const material = createTerrainMaterial({
       lighting: info.lighting, sunDirection: info.sun.direction, rock, fog, featureColors, codes: codeTex,
-      holes: { texture: holeTex, ...holes }, bounds, frame, curvature, N,
+      holes: { texture: holeTex, near: holeNear, ...holes }, bounds, frame, curvature, N,
       vegetation: withV ? T.vegetation.params : null, crowns, detail: T.detail,
     });
     // Heights: this level's, morphing to the next; images: the level below's

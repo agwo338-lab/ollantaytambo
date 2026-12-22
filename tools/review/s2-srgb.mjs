@@ -173,6 +173,9 @@ const CLASSES = [
   ['landcover.riparian', 'Wooded river margins', [0.048, 0.050, 0.034], 'broadleaf'],
   ['landcover.wetland', 'High-altitude bog', [0.050, 0.062, 0.038], 'grass'],
   ['landcover.forest', 'Montane cloud forest canopy', [0.024, 0.034, 0.019], 'broadleaf'],
+  ['mp.cover.albedo.grass', 'Slope grass under the cloud forest\'s limit, below 3,700 m', [0.054, 0.058, 0.033], 'grass'],
+  ['mp.cover.albedo.shrub', 'Scrub in the cloud forest, below 3,700 m', [0.036, 0.047, 0.024], 'shrub'],
+  ['mp.cover.albedo.riparian', 'Trees within 30 m of water in the gorge', [0.023, 0.033, 0.018], 'broadleaf'],
   ['mp.lawn', 'Lawns of the llaqta, late May (s2-lawns.mjs)', [0.048, 0.061, 0.031], 'grass'],
   ['mp.lawn closed', 'Lawns, closed-cover pixels', [0.034, 0.052, 0.023], 'grass'],
   // Foliage chosen in the bands' terms, beside the composites' tree and shrub medians.

@@ -3,7 +3,7 @@
 // ground (data/sites/ollantaytambo/features/README.md); the surveyed
 // structures and the claims-aware typology stand on it.
 
-import { configureTerrain, loadTerrain, terrainParts } from '../parts/terrain.mjs';
+import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 import { esplanade } from '../esplanade.mjs';
 import { loadGrid } from '../town/grid.mjs';
 import { quadDistance } from '../vegetation/place.mjs';
@@ -72,5 +72,5 @@ export function siteParts({ LOD }) {
     { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
     ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
   ];
-  return { parts, spawn: town.spawn };
+  return { parts, spawn: town.spawn, ground: terrainImages() };
 }

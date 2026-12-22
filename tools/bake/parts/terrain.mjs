@@ -15,6 +15,7 @@ import { editGround } from '../ground.mjs';
 import { removeCrowns } from '../crowns.mjs';
 import { relief } from '../relief.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover, RULES, tentFilter } from '../landcover.mjs';
+import { groundImages } from '../groundImages.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
 
 // The near region, in scene metres, with its mesh spacing (the site's
@@ -166,6 +167,21 @@ export function loadTerrain() {
 
 
 /**
+ * The tile's albedo and cover as images (../groundImages.mjs), every 15 m
+ * from the 10 m land cover. `near`: the share of
+ * its trees and shrubs the near ground's shader draws (half where plants are
+ * placed on it: those too thin to place).
+ */
+export function terrainImages() {
+  const t = loadTerrain(), { meta } = t, spacing = 15;
+  const side = Math.floor(((t.n - 1) * meta.spacing) / spacing) + 1;
+  return {
+    ...groundImages({ albedoAt: (x, z) => t.albedoAt(x, z, spacing), classAt: t.classAt, grass: () => RULES.grassShrubs, grid: { x0: meta.originX, z0: meta.originZ, spacing, width: side, height: side } }),
+    near: RULES.plants ? 0.5 : 1,
+  };
+}
+
+/**
  * Height of the near terrain mesh at (x, z), interpolated over its
  * triangles as they are drawn (cellIndices): for parts that replace a hole
  * in it and must meet its edges.
@@ -275,7 +291,7 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
 
   // footprint: radius (m) of surface each vertex stands for, for shadow sampling.
   return [
-    { name: 'terrain', label: 'Valley terrain', article: 'terrain-model', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4 },
+    { name: 'terrain', label: 'Valley terrain', article: 'terrain-model', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4, surface: 'land' },
     { name: 'terrain-near', label, article, evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4,
       bias: 0.2, sunTexture: { texel: 2, k: 2 }, surface: 'soil', cover },
   ];

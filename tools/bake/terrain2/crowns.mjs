@@ -40,7 +40,7 @@ import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 import { createStore, decodeTile, readHeader, sampleLevel, spacing, TILE } from '../../../src/shared/terrain2.js';
-import { chordLength, crownEnvelope, crownOf } from '../../../src/shared/terrain2/crown.js';
+import { chordLength, crownEnvelope, crownOf, FORMS } from '../../../src/shared/terrain2/crown.js';
 import { CHUNK, hash3, placeTrees, TREE_STRIDE, vegetationAt } from '../../../src/shared/terrain2/forest.js';
 import { LIT, shadowField, UNLIT } from '../shadowfield.mjs';
 import { createBuildCache, importGraph } from './cache.mjs';
@@ -103,7 +103,7 @@ function thresholds(fleck) {
  */
 export function crownField({ store, dir, tiles, levels, D, S, V, cacheDir, id }) {
   const t0 = Date.now();
-  const sigma = V.light.extinction, env = crownEnvelope();
+  const sigma = V.light.extinction, env = FORMS.map((_, f) => crownEnvelope(f));
   // The viewer's inputs: the tiles as written, over the box and the shadows' reach.
   const reach = 80, box = { x0: D.x0 - reach, x1: D.x1 + reach, z0: D.z0 - reach, z1: D.z1 + reach };
   const meets = (k, tx, tz) => { const w = TILE * spacing(k); return (tx + 1) * w >= box.x0 && tx * w <= box.x1 && (tz + 1) * w >= box.z0 && tz * w <= box.z1; };
@@ -137,7 +137,7 @@ export function crownField({ store, dir, tiles, levels, D, S, V, cacheDir, id })
   for (let i = 0; i < n; i++) {
     const o = i * TREE_STRIDE;
     feet[i] = finest('h', levels.h, trees[o], trees[o + 1]) ?? NaN;
-    crowns.set(crownOf(trees, o, feet[i], env, tmp), i * 5);
+    crowns.set(crownOf(trees, o, feet[i], undefined, tmp), i * 5);
   }
   const placeMs = Date.now() - tPlace;
 

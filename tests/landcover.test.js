@@ -17,11 +17,12 @@ test('modern land cover maps to the cover of 1536', () => {
   assert.equal(classifyInca(20, 3200, 30, 500), COVER.SHRUB);
   assert.equal(classifyInca(60, 4500, 40, 900), COVER.ROCK);
   assert.equal(classifyInca(30, 3600, 30, 900), COVER.GRASS);
-  // Machu Picchu reads the same codes as cloud forest, and its estate as worked ground.
+  // Machu Picchu reads the same codes as cloud forest, and what its works leave of the estate as forest or grass.
   const mp = values(MP_COVER);
   assert.equal(classifyInca(10, 2500, 35, 400, false, mp), COVER.FOREST, 'slope trees stay forest');
   assert.equal(classifyInca(10, 2000, 35, 10, false, mp), COVER.RIPARIAN);
-  assert.equal(classifyInca(10, 2430, 20, 400, true, mp), COVER.TERRACE, 'regrowth on the estate was terraced');
+  assert.equal(classifyInca(10, 2430, 20, 400, true, mp), COVER.FOREST, 'the forest runs up to the works');
+  assert.equal(classifyInca(50, 2430, 20, 400, true, mp), COVER.GRASS);
   assert.equal(classifyInca(60, 2430, 40, 400, true, mp), COVER.ROCK, 'bedrock stays rock');
 });
 

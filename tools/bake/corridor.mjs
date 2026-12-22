@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITE_DATA, SITES } from '../../src/shared/config.js';
 import { HeightField } from '../../src/shared/heightfield.js';
 import { COVER_RULES, MP_TERRACES, ROADS, TOWN, values } from '../../src/shared/params/index.js';
+import { groundImages } from './groundImages.mjs';
 import { drape, gridLocator } from './drape.mjs';
 import { loadFeatures } from './features.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
@@ -281,13 +282,15 @@ export function siteParts() {
   const step = [0.05, 0.05, 0.05];
   const parts = [
     { name: 'corridor', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: main, albedo: mainAlbedo,
-      collide: 'ground', footprint: s * 0.4, sky: 0.25, tile: 2000, step, group: 'terrain',
+      collide: 'ground', surface: 'land', footprint: s * 0.4, sky: 0.25, tile: 2000, step, group: 'terrain',
       lod: [{ far: 2500, error: 2 }, { far: 7000, error: 6 }, { far: 16000, error: 14 }] },
     { name: 'corridor-skirt', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: skirt, albedo: new Float32Array(sAlb),
-      collide: false, footprint: 0, tile: 2000, step, group: 'terrain', copyLight: { part: 'corridor', index: Uint32Array.from(from) } },
+      collide: false, surface: 'land', footprint: 0, tile: 2000, step, group: 'terrain', copyLight: { part: 'corridor', index: Uint32Array.from(from) } },
     { name: 'corridor-holes', label: SITE.name, evidence: 'measured', geometry: occluder, albedo: new Float32Array(oAlb),
       collide: false, footprint: 0, occluder: true },
     trailPart,
   ].filter(Boolean);
-  return { parts, spawn: { x: 0, z: 0, yaw: 0 } };
+  const classAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
+  const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: false };
+  return { parts, spawn: { x: 0, z: 0, yaw: 0 }, ground };
 }

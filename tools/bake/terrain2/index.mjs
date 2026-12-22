@@ -166,23 +166,30 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   const plan = roads.plan;
 
   // --- Distances: to the llaqta's patch, the roads, the trail beyond the box
-  const holes = llaqta.holes;
-  const HB = holes.reduce((b, h) => ({ x0: Math.min(b.x0, h.x0), x1: Math.max(b.x1, h.x1), z0: Math.min(b.z0, h.z0), z1: Math.max(b.z1, h.z1) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
+  // The llaqta's patch is cut out of the drawn ground where its works stand
+  // (llaqta.worked); on the hillside between and round them this ground is
+  // drawn, at the patch's heights.
+  const holes = llaqta.worked ?? llaqta.holes;
+  const HB = llaqta.holes.reduce((b, h) => ({ x0: Math.min(b.x0, h.x0), x1: Math.max(b.x1, h.x1), z0: Math.min(b.z0, h.z0), z1: Math.max(b.z1, h.z1) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   const HC = 7.5, hx = Math.round((HB.x1 - HB.x0) / HC), hz = Math.round((HB.z1 - HB.z0) / HC);
-  const holeMask = new Uint8Array(hx * hz);
-  for (const h of holes) {
+  const holeMask = new Uint8Array(hx * hz), patchMask = new Uint8Array(hx * hz);
+  for (const [cells, mask] of [[holes, holeMask], [llaqta.holes, patchMask]]) for (const h of cells) {
     for (let r = Math.round((h.z0 - HB.z0) / HC); r < Math.round((h.z1 - HB.z0) / HC); r++) {
-      for (let c = Math.round((h.x0 - HB.x0) / HC); c < Math.round((h.x1 - HB.x0) / HC); c++) holeMask[r * hx + c] = 1;
+      for (let c = Math.round((h.x0 - HB.x0) / HC); c < Math.round((h.x1 - HB.x0) / HC); c++) mask[r * hx + c] = 1;
     }
   }
+  const inPatch = (x, z) => {
+    const c = Math.floor((x - HB.x0) / HC), r = Math.floor((z - HB.z0) / HC);
+    return c >= 0 && r >= 0 && c < hx && r < hz && patchMask[r * hx + c] === 1;
+  };
   const inHole = (x, z) => {
     const c = Math.floor((x - HB.x0) / HC), r = Math.floor((z - HB.z0) / HC);
     return c >= 0 && r >= 0 && c < hx && r < hz && holeMask[r * hx + c] === 1;
   };
   const holeBox = { x0: HB.x0 - 300, x1: HB.x1 + 300, z0: HB.z0 - 300, z1: HB.z1 + 300 };
   // Distance from the patch's edge, outside it (cells seeded at their centres, less half a cell).
-  const holeGrid = distanceGrid(holeBox, 2.5, (mark) => { for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (holeMask[r * hx + c]) for (const a of [0.17, 0.5, 0.83]) for (const b of [0.17, 0.5, 0.83]) mark(HB.x0 + (c + a) * HC, HB.z0 + (r + b) * HC); });
-  const holeDist = (x, z) => (inHole(x, z) ? 0 : inBox(holeBox, x, z) ? Math.max(0.01, holeGrid(x, z)) : 1e9);
+  const holeGrid = distanceGrid(holeBox, 2.5, (mark) => { for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (patchMask[r * hx + c]) for (const a of [0.17, 0.5, 0.83]) for (const b of [0.17, 0.5, 0.83]) mark(HB.x0 + (c + a) * HC, HB.z0 + (r + b) * HC); });
+  const patchDist = (x, z) => (inPatch(x, z) ? 0 : inBox(holeBox, x, z) ? Math.max(0.01, holeGrid(x, z)) : 1e9);
   const roadDist = distanceGrid(D, 4, (mark) => { for (const r of plan.roads) for (let s = 0; s <= r.L; s += 1) { const q = r.xz(s); mark(q.x, q.z); } });
   // The trail beyond the box, painted into the material: its segments by 8 m cell.
   const PC = 8, paintCells = new Map();
@@ -215,8 +222,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   const designed = (x, z) => (inBox(D, x, z) ? plan.designed(x, z) : null);
   const H = (x, z) => {
     x = cx(x); z = cz(z);
-    const dh = holeDist(x, z);
-    if (dh === 0) return nearHeightAt(x, z);
+    const dh = patchDist(x, z);
+    if (dh === 0) return llaqta.groundAt(x, z);
     let h = t.ground.heightAt(x, z);
     const L = designed(x, z);
     if (L) h = L.y;
@@ -310,7 +317,11 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
       idx.add(q.x, q.z, [s, q.x, q.z, o.x, o.z, level(s), tr(s), upAt(s), pieceAt(s).type === 'stair' ? 1 : 0, r.walls[1](s) ? 1 : 0, r.walls[-1](s) ? 1 : 0, r.inGap(s) ? 1 : 0, r.rock(s)]);
     }
   });
-  for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (holeMask[r * hx + c]) idx.add(HB.x0 + (c + 0.5) * HC, HB.z0 + (r + 0.5) * HC, [c, r]);
+  // (Of the llaqta's patch: whether the works reach the cell, its ground and distance from them at nine points.)
+  for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (patchMask[r * hx + c]) {
+    const x = HB.x0 + c * HC, z = HB.z0 + r * HC, at = [0.1, 0.5, 0.9].flatMap((a) => [0.1, 0.5, 0.9].map((b) => [x + a * HC, z + b * HC]));
+    idx.add(x + HC / 2, z + HC / 2, [c, r, holeMask[r * hx + c], ...at.map(([a, b]) => Math.round(100 * llaqta.groundAt(a, b))), ...at.map(([a, b]) => Math.round(10 * llaqta.worksDist(a, b)))]);
+  }
   for (const l of roads.lines ?? []) {
     const code = codeOfLine(l.key);
     for (let i = 0; i + 1 < l.points.length; i++) {
@@ -337,8 +348,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   // --- Regions ---------------------------------------------------------------
   const all = () => true;
   const inDetail = boxesRegion([D]);
-  const nearRegion = cellRegion(D, 16, (x, z) => roadDist(x, z) < NEAR_BAND || holeDist(x, z) < NEAR_BAND);
-  const roadRegion = cellRegion(D, 4, (x, z) => roadDist(x, z) < ROAD_BAND && holeDist(x, z) > 0);
+  const nearRegion = cellRegion(D, 16, (x, z) => roadDist(x, z) < NEAR_BAND || patchDist(x, z) < NEAR_BAND);
+  const roadRegion = cellRegion(D, 4, (x, z) => roadDist(x, z) < ROAD_BAND && !inHole(x, z));
   const roadMaterial = cellRegion(D, 8, (x, z) => roadDist(x, z) < 1.5 * ROAD_BAND);
   const paintRegion = cellRegion(TB, 16, (x, z) => !inBox(D, x, z) && (paintAt(x, z)?.d ?? 1e9) < 30);
   const store = createStore();
@@ -403,7 +414,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     const p = paintAt(x, z);
     return p ? p.d - p.l.hw - p.l.verge : 1e9;
   };
-  const vTiles = vegetationLayer({ t, TB, inHole, HB, estate: keys.estate, roadClear, distanceGrid, store, buildLayer, tilesOf,
+  const vTiles = vegetationLayer({ t, TB, inHole, HB, worksDist: llaqta.worksDist, roadClear, distanceGrid, store, buildLayer, tilesOf,
     regions: { near2: (x0, x1, z0, z1) => inDetail(x0, x1, z0, z1) || paintRegion(x0, x1, z0, z1), all }, local: (r, margin) => idx.local(r.x0 - margin, r.x1 + margin, r.z0 - margin, r.z1 + margin), cacheDir });
   const count = (tl) => Object.values(tl).reduce((s, l) => s + l.length, 0);
   console.log(`Terrain v2: heights in ${count(hTiles)} tiles (${Object.entries(hTiles).map(([k, l]) => `${k}: ${l.length}`).join(', ')}), material in ${count(mTiles)}, ${codes.length} codes, ${((Date.now() - tStart) / 1000).toFixed(1)} s`);
@@ -421,7 +432,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     for (let r = 0; r < nz; r++) for (let c = 0; c < nx; c++) {
       const x = D.x0 + (c + 0.5) * st, z = D.z0 + (r + 0.5) * st;
       if (inHole(x, z)) { cellOff[r * nx + c] = 1; continue; }
-      if (roadDist(x, z) < FINE) cellFine[r * nx + c] = 1;
+      // (Fine too where the llaqta's patch begins, whose ground follows the same surface every half metre.)
+      if (roadDist(x, z) < FINE || [-6, 6].some((a) => inHole(x + a, z) || inHole(x, z + a))) cellFine[r * nx + c] = 1;
     }
     const fineAt = (c, r) => c >= 0 && r >= 0 && c < nx && r < nz && cellFine[r * nx + c] && !cellOff[r * nx + c];
     const lin = (b) => { const c = b / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };

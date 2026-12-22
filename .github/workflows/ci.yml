@@ -67,16 +67,16 @@ jobs:
       - run: npm ci
       - name: Hash the bake's inputs
         id: inputs
-        run: echo "hash=$(node -e "import('./tools/bake/cache.mjs').then((m) => console.log(m.inputHash(process.env.BAKE_SITE, false)))")" >> "$GITHUB_OUTPUT"
+        run: node -e "import('./tools/bake/cache.mjs').then((m) => { const t = m.bakeTarget(process.env.BAKE_SITE); console.log('hash=' + t.hash + '\\ndir=' + t.dir); })" >> "$GITHUB_OUTPUT"
       - name: Restore the bake
         id: restore
         uses: actions/cache/restore@v4
         with:
-          path: baked/${{ matrix.site }}
-          key: bake-${{ matrix.site }}-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
+          path: baked/${{ steps.inputs.outputs.dir }}
+          key: bake-${{ steps.inputs.outputs.dir }}-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
           restore-keys: |
-            bake-${{ matrix.site }}-${{ env.BAKE_MODE }}-
-            bake-${{ matrix.site }}-full-
+            bake-${{ steps.inputs.outputs.dir }}-${{ env.BAKE_MODE }}-
+            bake-${{ steps.inputs.outputs.dir }}-full-
       # Until each site has an entry of its own: the last one that held them all.
       - name: Restore from the old common cache
         if: steps.restore.outputs.cache-matched-key == ''
@@ -91,15 +91,16 @@ jobs:
         if: steps.restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: baked/${{ matrix.site }}
-          key: bake-${{ matrix.site }}-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
+          path: baked/${{ steps.inputs.outputs.dir }}
+          key: bake-${{ steps.inputs.outputs.dir }}-${{ env.BAKE_MODE }}-${{ steps.inputs.outputs.hash }}
       - name: Hand the scene to the build
         uses: actions/upload-artifact@v4
         with:
-          name: baked-${{ matrix.site }}
+          name: baked-${{ steps.inputs.outputs.dir }}
           path: |
-            baked/${{ matrix.site }}
-            !baked/${{ matrix.site }}/*/light*
+            baked/${{ steps.inputs.outputs.dir }}
+            !baked/${{ steps.inputs.outputs.dir }}/*/light*
+            !baked/${{ steps.inputs.outputs.dir }}/cache
           retention-days: 1
           compression-level: 0
           if-no-files-found: error
