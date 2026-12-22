@@ -933,7 +933,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     short: builtLines.filter((p) => polyLength(p) < WP.minLength).length,
     hillside: lintHillside({
       spans: chains.flatMap((c) => c.spans.map(([a, b]) => ({ line: c.line, a, b, top: (s) => (c.yHi !== null ? wallEdges[c.edges[Math.min(c.edges.length - 1, upper(c.S, s))]].yHi : null) }))),
-      ownerAt, groundAt, footAt: (o, x, z) => (o >= 0 ? levels[o] : Number.isFinite(M.at(x, z)) && inBox(x, z) ? bilinear(natural, x, z) : NaN),
+      ownerAt, groundAt, footAt: (o, x, z) => (o >= 0 ? levelIn(o, x, z) : Number.isFinite(M.at(x, z)) && inBox(x, z) ? bilinear(natural, x, z) : NaN),
       classified: (x, z) => designed(x, z) !== null, inside: (x, z) => inRing(area, x, z),
       nodes: { nx, nz, X, Z, S, hill: onHill }, heap: GP.heap ?? 0.5,
     }),
