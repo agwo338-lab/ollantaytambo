@@ -204,6 +204,27 @@
     [2435.85, 2436.5]
    ]
   },
+  "strip-head": {
+   "points": [
+    [116.968, -14.001],
+    [119.198, -13.935],
+    [123.6, -15.0]
+   ],
+   "seen": [0.0, 0.63],
+   "faces": [
+    null,
+    [2434.6, 2435.4]
+   ]
+  },
+  "corner-step": {
+   "points": [
+    [103.0, -86.0],
+    [104.4, -80.0],
+    [109.0, -72.0]
+   ],
+   "seen": [0.0, 0.0],
+   "faces": [null, null]
+  },
   "r4": {
    "points": [
     [118.6, -72.5],
@@ -212,7 +233,7 @@
     [112.9, -39.3],
     [119.9, -37.45],
     [121.8, -26.4],
-    [123.611, -15.057],
+    [123.6, -15.0],
     [123.035, -11.998],
     [123.071, -2.997],
     [122.5, 6.6]
@@ -287,12 +308,9 @@
    "name": "north terrace",
    "kind": "lane",
    "at": [103, -75],
-   "area": 234.2,
+   "area": 199.9,
    "y": 2438.2,
-   "evidence": "inferred",
-   "seen": 1.1,
-   "p10": 2436.15,
-   "p90": 2436.33
+   "evidence": "inferred"
   },
   {
    "name": "passage",
@@ -317,19 +335,38 @@
    "name": "third terrace",
    "kind": "lane",
    "at": [113.2, -46],
-   "area": 517.2,
-   "y": 2434.4,
+   "area": 444.4,
+   "y": 2434.5,
    "evidence": "inferred",
-   "seen": 18.5,
+   "seen": 15.4,
    "p10": 2435.35,
    "p90": 2435.65
+  },
+  {
+   "name": "south-east passage",
+   "kind": "lane",
+   "at": [119.5, -8],
+   "area": 72.1,
+   "y": 2433.0,
+   "evidence": "inferred",
+   "seen": 2.9,
+   "p10": 2432.75,
+   "p90": 2432.75
+  },
+  {
+   "name": "north-east corner",
+   "kind": "lane",
+   "at": [106, -82],
+   "area": 33.0,
+   "y": 2436.2,
+   "evidence": "inferred"
   },
   {
    "name": "east ledge",
    "kind": "tread",
    "at": [122, -46],
-   "area": 455.9,
-   "y": 2431.5,
+   "area": 456.3,
+   "y": 2431.3,
    "evidence": "inferred",
    "seen": 15.0,
    "p10": 2431.15,
@@ -721,7 +758,7 @@
     [2435.75, 2435.95]
    ],
    "face": "east ledge",
-   "y": 2431.7,
+   "y": 2431.5,
    "note": "long walls and gables seen from outside; the gaps in the east wall are its doorways; the west wall holds the terrace behind it",
    "eave": 3.6,
    "pitch": 50
@@ -804,10 +841,10 @@
    "label": "House at the head of the south-east terraces",
    "form": "house",
    "ring": [
-    [117.147, -26.069],
-    [121.794, -26.77],
-    [123.647, -14.49],
-    [119.0, -13.789]
+    [117.154, -26.072],
+    [121.79, -26.767],
+    [123.632, -14.485],
+    [118.996, -13.79]
    ],
    "sides": [
     "inner face",
@@ -826,7 +863,7 @@
    ],
    "open": [],
    "tops": [
-    [2435.45, 2435.45],
+    [2435.45, 2435.47],
     [2435.35, 2435.45],
     [2435.35, 2435.35],
     [2435.35, 2435.45]
@@ -869,7 +906,7 @@
     [2434.35, 2434.35]
    ],
    "face": "east ledge",
-   "y": 2431.9,
+   "y": 2431.7,
    "note": null,
    "eave": 2.5
   }
@@ -1126,7 +1163,7 @@
    "width": 1.1,
    "against": null,
    "profile": [
-    [0.0, 2431.5],
+    [0.0, 2431.3],
     [3.59, 2434.4]
    ],
    "note": "filled in: from the third terrace down to the ledge before the hall"
