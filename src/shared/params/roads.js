@@ -76,6 +76,14 @@ export const ROADS = {
     'The road\'s stone facing breaks off and two or three logs span the gap (Wright and Valencia, in Tomo I pp. 335–337); its length and the logs\' a choice, the logs 0.25 m thick.'),
   gapDrop: p('Drop under the log crossing', 3, 'm', 'choice', null,
     'The bridge road runs along a sheer cliff, which the 7.5 m elevation model smooths to a slope of about 30°. Under the logs the model cuts a level slot this deep below the road, open downhill where the hill falls below its floor: the facing\'s ends in coursed granite either side and the rock face of the cliff on the uphill side. The road is level across the gap and 0.6 m past it, so the logs lie level from end to end, and runs on 12 m past the crossing, the length of the bridge\'s far approach the traced line leaves out.'),
+  route: {
+    gradient: p('Laying out a road: cost of its gradient (weight of its square; gradient from which it grows faster, and that weight)', [6, 0.45, 30], '', 'choice', null,
+      'tools/road-route.mjs, the cost of a metre of road over a level one. The road keeps to the contour with moderate gradients and takes a climb it must make in one steep flight, steps rather than loops (Fejos 1944, pp. 54–57): with these weights a climb is cheapest at about 0.4.'),
+    slope: p('Laying out a road: slope of the hillside across it from which it costs more, and the weight', [0.7, 1.5], '', 'choice', null, 'The outer wall grows with the slope.'),
+    sheer: p('Laying out a road: slope of a face the road keeps off, and the weight', [1.2, 12], '', 'choice', null,
+      'Above about 50° a road stands on a ledge or a high wall. Such stretches exist (walls of 8 m and more on the steepest ground, "along steep cliffs", Fejos 1944, pp. 54–57), but only where no gentler way leads on.'),
+    river: p('Laying out a road: half the width of a river it does not enter', 25, 'm', 'choice', null, 'Crossed at a bridge only.'),
+  },
   verge: p('Worn verge of the trail on the coarse ground', 1.2, 'm', 'choice', null,
     'Where the ground is drawn at 30 or 45 m (tools/bake/drape.mjs), the trail is a strip of its tread with a verge each side fading into the ground: trodden earth and cleared scrub.'),
 };

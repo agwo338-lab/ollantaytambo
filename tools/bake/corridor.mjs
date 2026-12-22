@@ -34,12 +34,13 @@ const SKIRT = 20; // m below the seam
 const DRY = values(COVER_RULES.ollantaytambo), FOREST = values(COVER_RULES['machu-picchu']);
 
 /** { parts, spawn }: the corridor, its skirts and the occluders in its holes. */
-export function siteParts() {
+export function siteParts({ only = null } = {}) {
   const { meta, heights } = readHeights(SITE_DATA);
   const nx = meta.width, nz = meta.height, s = meta.spacing, X0 = meta.originX, Z0 = meta.originZ;
   const box = regionBox(SITE);
   if (X0 !== box.x0 || Z0 !== box.z0 || X0 + (nx - 1) * s !== box.x1) throw new Error(`${SITE.id}: heightmap does not match the region's box; run fetch-dem`);
   const hf = new HeightField(heights, meta);
+  if (only === 'ground') return { nat: (x, z) => hf.heightAt(x, z) };
   const vid = (c, r) => r * nx + c;
 
   // Normals of the whole grid, holes included, so the rim matches what the

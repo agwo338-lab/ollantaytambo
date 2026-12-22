@@ -36,10 +36,11 @@ function inTown() {
 }
 
 /** { parts, spawn }: the site's parts with their groups and levels of detail. */
-export function siteParts({ LOD }) {
+export function siteParts({ LOD, only = null }) {
   // The ground: the esplanade's levels and terraces, no sub-grid relief
   // within 30 m of the street grid, no plants in the town.
   configureTerrain({ shape: esplanade, keep: () => [townBounds(30)], clear: inTown() });
+  if (only === 'ground') return { nat: loadTerrain().ground.heightAt };
   const anchors = [];
   const surveyed = surveyedParts({ anchors });
   const town = townParts({ anchors });

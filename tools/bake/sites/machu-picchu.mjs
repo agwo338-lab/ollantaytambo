@@ -23,7 +23,7 @@ import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
-import { configureTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
+import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the works: the archaeological site's in OpenStreetMap
 // ("Ciudadela de Machu Picchu", way 157376572, 11.5 ha: the urban and
@@ -167,7 +167,8 @@ function scanPeaks(heights, meta, keepBox) {
  * { parts, spawn, llaqta }: the site's parts with their groups and levels of
  * detail; `llaqta` is the terrace builder's result (../parts/llaqta.mjs),
  * whose `floors` give each building claim's floor level for the buildings.
- * `only: 'roads'` stops once the roads are planned (tools/review/roads.mjs).
+ * `only: 'ground'` stops at the ground (tools/road-route.mjs), `only: 'roads'`
+ * once the roads are planned (tools/review/roads.mjs).
  */
 export function siteParts({ LOD, only = null }) {
   const estate = estateOutline();
@@ -215,6 +216,7 @@ export function siteParts({ LOD, only = null }) {
     keep: () => [keepBox, ...(peaks ? [peaks.box] : [])],
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
+  if (only === 'ground') return { nat: loadTerrain().ground.heightAt };
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
   const monuments = llaqtaMonuments();
