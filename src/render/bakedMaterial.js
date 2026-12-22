@@ -239,8 +239,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // A strip draped on the terrain (tools/bake/drape.mjs): far off drawn
         // 2 mm a metre of distance nearer the camera, along the line of sight
         // (the same pixel), so it stays on top of the terrain's simplified
-        // levels; near by where it lies, under the road built over it.
-        mv.xyz *= 1.0 - 0.002 * smoothstep(80.0, 600.0, -mv.z);
+        // levels. Near by the road itself is drawn (tools/bake/road.mjs), and
+        // the strip under it drops behind the ground.
+        mv.xyz *= 1.0 + 0.02 * (1.0 - smoothstep(60.0, 150.0, -mv.z)) - 0.002 * smoothstep(80.0, 600.0, -mv.z);
         #endif
         vDepth = -mv.z;
         gl_Position = projectionMatrix * mv;
@@ -660,7 +661,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       vec3 road(vec3 albedo, vec2 q, float edge, bool paved, out float tilt) {
         float px = length(fwidth(q));
         float grass = smoothstep(0.52, 0.72, vnoise(q * vec2(1.3, 2.1) + 7.0) + 0.42 * (1.0 - smoothstep(0.0, 0.45, edge)) - 0.12);
-        vec3 green = vec3(0.075, 0.095, 0.035) * (0.75 + 0.5 * vnoise(q * 11.0));
+        vec3 green = vec3(0.100, 0.098, 0.043) * (0.75 + 0.5 * vnoise(q * 11.0));
         if (!paved) {
           vec3 c = earth(albedo, vWorldXZ, px, 1.0, tilt);
           return mix(c, mix(albedo, green, 0.75), 0.8 * grass);
