@@ -82,8 +82,8 @@ function without(list, gone, of = (x) => x) {
  */
 export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
-  // ?terrain=v2: a site with terrain v2 loads that bake (baked/<id>-t2/; src/terrain2/).
-  const manifestOf = (id) => manifests[`../baked/${bakeDir(id, TERRAIN_V2)}/manifest.json`] ?? manifests[`../baked/${id}/manifest.json`];
+  // A site with terrain v2 loads the bake of the terrain asked for (baked/<id>-t2/; src/terrain2/), else the other.
+  const manifestOf = (id) => manifests[`../baked/${bakeDir(id, TERRAIN_V2)}/manifest.json`] ?? manifests[`../baked/${bakeDir(id, !TERRAIN_V2)}/manifest.json`];
   const loaded = await Promise.all(ids.map((id) => manifestOf(id)?.() ?? null));
   if (!loaded[ids.indexOf(SITE.id)]) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
   const records = new Map();

@@ -115,6 +115,6 @@ export function flowSvg() {
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/llaqta-flow.svg`, flowSvg());
 console.log(`Wrote ${OUT}/llaqta-flow.svg`);
-const plan = 'baked/machu-picchu/llaqta-sources.svg';
+const plan = ['baked/machu-picchu/llaqta-sources.svg', 'baked/machu-picchu-t2/llaqta-sources.svg'].find((f) => existsSync(f)) ?? 'baked/machu-picchu/llaqta-sources.svg';
 if (existsSync(plan)) { copyFileSync(plan, `${OUT}/llaqta-sources.svg`); console.log(`Copied ${plan} to ${OUT}/`); }
 else console.log(`${plan} not found: bake Machu Picchu first (BAKE_SITE=machu-picchu node tools/bake.mjs --quick)`);

@@ -129,24 +129,31 @@ export const LANDSCAPE_GLSL = /* glsl */ `
     float along = clamp(tanS - ns / (up * sh), -1.6, 1.6);
     float gs = dot(g, su);
     float sun = max(0.0, ns - gs * sh * up);
+    // Where the sun grazes the slope the relief throws shadows, which take what the lit sides gain: the mean stays ns.
+    float spread = length(vec2(${f(P.slope.relief[0])} * rough, ${f(P.slope.relief[1])} * mix(rough, 1.0, 0.5))) * mix(0.08, 1.0, steep) * (1.0 - 0.45 * forest) * sh * up;
+    sun *= ns / max(0.5 * (ns + sqrt(ns * ns + 0.64 * spread * spread)), 0.001);
     float seen = max(sun, 0.02);
+    // Foliage where the images show it mixed with ground: darker and greener than the mixture, the ground then lighter.
+    vec3 leaf = min(albedo, vec3(dot(albedo, vec3(0.3, 0.6, 0.1))) * vec3(0.62, 0.74, 0.4));
     // Hollows darker and moister, crests bleached; patches.
     float mot = (r1.b - 0.5) * 0.5 * rough + (r2.b - 0.5) * 0.35 + (r2.a - 0.5) * 0.4;
-    vec3 ground = albedo * (1.0 + ${f(2 * P.slope.mottle)} * mot * (1.0 - 0.6 * forest)) * (1.0 + vec3(0.09, 0.0, -0.08) * mot);
-    sky = 1.0 - 0.18 * max(0.0, 0.5 - r1.b) * rough;
+    vec3 ground = albedo * (1.0 + ${f(2 * P.slope.mottle)} * mot * mix(1.0, mix(0.4, 1.3, smoothstep(2.0, 8.0, px)), forest)) * (1.0 + vec3(0.09, 0.0, -0.08) * mot); // (a forest's from stand to stand, seen where its crowns no longer are)
+    // The sky's light: less in the hollows, more on what lies flatter than the slope, less on what stands steeper
+    // (all there is to see by in the shade).
+    float lean = dot(g, n.xz) / max(0.2, length(n.xz)); // above 0 where the relief flattens the slope
+    sky = (1.0 - 0.3 * max(0.0, 0.5 - r1.b) * rough) * clamp(1.0 + 0.8 * lean, 0.5, 1.4);
     vec3 open = ground;
     // Shrubs: crowns a third the size, darker and greener than what they stand on.
-    float shrubs = (1.0 - forest) * clamp(woody, 0.0, 0.7);
+    float shrubs = (1.0 - forest) * clamp(woody + ${f(P.slope.shrubs)} * steep * (1.0 - rock), 0.0, 0.7);
     float fadeS = smoothstep(0.5, 1.6, px);
     if (shrubs > 0.004 && fadeS < 1.0) {
       // Bunched: the noise gathers them into thickets and hollows.
       float want = clamp(shrubs * (0.35 + 1.3 * r2.a) + 0.12 * (0.5 - r1.b) * step(0.02, shrubs), 0.0, 0.95);
       vec3 c = crownsAt(xz + 91.0, ${f(P.canopy.shrub)}, along + gs, tanS, px, want);
       float here = 1.0 - smoothstep(-0.03 - 0.2 * fadeS, 0.03 + 0.2 * fadeS, c.z - want);
-      vec3 leaf = min(open, vec3(dot(open, vec3(0.3, 0.6, 0.1))) * vec3(0.62, 0.74, 0.4));
       vec3 rest = max(open * 0.6, (open - leaf * want) / max(0.05, 1.0 - want));
       ground = mix(mix(rest, leaf, here), open, fadeS);
-      sun = mix(sun * mix(1.0, c.x, here), sun, fadeS);
+      sun = mix(sun * mix(1.0, ${f(P.canopy.through)} + ${f(1 - P.canopy.through)} * c.x, here), sun, fadeS);
       sky *= mix(mix(1.0, 0.6 + 0.5 * c.y, here), 1.0, fadeS);
     }
     // The forest's crowns.
@@ -156,10 +163,12 @@ export const LANDSCAPE_GLSL = /* glsl */ `
       float fadeC = smoothstep(2.2, 9.0, px);
       float here = 1.0 - smoothstep(-0.02 - 0.3 * fadeC, 0.02 + 0.3 * fadeC, c.z - want);
       float m = canopyMean(along + 0.5 * gs);
-      float lit = mix(c.x / m, 1.0, fadeC);
+      float lit = mix(${f(P.canopy.through)} + ${f(1 - P.canopy.through)} * c.x / m, 1.0, fadeC);
       float tint = 2.0 * c.z - 1.0, hue = sin(c.z * 23.0);
       float k = 1.0 - fadeC;
-      vec3 crown = open * (1.0 + ${f(P.canopy.tint[0])} * tint * k) * (1.0 + ${f(P.canopy.tint[1])} * hue * k * vec3(1.0, 0.25, -0.5));
+      float closed = smoothstep(0.4, 0.95, want);
+      ground = mix(ground, mix(ground, max(ground * 0.6, (ground - leaf * want) / max(0.05, 1.0 - want)), 1.0 - closed), k);
+      vec3 crown = mix(open, mix(leaf, open, closed), k) * (1.0 + ${f(P.canopy.tint[0])} * tint * k) * (1.0 + ${f(P.canopy.tint[1])} * hue * k * vec3(1.0, 0.25, -0.5));
       // Gaps between crowns show the floor: dark, and what the thinner cover stands on.
       ground = mix(ground, crown, here);
       sun = mix(sun, seen * lit, here);

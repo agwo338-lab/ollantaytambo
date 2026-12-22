@@ -102,16 +102,23 @@ function activeSite() {
 /** The site the page shows or the bake was started for (in the bake, possibly a region). */
 export const SITE = activeSite();
 /**
- * Terrain v2 (prototype): the browser shows it where a site has it and the
- * URL asks for it (?terrain=v2); the bake makes it as a separate target of
- * the site (BAKE_TERRAIN=v2), written to baked/<site>-t2/ beside the site's
- * own bake, which keeps the per-vertex terrain.
+ * The terrain a site with both shows, and `npm run bake` and CI make: 'v1' (a
+ * mesh) or 'v2' (images and a placed forest). This line is the switch.
+ */
+export const TERRAIN_DEFAULT = 'v1';
+/**
+ * Terrain v2: the browser shows it where a site has it and it is the default
+ * or the URL asks for it (?terrain=v2, ?terrain=v1); the bake makes it as a
+ * separate target of the site (BAKE_TERRAIN=v2), written to baked/<site>-t2/
+ * beside the site's own bake, which keeps the per-vertex terrain.
  */
 export const TERRAIN_V2 = typeof location !== 'undefined'
-  ? new URLSearchParams(location.search).get('terrain') === 'v2'
+  ? (new URLSearchParams(location.search).get('terrain') ?? TERRAIN_DEFAULT) === 'v2'
   : typeof process !== 'undefined' && process.env.BAKE_TERRAIN === 'v2';
 /** The folder of a site's bake under baked/: its id, with `-t2` for its terrain v2 target. */
 export const bakeDir = (id, v2 = false) => (v2 && SITES[id]?.terrain2 ? `${id}-t2` : id);
+/** Whether the published bake of a site (or region) is its terrain v2 target. */
+export const bakesV2 = (id) => TERRAIN_DEFAULT === 'v2' && !!SITES[id]?.terrain2;
 /** True when the bake runs for a region's corridor rather than a site. */
 export const IS_REGION = !!REGIONS[SITE.id];
 /** The active site's (or region's) data folder (bake inputs). */

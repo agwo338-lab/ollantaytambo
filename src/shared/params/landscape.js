@@ -16,6 +16,8 @@ export const LANDSCAPE = {
     emergents: c('Share of crowns standing above the canopy', 0.05, ''),
     tint: c('Spread of brightness and of hue between crowns', [0.42, 0.16], '',
       'A canopy of 45 species in a hectare (Monteagudo et al. 2021): silvery Cecropia, dark Clusia, reddish young leaves of Weinmannia.'),
+    through: c('Share of a crown\'s sunlight that reaches its shaded side through the leaves', 0.15, '',
+      'Leaves pass about as much light as they reflect; the trees\' foliage does the same (src/terrain2/vegetation/material.js).'),
     shrub: c('Size of shrubs relative to the forest\'s crowns', 0.3, '', 'Shrubs of 2–3 m, drawn from the same pattern.'),
   },
   rock: {
@@ -31,6 +33,8 @@ export const LANDSCAPE = {
   slope: {
     relief: c('Slope of the rills and spurs finer than the elevation model, at waves of 300–15 m and of 40–2 m', [0.5, 0.32], '',
       'The 30 m model gives first-order channels about 60–120 m apart along the contour (slopes-surface note); its surface is smooth below that.'),
+    shrubs: c('Share of open slopes under scattered shrubs, where the ground\'s images show none', 0.1, '',
+      'Grass slopes of both valleys carry scattered shrubs (Tecoma, Dodonaea, Krameria; slopes-surface note) too thin for the 10 m land cover to count; bunched in the hollows.'),
     mottle: c('Variation of the ground\'s brightness over a few metres to a few decametres', 0.3, ''),
   },
   leaves: {

@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
-import { REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS, SITES, TERRAIN_V2 } from '../../src/shared/config.js';
+import { bakeDir, bakesV2, REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS, SITES, TERRAIN_V2 } from '../../src/shared/config.js';
 
 // A site's inputs: the modules its bake imports (followed from tools/bake.mjs
 // and the site's own module, so a change to a part only another site uses does
@@ -76,14 +76,20 @@ export function inputHash(site = SITE.id, v2 = site === SITE.id && TERRAIN_V2) {
   return h.digest('hex').slice(0, 16);
 }
 
+/** The published bake of a site or region: its folder under baked/ and the hash of its inputs (.github/workflows/ci.yml). */
+export function bakeTarget(id) {
+  const v2 = bakesV2(id);
+  return { dir: bakeDir(id, v2), hash: inputHash(id, v2) };
+}
+
 /**
- * One hash over every site's and region's inputs: the CI cache key for all of
- * baked/. The terrain v2 targets count only when they are baked
- * (BAKE_TERRAIN=v2; tools/bake-sites.mjs).
+ * One hash over every site's and region's inputs, for what `npm run bake`
+ * makes: each site with the default terrain, and with BAKE_TERRAIN=v2 the
+ * terrain v2 targets too.
  */
 export function allSitesHash() {
   const h = createHash('sha256');
-  for (const id of [...SITE_IDS, ...REGION_IDS]) h.update(id).update(inputHash(id, false));
+  for (const id of [...SITE_IDS, ...REGION_IDS]) h.update(id).update(bakeTarget(id).hash);
   if (TERRAIN_V2) for (const id of SITE_IDS.filter((s) => SITES[s].terrain2)) h.update(`${id} v2`).update(inputHash(id, true));
   return h.digest('hex').slice(0, 16);
 }
