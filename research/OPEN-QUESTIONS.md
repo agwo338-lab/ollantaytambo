@@ -517,3 +517,9 @@ history), **dropped**.
 | MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | five built, about 0.11 m thick |
 | MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
 | MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
+| MP310 | Measured shape, size and footing of the Sacred Rock and of the masonry base it stands on | north-lawn | open | not drawn; the scan has only its crest, about 7 m long, to 2442.7 m |
+| MP311 | How one passed from the northern lawns up to the Sacred Rock's court, and between the lawns | north-lawn | open | no steps seen on most walls; two short stairs inferred |
+| MP312 | Courses of the terrace walls in the scan's shadow, and the jog near (-20, -130) | north-lawn | open | carried straight |
+| MP313 | Floor level and paving of the court of the Sacred Rock | north-lawn | open | 2438.6 m from few returns |
+| MP314 | The window or niche in the south-west end wall of the western house (about 0.5 by 0.9 m, sill about 2440 m), and whether there are others | north-lawn | open | not drawn |
+| MP315 | Whether the bank below the upper walk (about (0, -130)) is a fallen wall | north-lawn | open | drawn as an earth bank between walls |
