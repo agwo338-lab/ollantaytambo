@@ -32,6 +32,7 @@
 export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, flags: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13 };
 
 import * as THREE from 'three';
+import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
 import { TONEMAP_GLSL } from './tonemap.js';
 import { ROADS } from '../shared/params/roads.js';
 import { TOWN } from '../shared/params/town.js';
@@ -109,7 +110,7 @@ export function featureColorTexture(table, colorOf, patternOf = () => 0) {
  *   (linear RGB, entry i at texel (i % width, i / width)), shown when the
  *   `evidenceMix` uniform is above 0 (src/render/evidence.js).
  */
-export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0], rock = [0.13, 0.11, 0.09] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0, decal = false) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0], rock = [0.13, 0.11, 0.09] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0, decal = false, ground = null) {
   if (sunMap) {
     sunMap.texture.colorSpace = THREE.NoColorSpace; // visibility, not colour
     sunMap.texture.format = THREE.RedFormat; // one channel (R8): a quarter of the memory and bandwidth of RGBA
@@ -124,7 +125,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
   const b = sunMap?.bounds ?? [0, 0, 1, 1];
   return new THREE.ShaderMaterial({
     // SUN_UV: the part's shadow texture is an atlas addressed per vertex.
-    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5 }[surface] ?? 0, ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}), ...(decal ? { DECAL: 1 } : {}) },
+    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5, land: 6 }[surface] ?? 0, ...(ground && (surface === 'land' || (surface === 'soil' && ground.near)) ? { GROUND: 1 } : {}), ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}), ...(decal ? { DECAL: 1 } : {}) },
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
@@ -144,6 +145,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       fogDensity: { value: 3.912 / fog.range }, // extinction, 1/m (Koschmieder: ln 50 / visual range)
       siteFrame: { value: new THREE.Vector4(frame.x, frame.z, 1 / frame.scaleX, 0) }, // x, z offset, 1 / x stretch
       curvature: { value: curvature }, // m of drop per m² of horizontal distance
+      // The open ground's images (./groundImages.js) and the landscape's patterns (./landscape.js).
+      groundAlbedo: { value: ground?.albedo ?? null }, groundCover: { value: ground?.cover ?? null },
+      groundBox: { value: new THREE.Vector4(...(ground ? [ground.x0, ground.z0, ground.spacing, 0] : [0, 0, 1, 0])) },
+      ...(surface === 'land' || surface === 'soil' ? landUniforms : {}),
     },
     vertexShader: /* glsl */ `
       attribute vec4 color;      // rgb: albedo, sRGB; a = n·S for shadow-mapped faces
@@ -155,6 +160,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #if SURFACE == 4
       attribute vec4 cover;      // soil: up (normal y), wet (gully floor), hollow (0.5 on a plane), rock
       varying vec4 vCover;
+      #endif
+      #if SURFACE == 6
+      varying vec3 vNormal;      // from color.rg: the smooth ground's normal (its albedo is in the ground's images)
       #endif
       #if SURFACE == 2
       attribute vec4 slope;      // thatch: unbent fall line (xz, 0..1), wear, course / 64
@@ -187,6 +195,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vAlbedo = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
         float e = floor(irradiance.a * 255.0 + 0.5);
         vIrradiance = vec4(e > 0.0 ? irradiance.rgb * (255.0 / 256.0) * exp2(e - 128.0) : vec3(0.0), color.a);
+        #if SURFACE == 6
+        vec2 nh = color.rg * (255.0 / 124.0) - 1.0;
+        vNormal = vec3(nh.x, sqrt(max(0.0, 1.0 - dot(nh, nh))), nh.y);
+        #endif
         #if SURFACE == 4
         vCover = cover;
         #endif
@@ -237,6 +249,14 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
     fragmentShader: /* glsl */ `
       uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize;
       uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
+      #if SURFACE == 6
+      varying vec3 vNormal;
+      #endif
+      #ifdef GROUND
+      uniform sampler2D groundAlbedo, groundCover;
+      uniform vec4 groundBox; // x0, z0 of the first node, m a node
+      ${LANDSCAPE_GLSL}
+      #endif
       #if SURFACE == 4
       varying vec4 vCover;
       #endif
@@ -1072,6 +1092,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // (src/shared/params/roads.js, paving), on their treads.
         if (pattern == 8) albedo = flags(albedo, vWorldXZ, ${FLAG_SIZE.toFixed(3)});
         float tilt = 0.0; // added to n·S by relief finer than the mesh
+        float landSkyShare = 1.0; // of the sky's light, left by the landscape's crowns and hollows
         #if SURFACE == 3
         if (pattern == 9) {
           // Rock on the ground: the outcrop pattern projected three ways
@@ -1104,6 +1125,32 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #elif SURFACE == 4
         soilY = vWorld.y - 2850.0; soilYOn = 1.0;
         albedo = soil(albedo, vWorldXZ, vCover, tilt);
+        #ifdef GROUND
+        {
+          // The forest's crowns and the rock's faces over the soil, from where a crown spans a few pixels.
+          float pl = landPixel(vRel), far = smoothstep(0.06, 0.2, pl), skyL;
+          float woody = max(0.0, texture2D(groundCover, groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z)).r * 2.0 - 1.0);
+          vec3 nl = normalize(cross(dFdx(vRel), dFdy(vRel)));
+          vec3 c = vAlbedo;
+          float ns = max(vIrradiance.a, 0.0);
+          float lit = landscape(c, vWorldXZ, vWorld.y, nl, ns, pl, woody, vCover.w, 0.3, skyL);
+          far *= max(smoothstep(0.4, 0.7, woody), smoothstep(0.3, 0.6, pl));
+          albedo = mix(albedo, c, far);
+          tilt = mix(tilt, lit - ns, far);
+          landSkyShare = mix(1.0, skyL, far);
+        }
+        #endif
+        #elif SURFACE == 6
+        #ifdef GROUND
+        {
+          vec2 at = groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z);
+          albedo = texture2D(groundAlbedo, at).rgb;
+          float k = texture2D(groundCover, at).r * 2.0 - 1.0; // -1 rock .. 0 open .. 1 forest
+          vec3 n = normalize(vNormal);
+          tilt = landscape(albedo, vWorldXZ, vWorld.y, n, vIrradiance.a, landPixel(vRel), max(0.0, k), max(0.0, -k), 1.0, landSkyShare) - vIrradiance.a;
+          if (k > 0.45) tilt += (vIrradiance.a + tilt) * (landSeen(vRel) - 1.0) * smoothstep(0.45, 0.72, k);
+        }
+        #endif
         #elif SURFACE > 0
         if (pattern != 1 && pattern != 8) {
           // The face's normal from the screen derivatives (faces are flat),
@@ -1157,12 +1204,16 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           #endif
         }
         #endif
-        vec3 E = vIrradiance.rgb * irradianceScale * (1.0 + skyTilt);
+        vec3 E = vIrradiance.rgb * irradianceScale * (1.0 + skyTilt) * landSkyShare;
         float crowns = crownShade();
         #ifdef CROWNS
         vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel))); // outside the branch: derivatives need uniform control flow
         #endif
+        #if SURFACE == 6
+        E += sunRadiance * max(0.0, vIrradiance.a + tilt); // its shadows are the vertices'
+        #else
         if (vIrradiance.a > 0.0) E += sunRadiance * max(0.0, vIrradiance.a + tilt) * sunVisibility(vSunUv) * crowns;
+        #endif
         #ifdef CROWNS
         else if (crowns < 1.0) {
           vec3 Es = sunRadiance * max(0.0, dot(nr, sunDir));

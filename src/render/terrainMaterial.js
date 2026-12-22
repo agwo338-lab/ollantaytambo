@@ -41,6 +41,7 @@
 // (a triangle of its level's heights), 6 in the ring's morphing band.
 import * as THREE from 'three';
 import { createBakedMaterial } from './bakedMaterial.js';
+import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
 import { TONEMAP_GLSL } from './tonemap.js';
 import { RING, MORPH } from '../shared/terrain2.js';
 
@@ -99,6 +100,8 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       fogColor: { value: new THREE.Color().setRGB(...fog.color) },
       fogDensity: { value: 3.912 / fog.range },
       evidenceMix: { value: 0 },
+      ...landUniforms,
+      litter: { value: new THREE.Vector3(...(vegetation?.trees.litter ?? [0.06, 0.05, 0.03])) }, // the forest floor's reflectance
       pavingSize: { value: 0.2 },
       featureColors: { value: featureColors },
       codeTable: { value: codes },
@@ -208,6 +211,9 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       uniform float floorSky[${FLOOR_N}];
       uniform vec4 crownBox;
       uniform vec2 eye;
+      uniform vec3 litter;
+      uniform sampler2D vHere, vNext;
+      uniform float vegetationOn;
       varying vec2 vCanopy;
       uniform vec4 holeBox;
       uniform int texN;
@@ -217,22 +223,29 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       varying float vDepth;
       ${TONEMAP_GLSL}
       ${H.glsl}
+      ${LANDSCAPE_GLSL}
       void main() {
         // The llaqta's own ground patch lies here.
         vec2 hu = (vLocal - holeBox.xy) * holeBox.zw;
         if (hu.x >= 0.0 && hu.y >= 0.0 && hu.x < 1.0 && hu.y < 1.0 && texture2D(holeMask, hu).r > 0.5) discard;
         float N = float(texN);
         vec2 uf = (vLocal / shadeSpacing + 0.5) / N, uc = (vLocal / spacing + 0.5) / N;
+        // Colours and cover come from 10 m land cover: their edges wander off its cells (landscape.js), more on the
+        // coarser levels, not on the finest, which hold the roads.
+        vec2 at0 = vLocal + landWarp(vLocal) * max(10.0, shadeSpacing) * smoothstep(1.5, 6.0, shadeSpacing);
+        vec2 wf = (at0 / shadeSpacing + 0.5) / N, wc = (at0 / spacing + 0.5) / N;
         // A: sRGB albedo and code; Nm: the normal's x and z; L: sky and
         // bounce light; W: wetness, rock, hollow; S: the sun's distance field.
-        vec4 A = texture2D(aFine, uf), L = texture2D(lFine, uf), W = texture2D(wFine, uf);
+        vec4 A = texture2D(aFine, wf), L = texture2D(lFine, uf), W = texture2D(wFine, wf);
+        float cover = vegetationOn > 0.0 ? texture2D(vHere, wc).r : 0.0;
         vec2 Nm = texture2D(nFine, uf).rg;
         float S = texture2D(sFine, uf).r;
         if (vMorph > 0.0) {
-          A = mix(A, texture2D(aCoarse, uc), vMorph);
+          A = mix(A, texture2D(aCoarse, wc), vMorph);
+          if (vegetationOn > 0.0) cover = mix(cover, texture2D(vNext, (at0 / (2.0 * spacing) + 0.5) / N).r, vMorph);
           Nm = mix(Nm, texture2D(nCoarse, uc).rg, vMorph);
           L = mix(L, texture2D(lCoarse, uc), vMorph);
-          W = mix(W, texture2D(wCoarse, uc), vMorph);
+          W = mix(W, texture2D(wCoarse, wc), vMorph);
           S = mix(S, texture2D(sCoarse, uc).r, vMorph);
         }
         // The sun field: the ground's own for the canopy's surface; on the
@@ -265,9 +278,19 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         // they are not drawn, their mean (exp(-tau c / sin altitude)), and
         // what the leaves scatter down.
         float canopy = smoothstep(0.0, 0.3, vCanopy.y);
-        albedo = mix(soiled, albedo, canopy);
-        tilt *= 1.0 - canopy;
-        float cover = vCanopy.x;
+        // The landscape's crowns, rock faces and rills (landscape.js): the raised canopy, and open ground from where
+        // a metre is a few pixels, in place of the soil's finer pattern.
+        float px = landPixel(vRel), land = max(canopy, smoothstep(0.06, 0.3, px)), ns = max(0.0, dot(n, sunDir)), skyL;
+        vec3 far = albedo;
+        float lit = landscape(far, vLocal, vRel.y + cameraPosition.y, n, ns, px, cover * mix(0.0, 1.0, canopy), W.g, mix(0.35, 1.0, smoothstep(4.0, 32.0, shadeSpacing)), skyL);
+        // The floor under trees: litter, moss and herbs, not the canopy's colour from above.
+        if (cover > 0.1 && canopy < 1.0) {
+          vec4 lf = texture(landMap, vec3(vLocal * 0.41, 3.0)), pt = texture(landMap, vec3(vLocal * 0.021, 2.0));
+          float herb = smoothstep(0.5, 0.75, pt.a + 0.35 * (lf.a - 0.5));
+          vec3 floorA = litter * (0.7 + 0.6 * pt.b) * 2.0 * lf.r * mix(vec3(1.0), vec3(0.62, 1.25, 0.6), herb);
+          soiled = mix(soiled, floorA, smoothstep(0.1, 0.45, cover));
+        }
+        albedo = mix(soiled, far, land);
         float fi = cover * float(${FLOOR_N - 1}), f0 = floor(fi);
         int i0 = int(f0), i1 = min(i0 + 1, ${FLOOR_N - 1});
         float Fd = mix(floorSky[i0], floorSky[i1], fi - f0);
@@ -280,7 +303,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         float seen = (1.0 - hotspot * (1.0 + dot(normalize(vRel), sunDir)) * 0.5) / (1.0 - hotspot * (1.0 - sunDir.y) * 0.5);
         float sunFloor = visF * mix(gapSun, 1.0, crownW), sunTop = visT * seen;
         vec3 floorE = sky * (Fd + (1.0 - Fd) * 0.5 * leafScatter) + sunRadiance * (sunDir.y * visT * (1.0 - gapSun) * 0.5 * leafScatter);
-        vec3 E = mix(floorE, sky, canopy) + sunRadiance * max(0.0, dot(n, sunDir) + tilt) * mix(sunFloor, sunTop, canopy);
+        vec3 E = mix(floorE, sky, canopy) * mix(1.0, skyL, land) + sunRadiance * mix(max(0.0, dot(n, sunDir) + tilt), lit, land) * mix(sunFloor, sunTop, canopy);
         vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
         vec3 color = tonemap(radiance, exposure, toe);
         if (evidenceMix > 0.0) {

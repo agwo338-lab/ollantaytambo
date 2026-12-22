@@ -23,7 +23,7 @@ import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
-import { configureTerrain, terrainParts } from '../parts/terrain.mjs';
+import { configureTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the archaeological site in OpenStreetMap ("Ciudadela de
 // Machu Picchu", 11.5 ha: the urban and agricultural sectors inside the
@@ -242,7 +242,7 @@ export function siteParts({ LOD }) {
     ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
   ];
-  return { parts, spawn: spawnPoint(), llaqta, houses, roads };
+  return { parts, spawn: spawnPoint(), llaqta, houses, roads, ground: terrainImages() };
 }
 
 // On the slope just north of the Guardhouse, looking north-north-west over

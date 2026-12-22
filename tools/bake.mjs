@@ -44,6 +44,7 @@ import { createSky, LIGHTING } from './bake/lighting.mjs';
 import { skyRadianceFrom, skyUniforms } from '../src/shared/sky.js';
 import { loadFeatures } from './bake/features.mjs';
 import { surroundingsPart } from './bake/parts/surroundings.mjs';
+import { writeGroundImages } from './bake/groundImages.mjs';
 import { TERRAIN, values } from '../src/shared/params/index.js';
 
 // Each site bakes to its own folder; tools/bake-sites.mjs runs this once per
@@ -191,7 +192,8 @@ const LOD = {
 const { siteParts } = await import(IS_REGION ? './bake/corridor.mjs' : `./bake/sites/${SITE.id}.mjs`);
 // A site may also write outputs of its own from the traced light (`afterLight`,
 // terrain v2's image tiles), which it returns for the moment's manifest entry.
-const { parts, spawn, afterLight = null } = siteParts({ LOD });
+// `ground`: its open ground's albedo and cover as images (tools/bake/groundImages.mjs), for parts of surface `land`.
+const { parts, spawn, afterLight = null, ground = null } = siteParts({ LOD });
 // A region's member also traces against the ground round its tile, which
 // it never draws (tools/bake/parts/surroundings.mjs).
 if (!IS_REGION) { const around = surroundingsPart(); if (around) parts.push(around); }
@@ -856,8 +858,9 @@ async function bakeMoment(MOMENT) {
     for (let i = 0; i < n; i++) {
       const viaTexture = textured[pi]?.[i];
       if (soft && !viaTexture) { for (let c = 0; c < 3; c++) rgb[i * 3 + c] = soft[i * 4 + c] + sunRadiance[c] * soft[i * 4 + 3]; a[i] = 0; continue; }
-      for (let c = 0; c < 3; c++) rgb[i * 3 + c] = (ind ? ind[i * 3 + c] : L[i * 5 + c]) + (viaTexture ? 0 : sunRadiance[c] * L[i * 5 + 3]);
-      a[i] = viaTexture ? L[i * 5 + 4] : 0;
+      for (let c = 0; c < 3; c++) rgb[i * 3 + c] = (ind ? ind[i * 3 + c] : L[i * 5 + c]) + (viaTexture || p.surface === 'land' ? 0 : sunRadiance[c] * L[i * 5 + 3]);
+      // Land: the sun's n·S with its shadow, apart from the sky's light, so that the shader's relief can tilt it.
+      a[i] = viaTexture ? L[i * 5 + 4] : p.surface === 'land' ? L[i * 5 + 3] : 0;
       // Thatch: the lumps are smaller than the spacing of the vertices that
       // carry them, and a low sun along a slope flips their n·S between lit
       // and unlit from vertex to vertex, which reads as a patchwork of
@@ -879,6 +882,15 @@ async function bakeMoment(MOMENT) {
     const out = new Uint8Array(a.length * 4);
     for (let i = 0; i < a.length; i++) {
       for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(linearToSrgb(alb[i * 3 + c]) * 255);
+      out[i * 4 + 3] = Math.round(Math.min(1, Math.max(0, a[i])) * 255);
+    }
+    return out;
+  };
+  // Land takes its albedo from the ground's images; its vertices hold the normal's x and z in place of a colour.
+  const packLand = (nor, { a }) => {
+    const out = new Uint8Array(a.length * 4);
+    for (let i = 0; i < a.length; i++) {
+      out[i * 4] = 8 * Math.round((nor[i * 3] * 0.5 + 0.5) * 31); out[i * 4 + 1] = 8 * Math.round((nor[i * 3 + 2] * 0.5 + 0.5) * 31); // 32 steps: it only lays patterns on the slope
       out[i * 4 + 3] = Math.round(Math.min(1, Math.max(0, a[i])) * 255);
     }
     return out;
@@ -933,7 +945,7 @@ async function bakeMoment(MOMENT) {
     const stats = await writeScene(`baked/${file}`, members.map(({ p, pi }) => ({
       ...p,
       attributes: {
-        COLOR_0: packAlbedo(p.albedo, irradiance[pi]), _IRRADIANCE: packIrradiance(irradiance[pi]),
+        COLOR_0: p.surface === 'land' ? packLand(p.geometry.attributes.normal.array, irradiance[pi]) : packAlbedo(p.albedo, irradiance[pi]), _IRRADIANCE: packIrradiance(irradiance[pi]),
         _FEATURE: { array: vertexFeatures[pi], normalized: false },
         ...(sunMaps[pi]?.uv ? { _SUNUV: sunMaps[pi].uv } : {}),
         // Stone and plaster: the horizontal direction of the vertex normal,
@@ -975,11 +987,12 @@ async function bakeMoment(MOMENT) {
 
 const moments = [];
 for (const m of MOMENTS) moments.push(await bakeMoment(m));
+const groundEntry = ground ? writeGroundImages(ground, DIR_ID) : null;
 const quickBake = moments.some((m) => m.samples < LIGHTING.skySamples);
 writeFileSync(`${MANIFEST}.tmp`, `${JSON.stringify({
   site: IS_REGION ? { id: SITE.id, name: SITE.name, origin: SITE.origin, region: true, members: SITE.members, box: regionBox(SITE) }
     : { id: SITE.id, name: SITE.name, origin: SITE.origin, extent: SITE.extent },
-  hash, quick: quickBake, builtAt: new Date().toISOString(), moments, features: featureTable,
+  hash, quick: quickBake, builtAt: new Date().toISOString(), moments, ...(groundEntry ? { ground: groundEntry } : {}), features: featureTable,
 }, null, 2)}\n`);
 renameSync(`${MANIFEST}.tmp`, MANIFEST);
 // Outputs of earlier layouts.

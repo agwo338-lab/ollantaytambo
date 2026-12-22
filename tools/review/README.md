@@ -18,6 +18,7 @@ Run them from the repository root. Playwright and Chromium are global
 | `flight.mjs` | A scripted flight (`flights/*.json`: waypoints in a site's frame, each `up` m above the ground) at `--speed` m/s, by the page's clock (a slow frame covers more ground) or, with `--fps`, a fixed step a frame; records each frame's interval, the callback from the viewer's update to the end of the render call, terrain v2's and the vegetation's update, what is still waiting; then the worker's time per chunk and memory (JS heap, the scene's buffers and textures, terrain v2's and the vegetation's own counts). Prints p50/p95/max. |
 | `arrive.mjs` | Arriving at a site: loads the page at one site of a region, flies into another from outside streaming distance and samples the main thread (CDP profiler). Prints the frame times, the browser's long tasks and every stretch that held the thread, with the functions that took it. |
 | `cost.mjs` | What a frame costs, in numbers that hold on any machine: per view (`views/cost.json`) draws, triangles, fragments shaded per pixel by surface, and parts; then the scene's texture and buffer memory and, with `--walk s`, the main thread's time a frame by function. `--eval js` runs an experiment in the page first. Its draw ms are software rendering: for comparing two builds here only. For a real card's times open the page with `#bench` or `#stats`. |
+| `land.mjs` | `land.mjs <dir>` draws the landscape's patterns (`src/render/landMaps.js`: canopy, rock, relief, leaves) and writes each lit as `land-<name>.png`, with drawing times and the canopy's mean light by slope. |
 | `diff.mjs` | Pixel differences between two folders of shots, view by view: share of pixels differing at all, by more than 8 and 24 levels, mean; `--out` writes difference images. |
 | `s2-lawns.mjs` | Machu Picchu's lawns (OpenStreetMap landuse=grass) in Sentinel-2 L2A scenes of chosen dates (`--set may` or `dry`, or `--scenes`): per scene and for their median, the lawns' B04/B03/B02, NDVI spread and mixing line against NDVI; windows cached in `data/raw/machu-picchu/s2-lawns/`. Numbers for the parameters' notes; the bake reads nothing from it. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
@@ -80,7 +81,10 @@ eye view each), `machu-picchu-intihuatana.json`, `machu-picchu-photos.json`
 (photographs of the Intihuatana hill, the Main Plaza and the Sacred Plaza,
 fitted), `machu-picchu-peaks.json`
 (Huayna Picchu and Huchuy Picchu from the llaqta and the air), `machu-picchu-forest.json`
-(terrain v2: shoot with `--query terrain=v2`), `ollantaytambo.json`.
+(terrain v2: shoot with `--query terrain=v2`), `ollantaytambo.json`, `landscape.json`
+(the open ground by distance, from a forest's edge to the horizon, along the
+flight from Ollantaytambo to Machu Picchu; `near-`, `mid-` and `far-` views
+with and without `--query terrain=v2`).
 
 ## Conventions
 
