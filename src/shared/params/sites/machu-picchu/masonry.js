@@ -67,4 +67,12 @@ export const MP_MASONRY = {
       'Everywhere at corners larger squared stones laid long and short in turn, so the corner is a straight strong line (GH2, TS1, IH2).'),
     length: p('Corner stones: length from the corner, long and short, in turn on each face', [0.72, 0.4], 'm', 'inferred', 'commonsMasonry', 'A long stone on one face is the short end on the other.'),
   },
+  door: {
+    jamb: p('Doorways: width of the jamb blocks beside the opening, long and short in turn', [0.55, 0.34], 'm', 'inferred', 'commonsMasonry',
+      'Jambs of large dressed blocks, two to four to the height (MG2, MG3, TS2).'),
+    lintel: p('Doorways: length and depth of the lintel stone', [1.7, 0.36], 'm', 'inferred', 'commonsMasonry', 'A single stone 1.5–2 m long and 0.3–0.5 m deep (MG2, MG3, TS2).'),
+    small: p('Windows: depth of the small lintel stone', 0.13, 'm', 'inferred', 'commonsMasonry', 'Windows and niches have small lintel stones; those of the niches, inside the plastered rooms, are not drawn.'),
+    proud: p('Doorways: stand of the dressed stones before the wall face', 0.022, 'm', 'choice', null, 'Separate slabs on the wall, the joints between them narrow.'),
+    joint: p('Doorways: half the joint between the dressed stones', 0.008, 'm', 'choice', null),
+  },
 };

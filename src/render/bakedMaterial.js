@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, flags: 8, outcrop: 9, house: 10, fitted: 11 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, flags: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12 };
 
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from './tonemap.js';
@@ -665,9 +665,26 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float v = t.r * 2.0 * (0.9 + 0.2 * vnoise(q * vec2(0.23, 0.41) + 9.0));
         float px = length(fwidth(q));
         if (px < 0.006) v *= 1.0 + 0.22 * (vnoise(q * 150.0) - 0.5) * (1.0 - smoothstep(0.003, 0.006, px));
-        tilt = faceTilt(g, T, B);
+        // In a raking sun a face turned from it keeps a quarter of the wall's
+        // light: rough granite never goes black over a whole stone.
+        tilt = max(faceTilt(g, T, B), -0.75 * max(vIrradiance.a, 0.0));
         skyTilt = clamp(-0.4 * (g.x * T.y + g.y * B.y), -0.35, 0.35);
         return albedo * v * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * w);
+      }
+      // A dressed or squared block's face: broad mottling and dark crust,
+      // mean about 1, and a shallow undulation. key: the block's own noise.
+      float weathered(vec2 q, vec2 key, vec3 T, vec3 B, out float tilt) {
+        float px = length(fwidth(q));
+        float m = vnoise(q * 6.0 + key), k = vnoise(q * 19.0 + key.yx + 4.0);
+        float v = 1.0 + (0.34 * (m - 0.5) + 0.22 * (k - 0.5) - 0.28 * smoothstep(0.55, 0.75, 0.6 * m + 0.4 * k) + 0.06) * (1.0 - smoothstep(0.015, 0.08, px));
+        if (px < 0.008) v *= 1.0 + 0.2 * (vnoise(q * 140.0) - 0.5) * (1.0 - smoothstep(0.004, 0.008, px));
+        vec2 g = 0.05 * noiseGrad(q * 5.0 + key) * (1.0 - smoothstep(0.04, 0.12, px));
+        tilt = max(faceTilt(g, T, B), -0.75 * max(vIrradiance.a, 0.0));
+        skyTilt = clamp(-0.4 * (g.x * T.y + g.y * B.y), -0.2, 0.2);
+        return v;
+      }
+      vec3 dressed(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
+        return albedo * weathered(q, vec2(3.0, 11.0), T, B, tilt);
       }
       // The corner stones of an outer corner, drawn over the wall's map near
       // it: squared blocks in courses, long and short in turn (the other face
@@ -682,18 +699,18 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float px = length(fwidth(q));
         if (d >= len || px > 0.12) return col;
         float ey = min(fy, 1.0 - fy) * ${f3(QUOIN.course)}, e = min(len - d, ey);
-        float jw = 0.003 + 0.022 * max(0.0, vnoise(q * 11.0 + 3.0) - 0.3);
+        float jw = 0.002 + 0.016 * max(0.0, vnoise(q * 11.0 + 3.0) - 0.3);
         float inStone = smoothstep(jw - 0.5 * px, jw + 0.5 * px + 0.003, e);
-        // Weathered as the wall's: broad mottling and dark crust.
-        float m = vnoise(q * 6.0 + h * 31.0), k = vnoise(q * 19.0 + h.yx * 17.0);
-        float mottle = 1.0 + (0.34 * (m - 0.5) + 0.22 * (k - 0.5) - 0.28 * smoothstep(0.55, 0.75, 0.6 * m + 0.4 * k)) * (1.0 - smoothstep(0.015, 0.08, px));
+        // Weathered as the wall's.
+        float face;
+        float mottle = weathered(q, h * 31.0, T, B, face);
         vec3 stone = albedo * (0.82 + 0.34 * h.y) * mottle * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * (fract(h.x * 7.0) - 0.5) * 1.8);
-        vec3 c = mix(albedo * 0.22, stone, inStone);
+        vec3 c = mix(albedo * 0.36, stone, inStone);
         // Rounding off into the beds, and the face's own lean.
         float lean = (1.0 - smoothstep(0.0, 0.035, ey)) * (fy < 0.5 ? 0.6 : -0.6);
-        vec2 g = vec2((h.x - 0.5) * 0.3, (h.y - 0.5) * 0.3 + lean);
+        vec2 g = vec2((h.x - 0.5) * 0.4, (h.y - 0.5) * 0.4 + lean) + 0.05 * noiseGrad(q * 5.0 + h * 31.0);
         float near = 1.0 - smoothstep(0.04, 0.12, px);
-        tilt = faceTilt(g * near, T, B);
+        tilt = max(faceTilt(g * near, T, B), -0.75 * max(vIrradiance.a, 0.0));
         skyTilt = clamp(-0.4 * g.y * B.y * near, -0.35, 0.35);
         return mix(albedo, c, near);
       }
@@ -1056,7 +1073,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // too noisy for a pattern frame (bake.mjs, facingOf).
           // Masonry walls carry their own coordinates there.
           vec2 hf = vFacing * 2.0 - 1.0;
-          bool wall = pattern == 6 || pattern >= 10;
+          bool wall = pattern == 6 || pattern == 10 || pattern == 11;
           if (!wall && dot(hf, hf) > 0.25) h = normalize(hf);
           #endif
           // Pattern coordinates about a nearby origin, for the same reason.
@@ -1072,12 +1089,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           if (level) q = P.xz;
           else if (wall) q = vWall.xy;
           float stoneLayer = pattern == 6 ? 0.0 : pattern == 10 ? 1.0 : 2.0;
-          if (wall && !level && vWall.y < vFit) stoneLayer = 2.0;
+          if (pattern == 10 && !level && vWall.y < vFit) stoneLayer = 2.0;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 || pattern >= 10 ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 9 ? outcrop(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 9 ? outcrop(albedo, q, T, B, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pecked(albedo, q, T, B, tilt);
           if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #else
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : pattern == 6 || pattern >= 10 ? masonry(albedo, q, T, B, stoneLayer, tilt) : plaster(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
           if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #endif
           #else

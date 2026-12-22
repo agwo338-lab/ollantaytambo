@@ -1,5 +1,5 @@
 {
- "note": "Where the walls of Machu Picchu are fitted blocks below (tools/bake/masonry.mjs): ring in scene x, z; top: how high the blocks reach, m a.s.l. Only what the sources name.",
+ "note": "Where the walls of Machu Picchu are fitted blocks below (tools/bake/masonry.mjs): ring in scene x, z; top: how high the blocks reach, m a.s.l. Only what the sources name. Areas apply to the walls of houses, enclosures and free walls, not to terrace walls. The main gate (MG1, MG2) has no entry: the model draws no gateway there yet.",
  "areas": [
   {
    "name": "house on the hill",
@@ -26,32 +26,6 @@
    "evidence": "sourced",
    "source": "commonsMasonry",
    "ref": "IH2: the lower third of the house's walls in large polygonal blocks fitted close, smaller stones above. Height read by eye: 1.2 m above the house's floor (2447.7 m)."
-  },
-  {
-   "name": "main gate",
-   "ring": [
-    [
-     49,
-     151
-    ],
-    [
-     64,
-     151
-    ],
-    [
-     64,
-     166
-    ],
-    [
-     49,
-     166
-    ]
-   ],
-   "kind": "fitted",
-   "top": 2468.5,
-   "evidence": "sourced",
-   "source": "commonsMasonry",
-   "ref": "MG1 and MG2: large dressed blocks in the jambs and the wall beside them up to about the lintel, rough stones above. Read by eye as 2.4 m above the trail at the gate (2466.1 m)."
   },
   {
    "name": "Group of the Mortars",

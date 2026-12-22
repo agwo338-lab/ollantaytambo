@@ -26,11 +26,14 @@
 // on the laser scan, none of them moved, and the eave no lower than the
 // walls the scan still finds standing.
 
-import { MP_BUILDINGS, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
+import { MP_BUILDINGS, MP_MASONRY, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
+import { Vector3 } from 'three';
+import { fromTriangles } from '../town/shapes.mjs';
 import { inRing, loadFeatures } from '../features.mjs';
 import { addBuilding, Collector, SCENE_FRAME } from './town.mjs';
 
 const B = values(MP_BUILDINGS);
+const MS = values(MP_MASONRY);
 const TW = values(TOWN);
 const GRANITE = values(MP_TERRACES).albedo.granite;
 const DEG = Math.PI / 180;
@@ -89,6 +92,52 @@ const ENTRIES = {
   cords: part('gable-cords', 'Cords tying the thatch to the gable pegs', 'inferred', 'puelles2020', 'The roof was lashed to stone pegs set in the gables (Puelles, Tomo I p. 430)'),
   capCords: part('cap-cords', 'Cords over the ridge cap', 'choice', 'commonsThatch2014', 'A minority of modern caps are tied; nothing Inca is recorded'),
 };
+// Jambs and lintels: dressed blocks standing a little proud of the outer
+// face, narrow joints between them showing the wall behind.
+const DRESSED = part('door-stones', 'Jambs and lintels of dressed granite', 'inferred', 'commonsMasonry',
+  'At every doorway jambs of large dressed blocks, two to four to the height, under one lintel stone 1.5–2 m long and 0.3–0.5 m deep, and small lintels over windows (photographs of the main gate and the Torreón group, MG2, MG3, TS2); the sizes of each a rule', { pattern: 'dressed' });
+
+/**
+ * The dressed stones of one wall's doorways and windows: `at` (s) the point
+ * of the outer face's foot line `s` m along the wall, `out` its outward
+ * direction, `lean` the face's recession per metre of height, `t0, t1` the
+ * wall's ends along it. Returns [{ geometry, tone }] with heights above the
+ * floor.
+ */
+function dressedStones({ at, along, out, lean, t0, t1 }, doors, windows, seed) {
+  const S = MS.door, stones = [];
+  // A prism on the face: [s, y] corners of its outline, standing proud.
+  const block = (q, tone) => {
+    const P = ([s, y], c) => new Vector3(at.x + along.x * s + out.x * (c - lean * y), y, at.z + along.z * s + out.z * (c - lean * y));
+    const front = q.map((v) => P(v, S.proud)), back = q.map((v) => P(v, -0.12)), tris = [];
+    const quad = (a, b, c, d) => tris.push(a, b, c, a, c, d);
+    quad(front[0], front[1], front[2], front[3]);
+    for (let i = 0; i < 4; i++) quad(front[i], back[i], back[(i + 1) % 4], front[(i + 1) % 4]);
+    stones.push({ geometry: fromTriangles(tris), tone });
+  };
+  const rand = (k) => hash(`${seed}|${k}`);
+  doors.forEach((d, i) => {
+    const top = d.topWidth ?? d.width * 0.85, h = d.height;
+    const inner = (y) => (d.width + ((top - d.width) * y) / h) / 2 + 0.004; // half the opening at height y
+    for (const side of [-1, 1]) {
+      // Three blocks to the height, long and short in turn.
+      const cut = [0, h * (0.36 + 0.08 * rand(`${i}${side}a`)), h * (0.66 + 0.06 * rand(`${i}${side}b`)), h];
+      for (let k = 0; k < 3; k++) {
+        const w = S.jamb[(k + (side > 0 ? 1 : 0)) % 2] * (0.88 + 0.24 * rand(`${i}${side}${k}`));
+        const y0 = cut[k] + S.joint, y1 = cut[k + 1] - S.joint;
+        const q = [[d.at + side * inner(y0), y0], [d.at + side * (inner(y0) + w), y0], [d.at + side * (inner(y1) + w), y1], [d.at + side * inner(y1), y1]];
+        block(q.map(([x, y]) => [Math.min(t1, Math.max(t0, x)), y]), 0.92 + 0.16 * rand(`t${i}${side}${k}`));
+      }
+    }
+    const half = Math.min(S.lintel[0] / 2, Math.max(top / 2 + 0.15, Math.min(d.at - t0, t1 - d.at))), deep = S.lintel[1];
+    block([[d.at - half, h + S.joint], [d.at + half, h + S.joint], [d.at + half - 0.05 * rand(`l${i}`), h + deep], [d.at - half + 0.06 * rand(`m${i}`), h + deep]], 1.02);
+  });
+  windows.forEach((w, i) => {
+    const y = w.bottom + w.height, half = (w.topWidth ?? w.width) / 2 + 0.11;
+    block([[w.at - half, y], [w.at + half, y], [w.at + half - 0.02, y + S.small], [w.at - half + 0.03, y + S.small]], 0.95 + 0.1 * rand(`w${i}`));
+  });
+  return stones;
+}
 const PLASTER = { entry: part('plaster', 'Clay plaster with an ochre-yellow finish, inside a house', 'inferred', 'gibaja2020',
   'Three coats, 2.5 cm, the finish of clay, fine sand and chopped straw: found under the niches of conjunto 14, room 17 (Gibaja, Tomo I p. 329)'), colour: B.wall.plaster };
 
@@ -431,6 +480,21 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
     const pl = { theta: Math.atan2(-r.e.z, r.e.x), x: r.origin.x, z: r.origin.z };
     const colour = GRANITE.map((c) => c * (0.92 + 0.16 * hash(f.key)));
     addBuilding(col, SCENE_FRAME, pl, { ...spec, entries: { ...ENTRIES, walls }, zones }, colour, f.key, fl.y);
+    // The dressed stones of the openings, on each wall's outer face.
+    const neg = (v) => ({ x: -v.x, z: -v.z });
+    const lean = Math.tan(B.wall.batter.outer * DEG);
+    const shift = (list) => list.map((o) => ({ ...o, at: o.at + t }));
+    const faces = [
+      [{ at: add(r.origin, r.d, r.depth), along: r.e, out: r.d, t0: 0.1, t1: r.L - 0.1 }, shift(spec.front), shift(holes.front)],
+      [{ at: r.origin, along: r.e, out: neg(r.d), t0: 0.1, t1: r.L - 0.1 }, shift(spec.back.doors ?? []), shift(holes.back)],
+      [{ at: r.origin, along: r.d, out: neg(r.e), t0: 0.1, t1: r.depth - 0.1 }, shift(endDoors[0]), []],
+      [{ at: add(r.origin, r.e, r.L), along: r.d, out: r.e, t0: 0.1, t1: r.depth - 0.1 }, shift(endDoors[1]), []],
+    ];
+    for (const [face, doors, windows] of faces) {
+      for (const st of dressedStones({ ...face, lean }, doors, windows, `${f.key}|${face.out.x.toFixed(2)}`)) {
+        col.add('walls', SCENE_FRAME, st.geometry, colour.map((c) => c * st.tone), fl.y, DRESSED);
+      }
+    }
     report.built[kind]++;
     // Where each doorway is (scene x, z, the way out), for checks and the life layer.
     const out = pick.side === 'front' ? r.d : pick.side === 'end0' ? { x: -r.e.x, z: -r.e.z } : r.e;

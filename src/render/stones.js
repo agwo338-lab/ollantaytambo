@@ -22,7 +22,7 @@ export const STONE_SIZE = P.map.size; // m
 export const STONE_PIXELS = P.map.pixels;
 export const STONE_SLOPE = P.map.slope;
 /** Red and blue over green for a stone's warmth w (-1..1): the shader's own. */
-export const WARMTH = [0.1, 0, -0.12];
+export const WARMTH = [P.stone.warmth, 0, -1.2 * P.stone.warmth];
 
 function random(seed) { // mulberry32
   let a = seed >>> 0;

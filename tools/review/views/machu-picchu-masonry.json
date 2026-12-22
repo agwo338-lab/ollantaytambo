@@ -12,5 +12,8 @@
 {"name":"m-door-sun","x":105.06,"z":97.43,"up":1.6,"look":[101,98.2]},
 {"name":"m-door-pisonay","x":70.93,"z":42.68,"up":1.6,"look":[66.9,43.5]},
 {"name":"m-corner-shade","x":-19.78,"z":17.44,"up":1.6,"look":[-10.3,10]},
-{"name":"m-house-corner","x":82.13,"z":131.36,"up":1.6,"look":[74.3,129.3]}
+{"name":"m-house-corner","x":82.13,"z":131.36,"up":1.6,"look":[74.3,129.3]},
+{"name":"m-ih2-house","x":79,"z":-14,"up":1.6,"look":[75,-27,2449.5]},
+{"name":"m-mortars-fitted","x":80,"z":-6,"up":1.6,"look":[92,-4,2434.6]},
+{"name":"m-house-raking-1m","x":101,"z":-12,"up":1.6,"look":[101,0,2434.6]}
 ]}

@@ -699,7 +699,7 @@ surface reflectances in red, green and blue.
 | Lean of the outer face from the vertical | 4° | Measured[^puelles2020] | Puelles, Tomo I p. 432, Table 1: faces at 86°00′ (qolqa) to 86°20′ (wayrana, Principal Temple) from the horizontal. |
 | Lean of the inner face from the vertical | 0° | Modelling choice | As at Ollantaytambo: the wall thins upward on its outer face. |
 | Wall height to the eave | 2.5 m | Inferred[^puelles2020] | Puelles (Table 1) measured 2.50 m on the wayrana and 2.00 m on a qolqa, against 4.05 m on the Principal Temple. Taken for the houses, whose own heights the sources read do not give. |
-| Masonry of the houses | granite fieldstone, split and roughly coursed, in clay mortar | Documented[^puelles2020] | Puelles (Tomo I p. 418) calls the walls of the lower urban sector "cellular polygonal masonry with mortar"; the stone is the granite of the site's boulder field and quarry waste (Astete, Tomo I pp. 316, 321). The faces take the terraces' granite (MP_TERRACES albedo.granite, measured) and the shader's granite pattern. |
+| Masonry of the houses | granite fieldstone, split and roughly coursed, in clay mortar | Documented[^puelles2020] | Puelles (Tomo I p. 418) calls the walls of the lower urban sector "cellular polygonal masonry with mortar"; the stone is the granite of the site's boulder field and quarry waste (Astete, Tomo I pp. 316, 321). The faces take the terraces' granite (MP_TERRACES albedo.granite, measured) and the house stonework's stone map (MP_MASONRY). |
 | Foot of the walls darkened by splashed soil: height and albedo | (0.4, 0.12,0.1,0.08) m, linear RGB | Modelling choice | Rain splashes the soil of the pad up the stone; the colour lies between the granite and the trodden earth. |
 | Interior plaster, albedo | (0.21, 0.15, 0.085) | Inferred[^gibaja2020] | Gibaja (Tomo I pp. 329–330) found a plaster of three coats, 2.5 cm in all, with a fine ochre-yellow finish of clay, fine sand and chopped straw under the niches of conjunto 14, room 17, and rooms painted red and yellow in conjunto 36. The houses' inner faces take the ochre-yellow finish; the outer faces are left as fieldstone. The reflectance is the town's yellow ochre (TOWN albedo.plaster, a choice). |
 | Roof pitch | 55° | Measured[^puelles2020] | Puelles (Tomo I p. 430) gives an average gable angle of 55°, measured on the gable walls; the thatch is laid at the same pitch (ledger MP10). Ollantaytambo's houses take 57.5°. |
@@ -802,6 +802,11 @@ surface reflectances in red, green and blue.
 | Stones: pale lichen spots per square metre, their radius and albedo over the stone's | (9, 0.035, 1.45) (1/m², m, ×) | Inferred[^commonsMasonry] | Spots a few centimetres across. |
 | Corner stones: height of a course | 0.34 m | Inferred[^commonsMasonry] | Everywhere at corners larger squared stones laid long and short in turn, so the corner is a straight strong line (GH2, TS1, IH2). |
 | Corner stones: length from the corner, long and short, in turn on each face | (0.72, 0.4) m | Inferred[^commonsMasonry] | A long stone on one face is the short end on the other. |
+| Doorways: width of the jamb blocks beside the opening, long and short in turn | (0.55, 0.34) m | Inferred[^commonsMasonry] | Jambs of large dressed blocks, two to four to the height (MG2, MG3, TS2). |
+| Doorways: length and depth of the lintel stone | (1.7, 0.36) m | Inferred[^commonsMasonry] | A single stone 1.5–2 m long and 0.3–0.5 m deep (MG2, MG3, TS2). |
+| Windows: depth of the small lintel stone | 0.13 m | Inferred[^commonsMasonry] | Windows and niches have small lintel stones; those of the niches, inside the plastered rooms, are not drawn. |
+| Doorways: stand of the dressed stones before the wall face | 0.022 m | Modelling choice | Separate slabs on the wall, the joints between them narrow. |
+| Doorways: half the joint between the dressed stones | 0.008 m | Modelling choice |  |
 
 ## Inca roads
 
