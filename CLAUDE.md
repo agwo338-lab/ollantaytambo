@@ -26,7 +26,11 @@ layout.
   own process; the input hash is per site, so a change to one site's data
   or module does not rebake the others. CI keys its cache on all sites'
   hashes together. The map (`src/map/places.js`) shows a site as built when
-  it is in `SITES`, and travels there by loading `?site=<id>`.
+  it is in `SITES`, and travels there by loading `?site=<id>`. The map's ground is
+  a set of shaded relief sheets (`src/map/ground/`) and its lines one JSON,
+  both drawn beforehand by `tools/map/` (the long-distance roads come from
+  the sites' and regions' `inca-roads.geojson` through `roads-plugin.mjs`); its sources are in
+  `src/map/sources.js`, apart from the bakes' inputs.
 - Regions (`REGIONS` in `src/shared/config.js`; `urubamba` holds
   Ollantaytambo and Machu Picchu) join neighbouring sites into one flight
   without a reload. A region's frame is the same projection about its

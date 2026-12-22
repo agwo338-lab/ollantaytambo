@@ -5,18 +5,15 @@ are in `log/2026-12-22.md`; how to work here is in `CLAUDE.md`.
 
 ## What went live with this push
 
-- **New terrain and forest at Machu Picchu**, on by default (terrain v2):
-  individual trees round the city and along the trail, crown shadows, rock with
-  ledges. `?terrain=v1` shows the old terrain only in a local build that has
-  its bake; the published site carries v2 alone.
-- **Farm terraces** drawn from the 2005 laser scan (main field, lower field,
-  Guardhouse terraces).
-- **Interface**: the black cloth with the red stepped yoke as the start card,
-  plain type elsewhere.
-- **Loading**: files fetched together, shaders compiled during the download.
-
-To go back to the old terrain, set `TERRAIN_DEFAULT` to `'v1'` in
-`src/shared/config.js` and push; CI rebakes.
+- **Machu Picchu, 23 areas** (6.5 ha) drawn from the 2005 laser scan: nearly the
+  whole llaqta, the Guardhouse and the farm terraces.
+- **One walkable site**: every doorway, house and stair can be reached from the
+  main gate (`tools/review/walk.mjs`), over 152 inferred steps and short flights;
+  the ways people take are worn into the ground.
+- **The Andes map** (M) redrawn: shaded relief, roads, smooth zoom and travel.
+- **The long-distance roads** relaid and built, from Ollantaytambo to the main
+  gate: 46 km and 9 km of branches.
+- The site opens at Machu Picchu (`src/start.js`).
 
 ## Performance of the new terrain
 
@@ -37,35 +34,39 @@ Plaza, and the table from `#bench`.
 
 ## Known faults
 
-- Rock on the slope north of the city stops at a straight edge where the
-  city's own ground begins.
+- Machu Picchu: a mound in the trees at (-67, -128); a saw-toothed edge below
+  the Condor group near (150, 45); a smooth 4 m wall just inside the main gate
+  where the scan shows a low wall with rock above; terraces on the west flank
+  mostly inferred; 679 m² of ground in 23 pieces not reached on foot.
+- Where two walls run on from each other a few centimetres out of line, the
+  step between them shows as a dark upright line.
 - Close up, leaf clumps look solid and tree ferns crude; a dither shows where
   trees change form. North faces in shade are very dark.
 - The valley between the sites has no individual trees (old terrain there).
-- Place labels can lie over the minimap. Sunlit walls are paler than in
-  photographs (MP230).
-- The Huayna Picchu stair falls and climbs on the model's face where the real
-  one does not (R21); the crossing of the Urubamba at Km 88 (R16) and the
-  tunnel below Phuyupatamarka are not built.
-- Beside a road the bank close to the eye is plain ground: the soil's pattern
-  is weak on steep open slopes.
+- Sunlit walls are paler than in photographs (MP230).
+- Roads: 247 m below Intipunku lie on a face of up to 65°; the Huayna Picchu
+  stair falls and climbs on the model's coarse face (R21); the crossing at Km 88
+  (R16), the tunnel below Phuyupatamarka and the Intipunku gate are not built.
+- Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
 ## Ready to build
 
-1. The rest of the city from the scan, by the recipe in
-   `tools/cast/plan/README.md`: the Royal Residence group and the Condor group,
-   the areas north of z -95 and east of the lane, the terraces east of the
-   fountains (MP223), the yard behind the high wall (MP224).
-2. Rock on the city's own hillside, to match the slopes round it.
-3. Cheaper forest edge: fewer triangles in the near trees, smaller textures.
-4. Splitting Ollantaytambo's town file (56 MB unpacked) into near and far.
-5. Terrain v2 for the valley and Ollantaytambo, with trees along the way.
-6. Water and daily life at Machu Picchu.
+1. **Water at Machu Picchu**: the spring's canal, the sixteen fountains and
+   their channels, with the drain holes in the terrace and house walls.
+2. **Carved rock**: the Sacred Rock, the Condor's head and wings, the two round
+   mortars, stepped carvings.
+3. The quarry at work: half-split blocks with wedge holes, dressed stones.
+4. Outlying structures, after research: the Inca Bridge, Intipunku, the
+   terraces on Huayna Picchu's summit, the Temple of the Moon.
+5. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
+   valley and Ollantaytambo.
+
+People and daily life at Machu Picchu wait until the structures are done (owner).
 
 ## Decisions for the owner
 
-- Whether the new terrain stays the default, once seen on a real machine.
-- Whether the start card should carry the tunic's checkerboard as well (louder;
-  tried as a mock-up).
+- The upper road above the Inca bridge: its last 200 m cross ground of 50 to
+  55°. Keep Fejos's line, move it 70 to 100 m uphill, or stop it earlier?
+- Km 88: an invented bridge, or a gap? Should the trail's 20 m tunnel be built?
 - Whether to write to Ziółkowski and Kościuk for their section of the cave
   under the Torreón (MP260): its plan is inferred until then.
