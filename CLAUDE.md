@@ -11,7 +11,8 @@ layout.
 - A site is an entry in `SITES` (`src/shared/config.js`: id, name, scene
   origin, terrain extent and spacing, fallback article). The active site
   comes from `?site=<id>` in the browser and `BAKE_SITE` in the bake
-  (default: the first); `SITE` and `SITE_DATA` (`data/sites/<id>`) follow it.
+  (default: the first; a page without one opens at `START_SITE`,
+  `src/start.js`, kept out of the config so that changing it relights nothing); `SITE` and `SITE_DATA` (`data/sites/<id>`) follow it.
   Every site has its own scene frame, so coordinates never cross sites.
 - Per site: data in `data/sites/<id>/` (terrain, osm, landcover, features),
   the part list and spawn in `tools/bake/sites/<id>.mjs` (`siteParts`),
@@ -309,6 +310,9 @@ layout.
   250 m tiles so that it has levels too. `src/render/quality.js` lowers
   pixels and detail together on a slow machine and remembers the step in that
   browser (G; `?quality=low|high`; `?res=fixed` holds one quality for shots).
+  A shader may read at most 16 textures: cards refuse more, the software
+  renderer here does not, so run `tools/review/limits.mjs` after touching a
+  material (terrain v2's levels are layers of one array texture an image).
   Development machines have no graphics card: judge changes by
   `tools/review/cost.mjs` (draws, triangles, fragments shaded, memory), and
   let shader patterns return early once they have faded to their mean.

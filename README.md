@@ -3,7 +3,7 @@
 Walkable, flyable reconstructions of Inca sites in the browser, with lighting
 baked ahead of time (three.js); the browser only combines stored light with
 surface colour. The first site is Ollantaytambo in Peru's Sacred Valley;
-Machu Picchu, the second, shows so far its ridge, peaks and gorge. Each site is its own scene; the two
+Machu Picchu, where the page opens, is the second. Each site is its own scene; the two
 share the Urubamba valley region, so one can fly from one to the other down
 the gorge (about 35 km) without a reload, over a coarser corridor terrain
 between them, and the map (M) travels between them. The [encyclopedia](encyclopedia/README.md), published with the
@@ -61,7 +61,7 @@ A still view is not redrawn (`?idle=0` draws every frame; `#stats` and `?res=fix
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
 | L | Show or hide the floating names over the sites (town, plazas, Temple of the Sun, fountains, storehouses) |
-| M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo; Machu Picchu, so far its ground) and where you stand; drag to pan, wheel to zoom, M or Esc to close. Travel to a site in the same valley puts you at its start without a reload |
+| M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo, Machu Picchu) and where you stand; drag to pan, wheel to zoom, M or Esc to close. Travel to a site in the same valley puts you at its start without a reload |
 | G | Graphics: auto (fits the picture to what the machine manages and remembers it), low, high; edge smoothing follows at the next visit |
 | Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |
 
