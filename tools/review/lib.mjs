@@ -28,9 +28,16 @@ export function playwright() {
   return createRequire(join(root, 'noop.js'))('playwright');
 }
 
+const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+
 /** Chromium with WebGL through ANGLE on SwiftShader (CLAUDE.md). */
 export function launch() {
-  return playwright().chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  return playwright().chromium.launch({ args: GL });
+}
+
+/** The same with its profile (so its disk cache) in `dir`: a browser context. */
+export function launchProfile(dir, viewport) {
+  return playwright().chromium.launchPersistentContext(dir, { args: GL, viewport });
 }
 
 /** A typed array's (or plain array's) bytes. */
