@@ -1,13 +1,16 @@
-// The cloud forest's canopy tree (prototype; one species), built in the
-// browser from a seed: nothing is downloaded. A crooked, mossed trunk forks
-// at about half its height into limbs that carry the crown as clumps of
-// foliage: a broad, flat-topped, uneven crown of the montane forest's
-// canopy trees (Meliosma, Hieronyma, Weinmannia), not a ball on a stick.
+// The cloud forest's trees, one model per form (src/shared/terrain2/crown.js,
+// FORMS), built in the browser from seeds: nothing is downloaded. Two trees
+// of the canopy (a crooked, mossed trunk that forks into limbs carrying the
+// crown as clumps of foliage: broad, uneven crowns of the montane forest's
+// canopy trees, Meliosma, Hieronyma, Weinmannia), the emergent (a tall bare
+// bole under a wide, layered umbrella), the tree fern and the bamboo.
 //
 // Levels of detail, all drawn from the same crown:
-// - near: ~2k triangles, about 30 lobed clumps, trunk, limbs, epiphytes;
-// - mid: ~180 triangles, the clumps merged into 8 coarse ones;
+// - near: up to ~3k triangles, the lobed clumps, trunk, limbs, epiphytes;
+// - mid: ~200 triangles, the clumps merged into 8 coarse ones;
 // - far: an impostor (./impostor.js) rendered from the near mesh.
+// The leaves themselves are the material's (./material.js): a pattern of
+// overlapping leaves that shades the clumps and cuts their edges.
 // Each vertex carries its albedo, its sky visibility and its sun visibility
 // for eight sun azimuths about the tree (the moment's sun altitude), worked
 // out once per model by marching rays through a voxel grid of the crown's
@@ -22,8 +25,7 @@
 // Model frame: metres, base at the origin, y up, height H0 to the crown's
 // top and crown width W0; instances scale it to their own height and width.
 // The crown's layout and leaf volume are src/shared/terrain2/crown.js's.
-import * as THREE from 'three';
-import { crownEnvelope, densityGrid, H0, layout, mulberry32, W0 } from '../../shared/terrain2/crown.js';
+import { crownEnvelope, densityGrid, FORM, H0, layout, mulberry32, W0 } from '../../shared/terrain2/crown.js';
 
 export { H0, W0 };
 
@@ -51,10 +53,10 @@ function icosphere(sub) {
 
 /** Accumulates triangles: positions, normals, albedo, and the part (0 foliage, 1 wood). */
 function createBuilder() {
-  const pos = [], nor = [], col = [], idx = [];
+  const pos = [], nor = [], col = [], idx = []; // col: albedo and whether the leaves' pattern goes on it (1: foliage)
   return {
     pos, nor, col, idx,
-    vertex(p, n, c) { pos.push(p[0], p[1], p[2]); nor.push(n[0], n[1], n[2]); col.push(c[0], c[1], c[2]); return pos.length / 3 - 1; },
+    vertex(p, n, c, leafy = 0) { pos.push(p[0], p[1], p[2]); nor.push(n[0], n[1], n[2]); col.push(c[0], c[1], c[2], leafy); return pos.length / 3 - 1; },
     tri(a, b, c) { idx.push(a, b, c); },
   };
 }
@@ -82,23 +84,25 @@ function addClump(B, c, r, sub, rand, albedo, squash = 0.8) {
     const s = sn[i], ls = Math.hypot(...s) || 1, v = pos[i];
     const n = [0.5 * s[0] / ls + 0.5 * v[0], 0.5 * s[1] / ls + 0.5 * v[1], 0.5 * s[2] / ls + 0.5 * v[2]];
     const l = Math.hypot(...n) || 1;
-    return B.vertex(p, n.map((x) => x / l), albedo);
+    return B.vertex(p, n.map((x) => x / l), albedo, 1);
   });
   for (const [a, b, d] of faces) B.tri(base[a], base[b], base[d]);
 }
+
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 
 /** A tapered tube along a polyline of points (each { p, r }), `sides` round. */
 function addTube(B, line, sides, albedo, capTop = false) {
   const rings = [];
   for (let i = 0; i < line.length; i++) {
     const a = line[Math.max(0, i - 1)].p, b = line[Math.min(line.length - 1, i + 1)].p;
-    const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
-    const u = Math.abs(d.y) < 0.9 ? new THREE.Vector3(0, 1, 0).cross(d).normalize() : new THREE.Vector3(1, 0, 0).cross(d).normalize();
-    const v = d.clone().cross(u);
+    const d = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+    const u = unit(cross(Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], d)), v = cross(d, u);
     const ring = [];
     for (let s = 0; s < sides; s++) {
       const t = (s / sides) * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t);
-      const n = [u.x * c + v.x * sn, u.y * c + v.y * sn, u.z * c + v.z * sn];
+      const n = u.map((k, j) => k * c + v[j] * sn);
       const { p, r } = line[i];
       ring.push(B.vertex([p[0] + n[0] * r, p[1] + n[1] * r, p[2] + n[2] * r], n, albedo));
     }
@@ -113,38 +117,60 @@ function addTube(B, line, sides, albedo, capTop = false) {
   if (capTop) { const top = line[line.length - 1].p, n = B.vertex(top, [0, 1, 0], albedo), r = rings[rings.length - 1]; for (let s = 0; s < sides; s++) B.tri(r[s], r[(s + 1) % sides], n); }
 }
 
-/** The models of one tree: { near, mid } as BufferGeometry (position, normal, albedo, sky, sun0, sun1), and the crown's clumps. */
-export function buildTree({ seed = 7, leaf, bark, sigma, sunAltitude }) {
-  const L = layout(seed), rand = mulberry32(seed + 99);
+/**
+ * A fern's frond: an arching rib with pinnae to both sides, `stations` of
+ * them, each a triangle seen from both faces, longest at a third of the way.
+ */
+function addFrond(B, f, stations, rand, albedo) {
+  const c = Math.cos(f.a), s = Math.sin(f.a), at = (t) => [f.from[0] + c * f.len * t, f.from[1] + 2 * f.rise * t - (f.droop + f.rise) * t * t, f.from[2] + s * f.len * t];
+  const tone = 0.85 + 0.3 * rand(), col = albedo.map((v) => v * tone);
+  for (let k = 0; k < stations; k++) {
+    const t = (k + 0.6) / stations, d = 0.62 / stations, a = at(Math.max(0, t - d)), b = at(Math.min(1, t + d)), m = at(Math.min(1.02, t + 1.3 * d));
+    const w = 0.27 * f.len * Math.sin(Math.PI * (0.12 + 0.86 * t)) ** 0.8;
+    for (const side of [-1, 1]) {
+      const tip = [m[0] - s * w * side, m[1] - 0.45 * w, m[2] + c * w * side];
+      const n = [-0.25 * c - 0.35 * s * side, 0.9, -0.25 * s + 0.35 * c * side], l = Math.hypot(...n), up = n.map((v) => v / l);
+      const i = [a, b, tip].map((q) => B.vertex(q, up, col)), j = [a, b, tip].map((q) => B.vertex(q, up.map((v, q2) => (q2 === 1 ? -v : v)), col.map((v) => v * 0.8)));
+      if (side < 0) { B.tri(i[0], i[1], i[2]); B.tri(j[0], j[2], j[1]); } else { B.tri(i[0], i[2], i[1]); B.tri(j[0], j[1], j[2]); }
+    }
+  }
+}
+
+/** The models of one form: { near, mid }, each { index, attributes: { position, normal, albedo, sky, sun0, sun1 } } of typed arrays (the placement worker builds them). */
+export function buildTree({ form = 0, leaf, bark, sigma, sunAltitude }) {
+  const L = layout(form), rand = mulberry32(99 + 7 * form);
   // Each clump's foliage a little lighter or darker, greener or yellower;
-  // epiphytes greener (moss) or reddish (bromeliads).
+  // epiphytes greener (moss) or a little redder (bromeliads).
   const shade = (k) => {
-    if (k.kind === 1) return rand() < 0.5 ? [bark[0] * 0.8, bark[1] * 1.25, bark[2] * 0.7] : [leaf[0] * 1.6, leaf[1] * 0.9, leaf[2] * 0.8];
+    if (k.kind === 1) return rand() < 0.6 ? [bark[0] * 0.8, bark[1] * 1.1, bark[2] * 0.7] : [leaf[0] * 1.2, leaf[1] * 0.95, leaf[2] * 0.9];
     const b = 0.82 + 0.36 * rand(), h = (rand() - 0.5) * 0.16;
     return [leaf[0] * b * (1 + h), leaf[1] * b, leaf[2] * b * (1 - h)];
   };
-  const near = createBuilder();
-  L.wood.forEach((w, i) => addTube(near, w, i === 0 ? 7 : 5, bark, i === 0));
-  for (const k of L.clumps) addClump(near, k.c, k.r, k.r > 0.6 ? 1 : 0, rand, shade(k), k.kind ? 1 : 0.95);
+  const shown = L.clumps.filter((k) => !k.hidden);
+  const near = createBuilder(), mid = createBuilder();
+  const wood = form === FORM.BAMBOO ? leaf.map((v) => v * 1.15) : bark;
+  L.wood.forEach((w, i) => addTube(near, w, form === FORM.BAMBOO ? 3 : i === 0 ? 7 : 5, wood, i === 0));
+  for (const k of shown) addClump(near, k.c, k.r, form !== FORM.BAMBOO && k.r > 0.6 ? 1 : 0, rand, shade(k), k.kind ? 1 : 0.95);
   // Mid: the trunk and the clumps merged by nearness into eight coarse ones.
-  const mid = createBuilder();
-  addTube(mid, [L.wood[0][0], L.wood[0][L.wood[0].length - 1]], 5, bark);
-  for (const k of mergeClumps(L.clumps.filter((q) => q.kind === 0), 8)) addClump(mid, k.c, k.r, 0, rand, leaf, 0.8);
+  if (form === FORM.BAMBOO) for (const w of L.wood.filter((_, i) => i % 3 === 0)) addTube(mid, [w[0], w[2]], 3, wood);
+  else addTube(mid, [L.wood[0][0], L.wood[0][L.wood[0].length - 1]], 5, bark);
+  if (shown.length) for (const k of mergeClumps(shown.filter((q) => q.kind === 0), 8)) addClump(mid, k.c, k.r, 0, rand, leaf, 0.8);
+  if (L.fronds) {
+    for (const f of L.fronds) addFrond(near, f, 11, rand, leaf);
+    for (const f of L.fronds.filter((_, i) => i % 3 !== 2)) addFrond(mid, f, 4, rand, leaf);
+  }
   const grid = densityGrid(L.clumps.filter((q) => q.kind === 0));
   const geometry = (B) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(B.nor, 3));
-    g.setAttribute('albedo', new THREE.Float32BufferAttribute(B.col, 3));
-    g.setIndex(B.idx);
-    const { sky, sun } = occlusion(grid, B.pos, B.nor, sigma / crownEnvelope(seed).fill, sunAltitude);
-    g.setAttribute('sky', new THREE.Float32BufferAttribute(sky, 1));
-    g.setAttribute('sun0', new THREE.Float32BufferAttribute(sun.filter((_, i) => i % 8 < 4), 4));
-    g.setAttribute('sun1', new THREE.Float32BufferAttribute(sun.filter((_, i) => i % 8 >= 4), 4));
-    g.computeBoundingSphere();
-    return g;
+    const { sky, sun } = occlusion(grid, B.pos, B.nor, sigma / crownEnvelope(form).fill, sunAltitude);
+    return {
+      index: Uint16Array.from(B.idx),
+      attributes: {
+        position: Float32Array.from(B.pos), normal: Float32Array.from(B.nor), albedo: Float32Array.from(B.col), sky,
+        sun0: sun.filter((_, i) => i % 8 < 4), sun1: sun.filter((_, i) => i % 8 >= 4),
+      },
+    };
   };
-  return { near: geometry(near), mid: geometry(mid), clumps: L.clumps, grid };
+  return { near: geometry(near), mid: geometry(mid) };
 }
 
 /** n clumps from many: greedy merging of the closest pair, each the volume-weighted union's bounding size. */

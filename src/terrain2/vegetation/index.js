@@ -26,11 +26,12 @@
 // canopy's surface and the nearer trees stand out of it.
 import * as THREE from 'three';
 import { CHUNK } from '../../shared/terrain2/forest.js';
-import { createImpostorAtlas } from './impostor.js';
+import { createImpostorAtlas, ROWS } from './impostor.js';
+import { landPending } from '../../render/landscape.js';
 import { createImpostorMaterial, createTreeMaterial } from './material.js';
-import { buildTree, H0, W0 } from './tree.js';
+import { H0, W0 } from './tree.js';
 import { createSlots } from './slots.js';
-import { LEAN_MAX } from '../../shared/terrain2/crown.js';
+import { formOf, FORMS, LEAN_MAX } from '../../shared/terrain2/crown.js';
 import VegetationWorker from './worker.js?worker';
 
 const STRIDE = 16; // floats per instance (./worker.js)
@@ -42,7 +43,17 @@ export const RANGE = 2500; // m, the farthest trees
 const THIN = 700; // m, beyond which the far level keeps (THIN / d)² of its trees
 const FINE = 500; // m, within which chunks are placed on the finest heights
 const DROP = 3200; // m, beyond which chunks are let go
+const MESH = { position: 3, normal: 3, albedo: 4, sky: 1, sun0: 4, sun1: 4, i0: 4, i1: 4, i2: 4, i3: 4 };
 const RENDER_ORDER = { near: -2, mid: -1, far: 1 };
+
+/** A model's typed arrays (./tree.js) as a geometry. */
+function geometryOf({ index, attributes }) {
+  const g = new THREE.BufferGeometry();
+  for (const [k, a] of Object.entries(attributes)) g.setAttribute(k, new THREE.BufferAttribute(a, MESH[k]));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.computeBoundingSphere();
+  return g;
+}
 
 /**
  * @param info the moment's manifest entry (terrain2.vegetation: params, code)
@@ -60,8 +71,10 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     createTreeMaterial(opts([0, BANDS.near, 0, FADE.near])),
     createTreeMaterial(opts([BANDS.near, BANDS.mid, FADE.near, FADE.mid])),
   ];
-  // The far level's material needs the atlas, made with the renderer at the first frame.
-  let far = null;
+  // The far level's material; its atlas is made with the renderer once the leaves' pattern is drawn (init).
+  const far = createImpostorMaterial(opts([BANDS.mid, 0, FADE.mid, 0], THIN));
+  materials.push(far);
+  let ready = false, starting = false;
 
   // --- The worker ---------------------------------------------------------------
   const worker = new VegetationWorker();
@@ -74,7 +87,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
       }
     }
   }
-  worker.postMessage({ type: 'init', levels: T.levels, params: P, sun: info.sun.direction, crowns: V.crowns ?? null, tiles });
+  worker.postMessage({ type: 'init', levels: T.levels, params: P, sun: info.sun.direction, sunAltitude: info.sun.altitude, crowns: V.crowns ?? null, tiles });
   // Chunks by key; state idle | loading | ready. `want` is the id of the request out for
   // it (−1 for none), `id` that of the data it holds.
   const chunks = new Map();
@@ -83,7 +96,10 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
   // The worker's time per chunk (placing and lighting, after its tiles are in), near (fine) and far,
   // and the time it spent placing chunks on the finest heights for the near chunks' neighbourhoods.
   const work = { fine: { n: 0, ms: 0, max: 0 }, coarse: { n: 0, ms: 0, max: 0 }, place: 0 };
+  let models = null, finished = null; // the trees' models; takes the finished atlas
   worker.onmessage = ({ data }) => {
+    if (data.type === 'models') { models = data.models.map((m) => ({ near: geometryOf(m.near), mid: geometryOf(m.mid) })); return; }
+    if (data.type === 'atlas') { finished(data); return; }
     const c = chunks.get(keyOf(data.cx, data.cz));
     if (data.type === 'dropped') {
       if (c && c.want === data.id) { c.want = -1; if (c.state === 'loading') c.state = 'idle'; streamDirty = true; }
@@ -96,6 +112,8 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     if (!c || c.want !== data.id) return; // let go meanwhile, or asked again
     if (c.far) freeFar(c);
     c.state = 'ready'; c.want = -1; c.id = data.id; c.fine = data.fine; c.data = data.data; c.count = data.count; c.canopy = data.canopy; made++;
+    c.forms = new Uint32Array(FORMS.length);
+    for (let k = 6; k < c.count * STRIDE; k += STRIDE) c.forms[formOf(c.data[k])]++;
     // Its box in the drawn frame, crowns overhanging the chunk by up to 8 m.
     const b = new THREE.Box3(new THREE.Vector3(c.cx * CHUNK - 8, data.ymin - 2, c.cz * CHUNK - 8), new THREE.Vector3((c.cx + 1) * CHUNK + 8, data.ymax + 2, (c.cz + 1) * CHUNK + 8));
     c.box = c.count ? b.applyMatrix4(root.matrixWorld) : null;
@@ -108,8 +126,8 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
   group.matrixAutoUpdate = false;
   root.add(group);
   group.updateMatrixWorld(true);
-  const levels = [];
-  let farL = null, reach = null; // the far level; a tree's bounding sphere in the model's frame
+  const levels = [], groups = [];
+  let farL = null, reach = null; // the far level; a tree's bounding sphere in the model's frame, by form
   function makeLevel(name, geometry, material, band) {
     const g = new THREE.InstancedBufferGeometry();
     for (const [k, a] of Object.entries(geometry.attributes)) g.setAttribute(k, a);
@@ -130,7 +148,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     group.add(mesh);
     mesh.updateMatrixWorld(true); // static, in the site's frame (added after the group's matrices were set)
     const L = { name, mesh, band, capacity: 0, buffer: null, sig: -1, count: 0, triangles: geometry.index.count / 3, at: null };
-    grow(L, 4096);
+    grow(L, name === 'far' ? 4096 : 512);
     levels.push(L);
     return L;
   }
@@ -146,29 +164,31 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     delete L.mesh.geometry._maxInstanceCount;
     L.ib = ib;
   }
-  function init(renderer) {
+  async function init(renderer) {
+    const atlas = await createImpostorAtlas(renderer, models.slice(0, ROWS).map((m) => m.near),
+      (px, W, H) => new Promise((resolve) => { finished = resolve; worker.postMessage({ type: 'atlas', px, W, H }, px.map((a) => a.buffer)); }));
     const t0 = performance.now();
-    const model = buildTree({ seed: 7, leaf: P.trees.leaf, bark: P.trees.bark, sigma: P.light.extinction, sunAltitude: info.sun.altitude });
-    const atlas = createImpostorAtlas(renderer, model.near);
-    far = createImpostorMaterial(opts([BANDS.mid, 0, FADE.mid, 0], THIN), atlas);
-    far.uniforms.exposure.value = materials[0].uniforms.exposure.value;
-    far.uniforms.evidenceMix.value = materials[0].uniforms.evidenceMix.value;
-    materials.push(far);
+    far.uniforms.atlasA.value = atlas.A; far.uniforms.atlasN.value = atlas.N; far.uniforms.atlasS.value = atlas.S;
+    atlas.forms.forEach(([r, y], i) => far.uniforms.atlasForm.value[i].set(r, y));
     const card = new THREE.BufferGeometry();
     card.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
     card.setIndex([0, 1, 2, 0, 2, 3]);
-    makeLevel('near', model.near, materials[0], [0, BANDS.near + FADE.near]);
-    makeLevel('mid', model.mid, materials[1], [BANDS.near - FADE.near, BANDS.mid + FADE.mid]);
+    // Near and mid: a mesh a form, filled together (their trees are found in one pass over the chunks).
+    for (const [name, k, band] of [['near', 0, [0, BANDS.near + FADE.near]], ['mid', 1, [BANDS.near - FADE.near, BANDS.mid + FADE.mid]]]) {
+      groups.push({ band, sig: -1, at: null, list: [], forms: models.map((m) => makeLevel(name, m[name], materials[k], band)) });
+    }
     // (The far level's chunks beyond RANGE are not asked for.)
     farL = makeLevel('far', card, far, [BANDS.mid - FADE.mid, RANGE]);
     farL.slots = createSlots(farL.capacity);
     // A tree's reach in the model's frame: the meshes' bounding spheres, for culling the near and mid levels by tree.
-    const s = [model.near, model.mid].map((g) => g.boundingSphere);
-    reach = { y: s[0].center.y, r: Math.max(...s.map((b) => b.radius + Math.hypot(b.center.x - s[0].center.x, b.center.y - s[0].center.y, b.center.z - s[0].center.z))), off: Math.max(...s.map((b) => Math.hypot(b.center.x, b.center.z))) };
+    reach = models.map((m) => {
+      const s = [m.near, m.mid].map((g) => g.boundingSphere);
+      return { y: s[0].center.y, r: 0.4 + Math.max(...s.map((b) => b.radius + Math.hypot(b.center.x - s[0].center.x, b.center.y - s[0].center.y, b.center.z - s[0].center.z))), off: Math.max(...s.map((b) => Math.hypot(b.center.x, b.center.z))) };
+    });
+    ready = true;
     initMs = performance.now() - t0;
-    onMaterial?.(far);
   }
-  let initMs = 0, onMaterial = null;
+  let initMs = 0;
 
   // --- The far level's ranges ---------------------------------------------------------
   // Each chunk drawn by the far level holds a range of its buffer with its
@@ -276,7 +296,13 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
   }
 
   function update(camera, renderer) {
-    if (!far) init(renderer);
+    if (!ready) {
+      // The leaves are being drawn, the models built; then the atlas is, over some thirty frames.
+      if (starting || !models || landPending()) return;
+      starting = true;
+      init(renderer).catch((e) => console.warn('vegetation', e));
+      return;
+    }
     const t0 = performance.now();
     local.copy(camera.position).applyMatrix4(inv.copy(root.matrixWorld).invert());
     const ex = local.x, ez = local.z, ly = local.y;
@@ -298,21 +324,20 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     frustum.setFromProjectionMatrix(pv, THREE.WebGLCoordinateSystem, camera.reversedDepth);
     localFrustum.setFromProjectionMatrix(lpv.multiplyMatrices(pv, root.matrixWorld), THREE.WebGLCoordinateSystem, camera.reversedDepth);
     const cam = camera.position;
-    for (const L of levels) L.list = [];
+    for (const G of groups) G.list = [];
     const farWant = [];
     for (const c of chunks.values()) {
       let inFar = false;
       if (c.state === 'ready' && c.count && c.box && frustum.intersectsBox(c.box)) {
         const b = c.box, dmin = b.distanceToPoint(cam);
         const dmax = len(Math.max(cam.x - b.min.x, b.max.x - cam.x), Math.max(cam.y - b.min.y, b.max.y - cam.y), Math.max(cam.z - b.min.z, b.max.z - cam.z));
-        for (const L of levels) {
-          if (dmax < L.band[0] || dmin > L.band[1]) continue;
-          if (L === farL) {
+        for (const G of groups) if (dmax >= G.band[0] && dmin <= G.band[1]) G.list.push(c);
+        {
+          if (dmax >= farL.band[0] && dmin <= farL.band[1]) {
             // The far level draws no understory (it stands under the canopy), and beyond THIN a share of the canopy.
-            if (!c.canopy) continue;
+            const need = c.canopy ? rankCount(c, keepRank(dmin)) : 0;
+            if (!need) { if (c.far) freeFar(c); continue; }
             inFar = true;
-            const need = rankCount(c, keepRank(dmin));
-            if (!need) { inFar = false; continue; }
             c.farNeed = need;
             if (!c.far || c.far.n < need) farWant.push(c, rankCount(c, keepRank(dmin - FAR_AHEAD)), dmin);
             else if (c.far.n > 2 * need + 64) {
@@ -322,9 +347,7 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
               c.far.n = need;
               farCompact = false;
             }
-            continue;
           }
-          L.list.push(c);
         }
       }
       if (!inFar && c.far) freeFar(c);
@@ -371,40 +394,42 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
     // a turn of the head does not rebuild them at once), checked again when
     // the camera has moved SLACK / 2, turned by TURN or the chunks changed.
     const SLACK = 8, CONE = Math.tan((3 * Math.PI) / 180), TURN = Math.cos((2 * Math.PI) / 180), q = (v) => Math.floor(v / (SLACK / 2));
-    for (const L of levels) {
-      if (L === farL) continue;
+    for (const G of groups) {
       let sig = Math.imul(q(ex), 73856093) ^ Math.imul(q(ez), 19349663) ^ Math.imul(q(ly), 83492791);
-      for (const c of L.list) sig = (Math.imul(sig, 31) + c.id * 7919 + c.count) | 0;
-      if (sig === L.sig && L.at && forward.dot(L.at) > TURN && L.proj.equals(camera.projectionMatrix)) continue;
-      L.sig = sig;
-      L.at = (L.at ?? new THREE.Vector3()).copy(forward);
-      L.proj = (L.proj ?? new THREE.Matrix4()).copy(camera.projectionMatrix);
-      let total = 0;
-      for (const c of L.list) total += c.count;
-      if (total > L.capacity) grow(L, Math.max(total, 2 * L.capacity));
-      let o = 0;
-      const lo = Math.max(0, L.band[0] - SLACK) ** 2, hi = (L.band[1] + SLACK) ** 2;
-      for (const c of L.list) {
+      for (const c of G.list) sig = (Math.imul(sig, 31) + c.id * 7919 + c.count) | 0;
+      if (sig === G.sig && G.at && forward.dot(G.at) > TURN && G.proj.equals(camera.projectionMatrix)) continue;
+      G.sig = sig;
+      G.at = (G.at ?? new THREE.Vector3()).copy(forward);
+      G.proj = (G.proj ?? new THREE.Matrix4()).copy(camera.projectionMatrix);
+      G.forms.forEach((L, f) => {
+        let total = 0;
+        for (const c of G.list) total += c.forms[f];
+        if (total > L.capacity) grow(L, Math.max(total, 2 * L.capacity));
+        L.count = 0;
+      });
+      const lo = Math.max(0, G.band[0] - SLACK) ** 2, hi = (G.band[1] + SLACK) ** 2;
+      for (const c of G.list) {
         const D = c.data;
         for (let k = 0; k < c.count * STRIDE; k += STRIDE) {
           const dx = D[k] - ex, dy = D[k + 1] - ly, dz = D[k + 2] - ez, d2 = dx * dx + dy * dy + dz * dz;
           if (d2 < lo || d2 > hi) continue;
+          const f = formOf(D[k + 6]), R = reach[f], L = G.forms[f];
           // The tree's bounding sphere: the model's, scaled by its width and height, leant and turned anywhere.
           const sxz = D[k + 4] / W0, sy = D[k + 5] / H0;
-          sphere.center.set(D[k], D[k + 1] + reach.y * sy, D[k + 2]);
-          sphere.radius = reach.r * Math.max(sxz, sy) + reach.off * sxz + LEAN_MAX * D[k + 5] + 1 + CONE * Math.sqrt(d2);
+          sphere.center.set(D[k], D[k + 1] + R.y * sy, D[k + 2]);
+          sphere.radius = R.r * Math.max(sxz, sy) + R.off * sxz + LEAN_MAX * D[k + 5] + 1 + CONE * Math.sqrt(d2);
           if (!localFrustum.intersectsSphere(sphere)) continue;
-          L.buffer.set(D.subarray(k, k + STRIDE), o);
-          o += STRIDE;
+          L.buffer.set(D.subarray(k, k + STRIDE), L.count++ * STRIDE);
         }
       }
-      total = o / STRIDE;
-      L.count = total;
-      L.mesh.geometry.instanceCount = total;
-      L.ib.clearUpdateRanges();
-      L.ib.addUpdateRange(0, total * STRIDE);
-      L.ib.needsUpdate = true;
-      uploads += total * STRIDE * 4;
+      for (const L of G.forms) {
+        L.mesh.geometry.instanceCount = L.count;
+        L.mesh.visible = L.count > 0;
+        L.ib.clearUpdateRanges();
+        L.ib.addUpdateRange(0, L.count * STRIDE);
+        L.ib.needsUpdate = true;
+        uploads += L.count * STRIDE * 4;
+      }
     }
     finish(t0);
   }
@@ -417,14 +442,14 @@ export function createVegetation({ info, root, fog, curvature, featureColors, ti
   return {
     update,
     materials,
-    /** Called with the far level's material once it exists (it needs the renderer). */
-    set onMaterial(f) { onMaterial = f; },
+    /** The attributes of a tree's mesh and of its card, for the stand-ins that compile the programs (src/render/programs.js). */
+    attributes: [MESH, MESH, { position: 3, i0: 4, i1: 4, i2: 4, i3: 4 }],
     stats: () => ({
-      chunks: made, wanted: chunks.size, pending: pendingCount + farDeferred + (farCompact ? 0 : 1), queued: pendingCount, deferred: farDeferred, fetched, initMs, updateMs, lastUpdateMs, uploads,
+      chunks: made, wanted: chunks.size, pending: pendingCount + farDeferred + (farCompact ? 0 : 1) + (ready ? 0 : 1), queued: pendingCount, deferred: farDeferred, fetched, initMs, updateMs, lastUpdateMs, uploads,
       work: JSON.parse(JSON.stringify(work)), workerBytes, farWritten,
       chunkBytes: [...chunks.values()].reduce((s, c) => s + (c.data?.byteLength ?? 0), 0),
       bufferBytes: levels.reduce((s, L) => s + L.buffer.byteLength, 0),
-      instances: Object.fromEntries(levels.map((L) => [L.name, L.count])),
+      instances: levels.reduce((o, L) => ({ ...o, [L.name]: (o[L.name] ?? 0) + L.count }), {}),
       triangles: levels.reduce((s, L) => s + L.count * L.triangles, 0),
     }),
   };

@@ -19,10 +19,12 @@
 // its indices (a jittered grid: crowns tessellate rather than clump as a
 // Poisson pattern would), kept with a probability set by the canopy cover
 // at its foot, its height and crown drawn from the canopy height and the
-// same hash; and, in most cells under cover, a smaller understory tree
-// elsewhere in the cell, ranked after every canopy tree (rank 1.1–2) so that
+// same hash (one of two forms, or now and then an emergent; ./crown.js); and,
+// in most cells under cover, one plant of the understory (a younger tree, a
+// tree fern, or bamboo; at a forest's edge a low mantle) elsewhere in the cell, ranked after every canopy tree (rank 1.1–2) so that
 // distance thins the understory first. A cell belongs to the chunk that holds its corner, so a chunk's
 // trees do not depend on its neighbours or on the order chunks are made.
+import { FORM } from './crown.js';
 import { LAYERS, sampleLevel, spacing, TILE } from '../terrain2.js';
 
 export const VEG = { NONE: 0, CLEARED: 1, GRASS: 2, PUNA: 3, SCRUB: 4, BAMBOO: 5, EDGE: 6, FOREST: 7 };
@@ -31,7 +33,7 @@ export const VEG_NAMES = ['none', 'cleared', 'grass', 'puna', 'scrub', 'bamboo',
 export const TREED = new Set([VEG.SCRUB, VEG.BAMBOO, VEG.EDGE, VEG.FOREST]);
 export const HEIGHT_STEP = 0.5; // m, the height channel's unit (up to 127.5 m)
 export const CHUNK = 128; // m, the side of a chunk of placed trees
-/** Floats per placed tree: x, z, height, crown width, rotation, rank, tint, lean. */
+/** Floats per placed tree: x, z, height, crown width, rotation, rank, form + tint (0..1), lean. */
 export const TREE_STRIDE = 8;
 
 if (LAYERS.v?.channels !== 3) throw new Error('forest.js: layer v must have 3 channels');
@@ -92,33 +94,55 @@ export function standHeight(cls, height, V, cover = 1) {
  */
 export function placeTrees(x0, z0, x1, z1, at, V, out = []) {
   const P = V.trees, s = P.spacing, J = 0.8;
-  const [crownShare, crownMin, crownMax] = P.crown, [emShare, emScale] = P.emergent;
+  const [crownShare, crownMin, crownMax] = P.crown, [emShare, emScale, emCrown] = P.emergent, [bShare, b0, b1, bw0, bw1] = P.bamboo;
   const i0 = Math.ceil(x0 / s - 1e-9), i1 = Math.ceil(x1 / s - 1e-9), j0 = Math.ceil(z0 / s - 1e-9), j1 = Math.ceil(z1 / s - 1e-9);
+  // Tint in [0, 1): the form is the whole part (kept clear of 1 for the 32-bit floats the viewer packs).
+  const tinted = (form, t) => form + 0.998 * t;
+  const bamboo = (i, j, x, z, rank, k) => {
+    const h = b0 + (b1 - b0) * hash3(i, j, k), w = bw0 + (bw1 - bw0) * hash3(i, j, k + 1);
+    out.push(x, z, h, w, hash3(i, j, k + 2) * Math.PI * 2, rank, tinted(FORM.BAMBOO, hash3(i, j, k + 3)), hash3(i, j, k + 4));
+  };
   for (let j = j0; j < j1; j++) {
     for (let i = i0; i < i1; i++) {
       const x = (i + 0.5 + J * (hash3(i, j, 1) - 0.5)) * s, z = (j + 0.5 + J * (hash3(i, j, 2) - 0.5)) * s;
       const v = at(x, z);
       if (!v || !TREED.has(v.cls)) continue;
       const stand = standHeight(v.cls, v.height, V, v.cover);
-      if (stand < 2 || hash3(i, j, 3) >= Math.min(1, 1.05 * v.cover)) continue;
-      let h = stand * (0.78 + 0.34 * hash3(i, j, 4));
-      if (hash3(i, j, 5) < emShare) h *= emScale;
-      const w = Math.min(crownMax, Math.max(crownMin, crownShare * h)) * (0.85 + 0.3 * hash3(i, j, 6));
-      out.push(x, z, h, Math.min(w, 1.2 * h), hash3(i, j, 7) * Math.PI * 2, hash3(i, j, 8), hash3(i, j, 9), hash3(i, j, 10));
+      if (stand < 2) continue;
+      if (hash3(i, j, 3) >= Math.min(1, 1.05 * v.cover)) {
+        // No tree: in a gap, and where the margin is thin, bamboo closes over the ground.
+        if ((v.cls === VEG.BAMBOO || v.cls === VEG.EDGE) && hash3(i, j, 30) < bShare * (v.cls === VEG.BAMBOO ? 1 : 0.5)) bamboo(i, j, x, z, hash3(i, j, 8), 31);
+        continue;
+      }
+      let h = stand * (0.78 + 0.34 * hash3(i, j, 4)), form = hash3(i, j, 20) < 0.5 ? FORM.CANOPY : FORM.CANOPY2, wide = 1;
+      if (v.cls === VEG.FOREST && hash3(i, j, 5) < emShare) { h *= emScale; form = FORM.EMERGENT; wide = emCrown; }
+      const w = Math.min(crownMax, Math.max(crownMin, crownShare * h)) * (0.8 + 0.4 * hash3(i, j, 6)) * wide;
+      out.push(x, z, h, Math.min(w, 1.2 * h), hash3(i, j, 7) * Math.PI * 2, hash3(i, j, 8), tinted(form, hash3(i, j, 9)), hash3(i, j, 10));
     }
   }
   // The understory: a second candidate per cell, away from the first.
-  const [uShare, u0, u1] = P.understory;
+  const [uShare, u0, u1] = P.understory, [fShare, f0, f1, fw0, fw1, fTop] = P.fern;
   for (let j = j0; j < j1; j++) {
     for (let i = i0; i < i1; i++) {
       const a = hash3(i, j, 11) * Math.PI * 2, r = 0.3 + 0.15 * hash3(i, j, 12);
       const x = (i + 0.5 + J * (hash3(i, j, 1) - 0.5) + r * Math.cos(a)) * s, z = (j + 0.5 + J * (hash3(i, j, 2) - 0.5) + r * Math.sin(a)) * s;
       const v = at(x, z);
-      if (!v || !TREED.has(v.cls) || hash3(i, j, 13) >= uShare * v.cover) continue;
-      const h = standHeight(v.cls, v.height, V, v.cover) * (u0 + (u1 - u0) * hash3(i, j, 14));
-      if (h < 2) continue;
-      const w = Math.max(2.5, Math.min(crownMax, crownShare * 1.3 * h)) * (0.85 + 0.3 * hash3(i, j, 15));
-      out.push(x, z, h, Math.min(w, h), hash3(i, j, 16) * Math.PI * 2, 1.1 + 0.9 * hash3(i, j, 17), hash3(i, j, 18), hash3(i, j, 19));
+      if (!v || !TREED.has(v.cls)) continue;
+      const rank = 1.1 + 0.9 * hash3(i, j, 17), stand = standHeight(v.cls, v.height, V, v.cover);
+      // At the forest's edge light reaches the ground: a mantle of low growth closes it to the foot.
+      const open = v.cls !== VEG.SCRUB && v.cover < P.mantle[0] ? P.mantle[1] : 0;
+      if (hash3(i, j, 13) >= Math.max(open, uShare * v.cover)) continue;
+      const kind = hash3(i, j, 21);
+      if (v.cls !== VEG.SCRUB && stand > fTop && kind < fShare) {
+        const h = f0 + (f1 - f0) * hash3(i, j, 14);
+        out.push(x, z, h, fw0 + (fw1 - fw0) * hash3(i, j, 15), hash3(i, j, 16) * Math.PI * 2, rank, tinted(FORM.FERN, hash3(i, j, 18)), 0.6 * hash3(i, j, 19));
+        continue;
+      }
+      if ((open || v.cls === VEG.BAMBOO) && kind > 1 - 0.5 * bShare) { bamboo(i, j, x, z, rank, 41); continue; }
+      let h = stand * (u0 + (u1 - u0) * hash3(i, j, 14)), w = Math.max(2.5, Math.min(crownMax, crownShare * 1.3 * h)) * (0.85 + 0.3 * hash3(i, j, 15));
+      if (open) { h = P.mantle[2] + (P.mantle[3] - P.mantle[2]) * hash3(i, j, 14); w = h * (0.9 + 0.4 * hash3(i, j, 15)); }
+      if (h < 1.5) continue;
+      out.push(x, z, h, Math.min(w, 1.3 * h), hash3(i, j, 16) * Math.PI * 2, rank, tinted(FORM.CANOPY2, hash3(i, j, 18)), hash3(i, j, 19));
     }
   }
   return out;

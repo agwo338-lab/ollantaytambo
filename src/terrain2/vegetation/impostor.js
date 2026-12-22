@@ -1,35 +1,50 @@
 // The far level of the tree (./material.js, createImpostorMaterial): the
-// near mesh rendered once, orthographically, from 8 azimuths at 3
-// elevations into three atlases of 128-pixel cells (8 × 4, the fourth row
-// unused): albedo (as the square root of four times it, for precision in 8
+// near meshes of the canopy's three forms rendered once, orthographically,
+// from 8 azimuths at 3 elevations into three atlases of 128-pixel cells
+// (8 × 9), the leaves' pattern on them: albedo (as the square root of four times it, for precision in 8
 // bits) and coverage; the model's normal and sky visibility; and the sun's
 // visibility for the sun ahead of, right of, behind and left of each view
-// (from the model's eight baked azimuths). Read back once to spread the
-// colours of covered pixels into the uncovered ones round them, so that
-// filtering at the cut-out's edge does not darken it, and mipmapped.
+// (from the model's eight baked azimuths). Read back once, for the worker to
+// spread the colours of covered pixels into the uncovered ones round them, so
+// that filtering at the cut-out's edge does not darken it, and to mipmap it
+// (./atlasMaps.js). One row of views is drawn a frame.
 import * as THREE from 'three';
+import { CELL } from './atlasMaps.js';
 import { SUN_AZIMUTHS } from './tree.js';
+import { LEAVES } from './leaves.js';
+import { landUniforms } from '../../render/landscape.js';
 
-const CELL = 128, AZ = 8, ELEVATIONS = [5, 35, 65];
+const AZ = 8;
+export const AZIMUTHS = AZ, ELEVATIONS = [5, 35, 65];
+export const ROWS = 3; // forms in the atlas: the canopy's (src/shared/terrain2/crown.js, FORM 0–2), 3 elevations each
 
-export function createImpostorAtlas(renderer, geometry) {
-  geometry.computeBoundingSphere();
-  const { center, radius } = geometry.boundingSphere;
-  const R = radius * 1.02, W = CELL * AZ, H = CELL * 4;
+/**
+ * @param geometries the near meshes, one per row of the atlas
+ * @param finish (layers, W, H) => Promise of finishAtlas's result, off the main thread
+ */
+export async function createImpostorAtlas(renderer, geometries, finish) {
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  const W = CELL * AZ, H = CELL * 3 * ROWS;
+  const forms = geometries.map((geometry) => {
+    geometry.computeBoundingSphere();
+    const { center, radius } = geometry.boundingSphere;
+    return { geometry, center, R: radius * 1.02 };
+  });
   const target = new THREE.WebGLRenderTarget(W, H, { depthBuffer: true, type: THREE.UnsignedByteType });
   const material = new THREE.ShaderMaterial({
     defines: { SUN_N: SUN_AZIMUTHS },
-    uniforms: { mode: { value: 0 }, viewAz: { value: 0 } },
+    uniforms: { mode: { value: 0 }, viewAz: { value: 0 }, landMap: landUniforms.landMap },
     vertexShader: /* glsl */ `
-      attribute vec3 albedo;
+      attribute vec4 albedo;
       attribute float sky;
       attribute vec4 sun0, sun1;
       uniform float viewAz;
-      varying vec3 vAlbedo, vNormal;
+      varying vec4 vAlbedo;
+      varying vec3 vNormal, vModel, vView;
       varying float vSky;
       varying vec4 vSun;
       void main() {
-        vAlbedo = albedo; vNormal = normal; vSky = sky;
+        vAlbedo = albedo; vNormal = normal; vModel = position; vView = (viewMatrix * vec4(normal, 0.0)).xyz; vSky = sky;
         float s[8] = float[8](sun0.x, sun0.y, sun0.z, sun0.w, sun1.x, sun1.y, sun1.z, sun1.w);
         // The sun ahead (towards the camera's azimuth), right, behind and left of the view.
         for (int c = 0; c < 4; c++) {
@@ -42,165 +57,79 @@ export function createImpostorAtlas(renderer, geometry) {
       }`,
     fragmentShader: /* glsl */ `
       uniform int mode;
-      varying vec3 vAlbedo, vNormal;
+      varying vec4 vAlbedo;
+      varying vec3 vNormal, vModel, vView;
       varying float vSky;
       varying vec4 vSun;
+      ${LEAVES}
       void main() {
-        if (mode == 0) gl_FragColor = vec4(sqrt(vAlbedo * 4.0), 1.0);
-        else if (mode == 1) gl_FragColor = vec4(normalize(vNormal) * 0.5 + 0.5, vSky);
+        vec3 tilt;
+        vec4 leaf = leavesAt(vModel, vNormal, tilt);
+        if (vAlbedo.a > 0.5 && 0.35 * leaf.y + 0.65 * leaf.z < 0.62 * smoothstep(0.75, 0.05, abs(normalize(vView).z)) + 0.05) discard;
+        if (mode == 0) gl_FragColor = vec4(sqrt(vAlbedo.rgb * 4.0 * mix(1.0, leaf.x, vAlbedo.a)), 1.0);
+        else if (mode == 1) gl_FragColor = vec4(normalize(normalize(vNormal) + 0.45 * vAlbedo.a * tilt) * 0.5 + 0.5, vSky);
         else gl_FragColor = vSun;
       }`,
   });
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(forms[0].geometry, material);
   const scene = new THREE.Scene();
   scene.add(mesh);
-  const camera = new THREE.OrthographicCamera(-R, R, R, -R, 0.01, 4 * R);
-  const prev = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), scissor: renderer.getScissorTest(), autoClear: renderer.autoClear };
-  renderer.setClearColor(0x000000, 0);
-  renderer.autoClear = false;
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 4);
+  // One row of views, all in one go so that the viewer's own frames find the renderer as they left it.
+  function drawRow(mode, row, e, first) {
+    const prev = { target: renderer.getRenderTarget(), color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), scissor: renderer.getScissorTest(), autoClear: renderer.autoClear };
+    renderer.setClearColor(0x000000, 0);
+    renderer.autoClear = false;
+    material.uniforms.mode.value = mode;
+    if (first) {
+      target.viewport.set(0, 0, W, H); target.scissor.set(0, 0, W, H);
+      renderer.setRenderTarget(target);
+      renderer.setScissorTest(false);
+      renderer.clear(true, true, true);
+    }
+    const { geometry, center, R } = forms[row], y0 = (row * 3 + e) * CELL;
+    mesh.geometry = geometry;
+    Object.assign(camera, { left: -R, right: R, top: R, bottom: -R, far: 4 * R });
+    camera.updateProjectionMatrix();
+    const el = (ELEVATIONS[e] * Math.PI) / 180;
+    for (let a = 0; a < AZ; a++) {
+      const az = (a / AZ) * Math.PI * 2;
+      // The camera at azimuth az about +z towards +x (as the material picks views), elevation el.
+      camera.position.set(center.x + Math.sin(az) * Math.cos(el) * 2 * R, center.y + Math.sin(el) * 2 * R, center.z + Math.cos(az) * Math.cos(el) * 2 * R);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(center);
+      camera.updateMatrixWorld();
+      material.uniforms.viewAz.value = az;
+      target.viewport.set(a * CELL, y0, CELL, CELL);
+      target.scissor.set(a * CELL, y0, CELL, CELL);
+      target.scissorTest = true;
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+    }
+    target.scissorTest = false;
+    renderer.setRenderTarget(prev.target);
+    renderer.setScissorTest(prev.scissor);
+    renderer.setClearColor(prev.color, prev.alpha);
+    renderer.autoClear = prev.autoClear;
+  }
   const out = [];
   for (let mode = 0; mode < 3; mode++) {
-    material.uniforms.mode.value = mode;
-    renderer.setRenderTarget(target);
-    renderer.setScissorTest(false);
-    renderer.clear(true, true, true);
-    renderer.setScissorTest(true);
-    for (let e = 0; e < ELEVATIONS.length; e++) {
-      const el = (ELEVATIONS[e] * Math.PI) / 180;
-      for (let a = 0; a < AZ; a++) {
-        const az = (a / AZ) * Math.PI * 2;
-        // The camera at azimuth az about +z towards +x (as the material picks views), elevation el.
-        camera.position.set(center.x + Math.sin(az) * Math.cos(el) * 2 * R, center.y + Math.sin(el) * 2 * R, center.z + Math.cos(az) * Math.cos(el) * 2 * R);
-        camera.up.set(0, 1, 0);
-        camera.lookAt(center);
-        camera.updateMatrixWorld();
-        material.uniforms.viewAz.value = az;
-        target.viewport.set(a * CELL, e * CELL, CELL, CELL);
-        target.scissor.set(a * CELL, e * CELL, CELL, CELL);
-        renderer.setRenderTarget(target);
-        renderer.render(scene, camera);
-      }
-    }
+    for (let i = 0; i < 3 * ROWS; i++) { drawRow(mode, Math.floor(i / 3), i % 3, i === 0); await frame(); }
     const px = new Uint8Array(W * H * 4);
-    renderer.readRenderTargetPixels(target, 0, 0, W, H, px);
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, W, H, px);
     out.push(px);
   }
-  renderer.setRenderTarget(prev.target);
-  renderer.setScissorTest(prev.scissor);
-  renderer.setClearColor(prev.color, prev.alpha);
-  renderer.autoClear = prev.autoClear;
   target.dispose();
   material.dispose();
-  // Coverage from the albedo pass; colours spread outwards into uncovered pixels (a few rings).
-  const cover = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) cover[i] = out[0][i * 4 + 3] > 0 ? 1 : 0;
-  for (let k = 0; k < 3; k++) dilate(out[k], cover, W, H, k === 0 ? 3 : 4, 6);
-  const tex = (data, keepCover = false) => {
+  const { layers, levels } = await finish(out, W, H);
+  const tex = (data, mips = null) => {
     const t = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
-    if (keepCover) { t.mipmaps = mipChain(data, W, H); t.generateMipmaps = false; } else t.generateMipmaps = true;
+    if (mips) { t.mipmaps = mips; t.generateMipmaps = false; } else t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
     t.colorSpace = THREE.NoColorSpace;
     t.needsUpdate = true;
     return t;
   };
-  return { A: tex(out[0], true), N: tex(out[1]), S: tex(out[2]), azimuths: AZ, elevations: ELEVATIONS, radius: R, centreY: center.y };
-}
-
-/**
- * The mipmaps of the albedo and coverage atlas, box-filtered, with each
- * cell's coverage scaled at every level so that the share of its texels
- * that pass the alpha test (0.5) stays the share at full size (Castaño 2010,
- * coverage-preserving mipmaps): with plain averaging a crown a few pixels
- * across, read from a coarse level, loses its edge to the test and the far
- * forest thins to specks.
- */
-function mipChain(data, W, H) {
-  const levels = [{ data, width: W, height: H }];
-  const share = [];
-  for (let cy = 0; cy < H / CELL; cy++) for (let cx = 0; cx < W / CELL; cx++) {
-    let n = 0;
-    for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) if (data[((cy * CELL + y) * W + cx * CELL + x) * 4 + 3] >= 128) n++;
-    share.push(n / (CELL * CELL));
-  }
-  let w = W, h = H, src = data;
-  while (w > 1 || h > 1) {
-    const w2 = Math.max(1, w >> 1), h2 = Math.max(1, h >> 1), out = new Uint8Array(w2 * h2 * 4);
-    for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) for (let c = 0; c < 4; c++) {
-      let sum = 0, k = 0;
-      for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
-        const xx = Math.min(w - 1, 2 * x + dx), yy = Math.min(h - 1, 2 * y + dy);
-        sum += src[(yy * w + xx) * 4 + c]; k++;
-      }
-      out[(y * w2 + x) * 4 + c] = Math.round(sum / k);
-    }
-    // Rescale each cell's coverage (while a cell is still at least a texel).
-    const cw = (CELL * w2) / W, ch = (CELL * h2) / H;
-    if (cw >= 1 && ch >= 1) {
-      const nx = W / CELL;
-      for (let cy = 0; cy < H / CELL; cy++) for (let cx = 0; cx < nx; cx++) {
-        const a = [];
-        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) a.push(out[((cy * ch + y) * w2 + cx * cw + x) * 4 + 3]);
-        const want = Math.max(share[cy * nx + cx] > 0 ? 1 : 0, Math.round(share[cy * nx + cx] * a.length));
-        if (!want) continue;
-        const kth = a.slice().sort((p, q) => q - p)[want - 1];
-        const scale = kth > 0 ? 128 / kth : 1;
-        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-          const i = ((cy * ch + y) * w2 + cx * cw + x) * 4 + 3;
-          out[i] = Math.min(255, Math.round(out[i] * scale));
-        }
-      }
-    }
-    levels.push({ data: out, width: w2, height: h2 });
-    src = out; w = w2; h = h2;
-  }
-  return levels;
-}
-
-/**
- * Copies the first `channels` channels of covered pixels into uncovered
- * neighbours, `rings` times, then sets the rest of each cell to the mean of
- * its covered pixels, so the coarser mipmaps (which average the whole cell)
- * keep the crown's values rather than darkening towards zero.
- */
-function dilate(px, cover, W, H, channels, rings) {
-  let have = Uint8Array.from(cover);
-  for (let r = 0; r < rings; r++) {
-    const next = Uint8Array.from(have);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x;
-      if (have[i]) continue;
-      const sum = [0, 0, 0, 0];
-      let n = 0;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const xx = x + dx, yy = y + dy;
-        // Not across a cell's edge.
-        if (xx < 0 || yy < 0 || xx >= W || yy >= H || Math.floor(xx / CELL) !== Math.floor(x / CELL) || Math.floor(yy / CELL) !== Math.floor(y / CELL)) continue;
-        const j = yy * W + xx;
-        if (!have[j]) continue;
-        for (let c = 0; c < channels; c++) sum[c] += px[j * 4 + c];
-        n++;
-      }
-      if (!n) continue;
-      for (let c = 0; c < channels; c++) px[i * 4 + c] = Math.round(sum[c] / n);
-      next[i] = 1;
-    }
-    have = next;
-  }
-  for (let cy = 0; cy < H / CELL; cy++) for (let cx = 0; cx < W / CELL; cx++) {
-    const sum = [0, 0, 0, 0];
-    let n = 0;
-    for (let y = cy * CELL; y < (cy + 1) * CELL; y++) for (let x = cx * CELL; x < (cx + 1) * CELL; x++) {
-      const i = y * W + x;
-      if (!cover[i]) continue;
-      for (let c = 0; c < channels; c++) sum[c] += px[i * 4 + c];
-      n++;
-    }
-    if (!n) continue;
-    for (let y = cy * CELL; y < (cy + 1) * CELL; y++) for (let x = cx * CELL; x < (cx + 1) * CELL; x++) {
-      const i = y * W + x;
-      if (have[i]) continue;
-      for (let c = 0; c < channels; c++) px[i * 4 + c] = Math.round(sum[c] / n);
-    }
-  }
+  return { A: tex(layers[0], levels), N: tex(layers[1]), S: tex(layers[2]), forms: forms.map(({ R, center }) => [R, center.y]) };
 }
