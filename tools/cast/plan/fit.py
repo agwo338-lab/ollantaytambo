@@ -37,7 +37,7 @@ def meet(l1, l2):
     M = np.array([l1[1], -l2[1]]).T
     return None if abs(np.linalg.det(M)) < .3 else l1[0]+l1[1]*np.linalg.solve(M, l2[0]-l1[0])[0]
 def polyline(pts, closed=False):
-    P = [np.array(p[:2], float) for p in pts]; seam = [p[2:3] == ['seam'] for p in pts]; pin = [p[2:3] == ['pin'] for p in pts]; n = len(P); ns = n if closed else n-1; L = []
+    P = [np.array(p[:2], float) for p in pts]; seam = [p[2:3] in (['seam'], ['open']) for p in pts]; pin = [p[2:3] == ['pin'] for p in pts]; n = len(P); ns = n if closed else n-1; L = []
     for i in range(ns):
         a, b = P[i], P[(i+1) % n]
         L.append((a, (b-a)/np.hypot(*(b-a)), None, None) if seam[i] else fit(a, b))
@@ -135,6 +135,7 @@ def pack(p, share, closed=False):
 out = dict(sector=name, label=K['label'], source=K['source'], ring=pack(ring, rs, True), lines={k: {**pack(*v), **({'batter': (K['batter'][k]+[None]*len(v[0]))[:len(v[0])-1]} if k in K.get('batter', {}) else {})} for k, v in lines.items()}, levels=F)
 for k, (p, s) in [('ring', (ring+[ring[0]], rs)), *lines.items()]:
     sk = K['ring'] if k == 'ring' else K['lines'][k]
+    if any(q[2:3] == ['open'] for q in sk): (out['ring'] if k == 'ring' else out['lines'][k])['open'] = [i for i, q in enumerate(sk) if q[2:3] == ['open']]
     mv = max(np.hypot(*(np.array(a[:2])-b)) for a, b in zip(sk, p)); weak = [i for i, q in enumerate(s) if q == 0]
     print(f'  {k:14s} seen {" ".join("--" if q is None else "%2d%%" % (100*q) for q in s)}  moved up to {mv:.2f} m' + (f'  NOT ON A FACE: segments {weak}' if weak else ''))
 exec(open('tools/cast/plan/fit_houses.py').read()) if K.get('houses') or K.get('free') or K.get('stairs') or K.get('rocks') else None

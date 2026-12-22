@@ -19,7 +19,7 @@ Mortars), which is also the example to read, `pisonay` (the Plaza del
 Pisonay and the compounds west of it), `south-rows` (the house rows at the
 southern end), `plaza-north` (the rest of the Main Plaza's lawn and the
 terraces east of it), `east-compounds` (the house compounds above those
-terraces) `fountains` (the stair of the fountains and the long terraces below the
+terraces), `fountains` (the stair of the fountains and the long terraces below the
 high wall), `sacred-plaza` and `torreon` (the ground of the sacred core), and
 `intihuatana` (the terraced hill with its summit and bare granite; the example
 for terraces and rock).
@@ -94,8 +94,12 @@ them. Give a point where a wall turns or another meets it.
 | `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane; `slope: [[x, z, y], [x, z, y]]` gives one by two points read off the sheets, where shadow or rubble throws the fit off. `y` only where the scan sees no ground; it is then marked inferred. Optional `label` (its name in the viewer) and `ground: "earth"` (packed earth, not grass) |
 | `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, pitch?, note? }`. `pitch`: degrees, where the usual 55° cannot be (a very wide house). `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
 | `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below |
-| `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
+| `stairs` | `{ name, points: [foot, …, head], width, against?, head?, foot?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches; `foot` with it, for a flight the scan does not see, climbs evenly between the two |
 | `rocks` | a wide face: `{ name, bed, step, note }`, the scan's surface over the whole face named `bed`, whose own level is let down under it, carried 1 m behind the walls round it. A strip beside a line: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }` |
+
+`"open"` is a seam where no wall may be built although the levels differ,
+because something the plan does not draw stands there (the Torreón's rock,
+with the cave under it).
 
 A third entry `"pin"` keeps a point where it is drawn: give it to a corner that
 several lines share, and to edges under 0.6 m apart, which the fit would

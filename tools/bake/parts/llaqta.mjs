@@ -244,7 +244,7 @@ export function llaqtaParts({ area }) {
       treads: { cut: P.ground.cut, depth: PL.treads, minOpen: PL.open, shut: PL.shut },
       faces: { natural: PL.hillside, slope: PL.slope, rock: PL.rock, measured: PL.measured, prior: PL.prior, flush: PL.wall, tie: [...PL.tie, PL.split[3]], riser: [P.walls.riser[0], P.walls.platformRiserMin], least: PL.stub },
       pads: { margin: P.ground.pad[0], gap: P.ground.pad[1], merge: P.ground.pad[2], scanMerge: P.ground.padMeasured, snap: PL.floor[0], share: PL.floor[1], fill: P.ground.padFill },
-      walls: { min: PL.wall, batter: P.walls.batter, head: P.walls.top[0], body: P.walls.top[1], padBody: P.ground.pad[3], side: P.walls.side, minLength: PL.stub, free: PL.free, join: PL.join, cut: PL.cut, fill: PL.fill },
+      walls: { min: PL.wall, batter: P.walls.batter, head: P.walls.top[0], body: P.walls.top[1], padBody: P.ground.pad[3], side: P.walls.side, minLength: PL.stub, free: PL.free, join: PL.join, cut: PL.cut, fill: PL.fill, ease: NET.ease },
       stairs: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
       split: { area: PL.split[0], minN: PL.split[1], spread: PL.split[2], step: PL.split[3], explain: PL.split[4], share: 0.15, least: 2, rounds: 2 },
       ground: { step: P.ground.step, patch: [28, 3], edge: 6, rockBlend: P.ground.rock, heap: P.hill.heap,

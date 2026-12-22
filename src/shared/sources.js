@@ -267,6 +267,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Puelles Escalante, Jesús (2020). "Ingeniería inka de Machupijchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 409–455.',
   },
+  ziolkowski2020: {
+    kind: 'work',
+    cite: 'Ziółkowski, Mariusz; Kościuk, Jacek (2020). "The Torreón of Machu Picchu: an astronomical observatory?". *Teka Komisji Urbanistyki i Architektury* 48. https://ph.pollub.pl/index.php/teka/article/view/2451',
+  },
   gibaja2020: {
     kind: 'work',
     cite: 'Gibaja Oviedo, Arminda M. (2020). Chapter on the plasters and paints of the llaqta. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 329–330 read (conjunto 14 room 17, conjuntos 23 and 36).',

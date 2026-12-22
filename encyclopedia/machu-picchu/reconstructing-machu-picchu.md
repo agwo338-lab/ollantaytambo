@@ -356,6 +356,17 @@ sockets.[^puelles] No source settles whether the Torreón was roofed;
 Lumbreras supposes a conical roof,[^lumbreras] but no seat for one has been found on the
 curved wall, and the model leaves it open.
 
+Under the Torreón's boulder lies a cave, known as the Royal Tomb. Neither scan
+sees into it. Its floor, its length of about 4.5 m and its ceiling are read
+off two published sections through the tower,[^ziolkowski] good to 0.2 to
+0.4 m; its width, the two fitted walls with four tall niches, the ledge and
+pegs, and the carved steps at the mouth follow photographs and Gavazzi's
+drawing of the chamber.[^gavazzi] The boulder's overhanging edge above the
+mouth is the scan's. The whole is recorded as inferred. Bingham and Lumbreras
+take the cave for a royal tomb,[^bingham][^lumbreras] Reinhard for a shrine to
+the mountains;[^reinhard] no burial is reported from it, and it stands empty
+in the model.
+
 ### The Intihuatana hill
 
 The hill is terraced on three sides and bare on the fourth. Its terraces were
@@ -459,6 +470,10 @@ Between the main gate and the Guardhouse the scan shows terrace steps that
 neither source traces; those its ground cells leave out, under plants and on
 the flights, are not fitted as lines.
 
+**The cave under the Torreón.** No published plan of the chamber was found: its
+width, the number and size of its niches and the level of the court before it
+are estimates, and whether its mouth was closed by a door is not known.
+
 **The Intihuatana hill.** Five tiers half a metre deep, each 1.0 to 1.4 m high,
 stand between the enclosure and the granite face; they are built as the scan
 shows them, and whether they carried planting or only held the rock is
@@ -518,4 +533,6 @@ sheets and a few steep joints into rounded slabs.
 [^tw2]: Arabsalam (2018). "Machu Picchu Peru 16". Photograph, 13 January 2018. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu_Peru_16.jpg
 [^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*. Boston and New York: Houghton Mifflin, ch. XVII.
 [^lumbreras]: Lumbreras, Luis Guillermo (2020). "Machu Piqchu, el mausoleo del emperador". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura, pp. 201–220, here p. 202.
+[^ziolkowski]: Ziółkowski, Mariusz; Kościuk, Jacek (2020). "The Torreón of Machu Picchu: an astronomical observatory?". *Teka Komisji Urbanistyki i Architektury* 48, fig. 2. https://ph.pollub.pl/index.php/teka/article/view/2451
+[^gavazzi]: Gavazzi (2020), in Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, fig. 14, p. 374.
 [^astete2020i]: Astete, F.; Bastante, J. M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, chapter on the Intihuatana, caption of fig. 2 ("muros reconstruidos por Eulogio Cabada, 1956").

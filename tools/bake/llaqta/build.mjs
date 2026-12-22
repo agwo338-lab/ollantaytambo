@@ -336,7 +336,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const wallEdges = [];
   E.forEach((e, ei) => {
     const fl = FO[2 * ei], fr = FO[2 * ei + 1];
-    if (fl === fr) return;
+    if (fl === fr || e.tags.some((t) => t.tag.cls === 'open')) return;
     const A = V[e.a], B = V[e.b], len = dist2(A, B), mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2;
     const yl = Number.isFinite(yOf(fl)) ? levelIn(fl, mx, mz) : NaN, yr = Number.isFinite(yOf(fr)) ? levelIn(fr, mx, mz) : NaN;
     if (!Number.isFinite(yl) && !Number.isFinite(yr)) return;
@@ -771,7 +771,21 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const roughOf = (x, z) => 0.03 * (noise(x * 0.9, z * 0.9, 3) - 0.5);
   // (The last few centimetres between a stair and the wall it runs up to are the stair's.)
   const besideStair = (o, x, z) => { const st = stairAt(x, z, 0.1); if (!st?.against.length) return null; const c = st.line.closest(x, z), q = st.line.at(c.s); return st.against.includes(Math.sign(c.o)) && faceAt(q.x, q.z)?.id === o ? st : null; };
-  const rawHeight = (o, x, z) => (o >= 0 ? besideStair(o, x, z)?.heightAt(x, z) ?? levelIn(o, x, z) + roughOf(x, z) : o === -1 ? hillside(x, z) : stairs[-2 - o].heightAt(x, z));
+  // Two planned grounds that meet with a step too low for a wall slope into
+  // each other over WP.ease metres, or a hard little riser crosses the lawn.
+  const eased = new Map();
+  E.forEach((e, ei) => {
+    const l = FO[2 * ei], r = FO[2 * ei + 1], A = V[e.a], B = V[e.b], x = (A.x + B.x) / 2, z = (A.z + B.z) / 2;
+    if (l < 0 || r < 0 || l === r || ![l, r].every((f) => faces[f].planned && faces[f].level && faces[f].kind !== 'pad') || e.tags.some((q) => q.tag.cls === 'open')) return;
+    if (Math.abs(levelIn(l, x, z) - levelIn(r, x, z)) > WP.min || walledAt(x, z)) return;
+    for (const [f, other] of [[l, r], [r, l]]) (eased.get(f) ?? eased.set(f, []).get(f)).push({ A, B, other });
+  });
+  const easeOf = (o, x, z) => {
+    let d = WP.ease, by = 0;
+    for (const s of eased.get(o) ?? []) { const c = closestOnSeg({ x, z }, s.A, s.B); if (c.d < d) { d = c.d; by = levelIn(s.other, c.x, c.z) - levelIn(o, c.x, c.z); } }
+    return (by / 2) * (1 - smooth(d / WP.ease));
+  };
+  const rawHeight = (o, x, z) => (o >= 0 ? besideStair(o, x, z)?.heightAt(x, z) ?? levelIn(o, x, z) + easeOf(o, x, z) + roughOf(x, z) : o === -1 ? hillside(x, z) : stairs[-2 - o].heightAt(x, z));
   const edgeW = new Float32Array(nx * nz);
   for (let k = 0; k < edgeW.length; k++) edgeW[k] = smooth(edgeD[k] / GP.edge);
   const blendAt = (x, z) => (inBox(x, z) ? bilinear(edgeW, x, z) : 0);
@@ -787,6 +801,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     walled: (tag, t) => {
       if (tag.stair !== undefined) return true;
       const e = E[tag.e], A = V[e.a], B = V[e.b];
+      if (e.tags.some((x) => x.tag.cls === 'open')) return true; // something the plan does not draw stands there
       return walledAt(A.x + (B.x - A.x) * t, A.z + (B.z - A.z) * t);
     },
   });

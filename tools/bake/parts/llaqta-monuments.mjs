@@ -14,6 +14,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SITE_DATA } from '../../../src/shared/config.js';
 import { MP_BUILDINGS, MP_TERRACES, TERRAIN, TOWN, values } from '../../../src/shared/params/index.js';
 import { mix3, noise, scale3, smooth } from '../terraces.mjs';
@@ -44,12 +45,13 @@ const relief = (u, y) => 0.05 * (noise(u * 2.6, y * 2.2, 71) - 0.5) + 0.03 * (no
 
 /** A grid of points (rows × columns, null where there is none) as a smooth surface; `flip` turns it over. */
 function sheet(rows, flip = false) {
-  const id = new Map(), pos = [], idx = [];
+  const id = new Map(), pos = [], idx = [], far = (a, b) => Math.hypot(pos[3 * a] - pos[3 * b], pos[3 * a + 1] - pos[3 * b + 1], pos[3 * a + 2] - pos[3 * b + 2]) > 1e-4;
   const at = (j, i) => { const k = j * 10000 + i; if (!id.has(k)) { id.set(k, pos.length / 3); pos.push(...rows[j][i]); } return id.get(k); };
   for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i + 1 < rows[j].length; i++) {
     if (![rows[j][i], rows[j][i + 1], rows[j + 1][i], rows[j + 1][i + 1]].every(Boolean)) continue;
     const [a, b, c, d] = [at(j, i), at(j, i + 1), at(j + 1, i + 1), at(j + 1, i)];
-    idx.push(...(flip ? [a, c, b, a, d, c] : [a, b, c, a, c, d]));
+    // Rows that end on one point (a rim) leave no slivers.
+    for (const [p, q, r] of flip ? [[a, c, b], [a, d, c]] : [[a, b, c], [a, c, d]]) if (far(p, q) && far(q, r) && far(r, p)) idx.push(p, q, r);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -63,7 +65,7 @@ function sheet(rows, flip = false) {
  * surface round their corners: of each skirt, out[j][i] metres out of the
  * face's line at height j and u i.
  */
-function skirts(m, chain, list) {
+function skirts(m, chain, list, rim) {
   const runs = chainFaces(m.chains[chain]), y0 = m.chains[chain].y0, DY = 0.12, DU = 0.12;
   const at = (a, t) => a[Math.max(0, Math.min(a.length - 1, t))];
   const outOf = (s, u, y) => {
@@ -71,7 +73,7 @@ function skirts(m, chain, list) {
     if (j > s.out.length - 1) return null; // over the rock's head the wall itself
     return lerp(lerp(at(at(s.out, j0), i0), at(at(s.out, j0), i0 + 1), i - i0), lerp(at(at(s.out, j0 + 1), i0), at(at(s.out, j0 + 1), i0 + 1), i - i0), j - j0);
   };
-  const columns = []; // (y) -> point
+  const columns = [], edge = []; // (y) -> point; the points along an overhanging `rim`, below which the face is cut away
   const S = [...list].sort((a, b) => +a.face.slice(3) - +b.face.slice(3)), IN = -0.35;
   S.forEach((s, k) => {
     const face = runs[+s.face.slice(3)].out, corner = S[k + 1] && +S[k + 1].face.slice(3) === +s.face.slice(3) + 1;
@@ -80,17 +82,80 @@ function skirts(m, chain, list) {
     if (!k) columns.push((y) => point(u0, y, IN));
     for (let i = k ? 1 : 0; i <= n - (corner ? 1 : 0); i++) {
       const u = u0 + ((u1 - u0) * i) / n;
-      columns.push((y) => { const o = outOf(s, u, y); return point(u, y, o === null ? IN : o + relief(u + 20 * k, y)); });
+      const at = (y) => { const o = outOf(s, u, y); return point(u, y, o === null ? IN : o + relief(u + 20 * k, y)); }, low = rim && !k && u >= rim[0][0] ? along(rim, u) : null;
+      if (low !== null) edge.push(at(low));
+      columns.push(low === null ? at : (y) => at(Math.max(y, low)));
     }
     // Round the corner: out of both faces at once.
     if (corner) {
       const g = runs[+S[k + 1].face.slice(3)].out;
-      columns.push((y) => { const a = outOf(s, u1, y) ?? IN, b = outOf(S[k + 1], 0, y) ?? IN, p = face.at(face.L, y0, -a), q = g.at(0, y0, 0), r = g.at(0, y0, -b); return [p[0] + r[0] - q[0], y, p[2] + r[2] - q[2]]; });
+      const at = (y) => { const a = outOf(s, u1, y) ?? IN, b = outOf(S[k + 1], 0, y) ?? IN, p = face.at(face.L, y0, -a), q = g.at(0, y0, 0), r = g.at(0, y0, -b); return [p[0] + r[0] - q[0], y, p[2] + r[2] - q[2]]; }, low = rim && !k ? rim.at(-1)[1] : null;
+      if (low !== null) edge.push(at(low));
+      columns.push(low === null ? at : (y) => at(Math.max(y, low)));
     } else columns.push((y) => point(u1, y, IN));
   });
   const lo = Math.min(...S.map((s) => s.y[0])) - 0.36, hi = Math.max(...S.map((s) => s.y[1])) + DY, rows = [];
   for (let y = lo; y <= hi + 1e-6; y += DY) rows.push(columns.map((c) => c(y)));
-  return sheet(rows);
+  return { face: sheet(rows), edge };
+}
+const along = (list, u) => { let i = 1; while (i < list.length - 1 && u > list[i][0]) i++; const [a, b] = [list[i - 1], list[i]]; return lerp(a[1], b[1], Math.max(0, Math.min(1, (u - a[0]) / (b[0] - a[0])))); };
+
+/**
+ * The cave under a boulder (monuments/torreon-cave.json `cave`). Its frame:
+ * u metres inwards from the mouth, v to the left of who enters, heights over
+ * the floor. `edge`: the boulder's rim over the mouth, from its foot at the
+ * left to its head at the right; from it the boulder's underside runs in to
+ * the back wall: over the floor it stands `slope` × the distance from its
+ * foot, `foot` metres left of the middle at the mouth and at the back, up to
+ * `head`. Its fitted walls are the monument's chains.
+ */
+function cave(c, edge) {
+  const [ix, iz] = c.in, at = (u, y, v) => [c.at[0] + ix * u + iz * v, c.floor + y, c.at[1] + iz * u - ix * v];
+  const uv = ([x, , z]) => { const dx = x - c.at[0], dz = z - c.at[1]; return [dx * ix + dz * iz, dx * iz - dz * ix]; };
+  const rough = (u, v, k, a) => a * (noise(u * 1.3 + k, v * 1.3, 81) - 0.5) + 0.4 * a * (noise(u * 4 + k, v * 4, 82) - 0.5);
+  const under = (u, v) => {
+    const q = Math.max(0, Math.min(1, u / c.back)), h = c.slope * (lerp(...c.foot, q) - v), top = lerp(...c.head, q);
+    return Math.max(0, Math.min(h, top) - Math.max(0, 0.8 - Math.abs(h - top)) ** 2 / 3.2) + rough(u, v, 5, 0.12); // the two run into each other
+  };
+  // The rim goes on a little past the tower's corner, over the fitted wall beside the mouth.
+  const [ue, ve] = uv(edge.at(-1)); edge = [...edge, at(ue + 0.05, edge.at(-1)[1] - c.floor - 0.12, ve - 0.4)];
+  const n = edge.length - 1, IN = 28;
+  const roof = Array.from({ length: IN + 1 }, (_, i) => edge.map((p, k) => {
+    const [u0, v0] = uv(p), t = i / IN, u = lerp(u0, c.back, t), v = lerp(v0, lerp(c.foot[1] + 0.15, c.side - 0.35, k / n), smooth(Math.min(1, t * 1.6))), w = smooth(Math.min(1, (u - u0) / 1.1));
+    return i ? at(u, lerp(p[1] - c.floor, under(u, v), w), v) : p;
+  }));
+  // The floor: a sill of rock before the mouth, then the chamber's, damp and uneven.
+  const D = 0.2, floor = [];
+  for (let u = -1; u <= c.back + 0.2; u += D) { const row = []; for (let v = -1.9; v <= c.foot[1] + 0.3; v += D) {
+    const rim = smooth(Math.min(1, (u + 1) / 0.5)), y = lerp(-0.25, lerp(c.sill - c.floor + 0.02, 0, smooth(Math.max(0, Math.min(1, (u - 0.9) / 0.5)))), rim);
+    row.push(at(u, y + rough(u, v, 0, 0.06), v));
+  } floor.push(row); }
+  // Stones carved from it in steps: profiles in v (falling, the way they climb) and height, between two planes across u.
+  const solids = c.steps.map(({ u: [a, b], v, y }) => {
+    const P = [], F = [], q = (...pts) => { const k = P.length; P.push(...pts); F.push(pts.map((_, i) => k + i)); };
+    const B = 0.05, foot = -0.1; // the faces lean in a little
+    y.forEach((h, i) => {
+      const [l, r] = [v[i], v[i + 1]], below = i ? y[i - 1] : foot, L = (t) => l - B * (t - below), R = r, f = (t) => a + B * t, g = (t) => b - B * t * 0.5;
+      const crest = i === y.length - 1 && y.length > 3 ? 0.22 : 0; // the last falls to the wall behind as rock left rough
+      q(at(f(foot), foot, l), at(f(below), below, l), at(f(h), h, L(h)), at(f(h - crest), h - crest, R), at(f(foot), foot, R)); // the front
+      q(at(g(foot), foot, R), at(g(h - crest), h - crest, R), at(g(h), h, L(h)), at(g(below), below, l), at(g(foot), foot, l)); // the back
+      q(at(f(below), below, l), at(g(below), below, l), at(g(h), h, L(h)), at(f(h), h, L(h))); // the riser
+      q(at(f(h), h, L(h)), at(g(h), h, L(h)), at(g(h - crest), h - crest, R), at(f(h - crest), h - crest, R)); // the tread
+      if (i === y.length - 1) q(at(g(foot), foot, R), at(f(foot), foot, R), at(f(h - crest), h - crest, R), at(g(h - crest), h - crest, R));
+    });
+    return facets({ v: P, faces: F });
+  });
+  const boulders = (c.rocks ?? []).map((s) => {
+    let g = new THREE.IcosahedronGeometry(1, 5); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const d = [p.getX(i), p.getY(i), p.getZ(i)], k = 0.86 + 0.28 * noise(d[0] * 1.7 + 3, d[1] * 1.5 + d[2] * 1.9, 83) + 0.06 * noise(d[0] * 6, d[1] * 5 + d[2] * 6, 84), box = Math.max(...d.map(Math.abs)) ** -0.45;
+      p.setXYZ(i, s.at[0] + d[0] * k * box * s.r[0], s.y + d[1] * k * box * s.r[1], s.at[1] + d[2] * k * box * s.r[2]);
+    }
+    g.computeVertexNormals();
+    return g;
+  });
+  return { rock: [sheet(roof, true), sheet(floor, true), ...boulders], carved: solids };
 }
 
 /** Rock standing inside the walls: a grid of heights, null off it. */
@@ -120,7 +185,7 @@ export function llaqtaMonuments() {
   let stones = 0;
   for (const m of list) {
     const entry = { key: `llaqta:monument:${m.id}`, label: m.label, kind: 'building', evidence: m.evidence, source: m.source, ref: `${m.ref}. ${m.note}`, pattern: 'dressed' };
-    if (m.facets) col.add(facets(m.facets), boulder, { ...entry, kind: 'rock', pattern: 'pecked' });
+    if (m.facets) col.add(facets({ v: m.facets.v.map(([x, z, y]) => [x, y, z]), faces: m.facets.faces }), boulder, { ...entry, kind: 'rock', pattern: 'pecked' });
     if (m.chains) for (const s of stonesOf(m)) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(s.pos, 3));
@@ -130,7 +195,14 @@ export function llaqtaMonuments() {
       stones++;
     }
     const bed = { key: `llaqta:monument-rock:${m.id}`, label: `Rock under the ${m.label}`, kind: 'rock', evidence: 'measured', source: m.source, ref: 'The granite the walls stand on, its surface read off the laser scan; where the scan does not reach its foot, inferred', pattern: 'pecked' };
-    for (const c of new Set((m.skirts ?? []).map((s) => s.chain))) rock.add(skirts(m, c, m.skirts.filter((s) => s.chain === c)), boulder, bed);
+    for (const c of new Set((m.skirts ?? []).map((s) => s.chain))) {
+      const under = c === 0 && list.find((x) => x.cave?.under === m.id), { face, edge } = skirts(m, c, m.skirts.filter((s) => s.chain === c), under?.cave.rim);
+      rock.add(face, boulder, bed);
+      if (!under) continue;
+      const own = { key: `llaqta:monument:${under.id}:rock`, label: under.label, kind: 'rock', evidence: under.evidence, source: under.source, ref: `${under.ref}. ${under.note}`, pattern: 'pecked' }, k = cave(under.cave, edge);
+      for (const g of k.rock) rock.add(g, boulder, own);
+      for (const g of k.carved) rock.add(g, () => scale3(GRANITE, 0.86), { ...own, key: `llaqta:monument:${under.id}:carved`, label: 'Stepped stones carved from the living rock' });
+    }
     for (const s of m.mounds ?? []) rock.add(mound(s), boulder, { ...bed, key: `llaqta:monument-altar:${m.id}`, label: 'Carved rock inside the Torreón', ref: 'Its steps and planes from the 2009 laser scan, at 20 cm', pattern: 'pecked' });
   }
   console.log(`llaqta monuments: ${list.length}, ${stones} stones`);

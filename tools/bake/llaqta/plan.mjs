@@ -19,7 +19,7 @@ import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from 
 const SNAP = 1.2; // m: a traced line this near a ring, and along it, is the ring's own wall
 const REACH = 2.5; // m: a loose end this near a ring runs on to it
 const COS = Math.cos((20 * Math.PI) / 180);
-const PLANNED = new Set(['plan', 'seam']);
+const PLANNED = new Set(['plan', 'seam', 'open']);
 const xz = ([x, z]) => ({ x, z });
 const dist = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 
@@ -31,7 +31,7 @@ export function loadPlans(dir = `${SITE_DATA}/plan`) {
     const line = (name, l, closed) => {
       const pts = l.points.map(xz);
       if (closed) pts.push({ ...pts[0] });
-      return { key: key(name), pts, seen: l.seen, batter: l.batter ?? null };
+      return { key: key(name), pts, seen: l.seen, open: l.open ?? [], batter: l.batter ?? null };
     };
     return {
       sector: d.sector, label: d.label, source: d.source, ring: d.ring.points.map(xz),
@@ -125,8 +125,9 @@ export function splicePlans(N, plans) {
       const to = hit !== null ? { x: p.x + dir.x * hit, z: p.z + dir.z * hit } : { x: R[n.k - 1].x + (R[n.k].x - R[n.k - 1].x) * n.t, z: R[n.k - 1].z + (R[n.k].z - R[n.k - 1].z) * n.t };
       for (const t of e.tags) extra.push({ pts: (t.fwd ? e.b : e.a) === i ? [p, to] : [to, p], tag: t.tag });
     }
-    // The plan's lines, segment by segment: 'plan' where a wall stands, 'seam' where the scan shows none.
-    const own = plan.lines.flatMap((l) => l.pts.slice(1).map((q, i) => ({ pts: [l.pts[i], q], tag: { key: l.key, cls: l.seen[i] == null ? 'seam' : 'plan', batter: l.batter?.[i] ?? null } })));
+    // The plan's lines, segment by segment: 'plan' where a wall stands, 'seam' where the scan shows none,
+    // 'open' where none may be built though the levels differ (a monument's rock stands there, with a cave under it).
+    const own = plan.lines.flatMap((l) => l.pts.slice(1).map((q, i) => ({ pts: [l.pts[i], q], tag: { key: l.key, cls: l.open.includes(i) ? 'open' : l.seen[i] == null ? 'seam' : 'plan', batter: l.batter?.[i] ?? null } })));
     G = nodeLines([...lines, ...extra, ...own], 0.02);
     ({ V, E } = G);
   }

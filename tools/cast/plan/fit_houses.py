@@ -86,7 +86,9 @@ for st in K.get('stairs', []):
         if len(keep) >= 2:
             if len(keep) < len(prof): print(f"  stair {st['name']}: {len(prof)-len(keep)} of {len(prof)} readings break the climb, dropped")
             prof = keep
-    if 'head' in st: prof = [q for q in prof if q[0] < L[-1]-.55]; prof += [[round(float(L[-1])-.5, 2), prof[-1][1]], [round(float(L[-1]), 2), st['head']]] # the last steps up to the face it reaches
+    if 'foot' in st: prof = [[0., st['foot']]] # a flight the scan does not see, climbing evenly
+    if 'foot' in st: prof += [[round(float(L[-1]), 2), st['head']]]
+    elif 'head' in st: prof = [q for q in prof if q[0] < L[-1]-.55]; prof += [[round(float(L[-1])-.5, 2), prof[-1][1]], [round(float(L[-1]), 2), st['head']]] # the last steps up to the face it reaches
     o = dict(name=st['name'], points=p.tolist(), width=st['width'], against=st.get('against'), profile=prof, note=st.get('note')); out['stairs'].append(o)
     print(f"  stair {st['name']}: {L[-1]:.1f} m, {prof[0]} .. {prof[-1]}")
 # Bare rock beside a line: the lowest scanned surface on a grid along it (rows along the line, columns across from
