@@ -32,7 +32,7 @@ export const MP_BUILDINGS = {
     eave: p('Wall height to the eave', 2.5, 'm', 'inferred', 'puelles2020',
       'Puelles (Table 1) measured 2.50 m on the wayrana and 2.00 m on a qolqa, against 4.05 m on the Principal Temple. Taken for the houses, whose own heights the sources read do not give.'),
     masonry: p('Masonry of the houses', 'granite fieldstone, split and roughly coursed, in clay mortar', '', 'sourced', 'puelles2020',
-      'Puelles (Tomo I p. 418) calls the walls of the lower urban sector "cellular polygonal masonry with mortar"; the stone is the granite of the site\'s boulder field and quarry waste (Astete, Tomo I pp. 316, 321). The faces take the terraces\' granite (MP_TERRACES albedo.granite, measured) and the shader\'s granite pattern.'),
+      'Puelles (Tomo I p. 418) calls the walls of the lower urban sector "cellular polygonal masonry with mortar"; the stone is the granite of the site\'s boulder field and quarry waste (Astete, Tomo I pp. 316, 321). The faces take the terraces\' granite (MP_TERRACES albedo.granite, measured) and the house stonework\'s stone map (MP_MASONRY).'),
     foot: p('Foot of the walls darkened by splashed soil: height and albedo', [0.4, [0.12, 0.10, 0.08]], 'm, linear RGB', 'choice', null,
       'Rain splashes the soil of the pad up the stone; the colour lies between the granite and the trodden earth.'),
     plaster: p('Interior plaster, albedo', [0.21, 0.15, 0.085], 'linear RGB', 'inferred', 'gibaja2020',

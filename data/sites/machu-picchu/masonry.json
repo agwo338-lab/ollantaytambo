@@ -1,0 +1,109 @@
+{
+ "note": "Where the walls of Machu Picchu are fitted blocks below (tools/bake/masonry.mjs): ring in scene x, z; top: how high the blocks reach, m a.s.l. Only what the sources name.",
+ "areas": [
+  {
+   "name": "house on the hill",
+   "ring": [
+    [
+     69.06,
+     -30.26
+    ],
+    [
+     78.5,
+     -35.64
+    ],
+    [
+     82.07,
+     -29.41
+    ],
+    [
+     72.64,
+     -24.01
+    ]
+   ],
+   "kind": "fitted",
+   "top": 2448.9,
+   "evidence": "sourced",
+   "source": "commonsMasonry",
+   "ref": "IH2: the lower third of the house's walls in large polygonal blocks fitted close, smaller stones above. Height read by eye: 1.2 m above the house's floor (2447.7 m)."
+  },
+  {
+   "name": "main gate",
+   "ring": [
+    [
+     49,
+     151
+    ],
+    [
+     64,
+     151
+    ],
+    [
+     64,
+     166
+    ],
+    [
+     49,
+     166
+    ]
+   ],
+   "kind": "fitted",
+   "top": 2468.5,
+   "evidence": "sourced",
+   "source": "commonsMasonry",
+   "ref": "MG1 and MG2: large dressed blocks in the jambs and the wall beside them up to about the lintel, rough stones above. Read by eye as 2.4 m above the trail at the gate (2466.1 m)."
+  },
+  {
+   "name": "Group of the Mortars",
+   "ring": [
+    [
+     84,
+     -24
+    ],
+    [
+     119,
+     -24
+    ],
+    [
+     119,
+     12
+    ],
+    [
+     84,
+     12
+    ]
+   ],
+   "kind": "fitted",
+   "top": 2434.5,
+   "evidence": "inferred",
+   "source": "puelles2020",
+   "ref": "Puelles, Tomo I p. 418: 'cellular polygonal masonry with mortar' in the lower urban sector, the Mortars and the Three Doorways. The source says neither how high nor which walls: fitted blocks to 1.2 m above the floor (2433.3 m), as on the house on the hill, on the houses round the outline OpenStreetMap names Grupo de los morteros (MP228)."
+  },
+  {
+   "name": "Three Doorways",
+   "ring": [
+    [
+     64.42,
+     -65.07
+    ],
+    [
+     73.06,
+     -68.63
+    ],
+    [
+     67.5,
+     -82.14
+    ],
+    [
+     58.88,
+     -78.59
+    ]
+   ],
+   "kind": "fitted",
+   "top": 2448.25,
+   "evidence": "inferred",
+   "source": "puelles2020",
+   "ref": "Puelles, Tomo I p. 418, as for the Mortars, on the outline OpenStreetMap names Grupo de las Tres Portadas: fitted blocks to 1.2 m above its floor (2447.05 m) (MP228)."
+  }
+ ]
+}
