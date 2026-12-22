@@ -16,6 +16,16 @@ excavation of it has been published.[^bastante][^quispecusi]
 
 ## Course
 
+The approach from Ollantaytambo followed the left bank of the Urubamba. The
+road crossed the river below the town on a bridge with a pier in midstream
+and led down the valley to Patallaqta and Machu Picchu.[^protzen] In 1865
+Ephraim George Squier crossed a bridge of braided cables on the Inca pier and
+followed the road along a shelf at the foot of the mountain, partly cut in
+the rock and partly on a wall built up from the water's edge, to a spur with two
+towers half a league on.[^squier] Its line farther down has not been
+published. Below Salapunku no road led through the canyon until about
+1895.[^bingham]
+
 From Piscacucho the trail follows the left bank of the Urubamba past
 Salapunku to the settlement of Patallaqta, where a second
 approach from Km 88 joins it over a bridge. It then climbs to Wayllabamba
@@ -26,6 +36,14 @@ Sayacmarca and Phuyupatamarka, descends more than a thousand metres to
 Wiñay Wayna, and keeps to the mountainside above the Urubamba gorge to the
 pass of Intipunku, from which the road descends some 200 m to the city's
 upper gate. The distance from Piscacucho to the gate is about 33 km.[^osm]
+
+The road that Fejos surveyed in 1940 took a different way north of
+Phuyupatamarka. It kept to the eastern side of the ridge, crossed it above
+Intipata and ran along the side of Machu Picchu mountain, where it was lost
+among landslides and cliffs. He found no Inca road to Intipata, though he
+thought there had been one, and a road out of Wiñay Wayna in its
+direction.[^fejos33] The stairs by which walkers now descend from
+Phuyupatamarka do not appear in his account.
 
 Two other roads reached the llaqta from the west and north. A branch road
 runs along the steep fault face west of the city on a built stone facing;
@@ -57,35 +75,44 @@ about 1 m.[^quispecusi]
 
 ## In the model
 
-The trail's line is OpenStreetMap's route relation 15703494, without its
-modern members and without the descent from the gate to the river.[^osm]
-Round the llaqta, where the terrain is drawn at 7.5 m, the last 3 km of the
-trail through Intipunku to the gate, the Inca bridge road and the Huayna
-Picchu stair are built in full. Each follows its traced line on a profile of
-flights of one gradient: a paved slope where the flight is gentle, a stair
-of even 0.20 m risers where it is steep, a level landing at each sharp turn.
-The road keeps its uphill edge at the hillside's level and stands on a
-battered retaining wall of coursed granite fieldstone on the downhill side,
-mostly 1 to 3 m high and nowhere much over 5 m. Where it crosses a gully the
-line turns a little way up into the gully's head and the road steps down to
-its floor and up again, over a culvert in the wall, rather than bridging the
-hollow on a high fill. The ground along it is cut into a bench with a bank
-above and a fill below. Where the elevation model and a traced line disagree by
-more than the road can absorb, the line is moved across the slope onto the
-ground's own line, by up to about 70 m below Intipunku on the Wiñay Wayna side; on
-Huayna Picchu, whose faces the terrain steepens to the peak's surveyed
-height, the stair climbs in switchbacks at about 45°. The terrain does not
-resolve the cliff the bridge road runs along; at the log crossing the road
-is level, and three logs span a 6 m gap over a slot 3 m deep, faced in
-granite at its ends and on the cliff side and open downhill. Intipunku's
-gate structure is not built. Farther out, over the terrain drawn at 30 and
-45 m, the trail is a strip of its tread with a worn verge, lit with the
-ground beneath it; the tunnel is not shown. Values and their sources are
-listed in the [model parameters](../model/model-parameters.md).
+The roads are built in full from the town of Ollantaytambo to the gate of
+Machu Picchu, some 46 km, with 9 km of branches. Where an Inca road is attested the line is
+OpenStreetMap's, moved by up to about 70 m onto the model's ground: a
+computed line of least cost, which weighs gradient, the slope across the
+road, sheer faces and the distance from the traced line.[^osm] The upper road
+along the ridge follows Fejos's map. The left-bank road between
+Ollantaytambo and Piscacucho and the road from the town to its bridge are
+computed between their known points and marked as inferred. The approach of
+present-day walkers over the footbridge at Piscacucho is left out.
+
+Each road runs on a profile of stretches of one gradient. Gentle stretches are
+paved with split granite in the high and forested country and are of trodden
+earth in the dry valley; steep ones are stairs with risers of 0.20 m and a
+stone channel on the uphill side. The road is not cut into the slope by more
+than 0.4 m but stands on a nearly vertical dry-stone wall on the downhill
+side, mostly 1 to 3 m high and at most about 7 m. It crosses gullies and
+streams on short walled fills with a culvert at the floor. On Huayna Picchu, whose faces the
+model derives from coarse elevation data, the stair still falls and climbs
+where the real one does not. At the Inca bridge three logs span a gap of 6 m in
+the road's stone facing.
+
+The bridge at Ollantaytambo is a suspension bridge of two spans over a stone
+pier, after Squier's description: a floor 1.2 m wide on cables of braided
+withes, with two side cables laced to it. The two spans are about 28 m each,
+as the banks of the elevation model give them; Protzen puts the pier 20 to
+30 m from each bank, Squier's spans measured about 12 m.[^protzen][^squier]
+The Kusichaka is crossed on logs at two places. The crossing of the Urubamba near Km
+88, the tunnel below Phuyupatamarka and the gate structure of Intipunku are
+not built. Values and their sources are listed in the
+[model parameters](../model/model-parameters.md).
 
 ## References
 
 [^fejos]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund, pp. 54–57.
+[^fejos33]: Fejos (1944), pp. 33, 49, 56, Fig. 2.
+[^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo*, chapter 1. Lima: Fondo Editorial PUCP.
+[^squier]: Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers, pp. 505–508.
+[^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*, chapter X. Boston: Houghton Mifflin.
 [^quispecusi]: Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura.
 [^bastante]: Bastante, José M. et al. (2020). In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vols. I and II. Lima: Ministerio de Cultura.
 [^wright]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–337.

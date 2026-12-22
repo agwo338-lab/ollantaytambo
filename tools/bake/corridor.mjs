@@ -263,7 +263,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       return null;
     };
     const clsAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
-    const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? hf.heightAt(x, z); }, LOD, group: 'terrain', name: 'corridor-road', tiles: edges.map((e) => e.tile), planOnly: only === 'plan' });
+    const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? hf.heightAt(x, z); }, LOD, name: 'corridor-road', tiles: edges.map((e) => e.tile), planOnly: only === 'plan' });
     if (only === 'plan' || only === 'roads') return { roads };
     roadParts = roads.parts;
     const D = drape({

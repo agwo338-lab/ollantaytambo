@@ -173,6 +173,7 @@ const GROUPS = [
   { name: 'terrain', required: true },
   { name: 'town', required: true },
   { name: 'vegetation', required: false },
+  { name: 'roads', required: false, wide: true }, // over the whole tile or corridor, not only the site's near region: streamed by the distance from that
   { name: 'life', required: false },
 ];
 const GROUND_STEP = [0.02, 0.02, 0.02];
@@ -972,7 +973,7 @@ async function bakeMoment(MOMENT) {
     const size = statSync(`baked/${file}`).size;
     console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles, ${stats.triangles} triangles`
       + (stats.lodTriangles ? ` (+${stats.lodTriangles} in simplified levels)` : '') + (stats.floatTiles ? ` (${stats.floatTiles} unquantized)` : ''));
-    files.push({ name: group.name, file, required: group.required, bytes: size });
+    files.push({ name: group.name, file, required: group.required, ...(group.wide ? { wide: true } : {}), bytes: size });
   }
   return {
     id: MOMENT.id,

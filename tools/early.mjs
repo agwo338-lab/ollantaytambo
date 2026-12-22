@@ -40,7 +40,7 @@ export function earlyPlugin() {
           const region = regionOf(id), home = manifestOf(id), corridor = region && manifestOf(region.id);
           if (!home) continue;
           // As createWorld does (src/world.js): the site's required groups and the corridor.
-          const groups = [...home.moments[0].groups.filter((g) => g.required), ...(corridor?.moments[0].groups ?? [])];
+          const groups = [...home.moments[0].groups.filter((g) => g.required), ...(corridor?.moments[0].groups ?? []).filter((g) => g.required)];
           sites[id] = {
             files: groups.map((g) => [asset(`baked/${g.file}`), g.bytes]),
             modules: (region ? [...region.members, region.id] : [id]).map((m) => files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith(`/baked/${folderOf(m)}/manifest.json`))?.fileName).filter(Boolean),

@@ -234,14 +234,17 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         vec2 d = world.xz - cameraPosition.xz;
         world.y -= dot(d, d) * curvature;
+        #ifdef DECAL
+        // Near by the road itself is drawn (tools/bake/road.mjs), and the strip under it sinks into the ground.
+        world.y -= 3.0 * (1.0 - smoothstep(60.0, 150.0, length(vRel)));
+        #endif
         vec4 mv = viewMatrix * world;
         #ifdef DECAL
         // A strip draped on the terrain (tools/bake/drape.mjs): far off drawn
         // 2 mm a metre of distance nearer the camera, along the line of sight
         // (the same pixel), so it stays on top of the terrain's simplified
-        // levels. Near by the road itself is drawn (tools/bake/road.mjs), and
-        // the strip under it drops behind the ground.
-        mv.xyz *= 1.0 + 0.02 * (1.0 - smoothstep(60.0, 150.0, -mv.z)) - 0.002 * smoothstep(80.0, 600.0, -mv.z);
+        // levels.
+        mv.xyz *= 1.0 - 0.002 * smoothstep(80.0, 600.0, -mv.z);
         #endif
         vDepth = -mv.z;
         gl_Position = projectionMatrix * mv;
@@ -1161,7 +1164,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         #endif
         #elif SURFACE > 0
-        if (pattern != 1 && pattern != 8) {
+        if (pattern != 1) {
           // The face's normal from the screen derivatives (faces are flat),
           // taken on camera-relative positions: at 2,850 m the absolute ones
           // carry too few bits and the normal would jitter per pixel.

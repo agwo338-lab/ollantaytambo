@@ -73,7 +73,7 @@ function roadEntries(byKey) {
       ref: `${FEJOS}: stairs part built, part cut in the rock; flights where the elevation model's slope needs them, each of even risers (src/shared/params/roads.js)` },
     rockStep: { key: 'roads:rock-steps', label: 'Steps cut in the granite', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'terrace',
       ref: `${FEJOS}: stairs part cut in the rock, and outcrops cut down to the road's surface; here where the near terrain is rock` },
-    drain: { key: 'roads:drain', label: 'Drain channel beside the steps', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'pecked',
+    drain: { key: 'roads:drain', label: 'Drain channel beside the steps', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'road',
       ref: `${FEJOS}: staircases carry a small drain channel beside them` },
     wall: { key: 'roads:wall', label: 'Retaining wall of the Inca road', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'terrace',
       ref: `${FEJOS}: mountainside roads built up on the outer side with a well-built wall, 8 m or more high on the steepest ground; heights here from the elevation model, the masonry the granite fieldstone of the llaqta's terraces` },
@@ -100,7 +100,7 @@ function roadEntries(byKey) {
 }
 
 /** The roads' parts from their plan: the bed and steps, the walls, the wood and fibre; with a line in the log for each road. */
-function builtParts(plan, { ground, nat, entry, LOD, bridges = [], group = 'town', name = 'road' }) {
+function builtParts(plan, { ground, nat, entry, LOD, bridges = [], name = 'road' }) {
   let seed = 1520;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const { paving, walls, timber } = buildRoads(plan, { ground, nat, rand, entry });
@@ -110,7 +110,7 @@ function builtParts(plan, { ground, nat, entry, LOD, bridges = [], group = 'town
     console.log(`${r.name}: ${r.L.toFixed(0)} m (moved up to ${r.moved.toFixed(0)} m across, bent up to ${r.bent.toFixed(1)} m into gullies), ${p.risers.length} steps in ${stairs.length} flights, ${p.corners.length} landings, walls ${r.stats.wallLength.toFixed(0)} m (up to ${r.stats.maxWall.toFixed(1)} m at ${r.stats.maxWallAt.toFixed(0)}), ${r.stats.culverts} culvert mouths`);
   }
   // Lean meshes on long tiles: full detail to 45 m, then the town's levels.
-  const common = { article: ARTICLE, group, tile: 120, step: [0.01, 0.01, 0.01], lod: (LOD.town ?? []).filter((l) => l.far >= 45) };
+  const common = { article: ARTICLE, group: 'roads', tile: 120, step: [0.01, 0.01, 0.01], lod: (LOD.town ?? []).filter((l) => l.far >= 45) };
   const P = paving.part(), W = walls.part(), T = gather(timber);
   return [
     P && { name: `${name}-paving`, label: 'Inca roads', evidence: 'inferred', ...P, surface: 'stone', collide: 'ground', footprint: 0.2, bias: 0.03, sky: 1 / 4, ...common },
@@ -135,7 +135,7 @@ function edgeLevel(nat, p, tile, hw) {
  * @param tiles the tiles ({ x0, x1, z0, z1 }) a road may end at the edge of
  * @returns { plan, nat, parts, lines } — lines: the features drawn, for the draped strip
  */
-export function benchRoads({ ground, LOD, group, name, tiles = [], planOnly = false }) {
+export function benchRoads({ ground, LOD, name, tiles = [], planOnly = false }) {
   const F = loadFeatures().byKind('path').filter((f) => [ROAD_LAYER, 'inca-bridges'].includes(f.layer)), byKey = new Map(F.map((f) => [f.key, f]));
   const spans = F.filter((f) => f.attr('structure') === 'bridge'), lines = F.filter((f) => !f.attr('structure'));
   const entry = roadEntries(byKey);
@@ -185,7 +185,7 @@ export function benchRoads({ ground, LOD, group, name, tiles = [], planOnly = fa
       streams: crossings(points), y0: endLevel, y1: endLevel, paved: paving(byKey) }));
   });
   const plan = planRoads({ roads: specs, nat: ground });
-  const parts = planOnly ? [] : builtParts(plan, { ground, nat: ground, entry, LOD, group, name, bridges: spans.map((f) => ({ f, deck: decks.get(f.key) })) });
+  const parts = planOnly ? [] : builtParts(plan, { ground, nat: ground, entry, LOD, name, bridges: spans.map((f) => ({ f, deck: decks.get(f.key) })) });
   return { plan, nat: ground, parts, lines: lines.map((f) => ({ points: f.points, key: f.key, tread: paving(byKey)(f.key) ? GRANITE : EARTH })) };
 }
 

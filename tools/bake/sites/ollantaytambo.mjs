@@ -78,7 +78,7 @@ export function siteParts({ LOD, only = null }) {
   // The road over the bridge and down the left bank, on the ground as it is drawn.
   const t = loadTerrain(), span = (t.meta.size - 1) * t.meta.spacing;
   const drawn = (x, z) => (x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1 ? nearHeightAt(x, z) : t.hf.heightAt(x, z));
-  const roads = benchRoads({ ground: drawn, LOD, group: 'town', name: 'road', planOnly: only === 'plan',
+  const roads = benchRoads({ ground: drawn, LOD, name: 'road', planOnly: only === 'plan',
     tiles: [{ x0: t.meta.originX, x1: t.meta.originX + span, z0: t.meta.originZ, z1: t.meta.originZ + span }] });
   if (only) return { roads };
   const anchors = [];

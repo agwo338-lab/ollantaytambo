@@ -200,16 +200,17 @@ and no trees are modelled yet, so the canopy surface stands for the forest.
 A second model of the Machu Picchu tile, offered for comparison, replaces
 the baked meshes of the open ground with images held in a pyramid of
 tiles, each 128 × 128 points, the points of level *k* 2<sup>*k*</sup> m
-apart. Heights are stored every metre within 16 m of the Inca roads, every
-2 m within 250 m of the roads and the llaqta, every 4 m over a box from the
+apart. Heights are stored every metre within 16 m of the Inca roads over the
+whole tile, every 2 m within 250 m of the roads and the llaqta (40 m of the
+roads farther out), every 4 m over a box from the
 llaqta and the river loop south to Wiñay Wayna, and every 8 m over the
 whole tile, with coarser levels filtered from these. Each level is blended
 into the next coarser one near its edge, so the two agree where one ends.
 Beside the heights the tiles hold the ground's albedo and soil cover, the
 sky and once-reflected light traced at points every 8 m over the box and
 32 m beyond it, and the sun's shadow as a field of signed distances to its
-edge, traced on two meshes of the same ground (4 m, refined to 1 m along the
-roads, and 16 m beyond the box) against which the buildings are also lit.
+edge, traced on two meshes of the same ground (4 m in the box and 16 m beyond
+it, both refined to 1 m along the roads) against which the buildings are also lit.
 
 The surface model records the top of the cloud forest rather than the
 ground beneath it: where canopy cover exceeds half, the median error of

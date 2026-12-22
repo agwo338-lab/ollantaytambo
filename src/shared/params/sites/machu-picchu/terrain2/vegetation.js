@@ -31,6 +31,8 @@ export const MP_VEGETATION = {
     walls: c('Ground cleared round the works: the llaqta\'s faces and stairs, and each traced terrace wall', 5, 'm', 'A terrace\'s tread in front of its wall and the wall\'s foot.'),
     road: c('Ground cleared beyond an Inca road\'s tread and verge, and the margin of regrowth beyond it', [1.5, 6], 'm',
       'The roads were kept open; their margin regrows as at the llaqta\'s edge, so the forest\'s crowns can close over a narrow trail.'),
+    litter: c('Cover of the crowns that reach over a road\'s cleared verge in the forest', 0.25, '',
+      'The verge has no trees of its own, but leaf litter, moss and part of the shade of those beside it. The most that keeps the far canopy from closing over the road (the viewer raises the ground into the canopy from 0.25 on).'),
     marginHeight: c('Height of the regrowth in the cut margin, relative to the canopy', 0.45, '',
       'Coppiced regrowth and small trees of the edge (Melastomataceae, Hedyosmum, Myrsine) under bamboo, 6–9 m against a 17–20 m canopy.'),
     scrub: c('Height of scrub', 3, 'm', 'WorldCover\'s shrubland on the tile: burnt and grazed slopes high up.'),

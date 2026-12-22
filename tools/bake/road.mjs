@@ -64,6 +64,7 @@ const TIMBER = [0.11, 0.075, 0.045];
 // stones' coordinates start again only a whole tile away.
 const [TILE_S, TILE_V] = values(MP_MASONRY).map.size;
 const FAR = 65535, U = (m) => Math.min(FAR, Math.max(0, Math.round(m / S_UNIT)));
+const HEAP = 1.42; // m: the diagonal of the ground's finest cell
 const TOP = 0.03; // m: the surface over the road's level
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -588,11 +589,13 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
           gapY = Math.min(gapY, Math.min(nat(x, z), r.slot.floor));
           continue;
         }
-        if (ad <= r.hw) {
+        const walled = r.walls[sgn](s);
+        // (Beside a wall the ground under the paving stays down as well: between a node of it at the road's level and
+        // the next one out on the hillside, the ground's triangles would stand as heaped earth in the wall's face.)
+        if (ad <= r.hw && !(walled && ad > r.hw + WALL - HEAP)) {
           tread = Math.max(tread, stairs(s) ? tr(s) - R - 0.06 : y - 0.04);
           continue;
         }
-        const walled = r.walls[sgn](s);
         // Under a wall the ground falls to the hillside at once: the wall's
         // body hides the step, and no slope of earth stands in its face.
         if (walled && ad <= r.hw + WALL) { wallY = Math.max(wallY, Math.min(y - 0.06, nat(x, z) - 0.35)); continue; }
