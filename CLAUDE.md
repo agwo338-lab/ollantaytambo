@@ -50,7 +50,13 @@ layout.
   after a local edit, is swept cell by cell like any part). The viewer
   (`src/world.js`) loads the corridor and every member's terrain at the
   start, streams a member's other groups within 3 km of its near region (one
-  group at a time) and disposes of them beyond 6 km; the active site (the
+  group at a time; earlier in fast flight, the files fetched ahead) and
+  disposes of them beyond 6 km. Nothing of that may block a frame: an
+  arriving group is set up in 4 ms slices, its images and bounds trees in
+  workers, its uploads and the minimap's redraw a few megabytes a frame, and
+  every shader variant is compiled at the start and kept
+  (`src/render/programs.js`; add a new surface to `VARIANTS`); check with
+  `tools/review/arrive.mjs`; the active site (the
   tile under the camera) drives the name, labels, Q fallback, minimap and
   readout. The baked material lowers every vertex by the Earth's curvature
   (with refraction, `src/shared/params/earth.js`) relative to the camera;

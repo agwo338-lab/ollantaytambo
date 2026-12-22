@@ -15,6 +15,7 @@ import { bakeDir, memberTile, regionBox, regionOf, SITE, SITES, siteFrame, TERRA
 import { createHorizon } from './render/horizon.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { loadStones, stonesPending } from './render/stoneMap.js';
+import { redTexture } from './render/redMaps.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
 import { createTerrain2 } from './terrain2/index.js';
@@ -31,7 +32,17 @@ const earth = values(EARTH);
 export const CURVATURE = (1 - earth.refraction) / (2 * earth.radius);
 
 const LOAD_WITHIN = 3000; // m from a site's near region
+// Coming fast, it starts so many seconds of flight ahead, at most at LOAD_MOST.
+const LOAD_AHEAD = 12;
+const LOAD_MOST = 8000;
 const UNLOAD_BEYOND = 6000;
+// Once the camera is this far outside every site (m), the files of the others
+// are fetched, so that they are at hand when their turn comes.
+const FETCH_OUTSIDE = 400;
+// A group arriving in flight is set up in slices of so many ms, and one let
+// go gives back so many buffers' worth of tiles a frame.
+const SLICE = 4;
+const RELEASE = 40;
 // Small objects (the life layer) are drawn only near the camera: beyond this
 // they cover a pixel or two. Tiles are hidden by the distance to their bounds.
 // Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
@@ -40,6 +51,22 @@ const CULL_DISTANCE = { life: 90, vegetation: 4000 };
 // Terrain v2's forest (src/terrain2/vegetation/); ?t2veg=0 leaves it out, ground included.
 const T2_VEGETATION = typeof location === 'undefined' || new URLSearchParams(location.search).get('t2veg') !== '0';
 function releaseArray() { this.array = null; }
+// The materials the bakes use (surface, shadow texture, decal), so that every
+// site's shader programs exist before it is reached (src/render/programs.js).
+// One missing here is compiled when its group arrives.
+const VARIANTS = [['earth', 'top'], ['soil', 'top'], ['soil'], [null, 'top'], [null], [null, null, true],
+  ['stone', 'uv'], ['stone'], ['plaster', 'uv'], ['thatch', 'uv'], ['thatch']];
+/** Lets go of the main thread when a slice of `ms` is over: `const p = pause(); if (p) await p`. */
+function slices(ms) {
+  let from = performance.now();
+  return () => (performance.now() - from < ms ? null : new Promise((resolve) => setTimeout(() => { from = performance.now(); resolve(); })));
+}
+/** Takes the members of `gone` out of the array, in place. */
+function without(list, gone, of = (x) => x) {
+  let k = 0;
+  for (const x of list) if (!gone.has(of(x))) list[k++] = x;
+  list.length = k;
+}
 
 /**
  * @param scene the THREE.Scene to add to
@@ -47,9 +74,9 @@ function releaseArray() { this.array = null; }
  * @param buildBVH (geometry) => Promise, bounds trees built off the main thread
  * @param fogRange the haze's visual range, m (the colour is the home site's horizon)
  * @param wanted the moment asked for (?moment=), else each scene's first
- * @param prepare optional (group) => Promise, called with one stand-in mesh per
- *   material of a streamed group before its tiles are drawn (the viewer
- *   compiles their shader programs there)
+ * @param prepare optional ([{ material, attributes: { name: size } }]) => Promise,
+ *   called with the materials of a streamed group before its tiles are drawn
+ *   (the viewer compiles their shader programs there)
  */
 export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
@@ -147,23 +174,29 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   // collide: 'ground' meshes carry the player; 'solid' ones also block
   // sideways movement. Every full-detail tile gets a bounds tree, built in
   // workers; ground and buildings join collision once theirs is ready.
-  // A group streamed in while the player moves joins the scene with its tiles
+  // A group streamed in while the player moves is set up a few milliseconds
+  // at a time (SLICE), then joins the scene with its tiles
   // held back (`pending`); the viewer lets them be drawn a few megabytes a
   // frame (world.pending), so their upload to the GPU does not land in one
   // frame. The first load shows everything at once, behind the loading card.
-  function addGroup(rec, gltf, entry, streamed) {
+  async function addGroup(rec, gltf, entry, streamed) {
+    const pause = streamed ? slices(SLICE) : () => null;
     const group = entry.def.name;
     const root = gltf.scene;
     root.name = `${rec.id}/${group}`;
     // The scene is static: compute its matrices once.
     root.traverse((o) => { o.matrixAutoUpdate = false; o.updateMatrix(); });
+    root.visible = false; // until every tile is set up
     rec.root.add(root);
     root.updateMatrixWorld(true);
     entry.root = root;
+    const meshes = [];
+    root.traverse((o) => { if (o.isMesh) meshes.push(o); });
     const ready = [];
     const counted = new Set(), held = [];
-    root.traverse((o) => {
-      if (!o.isMesh) return;
+    for (const o of meshes) {
+      const p = pause();
+      if (p) await p;
       for (const [stored, name] of [['irradiance', 'irradiance'], ['feature', 'feature'], ['sunuv', 'sunUv'], ['cover', 'cover'], ['slope', 'slope'], ['facing', 'facing']]) {
         // Simplified levels share the tile's attributes, already renamed.
         if (!o.geometry.getAttribute(`_${stored}`)) continue;
@@ -207,33 +240,31 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         }
       }
       // Simplified levels are only drawn; collision and picking use the tile.
-      if (lod > 0) return;
+      if (lod > 0) continue;
       const collide = o.userData.collide;
       ready.push(buildBVH(o.geometry).then(() => {
-        if (entry.state !== 'loaded') return; // unloaded meanwhile
+        if (entry.root !== root) return; // unloaded meanwhile
         pickables.push(o);
         if (collide) colliders.push(o);
         if (collide === 'solid') solids.push({ o, centre: t.centre, radius: t.radius });
       }));
-    });
+    }
     for (const id of entry.tiles) { const t = tiles.get(id); t.levels = t.levels.filter(Boolean); }
+    root.visible = true;
+    entry.state = 'loaded';
     if (held.length) {
-      // Compile the group's shader programs first (in parallel where the
-      // browser can), on one stand-in mesh per material, then release the
-      // tiles to the viewer.
-      const reps = new THREE.Group();
-      const seen = new Set();
+      // The group's shader programs first, then its shadow textures, one at a
+      // time (a sun atlas can be 4096 × 3000 texels), then the tiles.
+      const variants = new Map(), maps = new Set();
       for (const o of entry.meshes) {
-        if (seen.has(o.material)) continue;
-        seen.add(o.material);
-        reps.add(new THREE.Mesh(o.geometry, o.material));
+        if (variants.has(o.material)) continue;
+        variants.set(o.material, Object.fromEntries(Object.entries(o.geometry.attributes).map(([name, a]) => [name, a.itemSize])));
+        const texture = o.material.uniforms.sunMap.value;
+        if (texture?.image?.width > 1) maps.add(texture);
       }
-      // The group's shadow textures go first, one at a time (a sun atlas can
-      // be 4096 × 3000 texels, 50 MB to upload).
-      const maps = [...seen].map((m) => m.uniforms.sunMap.value).filter((t) => t?.image?.width)
-        .map((texture) => ({ texture, bytes: texture.image.width * texture.image.height * 4 }));
-      Promise.resolve(prepare?.(reps)).catch((e) => console.warn('prepare', e)).then(() => {
-        if (entry.state === 'loaded') world.pending.push(...maps, ...held);
+      Promise.resolve(prepare?.([...variants].map(([material, attributes]) => ({ material, attributes })))).catch((e) => console.warn('prepare', e)).then(() => {
+        if (entry.root !== root) return;
+        world.pending.push(...[...maps].map((texture) => ({ texture, bytes: texture.image.width * texture.image.height })), ...held);
       });
     }
     return Promise.all(ready);
@@ -243,11 +274,27 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     const entry = rec.groups.get(name);
     if (!entry || entry.state !== 'idle') return;
     entry.state = 'loading';
-    const gltf = await loader.loadAsync(sceneUrls[`../baked/${entry.def.file}`], progress);
     const streamed = !progress;
-    entry.state = 'loaded';
+    const bytes = await entry.bytes; // fetched ahead (null if that failed)
+    entry.bytes = null;
+    const gltf = bytes ? await loader.parseAsync(bytes, '') : await loader.loadAsync(sceneUrls[`../baked/${entry.def.file}`], progress);
+    if (streamed) {
+      // The shadow images' one channel, taken out in a worker.
+      const maps = new Map();
+      gltf.scene.traverse((o) => { if (o.material?.map) maps.set(o.material.map, null); });
+      await Promise.all([...maps.keys()].map(async (map) => maps.set(map, await redTexture(map))));
+      gltf.scene.traverse((o) => { if (o.material?.map && maps.has(o.material.map)) o.material.map = maps.get(o.material.map); });
+    }
     await addGroup(rec, gltf, entry, streamed);
     world.changed = true;
+  }
+
+  // The files of a site the camera may be on its way to.
+  function fetchAhead(rec) {
+    for (const [name, entry] of rec.groups) {
+      if (name === 'terrain' || entry.state !== 'idle' || entry.bytes || queue.some((q) => q.rec === rec && q.name === name)) continue;
+      entry.bytes = fetch(sceneUrls[`../baked/${entry.def.file}`], { priority: 'low' }).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    }
   }
 
   function unloadGroup(rec, name) {
@@ -256,15 +303,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     entry.state = 'idle';
     rec.root.remove(entry.root);
     const gone = new Set(entry.meshes);
-    for (const list of [colliders, pickables]) {
-      for (let i = list.length - 1; i >= 0; i--) if (gone.has(list[i])) list.splice(i, 1);
-    }
-    for (let i = solids.length - 1; i >= 0; i--) if (gone.has(solids[i].o)) solids.splice(i, 1);
+    without(colliders, gone);
+    without(pickables, gone);
+    without(solids, gone, (s) => s.o);
     const goneTiles = new Set(entry.tiles.map((id) => tiles.get(id)));
     const goneMaps = new Set(entry.own.map((key) => rec.materials.get(key)?.uniforms.sunMap.value));
     world.pending = world.pending.filter((t) => !goneTiles.has(t) && !goneMaps.has(t.texture));
     for (const id of entry.tiles) tiles.delete(id);
-    for (const o of entry.meshes) { o.geometry.boundsTree = null; o.geometry.dispose(); }
+    for (const o of entry.meshes) { o.userData.gone = true; o.geometry.boundsTree = null; released.push(o.geometry); }
     // Materials made for this group's parts, with their shadow textures.
     for (const key of entry.own) {
       const m = rec.materials.get(key);
@@ -275,6 +321,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     Object.assign(entry, { root: null, meshes: [], tiles: [], own: [] });
     world.changed = true;
   }
+
+  const released = []; // geometries let go, disposed of a few a frame
 
   // Streaming: one group at a time, nearest site first.
   const queue = [];
@@ -330,8 +378,13 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       for (const rec of sites) if (rec.groups.has('terrain')) enqueue(rec, 'terrain');
     },
 
-    /** Streaming and the active site, for the camera at `p` (null: as last time). */
-    update(p) {
+    /**
+     * Streaming and the active site, for the camera at `p` (null: as last
+     * time) moving at `speed` m/s: fast, the next site starts to load earlier.
+     */
+    update(p, speed = 0) {
+      const within = Math.min(LOAD_MOST, Math.max(LOAD_WITHIN, speed * LOAD_AHEAD)), beyond = Math.max(UNLOAD_BEYOND, within + 2000);
+      const outside = sites.every((r) => r.distance > FETCH_OUTSIDE);
       if (p) {
         for (const rec of sites) rec.distance = distanceTo(rec.near, p.x, p.z);
         let best = null, bestD = Infinity;
@@ -345,14 +398,16 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         for (const [name, entry] of rec.groups) {
           if (!REGION) { enqueue(rec, name); continue; } // a lone site: everything, once
           if (name === 'terrain') continue; // members' terrain stays
-          if (rec.distance < LOAD_WITHIN) enqueue(rec, name);
-          else if (rec.distance > UNLOAD_BEYOND && entry.state === 'loaded') unloadGroup(rec, name);
+          if (rec.distance < within) enqueue(rec, name);
+          else if (rec.distance > beyond && entry.state === 'loaded') unloadGroup(rec, name);
         }
+        if (REGION && outside && rec !== world.active) fetchAhead(rec);
       }
     },
 
     /** Before each frame: terrain v2's rings follow the camera. */
     frame(camera, renderer) {
+      for (const g of released.splice(0, RELEASE)) g.dispose();
       for (const rec of records.values()) {
         rec.terrain2?.update(camera, renderer);
         rec.vegetation?.update(camera, renderer);
@@ -376,6 +431,16 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       const rec = records.get(id);
       const s = rec.info.spawn ?? { x: 0, z: 0, yaw: Math.PI * 0.75 };
       return { ...world.toFrame(rec, s.x, s.z), yaw: s.yaw };
+    },
+
+    /** Stand-ins for every material the bakes use, for `prepare`. */
+    variants() {
+      const texture = new THREE.Texture({ width: 1, height: 1 });
+      return VARIANTS.map(([surface, map, decal = false]) => ({
+        material: createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, fog, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
+          home.featureColors, TOWN.street.stoneSize.value, surface, home.frame, CURVATURE, decal),
+        attributes: { position: 3 },
+      }));
     },
 
     /** Every material of every scene. */

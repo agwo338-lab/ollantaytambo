@@ -1,7 +1,7 @@
 // Compass and minimap, top right. The map is the scene itself, drawn from
 // straight above with the baked lighting into a texture (after the required
 // groups load, again when groups come or go, and when the area it covers
-// moves: setArea). It stays on the GPU: each
+// moves), a few tiles a frame: begin, step. It stays on the GPU: each
 // frame a disc in the corner of the screen samples it, turned so that the
 // way the player faces is up. The compass letters, the rim and the player's
 // arrow are drawn over it on a small 2D canvas.
@@ -30,10 +30,17 @@ export function createMinimap(el) {
   let drawn = '';
 
   // Mipmapped, so the wider flying view does not shimmer.
-  const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, {
-    depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
-  });
-  target.texture.colorSpace = THREE.SRGBColorSpace;
+  const newTarget = () => {
+    const t = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    t.texture.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  let target = newTarget();
+  // The map being drawn, a few tiles a frame (begin, step), while the last one shows.
+  let next = null;
+  const clear = new THREE.Color();
+  const batch = new THREE.Scene();
+  batch.matrixWorldAutoUpdate = false;
   // From above the highest peak of any site's tile, down to below its lowest ground.
   const top = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 10, 8000);
   top.up.set(0, 0, -1); // north up, east right
@@ -83,29 +90,60 @@ export function createMinimap(el) {
   const size = new THREE.Vector2();
 
   return {
-    /** Centres the map on (x, z) with `span` m of ground; returns the area. */
-    setArea(x, z, span) {
-      SPAN = span; cx = x; cz = z;
+    /**
+     * Starts a new map: `span` m of ground centred on (x, z), drawn from the
+     * `meshes` (hidden or not), after `scene` as it stands when that is given.
+     */
+    begin(renderer, x, z, span, meshes, scene = null) {
+      next?.target.dispose();
+      next = { target: newTarget(), x, z, span, meshes, i: 0 };
       Object.assign(top, { left: -span / 2, right: span / 2, top: span / 2, bottom: -span / 2 });
       top.updateProjectionMatrix();
       top.position.set(x, 7000, z);
       top.lookAt(x, 0, z);
       top.updateMatrixWorld();
-      return { x, z, span };
+      const alpha = renderer.getClearAlpha();
+      renderer.getClearColor(clear);
+      renderer.setClearColor(0x1b1712, 1); // where nothing is loaded yet
+      renderer.setRenderTarget(next.target);
+      renderer.clear();
+      renderer.setClearColor(clear, alpha);
+      if (scene) renderer.render(scene, top);
+      renderer.setRenderTarget(null);
     },
 
     /**
-     * Draws the scene from above into the map texture. `show(true)` makes
-     * every tile draw its full mesh, `show(false)` restores the culling.
+     * Draws the next tiles of the map begun, `count` of them or `bytes` of
+     * vertices, whichever comes first (tiles not shown yet are uploaded by
+     * it); the new map takes the old one's place with the last of them.
      */
-    snapshot(renderer, scene, show) {
-      show(true);
-      renderer.setRenderTarget(target);
-      renderer.render(scene, top);
+    step(renderer, count, bytes) {
+      if (!next) return;
+      const from = next.i;
+      for (let n = 0; next.i < next.meshes.length && next.i - from < count && n < bytes; next.i++) n += next.meshes[next.i].geometry.getAttribute('position').count * 32;
+      const last = next.i >= next.meshes.length;
+      const list = next.meshes.slice(from, next.i).filter((o) => !o.userData.gone), shown = list.map((o) => o.visible);
+      for (const o of list) o.visible = true;
+      batch.children = list;
+      const { autoClear } = renderer;
+      renderer.autoClear = false;
+      if (from > 0) next.target.texture.generateMipmaps = last; // the levels' storage is made by the first pass
+      renderer.setRenderTarget(next.target);
+      renderer.render(batch, top);
       renderer.setRenderTarget(null);
-      show(false);
+      renderer.autoClear = autoClear;
+      batch.children = [];
+      list.forEach((o, i) => { o.visible = shown[i]; });
+      if (!last) return;
+      target.dispose();
+      ({ target, x: cx, z: cz, span: SPAN } = next);
+      uniforms.map.value = target.texture;
       uniforms.ready.value = 1;
+      next = null;
     },
+
+    /** Whether a map is being drawn. */
+    get drawing() { return next !== null; },
 
     /** Draws the disc over the frame just rendered, then the compass on top. */
     draw(renderer, x, z, yaw, flying) {

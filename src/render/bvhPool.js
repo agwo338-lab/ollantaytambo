@@ -28,16 +28,14 @@ export function createBVHPool(size) {
       return Promise.resolve(geometry);
     }
     return new Promise((resolve) => {
-      // Positions may be interleaved (padded quantized vectors): send them
-      // packed, as floats in the attribute's own units.
+      // Positions may be interleaved (padded quantized vectors): a copy goes
+      // as stored, and the worker unpacks it to floats in the attribute's units.
       const p = geometry.getAttribute('position');
-      const position = new Float32Array(p.count * 3);
-      for (let i = 0; i < p.count; i++) {
-        position[i * 3] = p.getX(i); position[i * 3 + 1] = p.getY(i); position[i * 3 + 2] = p.getZ(i);
-      }
+      const array = (p.isInterleavedBufferAttribute ? p.data.array : p.array).slice();
+      const position = { array, stride: p.isInterleavedBufferAttribute ? p.data.stride : p.itemSize, offset: p.offset ?? 0, count: p.count, normalized: p.normalized };
       const job = { id: id++, geometry, resolve };
       pending.set(job.id, job);
-      workers[next++ % workers.length].postMessage({ id: job.id, index: geometry.index.array.slice(), position }, [position.buffer]);
+      workers[next++ % workers.length].postMessage({ id: job.id, index: geometry.index.array.slice(), position }, [array.buffer]);
     });
   };
 }

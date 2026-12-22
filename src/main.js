@@ -9,6 +9,7 @@ import { HAZE } from './shared/params/index.js';
 import { createSky } from './render/sky.js';
 import { createAdaptation } from './render/adaptation.js';
 import { createBVHPool } from './render/bvhPool.js';
+import { createPrograms } from './render/programs.js';
 import { formatMoment, updateHud } from './hud.js';
 import { attributions, SOURCES as BASE_SOURCES } from './shared/sources.js';
 import { T2_SOURCES } from './shared/terrain2/sources.js';
@@ -83,10 +84,12 @@ const wanted = new URLSearchParams(location.search).get('moment');
 MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1)));
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const buildBVH = createBVHPool(Math.max(1, Math.min(3, (navigator.hardwareConcurrency ?? 2) - 1)));
+const programs = createPrograms(renderer, camera);
+// Asking for a program's log waits for the GPU's process; only useful while changing shaders.
+renderer.debug.checkShaderErrors = !!import.meta.env.DEV;
 let world;
 try {
-  world = await createWorld({ scene, loader, buildBVH, fogRange: HAZE.visualRange.value, wanted,
-    prepare: new URLSearchParams(location.search).get('stream') === 'all' ? null : (group) => renderer.compileAsync(group, camera, scene) });
+  world = await createWorld({ scene, loader, buildBVH, fogRange: HAZE.visualRange.value, wanted, prepare: programs.prepare });
 } catch (err) {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
@@ -109,6 +112,10 @@ try {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
 }
+// Every site's shader programs, so that none is compiled in flight; past
+// twenty seconds the rest go on behind the picture.
+status.textContent = 'Preparing…';
+await Promise.race([programs.prepare(world.variants()).catch((e) => console.warn('programs', e)), new Promise((r) => setTimeout(r, 20000))]);
 // The minimap is drawn from above once the required groups are in, and again
 // when groups come and go (in the frame loop, which owns the culling).
 let mapDirty = true;
@@ -419,6 +426,27 @@ function updateTiles(now) {
 }
 
 const minimap = createMinimap(document.getElementById('minimap'));
+// A new map is drawn over some frames, so many tiles or bytes of vertices in each.
+const MAP_TILES = 40, MAP_BYTES = 3e6;
+// Only the tiles over the map's ground: each at the level it shows now
+// (already on the GPU), else at the one it would show from the distance where
+// a screen pixel is as wide as a map pixel; the small things culled within a
+// few hundred metres (life) left out.
+function beginMap(area) {
+  const D = area.span / 2048 / 1.2e-3, meshes = [];
+  const over = [...tiles.values()].filter((t) => !t.pending && t.cull > 300
+    && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius);
+  for (const t of over) {
+    let pick = t.levels.findIndex((l) => l?.o.visible);
+    if (pick < 0) { pick = 0; for (let i = 1; i < t.levels.length; i++) if (t.levels[i] && D >= t.levels[i].far) pick = i; }
+    meshes.push(t.levels[pick].o);
+  }
+  // Terrain v2's rings are no tiles: the scene as it stands, without them.
+  const rings = [...world.records.values()].some((r) => r.terrain2);
+  if (rings) { sky.visible = false; for (const t of tiles.values()) for (const l of t.levels) if (l) l.o.visible = false; }
+  minimap.begin(renderer, area.x, area.z, area.span, meshes, rings ? scene : null);
+  if (rings) { sky.visible = true; placeTiles(); }
+}
 // The minimap covers the active site's mapped ground (its `minimap` square
 // about its origin) while the player is over it; elsewhere (the corridor, or
 // a site's outer tile) a ROAM m square about the player, drawn again when
@@ -511,7 +539,7 @@ function updateTravel(now) {
   const p = camera.position;
   if (now - lastTravel > 500) {
     lastTravel = now;
-    world.update(p);
+    world.update(p, Math.hypot(player.velocity.x, player.velocity.z));
     showSite(world.active);
   }
   if (player.flying && now - lastClearance > 100) {
@@ -540,7 +568,7 @@ for (const type of ['resize', 'keydown', 'pointerdown', 'visibilitychange']) win
 function resting(dt, now) {
   const exposure = sky.material.uniforms.exposure.value;
   const same = lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix) && exposure === lastExposure;
-  rested = same && !world.changed && !mapDirty && !world.busy() ? rested + dt : 0;
+  rested = same && !world.changed && !mapDirty && !minimap.drawing && !world.busy() ? rested + dt : 0;
   lastView.copy(camera.matrixWorld); lastProjection.copy(camera.projectionMatrix); lastExposure = exposure;
   if (rested > 1 && now - lastDrawn < 500) return true;
   lastDrawn = now;
@@ -577,34 +605,18 @@ function frame(time) {
   updateReader(performance.now());
   const wantArea = mapAreaAt(player.position);
   if (world.changed || wantArea.key !== mapArea?.key) { world.changed = false; mapDirty = true; }
-  if (mapDirty) {
+  // While a group's tiles are still coming in, the map waits for the last of them.
+  if (mapDirty && !(world.pending.length && wantArea.key === mapArea?.key)) {
     mapDirty = false;
     mapArea = wantArea;
-    const area = minimap.setArea(mapArea.x, mapArea.z, mapArea.span);
-    minimap.snapshot(renderer, scene, (all) => {
-      sky.visible = !all;
-      // Only the tiles over the map's ground: each at the level it shows
-      // now (already on the GPU), else at the one it would show from the
-      // distance where a screen pixel is as wide as a map pixel (so the
-      // snapshot does not upload every tile's full mesh at once); the
-      // small things culled within a few hundred metres (life) left out.
-      const D = area.span / 2048 / 1.2e-3;
-      for (const t of tiles.values()) {
-        const over = all && !t.pending && t.cull > 300 && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius;
-        let pick = -1;
-        if (over) {
-          pick = t.levels.findIndex((l) => l?.o.visible);
-          if (pick < 0) { pick = 0; for (let i = 1; i < t.levels.length; i++) if (t.levels[i] && D >= t.levels[i].far) pick = i; }
-        }
-        t.levels.forEach((l, i) => { if (l) l.o.visible = i === pick; });
-      }
-      if (!all) lastCull = 0;
-    });
+    beginMap(mapArea);
   }
+  if (minimap.drawing) minimap.step(renderer, MAP_TILES, MAP_BYTES);
   updateTiles(performance.now());
   camera.updateMatrixWorld(); // the labels are placed by it
   landmarks.update(camera, window.innerWidth, window.innerHeight);
   if (REST && resting(raw, frameStart)) return;
+  programs.flush();
   stats?.begin();
   renderer.render(scene, camera);
   stats?.end();
