@@ -17,8 +17,9 @@ build from the traced lines (`tools/bake/llaqta/network.mjs`), and
 Done so far: `mortars` (the Main Plaza's south end and the Group of the
 Mortars), which is also the example to read, `pisonay` (the Plaza del
 Pisonay and the compounds west of it), `south-rows` (the house rows at the
-southern end) and `plaza-north` (the rest of the Main Plaza's lawn and the
-terraces east of it).
+southern end), `plaza-north` (the rest of the Main Plaza's lawn and the
+terraces east of it) and `east-compounds` (the house compounds above those
+terraces).
 
 ## Set up
 
