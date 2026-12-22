@@ -17,6 +17,7 @@ import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bak
 import { loadStones, stonesPending } from './render/stoneMap.js';
 import { redTexture } from './render/redMaps.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
+import { fetchFile } from './files.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
 
 const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
@@ -277,14 +278,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     }
   }
 
-  async function loadGroup(rec, name, progress) {
+  async function loadGroup(rec, name, streamed = true) {
     const entry = rec.groups.get(name);
     if (!entry || entry.state !== 'idle') return;
     entry.state = 'loading';
-    const streamed = !progress;
-    const bytes = await entry.bytes; // fetched ahead (null if that failed)
+    const bytes = await (entry.bytes ?? fetchGroup(entry));
     entry.bytes = null;
-    const gltf = bytes ? await loader.parseAsync(bytes, '') : await loader.loadAsync(sceneUrls[`../baked/${entry.def.file}`], progress);
+    // Where that failed, another try, whose error says why.
+    const gltf = bytes ? await loader.parseAsync(bytes, '') : await loader.loadAsync(sceneUrls[`../baked/${entry.def.file}`]);
     if (streamed) {
       // The shadow images' one channel, taken out in a worker.
       const maps = new Map();
@@ -296,11 +297,16 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     world.changed = true;
   }
 
+  /** A group's file, fetched in a worker: a promise of its bytes, kept with the group until it is set up. */
+  function fetchGroup(entry, onBytes) {
+    return (entry.bytes = fetchFile(sceneUrls[`../baked/${entry.def.file}`], entry.def.bytes, onBytes));
+  }
+
   // The files of a site the camera may be on its way to.
   function fetchAhead(rec) {
     for (const [name, entry] of rec.groups) {
       if (name === 'terrain' || entry.state !== 'idle' || entry.bytes || queue.some((q) => q.rec === rec && q.name === name)) continue;
-      entry.bytes = fetch(sceneUrls[`../baked/${entry.def.file}`], { priority: 'low' }).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+      fetchGroup(entry);
     }
   }
 
@@ -331,7 +337,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
 
   const released = []; // geometries let go, disposed of a few a frame
 
-  // Streaming: one group at a time, nearest site first.
+  // Streaming: one group at a time, nearest site first; the next one's file is fetched meanwhile.
   const queue = [];
   let pumping = false;
   async function pump() {
@@ -342,7 +348,9 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         queue.sort((a, b) => a.rec.distance - b.rec.distance);
         const { rec, name } = queue.shift();
         if (name !== 'terrain' && rec.distance > UNLOAD_BEYOND && rec !== home) continue;
-        await loadGroup(rec, name);
+        const loading = loadGroup(rec, name), after = queue[0];
+        if (after) { const entry = after.rec.groups.get(after.name); if (entry.state === 'idle' && !entry.bytes) fetchGroup(entry); }
+        await loading;
       }
     } finally { pumping = false; }
   }
@@ -371,18 +379,21 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     /**
      * The first load: the home site's required groups and the corridor
      * (progress: (fraction) => void), then in the background the other
-     * members' terrain and whatever is near `p` (the spawn point).
+     * members' terrain and whatever is near `p` (the spawn point). The files
+     * are fetched together and each is set up as it comes in, so that the
+     * line does not wait for the processor, nor the processor for the line.
      */
     async start(progress, p) {
       const first = [...home.info.groups.filter((g) => g.required).map((g) => [home, g]),
         ...(corridor ? corridor.info.groups.map((g) => [corridor, g]) : [])];
       const total = first.reduce((s, [, g]) => s + g.bytes, 0);
-      let done = 0;
+      const got = first.map(() => 0);
       Object.assign(eye, { x: p.x, z: p.z });
-      for (const [rec, g] of first) {
-        await loadGroup(rec, g.name, (e) => progress((done + e.loaded) / total));
-        done += g.bytes;
-      }
+      const files = first.map(([rec, g], i) => fetchGroup(rec.groups.get(g.name), (n) => { got[i] = n; progress(got.reduce((s, x) => s + x) / total); }));
+      // The line is free again before the last of them is set up: on to the home site's next group.
+      const next = home.info.groups.find((g) => !g.required);
+      if (next) Promise.all(files).then(() => fetchGroup(home.groups.get(next.name)));
+      await Promise.all(first.map(([rec, g]) => loadGroup(rec, g.name, false)));
       await Promise.all(footing);
       footing.length = 0;
       // Terrain v2's tiles round the starting point.
