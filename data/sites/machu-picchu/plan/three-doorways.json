@@ -1108,6 +1108,7 @@
    "against": null,
    "profile": [
     [0.0, 2436.0],
+    [3.88, 2437.2],
     [3.88, 2437.2]
    ],
    "note": "filled in: from the passage up to the house terrace"
@@ -1136,6 +1137,7 @@
    "against": null,
    "profile": [
     [0.0, 2435.6],
+    [4.99, 2438.2],
     [4.99, 2438.2]
    ],
    "note": "filled in: from the passage up to the north terrace"
@@ -1164,11 +1166,13 @@
    "against": null,
    "profile": [
     [0.0, 2431.3],
+    [3.59, 2434.4],
     [3.59, 2434.4]
    ],
    "note": "filled in: from the third terrace down to the ledge before the hall"
   }
  ],
  "rocks": [],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }

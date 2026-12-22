@@ -423,5 +423,16 @@
   }
  ],
  "free": [],
- "stairs": []
+ "stairs": [
+  {
+   "name": "house steps",
+   "points": [[136.0, -52.8], [134.3, -53.03]],
+   "width": 1.2,
+   "side": 0.35,
+   "foot": 2423.4,
+   "head": 2424.6,
+   "evidence": "inferred",
+   "note": "inferred: steps up to the house's doorway from the shelf before it, 1.2 m lower"
+  }
+ ]
 }

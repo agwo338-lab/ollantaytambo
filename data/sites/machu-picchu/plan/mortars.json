@@ -949,7 +949,8 @@
    ],
    "offsets": [0.12, 0.72],
    "top": 2435.9,
-   "seen": 1.0
+   "seen": 1.0,
+   "note": "closes the wall between the two houses built on it"
   },
   {
    "name": "plaza-wall-south",
@@ -1072,13 +1073,13 @@
    "width": 2.0,
    "against": "right",
    "profile": [
-    [0.0, 2431.35],
+    [0.0, 2431.34],
     [0.5, 2431.55],
     [1.0, 2431.65],
     [1.5, 2431.95],
     [2.0, 2432.35],
     [2.5, 2432.55],
-    [3.0, 2433.05],
+    [3.0, 2433.03],
     [3.5, 2433.25],
     [4.0, 2433.55],
     [4.5, 2433.75],
@@ -1116,8 +1117,9 @@
     [20.5, 2442.85],
     [21.0, 2443.05],
     [21.5, 2443.35],
-    [22.0, 2443.65],
-    [22.5, 2443.55]
+    [22.0, 2443.6],
+    [22.5, 2443.6],
+    [22.5, 2443.6]
    ],
    "note": "dead straight, against the leaning wall below the Royal sector, from the plaza to the lane above the platforms"
   },
@@ -1130,14 +1132,14 @@
    "width": 1.2,
    "against": null,
    "profile": [
-    [0.0, 2431.95],
+    [0.0, 2431.76],
     [0.5, 2431.95],
     [1.0, 2432.15],
     [1.5, 2432.35],
     [2.0, 2432.55],
     [2.5, 2432.85],
     [3.0, 2432.85],
-    [3.35, 2432.85],
+    [3.35, 2432.87],
     [3.85, 2433.35]
    ],
    "note": "the threshold inside the gate stands 0.4 m under the court; the steps up to it are filled in"
@@ -1191,5 +1193,6 @@
    "note": "Bare granite the stair runs against with no side wall, rising about two to one from its east edge to some four metres above the steps: two photographs show it so (Pierre André Leclercq, \"Machu Picchu, la maison du Gardien\", 2011, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_la_maison_du_Gardien.jpg; pululante, \"Machu Picchu, Peru-21Sept2013 (19)\", 2013, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru-21Sept2013_(19).jpg); its shape is the scan's lowest surface"
   }
  ],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }

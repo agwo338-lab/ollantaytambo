@@ -342,7 +342,8 @@
    ],
    "offsets": [-0.45, 0.45],
    "top": 2444.9,
-   "seen": 0.94
+   "seen": 0.94,
+   "note": "cross wall at the head of the lane, in three lengths with a doorway-wide gap between each"
   },
   {
    "name": "gate-middle",
@@ -410,11 +411,13 @@
    "against": null,
    "profile": [
     [0.0, 2442.0],
+    [4.0, 2443.5],
     [4.0, 2443.5]
    ],
    "note": "filled in: the way from the lane to the ledge"
   }
  ],
  "rocks": [],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }

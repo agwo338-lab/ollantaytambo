@@ -394,9 +394,9 @@
  "stairs": [
   {
    "name": "flight-hidden",
-   "points": [[-13.8, 42], [10.2, 42]],
+   "points": [[-13.0, 42], [10.2, 42]],
    "width": 1.4,
-   "foot": 2421.7,
+   "foot": 2423.5,
    "head": 2440.0,
    "against": "both",
    "evidence": "inferred",

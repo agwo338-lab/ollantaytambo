@@ -148,7 +148,7 @@
    "name": "stair 2",
    "at": [116.5, 208],
    "kind": "lane",
-   "slope": [[111.5, 201.5, 2483.3], [126.5, 225, 2491.0]]
+   "slope": [[111.5, 201.5, 2483.3], [126.5, 225, 2489.9]]
   },
   {
    "name": "f6",
@@ -299,8 +299,19 @@
   },
   {
    "name": "stair 2",
-   "points": [[112.0, 202.4], [126.0, 223.6]],
-   "width": 2.4
+   "points": [[112.0, 202.4], [123.9, 220.4]],
+   "width": 2.4,
+   "head": 2489.2
+  },
+  {
+   "name": "field steps",
+   "points": [[125.1, 222.0], [122.6, 223.65]],
+   "width": 1.2,
+   "side": 0.35,
+   "foot": 2489.4,
+   "head": 2491.2,
+   "evidence": "inferred",
+   "note": "inferred: from the landing at the stair's head up to the field beside it; the scan is in shadow here"
   },
   {
    "name": "guard stair",

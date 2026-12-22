@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { SITE_DATA } from '../../../src/shared/config.js';
 import { inRing } from '../features.mjs';
+import { loadLinks } from './links.mjs';
 import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from './planar.mjs';
 
 const SNAP = 1.2; // m: a traced line this near a ring, and along it, is the ring's own wall
@@ -24,9 +25,10 @@ const PLANNED = new Set(['plan', 'seam', 'open']);
 const xz = ([x, z]) => ({ x, z });
 const dist = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 
-/** The site's plans; keys are `plan:<sector>/<name>`. */
+/** The site's plans; keys are `plan:<sector>/<name>`. The ways between their levels (./links.mjs) join them: `stairs`, and `flying`. */
 export function loadPlans(dir = `${SITE_DATA}/plan`) {
   if (!existsSync(dir)) return [];
+  const links = loadLinks();
   return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((file) => {
     const d = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8')), key = (n) => `plan:${d.sector}/${n}`;
     const line = (name, l, closed) => {
@@ -43,7 +45,8 @@ export function loadPlans(dir = `${SITE_DATA}/plan`) {
       free: (d.free ?? []).map((w) => ({ ...w, key: key(w.name), points: w.points.map(xz) })),
       rocks: (d.rocks ?? []).map((r) => ({ ...r, key: key(r.name) })),
       boulders: (d.boulders ?? []).map((b) => ({ ...b, key: key(b.name) })),
-      stairs: (d.stairs ?? []).map((s) => ({ ...s, key: key(s.name), points: s.points.map(xz) })),
+      stairs: [...(d.stairs ?? []).map((s) => ({ ...s, key: key(s.name), points: s.points.map(xz) })), ...links.filter((l) => l.area === d.sector && l.form === 'flight')],
+      flying: links.filter((l) => l.area === d.sector && l.form === 'flying'),
     };
   });
 }

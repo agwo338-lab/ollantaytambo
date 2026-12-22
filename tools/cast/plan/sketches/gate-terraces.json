@@ -264,14 +264,5 @@
  ],
  "houses": [],
  "free": [],
- "stairs": [
-  {
-   "name": "flight-cross",
-   "points": [[12.9, 156.0], [22.6, 145.9]],
-   "width": 1.0,
-   "against": "both",
-   "evidence": "inferred",
-   "note": "Inferred: a narrow flight beside the cross wall at the end of the curved terraces, so that the treads can be walked between; the scan shows no steps"
-  }
- ]
+ "stairs": []
 }

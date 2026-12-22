@@ -1593,14 +1593,14 @@
   {
    "name": "flight-hidden",
    "points": [
-    [-13.8, 42.0],
+    [-13.0, 42.0],
     [10.2, 42.0]
    ],
    "width": 1.4,
    "against": "both",
    "profile": [
-    [0.0, 2421.7],
-    [24.0, 2440.0]
+    [0.0, 2423.5],
+    [23.2, 2440.0]
    ],
    "note": "Inferred: a straight flight up through the terraces where the scan sees nothing, the way up from the fan to the Sacred Plaza side"
   }

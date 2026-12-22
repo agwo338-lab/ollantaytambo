@@ -128,6 +128,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.',
   },
+  bingham1913: {
+    kind: 'work',
+    cite: 'Bingham, Hiram (1913). "In the Wonderland of Peru". *National Geographic Magazine* 24 (4): 387–573.',
+  },
   bingham1915: {
     kind: 'work',
     cite: 'Bingham, Hiram (1915). "Types of Machu Picchu pottery". *American Anthropologist* 17(2): 257–271.',

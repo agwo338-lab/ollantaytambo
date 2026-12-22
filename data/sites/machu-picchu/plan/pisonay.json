@@ -834,7 +834,7 @@
    "width": 1.4,
    "against": "right",
    "profile": [
-    [0.0, 2433.25],
+    [0.0, 2433.18],
     [0.5, 2433.45],
     [1.0, 2433.85],
     [1.5, 2434.05],
@@ -842,13 +842,14 @@
     [2.5, 2434.65],
     [3.0, 2434.85],
     [3.5, 2435.15],
-    [4.0, 2435.35],
-    [4.28, 2435.35],
-    [4.78, 2435.3]
+    [4.0, 2435.32],
+    [4.28, 2435.32],
+    [4.78, 2435.32]
    ],
    "note": "from the passage's south end up to the long platform"
   }
  ],
  "rocks": [],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }

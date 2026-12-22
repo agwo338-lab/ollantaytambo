@@ -15,7 +15,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { bakeDir, lonLatToScene, SITE, SITE_DATA, TERRAIN_V2 } from '../../../src/shared/config.js';
 import { MP_LEVELS, MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
-import { inRing, ringDistance } from '../features.mjs';
+import { inRing } from '../features.mjs';
 import { HeightField } from '../../../src/shared/heightfield.js';
 import { decodeGreyPng } from '../png.mjs';
 import { loadMeasured } from '../measured.mjs';
@@ -35,10 +35,26 @@ function estateOutline() {
     x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)),
     z0: Math.min(...ring.map((p) => p.z)), z1: Math.max(...ring.map((p) => p.z)),
   };
+  // ringDistance's value, on typed arrays: the square root only of what may be nearest.
+  const n = ring.length, S = new Float64Array(5 * n), SLOTS = 1 << 16, memo = new Float64Array(3 * SLOTS).fill(NaN);
+  ring.forEach((b, i) => { const a = ring[(i + n - 1) % n], ex = b.x - a.x, ez = b.z - a.z; S.set([a.x, a.z, ex, ez, ex * ex + ez * ez || 1], 5 * i); });
+  const distance = (x, z) => {
+    let near = Infinity, best = Infinity;
+    for (let k = 0; k < S.length; k += 5) {
+      const ax = x - S[k], az = z - S[k + 1], ex = S[k + 2], ez = S[k + 3], t = Math.min(1, Math.max(0, (ax * ex + az * ez) / S[k + 4])), dx = ax - ex * t, dz = az - ez * t, q = dx * dx + dz * dz;
+      if (q <= near * (1 + 1e-12)) { near = Math.min(near, q); best = Math.min(best, Math.hypot(dx, dz)); }
+    }
+    return best;
+  };
   // How far a point lies outside the outline (0 inside; far off, no less than the distance from its box).
   const outside = (x, z) => {
     const d = Math.max(box.x0 - x, x - box.x1, box.z0 - z, z - box.z1);
-    return d > 250 ? d : inRing(ring, x, z) ? 0 : ringDistance(ring, x, z);
+    if (d > 250) return d;
+    // (Asked for the same few points again and again, by the relief's height, slope and mask.)
+    const h = (Math.imul(Math.round(x * 64), 73856093) ^ Math.imul(Math.round(z * 64), 19349663)) & (SLOTS - 1);
+    if (memo[3 * h] === x && memo[3 * h + 1] === z) return memo[3 * h + 2];
+    memo[3 * h] = x; memo[3 * h + 1] = z;
+    return (memo[3 * h + 2] = inRing(ring, x, z) ? 0 : distance(x, z));
   };
   return { ring, box, outside };
 }

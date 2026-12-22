@@ -1023,5 +1023,15 @@
   }
  ],
  "free": [],
- "stairs": []
+"stairs": [
+  {
+   "name": "long stair",
+   "points": [[126.0, 151.0], [120.4, 165.1], [115.4, 177.0], [108.3, 193.4]],
+   "width": 1.3,
+   "side": 0.5,
+   "foot": 2445.8,
+   "head": 2480.0,
+   "note": "The strip between the ends of the western terraces and the straight wall down the slope (D), 1 to 1.5 m wide on the scan from the moat to the Guardhouse's stair; its floor is in shadow, its steps inferred. The long granite stair of the terraces' north side (Wright and Valencia, Tomo I pp. 351-352); photograph UT2 looks up it"
+  }
+ ]
 }

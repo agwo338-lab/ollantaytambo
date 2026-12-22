@@ -1287,7 +1287,7 @@
    ],
    "width": 1.8,
    "against": "both",
-   "head": 2426.5,
+   "head": 2427.1,
    "note": "the long stair down the flank below the rock"
   },
   {
@@ -1306,8 +1306,8 @@
      30.25
     ]
    ],
-   "width": 1.2,
-   "head": 2423.95,
+   "width": 1.2, "side": 0.35,
+   "head": 2424.55,
    "note": "from the court down to the terraces"
   }
  ],

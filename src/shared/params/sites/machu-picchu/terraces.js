@@ -82,6 +82,12 @@ export const MP_TERRACES = {
     gradient: p('Stairs: steepest flight', 0.75, 'rise/run', 'choice', null,
       'Steeper than the storehouse stair (0.55–0.65): the llaqta\'s stairs climb terrace walls of 2–3 m in a few metres. Each stair keeps level landings on the treads it crosses and climbs at the walls, half its rise cut into the terrace above and half standing out in front of the wall.'),
   },
+  links: {
+    flying: p('Flying steps between terraces: run from stone to stone; length, thickness, reach out of the wall and tail in it of a stone', [0.38, 0.46, 0.17, 0.55, 0.3], 'm', 'inferred', 'bingham1913',
+      'The terraces of Machu Picchu were joined by stairways and sometimes by a row of projecting stones in the face of the terrace wall (Bingham 1913). Where neither the scan nor a photograph shows how a terrace was reached, such a row is let into its wall, one stone about every 0.28 m of rise; the places are chosen so that the climbs follow one another up a flight, near the last step below (tools/cast/plan/links.mjs). The stones\' sizes are a choice, for a foot to stand on.'),
+    flight: p('Stairs between two levels where none is seen: slope, thickness of the side walls', [0.8, 0.4], '(rise/run, m)', 'inferred', 'wright1999',
+      'A court, lane or lawn that no seen stair or doorway reaches gets a short flight between side walls, let into the ground above or, where that is narrow, standing out on the ground below: the form of the llaqta\'s small stairs the scan shows. 1.2 m wide; 1.8 m at the plazas and lawns.'),
+  },
   ground: {
     banks: p('Banks: surface', 'grass and scrub, cut or fill alike; granite only where the ground itself is steeper than earth can lie (hill.slopes)', '', 'inferred', 'astete2020',
       'The llaqta was built on a granite boulder field, cleared by burning (Astete, Tomo I pp. 315–316). Until December 2026 a bank standing a metre or more below the elevation model was coloured as rock cut into the hill; the model is too coarse to tell a cut from a fill (it lies 10–15 m under the scan on the hill, levels.js network.fade), and the rule painted dark smears below the Intihuatana and at the main gate. A bank is now grass and scrub; the granite shows where the scan sees the ground steeper than 45° (hill.slopes) and on the rock of the plan.'),

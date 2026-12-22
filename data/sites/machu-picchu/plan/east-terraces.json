@@ -668,7 +668,7 @@
    "area": 115.8,
    "y": 2423.4,
    "evidence": "inferred",
-   "seen": 8.5,
+   "seen": 8.0,
    "p10": 2428.25,
    "p90": 2428.35
   },
@@ -941,7 +941,7 @@
    "at": [134.73, -38.95],
    "area": 116.0,
    "off": 0.02,
-   "seen": 31.7,
+   "seen": 31.3,
    "along": [
     [
      [136.62, -27.96, 2421.58],
@@ -1581,7 +1581,24 @@
   }
  ],
  "free": [],
- "stairs": [],
+ "stairs": [
+  {
+   "name": "house steps",
+   "points": [
+    [136.0, -52.8],
+    [134.3, -53.03]
+   ],
+   "width": 1.2,
+   "against": null,
+   "side": 0.35,
+   "profile": [
+    [0.0, 2423.4],
+    [1.72, 2424.6]
+   ],
+   "note": "inferred: steps up to the house's doorway from the shelf before it, 1.2 m lower"
+  }
+ ],
  "rocks": [],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }

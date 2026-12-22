@@ -415,7 +415,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     chains.push({ edges: follow(s), loop: true });
   });
   // Stairs: their bands (where walls stop and the ground is theirs).
-  const SH = WP.side / 2;
+  // (Each side wall is WP.side thick, or the stair's own `side`: half of it is `sh`.)
   // (Where the edits file says a stair runs against bare rock, as a
   // photograph shows it, its band ends at its steps on that side: no side
   // wall, the rock owns the ground.)
@@ -424,13 +424,13 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     // (A plan's stair against a wall fills the room up to it: the band runs to the wall's line, checked every 2 m.)
     const against = { right: [-1], left: [1], both: [-1, 1] }[st.against] ?? [];
     const pts = against.length ? st.points.slice(1).flatMap((b, i) => { const a = st.points[i], n = Math.ceil(dist2(a, b) / 2); return Array.from({ length: n }, (_, k) => ({ x: lerp(a.x, b.x, k / n), z: lerp(a.z, b.z, k / n) })); }).concat(st.points.at(-1)) : st.points;
-    const L = new Line(pts), w = st.width / 2, Wb = w + 2 * SH;
+    const L = new Line(pts), w = st.width / 2, sh = (st.side ?? WP.side) / 2, Wb = w + 2 * sh;
     const wb = (s, sg) => {
       if (against.includes(sg)) {
         const p = L.at(Math.min(L.length, Math.max(0, s))), q = L.at(Math.min(L.length, Math.max(0, s)), sg);
         const d = planLineBeside(st.plan, p, { x: q.x - p.x, z: q.z - p.z }, st.points);
         return d < w + 2 ? Math.max(w + 0.05, d - 0.06) : w + 0.05;
-      } const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (w + SH)); return bareRock.some((r) => inRing(r, q.x, q.z)) ? w + 0.05 : Wb; };
+      } const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (w + sh)); return bareRock.some((r) => inRing(r, q.x, q.z)) ? w + 0.05 : Wb; };
     const ext = (s, o, e) => { const q = L.at(s, o), d = s <= 0 ? L.d[0] : L.d.at(-1); return { x: q.x + d.x * e, z: q.z + d.z * e }; };
     const left = [ext(0, wb(0, 1), -0.3), ...L.breaks.map((s) => L.at(s, wb(s, 1))), ext(L.length, wb(L.length, 1), 0.3)];
     const right = [ext(0, -wb(0, -1), -0.3), ...L.breaks.map((s) => L.at(s, -wb(s, -1))), ext(L.length, -wb(L.length, -1), 0.3)];
@@ -438,9 +438,16 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
     // (The steps' half width on a side: up to the wall it runs against, else over the side wall's face.)
     const reach = (s, sg) => (against.includes(sg) ? Math.min(wb(s, sg), w + 0.6) + 0.06 : w + 0.05);
-    return { ...st, si, line: L, w, against, reach, ring, box: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) } };
+    return { ...st, si, line: L, w, sh, against, reach, ring, box: { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) } };
   });
-  const stairAt = (x, z, pad = 0) => stairs.find((s) => x >= s.box.x0 - pad && x <= s.box.x1 + pad && z >= s.box.z0 - pad && z <= s.box.z1 + pad && (inRing(s.ring, x, z) || (pad && ringDistance(s.ring, x, z) < pad))) ?? null;
+  // (Where the bands of two stairs overlap, the ground is the one's whose steps are there.)
+  const onSteps = (s, x, z, pad = 0) => { const c = s.line.closest(x, z); return c.s > 0.01 && c.s < s.line.length - 0.01 && Math.abs(c.o) <= s.w + pad; };
+  const inBand = (s, x, z, pad) => x >= s.box.x0 - pad && x <= s.box.x1 + pad && z >= s.box.z0 - pad && z <= s.box.z1 + pad && (inRing(s.ring, x, z) || (pad && ringDistance(s.ring, x, z) < pad));
+  const stairAt = (x, z, pad = 0) => {
+    let first = null;
+    for (const s of stairs) if (inBand(s, x, z, pad)) { if (onSteps(s, x, z)) return s; first ??= s; }
+    return first;
+  };
   // Whether a stair stops a wall at a point. On a side where it runs against a
   // wall its band is straight between stations 2 m apart and may take in a
   // corner of that wall's line: only its own width stops a wall there.
@@ -776,10 +783,10 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       // (Two equal readings within a flight are a tread of it, not a landing: the slope is over a metre.)
       st.slopeAt = (s) => { const a = Math.max(0, s - 0.5), b = Math.min(L.length, s + 0.5); return Math.abs(st.rampAt(b) - st.rampAt(a)) / (b - a); };
     }
-    st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * SH + 0.15)); return levelOf(q.x, q.z); };
+    st.outside = (s, sg) => { const q = L.at(Math.min(L.length, Math.max(0, s)), sg * (st.w + 2 * st.sh + 0.15)); return levelOf(q.x, q.z); };
     st.heightAt = (x, z) => {
       const c = L.closest(x, z), y = st.rampAt(c.s), flight = st.slopeAt(c.s) > 0.02 && c.s > 0.01 && c.s < L.length - 0.01; // (past its ends no step covers the ground)
-      if (Math.abs(c.o) <= st.w + SH) return flight ? y - 0.3 : y;
+      if (Math.abs(c.o) <= st.w + st.sh) return flight ? y - 0.3 : y;
       if (st.against.includes(Math.sign(c.o))) return flight && Math.abs(c.o) <= st.reach(c.s, Math.sign(c.o)) + 0.3 ? y - 0.3 : y - 0.05;
       return st.outside(c.s, Math.sign(c.o));
     };
@@ -835,8 +842,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       // Beyond the side wall's middle the band's ground meets the ground
       // outside it (rock the stair is cut into, a bank, a face): its surface.
       const st = stairs[-2 - o], c = st.line.closest(x, z);
-      if (Math.abs(c.o) > st.w + SH) {
-        const q = st.line.at(Math.min(st.line.length, Math.max(0, c.s)), Math.sign(c.o) * (st.w + 2 * SH + 0.15)), oo = ownerAt(q.x, q.z);
+      if (Math.abs(c.o) > st.w + st.sh) {
+        const q = st.line.at(Math.min(st.line.length, Math.max(0, c.s)), Math.sign(c.o) * (st.w + 2 * st.sh + 0.15)), oo = ownerAt(q.x, q.z);
         if (oo > -2) { const L = infoOf(oo, q.x, q.z, y); if (L) return { ...L, y }; }
       }
       return { kind: KIND.STAIR, stair: st, y, masonry: 0 };
@@ -952,16 +959,16 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       const top = (s) => Math.max(st.rampAt(s - E0), behind(s - E0)) + 0.08, foot = (s) => Math.min(st.rampAt(s - E0), st.outside(s - E0, sg)) - 0.5;
       const frame = (s, o, y) => { const q = LX.at(s, o); return [q.x, y, q.z]; };
       // (Not where the edits file says the stair runs against bare rock, as a photograph shows it: the rock is its side.)
-      const bare = (s) => { const q = LX.at(s, sg * (w + SH)); return bareRock.some((r) => inRing(r, q.x, q.z)); };
+      const bare = (s) => { const q = LX.at(s, sg * (w + st.sh)); return bareRock.some((r) => inRing(r, q.x, q.z)) || stairs.some((t) => t !== st && [0.1, 1, 1.9].some((k) => { const p = LX.at(s, sg * (w + k * st.sh)); return onSteps(t, p.x, p.z, 0.1); })); }; // (nor across another stair's steps)
       const runs = [];
       for (let s = 0, r = null; s <= LX.length + 1e-9; s += 0.25) {
         const t = Math.min(s, LX.length);
         if (bare(t)) { r = null; continue; }
         if (r) r[1] = t; else runs.push((r = [t, t]));
       }
-      for (const [s0, s1] of runs) if (s1 - s0 >= 0.5) sides.push({ key: st.key, geometry: prism(s0, s1, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * SH : -w), inner: () => (sg > 0 ? w : -(w + 2 * SH)), step: 1, rise: 1, breaks: LX.breaks }) });
+      for (const [s0, s1] of runs) if (s1 - s0 >= 0.5) sides.push({ key: st.key, geometry: prism(s0, s1, { frame, foot, top, outer: () => (sg > 0 ? w + 2 * st.sh : -w), inner: () => (sg > 0 ? w : -(w + 2 * st.sh)), step: 1, rise: 1, breaks: LX.breaks }) });
     }
-    const m = st.ramp.length - 1, R = SP.riser, y0 = st.ramp[0];
+    const m = st.ramp.length - 1, y0 = st.ramp[0], rise = Math.abs(st.ramp[m] - y0), R = rise > 0.1 ? rise / Math.max(1, Math.round(rise / SP.riser)) : SP.riser; // (whole steps from end to end)
     const frame = (s, o, yy) => { const p = L.at(s, o); return [p.x, yy, p.z]; };
     let cur = null;
     const emit = () => {
@@ -986,7 +993,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const lint = {
     traced: lintLines(walls.map((w) => w.points)),
     network: lintLines(tracedChains, { others: traceChains(N, (e) => !e.tags.some((t) => t.tag.cls === 'terrace')), otherBand: [0, 0] }),
-    built: lintLines(builtLines, { band: [-0.15, WP.head], others: stairs.flatMap((st) => [-1, 1].map((sg) => [0, ...st.line.breaks, st.line.length].map((s) => st.line.at(s, sg * (st.w + SH))))) }),
+    built: lintLines(builtLines, { band: [-0.15, WP.head], others: stairs.flatMap((st) => [-1, 1].map((sg) => [0, ...st.line.breaks, st.line.length].map((s) => st.line.at(s, sg * (st.w + st.sh))))) }),
     faces: lintFaces(faces.filter((f) => f.level).map((f) => ({ area: f.area, perimeter: f.perimeter }))),
     short: builtLines.filter((p) => polyLength(p) < WP.minLength).length,
     hillside: lintHillside({

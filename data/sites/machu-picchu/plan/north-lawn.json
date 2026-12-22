@@ -1042,6 +1042,7 @@
    "against": null,
    "profile": [
     [0.0, 2435.4],
+    [2.88, 2436.6],
     [2.88, 2436.6]
    ],
    "note": "inferred: no steps are seen on this wall; filled in so that the court can be reached"
@@ -1056,6 +1057,7 @@
    "against": null,
    "profile": [
     [0.0, 2436.7],
+    [2.64, 2438.6],
     [2.64, 2438.6]
    ],
    "note": "inferred: no steps are seen; filled in as the way from the lawns into the court"

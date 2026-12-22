@@ -733,5 +733,6 @@
  ],
  "stairs": [],
  "rocks": [],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }

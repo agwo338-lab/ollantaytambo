@@ -3,6 +3,7 @@
 # sketched one (or, where only the room's face is seen, a wall's thickness outside it). A doorway is the gap in the
 # faces nearest its sketched place. Walls' tops are the scan's (the ruin's: the eaves stand in the note only).
 T0 = .8
+STEEP = .95 # rise over run of the steepest flight
 def heads(a, b, w=.9, inward=None):
     """heights of what stands within w inside ab: 50th and 90th percentile"""
     u = b-a; l = np.hypot(*u); u = u/l; n = np.array([-u[1], u[0]]); n = n if inward is None or n@(inward-a) > 0 else -n
@@ -90,7 +91,30 @@ for st in K.get('stairs', []):
     if 'foot' in st: prof = [[0., st['foot']]] # a flight the scan does not see, climbing evenly
     if 'foot' in st: prof += [[round(float(L[-1]), 2), st['head']]]
     elif 'head' in st: prof = [q for q in prof if q[0] < L[-1]-.55]; prof += [[round(float(L[-1])-.5, 2), prof[-1][1]], [round(float(L[-1]), 2), st['head']]] # the last steps up to the face it reaches
-    o = dict(name=st['name'], points=p.tolist(), width=st['width'], against=st.get('against'), profile=prof, note=st.get('note')); out['stairs'].append(o)
+    # Its ends stand on the ground they meet: the level of the face half a metre past each, where it is within 1.5 m, and
+    # readings that would make the last climb to it steeper than STEEP are dropped.
+    if st.get('tie', True):
+        for end in (0, 1):
+            d = (p[1]-p[0] if not end else p[-2]-p[-1]); d = d/np.hypot(*d); q = (p[-1] if end else p[0])-d*.6; g = faceAt(*q)
+            g = next((v for v in F if v['name'] == g), None)
+            if g is None or g['y'] is None or 'rough' in g or any(v['name'] == g['name'] and 'slope' in v for v in K['faces']): continue
+            pl = g.get('plane'); y = level_along(g['along'], g['tilt'], *q) if 'along' in g else pl['y']+pl['gx']*(q[0]-pl['x'])+pl['gz']*(q[1]-pl['z']) if pl else g['y']; y = float(y)
+            s = float(L[-1]) if end else 0.; r = prof[-1] if end else prof[0]
+            if ('head' if end else 'foot') in st or abs(y-r[1]) > 1.5: y = r[1] # (a level given by hand stands)
+            rest = [v for v in prof if (v[0] < s if end else v[0] > s)]
+            while len(rest) > 1 and abs(rest[-1 if end else 0][1]-y) > STEEP*abs(rest[-1 if end else 0][0]-s)+.05: rest.pop(-1 if end else 0)
+            e = [round(s, 2), round(y, 2)]; prof = rest+[e] if end else [e]+rest
+    if abs(prof[-1][1]-prof[0][1]) > .3: # a flight climbs all the way: readings that fall back are levelled with their neighbours
+        v = np.array([r[1] for r in prof]); sg = np.sign(v[-1]-v[0]); v = v*sg; v = (np.maximum.accumulate(v)+np.minimum.accumulate(v[::-1])[::-1])/2*sg; prof = [[r[0], round(float(y), 2)] for r, y in zip(prof, v)]
+    r0, v = np.array([r[0] for r in prof]), np.array([r[1] for r in prof]) # and none so steep that a step of it is a wall
+    if len(v) > 2 and abs(v[-1]-v[0]) < STEEP*(r0[-1]-r0[0]):
+        up, dn = v.copy(), v.copy()
+        for i in range(1, len(v)): d = STEEP*(r0[i]-r0[i-1]); up[i] = np.clip(up[i], up[i-1]-d, up[i-1]+d)
+        for i in range(len(v)-2, -1, -1): d = STEEP*(r0[i+1]-r0[i]); dn[i] = np.clip(dn[i], dn[i+1]-d, dn[i+1]+d)
+        t = (r0-r0[0])/(r0[-1]-r0[0]); w = up*(1-t)+dn*t; prof = [[a, round(float(y), 2)] for a, y in zip(r0.tolist(), w)]
+    o = dict(name=st['name'], points=p.tolist(), width=st['width'], against=st.get('against'), side=st.get('side'), profile=prof, note=st.get('note'))
+    if o['side'] is None: del o['side']
+    out['stairs'].append(o)
     print(f"  stair {st['name']}: {L[-1]:.1f} m, {prof[0]} .. {prof[-1]}")
 # Bare rock beside a line: the lowest scanned surface on a grid along it (rows along the line, columns across from
 # offsets[0] to offsets[1]), gaps filled from their neighbours, plants taken off by medians; `rise`: the most it stands over its foot.

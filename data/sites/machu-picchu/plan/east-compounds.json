@@ -1117,16 +1117,18 @@
    "profile": [
     [0.0, 2444.05],
     [0.5, 2444.45],
-    [1.0, 2444.45],
-    [1.5, 2444.65],
-    [2.0, 2445.15],
-    [2.5, 2445.95],
+    [1.0, 2444.46],
+    [1.5, 2444.74],
+    [2.0, 2445.25],
+    [2.5, 2445.75],
     [5.18, 2445.95],
+    [5.68, 2446.0],
     [5.68, 2446.0]
    ],
    "note": "steps seen in part between the great wall and the passage wall"
   }
  ],
  "rocks": [],
+ "boulders": [],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"
 }
