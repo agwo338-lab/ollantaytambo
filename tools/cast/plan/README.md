@@ -79,7 +79,7 @@ them. Give a point where a wall turns or another meets it.
 | `faces` | one entry for every patch of ground the ring and lines close: `{ name, at: [x, z], kind, tilt?, y? }`; `at` is any point well inside it. `kind`: `tread` (terrace or platform, grass), `plaza`, `lane` (court, lane or passage, earth), `pad` (a small floor). `tilt: true` fits a plane; `slope: [[x, z, y], [x, z, y]]` gives one by two points read off the sheets, where shadow or rubble throws the fit off. `y` only where the scan sees no ground; it is then marked inferred |
 | `houses` | `{ id, label, corners: 4 points, doors: [{ at, width?, evidence? }], on?, open?, pillars?, windows?, form?, y?, eave?, note? }`. `eave`: metres over the floor, read off the gables' shoulders; give it where the builder's (the walls' tops, at least 2.5 m) stands too high, as where only gables are seen along a side. Corners are the walls' outer faces, in order round the house; side *i* runs from corner *i* to *i* + 1. `on: { "3": "stair-east" }` puts side 3 on that line. `open: [i]` a side without a wall. A door the scan does not show has `evidence: "inferred"` and a reason in `note` |
 | `free` | walls standing above the ground on both sides: `{ name, points, thickness?, on?, toward?, inset?, top? }`; see below |
-| `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
+| `stairs` | `{ name, points: [foot, …, head], width, against?, head?, note? }`, or along a line: `along: [line, segment], offset, from, to`. `against: "left" \| "right" \| "both"` (going up) where it runs along a wall with no side wall of its own. `head`: the level its top step reaches |
 | `rocks` | bare granite: `{ name, along: [line, segment], from, to, offsets: [a, b], step, rise, note }`, a strip beside a line, built with the scan's surface |
 
 A third entry `"seam"` in a point marks the segment that starts there as
@@ -109,6 +109,11 @@ its neighbours, few square metres seen).
 
 `windows`: `{ along: [line, segment], s, width, sill, head }`, `s` metres
 along that line's segment, read off an elevation of it.
+
+**Ruins.** Before drawing loose stubs, test whether they lie on one house:
+turn the view to the walls' direction and see if the fragments fall on the
+four sides of a rectangle, with a gap about 1 m wide for a doorway. A stub
+that belongs to nothing is rarely right.
 
 **Beside a finished area**, take the shared stretch of ring from its *plan*
 (the fitted points, not the sketch's), every segment marked `"seam"`. The

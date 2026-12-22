@@ -931,6 +931,44 @@
      "head": 2447.2
     }
    ]
+  },
+  {
+   "id": "e2",
+   "label": "Ruined house at the south-east corner",
+   "form": "house",
+   "ring": [
+    [85.901, -30.488],
+    [82.474, -39.342],
+    [88.535, -41.688],
+    [91.962, -32.834]
+   ],
+   "sides": [
+    "outer face",
+    "outer face",
+    "sketch",
+    "outer face"
+   ],
+   "thickness": 0.8,
+   "doors": [
+    {
+     "side": 3,
+     "s": 3.19,
+     "width": 0.9,
+     "evidence": "measured",
+     "gap": 1.41
+    }
+   ],
+   "open": [],
+   "tops": [
+    [2448.75, 2448.84],
+    [2448.65, 2448.75],
+    [2448.55, 2448.65],
+    [2447.65, 2448.85]
+   ],
+   "face": "courts and yards",
+   "y": 2446.0,
+   "note": "fragments of all four walls lie on one rectangle: the south end of the west wall, both north corners, 1 m of the east wall and the south wall with a gap of 0.9 m; heads at 2448.2 to 2448.6. The slab leaning inside it is taken for fallen and left out. Gables inferred",
+   "eave": 2.5
   }
  ],
  "free": [
@@ -1047,36 +1085,6 @@
    "seen": 0.46
   },
   {
-   "name": "southeast-room-west",
-   "points": [
-    [84.644, -33.234],
-    [86.059, -30.531]
-   ],
-   "offsets": [-0.4, 0.4],
-   "top": 2448.4,
-   "seen": 0.79
-  },
-  {
-   "name": "southeast-room-south",
-   "points": [
-    [86.199, -30.577],
-    [89.683, -31.929]
-   ],
-   "offsets": [-0.4, 0.4],
-   "top": 2448.2,
-   "seen": 0.64
-  },
-  {
-   "name": "east-ruin-wall",
-   "points": [
-    [86.118, -40.364],
-    [89.039, -41.76]
-   ],
-   "offsets": [-0.4, 0.4],
-   "top": 2448.6,
-   "seen": 0.62
-  },
-  {
    "name": "passage-wall",
    "points": [
     [63.581, -39.261],
@@ -1105,7 +1113,7 @@
     [64.7, -39.4]
    ],
    "width": 1.0,
-   "against": "right",
+   "against": "both",
    "profile": [
     [0.0, 2444.05],
     [0.5, 2444.45],

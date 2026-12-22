@@ -2,7 +2,7 @@
  "sector": "east-compounds",
  "label": "House compounds east of the Main Plaza",
  "source": "cast2005",
- "note": "Read off sheets of the cloud turned 21 degrees, coloured by the highest point, and off elevations of the walls and sections. West of the compounds a level lane (2446.0) runs on a ledge above the plaza terraces. Courts enclosed by cross walls open to the lane through doorways; each has a narrow gabled house on the lane and a house with doorways in its east side. Court floors are seen only in patches: they are drawn as one gentle slope from 2446.0 to 2446.6 and the houses' floors come from doorway sills, niche sills less 1.1 m and gable shoulders. The court fronts of the houses along the lane are not seen. Left out: the boulder and bushes at the south-west corner, loose stones and a slab leaning at about 45 degrees east of the south court (86 to 89, -33 to -39).",
+ "note": "Read off sheets of the cloud turned 21 degrees, coloured by the highest point, and off elevations of the walls and sections. West of the compounds a level lane (2446.0) runs on a ledge above the plaza terraces. Courts enclosed by cross walls open to the lane through doorways; each has a narrow gabled house on the lane and a house with doorways in its east side. Court floors are seen only in patches: they are drawn as one gentle slope from 2446.0 to 2446.6 and the houses' floors come from doorway sills, niche sills less 1.1 m and gable shoulders. The court fronts of the houses along the lane are not seen. Left out: the boulder and bushes at the south-west corner, loose stones and a slab leaning at about 45 degrees inside the ruined house at the south-east corner (86 to 89, -33 to -39).",
  "ring": [
   [54.8, -30.6, "seam"],
   [55.3, -31.4, "seam"],
@@ -576,7 +576,8 @@
     }
    ],
    "note": "the windows are seen; the floor is 1.0 m below their sills; doorways to the lane are read from the gaps in the east wall heads; level heads: gables built (MP215)"
-  }
+  },
+  {"id": "e2", "label": "Ruined house at the south-east corner", "corners": [[86.05, -30.55], [82.29, -39.38], [88.27, -41.93], [92.03, -33.1]], "y": 2446.0, "eave": 2.5, "doors": [{"at": [89.2, -31.9], "evidence": "measured", "width": 0.9}], "note": "fragments of all four walls lie on one rectangle: the south end of the west wall, both north corners, 1 m of the east wall and the south wall with a gap of 0.9 m; heads at 2448.2 to 2448.6. The slab leaning inside it is taken for fallen and left out. Gables inferred"}
  ],
  "free": [
   {
@@ -691,33 +692,6 @@
    "top": 2449.4
   },
   {
-   "name": "southeast-room-west",
-   "points": [
-    [84.77, -33.3],
-    [86.19, -30.6]
-   ],
-   "thickness": 0.8,
-   "top": 2448.4
-  },
-  {
-   "name": "southeast-room-south",
-   "points": [
-    [86.19, -30.6],
-    [89.5, -32.4]
-   ],
-   "thickness": 0.8,
-   "top": 2448.2
-  },
-  {
-   "name": "east-ruin-wall",
-   "points": [
-    [85.9, -40.82],
-    [88.7, -42.47]
-   ],
-   "thickness": 0.8,
-   "top": 2448.6
-  },
-  {
    "name": "passage-wall",
    "points": [
     [63.7, -39.6],
@@ -747,7 +721,7 @@
    ],
    "width": 1.0,
    "head": 2446.0,
-   "against": "right",
+   "against": "both",
    "note": "steps seen in part between the great wall and the passage wall"
   }
  ]
