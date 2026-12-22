@@ -3,7 +3,11 @@
 // ground (data/sites/ollantaytambo/features/README.md); the surveyed
 // structures and the claims-aware typology stand on it.
 
-import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
+import { configureTerrain, loadTerrain, NEAR, nearHeightAt, terrainImages, terrainParts } from '../parts/terrain.mjs';
+import { loadFeatures } from '../features.mjs';
+import { benchRoads, ROAD_LAYER } from '../parts/inca-roads.mjs';
+import { ROADS, values } from '../../../src/shared/params/index.js';
+import { drape, gridLocator } from '../drape.mjs';
 import { esplanade } from '../esplanade.mjs';
 import { loadGrid } from '../town/grid.mjs';
 import { quadDistance } from '../vegetation/place.mjs';
@@ -35,12 +39,48 @@ function inTown() {
   return (x, z) => quadDistance(outline, { x, z }) < 12;
 }
 
+/** Within `m` of an Inca road's line (features/inca-roads.geojson), where no tree or shrub stands. */
+function onRoad(m = 2.6) {
+  const cells = new Map(), C = 20;
+  for (const f of loadFeatures().byKind('path').filter((q) => q.layer === ROAD_LAYER)) f.points.slice(1).forEach((b, i) => {
+    const a = f.points[i], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2);
+    for (let k = 0; k <= n; k++) {
+      const p = [a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n], key = `${Math.floor(p[0] / C)},${Math.floor(p[1] / C)}`;
+      cells.get(key)?.push(p) ?? cells.set(key, [p]);
+    }
+  });
+  return (x, z) => {
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (cells.get(`${Math.floor(x / C) + i},${Math.floor(z / C) + j}`)?.some(([a, b]) => Math.hypot(a - x, b - z) < m)) return true;
+    return false;
+  };
+}
+
+/** Beyond the near terrain, a strip draped on the 30 m ground under the road, for the eye far off (../drape.mjs). */
+function roadStrip(lines) {
+  const t = loadTerrain(), n = t.n, R = values(ROADS), M = 30;
+  const strip = drape({
+    lines: lines.map((l) => ({ points: l.points, hw: R.bench.width / 2, verge: R.verge, entry: { key: l.key }, tread: l.tread })),
+    grid: { x0: t.meta.originX, z0: t.meta.originZ, s: t.meta.spacing, heightAt: (x, z) => t.hf.heightAt(x, z),
+      locate: ((at) => (x, z) => (x > NEAR.x0 - M && x < NEAR.x1 + M && z > NEAR.z0 - M && z < NEAR.z1 + M ? null : at(x, z)))(gridLocator(t.hf, (c, r) => (c >= 0 && r >= 0 && c < n && r < n ? r * n + c : -1))) },
+    vertexAlbedo: t.albedo, vertexNormal: t.normals, lift: 0.03, step: 4,
+  });
+  if (!strip) return [];
+  return [{ name: 'road-drape', label: 'Inca roads', article: 'inca-trail', evidence: 'inferred', geometry: strip.geometry, albedo: strip.albedo, features: { keys: strip.features.keys.map((k) => k.key), ids: strip.features.ids },
+    collide: false, footprint: 0, decal: true, across: strip.across, copyLight: { part: 'terrain', ...strip.copyLight }, group: 'terrain', tile: 1000 }];
+}
+
 /** { parts, spawn }: the site's parts with their groups and levels of detail. */
 export function siteParts({ LOD, only = null }) {
   // The ground: the esplanade's levels and terraces, no sub-grid relief
   // within 30 m of the street grid, no plants in the town.
-  configureTerrain({ shape: esplanade, keep: () => [townBounds(30)], clear: inTown() });
+  configureTerrain({ shape: esplanade, keep: () => [townBounds(30)], clear: ((town, road) => (x, z) => town(x, z) || road(x, z))(inTown(), onRoad()) });
   if (only === 'ground') return { nat: loadTerrain().ground.heightAt };
+  // The road over the bridge and down the left bank, on the ground as it is drawn.
+  const t = loadTerrain(), span = (t.meta.size - 1) * t.meta.spacing;
+  const drawn = (x, z) => (x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1 ? nearHeightAt(x, z) : t.hf.heightAt(x, z));
+  const roads = benchRoads({ ground: drawn, LOD, group: 'town', name: 'road', planOnly: only === 'plan',
+    tiles: [{ x0: t.meta.originX, x1: t.meta.originX + span, z0: t.meta.originZ, z1: t.meta.originZ + span }] });
+  if (only) return { roads };
   const anchors = [];
   const surveyed = surveyedParts({ anchors });
   const town = townParts({ anchors });
@@ -60,9 +100,10 @@ export function siteParts({ LOD, only = null }) {
   // part and drawn by the life layer with the town's people.
   const crews = [...temple.crew, ...(pumatallis.crew ?? [])];
   const life = lifePart(anchors, town.ground, [...town.parts, ...surveyed].map((p) => p.geometry), crews);
+  const terrain = terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes],
+    article: 'landscape-of-ollantaytambo' });
   const parts = [
-    ...terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes],
-      article: 'landscape-of-ollantaytambo' }).map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
+    ...terrain.map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
     ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...temple.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
@@ -70,6 +111,8 @@ export function siteParts({ LOD, only = null }) {
     // The stubble is near detail, with the life layer.
     ...pumatallis.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...roads.parts,
+    ...roadStrip(roads.lines),
     { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
     ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
   ];

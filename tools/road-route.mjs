@@ -19,7 +19,8 @@
 // `points` a guide of its own; `via` points it must pass; `reach` the furthest
 // it may stand from the guide and `hold` the distance at which that costs as
 // much as the way itself (m); `held` the last metres left as traced; `joins`
-// the route it ends on; `keep` the guide unchanged; `properties` and `why`
+// the route it ends on; `step` the grid (m)
+// and `gradient` the weights of the gradient, where a route has its own; `keep` the guide unchanged; `properties` and `why`
 // what the feature says of it.
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -76,7 +77,7 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if ((i || j) && gcd(i, j) === 1 && Math.hypot(i, j) < 4.2) MOVES.push([i, j]);
 
 /** The least-cost line from a to b near `guide`. */
-function route(a, b, guide, { reach, hold, step = TILE === 'urubamba' ? 12 : 6 }) {
+function route(a, b, guide, { reach, hold, step = TILE === 'urubamba' ? 12 : 6, gradient = C.gradient }) {
   const near = [a, ...guide, b];
   const x0 = Math.min(...near.map((p) => p.x)) - reach, x1 = Math.max(...near.map((p) => p.x)) + reach;
   const z0 = Math.min(...near.map((p) => p.z)) - reach, z1 = Math.max(...near.map((p) => p.z)) + reach;
@@ -122,7 +123,7 @@ function route(a, b, guide, { reach, hold, step = TILE === 'urubamba' ? 12 : 6 }
       // The ground between the two nodes: a long move over a gully or spur pays for both sides of it.
       const ym = l > 1.5 * step ? nat(x0 + (c + i / 2) * step, z0 + (r + j / 2) * step) : null, y1 = h(q);
       const g = ym === null ? Math.abs(y1 - y0) / l : (Math.abs(ym - y0) + Math.abs(y1 - ym)) / l;
-      const v = d + l * ((w + at(k)) / 2 + C.gradient[0] * g * g + C.gradient[2] * Math.max(0, g - C.gradient[1]) ** 2);
+      const v = d + l * ((w + at(k)) / 2 + gradient[0] * g * g + gradient[2] * Math.max(0, g - gradient[1]) ** 2);
       if (v < best[q]) { best[q] = v; from[q] = k; heap.push(v, q); }
     }
   }

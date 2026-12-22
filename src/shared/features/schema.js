@@ -104,7 +104,8 @@ export const KINDS = {
     attributes: {
       width: num('m', ''),
       surface: str(['earth', 'paved', 'steps', 'unknown'], ''),
-      structure: str(['tunnel'], 'Where the way leaves the ground: through the rock.'),
+      structure: str(['tunnel', 'bridge'], 'Where the way leaves the ground: through the rock, or over a river.'),
+      bridge: str(['suspension', 'logs'], 'What spans the river; the line runs from abutment to abutment, points between them piers.'),
       line: str(['traced', 'fitted', 'routed'], 'Where the line comes from: as traced (default), a traced line laid on the model\'s ground, or a least-cost line between known points (tools/road-route.mjs).'),
       moved: num('m', 'Furthest the fitted or routed line stands from its guide.'),
     },

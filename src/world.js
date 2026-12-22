@@ -113,7 +113,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     scene.add(root);
     const table = manifest.features ?? [];
     // Scenes with masonry need the stone maps.
-    if (table.some((e) => e.pattern === 'terrace' || e.pattern === 'house' || e.pattern === 'fitted')) loadStones(() => { world.changed = true; });
+    if (table.some((e) => ['terrace', 'house', 'fitted', 'road'].includes(e.pattern))) loadStones(() => { world.changed = true; });
     // The near region and the tile in the drawn frame (a site's), for streaming and the active site.
     const box = (b) => b && { x0: frame.x + frame.scaleX * b.x0, x1: frame.x + frame.scaleX * b.x1, z0: frame.z + b.z0, z1: frame.z + b.z1 };
     records.set(id, {

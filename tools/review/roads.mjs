@@ -2,20 +2,20 @@
 // roads as the bake does and measures each along its line.
 //
 //   node tools/review/roads.mjs [--site machu-picchu|urubamba] [--every 1]
-//     [--dump out.json] [--walk views.json --step 400] [--worst 8]
+//     [--build] [--dump out.json] [--walk views.json --step 400] [--worst 8]
 //
 // Per road: length, climb, gradients, the hillside's cross-slope, how far
 // the bed stands above or below the hillside at its middle and uphill edge
 // (fill and cut), wall heights, the sharpest turns, dips and rises within
 // 30 m, distance from the traced line, what each end meets; then the worst
-// places. --dump writes every station; --walk writes views at eye height
+// places. --build makes the geometry too and prints its size. --dump writes every station; --walk writes views at eye height
 // along the roads for shoot.mjs, one every --step m, looking along.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { args, LOD } from './lib.mjs';
 
 process.chdir(fileURLToPath(new URL('../..', import.meta.url)));
-const A = args(process.argv.slice(2), ['log']);
+const A = args(process.argv.slice(2), ['log', 'build']);
 const SITE_ID = A.site ?? 'machu-picchu';
 process.env.BAKE_SITE = SITE_ID;
 if (SITE_ID === 'machu-picchu') process.env.BAKE_TERRAIN = 'v2';
@@ -25,9 +25,13 @@ const { lonLatToScene, SITE_DATA } = await import('../../src/shared/config.js');
 const lines = [];
 const log = console.log;
 if (!A.log) console.log = (...a) => lines.push(a.join(' '));
-const site = (await import(SITE_ID === 'urubamba' ? '../bake/corridor.mjs' : `../bake/sites/${SITE_ID}.mjs`)).siteParts({ LOD, only: 'roads' });
+const site = (await import(SITE_ID === 'urubamba' ? '../bake/corridor.mjs' : `../bake/sites/${SITE_ID}.mjs`)).siteParts({ LOD, only: A.build ? 'roads' : 'plan' });
 console.log = log;
 const plan = site.roads.plan, nat = site.roads.nat;
+if (A.build) for (const p of site.roads.parts) {
+  const n = p.geometry.attributes.position.count, bad = p.geometry.attributes.position.array.some((v) => !Number.isFinite(v)) || p.geometry.attributes.normal.array.some((v) => !Number.isFinite(v)) || p.albedo.some((v) => !Number.isFinite(v));
+  console.log(`${p.name}: ${n} vertices, ${p.geometry.index.count / 3} triangles${bad ? ', NOT FINITE' : ''}`);
+}
 const traced = JSON.parse(readFileSync(`${SITE_DATA}/features/inca-roads.geojson`, 'utf8')).features
   .map((f) => ({ key: `inca-roads:${f.properties.id}`, pts: f.geometry.coordinates.map(([lon, lat]) => lonLatToScene(lon, lat)) }));
 const offLine = (key, p) => {

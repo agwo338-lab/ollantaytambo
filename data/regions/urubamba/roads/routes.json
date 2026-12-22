@@ -528,6 +528,24 @@
    "why": "The traced line laid on the model's ground, its last 60 m before the bridge as traced"
   },
   {
+   "id": "wayna",
+   "tile": "machu-picchu",
+   "from": [
+    "wayna-stair"
+   ],
+   "reach": 30,
+   "hold": 16,
+   "step": 3,
+   "gradient": [
+    1.5,
+    0.85,
+    40
+   ],
+   "ease": 4,
+   "line": "fitted",
+   "why": "The traced line laid on the model's ground, turning back on itself where the face is steeper than a stair"
+  },
+  {
    "id": "trail",
    "tile": "urubamba",
    "from": [
@@ -700,8 +718,8 @@
    "tile": "ollantaytambo",
    "points": [
     [
-     -72.2602175,
-     -13.2635443
+     -72.2601363,
+     -13.2637071
     ],
     [
      -72.2604298,
@@ -860,6 +878,32 @@
     "evidence": "inferred",
     "source": "protzen2014",
     "ref": "ch. 1, Fig. 1.3: the road of the left bank led from Ollantaytambo's bridge down-river to Patallaqta and Machu Picchu; Squier (1877, pp. 507-508) rode it on \"a narrow shelf between the foot of the desolate mountain and the river\", partly cut in the rock, partly on a retaining wall; its line here by least cost, line guided by OpenStreetMap ways 49859124, 1216068527, 209443736, 323167586, 323167591 and 323167585",
+    "attributes": {
+     "surface": "earth"
+    }
+   }
+  },
+  {
+   "id": "town-bridge",
+   "tile": "ollantaytambo",
+   "points": [
+    [
+     -72.2626355,
+     -13.2585341
+    ],
+    [
+     -72.260391,
+     -13.2631554
+    ]
+   ],
+   "reach": 120,
+   "hold": 120,
+   "line": "routed",
+   "properties": {
+    "label": "Road from the town of Ollantaytambo to its bridge",
+    "evidence": "inferred",
+    "source": "protzen2014",
+    "ref": "ch. 1, Fig. 1.3: the road of the left bank began at the bridge below the town; only the two ends are known here, the town's south-eastern corner and the bridge's abutment, and the line between them is the least-cost way down",
     "attributes": {
      "surface": "earth"
     }
