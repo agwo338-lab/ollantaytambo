@@ -83,12 +83,14 @@ export function llaqtaParts({ area }) {
   const plans = loadPlans();
   const planEntry = (p, key, label, kind, ref) => ({ key: `plan:${p.sector}/${key}`, label, kind, evidence: p.evidence ?? 'measured', source: p.source, ref: `${p.label}: ${p.basis ?? ref} (data/sites/machu-picchu/plan/${p.sector}.json)` });
   const planKeys = new Map();
+  // A plan's walls apart: a line may carry its level's name, and the ground's entry has no masonry.
+  const planWalls = new Map();
   // Ways between levels where the scan shows none (../llaqta/links.mjs).
   const LINK = { label: 'Stair between two levels', kind: 'path', evidence: 'inferred', source: 'wright1999', ref: 'No scan or photograph shows how this level was reached; a short flight between side walls, as the small stairs the scan shows, where the next ground is nearest and the climb goes on (links.flight in src/shared/params/sites/machu-picchu/terraces.js; data/sites/machu-picchu/links.json)' };
   for (const p of plans) {
     const walls = planEntry(p, 'walls', p.basis ? 'Retaining wall' : 'Retaining wall, from the laser scan', 'part', 'drawn on the wall faces the 2005 laser scan shows');
     const free = planEntry(p, 'free', 'Free-standing wall, from the laser scan', 'part', 'line and standing height from the 2005 laser scan; a ruin\'s wall may have stood higher');
-    for (const l of p.lines) planKeys.set(l.key, walls);
+    for (const l of p.lines) { planKeys.set(l.key, walls); planWalls.set(l.key, walls); }
     for (const w of p.free) planKeys.set(w.key, w.inferred ? { ...free, key: w.key, label: w.label ?? free.label, evidence: 'inferred', ref: `${p.label}: ${w.note ?? 'inferred'}` } : free);
     for (const r of p.rocks) planKeys.set(r.key, { ...planEntry(p, r.name, 'Bare granite', 'part', r.note ?? 'the scanned rock surface'), pattern: 'outcrop' });
     for (const b of p.boulders) {
@@ -306,7 +308,7 @@ export function llaqtaParts({ area }) {
   };
   for (const w of T.walls) {
     const f = w.tag && byKey.get(w.tag.key);
-    const key = w.kind === 'plan' ? { ...planKeys.get(w.tag.key), pattern: 'terrace' } : (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'terrace' }) : WALLS[w.kind] ?? WALLS.step;
+    const key = w.kind === 'plan' ? { ...(planWalls.get(w.tag.key) ?? planKeys.get(w.tag.key)), pattern: 'terrace' } : (w.kind === 'terrace' || w.kind === 'plaza') && f ? entryOf(f, { pattern: 'terrace' }) : WALLS[w.kind] ?? WALLS.step;
     masonry.add(w.geometry, (x, y, z) => stone(x, y, z, w.lowY), key);
     // The fill behind the head: the ground of the face above.
     masonry.add(w.strip, (x, y, z) => colour(x, z, T.designed(x, z), 1).albedo, w.kind === 'pad' ? padKey : w.use === 'field' ? fieldKey : platformKey);

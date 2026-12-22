@@ -1,4 +1,4 @@
-// Machu Picchu's water (encyclopedia/machu-picchu/water-system.md): the spring
+// Machu Picchu's water (encyclopedia/machu-picchu/water-works-of-machu-picchu.md): the spring
 // and its canal, the sixteen fountains and the channels between them, the
 // interceptor drain, the Dry Moat's spills and the drain outlets in the walls.
 // Places and levels from data/sites/machu-picchu/water.json (each with how it
@@ -20,8 +20,8 @@ import { collector } from './temple.mjs';
 import { loadTerrain, nearCover } from './terrain.mjs';
 
 const W = values(MP_WATER), A = W.albedo, C = W.canal;
-const GRANITE = values(MP_TERRACES).albedo.granite, EARTH = values(TOWN).albedo.earth;
-const ARTICLE = 'water-system';
+const { granite: GRANITE, sward: SWARD } = values(MP_TERRACES).albedo, EARTH = values(TOWN).albedo.earth;
+const ARTICLE = 'water-works-of-machu-picchu';
 const scale = (c, k) => c.map((v) => v * k), wet = (c) => scale(c, A.wet);
 const entry = (key, label, evidence, source, ref, extra = {}) => ({ key: `water:${key}`, label, kind: 'stone', evidence, source, ref, article: ARTICLE, ...extra });
 /** The horizontal speed that throws the water `far` m out while it falls `drop` m. */
@@ -33,13 +33,13 @@ const KEYS = {
   water: entry('canal-water', 'Spring water in the canal', 'inferred', 'wright2021', 'May flow 95 L/min (Fig. 6), two to three centimetres deep in the channel'),
   terrace: entry('canal-terrace', 'Canal terrace', 'inferred', 'wright2021', 'A narrow terrace on a sturdy wall, up to 4 m high; laid by level on the elevation model at the published length and falls', { kind: 'path', pattern: 'trodden' }),
   terraceWall: entry('canal-terrace-wall', 'Wall of the canal terrace', 'inferred', 'wright2021', 'Up to 4 m high (Burger: 1.8–5.5 m); height here from the elevation model', { kind: 'part', pattern: 'terrace' }),
-  cover: entry('conduit', 'Covered channel', 'inferred', 'wright2021', 'The water passes under the outer path, the town wall and the lanes in covered channels; the slabs a choice', { pattern: 'pecked' }),
+  cover: entry('conduit', 'Covered channel', 'inferred', 'wright2021', 'The water passes under the outer path, the town wall and the lanes in covered channels; the slabs a choice', { pattern: 'boulder' }),
   aqueduct: entry('canal-moat', 'Canal across the Dry Moat', 'inferred', 'wright2021', 'The canal enters the town over the moat\'s head; no source describes the crossing. A low wall with an opening for the drain beneath, at the level between the farm terrace and the city lane', { pattern: 'terrace' }),
-  block: entry('new-blocks', 'New canal blocks', 'sourced', 'fernandez2020', 'Rows of granite blocks with a channel cut along them, some still rough, laid end to end near the moat for a replacement of the canal that was never made; their number and size read off the photographs', { pattern: 'pecked' }),
-  spring: entry('spring', 'Spring works', 'inferred', 'wright2021', 'Fig. 4: a permeable wall 14.6 m long and up to 1.4 m high gathers the spring\'s water into a paved trench 0.8 m wide; the site from the published length and falls on the elevation model', { pattern: 'terrace' }),
-  trench: entry('spring-trench', 'Trench of the spring works', 'inferred', 'wright2021', 'Fig. 4: 0.8 m wide, paved with slabs', { pattern: 'road' }),
+  block: entry('new-blocks', 'New canal blocks', 'sourced', 'fernandez2020', 'Granite blocks with a channel cut along them, some still rough, on the farm terraces near the moat: together as long as the canal from the town wall to fountain 1, which they were to replace. Rows as in the photographs; the terrace and their number (54) a choice', { pattern: 'pecked' }),
+  spring: entry('spring', 'Spring works', 'inferred', 'wright2021', 'Fig. 4: a permeable wall up to 1.4 m high gathers the spring\'s water into a paved trench 0.8 m wide, with a platform along its outer side; the wall\'s length after a popular account, the site from the published length and falls on the elevation model', { pattern: 'terrace' }),
+  trench: entry('spring-trench', 'Trench of the spring works', 'inferred', 'wright2021', 'Fig. 4: 0.8 m wide, paved with slabs', { pattern: 'terrace' }),
   interceptor: entry('interceptor', 'Interceptor drain', 'inferred', 'wright1999', 'A drain 42 m long at the foot of the long slope directly above the canal, emptying into the moat; here the narrow terrace of the farm plan that fits (41 m)', { pattern: 'boulder' }),
-  spill: entry('moat-spill', 'Spill of the Dry Moat', 'inferred', 'wright2021', 'The moat is the town\'s main drain, a grassed floor stepping down between fieldstone walls (Fig. 8); slabs where the water drops from step to step are a choice', { pattern: 'pecked' }),
+  spill: entry('moat-spill', 'Spill of the Dry Moat', 'inferred', 'wright2021', 'The moat is the town\'s main drain, a grassed floor stepping down between fieldstone walls (Fig. 8); slabs where the water drops from step to step are a choice', { pattern: 'boulder' }),
   outlet: entry('outlet', 'Drain outlet', 'inferred', 'wright1999', '129 outlets of about 10 × 13 cm were counted in the town, one for each 200 m²; which wall holds each is set by a rule: near the wall\'s foot, under the lowest ground of the terrace it drains', { pattern: 'pecked' }),
   houseOutlet: entry('house-outlet', 'Drain outlet of a house', 'inferred', 'wright2021', 'Outlets at the level of the floors drained the houses; which houses had one is a choice', { pattern: 'pecked' }),
   after: entry('after-16', 'Channel after fountain 16', 'inferred', 'wright2021', 'The water left after the last fountain runs in a buried conduit and an open channel to the main drain; the course a choice', { pattern: 'boulder' }),
@@ -72,11 +72,14 @@ export function llaqtaWater({ llaqta, LOD }) {
   // --- The canal outside the works ---------------------------------------------
   const cover = nearCover(), rockAt = (x, z) => { const c = cover(x, z); return c ? c[3] : 0; };
   const terrace = canalTerrace({ outside: D.canal.outside, width: C.terrace, nat, rockAt }), R = terrace.road;
-  const outside = { L: R.L, frame: (s) => { const q = R.xz(s, 0), a = R.xz(Math.max(0, s - 0.5)), b = R.xz(Math.min(R.L, s + 0.5)), l = Math.hypot(b.x - a.x, b.z - a.z); return { x: q.x, z: q.z, n: [-(b.z - a.z) / l, (b.x - a.x) / l], d: [(b.x - a.x) / l, (b.z - a.z) / l] }; } };
+  // The channel keeps to the terrace's uphill edge and leaves a walk beside it; at the spring and the farm terraces it runs in the middle.
+  const ramp = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
+  const aside = (s) => { let u = 0; for (let k = -4; k <= 4; k++) u += R.profile.upAt(Math.min(R.L, Math.max(0, s + k))) / 9; return u * (C.terrace / 2 - 0.35) * ramp((s - W.spring.length - 1) / 10) * ramp((R.L - s) / 10); };
+  const outside = { L: R.L, frame: (s) => { const on = (t) => R.xz(t, aside(t)), q = on(s), a = on(Math.max(0, s - 0.5)), b = on(Math.min(R.L, s + 0.5)), l = Math.hypot(b.x - a.x, b.z - a.z); return { x: q.x, z: q.z, n: [-(b.z - a.z) / l, (b.x - a.x) / l], d: [(b.x - a.x) / l, (b.z - a.z) / l] }; } };
   const [k0, k1, kw0, kw1, kh0, kh1] = C.kerb, kerbs = { len: [k0, k1], wide: [kw0, kw1], high: [kh0, kh1] };
   const chan = { w: C.section[0], depth: C.water, colour: A.rough, bedColour: wet(A.granite), entry: KEYS.kerb, bedEntry: KEYS.bed, waterEntry: KEYS.water, waterColour: A.water, rand };
   for (let s = 0; s <= R.L; s += 5) pass('the canal on the mountain', terrace.level(s) + 0.01);
-  channel({ ...chan, ...kerbs, line: outside, s0: 1, s1: R.L, bed: (s) => terrace.level(s) + 0.01, groundAt: (x, z) => { const q = R.locals(x, z).sort((a, b) => a.dist - b.dist)[0]; return q ? terrace.level(q.s) : nat(x, z); }, len: [0.4, 1.1], into: far, water: farWater });
+  channel({ ...chan, ...kerbs, line: outside, s0: W.spring.length + 0.4, s1: R.L, bed: (s) => terrace.level(s) + 0.01, groundAt: (x, z) => { const q = R.locals(x, z).sort((a, b) => a.dist - b.dist)[0]; return q ? terrace.level(q.s) : nat(x, z); }, len: [0.4, 1.1], into: far, water: farWater });
 
   // --- The canal on the terraces and through the town ------------------------------
   const inside = along(D.canal.inside), sAt = ([x, z]) => inside.nearest(x, z);
@@ -114,19 +117,36 @@ export function llaqtaWater({ llaqta, LOD }) {
 
   // --- The spring -----------------------------------------------------------------------
   {
-    const s = 0.4, q = R.xz(s, 0), up = R.profile.upAt(s), a = R.xz(0), b = R.xz(1), y = terrace.level(0), d = { x: b.x - a.x, z: b.z - a.z }, n = { x: -d.z * up, z: d.x * up };
-    // A frame along the terrace, v uphill: the collection wall at the terrace's
+    // A frame along the terrace's first metres (u from the works' middle, v
+    // uphill, levels over the bed there): the collection wall at the terrace's
     // inner edge, the trench at its foot running into the canal, an outer wall.
-    const F = { S: (u, yy, v) => [q.x + d.x * u + n.x * v, yy, q.z + d.z * u + n.z * v] }, L = W.spring.length;
-    const h = (u) => { const p = F.S(u, 0, 1.3); return Math.min(y + W.spring.wall, Math.max(y + 0.7, nat(p[0], p[2]) + 0.1)); };
+    const L = W.spring.length, mid = L / 2 + 0.4, up = R.profile.upAt(mid), y = terrace.level(mid);
+    const F = { S: (u, yy, v) => { const s = mid + u, f = outside.frame(Math.max(0, s)); return [f.x + f.n[0] * up * v + f.d[0] * Math.min(0, s), yy + terrace.level(s) - y, f.z + f.n[1] * up * v + f.d[1] * Math.min(0, s)]; } };
+    const h = (u) => { const p = F.S(u, 0, 1.6); return Math.min(y + W.spring.wall, Math.max(y + 0.9, nat(p[0], p[2]) - terrace.level(mid + u) + y + 0.1)); };
     for (let row = 0; row < 4; row++) for (let u = -L / 2 + (row % 2) * 0.3; u < L / 2;) {
       const e = Math.min(L / 2, u + 0.45 + 0.6 * rand()), top = h((u + e) / 2), y0 = y - 0.15 + ((top - y + 0.15) * row) / 4, y1 = y - 0.15 + ((top - y + 0.15) * (row + 1)) / 4;
       far.add(stone(F, [u + 0.01, e - 0.01], [y0, y1 - 0.01], [0.42 + row * 0.03, 0.95], { j: 0.025, r: 0.03, rand }), vary(A.rough, 0.8 + 0.35 * rand()), KEYS.spring);
       u = e;
     }
-    for (let u = -L / 2; u < 1; u += 0.8) far.add(stone(F, [u + 0.005, u + 0.795], [y - 0.1, y], [-W.spring.trench / 2, W.spring.trench / 2], { j: 0.006, r: 0.01, rand }), wet(A.granite), KEYS.trench);
-    for (let u = -L / 2; u < 0.6;) { const e = Math.min(0.9, u + 0.4 + 0.5 * rand()); far.add(stone(F, [u, e - 0.01], [y - 0.25, y + 0.26 + 0.08 * rand()], [-W.spring.trench / 2 - 0.3, -W.spring.trench / 2], { j: 0.02, r: 0.03, rand }), vary(A.rough, 0.85 + 0.3 * rand()), KEYS.spring); u = e; }
-    farWater.add(faces([[F.S(-L / 2, y + 0.02, -0.4), F.S(1, y + 0.02, -0.4), F.S(1, y + 0.02, 0.42), F.S(-L / 2, y + 0.02, 0.42)]], F.S(0, -1e6, 0)), A.water, KEYS.water);
+    for (let u = -L / 2; u < L / 2 - 0.1; u += 0.73) far.add(stone(F, [u + 0.005, u + 0.725], [y - 0.1, y], [-W.spring.trench / 2, W.spring.trench / 2], { j: 0.006, r: 0.01, rand }), wet(A.granite), KEYS.trench);
+    // The trench's outer wall, and behind it the access platform on its own retaining wall, closed at both ends.
+    const up1 = y + W.spring.outer, pw = W.spring.platform, v1 = -W.spring.trench / 2, v2 = v1 - 0.3 - pw, u0 = -L / 2, u1 = L / 2;
+    const rowOf = (a, b, put) => { for (let t = a; t < b - 0.05;) { const e = Math.min(b, t + 0.4 + 0.5 * rand()); put(t, e); t = e; } };
+    for (let k = 0; k < 2; k++) rowOf(u0, u1, (a, b) => far.add(stone(F, [a, b - 0.01], [y - 0.1 + k * 0.35, k ? up1 + 0.03 * rand() : y + 0.245], [v1 - 0.3, v1 - 0.02 * k], { j: 0.02, r: 0.025, rand }), vary(A.rough, 0.85 + 0.3 * rand()), KEYS.spring));
+    const base = (u, v) => { const p = F.S(u, 0, v), dy = y - terrace.level(mid + u); return Math.min(y, (terrace.plan.designed(p[0], p[2])?.y ?? Infinity) + dy, nat(p[0], p[2]) + dy) - 0.35; };
+    const courses = (u, v, put) => { const b = base(u, v), n = Math.max(2, Math.round((up1 - b) / 0.38)); for (let k = 0; k < n; k++) put(b + ((up1 - b) * k) / n, b + ((up1 - b) * (k + 1)) / n - 0.008); };
+    for (let u = u0; u < u1; u += 0.8) courses(u + 0.4, v2, (a, b) => rowOf(u, Math.min(u1, u + 0.8), (p, q) => far.add(stone(F, [p, q - 0.01], [a, b], [v2 - 0.3 + 0.06 * (up1 - b), v2 + 0.05], { j: 0.02, r: 0.03, rand }), vary(A.rough, 0.8 + 0.35 * rand()), KEYS.spring)));
+    for (const [a0, a1] of [[u0 - 0.3, u0 + 0.05], [u1 - 0.05, u1 + 0.3]]) courses((a0 + a1) / 2, v2, (a, b) => rowOf(v2 - 0.25, v1 - 0.02, (p, q) => far.add(stone(F, [a0, a1], [a, b], [p, q - 0.01], { j: 0.02, r: 0.03, rand }), vary(A.rough, 0.8 + 0.35 * rand()), KEYS.spring)));
+    far.add(faces([[F.S(u0, up1 - 0.02, v1 - 0.28), F.S(u1, up1 - 0.02, v1 - 0.28), F.S(u1, up1 - 0.05, v2), F.S(u0, up1 - 0.05, v2)]], F.S(0, -1e6, 0)), scale(EARTH, 0.8), { ...KEYS.spring, key: 'water:spring-platform', label: 'Platform at the spring', pattern: 'trodden' });
+    // The collection wall's returns into the hillside, and the ground made good behind it.
+    for (const [a0, a1] of [[u0 - 0.02, u0 + 0.35], [u1 - 0.35, u1 + 0.02]]) for (let v = 0.9; v < 2.5; v += 0.55) for (let k = 0; k < 4; k++) {
+      const top = h((a0 + a1) / 2) - 0.02; far.add(stone(F, [a0, a1], [y - 0.2 + ((top - y + 0.2) * k) / 4, y - 0.21 + ((top - y + 0.2) * (k + 1)) / 4], [v, v + 0.54], { j: 0.02, r: 0.03, rand }), vary(A.rough, 0.8 + 0.35 * rand()), KEYS.spring);
+    }
+    for (let u = -L / 2; u < L / 2 - 0.1; u += L / 8) {
+      const e = u + L / 8, back = (w) => { const p = F.S(w, 0, 2.6); return Math.max(h(w), nat(p[0], p[2]) - terrace.level(mid + w) + y); };
+      farWater.add(faces([[F.S(u, y + 0.02, -0.4), F.S(e, y + 0.02, -0.4), F.S(e, y + 0.02, 0.42), F.S(u, y + 0.02, 0.42)]], F.S(0, -1e6, 0)), A.water, KEYS.water);
+      far.add(faces([[F.S(u, h(u) - 0.08, 0.9), F.S(e, h(e) - 0.08, 0.9), F.S(e, back(e) + 0.02, 2.6), F.S(u, back(u) + 0.02, 2.6)]], F.S(0, -1e6, 0)), SWARD, { ...KEYS.spring, key: 'water:spring-fill', label: 'Hillside behind the spring\'s wall', pattern: 'sward' });
+    }
   }
 
   // --- Fountains ------------------------------------------------------------------------------
@@ -174,7 +194,7 @@ export function llaqtaWater({ llaqta, LOD }) {
     const ring = [[-bw / 2, v0], [bw / 2, v0], [bw / 2, v1], [gw, v1], [gw, vd], [-gw, vd], [-gw, v1], [-bw / 2, v1]].map(([u, v]) => xz(u, v));
     const inset = f.cell.map(([x, z]) => { const cx = f.cell.reduce((s, p) => s + p[0], 0) / f.cell.length, cz = f.cell.reduce((s, p) => s + p[1], 0) / f.cell.length, l = Math.hypot(x - cx, z - cz); return [x + ((cx - x) * 0.015) / l, z + ((cz - z) * 0.015) / l]; });
     const basinGround = (x, yy, z) => { const q = F.uv(x, z), d = Math.hypot(Math.max(0, Math.abs(q.u) - bw / 2), Math.max(0, v0 - q.v, q.v - v1)); return scale(A.granite, d < 0.05 ? A.wet : Math.min(0.92, A.wet + d * 1.2)); };
-    cut.add(paved(inset, [ring], (f.base ?? y - bd - 0.12) - 0.02, y, 0.3), basinGround, { ...K, key: `water:fountain-${f.n}:floor`, pattern: 'road' });
+    cut.add(paved(inset, [ring], (f.base ?? y - bd - 0.12) - 0.02, y, 0.3), basinGround, { ...K, key: `water:fountain-${f.n}:floor`, pattern: f.masonry === 'fitted' ? 'pecked' : 'terrace' });
     // A cut rim round the basin, proud of the paving, open at the groove.
     for (const [us, vs] of [[[-bw / 2 - 0.09, -bw / 2], [v0 - 0.02, v1 + 0.09]], [[bw / 2, bw / 2 + 0.09], [v0 - 0.02, v1 + 0.09]], [[-bw / 2, -gw], [v1, v1 + 0.09]], [[gw, bw / 2], [v1, v1 + 0.09]]]) cut.add(stone(F, us, [y - bd, y + 0.018], vs, { j: 0.002, r: 0.007, rand }), scale(A.granite, 0.75), K);
     const plate = (u0, u1, a, b, yy, colour, into, key) => into.add(faces([[F.S(u0, yy, a), F.S(u1, yy, a), F.S(u1, yy, b), F.S(u0, yy, b)]], F.S(0, yy - 5, vc)), colour, key);
@@ -190,7 +210,7 @@ export function llaqtaWater({ llaqta, LOD }) {
     pass(`fountain ${f.n}'s basin`, y - 0.03); pass(`fountain ${f.n}'s drain`, y - 0.045);
     if (vd - v1 > 0.1) { const d = F.S(0, 0, vd); cut.add(faces([[F.S(-gw, y - 0.055, vd - 0.004), F.S(gw, y - 0.055, vd - 0.004), F.S(gw, y, vd - 0.004), F.S(-gw, y, vd - 0.004)]], F.S(0, y, vd + 1)), A.hole, K); void d; }
     jets++;
-    if (f.steps) steps(f.steps, K);
+    if (f.steps) steps(f.steps, { ...K, key: `water:fountain-${f.n}:steps`, pattern: 'boulder' });
     if (f.wedge) wedge(f, K);
   }
   /** Blocks down into a stall, from the level outside. */
@@ -202,7 +222,7 @@ export function llaqtaWater({ llaqta, LOD }) {
   function wedge(f, K) {
     const w = f.wedge, c = w.stone.reduce((s, p) => [s[0] + p[0] / 3, s[1] + p[1] / 3], [0, 0]);
     const grow = (m) => w.stone.map(([x, z]) => { const l = Math.hypot(x - c[0], z - c[1]); return [x + ((x - c[0]) / l) * m, z + ((z - c[1]) / l) * m]; });
-    cut.add(paved(w.cell, [grow(0.16)], w.y - 1.2, w.y, 0.3), vary(A.granite, 0.8), { ...K, key: 'water:fountain-5:floor', pattern: 'road' });
+    cut.add(paved(w.cell, [grow(0.16)], w.y - 1.2, w.y, 0.3), vary(A.granite, 0.8), { ...K, key: 'water:fountain-5:floor', pattern: 'terrace' });
     cut.add(paved(grow(0.18), [], w.y - 0.2, w.y - 0.06, 0.5), wet(A.granite), K);
     cut.add(paved(w.stone, [], w.y - 0.1, w.y + w.h, 0.3), vary(A.granite, 0.95), K);
     water.add(paved(grow(0.155), [], w.y - 0.05, w.y - 0.035, 0.6), A.water, { ...KEYS.water, key: 'water:fountain-5:water', label: 'Water of fountain 5' });
@@ -240,9 +260,9 @@ export function llaqtaWater({ llaqta, LOD }) {
     const F = localFrame({ x: row.at[0], z: row.at[1] }, row.bearing);
     let u = 0;
     for (let k = 0; k < row.n; k++) {
-      const l = 0.8 + 0.4 * rand(), h = 0.3 + 0.08 * rand(), rough = k >= row.n - 2, w = 0.25 + 0.03 * rand(), g = 0.065, q = F.S(u + l / 2, 0, 0), y = G(q[0], q[2]), j = rough ? 0.02 : 0.006, a = (rand() - 0.5) * 0.05;
+      const l = 0.8 + 0.4 * rand(), h = 0.3 + 0.08 * rand(), rough = k >= row.n - row.rough, w = 0.25 + 0.03 * rand(), g = 0.065, q = F.S(u + l / 2, 0, 0), y = G(q[0], q[2]), j = rough ? 0.02 : 0.006, a = (rand() - 0.5) * 0.05;
       const Fk = { S: (uu, yy, v) => F.S(uu, yy, v + a) }, t = 0.92 + 0.2 * rand();
-      if (rough) cut.add(stone(Fk, [u, u + l], [y - 0.05, y + h], [-w, w], { j, r: 0.03, rand }), vary(A.rough, t), KEYS.block);
+      if (rough) cut.add(stone(Fk, [u, u + l], [y - 0.05, y + h], [-w, w], { j, r: 0.03, rand }), vary(A.rough, t), { ...KEYS.block, key: 'water:new-blocks-rough', pattern: 'boulder' });
       else {
         cut.add(stone(Fk, [u, u + l], [y - 0.05, y + h - 0.12], [-w, w], { j: 0.002, rand }), vary(A.granite, t), KEYS.block);
         for (const s of [1, -1]) cut.add(stone(Fk, [u, u + l], [y + h - 0.125, y + h], s > 0 ? [g, w] : [-w, -g], { j: 0.003, r: 0.01, rand }), vary(A.granite, t), KEYS.block);

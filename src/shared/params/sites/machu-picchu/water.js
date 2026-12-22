@@ -21,9 +21,11 @@ export const MP_WATER = {
     kerb: p('Canal: edging stones, length, width and height over the ground', [0.3, 0.8, 0.14, 0.26, 0.03, 0.08], 'm', 'inferred', 'wright2021', 'Rough stones both sides of the channel in the photographs; least and greatest of each.'),
   },
   spring: {
-    wall: p('Spring works: height of the permeable collection wall', 1.4, 'm', 'sourced', 'wright2021', 'Fig. 4; 14.6 m long.'),
-    length: p('Spring works: length of the collection wall', 14.6, 'm', 'sourced', 'wright1999'),
-    trench: p('Spring works: width of the trench at its foot', 0.8, 'm', 'sourced', 'wright2021', 'Fig. 4: paved with slabs, a wall 0.6 m thick on its outer side.'),
+    wall: p('Spring works: height of the permeable collection wall', 1.4, 'm', 'sourced', 'wright2021', 'Fig. 4.'),
+    length: p('Spring works: length of the collection wall', 14.6, 'm', 'choice', null, '48 ft in a popular account (Omrania); not in the published papers read.'),
+    trench: p('Spring works: width of the trench at its foot', 0.8, 'm', 'sourced', 'wright2021', 'Fig. 4: paved with slabs.'),
+    outer: p('Spring works: height of the outer wall over the trench', 0.6, 'm', 'sourced', 'wright2021', 'Fig. 4.'),
+    platform: p('Spring works: width of the access platform behind the outer wall', 1.6, 'm', 'sourced', 'wright2021', 'Fig. 4: 1.5–2 m.'),
   },
   fountain: {
     jet: p('Fountains: width of the jet at the lip', 0.075, 'm', 'inferred', 'fernandez2020', 'A cut lip that throws the water clear; the narrow notch of the photographs.'),

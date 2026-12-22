@@ -34,8 +34,10 @@ export function canalTerrace({ outside, width, nat, rockAt }) {
   const upAt = (s) => ups[Math.min(N, Math.max(0, Math.round(s)))];
   const TOP = 0.03; // the drawn surface stands this much over a road's level (../road.mjs)
   const bed = (s) => level(s) - TOP;
-  const piece = { type: 'bed', s0: 0, s1: road.L, y0: bed(0), y1: bed(road.L), risers: [] };
-  road.profile = { ...road.profile, level: bed, tread: bed, upAt, pieces: [piece], pieceAt: () => piece, risers: [], corners: [], dips: [], hollows: [] };
+  // In pieces of some 25 m: the stone coordinates count within a piece and hold a few of the map's widths (../road.mjs).
+  const n = Math.ceil(road.L / 25), ends = Array.from({ length: n + 1 }, (_, k) => (road.L * k) / n);
+  const pieces = ends.slice(1).map((s1, k) => ({ type: 'bed', s0: ends[k], s1, y0: bed(ends[k]), y1: bed(s1), risers: [] }));
+  road.profile = { ...road.profile, level: bed, tread: bed, upAt, pieces, pieceAt: (s) => pieces.find((p) => s <= p.s1) ?? pieces.at(-1), risers: [], corners: [], dips: [], hollows: [] };
   for (const sgn of [1, -1]) road.walls[sgn] = (s) => upAt(s) !== sgn;
   return {
     plan, road, level,

@@ -276,7 +276,7 @@ function withCanal(roads, { plan }) {
   const own = (x, z) => { const L = plan.designed(x, z); return L ? { ...L, canal: true } : null; };
   return { ...roads,
     plan: { ...roads.plan, roads: [...roads.plan.roads, ...plan.roads], designed: (x, z) => roads.plan.designed(x, z) ?? own(x, z) },
-    groundKeys: [...roads.groundKeys, { key: 'water:canal-bank', label: 'Hillside at the canal terrace', kind: 'part', evidence: 'inferred', source: 'wright2021', article: 'water-system', ref: 'Cut and fill of the terrace that carries the canal' }],
+    groundKeys: [...roads.groundKeys, { key: 'water:canal-bank', label: 'Hillside at the canal terrace', kind: 'part', evidence: 'inferred', source: 'wright2021', article: 'water-works-of-machu-picchu', ref: 'Cut and fill of the terrace that carries the canal' }],
   };
 }
 

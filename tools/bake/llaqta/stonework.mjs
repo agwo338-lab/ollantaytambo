@@ -106,7 +106,7 @@ export function channel({ line, s0, s1, bed, w, depth, groundAt, len, wide, high
 export function covers({ line, s0, s1, groundAt, bed = () => -Infinity, width = 0.55, up = 0.03, len = [0.35, 0.65], colour, entry, rand, into }) {
   for (let s = s0; s < s1 - 0.1;) {
     const e = Math.min(s1, s + len[0] + (len[1] - len[0]) * rand()), f = line.frame((s + e) / 2), l = (e - s) / 2 - 0.01, w = (width / 2) * (0.85 + 0.3 * rand());
-    const P = (a, o, y) => [f.x + f.d[0] * a + f.n[0] * o, y, f.z + f.d[1] * a + f.n[1] * o], G = (a, o) => { const q = P(a, o, 0); return Math.max(groundAt(q[0], q[2]), bed((s + e) / 2 + a) + 0.1); };
+    const P = (a, o, y) => [f.x + f.d[0] * a + f.n[0] * o, y, f.z + f.d[1] * a + f.n[1] * o], G = (a, o) => { const q = P(a, o, 0); return Math.max(Math.min(mid + 0.25, Math.max(mid - 0.25, groundAt(q[0], q[2]))), bed((s + e) / 2 + a) + 0.1); }, mid = groundAt(f.x, f.z);
     const c = [[-l, -w], [l, -w], [l, w], [-l, w]].map(([a, o]) => [a + 0.03 * (rand() - 0.5), o * (0.92 + 0.16 * rand())]), g = c.map(([a, o]) => G(a, o));
     // Flat on the plane of the ground under it.
     const y = (a, o) => (g[0] + g[1] + g[2] + g[3]) / 4 + ((g[1] + g[2] - g[0] - g[3]) / (4 * l)) * a + ((g[2] + g[3] - g[0] - g[1]) / (4 * w)) * o + up + 0.008 * rand();
