@@ -10,7 +10,7 @@ source, method and licence.
 | `llaqta-buildings` | `claim` (99: 93 `historic=ruins`, 6 `building=yes` ways read as ruins, among them the Guardhouse, Torreón and Temple of the Condor) | the same tool; each claim stands on a level pad, its floor exported for the buildings stage (`llaqta.floors` from `tools/bake/sites/machu-picchu.mjs`) |
 | `llaqta-plazas` | `platform` (3) | drawn after Astete (Tomo I p. 321); the Pisonay from an OpenStreetMap lawn |
 | `llaqta-cast` | `terrace` (155) and `path` with `surface: steps` (4): retaining walls, platform edges and stairs the CAST 2005 scan shows and OpenStreetMap lacks, each with `top` (the measured upper level) and `use` (from the nearest OSM wall); on the Intihuatana hill and its flanks also the denser pass's edges (`cast-step-N`), the feet of slopes (`cast-foot-N`: the ground on their left is the slope, not a tread they hold, so they carry no `top`, and the build closes no tread behind them) and the stair from the Sacred Plaza to the Intihuatana (`cast-stair-hill-1`, evidence `inferred`: its axis read off the scan's surface, width and profile measured); and lines read off the ground grid by hand where an openly licensed photograph shows a structure the detectors miss (`cast-photo-N`, from `../levels/cast-photo-lines.geojson`: drawn only along ground cells that carry it, the photograph saying what it is and cited in the feature's `ref`; evidence `sourced`; the poses in `tools/review/views/machu-picchu-photos.json`) | `BAKE_SITE=machu-picchu node tools/cast/structures.mjs` from `../levels/cast-structures.geojson`, `../levels/cast-steps.geojson` and `../levels/cast-photo-lines.geojson` (`cast2005`, CC BY-NC 3.0): high-confidence lines only, moved into OSM's frame by the sector shifts, cut out of building outlines, duplicates of OSM walls dropped and ends snapped to the OSM walls they meet (MP100; the hill's pass with a tighter duplicate test and snap, MP106) |
-| `inca-roads` | `path` (11: the Inca Trail by section from the tile's edge to the city gate, its tunnel with `structure: tunnel`, the Inca bridge road and the Huayna Picchu stair) | `node tools/osm-roads.mjs` from `../../../regions/urubamba/osm/inca-trail.json` (`node tools/fetch-roads.mjs`, OpenStreetMap API, ODbL): the route relation's members with roles main, approach and alternative, cut at the waystations; sections from Runkurakay on and the bridge road `sourced` (Fejos 1944; Wright and Valencia), the rest `inferred` |
+| `inca-roads` | `path` (the Inca Trail by section from the tile's edge to the city gate, the upper road along the ridge (Fejos 1944), the branch to Wiñay Wayna, its tunnel with `structure: tunnel`, the Inca bridge road and the Huayna Picchu stair) | `node tools/road-route.mjs machu-picchu` from `../../../regions/urubamba/roads/` |
 
 Every layer here stands in the 2005 scan's positions, not OpenStreetMap's: on
 2026-12-21 all traced coordinates were moved by the scan's sector shifts
@@ -48,7 +48,8 @@ reason and `evidence` is `inferred` or `choice`. Format and loader:
 `tools/bake/llaqta/edits.mjs`.
 
 The roads are built after the llaqta and stop short of its ground patch
-(`tools/bake/parts/inca-roads.mjs`, `tools/bake/road.mjs`): in the near
-terrain each road takes a profile of flights, a bench cut into the ground
-and its walls; beyond it, a strip draped on the coarse terrain
-(`tools/bake/drape.mjs`).
+(`tools/bake/parts/inca-roads.mjs`, `tools/bake/road.mjs`), over the whole
+tile: each takes a profile of flights, its level written into the terrain,
+paving, steps and an outer wall on it. Their layer is written by
+`node tools/road-route.mjs machu-picchu`
+(`data/regions/urubamba/features/README.md`), not by hand.

@@ -154,7 +154,7 @@ export const SOURCES = {
   },
   squier1877: {
     kind: 'work',
-    cite: 'Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers. Pp. 392–395, the Sondor-huasi at Azángaro, with Garcilaso and Cieza on Inca roofs.',
+    cite: 'Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers. Pp. 392–395, the Sondor-huasi at Azángaro, with Garcilaso and Cieza on Inca roofs; pp. 505–508, the bridge of Ollantaytambo and the road down the left bank; p. 545, the bridge over the Apurímac.',
   },
   commonsThatch2014: {
     kind: 'work',

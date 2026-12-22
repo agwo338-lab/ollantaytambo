@@ -1,0 +1,245 @@
+{
+ "site": "ollantaytambo",
+ "note": "The Inca Trail and its road from Ollantaytambo, outside the detailed tile: from the air and at eye height",
+ "views": [
+  {
+   "name": "air-km82",
+   "note": "Km 82 (Piscacucho): the trail's east end and the river crossing",
+   "lon": -72.378133,
+   "lat": -13.210078,
+   "up": 350,
+   "look": {
+    "lon": -72.384593,
+    "lat": -13.216409
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "eye-km82",
+   "note": "",
+   "lon": -72.3853834,
+   "lat": -13.2174602,
+   "up": 1.6,
+   "look": {
+    "lon": -72.3854886,
+    "lat": -13.2175335
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "eye-km82-gorge",
+   "note": "",
+   "lon": -72.399539,
+   "lat": -13.2272374,
+   "up": 1.6,
+   "look": {
+    "lon": -72.3996636,
+    "lat": -13.22727
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "air-gorge-km85",
+   "note": "the left bank between Km 82 and Patallaqta",
+   "lon": -72.398748,
+   "lat": -13.222635,
+   "up": 400,
+   "look": {
+    "lon": -72.401517,
+    "lat": -13.228061
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "air-patallaqta",
+   "note": "Patallaqta: the Km 82 and Km 88 roads meet",
+   "lon": -72.419902,
+   "lat": -13.231079,
+   "up": 450,
+   "look": {
+    "lon": -72.42544,
+    "lat": -13.235601
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "eye-kusichaka",
+   "note": "",
+   "lon": -72.4319867,
+   "lat": -13.2472765,
+   "up": 1.6,
+   "look": {
+    "lon": -72.4320882,
+    "lat": -13.2473552
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "air-wayllabamba",
+   "note": "",
+   "lon": -72.439339,
+   "lat": -13.263166,
+   "up": 400,
+   "look": {
+    "lon": -72.443954,
+    "lat": -13.258644
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "eye-climb-warmiwanusca",
+   "note": "",
+   "lon": -72.4633407,
+   "lat": -13.2564993,
+   "up": 1.6,
+   "look": {
+    "lon": -72.463432,
+    "lat": -13.2564097
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "air-pass",
+   "note": "The Warmiwanusca pass",
+   "lon": -72.477539,
+   "lat": -13.245734,
+   "up": 300,
+   "look": {
+    "lon": -72.484,
+    "lat": -13.243021
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "eye-below-pass",
+   "note": "",
+   "lon": -72.4890252,
+   "lat": -13.2411023,
+   "up": 1.6,
+   "look": {
+    "lon": -72.4891452,
+    "lat": -13.2410553
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "air-tile-seam",
+   "note": "Where the trail passes from the corridor into Machu Picchu's tile",
+   "lon": -72.494293,
+   "lat": -13.231248,
+   "up": 300,
+   "look": {
+    "lon": -72.497062,
+    "lat": -13.23577
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "air-runkurakay",
+   "note": "",
+   "lon": -72.497558,
+   "lat": -13.224421,
+   "up": 300,
+   "look": {
+    "lon": -72.502172,
+    "lat": -13.228038
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "eye-runkurakay",
+   "note": "",
+   "lon": -72.502547,
+   "lat": -13.2275476,
+   "up": 1.6,
+   "look": {
+    "lon": -72.5026632,
+    "lat": -13.2275865
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "air-sayacmarca",
+   "note": "",
+   "lon": -72.519492,
+   "lat": -13.22329,
+   "up": 300,
+   "look": {
+    "lon": -72.515801,
+    "lat": -13.227812
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "eye-sayacmarca",
+   "note": "",
+   "lon": -72.5181944,
+   "lat": -13.2240631,
+   "up": 1.6,
+   "look": {
+    "lon": -72.5182488,
+    "lat": -13.2239491
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "air-tunnel",
+   "note": "",
+   "lon": -72.526468,
+   "lat": -13.213719,
+   "up": 150,
+   "look": {
+    "lon": -72.524161,
+    "lat": -13.21598
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "air-phuyupatamarka",
+   "note": "",
+   "lon": -72.535852,
+   "lat": -13.208982,
+   "up": 300,
+   "look": {
+    "lon": -72.53216,
+    "lat": -13.206269
+   },
+   "lookUp": 0,
+   "fov": 70
+  },
+  {
+   "name": "eye-phuyupatamarka",
+   "note": "",
+   "lon": -72.53447,
+   "lat": -13.2032282,
+   "up": 1.6,
+   "look": {
+    "lon": -72.5345936,
+    "lat": -13.203192
+   },
+   "lookUp": 1
+  },
+  {
+   "name": "air-box-seam",
+   "note": "",
+   "lon": -72.535957,
+   "lat": -13.200229,
+   "up": 300,
+   "look": {
+    "lon": -72.540571,
+    "lat": -13.197516
+   },
+   "lookUp": 0,
+   "fov": 70
+  }
+ ]
+}

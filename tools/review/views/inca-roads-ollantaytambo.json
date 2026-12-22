@@ -1,0 +1,8 @@
+{ "site": "ollantaytambo", "note": "The left-bank road from Ollantaytambo's bridge down-river (Squier 1877; Protzen, ch. 1)", "views": [
+ {"name":"ot-bridge-air","x":470,"z":470,"up":60,"look":[340,590],"note":"The Inca bridge's crossing from the town side"},
+ {"name":"ot-bridge-eye","x":301,"z":522,"up":1.7,"look":[336,600]},
+ {"name":"ot-bank-air","x":200,"z":150,"up":260,"look":[-500,900],"note":"The left bank down-river from the bridge"},
+ {"name":"ot-bank-far","x":-700,"z":-200,"up":420,"look":[-1500,900]},
+ {"name":"ot-choquequillca","x":-1700,"z":250,"up":220,"look":[-2300,800],"note":"The spur of Choquequillca, half a league below the bridge"},
+ {"name":"ot-west","x":-3300,"z":-300,"up":350,"look":[-4600,700]}
+] }

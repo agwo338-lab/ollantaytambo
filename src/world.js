@@ -7,7 +7,8 @@
 // and every member's terrain load at the start; a member's other groups
 // (town, vegetation, life) load, one group at a time, when the camera comes
 // within LOAD_WITHIN of the member's near region, and are disposed of when
-// it is beyond UNLOAD_BEYOND. Each scene keeps its own feature table,
+// it is beyond UNLOAD_BEYOND; the roads by the distance from its tile, and
+// the corridor's while the camera is near the land between the tiles. Each scene keeps its own feature table,
 // lighting and materials; vertices stay in their scene's own coordinates and
 // three.js places them.
 import * as THREE from 'three';
@@ -51,8 +52,9 @@ const FOOTING = 30;
 // Small objects (the life layer) are drawn only near the camera: beyond this
 // they cover a pixel or two. Tiles are hidden by the distance to their bounds.
 // Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
-// carries the woods' colour there.
-const CULL_DISTANCE = { life: 90, vegetation: 4000 };
+// carries the woods' colour there. A road beyond 2.5 km is half a pixel wide:
+// the ground's own colour carries it, or the strip draped on it.
+const CULL_DISTANCE = { life: 90, vegetation: 4000, roads: 2500 };
 // Terrain v2's forest (src/terrain2/vegetation/); ?t2veg=0 leaves it out, ground included.
 const T2_VEGETATION = typeof location === 'undefined' || new URLSearchParams(location.search).get('t2veg') !== '0';
 function releaseArray() { this.array = null; }
@@ -114,7 +116,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     scene.add(root);
     const table = manifest.features ?? [];
     // Scenes with masonry need the stone maps.
-    if (table.some((e) => e.pattern === 'terrace' || e.pattern === 'house' || e.pattern === 'fitted')) loadStones(() => { if (world) world.changed = true; });
+    if (table.some((e) => ['terrace', 'house', 'fitted', 'road'].includes(e.pattern))) loadStones(() => { if (world) world.changed = true; });
     // The near region and the tile in the drawn frame (a site's), for streaming and the active site.
     const box = (b) => b && { x0: frame.x + frame.scaleX * b.x0, x1: frame.x + frame.scaleX * b.x1, z0: frame.z + b.z0, z1: frame.z + b.z1 };
     records.set(id, {
@@ -126,7 +128,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       groups: new Map(info.groups.map((g) => [g.name, { def: g, state: 'idle', root: null, meshes: [], tiles: [], own: [] }])),
       near: site ? box(site.near) : null,
       tile: site ? (REGION ? memberTile(id, REGION) : box({ x0: -site.extent / 2, x1: site.extent / 2, z0: -site.extent / 2, z1: site.extent / 2 })) : null,
-      distance: 0,
+      distance: 0, reach: 0,
     });
   });
   const home = records.get(SITE.id);
@@ -343,6 +345,10 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
 
   const released = []; // geometries let go, disposed of a few a frame
 
+  // How far the camera is from what a group holds: a site's from its near
+  // region, or, where the group reaches over the whole tile (the roads,
+  // `wide`), from the tile; the corridor's from the land between the sites.
+  const away = (rec, name) => (rec.groups.get(name)?.def.wide && rec.site ? rec.reach : rec.distance);
   // Streaming: one group at a time, nearest site first; the next one's file is fetched meanwhile.
   const queue = [];
   let pumping = false;
@@ -351,9 +357,9 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     pumping = true;
     try {
       while (queue.length) {
-        queue.sort((a, b) => a.rec.distance - b.rec.distance);
+        queue.sort((a, b) => away(a.rec, a.name) - away(b.rec, b.name));
         const { rec, name } = queue.shift();
-        if (name !== 'terrain' && rec.distance > UNLOAD_BEYOND && rec !== home) continue;
+        if (name !== 'terrain' && away(rec, name) > UNLOAD_BEYOND && rec !== home) continue;
         const loading = loadGroup(rec, name), after = queue[0];
         if (after) { const entry = after.rec.groups.get(after.name); if (entry.state === 'idle' && !entry.bytes) fetchGroup(entry); }
         await loading;
@@ -391,7 +397,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
      */
     async start(progress, p) {
       const first = [...home.info.groups.filter((g) => g.required).map((g) => [home, g]),
-        ...(corridor ? corridor.info.groups.map((g) => [corridor, g]) : [])];
+        ...(corridor ? corridor.info.groups.filter((g) => g.required).map((g) => [corridor, g]) : [])];
       const total = first.reduce((s, [, g]) => s + g.bytes, 0);
       const got = first.map(() => 0);
       Object.assign(eye, { x: p.x, z: p.z });
@@ -422,19 +428,20 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         for (const rec of sites) rec.distance = distanceTo(rec.near, p.x, p.z);
         let best = null, bestD = Infinity;
         for (const rec of sites) {
-          const d = distanceTo(rec.tile, p.x, p.z);
+          const d = rec.reach = distanceTo(rec.tile, p.x, p.z);
           if (d < bestD) { best = rec; bestD = d; }
         }
+        if (corridor) corridor.distance = Math.max(0, ...sites.map(({ tile: t }) => Math.min(p.x - t.x0, t.x1 - p.x, p.z - t.z0, t.z1 - p.z)));
         if (best) world.active = best;
       }
-      for (const rec of sites) {
+      for (const rec of corridor ? [...sites, corridor] : sites) {
         for (const [name, entry] of rec.groups) {
           if (!REGION) { enqueue(rec, name); continue; } // a lone site: everything, once
           if (name === 'terrain') continue; // members' terrain stays
-          if (rec.distance < within) enqueue(rec, name);
-          else if (rec.distance > beyond && entry.state === 'loaded') unloadGroup(rec, name);
+          if (away(rec, name) < within) enqueue(rec, name);
+          else if (away(rec, name) > beyond && entry.state === 'loaded') unloadGroup(rec, name);
         }
-        if (REGION && outside && rec !== world.active) fetchAhead(rec);
+        if (REGION && outside && rec !== world.active && rec !== corridor) fetchAhead(rec);
       }
     },
 

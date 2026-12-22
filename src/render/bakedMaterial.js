@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, flags: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15 };
 
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
@@ -43,8 +43,6 @@ import { values } from '../shared/params/schema.js';
 import { stoneMap } from './stoneMap.js';
 
 const { quoin: QUOIN, step: STEP } = values(MP_MASONRY);
-// Granite blocks of the roads beyond the towns (pattern `flags`), m.
-const FLAG_SIZE = ROADS.paving.value;
 // The face of the plaster (src/shared/params/town.js, wall.finish).
 const FINISH = Object.fromEntries(Object.entries(TOWN.wall.finish).map(([k, e]) => [k, e.value]));
 const f3 = (v) => v.toFixed(4);
@@ -236,12 +234,17 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         vec2 d = world.xz - cameraPosition.xz;
         world.y -= dot(d, d) * curvature;
+        #ifdef DECAL
+        // Near by the road itself is drawn (tools/bake/road.mjs), and the strip under it sinks into the ground.
+        world.y -= 3.0 * (1.0 - smoothstep(60.0, 150.0, length(vRel)));
+        #endif
         vec4 mv = viewMatrix * world;
         #ifdef DECAL
-        // A strip draped on the terrain (tools/bake/drape.mjs): drawn 2 mm a
-        // metre of distance nearer the camera, along the line of sight (the
-        // same pixel), so it stays on top of the terrain's simplified levels.
-        mv.xyz *= 0.998;
+        // A strip draped on the terrain (tools/bake/drape.mjs): far off drawn
+        // 2 mm a metre of distance nearer the camera, along the line of sight
+        // (the same pixel), so it stays on top of the terrain's simplified
+        // levels.
+        mv.xyz *= 1.0 - 0.002 * smoothstep(80.0, 600.0, -mv.z);
         #endif
         vDepth = -mv.z;
         gl_Position = projectionMatrix * mv;
@@ -317,49 +320,6 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #else
         return texture2D(noiseMap, (i + u + 0.5) / 256.0).r; // the same interpolation, by the filter
         #endif
-      }
-      // The granite blocks of the roads beyond the towns (pattern flags):
-      // flat stones of uneven size about \`size\` across (Fejos: a third of a
-      // metre), fitted close and bedded in earth, with soil and moss in the
-      // narrow joints, each stone its own tone, its arrises worn round, its
-      // face speckled and patched with lichen. The middle of the tread is
-      // worn paler in the vertex albedo (tools/bake/road.mjs). Fades to the
-      // stored albedo, its mean, as the stones shrink to a few pixels.
-      vec3 flags(vec3 albedo, vec2 xz, float size) {
-        vec2 p = xz / size;
-        float px = length(fwidth(xz)); // metres a pixel
-        if (px >= 0.09) return albedo * 0.86; // far off, the mean of stone and joint
-        vec2 i = floor(p), f = fract(p);
-        float d1 = 8.0, d2 = 8.0;
-        vec2 id = vec2(0.0), id2 = vec2(0.0);
-        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-          vec2 g = vec2(float(x), float(y));
-          vec2 h = hash2(i + g);
-          // Stones of uneven size: each cell's distance less its own weight.
-          float d = length(g + 0.1 + 0.8 * h - f) - 0.3 * hash2(i + g + 31.0).x;
-          if (d < d1) { d2 = d1; id2 = id; d1 = d; id = i + g; } else if (d < d2) { d2 = d; id2 = i + g; }
-        }
-        float e = 0.5 * (d2 - d1) * size; // metres to the joint, roughly
-        // Each joint its own width: most stones laid close, some apart with
-        // soil between, wobbling along the edge.
-        float w = hash2(id + id2 + 53.0).x;
-        float jw = 0.002 + 0.016 * w * w + 0.004 * vnoise(xz * 9.0); // half the joint's width, m
-        float joint = 1.0 - smoothstep(jw - 0.5 * px, jw + 0.5 * px, e);
-        vec2 h = hash2(id + 17.0);
-        // Weathered granite: grey, each stone its own shade and mottling,
-        // rounded at the edges, worn smooth and paler where feet go.
-        vec3 stone = albedo * (0.7 + 0.36 * h.x) * vec3(1.0 + 0.05 * (h.y - 0.5), 1.0, 1.0 - 0.08 * (h.y - 0.5));
-        stone *= 0.88 + 0.24 * vnoise(xz * 6.0 + id * 3.1);
-        stone *= mix(0.72, 1.0, smoothstep(0.0, 0.05, e - jw)); // rounded arrises
-        float fine = 1.0 - smoothstep(0.004, 0.012, px);
-        stone *= 1.0 + 0.16 * (vnoise(xz * 37.0) - 0.5) * fine; // grain
-        float lichen = smoothstep(0.62, 0.8, vnoise(xz * 5.0 + id * 1.37));
-        stone = mix(stone, stone * vec3(0.62, 0.64, 0.58), 0.7 * lichen * smoothstep(0.0, 0.08, e)); // dark crust lichen
-        float moss = smoothstep(0.45, 0.75, vnoise(xz * 1.9 + 7.0));
-        vec3 soil = albedo * mix(vec3(0.34, 0.29, 0.23), vec3(0.24, 0.29, 0.16), moss);
-        vec3 c = mix(stone, soil, joint);
-        // Far off, the mean of stone and joint.
-        return mix(c, albedo * 0.86, smoothstep(0.03, 0.09, px));
       }
       // Value noise and its gradient from the same four corners: x value
       // (0..1), yz d/dp. Four lookups where a gradient by differences takes
@@ -692,6 +652,43 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = max(faceTilt(g, T, B), -0.75 * max(vIrradiance.a, 0.0));
         skyTilt = clamp(-0.4 * (g.x * T.y + g.y * B.y), -0.35, 0.35);
         return albedo * v * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * w);
+      }
+      // The surface of the long-distance roads (tools/bake/road.mjs): q metres
+      // along and across the road, edge metres to its nearest edge. Paving
+      // (pattern road): flat split granite, the terrace walls' map laid down
+      // along the road, trodden flatter than a wall's face, the joints filled
+      // with soil, and with moss and grass towards the edges where no foot
+      // falls. Bare ground (pattern trodden): the courtyards' earth, grass
+      // creeping in from the edges. Mean about the stored albedo.
+      vec3 earth(vec3 albedo, vec2 xz, float px, float stony, out float tilt);
+      vec3 road(vec3 albedo, vec2 q, float edge, bool paved, out float tilt) {
+        float px = length(fwidth(q));
+        float grass = smoothstep(0.52, 0.72, vnoise(q * vec2(1.3, 2.1) + 7.0) + 0.42 * (1.0 - smoothstep(0.0, 0.45, edge)) - 0.12);
+        vec3 green = vec3(0.100, 0.098, 0.043) * (0.75 + 0.5 * vnoise(q * 11.0));
+        if (!paved) {
+          vec3 c = earth(albedo, vWorldXZ, px, 1.0, tilt);
+          return mix(c, mix(albedo, green, 0.75), 0.8 * grass);
+        }
+        // The road's own directions on the face, for the light on each stone.
+        vec3 dx = dFdx(vRel), dy = dFdy(vRel);
+        vec2 qx = dFdx(q), qy = dFdy(q);
+        float det = qx.x * qy.y - qy.x * qx.y;
+        det = abs(det) < 1e-9 ? 1e-9 : det;
+        vec3 T = normalize((dx * qy.y - dy * qx.y) / det + vec3(1e-6, 0.0, 0.0)), B = normalize((dy * qx.x - dx * qy.x) / det + vec3(0.0, 0.0, 1e-6));
+        vec2 uv = q * vec2(${f3(1 / STONE_SIZE[0])}, ${f3(1 / STONE_SIZE[1])});
+        vec4 t = textureGrad(stoneMap, vec3(uv, 0.0), dFdx(uv), dFdy(uv));
+        vec2 g = (t.ba * 255.0 - 128.0) * ${(STONE_SLOPE * 2 / 255).toFixed(6)};
+        float v = t.r * 2.0;
+        float fine = 1.0 - smoothstep(0.015, 0.07, px); // the joints fade to the map's mean
+        float joint = (1.0 - smoothstep(0.42, 0.66, v)) * fine;
+        vec3 stone = albedo * mix(1.0, v, 0.7) * (0.92 + 0.16 * vnoise(q * vec2(0.4, 0.9) + 9.0)) * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * (t.g * 2.0 - 1.0));
+        if (px < 0.006) stone *= 1.0 + 0.2 * (vnoise(q * 150.0) - 0.5) * (1.0 - smoothstep(0.003, 0.006, px));
+        vec3 soil = mix(vec3(0.085, 0.066, 0.046), green, 0.25 + 0.75 * grass);
+        vec3 c = mix(stone, soil, joint);
+        // Grass and moss over the stones at the very edge.
+        c = mix(c, green, 0.55 * grass * (1.0 - smoothstep(0.05, 0.3, edge)));
+        tilt = max(0.35 * faceTilt(g, T, B) * (1.0 - joint), -0.6 * max(vIrradiance.a, 0.0));
+        return c;
       }
       // A dressed or squared block's face: broad mottling and dark crust,
       // mean about 1, and a shallow undulation. key: the block's own noise.
@@ -1108,9 +1105,6 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec3 albedo = vAlbedo;
         int pattern = int(entry.a * 255.0 + 0.5);
         if (pattern == 1) albedo = paving(albedo, vWorldXZ, pavingSize);
-        // Flags: the larger granite blocks of the roads beyond the towns
-        // (src/shared/params/roads.js, paving), on their treads.
-        if (pattern == 8) albedo = flags(albedo, vWorldXZ, ${FLAG_SIZE.toFixed(3)});
         float tilt = 0.0; // added to n·S by relief finer than the mesh
         float landSkyShare = 1.0; // of the sky's light, left by the landscape's crowns and hollows
         #if SURFACE == 3
@@ -1119,7 +1113,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // (face normal from the derivatives of camera-relative positions).
           vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
           albedo = outcropTri(albedo, vWorld - vec3(0.0, 2850.0, 0.0), nr, false, tilt);
-        } else if (pattern != 1 && pattern != 8) {
+        } else if (pattern != 1) {
           // On steep ground (banks) the earth is drawn on the vertical
           // planes too, so it does not smear down the fall line.
           vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
@@ -1190,7 +1184,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         #endif
         #elif SURFACE > 0
-        if (pattern != 1 && pattern != 8) {
+        if (pattern != 1) {
           // The face's normal from the screen derivatives (faces are flat),
           // taken on camera-relative positions: at 2,850 m the absolute ones
           // carry too few bits and the normal would jitter per pixel.

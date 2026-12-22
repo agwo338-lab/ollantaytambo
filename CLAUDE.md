@@ -156,7 +156,7 @@ layout.
   Parts that meet at a seam must share a quantization `step`.
 - The bake lights every moment in `MOMENTS` (`src/shared/config.js`) and
   writes `baked/<site>/<moment>/<group>.glb` per part group (terrain, town,
-  vegetation, life; set by `GROUPS` in `tools/bake.mjs`) plus
+  vegetation, roads, life; set by `GROUPS` in `tools/bake.mjs`) plus
   `baked/<site>/manifest.json` with each moment's lighting, sky and files in
   load order. The browser imports the site's manifest and the GLBs as hashed assets
   (`import.meta.glob`); `/assets/*` is served immutable. A new time of day is
@@ -283,6 +283,23 @@ layout.
   trees: SwiftShader does not reject hidden fragments early in shaders with
   `discard`; compare `overdraw` in `cost.mjs`, not only the time.
   Ollantaytambo and the corridor are v1.
+- The long-distance Inca roads are laid by data and built by one builder on
+  all three grounds. `data/regions/urubamba/roads/routes.json` names each
+  road's guide (traced ways or points), the reason and how far it may leave
+  them; `node tools/road-route.mjs <tile>` lays it on the model's ground by
+  least cost and writes that tile's `features/inca-roads.geojson` (never edit
+  that by hand). `tools/bake/road.mjs` plans a profile of flights and builds
+  paving, stairs, outer walls and culverts; `parts/inca-roads.mjs` applies it:
+  written into the ground of terrain v2 over the whole tile, or, on the
+  corridor's and Ollantaytambo's coarse triangles, as a bed built up on them
+  (`benchRoads`), with a strip draped under it for the eye far off
+  (`drape.mjs`; it sinks into the ground near by). Bridges are features of
+  layer `inca-bridges` (`road-bridges.mjs`). They are the part group `roads`
+  (`wide`: streamed by the distance from the tile, the corridor's while the
+  camera is near the land between the tiles). `node tools/review/roads.mjs`
+  measures them without a bake (`--build` makes the geometry too); the views
+  are `tools/review/views/inca-roads-*.json`; the rules and their sources
+  `research/empire/2026-12-22-inca-road-principles.md`.
 - Machu Picchu's walls take their stonework from stone maps
   (`src/render/stones.js`: periodic maps of laid stones per kind, drawn by
   seeded code in a worker at start; `tools/review/stones.mjs` shows them), one

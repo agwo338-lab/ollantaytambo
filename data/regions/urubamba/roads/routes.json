@@ -1,0 +1,918 @@
+{
+ "note": "How the traced lines of the Inca roads (traced-*.geojson beside this file, made by tools/osm-roads.mjs from OpenStreetMap; ODbL 1.0) become the roads the model builds (features/inca-roads.geojson of the sites and the region), by node tools/road-route.mjs. Each route: the layer it goes to (`tile`), its guide (`from`: a traced feature, or `points`: [lon, lat] read off OpenStreetMap ways named in `ref`), how far the road may stand from the guide (`reach`, m) and how strongly it is held to it (`hold`, m: the distance at which leaving the guide costs as much as the way itself), the points it must pass (`via`: [lon, lat]), and why. Traced features named in `drop` are left out; the rest pass unchanged.",
+ "drop": {
+  "trail-1a": "The trek's modern approach from the Km 82 railway halt on the right bank, over the footbridge of 1979 and after (OpenStreetMap ways 787571587, 35032952): not Inca. The Inca road runs down the left bank from Ollantaytambo (Protzen, ch. 1, Fig. 1.3).",
+  "trail-1b": "As trail-1a."
+ },
+ "routes": [
+  {
+   "id": "trail-west",
+   "tile": "machu-picchu",
+   "from": [
+    "trail-3a",
+    "trail-4a",
+    "trail-5a"
+   ],
+   "reach": 70,
+   "hold": 25,
+   "line": "fitted",
+   "why": "The traced line (OpenStreetMap, GPS tracks) laid on the model's ground"
+  },
+  {
+   "id": "trail-east",
+   "tile": "machu-picchu",
+   "from": [
+    "trail-5c",
+    "trail-6a",
+    "trail-7a"
+   ],
+   "reach": 160,
+   "hold": 30,
+   "line": "fitted",
+   "why": "The traced line (OpenStreetMap, GPS tracks under forest, up to 150 m below the contour the trail keeps) laid on the model's ground",
+   "ease": 14
+  },
+  {
+   "id": "trail-upper",
+   "tile": "machu-picchu",
+   "points": [
+    [
+     -72.5438956,
+     -13.1757617
+    ],
+    [
+     -72.5433857,
+     -13.1771315
+    ],
+    [
+     -72.5425677,
+     -13.1788294
+    ],
+    [
+     -72.5431994,
+     -13.179577
+    ],
+    [
+     -72.5430915,
+     -13.1807508
+    ],
+    [
+     -72.5428484,
+     -13.1815651
+    ],
+    [
+     -72.5430719,
+     -13.1822181
+    ],
+    [
+     -72.544511,
+     -13.185528
+    ],
+    [
+     -72.5445378,
+     -13.1859197
+    ],
+    [
+     -72.5449562,
+     -13.1862174
+    ],
+    [
+     -72.5449938,
+     -13.1874135
+    ],
+    [
+     -72.5452244,
+     -13.1872986
+    ],
+    [
+     -72.5453103,
+     -13.1874187
+    ],
+    [
+     -72.5453129,
+     -13.1882596
+    ],
+    [
+     -72.5452834,
+     -13.1885286
+    ],
+    [
+     -72.5451708,
+     -13.1886931
+    ],
+    [
+     -72.5451145,
+     -13.1893616
+    ],
+    [
+     -72.5453022,
+     -13.189359
+    ],
+    [
+     -72.5453264,
+     -13.1899022
+    ],
+    [
+     -72.5456482,
+     -13.1900563
+    ],
+    [
+     -72.5454953,
+     -13.1901633
+    ],
+    [
+     -72.5455758,
+     -13.1902312
+    ],
+    [
+     -72.5454819,
+     -13.1903252
+    ],
+    [
+     -72.5459245,
+     -13.1905994
+    ],
+    [
+     -72.5459594,
+     -13.1906673
+    ],
+    [
+     -72.5457877,
+     -13.1906987
+    ],
+    [
+     -72.5457796,
+     -13.1909102
+    ],
+    [
+     -72.546021,
+     -13.1912654
+    ],
+    [
+     -72.5459942,
+     -13.1913541
+    ],
+    [
+     -72.5462624,
+     -13.1915134
+    ],
+    [
+     -72.5460264,
+     -13.1918033
+    ],
+    [
+     -72.5458092,
+     -13.1922864
+    ],
+    [
+     -72.5457367,
+     -13.1927878
+    ],
+    [
+     -72.545616,
+     -13.1929053
+    ],
+    [
+     -72.5457448,
+     -13.1935504
+    ],
+    [
+     -72.5453961,
+     -13.1942763
+    ],
+    [
+     -72.5453746,
+     -13.1945166
+    ],
+    [
+     -72.5449562,
+     -13.1950336
+    ],
+    [
+     -72.5449777,
+     -13.1958118
+    ],
+    [
+     -72.5446826,
+     -13.1963132
+    ],
+    [
+     -72.5444573,
+     -13.1963759
+    ],
+    [
+     -72.5443286,
+     -13.1969713
+    ],
+    [
+     -72.543996,
+     -13.1974152
+    ],
+    [
+     -72.5439477,
+     -13.1978644
+    ],
+    [
+     -72.5440389,
+     -13.1982613
+    ],
+    [
+     -72.5439262,
+     -13.1983449
+    ],
+    [
+     -72.5438404,
+     -13.1993737
+    ],
+    [
+     -72.5437063,
+     -13.1996923
+    ],
+    [
+     -72.5433791,
+     -13.200084
+    ],
+    [
+     -72.5431538,
+     -13.2007003
+    ],
+    [
+     -72.5430465,
+     -13.2017239
+    ],
+    [
+     -72.5422472,
+     -13.202664
+    ],
+    [
+     -72.5420326,
+     -13.2030557
+    ],
+    [
+     -72.541877,
+     -13.2032176
+    ],
+    [
+     -72.5417268,
+     -13.2032333
+    ],
+    [
+     -72.5412709,
+     -13.2037399
+    ],
+    [
+     -72.5411904,
+     -13.2042882
+    ],
+    [
+     -72.5405628,
+     -13.2044658
+    ],
+    [
+     -72.5397205,
+     -13.2044188
+    ],
+    [
+     -72.5393236,
+     -13.2044815
+    ],
+    [
+     -72.5393343,
+     -13.2047583
+    ],
+    [
+     -72.5390607,
+     -13.2050351
+    ],
+    [
+     -72.5388086,
+     -13.2050507
+    ],
+    [
+     -72.5385726,
+     -13.2052231
+    ],
+    [
+     -72.5381219,
+     -13.2053536
+    ],
+    [
+     -72.5373977,
+     -13.2054424
+    ],
+    [
+     -72.5354397,
+     -13.2053328
+    ],
+    [
+     -72.5349999,
+     -13.2056827
+    ],
+    [
+     -72.5347048,
+     -13.2057767
+    ],
+    [
+     -72.5344634,
+     -13.2056304
+    ],
+    [
+     -72.534163,
+     -13.20562
+    ],
+    [
+     -72.534104,
+     -13.2054163
+    ],
+    [
+     -72.5339592,
+     -13.2053902
+    ],
+    [
+     -72.5338519,
+     -13.2050821
+    ],
+    [
+     -72.5335997,
+     -13.2050507
+    ],
+    [
+     -72.5333798,
+     -13.205197
+    ],
+    [
+     -72.5329131,
+     -13.2059647
+    ],
+    [
+     -72.5325912,
+     -13.2062624
+    ],
+    [
+     -72.5324303,
+     -13.206325
+    ],
+    [
+     -72.5321807,
+     -13.2062107
+    ]
+   ],
+   "joins": "trail-east",
+   "reach": 60,
+   "hold": 40,
+   "ease": 18,
+   "line": "fitted",
+   "properties": {
+    "label": "Upper Inca road above Inty Pata",
+    "evidence": "sourced",
+    "source": "fejos1944",
+    "ref": "p. 56 and Fig. 2 (roads uncovered in 1940-41): the road from Phuyu Pata Marka along the east side of the ridge, over the narrow ridge above Inty Pata and along the side of Machu Picchu mountain; its line OpenStreetMap way 1161090054, which lies within about 30 m of Fejos's map over 2.5 km, then his northern piece read off the map (about 60 m), where it was last seen among cliffs",
+    "attributes": {
+     "surface": "paved"
+    }
+   }
+  },
+  {
+   "id": "winay-wayna",
+   "tile": "machu-picchu",
+   "points": [
+    [
+     -72.5365502,
+     -13.1921992
+    ],
+    [
+     -72.536641,
+     -13.1918995
+    ],
+    [
+     -72.5369093,
+     -13.1915845
+    ],
+    [
+     -72.5369961,
+     -13.191258
+    ],
+    [
+     -72.5368304,
+     -13.1904897
+    ],
+    [
+     -72.5367352,
+     -13.1902991
+    ],
+    [
+     -72.5370678,
+     -13.189974
+    ],
+    [
+     -72.5371202,
+     -13.1897598
+    ],
+    [
+     -72.5373629,
+     -13.1898487
+    ],
+    [
+     -72.5374876,
+     -13.1898186
+    ],
+    [
+     -72.5377076,
+     -13.1896894
+    ],
+    [
+     -72.5377652,
+     -13.189393
+    ],
+    [
+     -72.5378323,
+     -13.1892716
+    ],
+    [
+     -72.5379986,
+     -13.1892415
+    ],
+    [
+     -72.5380331,
+     -13.1892145
+    ],
+    [
+     -72.5381354,
+     -13.1891344
+    ],
+    [
+     -72.5382373,
+     -13.1888838
+    ],
+    [
+     -72.5384675,
+     -13.1888416
+    ],
+    [
+     -72.5385779,
+     -13.1887558
+    ],
+    [
+     -72.5386423,
+     -13.1884633
+    ],
+    [
+     -72.5386745,
+     -13.1881656
+    ],
+    [
+     -72.5388032,
+     -13.187941
+    ],
+    [
+     -72.538755,
+     -13.1877269
+    ],
+    [
+     -72.5385297,
+     -13.1874605
+    ],
+    [
+     -72.5384733,
+     -13.1871262
+    ],
+    [
+     -72.5385109,
+     -13.1869695
+    ],
+    [
+     -72.538814,
+     -13.1868311
+    ],
+    [
+     -72.5390929,
+     -13.1866535
+    ]
+   ],
+   "joins": "trail-east",
+   "reach": 45,
+   "hold": 20,
+   "line": "fitted",
+   "properties": {
+    "label": "Inca road to Wiñay Wayna",
+    "evidence": "sourced",
+    "source": "fejos1944",
+    "ref": "p. 49: an ancient road runs out of Winay Wayna towards Inty Pata; its line OpenStreetMap ways 847023886 and 629543676",
+    "attributes": {
+     "surface": "paved"
+    }
+   }
+  },
+  {
+   "id": "trail-gate",
+   "tile": "machu-picchu",
+   "from": [
+    "trail-8a"
+   ],
+   "reach": 60,
+   "hold": 25,
+   "held": 150,
+   "line": "fitted",
+   "why": "The traced line laid on the model's ground, its last 150 m as traced"
+  },
+  {
+   "id": "bridge-road",
+   "tile": "machu-picchu",
+   "from": [
+    "inca-bridge"
+   ],
+   "reach": 30,
+   "hold": 15,
+   "held": 60,
+   "line": "fitted",
+   "why": "The traced line laid on the model's ground, its last 60 m before the bridge as traced"
+  },
+  {
+   "id": "wayna",
+   "tile": "machu-picchu",
+   "from": [
+    "wayna-stair"
+   ],
+   "reach": 30,
+   "hold": 16,
+   "step": 3,
+   "gradient": [
+    1.5,
+    0.85,
+    40
+   ],
+   "ease": 4,
+   "line": "fitted",
+   "why": "The traced line laid on the model's ground, turning back on itself where the face is steeper than a stair"
+  },
+  {
+   "id": "trail",
+   "tile": "urubamba",
+   "from": [
+    "trail-1c",
+    "trail-1d",
+    "trail-2a",
+    "trail-2b",
+    "trail-3a"
+   ],
+   "via": [
+    [
+     -72.4254397,
+     -13.235601
+    ],
+    [
+     -72.4839996,
+     -13.2430205
+    ]
+   ],
+   "reach": 180,
+   "hold": 60,
+   "line": "fitted",
+   "why": "The traced line laid on the corridor's ground (45 m)"
+  },
+  {
+   "id": "km88",
+   "tile": "urubamba",
+   "from": [
+    "trail-km88a",
+    "trail-km88b"
+   ],
+   "joins": "trail",
+   "reach": 120,
+   "hold": 50,
+   "line": "fitted",
+   "why": "The traced line laid on the corridor's ground (45 m)"
+  },
+  {
+   "id": "left-bank-2",
+   "tile": "urubamba",
+   "points": [
+    [
+     -72.3095378,
+     -13.2292505
+    ],
+    [
+     -72.31406,
+     -13.2286175
+    ],
+    [
+     -72.3200313,
+     -13.228726
+    ],
+    [
+     -72.3279037,
+     -13.2294314
+    ],
+    [
+     -72.3365421,
+     -13.229133
+    ],
+    [
+     -72.3380741,
+     -13.2289883
+    ],
+    [
+     -72.3408521,
+     -13.2275594
+    ],
+    [
+     -72.3428917,
+     -13.2265103
+    ],
+    [
+     -72.3450975,
+     -13.2243127
+    ],
+    [
+     -72.3472294,
+     -13.2239238
+    ],
+    [
+     -72.3488814,
+     -13.223544
+    ],
+    [
+     -72.3509395,
+     -13.2242946
+    ],
+    [
+     -72.3538097,
+     -13.2241951
+    ],
+    [
+     -72.3550741,
+     -13.2231913
+    ],
+    [
+     -72.3572799,
+     -13.2219975
+    ],
+    [
+     -72.3583043,
+     -13.22065
+    ],
+    [
+     -72.3600025,
+     -13.2190854
+    ],
+    [
+     -72.3625497,
+     -13.2186965
+    ],
+    [
+     -72.3648108,
+     -13.2180725
+    ],
+    [
+     -72.3659922,
+     -13.2170777
+    ],
+    [
+     -72.3674965,
+     -13.2168516
+    ],
+    [
+     -72.3702099,
+     -13.2173128
+    ],
+    [
+     -72.3726463,
+     -13.2176475
+    ],
+    [
+     -72.3766518,
+     -13.2174485
+    ],
+    [
+     -72.3790052,
+     -13.2166074
+    ],
+    [
+     -72.3795405,
+     -13.2157844
+    ],
+    [
+     -72.3814324,
+     -13.2159563
+    ],
+    [
+     -72.3841643,
+     -13.2160311
+    ]
+   ],
+   "reach": 300,
+   "hold": 120,
+   "line": "routed",
+   "properties": {
+    "label": "Inca road down the left bank, Ollantaytambo to Km 82",
+    "evidence": "inferred",
+    "source": "protzen2014",
+    "ref": "ch. 1, Fig. 1.3: the road of the left bank led from Ollantaytambo's bridge down-river to Patallaqta and Machu Picchu; its line here by least cost along the foot of the slope, line guided by OpenStreetMap ways 323167585, 341952705, 300880530, 368006409 and 547082046",
+    "attributes": {
+     "surface": "earth"
+    }
+   }
+  },
+  {
+   "id": "left-bank-1",
+   "tile": "ollantaytambo",
+   "points": [
+    [
+     -72.2601363,
+     -13.2637071
+    ],
+    [
+     -72.2604298,
+     -13.26368
+    ],
+    [
+     -72.2605036,
+     -13.2638337
+    ],
+    [
+     -72.2618695,
+     -13.2643763
+    ],
+    [
+     -72.2625801,
+     -13.2646296
+    ],
+    [
+     -72.2647305,
+     -13.2650184
+    ],
+    [
+     -72.266964,
+     -13.265335
+    ],
+    [
+     -72.2680807,
+     -13.2652445
+    ],
+    [
+     -72.2691143,
+     -13.2646115
+    ],
+    [
+     -72.2700834,
+     -13.2646115
+    ],
+    [
+     -72.2718369,
+     -13.2646748
+    ],
+    [
+     -72.2725568,
+     -13.2646205
+    ],
+    [
+     -72.2739135,
+     -13.2643402
+    ],
+    [
+     -72.2744857,
+     -13.2637071
+    ],
+    [
+     -72.2752425,
+     -13.2631645
+    ],
+    [
+     -72.2759254,
+     -13.2621425
+    ],
+    [
+     -72.2768668,
+     -13.2608131
+    ],
+    [
+     -72.2775682,
+     -13.2590677
+    ],
+    [
+     -72.2778912,
+     -13.2584617
+    ],
+    [
+     -72.2794325,
+     -13.2573675
+    ],
+    [
+     -72.281629,
+     -13.2566801
+    ],
+    [
+     -72.2841762,
+     -13.256228
+    ],
+    [
+     -72.2855329,
+     -13.2546182
+    ],
+    [
+     -72.2891415,
+     -13.2534877
+    ],
+    [
+     -72.2917256,
+     -13.2530355
+    ],
+    [
+     -72.2949097,
+     -13.2517604
+    ],
+    [
+     -72.2962848,
+     -13.2504309
+    ],
+    [
+     -72.2972723,
+     -13.2494723
+    ],
+    [
+     -72.2978537,
+     -13.2487217
+    ],
+    [
+     -72.2977984,
+     -13.2469401
+    ],
+    [
+     -72.29706,
+     -13.24486
+    ],
+    [
+     -72.2972815,
+     -13.2434401
+    ],
+    [
+     -72.2976507,
+     -13.2408808
+    ],
+    [
+     -72.2983429,
+     -13.2380049
+    ],
+    [
+     -72.3019884,
+     -13.2341975
+    ],
+    [
+     -72.3043326,
+     -13.232859
+    ],
+    [
+     -72.3086702,
+     -13.2296937
+    ],
+    [
+     -72.3095378,
+     -13.2292505
+    ]
+   ],
+   "reach": 160,
+   "hold": 60,
+   "line": "routed",
+   "properties": {
+    "label": "Inca road down the left bank, Ollantaytambo to Km 82",
+    "evidence": "inferred",
+    "source": "protzen2014",
+    "ref": "ch. 1, Fig. 1.3: the road of the left bank led from Ollantaytambo's bridge down-river to Patallaqta and Machu Picchu; Squier (1877, pp. 507-508) rode it on \"a narrow shelf between the foot of the desolate mountain and the river\", partly cut in the rock, partly on a retaining wall; its line here by least cost, line guided by OpenStreetMap ways 49859124, 1216068527, 209443736, 323167586, 323167591 and 323167585",
+    "attributes": {
+     "surface": "earth"
+    }
+   }
+  },
+  {
+   "id": "town-bridge",
+   "tile": "ollantaytambo",
+   "points": [
+    [
+     -72.2626355,
+     -13.2585341
+    ],
+    [
+     -72.260391,
+     -13.2631554
+    ]
+   ],
+   "reach": 120,
+   "hold": 120,
+   "line": "routed",
+   "properties": {
+    "label": "Road from the town of Ollantaytambo to its bridge",
+    "evidence": "inferred",
+    "source": "protzen2014",
+    "ref": "ch. 1, Fig. 1.3: the road of the left bank began at the bridge below the town; only the two ends are known here, the town's south-eastern corner and the bridge's abutment, and the line between them is the least-cost way down",
+    "attributes": {
+     "surface": "earth"
+    }
+   }
+  }
+ ],
+ "titles": {
+  "machu-picchu": "The Inca Trail, the Inca bridge road and the Huayna Picchu stair in Machu Picchu's tile",
+  "urubamba": "The Inca roads of the Urubamba corridor: the left-bank road and the Inca Trail",
+  "ollantaytambo": "The road from Ollantaytambo over the Inca bridge and down the left bank"
+ }
+}

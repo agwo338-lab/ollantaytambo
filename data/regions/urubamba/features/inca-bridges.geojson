@@ -1,0 +1,73 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Bridges of the Inca Trail in the Urubamba corridor",
+  "source": "protzen2014",
+  "ref": "See each feature",
+  "method": "Ends read off the model's ground at the crossing, by hand",
+  "georeference": {
+   "transform": "none",
+   "note": "Lines run from abutment to abutment, points between them piers."
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.4250566,
+      -13.2331111
+     ],
+     [
+      -72.42502,
+      -13.2331841
+     ]
+    ]
+   },
+   "properties": {
+    "id": "bridge-kusichaka",
+    "kind": "path",
+    "article": "inca-trail",
+    "label": "Log bridge over the Kusichaka",
+    "evidence": "choice",
+    "source": "osm",
+    "ref": "No Inca bridge is recorded at the place; a short span of logs, a choice, where the line meets the river of OpenStreetMap",
+    "attributes": {
+     "structure": "bridge",
+     "bridge": "logs"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.442085,
+      -13.2558105
+     ],
+     [
+      -72.4421597,
+      -13.2557748
+     ]
+    ]
+   },
+   "properties": {
+    "id": "bridge-above-patallaqta",
+    "kind": "path",
+    "article": "inca-trail",
+    "label": "Log bridge on the Inca Trail above Patallaqta",
+    "evidence": "choice",
+    "source": "osm",
+    "ref": "No Inca bridge is recorded at the place; a short span of logs, a choice, where the line meets the river of OpenStreetMap",
+    "attributes": {
+     "structure": "bridge",
+     "bridge": "logs"
+    }
+   }
+  }
+ ]
+}

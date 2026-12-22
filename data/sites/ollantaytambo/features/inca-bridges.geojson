@@ -1,0 +1,48 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "The Inca bridge at Ollantaytambo",
+  "source": "protzen2014",
+  "ref": "See each feature",
+  "method": "Ends read off the model's ground at the crossing, by hand",
+  "georeference": {
+   "transform": "none",
+   "note": "Lines run from abutment to abutment, points between them piers."
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.2603744,
+      -13.2631916
+     ],
+     [
+      -72.2602636,
+      -13.2634267
+     ],
+     [
+      -72.2601529,
+      -13.2636709
+     ]
+    ]
+   },
+   "properties": {
+    "id": "bridge-ollantaytambo",
+    "kind": "path",
+    "article": "inca-trail",
+    "label": "Inca bridge of Ollantaytambo",
+    "evidence": "inferred",
+    "source": "protzen2014",
+    "ref": "ch. 1: a bridge on a pier in the river, whose footing stands beside today's; Squier (1877, pp. 505-508) crossed a rope bridge there in 1865. Its spans and level here from the banks of the elevation model; Protzen gives 20-30 m from each bank to the pier, Squier about 12 m",
+    "attributes": {
+     "structure": "bridge",
+     "bridge": "suspension"
+    }
+   }
+  }
+ ]
+}

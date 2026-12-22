@@ -7,18 +7,19 @@
 //   sub-grid relief and gullies now over the whole tile) with the Inca
 //   roads' designed levels written in (../road.mjs, plan.designed: bench,
 //   banks, causeways) and, round the llaqta's ground patch, the near mesh's
-//   surface the patch was built to meet. 1 m along the roads, 2 m within
-//   250 m of them and the llaqta, 4 m over the detail box, 8 m over the tile,
-//   and coarser levels filtered from those.
+//   surface the patch was built to meet. 1 m along the roads over the whole
+//   tile, 2 m within 250 m of them and the llaqta in the detail box (40 m
+//   beyond it), 4 m over the box and along the roads, 8 m over the tile, and
+//   coarser levels filtered from those.
 // - Material (m): albedo, a feature code and the soil pattern's cover, 2 m
-//   by the roads (and along the trail beyond the box, painted in), 4 m over
-//   the box, 16 m over the tile.
+//   by the roads, 4 m over the box and along the roads, 16 m over the tile.
 // - Light (l): sky and one bounce, traced at points on the ground (`points`
 //   parts, tools/bake.mjs) every 8 m over the box and 32 m over the tile.
 // - Sun (s): the shadow as a signed distance field from the shadow textures
 //   of two occluders (traced against, never drawn): `t2-ground` over the
 //   box, a 4 m mesh refined to 1 m along the roads, its texture at 2 m; and
-//   `t2-ground-far` over the rest of the tile, 16 m, its texture at 8 m.
+//   `t2-ground-far` over the rest of the tile, 16 m, refined to 4 and 1 m
+//   along the roads, its texture at 8 m.
 //   The buildings and roads are traced against the same two meshes.
 // - Vegetation (v): class, canopy cover and canopy height (./vegetation.mjs),
 //   at the material's levels; the viewer places its trees on them
@@ -35,7 +36,7 @@ import { spacing, TILE, sampleLevel } from '../../../src/shared/terrain2.js';
 import { SITE_DATA } from '../../../src/shared/config.js';
 import { MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
 import { linearToSrgb } from '../export.mjs';
-import { coverage, loadWorldCover } from '../landcover.mjs';
+import { loadWorldCover } from '../landcover.mjs';
 import { groundCover, loadTerrain, nearHeightAt } from '../parts/terrain.mjs';
 import { roadColour } from '../road.mjs';
 import { boxesRegion, buildLayer, cellRegion, createStore, presentTiles, writeTiles } from './pyramid.mjs';
@@ -51,6 +52,8 @@ export const LEVELS = { h: [0, 1, 2, 3, 4, 5, 6, 7], m: [1, 2, 4], l: [3, 5], s:
 // The vegetation's own code and parameters, left out of the ground's build key (./vegetation.mjs keeps its own).
 const VEGETATION_CODE = /\/(terrain2\/vegetation\.mjs|terrain2\/crowns\.mjs|terrain2\/forest\.js|terrain2\/crown\.js|terrain2\/vegetation\.js)$/;
 const ROAD_BAND = 16; // m round a road's centreline with 1 m heights
+const FAR_BAND = 40; // m round a road beyond the detail box with 2 and 4 m heights and 4 m material
+const ROAD_EDGE = 12; // m over which a road's ground gives way to the hillside's at the tile's edge, where the corridor's mesh takes over
 const NEAR_BAND = 250; // m round the roads and the llaqta with 2 m heights and material
 const FINE = 10; // m round a road's centreline where the occluder is refined to 1 m
 const HOLE_BLEND = 8; // m over which the ground meets the near mesh's surface round the llaqta's patch
@@ -148,7 +151,7 @@ function distanceGrid(box, cell, seed) {
 
 /**
  * @param llaqta the llaqta's parts (../parts/llaqta.mjs): its patch's holes and ground
- * @param roads the roads (../parts/inca-roads.mjs, v2): plan, ground keys, trail lines beyond the box
+ * @param roads the roads (../parts/inca-roads.mjs, v2): plan, ground keys
  * @param detail the detail box (SITES[id].terrain2.detail), on a 32 m grid
  * @param forest forestCorrection's result
  * @param keys what else the ground depends on that the site decides (its
@@ -165,7 +168,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   const inBox = (b, x, z) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1;
   const plan = roads.plan;
 
-  // --- Distances: to the llaqta's patch, the roads, the trail beyond the box
+  // --- Distances: to the llaqta's patch and the roads
   // The llaqta's patch is cut out of the drawn ground where its works stand
   // (llaqta.worked); on the hillside between and round them this ground is
   // drawn, at the patch's heights.
@@ -190,36 +193,16 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   // Distance from the patch's edge, outside it (cells seeded at their centres, less half a cell).
   const holeGrid = distanceGrid(holeBox, 2.5, (mark) => { for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (patchMask[r * hx + c]) for (const a of [0.17, 0.5, 0.83]) for (const b of [0.17, 0.5, 0.83]) mark(HB.x0 + (c + a) * HC, HB.z0 + (r + b) * HC); });
   const patchDist = (x, z) => (inPatch(x, z) ? 0 : inBox(holeBox, x, z) ? Math.max(0.01, holeGrid(x, z)) : 1e9);
-  const roadDist = distanceGrid(D, 4, (mark) => { for (const r of plan.roads) for (let s = 0; s <= r.L; s += 1) { const q = r.xz(s); mark(q.x, q.z); } });
-  // The trail beyond the box, painted into the material: its segments by 8 m cell.
-  const PC = 8, paintCells = new Map();
-  for (const l of roads.lines ?? []) {
-    for (let i = 0; i + 1 < l.points.length; i++) {
-      const a = l.points[i], b = l.points[i + 1], reach = l.hw + l.verge + 2;
-      for (let gz = Math.floor((Math.min(a.z, b.z) - reach) / PC); gz <= Math.floor((Math.max(a.z, b.z) + reach) / PC); gz++) {
-        for (let gx = Math.floor((Math.min(a.x, b.x) - reach) / PC); gx <= Math.floor((Math.max(a.x, b.x) + reach) / PC); gx++) {
-          const key = `${gx},${gz}`;
-          if (!paintCells.has(key)) paintCells.set(key, []);
-          paintCells.get(key).push({ a, b, l });
-        }
-      }
-    }
-  }
-  const paintAt = (x, z) => {
-    const list = paintCells.get(`${Math.floor(x / PC)},${Math.floor(z / PC)}`);
-    if (!list) return null;
-    let best = null;
-    for (const { a, b, l } of list) {
-      const dx = b.x - a.x, dz = b.z - a.z, len2 = dx * dx + dz * dz || 1;
-      const u = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / len2));
-      const d = Math.hypot(x - a.x - u * dx, z - a.z - u * dz);
-      if (!best || d < best.d) best = { d, l };
-    }
-    return best;
-  };
-
+  const roadDist = distanceGrid(TB, 4, (mark) => { for (const r of plan.roads) for (let s = 0; s <= r.L; s += 1) { const q = r.xz(s); mark(q.x, q.z); } });
   // --- The ground: H(x, z) ---------------------------------------------------
-  const designed = (x, z) => (inBox(D, x, z) ? plan.designed(x, z) : null);
+  // The roads' levels; at the tile's edge let out into the hillside, whose heights the corridor's mesh meets there.
+  const designed = (x, z) => {
+    const L = plan.designed(x, z);
+    if (!L) return null;
+    const edge = Math.min(x - TB.x0, TB.x1 - x, z - TB.z0, TB.z1 - z);
+    if (edge < ROAD_EDGE) { const h = t.ground.heightAt(x, z); L.y = h + (L.y - h) * smooth(edge / ROAD_EDGE); }
+    return L;
+  };
   const H = (x, z) => {
     x = cx(x); z = cz(z);
     const dh = patchDist(x, z);
@@ -246,12 +229,6 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     ...roads.groundKeys.slice(1),
   ];
   const ROAD_CODE = [null, 2, 3, 4]; // roadColour ids: hillside, tread/shoulder, bank, gap
-  const lineCodes = new Map();
-  const codeOfLine = (key) => {
-    if (!lineCodes.has(key)) { lineCodes.set(key, codes.length); codes.push(key); }
-    return lineCodes.get(key);
-  };
-  for (const l of roads.lines ?? []) codeOfLine(l.key);
   // The trees of the forest (src/terrain2/vegetation/), for the readout and the evidence overlay.
   const vegetationCode = codes.length;
   codes.push({ key: 't2:cloud-forest', label: 'Cloud forest (trees placed by rule)', kind: 'part', evidence: 'inferred', source: 'planMaestroShm', article,
@@ -273,14 +250,6 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
       if (c.id) code = ROAD_CODE[c.id];
       if (!(L.kind === 'bank' && L.cut < 0.05 && L.fill < 0.05)) cover = [nrm[1], L.kind === 'bank' ? cover[1] * 0.5 : 0, 0.5, L.kind === 'bank' && L.cut > 0.05 && L.rock > 0.5 ? cover[3] : 0];
       if (L.kind === 'gap') cover[3] = Math.max(cover[3], roads.cliff?.(x, z) ?? 0);
-    } else if (!inBox(D, x, z)) {
-      const p = paintAt(x, z);
-      if (p) {
-        const tread = coverage(p.d, 2 * p.l.hw, s), verge = coverage(p.d, 2 * (p.l.hw + p.l.verge), s) - tread;
-        albedo = albedo.map((a, k) => a + (p.l.tread[k] - a) * tread + (p.l.tread[k] * 0.9 - a) * 0.4 * verge);
-        cover = [cover[0], cover[1] * (1 - tread), cover[2], cover[3] * (1 - tread)];
-        if (tread > 0.3) code = codeOfLine(p.l.key);
-      }
     }
     // Hollowness in steps of 2/31 (it darkens by at most a quarter, so a
     // step is 1.6 % of albedo and the error at most 0.8 %): its noise does
@@ -297,7 +266,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   // kept under a key of their inputs (./cache.mjs): the global ones (this
   // build's code, the ground and land cover as loaded, the codes, what the
   // site passes in `keys`), and the local ones within their window: the
-  // roads' design, the llaqta's patch and the painted trail.
+  // roads' design and the llaqta's patch.
   const global = createHash('sha256');
   for (const f of importGraph([fileURLToPath(import.meta.url)], VEGETATION_CODE)) global.update(relative(process.cwd(), f)).update('\0').update(readFileSync(f));
   const raw = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
@@ -322,13 +291,6 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     const x = HB.x0 + c * HC, z = HB.z0 + r * HC, at = [0.1, 0.5, 0.9].flatMap((a) => [0.1, 0.5, 0.9].map((b) => [x + a * HC, z + b * HC]));
     idx.add(x + HC / 2, z + HC / 2, [c, r, holeMask[r * hx + c], ...at.map(([a, b]) => Math.round(100 * llaqta.groundAt(a, b))), ...at.map(([a, b]) => Math.round(10 * llaqta.worksDist(a, b)))]);
   }
-  for (const l of roads.lines ?? []) {
-    const code = codeOfLine(l.key);
-    for (let i = 0; i + 1 < l.points.length; i++) {
-      const a = l.points[i], b = l.points[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 8));
-      for (let k = 0; k <= n; k++) idx.add(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, [a.x, a.z, b.x, b.z, l.hw, l.verge, ...l.tread, code]);
-    }
-  }
   /** A product's values: from the cache under its key, else compute() (an object of typed arrays), stored. */
   const product = (kind, rect, margin, compute) => {
     const key = cache.key(kind, rect.x0, rect.x1, rect.z0, rect.z1, idx.local(rect.x0 - margin, rect.x1 + margin, rect.z0 - margin, rect.z1 + margin));
@@ -340,7 +302,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   };
   const tileRect = (k, tx, tz) => { const w = TILE * spacing(k); return { x0: tx * w, x1: (tx + 1) * w - spacing(k), z0: tz * w, z1: (tz + 1) * w - spacing(k) }; };
   // Within 64 m of a node (and twice its spacing) lies everything the
-  // functions above read for it: a road's banks and the trail's paint reach
+  // functions above read for it: a road's banks reach
   // about 20 m, the llaqta's blend 16 m, the material's road band 32 m.
   const MARGIN = (s) => 64 + 2 * s;
   const cachedTile = (layer, compute) => (k, tx, tz) => product(`${layer}${k}`, tileRect(k, tx, tz), MARGIN(spacing(k)), () => ({ v: compute(k, tx, tz) })).v.slice();
@@ -348,10 +310,12 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   // --- Regions ---------------------------------------------------------------
   const all = () => true;
   const inDetail = boxesRegion([D]);
-  const nearRegion = cellRegion(D, 16, (x, z) => roadDist(x, z) < NEAR_BAND || patchDist(x, z) < NEAR_BAND);
-  const roadRegion = cellRegion(D, 4, (x, z) => roadDist(x, z) < ROAD_BAND && !inHole(x, z));
-  const roadMaterial = cellRegion(D, 8, (x, z) => roadDist(x, z) < 1.5 * ROAD_BAND);
-  const paintRegion = cellRegion(TB, 16, (x, z) => !inBox(D, x, z) && (paintAt(x, z)?.d ?? 1e9) < 30);
+  const nearRegion = cellRegion(TB, 16, (x, z) => roadDist(x, z) < (inBox(D, x, z) ? NEAR_BAND : FAR_BAND) || patchDist(x, z) < NEAR_BAND);
+  const roadRegion = cellRegion(TB, 4, (x, z) => roadDist(x, z) < ROAD_BAND && !inHole(x, z));
+  const roadMaterial = cellRegion(TB, 8, (x, z) => roadDist(x, z) < 1.5 * ROAD_BAND);
+  // The box, and the roads beyond it.
+  const farRoads = cellRegion(TB, 16, (x, z) => !inBox(D, x, z) && roadDist(x, z) < FAR_BAND);
+  const inDetailOrRoad = (x0, x1, z0, z1) => inDetail(x0, x1, z0, z1) || farRoads(x0, x1, z0, z1);
   const store = createStore();
   const F = 16; // feathering, nodes
   const tilesOf = (k, region) => presentTiles(k, region, (F + 2) * spacing(k), TB);
@@ -376,7 +340,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   const hTiles = buildLayer(store, 'h', [
     { k: 0, tiles: tilesOf(0, roadRegion), compute: cachedTile('h', nodeH) },
     { k: 1, tiles: tilesOf(1, nearRegion), compute: cachedTile('h', nodeH) },
-    { k: 2, tiles: tilesOf(2, inDetail), compute: cachedTile('h', nodeH) },
+    { k: 2, tiles: tilesOf(2, inDetailOrRoad), compute: cachedTile('h', nodeH) },
     ...[3, 4, 5, 6, 7].map((k) => ({ k, tiles: tilesOf(k, all), compute: cachedTile('h', nodeH) })),
   ], F);
   const nodeM = (k, tx, tz) => {
@@ -386,7 +350,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     const sub = Math.min(s, 8), st = s / sub, acc = new Float32Array(7), votes = new Map();
     for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) {
       const x = (tx * TILE + i) * s, z = (tz * TILE + j) * s;
-      if (k < 2 || !inBox(D, x, z) || roadDist(x, z) > ROAD_BAND + s) { out.set(material(x, z, s), (j * TILE + i) * 7); continue; }
+      if (k < 2 || roadDist(x, z) > ROAD_BAND + s) { out.set(material(x, z, s), (j * TILE + i) * 7); continue; }
       acc.fill(0); votes.clear();
       for (let b = 0; b < sub; b++) for (let a = 0; a < sub; a++) {
         const m = material(x + (a + 0.5) * st - s / 2, z + (b + 0.5) * st - s / 2, st);
@@ -401,21 +365,16 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     return out;
   };
   // 2 m material only along the roads (their tread and banks); the llaqta's surroundings take 4 m.
-  const near1 = (x0, x1, z0, z1) => roadMaterial(x0, x1, z0, z1) || paintRegion(x0, x1, z0, z1);
   const mTiles = buildLayer(store, 'm', [
-    { k: 1, tiles: tilesOf(1, near1), compute: cachedTile('m', nodeM) },
-    { k: 2, tiles: tilesOf(2, inDetail), compute: cachedTile('m', nodeM) },
+    { k: 1, tiles: tilesOf(1, roadMaterial), compute: cachedTile('m', nodeM) },
+    { k: 2, tiles: tilesOf(2, inDetailOrRoad), compute: cachedTile('m', nodeM) },
     { k: 4, tiles: tilesOf(4, all), compute: cachedTile('m', nodeM) },
   ], F);
-  // Vegetation: cleared along the roads' tread and verge (the trail beyond the box by its painted line).
+  // Vegetation: cleared along the roads' tread and verge.
   const roadReach = Math.max(...plan.roads.map((r) => r.hw)) + values(ROADS).verge;
-  const roadClear = (x, z) => {
-    if (inBox(D, x, z)) return roadDist(x, z) - roadReach;
-    const p = paintAt(x, z);
-    return p ? p.d - p.l.hw - p.l.verge : 1e9;
-  };
+  const roadClear = (x, z) => roadDist(x, z) - roadReach;
   const vTiles = vegetationLayer({ t, TB, inHole, HB, worksDist: llaqta.worksDist, roadClear, distanceGrid, store, buildLayer, tilesOf,
-    regions: { near2: (x0, x1, z0, z1) => inDetail(x0, x1, z0, z1) || paintRegion(x0, x1, z0, z1), all }, local: (r, margin) => idx.local(r.x0 - margin, r.x1 + margin, r.z0 - margin, r.z1 + margin), cacheDir });
+    regions: { near2: inDetailOrRoad, all }, local: (r, margin) => idx.local(r.x0 - margin, r.x1 + margin, r.z0 - margin, r.z1 + margin), cacheDir });
   const count = (tl) => Object.values(tl).reduce((s, l) => s + l.length, 0);
   console.log(`Terrain v2: heights in ${count(hTiles)} tiles (${Object.entries(hTiles).map(([k, l]) => `${k}: ${l.length}`).join(', ')}), material in ${count(mTiles)}, ${codes.length} codes, ${((Date.now() - tStart) / 1000).toFixed(1)} s`);
 
@@ -426,6 +385,26 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   // cells, the heights and material its cells read are found (or taken from
   // the cache), then the mesh is put together from them in one sweep, the
   // same mesh as one sweep over the functions themselves would make.
+  // Beyond the box the same holds of 16 m cells refined to 4 m near a road and
+  // those to 1 m by it; `edgeOf` gives the height of a vertex on the edge of
+  // a coarser cell, or null where it stands on the ground itself.
+  const NODE = 16, SUB = 4;
+  const splitFar = (x, z) => inBox(D, x, z) || roadDist(x, z) < FINE + 14; // (x, z): the centre of a 16 m cell
+  const splitNear = (x, z) => splitFar((Math.floor(x / NODE) + 0.5) * NODE, (Math.floor(z / NODE) + 0.5) * NODE) && roadDist(x, z) < FINE; // of a 4 m cell
+  const edgeOf = (Hf, x, z) => {
+    const on = (st, split) => {
+      const u = ((x % st) + st) % st, v = ((z % st) + st) % st, x0 = x - u, z0 = z - v;
+      if (!u && v && !(split(x - st / 2, z0 + st / 2) && split(x + st / 2, z0 + st / 2))) return [x, z0, x, z0 + st, v / st];
+      if (!v && u && !(split(x0 + st / 2, z - st / 2) && split(x0 + st / 2, z + st / 2))) return [x0, z, x0 + st, z, u / st];
+      return null;
+    };
+    const far = on(NODE, splitFar);
+    if (far) return Hf(far[0], far[1]) * (1 - far[4]) + Hf(far[2], far[3]) * far[4];
+    const near = on(SUB, splitNear);
+    if (!near) return null;
+    const y = (a, b) => edgeOf(Hf, a, b) ?? Hf(a, b);
+    return y(near[0], near[1]) * (1 - near[4]) + y(near[2], near[3]) * near[4];
+  };
   const A = (() => {
     const st = 4, nx = (D.x1 - D.x0) / st, nz = (D.z1 - D.z0) / st, BLOCK = 64;
     const cellFine = new Uint8Array(nx * nz), cellOff = new Uint8Array(nx * nz);
@@ -443,9 +422,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
       const pos = [], alb = [], ids = [], idx = [];
       const vmap = new Map();
       const edgeY = (x, z) => {
-        // On the box's edge: linear between the 16 m nodes the far mesh has there.
-        if (x === D.x0 || x === D.x1) { const z0 = Math.floor(z / 16) * 16; const u = (z - z0) / 16; return u ? Hf(x, z0) * (1 - u) + Hf(x, z0 + 16) * u : Hf(x, z); }
-        if (z === D.z0 || z === D.z1) { const x0 = Math.floor(x / 16) * 16; const u = (x - x0) / 16; return u ? Hf(x0, z) * (1 - u) + Hf(x0 + 16, z) * u : Hf(x, z); }
+        // On the box's edge: as the far mesh has it there, linear between its nodes.
+        if (x === D.x0 || x === D.x1 || z === D.z0 || z === D.z1) return edgeOf(Hf, x, z) ?? Hf(x, z);
         return null;
       };
       const vertex = (x, z, y) => {
@@ -528,7 +506,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   const B = (() => {
     const st = 16, i0 = Math.ceil(TB.x0 / st), i1 = Math.floor(TB.x1 / st), j0 = Math.ceil(TB.z0 / st), j1 = Math.floor(TB.z1 / st);
     const nx = i1 - i0 + 1, nz = j1 - j0 + 1, BLOCK = 64;
-    const pos = new Float32Array(nx * nz * 3), alb = new Float32Array(nx * nz * 3), ids = new Uint16Array(nx * nz), idx = [];
+    const pos = [], alb = [], ids = [], idx = [];
+    const lin = (b) => { const q = b / 255; return q <= 0.04045 ? q / 12.92 : ((q + 0.055) / 1.055) ** 2.4; };
     for (let br = 0; br < nz; br += BLOCK) {
       for (let bc = 0; bc < nx; bc += BLOCK) {
         const c1 = Math.min(nx, bc + BLOCK), r1 = Math.min(nz, br + BLOCK);
@@ -545,22 +524,59 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
         for (let r = br; r < r1; r++) for (let c = bc; c < c1; c++) {
           const x = (i0 + c) * st, z = (j0 + r) * st, v = r * nx + c, u = (r - br) * (c1 - bc) + (c - bc);
           pos[v * 3] = x; pos[v * 3 + 1] = got.y[u]; pos[v * 3 + 2] = z;
-          for (let k = 0; k < 3; k++) { const q = got.m[u * 4 + k] / 255; alb[v * 3 + k] = q <= 0.04045 ? q / 12.92 : ((q + 0.055) / 1.055) ** 2.4; }
+          for (let k = 0; k < 3; k++) alb[v * 3 + k] = lin(got.m[u * 4 + k]);
           ids[v] = got.m[u * 4 + 3];
         }
       }
     }
     for (let r = 0; r < nz - 1; r++) for (let c = 0; c < nx - 1; c++) {
       const x = (i0 + c + 0.5) * st, z = (j0 + r + 0.5) * st;
-      if (inBox(D, x, z)) continue;
+      if (inBox(D, x, z) || splitFar(x, z)) continue;
       const v = r * nx + c;
       idx.push(v, v + nx, v + 1, v + 1, v + nx, v + nx + 1);
     }
+    // The cells the roads cross, refined: their vertices found by 512 m block, cached.
+    const vmap = new Map(), keyOf = (x, z) => (x + 32768) * 65536 + (z + 32768), WIDE = 512;
+    for (let r = 0; r < nz; r++) for (let c = 0; c < nx; c++) vmap.set(keyOf((i0 + c) * st, (j0 + r) * st), r * nx + c);
+    const cells = (rect, cell) => {
+      for (let z = rect.z0; z < rect.z1; z += st) for (let x = rect.x0; x < rect.x1; x += st) {
+        if (x < i0 * st || z < j0 * st || x >= i1 * st || z >= j1 * st || inBox(D, x + st / 2, z + st / 2) || !splitFar(x + st / 2, z + st / 2)) continue;
+        for (let b = 0; b < st; b += SUB) for (let a = 0; a < st; a += SUB) cell(x + a, z + b, splitNear(x + a + SUB / 2, z + b + SUB / 2) ? 1 : SUB);
+      }
+    };
+    for (let bz = Math.floor((j0 * st) / WIDE) * WIDE; bz < j1 * st; bz += WIDE) for (let bx = Math.floor((i0 * st) / WIDE) * WIDE; bx < i1 * st; bx += WIDE) {
+      const rect = { x0: bx, x1: bx + WIDE, z0: bz, z1: bz + WIDE };
+      if (!farRoads(rect.x0, rect.x1, rect.z0, rect.z1)) continue;
+      const got = product('occ-b-road', rect, MARGIN(st), () => {
+        const at = new Map(), hs = new Map(), Hf = (x, z) => { const k = keyOf(x, z); let v = hs.get(k); if (v === undefined) hs.set(k, (v = H(x, z))); return v; };
+        cells(rect, (x, z, d) => { for (let b = 0; b <= SUB; b += d) for (let a = 0; a <= SUB; a += d) {
+          const k = keyOf(x + a, z + b);
+          if (!at.has(k)) at.set(k, [edgeOf(Hf, x + a, z + b) ?? Hf(x + a, z + b), ...material(x + a, z + b, 1).slice(0, 4)]);
+        } });
+        return { k: Float64Array.from(at.keys()), y: Float32Array.from(at.values(), (v) => v[0]), m: Uint8Array.from([...at.values()].flatMap((v) => v.slice(1))) };
+      });
+      const local = new Map();
+      got.k.forEach((k, i) => local.set(k, i));
+      const vertex = (x, z) => {
+        const k = keyOf(x, z);
+        let v = vmap.get(k);
+        if (v === undefined) {
+          const i = local.get(k);
+          v = pos.length / 3; vmap.set(k, v);
+          pos.push(x, got.y[i], z); alb.push(lin(got.m[i * 4]), lin(got.m[i * 4 + 1]), lin(got.m[i * 4 + 2])); ids.push(got.m[i * 4 + 3]);
+        }
+        return v;
+      };
+      cells(rect, (x, z, d) => { for (let b = 0; b < SUB; b += d) for (let a = 0; a < SUB; a += d) {
+        const p = vertex(x + a, z + b), q = vertex(x + a + d, z + b), u = vertex(x + a, z + b + d), w = vertex(x + a + d, z + b + d);
+        idx.push(p, u, q, q, u, w);
+      } });
+    }
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
     geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
     geometry.computeVertexNormals();
-    return { geometry, albedo: alb, ids, x0: i0 * st, z0: j0 * st };
+    return { geometry, albedo: new Float32Array(alb), ids: Uint16Array.from(ids), x0: i0 * st, z0: j0 * st };
   })();
   console.log(`Terrain v2: occluders ${A.geometry.index.count / 3} + ${B.geometry.index.count / 3} triangles`);
 
@@ -570,11 +586,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     return { k, s, i0, j0, nx: i1 - i0 + 1, nz: j1 - j0 + 1 };
   };
   // On the box's edge, between the far mesh's 16 m nodes (as the occluder).
-  const occY = (x, z) => {
-    if (x === D.x0 || x === D.x1) { const z0 = Math.floor(z / 16) * 16; const u = (z - z0) / 16; return u ? H(x, z0) * (1 - u) + H(x, z0 + 16) * u : H(x, z); }
-    if (z === D.z0 || z === D.z1) { const x0 = Math.floor(x / 16) * 16; const u = (x - x0) / 16; return u ? H(x0, z) * (1 - u) + H(x0 + 16, z) * u : H(x, z); }
-    return H(x, z);
-  };
+  const occY = (x, z) => (x === D.x0 || x === D.x1 || z === D.z0 || z === D.z1 ? edgeOf(H, x, z) : null) ?? H(x, z);
   const pointsPart = (name, grid) => {
     const n = grid.nx * grid.nz, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
     const e = grid.s, BLOCK = 32;

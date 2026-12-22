@@ -23,7 +23,7 @@ import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
-import { configureTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
+import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the works: the archaeological site's in OpenStreetMap
 // ("Ciudadela de Machu Picchu", way 157376572, 11.5 ha: the urban and
@@ -188,8 +188,10 @@ function scanPeaks(heights, meta, outside) {
  * { parts, spawn, llaqta }: the site's parts with their groups and levels of
  * detail; `llaqta` is the terrace builder's result (../parts/llaqta.mjs),
  * whose `floors` give each building claim's floor level for the buildings.
+ * `only: 'ground'` stops at the ground (tools/road-route.mjs), `only: 'roads'`
+ * once the roads are planned (tools/review/roads.mjs).
  */
-export function siteParts({ LOD }) {
+export function siteParts({ LOD, only = null }) {
   const estate = estateOutline();
   const { box, outside } = estate;
   const measured = loadMeasured();
@@ -234,6 +236,7 @@ export function siteParts({ LOD }) {
     keep: () => [{ out: outside }, ...(peaks ? [peaks.box] : [])],
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
+  if (only === 'ground') return { nat: loadTerrain().ground.heightAt };
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
   const monuments = llaqtaMonuments();
@@ -241,7 +244,9 @@ export function siteParts({ LOD }) {
   if (T2) {
     const detail = SITE.terrain2.detail;
     const C = values(ROADS).causeway;
-    const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { box: detail, crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip } });
+    const roads = incaRoadParts({ holes: llaqta.holes, LOD, v2: { crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip }, planOnly: only === 'plan' });
+    if (only === 'plan') return { roads, llaqta };
+    if (only === 'roads') return { roads, llaqta };
     const t2 = T2.terrain2Parts({ llaqta, roads, detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),

@@ -90,12 +90,13 @@ drawn from above, and widens while you fly.
 | `tools/fetch-osm.mjs` | Downloads OpenStreetMap features of the site's core (streets, walls, ruins, land use) to `data/sites/<site>/osm/` |
 | `tools/fetch-waterways.mjs` | Downloads OpenStreetMap waterways for the whole tile to `data/sites/<site>/osm/waterways.json` |
 | `tools/fetch-landcover.mjs` | Downloads ESA WorldCover and a June Sentinel-2 composite, resampled to `data/sites/<site>/landcover/` |
+| `tools/road-route.mjs` | Lays the Inca roads of `data/regions/urubamba/roads/routes.json` on the model's ground and writes each tile's `features/inca-roads.geojson` |
 | `tools/bake-sites.mjs` | Runs the bake for each site (what `npm run bake` calls) |
 | `tools/bake.mjs` | Ray-traced light bake of one site (`BAKE_SITE`); writes `baked/<site>/` |
 | `tools/bake/sites/` | One module per site that assembles its parts and spawn point |
 | `tools/bake/corridor.mjs` | A region's corridor terrain: the grid between its sites, with holes and seams at their tiles |
 | `tools/bake/` | Lighting kernel and worker, exporter, input hash, ground cover (`landcover.mjs`), feature layers and the edited ground (`features.mjs`, `ground.mjs`) |
-| `tools/bake/parts/` | Scene parts the sites assemble: terrain, typological town, surveyed structures, vegetation, life |
+| `tools/bake/parts/` | Scene parts the sites assemble: terrain, typological town, surveyed structures, vegetation, Inca roads, life |
 | `tools/bake/vegetation/` | Where trees, shrubs and cacti stand |
 | `tools/bake/town/` | Street grid from OpenStreetMap; building geometry |
 | `data/sites/<site>/terrain/` | Resampled heightmap (committed) |

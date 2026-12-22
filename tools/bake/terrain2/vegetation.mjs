@@ -167,8 +167,9 @@ export function vegetationLayer({ t, TB, inHole, HB, worksDist, roadClear, dista
     const e = hf.heightAt(x, z), h = standAt(x, z);
     const dC = clearDist(x, z), dR = roadClear(x, z) - P.clearing.road[0];
     const m = Math.max(0, Math.min(dC / P.clearing.margin, dR / P.clearing.road[1], 1));
-    if (inHole(x, z) || dC <= 0 || dR <= 0) return [VEG.CLEARED, 0, h];
     const lc = t.classAt(x, z);
+    // (A road's verge in the forest carries no tree, but the litter and the shade of the crowns that reach over it.)
+    if (inHole(x, z) || dC <= 0 || dR <= 0) return [VEG.CLEARED, dC > 0 && !inHole(x, z) && lc === COVER.FOREST ? P.clearing.litter : 0, h];
     switch (lc) {
       case COVER.WATER: case COVER.ROCK: case COVER.SNOW: return [VEG.NONE, 0, h];
       case COVER.TERRACE: case COVER.FIELD: return [VEG.CLEARED, 0, h];

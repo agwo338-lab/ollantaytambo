@@ -44,7 +44,11 @@ Plaza, and the table from `#bench`.
 - The valley between the sites has no individual trees (old terrain there).
 - Place labels can lie over the minimap. Sunlit walls are paler than in
   photographs (MP230).
-- The trail still dips into some gullies in a V.
+- The Huayna Picchu stair falls and climbs on the model's face where the real
+  one does not (R21); the crossing of the Urubamba at Km 88 (R16) and the
+  tunnel below Phuyupatamarka are not built.
+- Beside a road the bank close to the eye is plain ground: the soil's pattern
+  is weak on steep open slopes.
 
 ## Ready to build
 
