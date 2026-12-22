@@ -438,6 +438,23 @@ The Intihuatana stone is cut from the living rock. Its 33 facets were drawn on
 the scan of 2009[^cast2009] and fitted to it, to 2 cm in the middle case; the
 pillar stands 0.6 m above its block and 1.7 m above the ground beside it.
 
+### The Condor, the mortars and the Sacred Rock
+
+The two rocks of the Temple of the Condor overhang its court, which a scan from
+above cannot show. The scan of 2009[^cast2009] sees them from the court, and lies
+on the scan of 2005 to 4 cm; their standing faces are read off it by direction
+and height, at 0.3 m, and built as solid bodies. The masonry
+on them stands where the scan shows it. That it formed a room on the northern
+rock and a gabled wall on the southern, and the level it rose to, are inferences. The
+condor on the floor has the body, head and ruff of the scan; the
+groove round its head follows photographs.
+
+Two shallow round basins cut from the floor, called mortars since Bingham and
+water mirrors by others, stand in the southern of the halls with three
+doorways, whose inside agrees with the scanned room. The Sacred Rock is a single
+slab with the crest the scan sees; its foot, its thickness and its flat face
+towards the court are inferred from published descriptions.
+
 ### Hillside and rock
 
 The ground between the works is one surface fitted on the 0.5 m grid. Each

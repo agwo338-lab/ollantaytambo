@@ -1,0 +1,38 @@
+{
+ "id": "mortars",
+ "label": "Round mortars",
+ "evidence": "measured",
+ "source": "cast2009",
+ "ref": "Place in the room, diameters and height from the scan of the Water Mirrors Room (CAST), set into the hall by its walls and three doorways",
+ "note": "What they served for is not known: called mortars since Bingham, water mirrors by others. Bowls after photograph MR1.",
+ "carve": {
+  "mortars": [
+   {
+    "at": [
+     114.36,
+     -0.51
+    ],
+    "floor": 2433.35,
+    "r": [
+     0.21,
+     0.28
+    ],
+    "height": 0.15,
+    "bowl": 0.1
+   },
+   {
+    "at": [
+     114.44,
+     0.77
+    ],
+    "floor": 2433.35,
+    "r": [
+     0.22,
+     0.31
+    ],
+    "height": 0.14,
+    "bowl": 0.09
+   }
+  ]
+ }
+}

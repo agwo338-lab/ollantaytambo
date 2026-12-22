@@ -90,7 +90,7 @@ export function llaqtaParts({ area }) {
     const free = planEntry(p, 'free', 'Free-standing wall, from the laser scan', 'part', 'line and standing height from the 2005 laser scan; a ruin\'s wall may have stood higher');
     for (const l of p.lines) planKeys.set(l.key, walls);
     for (const w of p.free) planKeys.set(w.key, w.inferred ? { ...free, key: w.key, label: w.label ?? free.label, evidence: 'inferred', ref: `${p.label}: ${w.note ?? 'inferred'}` } : free);
-    for (const r of p.rocks) planKeys.set(r.key, { ...planEntry(p, r.name, 'Bare granite', 'part', r.note ?? 'the scanned rock surface'), pattern: 'outcrop' });
+    for (const r of p.rocks) planKeys.set(r.key, { ...planEntry(p, r.name, 'Bare granite', 'part', r.note ?? 'the scanned rock surface'), pattern: r.wrap ? 'boulder' : 'outcrop' });
     for (const b of p.boulders) {
       planKeys.set(b.key, { ...planEntry(p, b.name, 'Granite boulder', 'part', b.note ?? 'a block through the points the laser scan sees of it'), pattern: 'boulder' });
       planKeys.set(`${b.key}*`, { ...planEntry(p, b.name, b.label ?? 'Granite boulder', 'part', b.label ? b.note : 'where the scan is in shadow: its own boulders again, as thick on the ground as where it sees them'), key: `${b.key}*`, evidence: 'inferred', pattern: 'boulder' });
@@ -335,8 +335,14 @@ export function llaqtaParts({ area }) {
     if (cut) g.computeVertexNormals();
     return g;
   };
+  // A standing face the rain runs down: dark streaks hang from its head and thin out below, warm rock between them (photographs CT1, CT2).
+  const stained = ({ axis }) => (x, y, z) => {
+    const s = 4 * Math.atan2(z - axis[1], x - axis[0]), wide = noise(s * 1.1, y * 0.1, 64), run = smooth((wide * 0.7 + noise(s * 3.6, y * 0.25, 65) * 0.3 - 0.52) / 0.07) * smooth((noise(s * 0.9 + 9, y * 0.55, 66) - 0.22) / 0.2);
+    const k = (1.08 + 0.2 * (noise(s * 0.6, y * 0.6, 67) - 0.5)) * (1 - 0.68 * run), c = outcropColour(x, y, z);
+    return [c[0] * k * 1.08, c[1] * k, c[2] * k * (0.86 + 0.16 * run)];
+  };
   // The plans' bare rock, as scanned.
-  for (const p of plans) for (const r of p.rocks) masonry.add(offStairs(rockGeometry(r, { noise, groundAt: T.levelAt })), (x, y, z) => outcropColour(x, y, z), planKeys.get(r.key));
+  for (const p of plans) for (const r of p.rocks) masonry.add(offStairs(rockGeometry(r, { noise, groundAt: T.levelAt })), r.wrap ? stained(r.wrap) : (x, y, z) => outcropColour(x, y, z), planKeys.get(r.key));
   for (const p of plans) for (const b of p.boulders) for (const s of b.stones) masonry.add(offStairs(boulderGeometry(s, { noise, groundAt: T.levelAt })), (x, y, z) => outcropColour(x, y, z), planKeys.get(s.inferred ? `${b.key}*` : b.key));
   const flyingKey = entry('flying-steps', 'Steps of stones let into the terrace wall', 'inferred', 'bingham1913', 'Some of the terraces were climbed by a row of projecting stones in the face of the wall (Bingham 1913); here where neither the scan nor a photograph shows a way up; places and sizes chosen (links.flying in src/shared/params/sites/machu-picchu/terraces.js; data/sites/machu-picchu/links.json)', { pattern: 'boulder' });
   const [run, long, thick, out, tail] = P.links.flying;

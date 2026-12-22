@@ -1,0 +1,13 @@
+{
+ "site": "machu-picchu",
+ "note": "Carved and living rock: the Condor, the mortars, the Sacred Rock",
+ "views": [
+  {"name": "condor-court", "x": 122.5, "y": 2425.6, "z": 33.9, "look": [115.5, 33.5, 2426.2], "fov": 75},
+  {"name": "condor-photo", "x": 121.3, "y": 2425.55, "z": 31.6, "look": [114.5, 35.2, 2426.6], "fov": 80},
+  {"name": "condor-stone", "x": 120.4, "y": 2425.5, "z": 32.2, "look": [117.7, 33.5, 2424.0], "fov": 60},
+  {"name": "condor-over", "x": 126, "y": 2436, "z": 40, "look": [113, 32, 2427], "fov": 60},
+  {"name": "mortars", "x": 116.5, "y": 2434.9, "z": 1.8, "look": [114.3, 0.1, 2433.4], "fov": 60},
+  {"name": "sacred-rock-court", "x": -24.5, "y": 2440.2, "z": -175, "look": [-18.5, -183, 2440.2], "fov": 65},
+  {"name": "sacred-rock-back", "x": -10.5, "y": 2441.5, "z": -189.5, "look": [-18.5, -183, 2440.3], "fov": 65}
+ ]
+}

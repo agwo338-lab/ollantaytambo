@@ -19,6 +19,7 @@ import { SITE_DATA } from '../../../src/shared/config.js';
 import { MP_BUILDINGS, MP_TERRACES, TERRAIN, TOWN, values } from '../../../src/shared/params/index.js';
 import { mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { chainFaces, rnd, stonesOf } from '../llaqta/ashlar.mjs';
+import { carved } from '../llaqta/carved.mjs';
 import { eaveHead, eaveSection, gableFrame, place, pole } from '../town/shapes.mjs';
 import { gableRoof } from '../town/thatch.mjs';
 import { collector } from './temple.mjs';
@@ -190,11 +191,12 @@ function facets({ v, faces }, most = 0.16) {
 export function llaqtaMonuments() {
   const list = load();
   if (!list.length) return [];
-  const col = collector(), rock = collector();
+  const col = collector(), rock = collector(), fine = collector();
   let stones = 0;
   for (const m of list) {
     const entry = { key: `llaqta:monument:${m.id}`, label: m.label, kind: 'building', evidence: m.evidence, source: m.source, ref: `${m.ref}. ${m.note}`, pattern: 'dressed' };
     if (m.facets) col.add(facets({ v: m.facets.v.map(([x, z, y]) => [x, y, z]), faces: m.facets.faces }), boulder, { ...entry, kind: 'rock', pattern: 'pecked' });
+    if (m.carve) for (const g of carved(m.carve)) (m.pattern ? rock : fine).add(g, boulder, { ...entry, kind: 'rock', pattern: m.pattern ?? 'pecked' });
     if (m.chains) for (const s of stonesOf(m)) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(s.pos, 3));
@@ -220,6 +222,8 @@ export function llaqtaMonuments() {
     { name: 'llaqta-monuments', label: 'Temples of the sacred core', article: ARTICLE, evidence: 'measured', ...col.build(), surface: 'plaster', collide: 'solid',
       footprint: 0.4, bias: 0.01, sky: 0.5, atlas: { texel: 0.08, k: 2 }, smooth: { radius: 1.2, vertical: 0.4 }, skyFootprint: 0.3 },
     { name: 'llaqta-monument-rock', label: 'Rock under the temples', article: ARTICLE, evidence: 'measured', ...R, surface: 'stone', collide: 'solid', footprint: 0.3, bias: 0.02 },
+    // Reliefs a few centimetres deep: their shadows, and their places, that much finer.
+    { name: 'llaqta-carved', label: 'Stones carved from the living rock', article: ARTICLE, evidence: 'measured', ...fine.build(), surface: 'stone', collide: 'solid', footprint: 0.03, bias: 0.006, step: [0.002, 0.002, 0.002] },
   ];
 }
 

@@ -1,0 +1,79 @@
+{
+ "id": "sacred-rock",
+ "label": "Sacred Rock",
+ "evidence": "inferred",
+ "pattern": "boulder",
+ "source": "cast2005",
+ "ref": "The scan sees 3 m of its crest from behind the houses, 2441.0 to 2442.7",
+ "note": "A slab of granite standing on edge. Its length, foot and flat face to the court are inferred: published as almost three metres high over a plinth and about 7 m long.",
+ "carve": {
+  "slab": {
+   "line": [
+    [
+     -22.0,
+     -185.9
+    ],
+    [
+     -15.09,
+     -180.14
+    ]
+   ],
+   "foot": 2438.3,
+   "front": 0.45,
+   "back": [
+    0.45,
+    1.2
+   ],
+   "crest": [
+    [
+     -0.23,
+     2438.6
+    ],
+    [
+     0.74,
+     2439.9
+    ],
+    [
+     1.66,
+     2440.7
+    ],
+    [
+     2.84,
+     2441.1
+    ],
+    [
+     3.24,
+     2441.35
+    ],
+    [
+     3.94,
+     2442.05
+    ],
+    [
+     4.93,
+     2442.4
+    ],
+    [
+     5.79,
+     2442.72
+    ],
+    [
+     6.45,
+     2442.35
+    ],
+    [
+     7.34,
+     2441.2
+    ],
+    [
+     7.95,
+     2440.0
+    ],
+    [
+     8.55,
+     2438.4
+    ]
+   ]
+  }
+ }
+}

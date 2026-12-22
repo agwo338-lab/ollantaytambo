@@ -16,6 +16,7 @@ import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import { SITE_DATA } from '../../../src/shared/config.js';
 import { inRing } from '../features.mjs';
 import { loadLinks } from './links.mjs';
+import { jointed, rockMesh, smax, weathered } from '../rock.mjs';
 import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from './planar.mjs';
 
 const SNAP = 1.2; // m: a traced line this near a ring, and along it, is the ring's own wall
@@ -183,6 +184,7 @@ export function planLineBeside(plan, p, n, path) {
  * null outside its outline.
  */
 export function rockGeometry(r, { noise, groundAt }) {
+  if (r.wrap) return wrappedRock(r, groundAt);
   if (r.box) return rockFace(r, { noise, groundAt });
   const S = subdivide(r.s), O = subdivide(r.o), at = (i, j) => {
     const [i0, fi] = S[i], [j0, fj] = O[j], g = (a, b) => r.y[Math.min(a, r.s.length - 1)][Math.min(b, r.o.length - 1)];
@@ -210,6 +212,38 @@ export function rockGeometry(r, { noise, groundAt }) {
   geometry.computeVertexNormals();
   return geometry;
 }
+/**
+ * A rock whose faces were read from the side (tools/cast/plan/wrap.py): `wrap`
+ * holds how far they stand from an upright axis, by bearing and height, so
+ * that they may overhang; its head is the grid `h` seen from above, under
+ * `cap` (by bearing) and `head` where masonry stands on it.
+ */
+function wrappedRock({ box, step, h, wrap: { axis, a, y, r, cap, head = Infinity, back = 1.5 }, name }, groundAt) {
+  const at = (v, n) => Math.max(0, Math.min(n - 1, v)), deg = 180 / Math.PI;
+  const rows = (j, i) => r[at(j, y[2])][at(i, a[2])];
+  // The head beyond what was seen of it: as beside it.
+  const head_ = h.map((q) => [...q]);
+  for (let more = true, pass = 0; more && pass < 60; pass++) { more = false; const was = head_.map((q) => [...q]); was.forEach((q, j) => q.forEach((v, i) => {
+    if (v !== null) return; const near = [q[i - 1], q[i + 1], was[j - 1]?.[i], was[j + 1]?.[i]].filter((x) => x !== null && x !== undefined);
+    if (near.length) head_[j][i] = near.reduce((x, w) => x + w, 0) / near.length; else more = true;
+  })); }
+  const grid = (j, i) => head_[at(j, h.length)][at(i, h[0].length)];
+  const mixed = (f, u, v) => { const j = Math.floor(u), i = Math.floor(v), s = u - j, t = v - i; return lerp(lerp(f(j, i), f(j, i + 1), t), lerp(f(j + 1, i), f(j + 1, i + 1), t), s); };
+  const grain = weathered(0.07, name.length), most = Math.max(...r.flat());
+  // Broad flakes come away along the joints; between them the face keeps the scan's shape.
+  const flakes = jointed({ dir: 0.5, size: [2.6, 2.2, 2.1], tilt: [0.5, -0.4], step: 0.16, open: [0.1, 0.3], arris: 0.16, seed: 80 + name.length });
+  const field = (px, py, pz) => {
+    const dx = px - axis[0], dz = pz - axis[1], rho = Math.hypot(dx, dz), b = (((Math.atan2(dz, dx) * deg - a[0]) % 360) + 360) % 360, n = b / a[1];
+    // Beyond the arc it goes `back` metres behind the axis, under what stands there.
+    const out = n > a[2] - 1 ? rho - back : rho - mixed(rows, (py - y[0]) / y[1], n);
+    const over = Math.min(out < -0.95 ? head : Infinity, cap ? along(cap, n <= a[2] - 1 ? b + a[0] : Infinity) : head);
+    const top = mixed(grid, (pz - box[1]) / step, (px - box[0]) / step);
+    return smax(out * 0.9, (py - Math.min(top, over)) * 0.8, 0.25) + flakes(px, py, pz) + grain(px, py, pz);
+  };
+  const R = most + 0.5, y0 = Math.min(y[0], groundAt(axis[0], axis[1])) - 0.9;
+  return rockMesh({ box: { x0: axis[0] - R, x1: axis[0] + R, z0: axis[1] - R, z1: axis[1] + R, y0, y1: y[0] + y[1] * (y[2] - 1) + 1.2 }, cell: 0.17, field, keep: (px, py, pz) => py > groundAt(px, pz) - 0.5 });
+}
+const along = (list, u) => { let i = 1; while (i < list.length - 1 && u > list[i][0]) i++; const [p, q] = [list[i - 1], list[i]]; return lerp(p[1], q[1], Math.max(0, Math.min(1, (u - p[0]) / (q[0] - p[0])))); };
 function rockFace({ box, step, h }, { noise, groundAt }) {
   const nz = h.length, nx = h[0].length, id = new Map(), P = [], idx = [], known = (i, j) => (h[j]?.[i] ?? null) !== null;
   // Quads whose four corners are known; each split across the diagonal that bends less.

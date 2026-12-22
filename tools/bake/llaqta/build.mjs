@@ -960,9 +960,9 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const free = [];
   for (const p of plans) for (const w of p.free) {
     const L = new Line(w.points), [o0, o1] = [Math.min(...w.offsets), Math.max(...w.offsets)], frame = (s, o, y) => { const q = L.at(s, o); return [q.x, y, q.z]; };
-    const foot = (s) => Math.min(...[o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(s, o); return groundAt(q.x, q.z); })) - 0.5;
+    const foot = (s) => w.foot ?? Math.min(...[o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(s, o); return groundAt(q.x, q.z); })) - 0.5;
     // Both faces lean in from the higher ground beside it, as the houses' walls do that stand in line with it.
-    const stand = quant([0.1, 0.5, 0.9].flatMap((t) => [o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(t * L.length, o); return groundAt(q.x, q.z); })), 0.75);
+    const stand = w.foot ?? quant([0.1, 0.5, 0.9].flatMap((t) => [o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(t * L.length, o); return groundAt(q.x, q.z); })), 0.75);
     const lean = (y) => Math.min((o1 - o0) / 2 - 0.15, Math.max(0, y - stand) * TAN_B);
     free.push({ key: w.key, geometry: prism(0, L.length, { frame, foot, top: () => w.top, outer: (s, y) => o1 - lean(y), inner: (s, y) => o0 + lean(y), step: 1, rise: 1, breaks: L.breaks }) });
   }

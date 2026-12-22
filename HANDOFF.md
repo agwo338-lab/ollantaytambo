@@ -45,16 +45,18 @@ Plaza, and the table from `#bench`.
 - The valley between the sites has no individual trees (old terrain there).
 - Sunlit walls are paler than in photographs (MP230).
 - Roads: 247 m below Intipunku lie on a face of up to 65°; the Huayna Picchu
-  stair falls and climbs on the model's coarse face (R21); the crossing at Km 88
-  (R16), the tunnel below Phuyupatamarka and the Intipunku gate are not built.
+  stair falls and climbs on the model's coarse face (R21); the Intipunku gate
+  is not built. The river lies wide of the bridge at Km 88: the elevation model
+  shows no channel there.
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
 ## Ready to build
 
 1. **Water at Machu Picchu**: the spring's canal, the sixteen fountains and
    their channels, with the drain holes in the terrace and house walls.
-2. **Carved rock**: the Sacred Rock, the Condor's head and wings, the two round
-   mortars, stepped carvings.
+2. **Carved rock**: the Condor, the two mortars and the Sacred Rock are built
+   (`tools/bake/llaqta/carved.mjs`, `tools/cast/plan/wrap.py`). Left: the stepped
+   carvings elsewhere, for which no positions were found (MP373).
 3. The quarry at work: half-split blocks with wedge holes, dressed stones.
 4. Outlying structures, after research: the Inca Bridge, Intipunku, the
    terraces on Huayna Picchu's summit, the Temple of the Moon.
@@ -65,8 +67,7 @@ People and daily life at Machu Picchu wait until the structures are done (owner)
 
 ## Decisions for the owner
 
-- The upper road above the Inca bridge: its last 200 m cross ground of 50 to
-  55°. Keep Fejos's line, move it 70 to 100 m uphill, or stop it earlier?
-- Km 88: an invented bridge, or a gap? Should the trail's 20 m tunnel be built?
+- (Settled on 22 December, left to judgement: the upper road keeps Fejos's
+  line; Km 88 has a rope bridge; the trail's tunnel is built.)
 - Whether to write to Ziółkowski and Kościuk for their section of the cave
   under the Torreón (MP260): its plan is inferred until then.

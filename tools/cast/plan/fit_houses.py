@@ -69,10 +69,11 @@ out['free'] = [] # offsets: metres to the left of the line, (dz, -dx), as tools/
 for w in K.get('free', []):
     p = [np.array(q[:2], float) for q in w['points']] # (a "seam" mark keeps a free end where it is drawn)
     if 'on' in w: p = [onto(w['on'], q)[1] for q in p]; s = 1.; inward = np.array(w['toward'], float); a, b = p[0], p[-1]; off = [0, w.get('thickness', T0)]; n = np.array([(b-a)[1], -(b-a)[0]]); off = off if n@(inward-a) > 0 else [-off[1], 0]; k = w.get('inset', 0); off = [o+(k if off[1] > 0 else -k) for o in off]
+    elif 'foot' in w: s = 0.; a, b = p[0], p[-1]; inward = None; t = w.get('thickness', .7)/2; off = [-t, t] # on a rock, from that level up, where it is drawn
     else: (p, s) = polyline(w['points']); s = s[0]; a, b = p[0], p[-1]; inward = None; t = w.get('thickness', .7)/2; off = [-t, t]
     c = (a+b)/2; hh = heads(a, b, .8, inward) if 'on' in w else tuple(max(filter(None, q), default=None) for q in zip(heads(a, b, .5), heads(b, a, .5)))
     # the wall's head, not a bush on it: at most 0.2 m over the middle height
-    top_ = w.get('top') or (hh[0] and round(min(hh[1], hh[0]+.2), 2)); out['free'].append(dict(name=w['name'], points=[[round(float(v), 3) for v in q] for q in p], offsets=[round(float(v), 2) for v in off], top=top_, seen=s, **{k: w[k] for k in ('inferred', 'label', 'note') if k in w}))
+    top_ = w.get('top') or (hh[0] and round(min(hh[1], hh[0]+.2), 2)); out['free'].append(dict(name=w['name'], points=[[round(float(v), 3) for v in q] for q in p], offsets=[round(float(v), 2) for v in off], top=top_, seen=s, **{k: w[k] for k in ('foot', 'inferred', 'label', 'note') if k in w}))
     print(f"  wall {w['name']:20s} {np.hypot(*(b-a)):5.1f} m, top {top_} of {hh}")
 out['stairs'] = []
 for st in K.get('stairs', []):
@@ -135,7 +136,8 @@ for r in K.get('rocks', []):
         Y = np.where(own, near_, np.fmin(Y-.1, near_)); M_ = ni.median_filter(Y, 5); Y = np.where(Y > M_+.7, M_, Y); Y = ni.gaussian_filter(Y, .6) # shrubs off, the scan's grain out
         # The bed: the plane nearest the rock, let down until it lies 0.4 m under all of it.
         J_, I_ = np.nonzero(own); xs, zs = a0+I_*q, b0+J_*q; M3 = np.stack([np.ones(len(xs)), xs-xs.mean(), zs-zs.mean()], 1); c3 = np.linalg.lstsq(M3, Y[own], rcond=None)[0]; dn = max(0, (M3@c3-Y[own]).max())+.4
-        o = next(f for f in F if f['name'] == r['bed']); o.update(plane=dict(x=round(float(xs.mean()), 2), z=round(float(zs.mean()), 2), y=round(float(c3[0]-dn), 3), gx=round(float(c3[1]), 5), gz=round(float(c3[2]), 5)), y=round(float(c3[0]-dn), 2), evidence='inferred')
+        o = next(f for f in F if f['name'] == r['bed']) # (a rock with a `wrap` overhangs: its bed stays level, as drawn)
+        if 'wrap' not in r: o.update(plane=dict(x=round(float(xs.mean()), 2), z=round(float(zs.mean()), 2), y=round(float(c3[0]-dn), 3), gx=round(float(c3[1]), 5), gz=round(float(c3[2]), 5)), y=round(float(c3[0]-dn), 2), evidence='inferred')
         out['rocks'].append(dict(name=r['name'], box=[round(float(a0), 2), round(float(b0), 2)], step=q, h=[[round(float(v), 2) if g_ else None for v, g_ in zip(*rw)] for rw in zip(Y, m_)], note=r.get('note')))
         print(f"  rock {r['name']}: {m_.sum()} points, {Y[own].min():.1f} .. {Y[own].max():.1f}, {100*(own & ~seen).sum()/own.sum():.0f} % filled"); continue
     k, i = r['along']; a, b = lines[k][0][i], lines[k][0][i+1]; u = (b-a)/np.hypot(*(b-a)); n = np.array([-u[1], u[0]]); q = r['step']

@@ -612,37 +612,6 @@
     117.1,
     29.8
    ]
-  ],
-  "stone": [
-   [
-    116.4,
-    32.3,
-    "open"
-   ],
-   [
-    117.4,
-    32.1,
-    "open"
-   ],
-   [
-    119.0,
-    33.8,
-    "open"
-   ],
-   [
-    118.4,
-    34.7,
-    "open"
-   ],
-   [
-    116.9,
-    34.2,
-    "open"
-   ],
-   [
-    116.4,
-    32.3
-   ]
   ]
  },
  "faces": [
@@ -832,15 +801,6 @@
    "at": [
     119.3,
     30.2
-   ],
-   "kind": "pad",
-   "y": 2423.9
-  },
-  {
-   "name": "condor stone",
-   "at": [
-    117.6,
-    33.4
    ],
    "kind": "pad",
    "y": 2423.9
@@ -1224,7 +1184,15 @@
     43
    ],
    "top": 2429.0
-  }
+  },
+  {"name": "wing-wall", "points": [[112.34, 27.61], [110.94, 27.2], [109.24, 27.44], [108.02, 27.96]], "top": 2432.0, "foot": 2428.6, "thickness": 0.7, "inferred": true, "label": "Wall on the northern wing rock", "note": "on the northern wing; its line from the scan, its head raised to one level, a choice"},
+  {"name": "wing-wall-west", "points": [[107.85, 28.2], [107.9, 30.1]], "top": 2432.0, "foot": 2428.0, "thickness": 0.7, "inferred": true, "label": "Wall on the northern wing rock", "note": "on the northern wing; its line from the scan, its head raised to one level, a choice"},
+  {"name": "wing-wall-west-2", "points": [[107.9, 30.1], [107.95, 31.4]], "top": 2431.2, "foot": 2423.4, "thickness": 0.7, "inferred": true, "label": "Wall on the northern wing rock", "note": "on the northern wing; its line from the scan, its head raised to one level, a choice"},
+  {"name": "wing-wall-south-2", "points": [[108.0, 31.8], [109.8, 31.45]], "top": 2431.2, "foot": 2423.4, "thickness": 0.7, "inferred": true, "label": "Wall on the northern wing rock", "note": "on the northern wing; its line from the scan, its head raised to one level, a choice"},
+  {"name": "wing-wall-south", "points": [[109.8, 31.45], [113.2, 30.75]], "top": 2431.2, "foot": 2427.2, "thickness": 0.7, "inferred": true, "label": "Wall on the northern wing rock", "note": "on the northern wing; its line from the scan, its head raised to one level, a choice"},
+  {"name": "gable-south", "points": [[110.95, 36.2], [114.3, 35.5]], "top": 2431.2, "foot": 2427.9, "thickness": 0.7, "inferred": true, "label": "Wall on the southern wing rock", "note": "on the southern wing; its place from the scan, its head a choice"},
+  {"name": "ledge-south", "points": [[115.95, 36.7], [116.2, 38.8]], "top": 2429.8, "foot": 2427.2, "thickness": 0.8, "inferred": true, "label": "Wall on the southern wing rock", "note": "on the southern wing; its place from the scan, its head a choice"},
+  {"name": "between-wings", "points": [[112.9, 31.7], [113.2, 34.9]], "top": 2427.6, "foot": 2423.4, "thickness": 0.7, "inferred": true, "label": "Wall between the wing rocks", "note": "courses of small stones close the cleft between the two rocks (photograph CT1); place and height read by eye"}
  ],
  "stairs": [
   {
@@ -1328,25 +1296,17 @@
    "name": "north-wing",
    "bed": "north wing",
    "step": 0.3,
-   "note": "the northern of the two rocks called the condor's wings, with the masonry on it, as the scan's surface; its overhang cannot be drawn"
-  },
+   "note": "the northern of the two rocks called the condor's wings, with the masonry on it, as the scan's surface; its overhang cannot be drawn", "wrap": {"mesh": "Temple_Condor", "axis": [110.6, 31.0], "y": [2424.5, 2431.9], "arc": [-165, 22], "reach": [1.8, 7.5], "cap": [[-165, 2431.6], [-120, 2431.6], [-90, 2430.8], [-65, 2429.8], [-53, 2429.4], [-20, 2428.8], [5, 2427.6], [22, 2427.3]], "head": 2428.3, "off": [[104, 107.05, 2400, 2500, 20, 40], [114.9, 120, 2400, 2500, 24, 30.6], [114.2, 120, 2400, 2426.5, 26, 30.9], [106, 115.5, 2400, 2427.1, 24, 28.6]]}},
   {
    "name": "south-wing",
    "bed": "south wing",
    "step": 0.3,
-   "note": "the southern wing rock and the wall on it"
-  },
+   "note": "the southern wing rock and the wall on it", "wrap": {"mesh": "Temple_Condor", "axis": [113.0, 38.4], "y": [2424.5, 2431.6], "arc": [-150, 75], "reach": [1.0, 5.6], "cap": [[-150, 2428.6], [-100, 2428.6], [-84, 2430.8], [-60, 2431.4], [-46, 2431.2], [-36, 2428.6], [-22, 2427.7], [75, 2427.6]], "off": [[108, 113.9, 2400, 2500, 30, 34.25], [116.0, 120, 2400, 2426.3, 36.0, 40]]}},
   {
    "name": "sacred-boulder",
    "bed": "boulder",
    "step": 0.25,
    "note": "the rock standing in the north of the court (the 'sacralised rock' of Lumbreras)"
-  },
-  {
-   "name": "condor-stone",
-   "bed": "condor stone",
-   "step": 0.15,
-   "note": "the carved floor stone taken as the condor's head and ruff; its carving is finer than this grid"
   }
  ]
 }

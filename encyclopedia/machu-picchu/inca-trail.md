@@ -101,14 +101,23 @@ pier, after Squier's description: a floor 1.2 m wide on cables of braided
 withes, with two side cables laced to it. The two spans are about 28 m each,
 as the banks of the elevation model give them; Protzen puts the pier 20 to
 30 m from each bank, Squier's spans measured about 12 m.[^protzen][^squier]
-The Kusichaka is crossed on logs at two places. The crossing of the Urubamba near Km
-88, the tunnel below Phuyupatamarka and the gate structure of Intipunku are
-not built. Values and their sources are listed in the
+The Kusichaka is crossed on logs at two places. Near Km 88, where the
+abutments of an Inca bridge are reported beneath the modern one, the
+Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
+spanned it, its length and its height are inferences, and so is the short
+way on from it along the right bank.[^piaishm2]
+
+The tunnel below Phuyupatamarka passes through a buttress of granite with
+the slopes Fejos measured: a stair of 37.5° in its western half and a
+ramp of 8.5° in its eastern. Its height, 2.6 m, and the shape of the
+rock round it are choices, as the elevation model does not show the outcrop.
+The gate structure of Intipunku is not built. Values and their sources are listed in the
 [model parameters](../model/model-parameters.md).
 
 ## References
 
 [^fejos]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund, pp. 54–57.
+[^piaishm2]: Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura.
 [^fejos33]: Fejos (1944), pp. 33, 49, 56, Fig. 2.
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo*, chapter 1. Lima: Fondo Editorial PUCP.
 [^squier]: Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers, pp. 505–508.

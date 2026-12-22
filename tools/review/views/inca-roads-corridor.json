@@ -240,6 +240,32 @@
    },
    "lookUp": 0,
    "fov": 70
+  },
+  {
+   "name": "air-km88-bridge",
+   "note": "The rope bridge at Km 88 from downstream",
+   "lon": -72.4372,
+   "lat": -13.2256,
+   "up": 25,
+   "look": {
+    "lon": -72.4365,
+    "lat": -13.22549
+   },
+   "lookUp": 5,
+   "fov": 70
+  },
+  {
+   "name": "eye-km88-bridge",
+   "note": "From the left bank onto the bridge",
+   "lon": -72.43636,
+   "lat": -13.22572,
+   "up": 1.6,
+   "look": {
+    "lon": -72.43659,
+    "lat": -13.22534
+   },
+   "lookUp": 1,
+   "fov": 80
   }
  ]
 }
