@@ -19,7 +19,7 @@ import { closestOnSeg, faces as polygonize, intersect, nodeLines, rayHit } from 
 const SNAP = 1.2; // m: a traced line this near a ring, and along it, is the ring's own wall
 const REACH = 2.5; // m: a loose end this near a ring runs on to it
 const COS = Math.cos((20 * Math.PI) / 180);
-const PLANNED = new Set(['plan', 'seam']);
+const PLANNED = new Set(['plan', 'seam', 'open']);
 const xz = ([x, z]) => ({ x, z });
 const dist = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
 
@@ -31,7 +31,7 @@ export function loadPlans(dir = `${SITE_DATA}/plan`) {
     const line = (name, l, closed) => {
       const pts = l.points.map(xz);
       if (closed) pts.push({ ...pts[0] });
-      return { key: key(name), pts, seen: l.seen, batter: l.batter ?? null };
+      return { key: key(name), pts, seen: l.seen, open: l.open ?? [], batter: l.batter ?? null };
     };
     return {
       sector: d.sector, label: d.label, source: d.source, ring: d.ring.points.map(xz),
@@ -125,8 +125,9 @@ export function splicePlans(N, plans) {
       const to = hit !== null ? { x: p.x + dir.x * hit, z: p.z + dir.z * hit } : { x: R[n.k - 1].x + (R[n.k].x - R[n.k - 1].x) * n.t, z: R[n.k - 1].z + (R[n.k].z - R[n.k - 1].z) * n.t };
       for (const t of e.tags) extra.push({ pts: (t.fwd ? e.b : e.a) === i ? [p, to] : [to, p], tag: t.tag });
     }
-    // The plan's lines, segment by segment: 'plan' where a wall stands, 'seam' where the scan shows none.
-    const own = plan.lines.flatMap((l) => l.pts.slice(1).map((q, i) => ({ pts: [l.pts[i], q], tag: { key: l.key, cls: l.seen[i] == null ? 'seam' : 'plan', batter: l.batter?.[i] ?? null } })));
+    // The plan's lines, segment by segment: 'plan' where a wall stands, 'seam' where the scan shows none,
+    // 'open' where none may be built though the levels differ (a monument's rock stands there, with a cave under it).
+    const own = plan.lines.flatMap((l) => l.pts.slice(1).map((q, i) => ({ pts: [l.pts[i], q], tag: { key: l.key, cls: l.open.includes(i) ? 'open' : l.seen[i] == null ? 'seam' : 'plan', batter: l.batter?.[i] ?? null } })));
     G = nodeLines([...lines, ...extra, ...own], 0.02);
     ({ V, E } = G);
   }
@@ -150,9 +151,11 @@ export function planLineBeside(plan, p, n, path) {
  * A plan's bare rock ({ origin, u, n, s, o, y }: the scan's surface on a grid
  * along a line) as a mesh: broken a little between the measured points as
  * granite is, its edges run down out of sight into the ground, the stair and
- * the wall round it.
+ * the wall round it. `box` with `h` is a wide face on the scene's own grid,
+ * null outside its outline.
  */
 export function rockGeometry(r, { noise, groundAt }) {
+  if (r.box) return rockFace(r, { noise, groundAt });
   const S = subdivide(r.s), O = subdivide(r.o), at = (i, j) => {
     const [i0, fi] = S[i], [j0, fj] = O[j], g = (a, b) => r.y[Math.min(a, r.s.length - 1)][Math.min(b, r.o.length - 1)];
     const s = lerp(r.s[i0], r.s[Math.min(i0 + 1, r.s.length - 1)], fi), o = lerp(r.o[j0], r.o[Math.min(j0 + 1, r.o.length - 1)], fj);
@@ -175,6 +178,31 @@ export function rockGeometry(r, { noise, groundAt }) {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap((p) => [p.x, p.y, p.z]), 3));
+  geometry.setIndex(idx);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+function rockFace({ box, step, h }, { noise, groundAt }) {
+  const nz = h.length, nx = h[0].length, id = new Map(), P = [], idx = [], known = (i, j) => (h[j]?.[i] ?? null) !== null;
+  // Quads whose four corners are known; each split across the diagonal that bends less.
+  const cell = (i, j) => known(i, j) && known(i + 1, j) && known(i, j + 1) && known(i + 1, j + 1);
+  const point = (i, j) => {
+    const key = j * nx + i;
+    if (id.has(key)) return id.get(key);
+    const x = box[0] + i * step, z = box[1] + j * step, rim = !(cell(i, j) && cell(i - 1, j) && cell(i, j - 1) && cell(i - 1, j - 1));
+    let y = h[j][i] + 0.12 * (noise(x * 1.7, z * 1.7 + h[j][i], 71) - 0.5);
+    if (rim) y = Math.min(y, groundAt(x, z)) - 0.5;
+    P.push(x, y, z); id.set(key, P.length / 3 - 1);
+    return P.length / 3 - 1;
+  };
+  for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
+    if (!cell(i, j)) continue;
+    const a = point(i, j), b = point(i, j + 1), c = point(i + 1, j + 1), d = point(i + 1, j);
+    if (Math.abs(h[j][i] - h[j + 1][i + 1]) < Math.abs(h[j + 1][i] - h[j][i + 1])) idx.push(a, b, c, a, c, d);
+    else idx.push(a, b, d, b, c, d);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geometry.setIndex(idx);
   geometry.computeVertexNormals();
   return geometry;

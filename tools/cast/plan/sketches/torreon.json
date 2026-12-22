@@ -2,7 +2,7 @@
  "sector": "torreon",
  "label": "The Torreón, its court and the houses round it",
  "source": "cast2005",
- "note": "Read off 5 cm shaded height plots, vertical cuts and views of the cloud, and the 2009 mesh of the Torreón. The Torreón, its court's west wall and the rock under it are built from data/sites/machu-picchu/monuments/torreon.json; here are the ground, the lanes and the houses. The lane west falls from 2439.95 to 2439.4, the court lies at 2439.45, eight steps lead from it down to a landing at 2437.35 and on to a path at 2438 above the lane at 2436.1, and three courts at 2433.6 to 2433.9 lie behind the high wall of the fountains' terraces. Inferred: the climb north of the open house as a flight (points of its ground only), floors of all houses (from doorways, lanes and eaves), the ground of the rooms north of the tower (2435.2, few points). The house at the stair's foot stands two storeys high in the scan, its floor at the landing. The thatched roof the scan shows on the open house is of the restoration; its walls are below it.",
+ "note": "Read off 5 cm shaded height plots, vertical cuts and views of the cloud, and the 2009 mesh of the Torreón. The Torreón, its court's west wall and the rock under it are built from data/sites/machu-picchu/monuments/torreon.json; here are the ground, the lanes and the houses. The lane west falls from 2439.95 to 2439.4, the court lies at 2439.45, eight steps lead from it down to a landing at 2437.35 and on to a path at 2438 above the lane at 2436.1, and three courts at 2433.6 to 2433.9 lie behind the high wall of the fountains' terraces. Inferred: the climb north of the open house as a flight (points of its ground only), floors of all houses (from doorways, lanes and eaves), the ground of the rooms north of the tower (2435.2, few points). The house at the stair's foot stands two storeys high in the scan, its floor at the landing. The thatched roof the scan shows on the open house is of the restoration; its walls are below it. The court before the cave (2434.95, from the published section) and the steps down to it lie in shadow in the scan; photographs show them.",
  "ring": [
   [
    79.13,
@@ -179,22 +179,22 @@
    [
     88.0,
     82.75,
-    "seam"
+    "open"
    ],
    [
     90.95,
     81.95,
-    "seam"
+    "open"
    ],
    [
     91.6,
     83.6,
-    "seam"
+    "open"
    ],
    [
     92.1,
     85.4,
-    "seam"
+    "open"
    ],
    [
     91.5,
@@ -425,6 +425,37 @@
     94.1,
     "seam"
    ]
+  ],
+  "cave-south": [
+   [
+    91.5,
+    86.7,
+    "seam"
+   ],
+   [
+    93.55,
+    86.55,
+    "seam"
+   ],
+   [
+    95.6,
+    86.6
+   ]
+  ],
+  "cave-north": [
+   [
+    90.95,
+    81.95,
+    "seam"
+   ],
+   [
+    91.6,
+    81.0
+   ],
+   [
+    94.35,
+    79.55
+   ]
   ]
  },
  "faces": [
@@ -579,6 +610,25 @@
    "y": 2439.35,
    "label": "Floor of the Torreón",
    "ground": "earth"
+  },
+  {
+   "name": "cave-court",
+   "at": [
+    93.9,
+    83.5
+   ],
+   "kind": "lane",
+   "y": 2434.95,
+   "label": "Court before the cave"
+  },
+  {
+   "name": "rooms-north",
+   "at": [
+    90,
+    79
+   ],
+   "kind": "lane",
+   "y": 2435.2
   }
  ],
  "houses": [
@@ -961,6 +1011,26 @@
    ],
    "thickness": 0.6,
    "top": 2438.2
+  },
+  {
+   "name": "cave-wall",
+   "points": [
+    [
+     91.75,
+     81.0
+    ],
+    [
+     94.35,
+     79.6
+    ]
+   ],
+   "on": "cave-north",
+   "toward": [
+    92.6,
+    79.4
+   ],
+   "thickness": 0.75,
+   "top": 2436.75
   }
  ],
  "stairs": [
@@ -1011,6 +1081,23 @@
    "width": 2.0,
    "against": "both",
    "head": 2439.5
+  },
+  {
+   "name": "cave-steps",
+   "points": [
+    [
+     94.12,
+     85.3
+    ],
+    [
+     94.12,
+     86.55
+    ]
+   ],
+   "width": 0.9,
+   "against": "both",
+   "head": 2435.97,
+   "foot": 2434.95
   }
  ],
  "rocks": []

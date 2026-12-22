@@ -17,11 +17,11 @@ faces at different levels; and the hillside between the works is fitted to
 the scan's ground. Where the sources disagree the scan prevails over a
 trace, and where two traced lines stand for one wall and the scan cannot
 choose between them, rules drawn from Inca building decide. The llaqta is being redrawn area by
-area from the scan's own walls; eight areas, 1.5 ha together, are done: most
+area from the scan's own walls; nine areas, 1.8 ha together, are done: most
 of the Main Plaza with the terraces east of it, the house compounds above
 those terraces, the Group of the Mortars, the Plaza del Pisonay, the stair of
-the fountains, the house rows at the southern end, and the Sacred Plaza and the
-Torreón with their temples. In the current
+the fountains, the house rows at the southern end, the Sacred Plaza and the Torreón with
+their temples, and the Intihuatana hill. In the current
 build, 535 of the 733 levelled faces carry a level measured by the scan.
 
 ![The flow from the sources through the steps of the build to the model](figures/llaqta-flow.svg "Figure 1. The steps of the llaqta's build, the sources each reads and what each produces, with the evidence status the model records for it (the colours of the model's evidence overlay).")
@@ -354,8 +354,38 @@ known. The Temple of the Three Windows carries a thatched gabled roof, open to
 the plaza, after Puelles's reading of its gables and beam
 sockets.[^puelles] No source settles whether the Torreón was roofed;
 Lumbreras supposes a conical roof,[^lumbreras] but no seat for one has been found on the
-curved wall, and the model leaves it open. The cave under the Torreón
-and the Intihuatana stone are not yet built.
+curved wall, and the model leaves it open.
+
+Under the Torreón's boulder lies a cave, known as the Royal Tomb. Neither scan
+sees into it. Its floor, its length of about 4.5 m and its ceiling are read
+off two published sections through the tower,[^ziolkowski] good to 0.2 to
+0.4 m; its width, the two fitted walls with four tall niches, the ledge and
+pegs, and the carved steps at the mouth follow photographs and Gavazzi's
+drawing of the chamber.[^gavazzi] The boulder's overhanging edge above the
+mouth is the scan's. The whole is recorded as inferred. Bingham and Lumbreras
+take the cave for a royal tomb,[^bingham][^lumbreras] Reinhard for a shrine to
+the mountains;[^reinhard] no burial is reported from it, and it stands empty
+in the model.
+
+### The Intihuatana hill
+
+The hill is terraced on three sides and bare on the fourth. Its terraces were
+first drawn by the scan itself: patches of level ground are grown until they
+meet, and a line runs where two meet; the lines were then straightened by
+hand. On the plaza side three long terraces run the length of the hill, and
+above them nine treads a metre deep, each 1.1 to 1.5 m above the last, climb
+to the summit. On the river side the terraces run in short lengths at uneven
+levels, with a wall across wherever one steps down to the next.
+
+Three stairs are built step by step from the scan: the flight from behind the
+Sacristy, 14 m long, to a landing 5 m below the platform; a second flight that
+bends round the platform to the enclosure; and a straight flight 23 m long up
+the north-western flank. South of the narrow tiers under the enclosure the
+hill is the granite it stands on, drawn with the scan's own surface.
+
+The Intihuatana stone is cut from the living rock. Its 33 facets were drawn on
+the scan of 2009[^cast2009] and fitted to it, to 2 cm in the middle case; the
+pillar stands 0.6 m above its block and 1.7 m above the ground beside it.
 
 ### Hillside and rock
 
@@ -440,13 +470,19 @@ Between the main gate and the Guardhouse the scan shows terrace steps that
 neither source traces; those its ground cells leave out, under plants and on
 the flights, are not fitted as lines.
 
-**The Intihuatana hill.** The tier east of the stair to the summit falls in
-steps of 0.5 to 0.8 m every half metre; it is modelled as bare rock, and
-whether it was a second stair, a revetment or rubble is unresolved. How many
-terraces the hill's truncated pyramid has on each side is not known, nor
-whether the two flights Reinhard shows, one to the enclosure's main entrance
-and a wider one lower and to the right, are both the stair the scan
-shows.[^reinhard]
+**The cave under the Torreón.** No published plan of the chamber was found: its
+width, the number and size of its niches and the level of the court before it
+are estimates, and whether its mouth was closed by a door is not known.
+
+**The Intihuatana hill.** Five tiers half a metre deep, each 1.0 to 1.4 m high,
+stand between the enclosure and the granite face; they are built as the scan
+shows them, and whether they carried planting or only held the rock is
+unresolved. At the inner ends of the plaza side's terraces the scan has a
+strip of shadow 2 m wide, where a further stair may climb; walls close it in
+the model. The small building on the enclosure's southern corner stands to
+2 m on three sides, with windows that the model does not have yet; its floor
+and its roof are not known. Part of the
+hill's walls were rebuilt by Eulogio Cabada in 1956.[^astete2020i]
 
 **Walls and levels.** Along 54 m of wall the scan sees the hillside above
 the wall's head; whether the face's level, the wall's direction or a low
@@ -496,3 +532,7 @@ sheets and a few steep joints into rounded slabs.
 [^tw1]: Savage, McKay (2012). "Peru - Machu Picchu 081 - Temple of the Three Windows". Photograph, 28 May 2012. Wikimedia Commons, CC BY 2.0. https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_081_-_Temple_of_the_Three_Windows_(7367154016).jpg
 [^tw2]: Arabsalam (2018). "Machu Picchu Peru 16". Photograph, 13 January 2018. Wikimedia Commons, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Machu_Picchu_Peru_16.jpg
 [^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*. Boston and New York: Houghton Mifflin, ch. XVII.
+[^lumbreras]: Lumbreras, Luis Guillermo (2020). "Machu Piqchu, el mausoleo del emperador". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura, pp. 201–220, here p. 202.
+[^ziolkowski]: Ziółkowski, Mariusz; Kościuk, Jacek (2020). "The Torreón of Machu Picchu: an astronomical observatory?". *Teka Komisji Urbanistyki i Architektury* 48, fig. 2. https://ph.pollub.pl/index.php/teka/article/view/2451
+[^gavazzi]: Gavazzi (2020), in Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, fig. 14, p. 374.
+[^astete2020i]: Astete, F.; Bastante, J. M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, chapter on the Intihuatana, caption of fig. 2 ("muros reconstruidos por Eulogio Cabada, 1956").

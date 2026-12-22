@@ -86,13 +86,32 @@ for st in K.get('stairs', []):
         if len(keep) >= 2:
             if len(keep) < len(prof): print(f"  stair {st['name']}: {len(prof)-len(keep)} of {len(prof)} readings break the climb, dropped")
             prof = keep
-    if 'head' in st: prof = [q for q in prof if q[0] < L[-1]-.55]; prof += [[round(float(L[-1])-.5, 2), prof[-1][1]], [round(float(L[-1]), 2), st['head']]] # the last steps up to the face it reaches
+    if 'foot' in st: prof = [[0., st['foot']]] # a flight the scan does not see, climbing evenly
+    if 'foot' in st: prof += [[round(float(L[-1]), 2), st['head']]]
+    elif 'head' in st: prof = [q for q in prof if q[0] < L[-1]-.55]; prof += [[round(float(L[-1])-.5, 2), prof[-1][1]], [round(float(L[-1]), 2), st['head']]] # the last steps up to the face it reaches
     o = dict(name=st['name'], points=p.tolist(), width=st['width'], against=st.get('against'), profile=prof, note=st.get('note')); out['stairs'].append(o)
     print(f"  stair {st['name']}: {L[-1]:.1f} m, {prof[0]} .. {prof[-1]}")
 # Bare rock beside a line: the lowest scanned surface on a grid along it (rows along the line, columns across from
 # offsets[0] to offsets[1]), gaps filled from their neighbours, plants taken off by medians; `rise`: the most it stands over its foot.
 out['rocks'] = []
 for r in K.get('rocks', []):
+    if 'bed' in r: # a wide face of rock over a face of the plan (its level a bed out of sight): the lowest surface on the scene's own grid, carried 1 m under the walls round it
+        q = r['step']; fx, fz = next(f['at'] for f in K['faces'] if f['name'] == r['bed']); kb = lab[int((fz-z0)/R*Q), int((fx-x0)/R*Q)]; inb = labc == kb; wide = ni.binary_dilation(inb, iterations=round(1/R)); jj, ii = np.nonzero(wide)
+        a0, b0 = x0+np.floor(ii.min()*R/q)*q, z0+np.floor(jj.min()*R/q)*q; w, h_ = int(np.ceil((ii.max()*R+x0-a0)/q))+1, int(np.ceil((jj.max()*R+z0-b0)/q))+1; k = max(1, round(q/R/2))
+        g = lambda A_, x, z, o=False: A_[min(A_.shape[0]-1, max(0, int((z-z0)/R))), min(A_.shape[1]-1, max(0, int((x-x0)/R)))]
+        Y = np.full((h_, w), np.nan); m_ = np.zeros((h_, w), bool); own = m_.copy()
+        for j in range(h_):
+            for i in range(w):
+                x, z = a0+i*q, b0+j*q; m_[j, i] = g(wide, x, z); own[j, i] = g(inb, x, z) and g(narrow, x, z) > .35
+                cj, ci = int((z-z0)/R), int((x-x0)/R); c = G[max(0, cj-k):cj+k+1, max(0, ci-k):ci+k+1]; c = c[np.isfinite(c)]
+                if len(c): Y[j, i] = np.percentile(c, 40)
+        seen = own & np.isfinite(Y); near_ = Y[tuple(ni.distance_transform_edt(~seen, return_distances=False, return_indices=True))]
+        Y = np.where(own, near_, np.fmin(Y-.1, near_)); M_ = ni.median_filter(Y, 5); Y = np.where(Y > M_+.7, M_, Y); Y = ni.gaussian_filter(Y, .6) # shrubs off, the scan's grain out
+        # The bed: the plane nearest the rock, let down until it lies 0.4 m under all of it.
+        J_, I_ = np.nonzero(own); xs, zs = a0+I_*q, b0+J_*q; M3 = np.stack([np.ones(len(xs)), xs-xs.mean(), zs-zs.mean()], 1); c3 = np.linalg.lstsq(M3, Y[own], rcond=None)[0]; dn = max(0, (M3@c3-Y[own]).max())+.4
+        o = next(f for f in F if f['name'] == r['bed']); o.update(plane=dict(x=round(float(xs.mean()), 2), z=round(float(zs.mean()), 2), y=round(float(c3[0]-dn), 3), gx=round(float(c3[1]), 5), gz=round(float(c3[2]), 5)), y=round(float(c3[0]-dn), 2), evidence='inferred')
+        out['rocks'].append(dict(name=r['name'], box=[round(float(a0), 2), round(float(b0), 2)], step=q, h=[[round(float(v), 2) if g_ else None for v, g_ in zip(*rw)] for rw in zip(Y, m_)], note=r.get('note')))
+        print(f"  rock {r['name']}: {m_.sum()} points, {Y[own].min():.1f} .. {Y[own].max():.1f}, {100*(own & ~seen).sum()/own.sum():.0f} % filled"); continue
     k, i = r['along']; a, b = lines[k][0][i], lines[k][0][i+1]; u = (b-a)/np.hypot(*(b-a)); n = np.array([-u[1], u[0]]); q = r['step']
     S_ = np.linspace(r['from'], r['to'], round((r['to']-r['from'])/q)+1); O_ = np.linspace(*r['offsets'], round(abs(r['offsets'][1]-r['offsets'][0])/q)+1)
     P = a+u*S_[:, None, None]+n*O_[None, :, None]; J, I = ((P[..., 1]+200)/R).astype(int), ((P[..., 0]+190)/R).astype(int)
