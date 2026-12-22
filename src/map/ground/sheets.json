@@ -1,0 +1,58 @@
+[
+ {
+  "id": "continent",
+  "west": -112,
+  "north": 15.17434,
+  "east": -28,
+  "south": -69.71033,
+  "density": 16
+ },
+ {
+  "id": "andes-north",
+  "west": -82.4,
+  "north": 3.50218,
+  "east": -72.0,
+  "south": -10.25431,
+  "density": 115
+ },
+ {
+  "id": "andes-centre",
+  "west": -79.4,
+  "north": -8.43025,
+  "east": -63.0,
+  "south": -24.73429,
+  "density": 115
+ },
+ {
+  "id": "andes-south",
+  "west": -73.2,
+  "north": -22.99344,
+  "east": -63.2,
+  "south": -38.63314,
+  "density": 115
+ },
+ {
+  "id": "cusco-titicaca",
+  "west": -75.2,
+  "north": -11.78217,
+  "east": -69.0,
+  "south": -16.94161,
+  "density": 270
+ },
+ {
+  "id": "cusco",
+  "west": -73.35,
+  "north": -12.90782,
+  "east": -71.45,
+  "south": -13.98689,
+  "density": 1200
+ },
+ {
+  "id": "urubamba",
+  "west": -72.74,
+  "north": -13.12326,
+  "east": -72.06,
+  "south": -13.53413,
+  "density": 3600
+ }
+]

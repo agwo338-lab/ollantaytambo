@@ -550,3 +550,12 @@ history), **dropped**.
 | MP302 | How the eastern treads were reached and linked: stairs or projecting steps in the risers not resolved by the scan | east-terraces (log 2026-12-22) | open | None drawn |
 | MP303 | The ledges at x 148..156, z -12..28: fallen terraces, unfinished work or natural rock | east-terraces (log 2026-12-22) | open | Drawn sloping |
 | MP304 | The linear feature at x 171..176, z -36..-12 below the terraces | east-terraces (log 2026-12-22) | open | Not drawn |
+
+## The map
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| UI1 | Openly licensed lines of the Qhapaq Ñan beyond the Urubamba, for the map's long roads (extends R1) | map (log 2026-12-22) | modelled | Drawn as the quickest walk (Tobler) over ETOPO 2022 between the centres Hyslop maps, dashed close in and keyed as approximate |
+| UI2 | The roads south of Tupiza: which centres they joined, where one crossed to Copiapó, and how the coast road ran beyond 14.9° S | map (log 2026-12-22) | open | Waypoints carried over from the first map without names or sources. The one at 25.23° S, 64.59° W, where the roads to Chile and Uspallata part, looks too far east (the Calchaquí valley lies near 66° W); check against Hyslop's map |
+| UI3 | Extent of glaciers, forest and lakes in 1520 | map (log 2026-12-22) | open | Map: today's snow and cover, with reservoirs left out and cleared Amazon and Ecuadorian forest given back by rule. Glaciers were larger in the Little Ice Age |
+| UI4 | Boundaries of the four suyus | map (log 2026-12-22) | open | Only their names are set, no borders drawn |

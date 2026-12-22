@@ -1,7 +1,7 @@
 // Screenshots of the interface's states from one page load of the viewer:
 // the start card at four window sizes (loading and ready), the readout over
 // bright and dark ground with place names, look-at, legend (U), article (Q),
-// flight speed, the map (M) with a card, and an article page.
+// flight speed, the map (M) with a site picked, and an article page.
 //
 //   node tools/review/ui.mjs <outdir> [--url http://localhost:5173/] [--scale 1]
 //
@@ -84,15 +84,7 @@ await page.keyboard.press('KeyQ');
 await page.keyboard.press('KeyM');
 await page.waitForTimeout(3000);
 await shot('map');
-// Machu Picchu's marker, from where the map is centred (START_SCALE px a degree).
-const at = await page.evaluate(() => {
-  const { player } = window.__app;
-  return { x: player.position.x, z: player.position.z };
-});
-const { SITES, frameToLonLat } = await import('../../src/shared/config.js');
-
-const me = frameToLonLat(SITES.ollantaytambo.origin, at.x, at.z), to = SITES['machu-picchu'].origin;
-await page.mouse.click(640 + (to.lon - me.lon) * Math.cos(13.5 * Math.PI / 180) * 1500, 360 - (to.lat - me.lat) * 1500);
+await page.mouse.click(...await page.evaluate(() => window.__app.andesMap.markOf('machu-picchu')));
 await page.waitForTimeout(1000);
 await shot('map-card');
 await page.keyboard.press('KeyM');

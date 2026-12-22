@@ -12,7 +12,7 @@ import { createAdaptation } from './render/adaptation.js';
 import { createBVHPool } from './render/bvhPool.js';
 import { createPrograms } from './render/programs.js';
 import { formatMoment, updateHud } from './hud.js';
-import { attributions, SOURCES as BASE_SOURCES } from './shared/sources.js';
+import { SOURCES as BASE_SOURCES } from './shared/sources.js';
 import { T2_SOURCES } from './shared/terrain2/sources.js';
 import { STATUS } from './shared/params/schema.js';
 import { createQuality } from './render/quality.js';
@@ -20,12 +20,13 @@ import { createStats } from './render/stats.js';
 import { createReader } from './reader.js';
 import { createMinimap } from './minimap.js';
 import { createLandmarks } from './landmarks.js';
-import { createAndesMap } from './map/andesMap.js';
+import { createMapDoor } from './map/index.js';
+import { MAP_SOURCES } from './map/sources.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 import { createWorld, FRAME, REGION } from './world.js';
 import { castFirst } from './cast.js';
 // Terrain v2's sources live beside its code until v2 becomes the default (src/shared/terrain2/sources.js).
-const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES };
+const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES, ...MAP_SOURCES };
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -68,7 +69,8 @@ const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerH
 camera.rotation.order = 'YXZ';
 
 const status = document.getElementById('status');
-for (const line of attributions()) {
+for (const { attribution: line } of Object.values(SOURCES)) {
+  if (!line) continue;
   const el = document.createElement('p');
   el.className = 'attribution';
   el.textContent = line;
@@ -491,7 +493,8 @@ const landmarks = createLandmarks(document.getElementById('landmarks'), (x, z, y
 // The map (M) frees the mouse while it is open and takes it back on closing.
 // Sites in the same region are reached from the map without a reload: the
 // player is put down at the site's starting point.
-const andesMap = createAndesMap(document.getElementById('map'), {
+// While it hides the scene, the scene is not drawn.
+const andesMap = createMapDoor(document.getElementById('map'), {
   where: () => {
     const { lon, lat } = toLonLat(player.position.x, player.position.z);
     return { lon, lat, yaw: player.yaw };
@@ -500,7 +503,15 @@ const andesMap = createAndesMap(document.getElementById('map'), {
   nearby: (id) => !!REGION && REGION.members.includes(id) && world.records.has(id),
   travel: (id) => { toggleMap(); travelTo(id); },
   onClose: () => toggleMap(),
+  onError: () => { toggleMap(); showNotice('The map could not be loaded'); },
+  covers: (all) => { lastFrame = null; renderer.setAnimationLoop(all ? null : frame); },
 });
+// Fetched ahead once the scene has come in and nothing else is loading.
+const mapAhead = setInterval(() => {
+  if (world.busy() || document.hidden) return;
+  clearInterval(mapAhead);
+  (window.requestIdleCallback ?? setTimeout)(() => andesMap.prefetch());
+}, 3000);
 // Until the destination's groups have come in, the player is held at its
 // starting point (the ground under it may not be loaded yet), then put down
 // on the ground.
@@ -536,11 +547,9 @@ function holdArrival(now) {
 function toggleMap() {
   if (andesMap.open) {
     andesMap.hide();
-    document.body.classList.remove('mapping');
     controls.engage();
   } else {
     andesMap.show();
-    document.body.classList.add('mapping');
     controls.disengage();
   }
 }
