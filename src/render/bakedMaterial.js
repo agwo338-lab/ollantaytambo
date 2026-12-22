@@ -692,23 +692,32 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // own tone and lean. d: along the face from the corner, m; end: 1 at the
       // wall's end, 0 at its start.
       vec3 quoins(vec3 col, vec3 albedo, vec2 q, float d, float end, vec3 T, vec3 B, inout float tilt) {
-        float cv = q.y * ${f3(1 / QUOIN.course)};
+        // Courses of uneven height.
+        float cv = q.y * ${f3(1 / QUOIN.course)} + 0.45 * (vnoise(vec2(q.y * 2.3, 7.0 * end + 0.5)) - 0.5);
         float i = floor(cv), fy = fract(cv);
         vec2 h = hash2(vec2(i, 5.0 + 11.0 * end));
         float len = (mod(i + end, 2.0) < 0.5 ? ${f3(QUOIN.length[0])} : ${f3(QUOIN.length[1])}) * (0.85 + 0.3 * h.x);
         float px = length(fwidth(q));
         if (d >= len || px > 0.12) return col;
-        float ey = min(fy, 1.0 - fy) * ${f3(QUOIN.course)}, e = min(len - d, ey);
-        float jw = 0.002 + 0.016 * max(0.0, vnoise(q * 11.0 + 3.0) - 0.3);
-        float inStone = smoothstep(jw - 0.5 * px, jw + 0.5 * px + 0.003, e);
+        // Rough blocks: ragged edges and blunt corners, not a ruled outline.
+        float rag = vnoise(q * 9.0 + 3.0 * end) - 0.5, rag2 = vnoise(q.yx * 8.0 + 21.0) - 0.5;
+        float ey = min(fy, 1.0 - fy) * ${f3(QUOIN.course)} + 0.06 * rag, ex = len - d + 0.14 * rag2;
+        vec2 cr = max(vec2(0.11) - vec2(ex, ey), 0.0);
+        float e = min(min(ex, ey), 0.11 - length(cr));
+        float jw = 0.005 + 0.024 * max(0.0, vnoise(q * 11.0 + 3.0) - 0.3);
+        float inStone = smoothstep(jw - 0.5 * px, jw + 0.5 * px + 0.004, e);
+        if (ex < 0.0) return col;
         // Weathered as the wall's.
         float face;
         float mottle = weathered(q, h * 31.0, T, B, face);
-        vec3 stone = albedo * (0.82 + 0.34 * h.y) * mottle * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * (fract(h.x * 7.0) - 0.5) * 1.8);
-        vec3 c = mix(albedo * 0.36, stone, inStone);
+        vec3 stone = albedo * (0.68 + 0.5 * h.y) * mottle * (1.0 + vec3(${WARMTH.map(f3).join(', ')}) * (fract(h.x * 7.0) - 0.5) * 1.8);
+        // Patches that still show at some metres, and the face falling away
+        // into its joints.
+        stone *= (1.0 + 0.4 * (vnoise(q * 3.5 + h * 13.0) - 0.5)) * (0.68 + 0.32 * smoothstep(0.0, 0.09, e));
+        vec3 c = mix(albedo * 0.3, stone, inStone);
         // Rounding off into the beds, and the face's own lean.
         float lean = (1.0 - smoothstep(0.0, 0.035, ey)) * (fy < 0.5 ? 0.6 : -0.6);
-        vec2 g = vec2((h.x - 0.5) * 0.4, (h.y - 0.5) * 0.4 + lean) + 0.05 * noiseGrad(q * 5.0 + h * 31.0);
+        vec2 g = vec2((h.x - 0.5) * 0.7, (h.y - 0.5) * 0.7 + lean) + 0.09 * noiseGrad(q * 5.0 + h * 31.0);
         float near = 1.0 - smoothstep(0.04, 0.12, px);
         tilt = max(faceTilt(g * near, T, B), -0.75 * max(vIrradiance.a, 0.0));
         skyTilt = clamp(-0.4 * g.y * B.y * near, -0.35, 0.35);

@@ -17,6 +17,7 @@ import { S_UNIT } from '../../src/shared/masonry.js';
 export const MASONRY_PATTERNS = ['terrace', 'house', 'fitted'];
 const SHARP = Math.cos((35 * Math.PI) / 180);
 const CORNER = Math.cos((50 * Math.PI) / 180);
+const DEPTH = 0.6; // m the other face must run back behind this one
 const LEVEL = 0.7; // |n.y| above which a face takes plan coordinates, as the shader
 
 /** The site's areas of fitted masonry: [{ ring: [[x, z]], top (m a.s.l.), evidence, source, ref }]. */
@@ -98,6 +99,18 @@ export function wallCoords(geometry, isMasonry, facing, areas = []) {
     patches.push({ s, list });
   }
 
+  // Whether a wall turns back far enough behind a point for a corner: a jog or
+  // a set-back of a few decimetres takes no corner stones.
+  const reaches = (other, q, mx, mz) => {
+    for (const t of patches[other].list) {
+      for (let k = 0; k < 3; k++) {
+        const r = index[t * 3 + k], dx = pos[r * 3] - pos[q * 3], dz = pos[r * 3 + 2] - pos[q * 3 + 2];
+        if (dx * mx + dz * mz < -DEPTH && dx * dx + dz * dz < 9) return true;
+      }
+    }
+    return false;
+  };
+
   patches.forEach((P, id) => {
     let s0 = Infinity, s1 = -Infinity, y0 = Infinity, nx = 0, nz = 0, cx = 0, cz = 0;
     const verts = new Set();
@@ -112,7 +125,7 @@ export function wallCoords(geometry, isMasonry, facing, areas = []) {
     // Whether the wall's end at `end` is an outer corner: another face turns
     // sharply away behind this one there.
     const corner = (end) => {
-      if (s1 - s0 < 0.9) return false;
+      if (s1 - s0 < 1.5) return false;
       for (const q of verts) {
         if (Math.abs(P.s.get(weld[q]) - end) > 0.03) continue;
         for (const o of at.get(weld[q])) {
@@ -122,12 +135,7 @@ export function wallCoords(geometry, isMasonry, facing, areas = []) {
           if (mine === undefined) continue;
           const mx = dir[mine * 2], mz = dir[mine * 2 + 1];
           if (mx * dir[o * 2] + mz * dir[o * 2 + 1] > CORNER) continue;
-          let behind = 0;
-          for (let k = 0; k < 3; k++) {
-            const r = index[o * 3 + k];
-            behind += (pos[r * 3] - pos[q * 3]) * mx + (pos[r * 3 + 2] - pos[q * 3 + 2]) * mz;
-          }
-          if (behind < -0.05) return true;
+          if (reaches(patchOf[o], q, mx, mz)) return true;
         }
       }
       return false;
