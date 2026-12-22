@@ -1,10 +1,10 @@
 // Builds a mesh's bounds tree off the main thread. Receives the index and
-// positions as stored (copies), returns the serialized tree, whose index buffer
-// replaces the mesh's (the build reorders triangles).
+// positions as stored (copies), returns the tree's nodes and its order of the
+// triangles; the index itself stays as it is (an indirect tree, bvhPool.js).
 import { BufferAttribute, BufferGeometry, MathUtils } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 
-self.onmessage = ({ data: { id, index, position } }) => {
+self.onmessage = ({ data: { index, position } }) => {
   const geometry = new BufferGeometry();
   const { array, stride, offset, count, normalized } = position;
   const packed = new Float32Array(count * 3);
@@ -13,6 +13,6 @@ self.onmessage = ({ data: { id, index, position } }) => {
   }
   geometry.setAttribute('position', new BufferAttribute(packed, 3));
   geometry.setIndex(new BufferAttribute(index, 1));
-  const tree = MeshBVH.serialize(new MeshBVH(geometry), { cloneBuffers: false });
-  self.postMessage({ id, tree }, [...tree.roots, tree.index.buffer]);
+  const { version, roots, indirectBuffer } = MeshBVH.serialize(new MeshBVH(geometry, { indirect: true }), { cloneBuffers: false });
+  self.postMessage({ version, roots, indirectBuffer }, [...roots, indirectBuffer.buffer]);
 };

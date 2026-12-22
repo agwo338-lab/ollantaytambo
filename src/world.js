@@ -41,6 +41,10 @@ const FETCH_OUTSIDE = 400;
 // go gives back so many buffers' worth of tiles a frame.
 const SLICE = 4;
 const RELEASE = 40;
+// Exploring starts once the ground and walls within so many metres of the
+// starting point can be walked on; the rest follows, nearest first, faster
+// than anyone runs.
+const FOOTING = 30;
 // Small objects (the life layer) are drawn only near the camera: beyond this
 // they cover a pixel or two. Tiles are hidden by the distance to their bounds.
 // Trees beyond 4 km are a few pixels tall; the terrain's land-cover albedo
@@ -69,7 +73,7 @@ function without(list, gone, of = (x) => x) {
 /**
  * @param scene the THREE.Scene to add to
  * @param loader a GLTFLoader with the meshopt decoder
- * @param buildBVH (geometry) => Promise, bounds trees built off the main thread
+ * @param buildBVH (geometry, distance) => Promise, bounds trees built off the main thread, nearest first
  * @param fogRange the haze's visual range, m (the colour is the home site's horizon)
  * @param wanted the moment asked for (?moment=), else each scene's first
  * @param prepare optional ([{ material, attributes: { name: size } }]) => Promise,
@@ -179,6 +183,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   // held back (`pending`); the viewer lets them be drawn a few megabytes a
   // frame (world.pending), so their upload to the GPU does not land in one
   // frame. The first load shows everything at once, behind the loading card.
+  // Resolves once the group is in the scene; its bounds trees follow (world.trees).
   async function addGroup(rec, gltf, entry, streamed) {
     const pause = streamed ? slices(SLICE) : () => null;
     const group = entry.def.name;
@@ -192,7 +197,6 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     entry.root = root;
     const meshes = [];
     root.traverse((o) => { if (o.isMesh) meshes.push(o); });
-    const ready = [];
     const counted = new Set(), held = [];
     for (const o of meshes) {
       const p = pause();
@@ -242,12 +246,16 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       // Simplified levels are only drawn; collision and picking use the tile.
       if (lod > 0) continue;
       const collide = o.userData.collide;
-      ready.push(buildBVH(o.geometry).then(() => {
+      const distance = distanceTo(t.box, eye.x, eye.z);
+      world.trees++;
+      const tree = buildBVH(o.geometry, distance).then(() => {
+        world.trees--;
         if (entry.root !== root) return; // unloaded meanwhile
         pickables.push(o);
         if (collide) colliders.push(o);
         if (collide === 'solid') solids.push({ o, centre: t.centre, radius: t.radius });
-      }));
+      });
+      if (!streamed && distance < FOOTING) footing.push(tree);
     }
     for (const id of entry.tiles) { const t = tiles.get(id); t.levels = t.levels.filter(Boolean); }
     root.visible = true;
@@ -267,7 +275,6 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         world.pending.push(...[...maps].map((texture) => ({ texture, bytes: texture.image.width * texture.image.height })), ...held);
       });
     }
-    return Promise.all(ready);
   }
 
   async function loadGroup(rec, name, progress) {
@@ -347,6 +354,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   const distanceTo = (b, x, z) => (b ? Math.hypot(Math.max(0, b.x0 - x, x - b.x1), Math.max(0, b.z0 - z, z - b.z1)) : Infinity);
   const sites = [...records.values()].filter((r) => r.site);
   const corridor = REGION ? records.get(REGION.id) ?? null : null;
+  const eye = { x: 0, z: 0 }; // where the camera was last known to be
+  const footing = []; // bounds trees round the starting point, during the first load
 
   const world = {
     records, tiles, colliders, solids, pickables, home, corridor, horizon,
@@ -354,6 +363,8 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     changed: false,
     /** Streamed tiles held back until the viewer lets them be drawn (`pending`, `bytes`), after their group's shadow textures ({ texture, bytes }). */
     pending: [],
+    /** Bounds trees still being built: their tiles are drawn, but not yet walked on or picked. */
+    trees: 0,
     /** The site whose tile holds (x, z), else the nearest. */
     active: home,
 
@@ -367,10 +378,13 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         ...(corridor ? corridor.info.groups.map((g) => [corridor, g]) : [])];
       const total = first.reduce((s, [, g]) => s + g.bytes, 0);
       let done = 0;
+      Object.assign(eye, { x: p.x, z: p.z });
       for (const [rec, g] of first) {
         await loadGroup(rec, g.name, (e) => progress((done + e.loaded) / total));
         done += g.bytes;
       }
+      await Promise.all(footing);
+      footing.length = 0;
       // Terrain v2's tiles round the starting point.
       await Promise.all([...records.values()].filter((r) => r.terrain2).map((r) => r.terrain2.ready(world.toLocal(r, p.x, p.z))));
       // Near things first (the queue goes by distance), and every member's terrain.
@@ -386,6 +400,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       const within = Math.min(LOAD_MOST, Math.max(LOAD_WITHIN, speed * LOAD_AHEAD)), beyond = Math.max(UNLOAD_BEYOND, within + 2000);
       const outside = sites.every((r) => r.distance > FETCH_OUTSIDE);
       if (p) {
+        eye.x = p.x; eye.z = p.z;
         for (const rec of sites) rec.distance = distanceTo(rec.near, p.x, p.z);
         let best = null, bestD = Infinity;
         for (const rec of sites) {
@@ -450,12 +465,13 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
 
     /**
      * Work still in flight, for automated checks (tools/review/shoot.mjs):
-     * groups queued or loading, streamed tiles not yet drawn, terrain v2
-     * tiles and vegetation chunks wanted. 0 once streaming has settled
-     * round the camera (world.update must have seen its position).
+     * groups queued or loading, streamed tiles not yet drawn, bounds
+     * trees being built, terrain v2 tiles and vegetation chunks wanted. 0
+     * once streaming has settled round the camera (world.update must have
+     * seen its position).
      */
     busy() {
-      let n = queue.length + world.pending.length + (stonesPending() ? 1 : 0);
+      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0);
       for (const rec of records.values()) {
         for (const e of rec.groups.values()) if (e.state === 'loading') n++;
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);

@@ -469,7 +469,8 @@ const adaptation = new URLSearchParams(location.search).get('adapt') === '0' ? n
     sky.material.uniforms.exposure.value = e;
   });
 // Labels of every site in view, placed in the drawn frame.
-const landmarks = createLandmarks(document.getElementById('landmarks'), groundAt, colliders,
+// Each is hung over the ground it finds once, so not before all of that can be walked on.
+const landmarks = createLandmarks(document.getElementById('landmarks'), (x, z, y) => (world.trees ? null : groundAt(x, z, y)), colliders,
   REGION ? REGION.members.filter((id) => world.records.has(id)) : [SITE.id],
   (id, lon, lat) => { const p = lonLatToFrame(SITES[id].origin, lon, lat); return world.toFrame(world.records.get(id), p.x, p.z); });
 
