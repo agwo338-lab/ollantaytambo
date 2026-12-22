@@ -236,6 +236,13 @@ layout.
   recorded in the params. `?t2veg=0` turns it off, `?t2lod=near|
   mid|far` forces one level. v1 stays the
   default until v2 is accepted; Ollantaytambo and the corridor are v1.
+- Machu Picchu's walls take their stonework from stone maps
+  (`src/render/stones.js`: periodic maps of laid stones per kind, drawn by
+  seeded code in a worker at start; `tools/review/stones.mjs` shows them), one
+  look-up a pixel in `bakedMaterial.js`; on masonry faces `_FACING` holds the
+  unrolled wall (along, up, distance to the outer corners, fitted height:
+  `tools/bake/masonry.mjs`, areas in `data/sites/<site>/masonry.json`) in
+  place of the facing. The other surface patterns are computed in the shader.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
   Code reads values from there rather than hard-coding them; after changing

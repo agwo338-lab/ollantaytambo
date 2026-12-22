@@ -300,6 +300,9 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund. The roads of the Machu Picchu estate, pp. 54–57.',
   },
+  commonsMasonry: {
+    cite: 'Openly licensed photographs of the masonry of Machu Picchu on Wikimedia Commons (research/machu-picchu/2026-12-16-photo-sources.md, ids UT2, ET2, GH2, SR3, IH2, TS1, TW2, MG1–MG3): terraces (bobistraveling, 2014, CC BY 2.0), Guardhouse and its terraces (RG72, 2014, CC BY-SA 4.0), Intihuatana hill (pululante, 2013, CC BY 2.0), Torreón and Royal Residence (Laslovarga, 2017, CC BY-SA 4.0), main gate (Codas, 2025, CC BY-SA 4.0; McKay Savage, 2012, CC BY 2.0). Looked at, not reproduced: the stone maps are drawn by the project\'s own code. Sizes were read by eye against people in the pictures, and the photographs show the restored ruin.',
+  },
   commonsSacredPlaza: {
     kind: 'work',
     cite: 'Láscar, Jorge (2009). "The Principal Temple", photograph, 6 January 2009, https://commons.wikimedia.org/wiki/File:Lascar_The_Principal_Temple_(4548107947).jpg; Savage, McKay (2012). "Peru - Machu Picchu 023 - broken wall in the sacred square", photograph, 28 May 2012, https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_023_-_broken_wall_in_the_sacred_square_(7367110798).jpg. Wikimedia Commons, both CC BY 2.0 (photo views PT1 and PT2, tools/review/views/machu-picchu-photos.json).',
