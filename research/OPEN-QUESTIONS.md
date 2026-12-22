@@ -517,3 +517,13 @@ history), **dropped**.
 | MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | five built, about 0.11 m thick |
 | MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
 | MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
+
+- **MP280** The floor south of the main gate and the steps down to it are not in
+  the 2005 scan. Their profile needs a survey or a measured photograph.
+- **MP281** The two halls east of the main lane: floor levels inside, and
+  whether the doorway counted at three each is original or reconstructed.
+- **MP282** What stands between the halls and the south rows (seen only as
+  scraps of wall and one gable end near x 58, z 102).
+- **MP283** Whether the main gate had a thatched or other cover, and how it
+  closed (the boss over the lintel; the jambs' recesses seen in MG2 are not
+  drawn).
