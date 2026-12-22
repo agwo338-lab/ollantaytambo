@@ -1,306 +1,311 @@
 // The map (M): the Andes from Quito to Santiago with the Inca roads, the
-// sites of the model, and where the player stands. Drag to pan, wheel to
-// zoom, click a site for what it is. Two base images (tools/make-map.py):
-// Natural Earth relief for the Andes and, zoomed in, the Urubamba valley
-// from the Copernicus DEM. Equirectangular, with longitudes shortened by
-// cos(13.5°) so the Cusco region is undistorted.
+// sites of the model, and where the player stands. Two canvases, the ground
+// (ground.js, WebGL) under the lines, marks and names (2D, at the screen's
+// resolution), and a panel that lists the sites. A frame is drawn only while
+// something moves: the camera (camera.js), a name or a sheet fading in.
+//
+// This module and all it reads are fetched when the map is first opened, or
+// ahead of that when the page is idle (index.js).
+import { PLACES, REGIONS, SITES } from './places.js';
+import { SITE_IDS } from '../shared/config.js';
+import { cosLat, createCamera, mercator } from './camera.js';
+import { createGround, deepest, EXTENT, GROUND_FILES } from './ground.js';
+import { createLabels } from './labels.js';
+import { LINE_FILES, loadLines, WHOLE } from './lines.js';
 
-import { MAP_IMAGES, PLACES, ROADS, SITES } from './places.js';
-import { SITE, SITE_IDS } from '../shared/config.js';
-import andesUrl from './andes.jpg';
-import urubambaUrl from './urubamba.jpg';
-
-const URLS = { andes: andesUrl, urubamba: urubambaUrl };
-const COS = Math.cos((13.5 * Math.PI) / 180);
+const INK = '#1b1512', IVORY = '#f1e7d4', COCHINEAL = '#96202a';
 const KM_PER_DEG = 111.32;
-const MIN_SCALE = 14, MAX_SCALE = 9000; // px per degree of latitude
-const FACE = "'Alegreya Sans', system-ui, sans-serif";
-const START_SCALE = 1500; // Ollantaytambo and Machu Picchu both on screen
+const NEAR = 1500;       // px per degree the map opens at, where there is room
+const TAP = 6;           // px a finger may stray in a tap
+const PAN = 900;         // px a second the arrow keys move
+const sites = SITES.map((s) => ({ ...s, x: s.lon, y: mercator(s.lat), built: SITE_IDS.includes(s.id) }));
+const places = PLACES.map((p) => ({ ...p, x: p.lon, y: mercator(p.lat) }));
+
+/** Fetches the map's files, one after another, for the browser to keep. */
+export async function prefetch() {
+  for (const url of [...LINE_FILES, ...GROUND_FILES]) await fetch(url, { priority: 'low' }).then((r) => r.arrayBuffer());
+}
 
 // where(): the player's { lon, lat, yaw }; here(): the id of the site the
 // player is at; nearby(id): whether a site is in the scene already (the same
 // region), so that travel(id) can move the player there without a reload.
-export function createAndesMap(root, { where, onClose, here = () => SITE.id, nearby = () => false, travel = null }) {
+export function createAndesMap(root, { where, onClose, here, nearby, travel }) {
   root.innerHTML = `
-    <canvas></canvas>
-    <div class="map-title">Tawantinsuyu <span>the Inca roads and the sites of the model</span></div>
-    <div class="map-card" hidden></div>
-    <div class="map-help">Drag to pan · wheel to zoom · M or Esc to close</div>
-    <button class="map-close" title="Close (M)">×</button>`;
-  const canvas = root.querySelector('canvas');
-  const card = root.querySelector('.map-card');
+    <canvas class="ground"></canvas>
+    <canvas class="lines" aria-hidden="true"></canvas>
+    <section class="map-panel">
+      <h2>Tawantinsuyu</h2>
+      <ul>${sites.map((s) => `<li data-site="${s.id}"><button type="button"><span class="mark${s.built ? ' built' : ''}"></span>${s.name}</button><div class="about" hidden><p>${s.text}</p><p class="go"></p></div></li>`).join('')}</ul>
+      <dl><div class="mapped"><dt></dt><dd>Inca road</dd></div><div><dt class="guess"></dt><dd>Inca road, course approximate</dd></div></dl>
+    </section>
+    <div class="map-tools"><button type="button" class="map-close" title="Close (M)" aria-label="Close the map">×</button><button type="button" class="map-in" title="Closer (+)" aria-label="Closer">+</button><button type="button" class="map-out" title="Farther (−)" aria-label="Farther">−</button></div>`;
+  const [groundCanvas, canvas] = root.querySelectorAll('canvas');
   const ctx = canvas.getContext('2d');
-  // Detail images are feathered at their edges so they blend into the
-  // relief below; the sea colour is taken from the Andes image's corner.
-  let sea = '#7fa6c4';
-  const images = MAP_IMAGES.map((m) => {
-    const entry = { ...m, img: null };
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth;
-      c.height = img.naturalHeight;
-      const g = c.getContext('2d');
-      g.drawImage(img, 0, 0);
-      if (m.fadeIn) {
-        const f = Math.round(Math.min(c.width, c.height) * 0.08);
-        g.globalCompositeOperation = 'destination-out';
-        const edge = (x0, y0, x1, y1, rx, ry, rw, rh) => {
-          const gr = g.createLinearGradient(x0, y0, x1, y1);
-          gr.addColorStop(0, '#000');
-          gr.addColorStop(1, '#0000');
-          g.fillStyle = gr;
-          g.fillRect(rx, ry, rw, rh);
-        };
-        edge(0, 0, f, 0, 0, 0, f, c.height);
-        edge(c.width, 0, c.width - f, 0, c.width - f, 0, f, c.height);
-        edge(0, 0, 0, f, 0, 0, c.width, f);
-        edge(0, c.height, 0, c.height - f, 0, c.height - f, c.width, f);
-      } else {
-        const [r, gg, b] = g.getImageData(2, 2, 1, 1).data;
-        sea = `rgb(${r},${gg},${b})`;
-      }
-      entry.img = c;
-      draw();
-    };
-    img.src = URLS[m.id];
-    return entry;
-  });
-  const view = { lon: 0, lat: 0, scale: START_SCALE };
-  let open = false, drag = null, selected = null, dpr = 1;
+  const panel = root.querySelector('.map-panel');
+  const items = new Map([...panel.querySelectorAll('[data-site]')].map((li) => [li.dataset.site, li]));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const toX = (lon) => canvas.width / 2 + (lon - view.lon) * COS * view.scale * dpr;
-  const toY = (lat) => canvas.height / 2 - (lat - view.lat) * view.scale * dpr;
-  const toLon = (x) => view.lon + (x * dpr - canvas.width / 2) / (COS * view.scale * dpr);
-  const toLat = (y) => view.lat - (y * dpr - canvas.height / 2) / (view.scale * dpr);
+  const camera = createCamera(EXTENT, deepest);
+  const ground = createGround(groundCanvas, () => wake());
+  const labels = createLabels([
+    ...sites.map((s) => ({ name: s.name, x: s.x, y: s.y, size: 18, bold: true, gap: 13 })),
+    ...places.filter((p) => p.size), ...REGIONS.map((r) => ({ ...r, x: r.lon, y: mercator(r.lat) })), ...places.filter((p) => !p.size),
+  ]);
+  let lines = null;
+  loadLines().then((l) => { lines = l; wake(); }, (e) => console.warn('map: lines:', e));
+  document.fonts.load("700 18px 'Alegreya Sans'").then(() => wake());
+
+  let open = false, dpr = 1, frame = 0, last = 0, me = null, selected = null, over = null, chrome = [];
+  const keys = new Set();
+
+  // --- drawing ---------------------------------------------------------------
+
+  function wake() {
+    if (!open || frame) return;
+    last = 0;
+    frame = requestAnimationFrame(tick);
+  }
+  function tick(time) {
+    // The first frame after a rest counts as one of 60 a second.
+    const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60;
+    last = time;
+    let moving = steer(dt);
+    if (calm.matches) for (let i = 0; i < 200 && moving && !pointers.size && !keys.size; i++) moving = camera.step(0.05);
+    else moving = camera.step(dt) || moving;
+    if (calm.matches && pointers.size) camera.step(dt);
+    const loading = ground.draw(camera, dt, dpr, calm.matches);
+    const fading = paint(dt);
+    frame = moving || loading || fading ? requestAnimationFrame(tick) : 0;
+  }
 
   function resize() {
+    const w = root.clientWidth, h = root.clientHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(root.clientWidth * dpr);
-    canvas.height = Math.round(root.clientHeight * dpr);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ground.resize(canvas.width, canvas.height);
+    camera.resize(w, h);
+    measure();
+  }
+  // The page's own boxes over the map, which names keep clear of; read when they change, not in a frame.
+  function measure() {
+    chrome = [...root.querySelectorAll('.map-panel, .map-tools')].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
   }
 
-  function draw() {
-    if (!open) return;
-    const W = canvas.width, H = canvas.height;
-    ctx.fillStyle = sea;
-    ctx.fillRect(0, 0, W, H);
-    ctx.imageSmoothingQuality = 'high';
-    for (const m of images) {
-      if (!m.img) continue;
-      const a = m.fadeIn ? Math.min(1, Math.max(0, (view.scale - m.fadeIn[0]) / (m.fadeIn[1] - m.fadeIn[0]))) : 1;
-      if (a <= 0) continue;
-      const [w, n, e, s] = m.bounds;
-      ctx.globalAlpha = a;
-      ctx.drawImage(m.img, toX(w), toY(n), toX(e) - toX(w), toY(s) - toY(n));
-    }
-    ctx.globalAlpha = 1;
+  const inView = (x, y, m = 20) => x > -m && y > -m && x < camera.width + m && y < camera.height + m;
 
-    // Roads: trunk roads always, valley roads and trails once zoomed in.
-    ctx.lineCap = ctx.lineJoin = 'round';
-    for (const r of ROADS) {
-      if (view.scale < (r.minScale ?? 0) || view.scale > (r.maxScale ?? Infinity)) continue;
-      const trunk = r.kind === 'trunk';
-      ctx.beginPath();
-      r.points.forEach(([lon, lat], i) => (i ? ctx.lineTo(toX(lon), toY(lat)) : ctx.moveTo(toX(lon), toY(lat))));
-      ctx.strokeStyle = '#fff8';
-      ctx.lineWidth = (trunk ? 4 : 3) * dpr;
-      ctx.stroke();
-      ctx.strokeStyle = trunk ? '#8a2a14' : '#9a4a26';
-      ctx.lineWidth = (trunk ? 2 : 1.5) * dpr;
-      ctx.setLineDash(r.kind === 'trail' ? [5 * dpr, 4 * dpr] : []);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
+  function paint(dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, camera.width, camera.height);
+    lines?.draw(ctx, camera);
+    const scale = camera.scale(), marks = [];
+    const box = (x, y, r) => marks.push([x - r, y - r, x + r, y + r]);
 
-    ctx.textBaseline = 'middle';
-    const taken = [];
-    const free = (x, y, w, h) => {
-      if (taken.some((b) => x < b[2] && x + w > b[0] && y < b[3] && y + h > b[1])) return false;
-      taken.push([x, y, x + w, y + h]);
-      return true;
-    };
-    const label = (text, x, y, size, color, weight = 400) => {
-      ctx.font = `${weight} ${size * dpr}px ${FACE}`;
-      const w = ctx.measureText(text).width;
-      const lx = x + 8 * dpr, ly = y - size * dpr * 0.6;
-      if (!free(lx, ly, w, size * dpr * 1.2)) return;
-      ctx.lineWidth = 3 * dpr;
-      ctx.strokeStyle = '#0009';
-      ctx.strokeText(text, lx, y);
-      ctx.fillStyle = color;
-      ctx.fillText(text, lx, y);
-    };
-
-    // The model's sites first, so they win any overlap; where the player
-    // stands on one, the arrow takes the square's place.
-    const me = where();
-    for (const s of SITES) {
-      const x = toX(s.lon), y = toY(s.lat);
-      const here = SITE_IDS.includes(s.id);
-      // One square of cloth: dyed where the site is built.
-      if (!me || Math.hypot(toX(me.lon) - x, toY(me.lat) - y) > 12 * dpr) {
-        ctx.fillStyle = '#f1e7d4';
-        ctx.fillRect(x - 7 * dpr, y - 7 * dpr, 14 * dpr, 14 * dpr);
-        ctx.fillStyle = here ? '#96202a' : '#1b1512';
-        ctx.fillRect(x - 5 * dpr, y - 5 * dpr, 10 * dpr, 10 * dpr);
-      }
-      free(x - 7 * dpr, y - 7 * dpr, 14 * dpr, 14 * dpr);
-      label(s.name, x + 3 * dpr, y, 18, '#fff', 700);
+    for (const p of places) {
+      if (scale < p.from) continue;
+      const x = camera.toX(p.x), y = camera.toY(p.y);
+      if (!inView(x, y)) continue;
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI);
+      ctx.fillStyle = IVORY; ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = INK; ctx.stroke();
+      box(x, y, 2);
     }
-    for (const p of PLACES) {
-      if (view.scale < p.minScale || view.scale > (p.maxScale ?? Infinity)) continue;
-      const x = toX(p.lon), y = toY(p.lat);
-      if (x < -50 || y < -20 || x > W + 50 || y > H + 20) continue;
-      if (p.kind !== 'region') {
-        ctx.beginPath();
-        ctx.arc(x, y, 2.5 * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = '#2b2118';
-        ctx.fill();
-        label(p.name, x, y, 14, '#fff');
-      } else {
-        ctx.font = `italic 400 ${14 * dpr}px Georgia, serif`;
-        const w = ctx.measureText(p.name).width;
-        if (!free(x - w / 2, y - 9 * dpr, w, 18 * dpr)) continue;
-        ctx.lineWidth = 3 * dpr;
-        ctx.strokeStyle = '#0006';
-        ctx.strokeText(p.name, x - w / 2, y);
-        ctx.fillStyle = '#fffd';
-        ctx.fillText(p.name, x - w / 2, y);
-      }
+    // The player stands on a site's square, or alone where no site is near.
+    const px = me ? camera.toX(me.x) : 0, py = me ? camera.toY(me.y) : 0;
+    let on = null;
+    for (const s of [...sites].reverse()) {
+      const x = camera.toX(s.x), y = camera.toY(s.y);
+      if (!inView(x, y, 30)) continue;
+      if (me && Math.hypot(px - x, py - y) < 9) on = s;
+      const r = on === s ? 12 : s === over || s === selected ? 9 : 7;
+      ctx.fillStyle = INK; ctx.fillRect(x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2);
+      ctx.fillStyle = IVORY; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      ctx.fillStyle = s.built ? COCHINEAL : INK; ctx.fillRect(x - r + 2, y - r + 2, 2 * r - 4, 2 * r - 4);
+      box(x, y, r - 1);
     }
-
-    // The player: an arrow along the view.
-    if (me) {
-      const x = toX(me.lon), y = toY(me.lat);
+    if (me && inView(px, py)) {
+      const [x, y] = on ? [camera.toX(on.x), camera.toY(on.y)] : [px, py], s = on ? 0.72 : 1;
       ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(-me.yaw);
-      ctx.beginPath();
-      ctx.moveTo(0, -11 * dpr);
-      ctx.lineTo(7 * dpr, 8 * dpr);
-      ctx.lineTo(0, 4 * dpr);
-      ctx.lineTo(-7 * dpr, 8 * dpr);
-      ctx.closePath();
-      ctx.fillStyle = '#fff';
-      ctx.fill();
-      ctx.lineWidth = 1.5 * dpr;
-      ctx.strokeStyle = '#1b1512';
-      ctx.stroke();
+      ctx.translate(x, y); ctx.rotate(-me.yaw); ctx.scale(s, s);
+      ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7.5, 8.5); ctx.lineTo(0, 4.5); ctx.lineTo(-7.5, 8.5); ctx.closePath();
+      ctx.lineJoin = 'round';
+      if (!on) { ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.fill();
       ctx.restore();
+      box(x, y, 9);
     }
-    ctx.save();
-    drawScale(W, H);
-    drawNorth(W);
-    ctx.restore();
+    // Far out every road is drawn whole, and all of them are approximate.
+    if (panel.classList.contains('far') !== scale < WHOLE) { panel.classList.toggle('far', scale < WHOLE); measure(); }
+    const bar = scaleBar();
+    return labels.draw(ctx, camera, dt, marks, [...chrome, bar], calm.matches);
   }
 
-  // A scale bar of a round number of kilometres, about 120 px long.
-  function drawScale(W, H) {
-    const pxPerKm = (view.scale * dpr) / KM_PER_DEG;
-    const target = 120 * dpr / pxPerKm;
-    const pow = 10 ** Math.floor(Math.log10(target));
-    const km = [1, 2, 5, 10].map((m) => m * pow).filter((v) => v <= target).pop() || pow;
-    const len = km * pxPerKm, x = 20 * dpr, y = H - 24 * dpr;
-    ctx.shadowColor = '#000';
-    ctx.shadowBlur = 4 * dpr;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(x, y, len, 3 * dpr);
-    ctx.fillRect(x, y - 5 * dpr, 2 * dpr, 8 * dpr);
-    ctx.fillRect(x + len - 2 * dpr, y - 5 * dpr, 2 * dpr, 8 * dpr);
-    ctx.font = `${14 * dpr}px ${FACE}`;
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`${km >= 1 ? km : km.toFixed(1)} km`, x + len + 8 * dpr, y + 4 * dpr);
+  // A scale of a round number of kilometres, at the middle of the view.
+  function scaleBar() {
+    const perKm = camera.scale() / (KM_PER_DEG * cosLat(camera.y)), most = 130 / perKm, pow = 10 ** Math.floor(Math.log10(most));
+    const km = [5, 2, 1].map((m) => m * pow).find((v) => v <= most), w = km * perKm;
+    const x = camera.width - 20 - w, y = camera.height - 20, text = `${km.toLocaleString('en')} km`;
+    ctx.font = "14.5px 'Alegreya Sans', system-ui, sans-serif"; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right';
+    const path = () => { ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y - 5); };
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(245, 237, 219, .82)'; ctx.lineWidth = 4.5; path(); ctx.stroke();
+    ctx.lineWidth = 3.5; ctx.strokeText(text, x + w, y - 11);
+    ctx.strokeStyle = ctx.fillStyle = INK; ctx.lineWidth = 1.5; path(); ctx.stroke(); ctx.fillText(text, x + w, y - 11);
+    ctx.textAlign = 'left';
+    return [x - 6, y - 28, x + w + 6, y + 6];
   }
 
-  function drawNorth(W) {
-    const x = W - 22 * dpr, y = 74 * dpr;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.moveTo(x, y - 16 * dpr);
-    ctx.lineTo(x + 7 * dpr, y + 6 * dpr);
-    ctx.lineTo(x, y + 1 * dpr);
-    ctx.lineTo(x - 7 * dpr, y + 6 * dpr);
-    ctx.closePath();
-    ctx.fill();
-    ctx.font = `700 ${14 * dpr}px ${FACE}`;
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText('N', x - 4 * dpr, y + 21 * dpr);
-  }
+  // --- sites -----------------------------------------------------------------
 
-  function zoomAt(px, py, factor) {
-    const lon = toLon(px), lat = toLat(py);
-    view.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, view.scale * factor));
-    // Keep the point under the cursor where it was.
-    view.lon = lon - (px * dpr - canvas.width / 2) / (COS * view.scale * dpr);
-    view.lat = lat + (py * dpr - canvas.height / 2) / (view.scale * dpr);
-    draw();
-  }
+  const siteAt = (px, py, r = 13) => sites.find((s) => Math.max(Math.abs(camera.toX(s.x) - px), Math.abs(camera.toY(s.y) - py)) < r) ?? null;
 
-  function siteAt(px, py) {
-    return SITES.find((s) => Math.hypot(toX(s.lon) - px * dpr, toY(s.lat) - py * dpr) < 12 * dpr);
-  }
-
-  function showCard(s, px, py) {
+  // Opens a site's entry in the panel; `fly` brings it to the middle, no farther out than the view is.
+  function select(s, fly) {
+    if (selected) { const li = items.get(selected.id); li.classList.remove('open'); li.querySelector('.about').hidden = true; }
     selected = s;
-    if (!s) { card.hidden = true; return; }
-    // A site in the same region is reached by flying, or at once from here,
-    // without a reload; another built site is its own scene, loaded anew.
-    const go = s.id === here() ? '<p class="map-here">You are here.</p>'
-      : nearby(s.id) && travel ? `<p><a href="#" data-travel="${s.id}">Travel to ${s.name}</a></p><p class="map-here">Same valley: no reload; or fly there.</p>`
-      : SITE_IDS.includes(s.id) ? `<p><a href="?site=${s.id}">Travel to ${s.name}</a></p>`
-      : '<p class="map-here">Not built yet.</p>';
-    card.innerHTML = `<b>${s.name}</b><p>${s.text}</p>${go}`;
-    card.querySelector('[data-travel]')?.addEventListener('click', (e) => { e.preventDefault(); travel(s.id); });
-    card.hidden = false;
-    card.style.left = `${Math.min(px + 14, root.clientWidth - 280)}px`;
-    card.style.top = `${Math.min(py + 14, root.clientHeight - 140)}px`;
+    if (s) {
+      const li = items.get(s.id), go = li.querySelector('.go');
+      // A site in the same region is reached by flying, or at once from here,
+      // without a reload; another built site is its own scene, loaded anew.
+      go.className = 'go';
+      if (s.id === here()) go.textContent = 'You are here.';
+      else if (s.built) {
+        const a = document.createElement('a');
+        a.href = `?site=${s.id}`;
+        a.textContent = `Travel to ${s.name}`;
+        if (nearby(s.id)) a.addEventListener('click', (e) => { e.preventDefault(); travel(s.id); });
+        go.replaceChildren(a);
+      } else go.textContent = 'Not built yet.';
+      li.classList.add('open'); li.querySelector('.about').hidden = false;
+      if (fly) camera.fly(s.x, s.y, Math.max(camera.k, Math.log2(opening())));
+    }
+    measure();
+    wake();
   }
+  panel.addEventListener('click', (e) => {
+    const li = e.target.closest('button')?.closest('[data-site]');
+    if (!li) return;
+    const s = sites.find((t) => t.id === li.dataset.site);
+    if (s === selected && !far(s)) select(null); else select(s, true);
+  });
+  const far = (s) => !inView(camera.toX(s.x), camera.toY(s.y), -40);
 
+  // --- hands -----------------------------------------------------------------
+
+  const pointers = new Map(); // id: [x, y]
+  let start = null, trail = [], tapped = null;
+  const middle = () => { const p = [...pointers.values()]; return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length, p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0]; };
   canvas.addEventListener('pointerdown', (e) => {
-    drag = { x: e.clientX, y: e.clientY, lon: view.lon, lat: view.lat, moved: false };
+    if (e.button || pointers.size > 1) return;
     canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (pointers.size === 1) start = { x: e.offsetX, y: e.offsetY, moved: false };
+    else start.moved = true;
+    trail = [];
+    camera.grab(...middle());
+    wake();
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) {
-      canvas.style.cursor = siteAt(e.offsetX, e.offsetY) ? 'pointer' : 'grab';
+    if (!pointers.has(e.pointerId)) {
+      if (e.pointerType !== 'mouse') return;
+      const s = siteAt(e.offsetX, e.offsetY);
+      if (s !== over) { over = s; canvas.style.cursor = s ? 'pointer' : ''; wake(); }
       return;
     }
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.hypot(dx, dy) > 3) drag.moved = true;
-    view.lon = drag.lon - dx / (COS * view.scale);
-    view.lat = drag.lat + dy / view.scale;
-    canvas.style.cursor = 'grabbing';
-    draw();
+    pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (!start.moved && Math.hypot(e.offsetX - start.x, e.offsetY - start.y) < TAP) return;
+    if (!start.moved) { start.moved = true; canvas.style.cursor = 'grabbing'; }
+    const [x, y, spread] = middle();
+    trail.push([e.timeStamp, x, y]);
+    while (trail[0][0] < e.timeStamp - 90) trail.shift();
+    camera.drag(x, y, spread);
+    wake();
   });
-  canvas.addEventListener('pointerup', (e) => {
-    if (drag && !drag.moved) showCard(siteAt(e.offsetX, e.offsetY), e.offsetX, e.offsetY);
-    else if (selected) card.hidden = true;
-    drag = null;
-  });
-  canvas.addEventListener('wheel', (e) => {
+  const lift = (e) => {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size) { trail = []; camera.release(); camera.grab(...middle()); return; }
+    canvas.style.cursor = '';
+    const [a, b] = [trail[0], trail.at(-1)], dt = trail.length > 1 && e.timeStamp - b[0] < 60 ? (b[0] - a[0]) / 1000 : 0;
+    camera.release(...(dt > 0.01 && !calm.matches ? [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt] : []));
+    wake();
+    if (e.type === 'pointercancel' || start.moved) return;
+    const { offsetX: x, offsetY: y, timeStamp: t } = e, s = siteAt(x, y, e.pointerType === 'mouse' ? 13 : 22);
+    if (s) select(s, far(s));
+    else if (tapped && t - tapped.t < 320 && Math.hypot(x - tapped.x, y - tapped.y) < 30) { camera.zoomBy(1, x, y); tapped = null; return; }
+    else if (selected) select(null);
+    tapped = s ? null : { x, y, t };
+  };
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('pointerleave', () => { if (over) { over = null; wake(); } });
+  // A wheel turns in notches, a trackpad in many small steps; a pinch on one comes as a wheel with Ctrl.
+  root.addEventListener('wheel', (e) => {
     e.preventDefault();
-    zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)));
+    if (e.target !== canvas) return;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+    camera.zoomBy(Math.max(-1, Math.min(1, -dy * (e.ctrlKey ? 0.012 : 0.0034))), e.offsetX, e.offsetY);
+    wake();
   }, { passive: false });
-  canvas.addEventListener('dblclick', (e) => zoomAt(e.offsetX, e.offsetY, 2));
   root.querySelector('.map-close').addEventListener('click', () => onClose());
-  window.addEventListener('resize', () => { if (open) { resize(); draw(); } });
+  root.querySelector('.map-in').addEventListener('click', () => { camera.zoomBy(1); wake(); });
+  root.querySelector('.map-out').addEventListener('click', () => { camera.zoomBy(-1); wake(); });
+
+  const ARROWS = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  function steer(dt) {
+    if (!keys.size) return false;
+    let x = 0, y = 0;
+    for (const k of keys) { x += ARROWS[k][0]; y += ARROWS[k][1]; }
+    // The push builds up and, on letting go, glides out as a drag does.
+    if (x || y) camera.push(PAN * x, PAN * y);
+    return true;
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (ARROWS[e.code]) keys.add(e.code);
+    else if (e.key === '+' || e.key === '=') camera.zoomBy(e.repeat ? 0.3 : 0.7);
+    else if (e.key === '-' || e.key === '_') camera.zoomBy(e.repeat ? -0.3 : -0.7);
+    else return;
+    e.preventDefault();
+    wake();
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('resize', () => { if (open) { resize(); wake(); } });
+
+  // --- opening and closing ---------------------------------------------------
+
+  // The scale that shows the player with the built sites within a day or two's walk.
+  function opening() {
+    let s = NEAR;
+    for (const t of sites) {
+      const dx = Math.abs(t.x - me.x), dy = Math.abs(t.y - me.y);
+      if (t.built && Math.hypot(dx, dy) < 1) s = Math.min(s, (camera.width / 2 - 60) / (dx || 1e-9), (camera.height / 2 - 60) / (dy || 1e-9));
+    }
+    return Math.max(300, s);
+  }
 
   return {
-    get open() { return open; },
     show() {
       open = true;
-      root.hidden = false;
+      const { lon, lat, yaw } = where();
+      me = { x: lon, y: mercator(lat), yaw };
       resize();
-      const me = where();
-      if (me) { view.lon = me.lon; view.lat = me.lat; }
-      view.scale = START_SCALE;
-      card.hidden = true;
-      draw();
+      const k = Math.log2(opening());
+      select(null);
+      // It opens a little farther out and settles on the player.
+      camera.jump(me.x, me.y, calm.matches ? k : k - 0.9);
+      if (!calm.matches) camera.fly(me.x, me.y, k, 0.9);
+      wake();
     },
+    /** Stops drawing: the map stays as it is while it fades. */
     hide() {
       open = false;
-      root.hidden = true;
+      pointers.clear(); keys.clear(); camera.release(); camera.stop();
+      cancelAnimationFrame(frame);
+      frame = 0;
     },
+    /** Looks at a place at once: longitude, latitude, px per degree (tools/review/map.mjs). */
+    look(lon, lat, scale) { camera.jump(lon, mercator(lat), Math.log2(scale)); wake(); },
+    /** Where a site's mark stands, in px. */
+    markOf(id) { const s = sites.find((t) => t.id === id); return [camera.toX(s.x), camera.toY(s.y)]; },
   };
 }

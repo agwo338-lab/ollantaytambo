@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><link rel="stylesheet" href="/src/ui/style.css" /></head><body>
+<div id="map" hidden></div><script type="module">
+import { createMapDoor } from '/src/map/index.js';
+const m = createMapDoor(document.getElementById('map'), { where: () => ({ lon: -72.2633, lat: -13.2585, yaw: 0.6 }), here: () => 'ollantaytambo', nearby: () => true, travel: (id) => { window.travelled = id; }, onClose: () => { m.hide(); window.closed = true; }, onError: () => {}, covers: (a) => { window.covered = a; } });
+window.__app = { andesMap: m }; m.show();
+</script></body></html>
