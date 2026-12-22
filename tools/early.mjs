@@ -7,12 +7,13 @@
 // server goes without.
 import { existsSync, readFileSync } from 'node:fs';
 import { bakeDir, bakesV2, regionOf, SITE_IDS } from '../src/shared/config.js';
+import { START_SITE } from '../src/start.js';
 
 // A site's bake, with the default terrain where that is baked (as src/world.js chooses it).
 const folderOf = (id) => [bakesV2(id), !bakesV2(id)].map((v2) => bakeDir(id, v2)).find((d) => existsSync(new URL(`../baked/${d}/manifest.json`, import.meta.url)));
 const manifestOf = (id) => (folderOf(id) ? JSON.parse(readFileSync(new URL(`../baked/${folderOf(id)}/manifest.json`, import.meta.url), 'utf8')) : null);
 
-// Runs in the page. `sites`: { id: { files: [[url, size]], modules: [url] } }, the default site first.
+// Runs in the page. `sites`: { id: { files: [[url, size]], modules: [url] } }, the site the page opens at first.
 function start(sites, code) {
   const query = new URLSearchParams(location.search), ids = Object.keys(sites);
   if (query.get('moment') || query.get('terrain') || typeof Worker === 'undefined') return;
@@ -36,7 +37,7 @@ export function earlyPlugin() {
         const asset = (path) => files.find((f) => f.type === 'asset' && f.originalFileNames?.includes(path))?.fileName;
         const code = files.find((f) => /fetchWorker-[^/]*\.js$/.test(f.fileName))?.fileName;
         const sites = {};
-        for (const id of SITE_IDS) {
+        for (const id of [START_SITE, ...SITE_IDS.filter((s) => s !== START_SITE)]) {
           const region = regionOf(id), home = manifestOf(id), corridor = region && manifestOf(region.id);
           if (!home) continue;
           // As createWorld does (src/world.js): the site's required groups and the corridor.
