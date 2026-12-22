@@ -68,6 +68,10 @@ export function createAdaptation(renderer, { exposure, toe }, apply, {
     if (copy) copyFrame(w, h);
     else gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);
+    // New storage each time: Chromium gives up its copy for reading back when
+    // a buffer is written a second time, and fetching the values then waits
+    // for the GPU after all.
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, bytes, gl.STREAM_READ);
     let k = 0;
     for (let j = 0; j < GRID[1]; j++) {
       for (let i = 0; i < GRID[0]; i++, k++) {

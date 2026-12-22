@@ -55,8 +55,6 @@ renderer.setOpaqueSort((a, b) => {
   if (da !== db) return da < db ? -1 : 1;
   return a.material.id - b.material.id || a.z - b.z || a.id - b.id;
 });
-document.body.appendChild(renderer.domElement);
-
 const scene = new THREE.Scene();
 // The scene is static: matrices are computed once on load, and the sky,
 // the only thing that moves, is updated by hand each frame.
@@ -106,6 +104,12 @@ const half = SITE.extent / 2 - 10;
 const box = REGION ? regionBox(REGION) : { x0: -half, x1: half, z0: -half, z1: half };
 const bounds = { minX: box.x0 + 10, maxX: box.x1 - 10, minZ: box.z0 + 10, maxZ: box.z1 - 10, maxY: 9000 };
 const spawn = world.spawnOf(SITE.id);
+// Every site's shader programs, so that none is compiled in flight: made
+// and drawn once while the files come in. The canvas joins the page only when
+// there is a picture: shown, it would hold this thread, and the setting up of
+// what has come in, until the graphics card is through with them.
+const compiled = programs.prepare([...world.variants(), { material: sky.material, attributes: { position: 3 } }])
+  .then(() => { programs.flush(); return programs.done(); }).catch((e) => console.warn('programs', e));
 try {
   await world.start((f) => {
     status.textContent = `Loading ${Math.round(f * 100)}%`;
@@ -116,10 +120,10 @@ try {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
 }
-// Every site's shader programs, so that none is compiled in flight; past
-// twenty seconds the rest go on behind the picture.
+// Past twenty seconds the rest of the programs go on behind the picture.
 status.textContent = 'Preparing…';
-await Promise.race([programs.prepare(world.variants()).catch((e) => console.warn('programs', e)), new Promise((r) => setTimeout(r, 20000))]);
+await Promise.race([compiled, new Promise((r) => setTimeout(r, 20000))]);
+document.body.appendChild(renderer.domElement);
 // The minimap is drawn from above once the required groups are in, and again
 // when groups come and go (in the frame loop, which owns the culling).
 let mapDirty = true;
@@ -475,7 +479,8 @@ const adaptation = new URLSearchParams(location.search).get('adapt') === '0' ? n
     sky.material.uniforms.exposure.value = e;
   });
 // Labels of every site in view, placed in the drawn frame.
-const landmarks = createLandmarks(document.getElementById('landmarks'), groundAt, colliders,
+// Each is hung over the ground it finds once, so not before all of that can be walked on.
+const landmarks = createLandmarks(document.getElementById('landmarks'), (x, z, y) => (world.trees ? null : groundAt(x, z, y)), colliders,
   REGION ? REGION.members.filter((id) => world.records.has(id)) : [SITE.id],
   (id, lon, lat) => { const p = lonLatToFrame(SITES[id].origin, lon, lat); return world.toFrame(world.records.get(id), p.x, p.z); });
 

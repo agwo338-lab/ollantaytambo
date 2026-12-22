@@ -6,6 +6,7 @@
 // way the player faces is up. The compass letters, the rim and the player's
 // arrow are drawn over it on a small 2D canvas.
 import * as THREE from 'three';
+import { screenTarget } from './render/programs.js';
 
 const PIXELS = 2048; // its size in pixels (0.75 m a pixel at Ollantaytambo, 1 m at Machu Picchu)
 const VIEW = 180; // m across the shown disc while walking
@@ -30,12 +31,7 @@ export function createMinimap(el) {
   let drawn = '';
 
   // Mipmapped, so the wider flying view does not shimmer.
-  const newTarget = () => {
-    const t = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-    t.texture.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  };
-  let target = newTarget();
+  const target = new THREE.WebGLRenderTarget(PIXELS, PIXELS, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, colorSpace: THREE.SRGBColorSpace });
   // The map being drawn, a few tiles a frame (begin, step), while the last one shows.
   let next = null;
   const clear = new THREE.Color();
@@ -88,6 +84,22 @@ export function createMinimap(el) {
   // projection of every camera it draws with when the depth buffer is reversed.
   const discCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const size = new THREE.Vector2();
+  // A finished map, drawn with the screen's programs and so in its encoding
+  // (screenTarget), is decoded into the texture the disc reads, which the
+  // GPU filters as light.
+  const drawing = { map: { value: null } };
+  const decode = new THREE.Mesh(disc.geometry, new THREE.ShaderMaterial({
+    uniforms: drawing,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: /* glsl */ `
+      uniform sampler2D map;
+      void main() { gl_FragColor = vec4(sRGBTransferEOTF(texelFetch(map, ivec2(gl_FragCoord.xy), 0)).rgb, 1.0); }`,
+  }));
+  decode.frustumCulled = false;
+  const decodeScene = new THREE.Scene();
+  decodeScene.add(decode);
 
   return {
     /**
@@ -96,7 +108,7 @@ export function createMinimap(el) {
      */
     begin(renderer, x, z, span, meshes, scene = null) {
       next?.target.dispose();
-      next = { target: newTarget(), x, z, span, meshes, i: 0 };
+      next = { target: screenTarget(PIXELS, PIXELS, { depthBuffer: true, generateMipmaps: false, minFilter: THREE.NearestFilter }), x, z, span, meshes, i: 0 };
       Object.assign(top, { left: -span / 2, right: span / 2, top: span / 2, bottom: -span / 2 });
       top.updateProjectionMatrix();
       top.position.set(x, 7000, z);
@@ -127,17 +139,21 @@ export function createMinimap(el) {
       batch.children = list;
       const { autoClear } = renderer;
       renderer.autoClear = false;
-      if (from > 0) next.target.texture.generateMipmaps = last; // the levels' storage is made by the first pass
       renderer.setRenderTarget(next.target);
       renderer.render(batch, top);
+      if (last) {
+        drawing.map.value = next.target.texture;
+        renderer.setRenderTarget(target);
+        renderer.render(decodeScene, discCamera);
+      }
       renderer.setRenderTarget(null);
       renderer.autoClear = autoClear;
       batch.children = [];
       list.forEach((o, i) => { o.visible = shown[i]; });
       if (!last) return;
-      target.dispose();
-      ({ target, x: cx, z: cz, span: SPAN } = next);
-      uniforms.map.value = target.texture;
+      next.target.dispose();
+      drawing.map.value = null;
+      ({ x: cx, z: cz, span: SPAN } = next);
       uniforms.ready.value = 1;
       next = null;
     },
