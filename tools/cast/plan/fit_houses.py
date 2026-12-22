@@ -71,7 +71,7 @@ for w in K.get('free', []):
     else: (p, s) = polyline(w['points']); s = s[0]; a, b = p[0], p[-1]; inward = None; t = w.get('thickness', .7)/2; off = [-t, t]
     c = (a+b)/2; hh = heads(a, b, .8, inward) if 'on' in w else tuple(max(filter(None, q), default=None) for q in zip(heads(a, b, .5), heads(b, a, .5)))
     # the wall's head, not a bush on it: at most 0.2 m over the middle height
-    top_ = w.get('top') or (hh[0] and round(min(hh[1], hh[0]+.2), 2)); out['free'].append(dict(name=w['name'], points=[[round(float(v), 3) for v in q] for q in p], offsets=[round(float(v), 2) for v in off], top=top_, seen=s))
+    top_ = w.get('top') or (hh[0] and round(min(hh[1], hh[0]+.2), 2)); out['free'].append(dict(name=w['name'], points=[[round(float(v), 3) for v in q] for q in p], offsets=[round(float(v), 2) for v in off], top=top_, seen=s, **{k: w[k] for k in ('inferred', 'label', 'note') if k in w}))
     print(f"  wall {w['name']:20s} {np.hypot(*(b-a)):5.1f} m, top {top_} of {hh}")
 out['stairs'] = []
 for st in K.get('stairs', []):
@@ -129,6 +129,8 @@ for r in K.get('rocks', []):
 out['boulders'] = []; stone_ = np.zeros_like(clear)
 for b in sorted(K.get('boulders', []), key=lambda b: 'ring' not in b): # single stones first, then what is left
     from rough import surfaces, boulders, scatter
+    if 'stones' in b: # drawn by hand: corners of convex blocks (inferred)
+        out['boulders'].append(dict(name=b['name'], label=b.get('label'), note=b.get('note'), stones=[dict(p=[round(float(v), 2) for q in s for v in q], inferred=True) for s in b['stones']])); print(f"  boulders {b['name']}: {len(b['stones'])} by hand"); continue
     k = lab[int((b['at'][1]-z0)/R*Q), int((b['at'][0]-x0)/R*Q)]; ins = labc == k; fc = next(f for f in F if lab[int((f['at'][1]-z0)/R*Q), int((f['at'][0]-x0)/R*Q)] == k)
     if fc['name'] in ROUGH: gr, sf, _ = ROUGH[fc['name']]
     else: gr = np.full(G.shape, fc['y']) if 'plane' not in fc else fc['plane']['y']+fc['plane']['gx']*(X-fc['plane']['x'])+fc['plane']['gz']*(Z-fc['plane']['z']); sf = surfaces(np.where(ins, G, np.nan))[1]

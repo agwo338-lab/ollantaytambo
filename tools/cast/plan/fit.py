@@ -158,6 +158,7 @@ def pack(p, share, closed=False):
     return dict(points=[[round(float(v), 3) for v in q] for q in p], seen=share, faces=[side(p[i], p[(i+1) % len(p)]) if share[i] else None for i in range(n)])
 out = dict(sector=name, label=K['label'], source=K['source'], ring=pack(ring, rs, True), lines={k: {**pack(*v), **({'batter': (K['batter'][k]+[None]*len(v[0]))[:len(v[0])-1]} if k in K.get('batter', {}) else {})} for k, v in lines.items()}, levels=F)
 out.update({q: K[q] for q in ('evidence', 'basis') if q in K}) # an area the scan does not see
+if K.get('flank'): out['flank'] = K['flank']
 if K.get('slopes'): out['slopes'] = K['slopes'] # the hillside beyond the ring where the scan does not see it (ground.py)
 if K.get('plants'): out['plants'] = K['plants'] # outlines where the scan's ground grid (levels/cast-ground.png) stands on bushes
 for k, (p, s) in [('ring', (ring+[ring[0]], rs)), *lines.items()]:

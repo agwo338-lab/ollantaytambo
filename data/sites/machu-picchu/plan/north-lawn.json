@@ -902,6 +902,17 @@
    [45, -135],
    [30, -152],
    [10, -170]
+  ],
+  [
+   [-38, -182],
+   [-34, -178.5],
+   [-28, -175.5],
+   [-23, -182],
+   [-14, -178],
+   [-10, -174],
+   [-8, -180],
+   [-21, -191],
+   [-33, -191]
   ]
  ],
  "houses": [
@@ -968,7 +979,21 @@
    "pitch": 60
   }
  ],
- "free": [],
+ "free": [
+  {
+   "name": "sacred-rock-plinth",
+   "points": [
+    [-21.76, -186.29],
+    [-14.99, -180.65]
+   ],
+   "offsets": [-1.35, 1.35],
+   "top": 2439.5,
+   "seen": null,
+   "inferred": true,
+   "label": "Plinth of the Sacred Rock",
+   "note": "a low masonry plinth round the rock is published; its height and depth are inferred"
+  }
+ ],
  "stairs": [
   {
    "name": "stair-lane",
@@ -1109,6 +1134,23 @@
     [null, null, null, null, null, null, null, null, null, 2437.53, null, null, null, null, null, null, null, null, null, null, null, null]
    ],
    "note": "a slanting boulder left standing where the terraces meet; the scan's surface"
+  }
+ ],
+ "boulders": [
+  {
+   "name": "sacred-rock",
+   "label": "Sacred Rock",
+   "note": "A thin slab of granite standing on edge. The scan sees 3 m of its crest from behind the houses, from 2441.0 up to 2442.7; its length, foot and flat face to the court are inferred (published: almost three metres high over a plinth, about 7 m long)",
+   "stones": [
+    {
+     "p": [-20.03, 2438.3, -183.67, -15.95, 2438.3, -180.28, -18.41, 2438.3, -184.99, -14.95, 2438.3, -182.11, -19.45, 2441.35, -183.9, -19.12, 2441.23, -184.29, -18.88, 2442.05, -183.49, -18.64, 2441.93, -183.78, -18.09, 2442.4, -182.87, -17.89, 2442.28, -183.11, -17.42, 2442.72, -182.35, -17.26, 2442.6, -182.54, -16.94, 2442.35, -181.91, -16.73, 2442.23, -182.16, -16.3, 2441.2, -181.27, -15.96, 2441.08, -181.68, -15.9, 2440.0, -180.81, -15.41, 2439.88, -181.4],
+     "inferred": true
+    },
+    {
+     "p": [-21.92, 2438.3, -185.31, -18.3, 2438.3, -182.3, -20.46, 2438.3, -186.44, -17.46, 2438.3, -183.94, -21.45, 2439.9, -185.41, -20.94, 2439.78, -186.02, -20.71, 2440.75, -184.89, -20.31, 2440.63, -185.37, -19.77, 2441.1, -184.14, -19.41, 2440.98, -184.57, -18.99, 2441.35, -183.51, -18.66, 2441.23, -183.91, -18.29, 2441.5, -182.95, -17.98, 2441.38, -183.32],
+     "inferred": true
+    }
+   ]
   }
  ],
  "frame": "scene metres: x east, z south of the site's origin (src/shared/config.js), y above sea level"

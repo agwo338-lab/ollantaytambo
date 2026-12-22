@@ -81,17 +81,24 @@ export function loadMeasured() {
     if (!near) raw[k] = G.base + ground.data[k] / 100;
   }
   // What is known of the ground beyond the outline the grid stops at (ground-beyond.json, tools/cast/plan/ground.py):
-  // the scan's thin coverage there in coarse cells, and points set by hand (each a 3 m square).
+  // the scan's thin coverage there in coarse cells, and points set by hand (each a 3 m square). The coarse cells also
+  // stand in inside the outline where the grid has next to nothing (steep rock, seen in single points).
+  let known = [];
   if (existsSync(`${DIR}/ground-beyond.json`)) {
     const B = JSON.parse(readFileSync(`${DIR}/ground-beyond.json`, 'utf8')), v = (i, j) => (i < 0 || j < 0 || i >= B.width || j >= B.height ? null : B.cm[j * B.width + i]);
+    // Cells of measured ground in the 5.5 m square round each cell.
+    const near = new Uint16Array(W * H), row = new Uint16Array(W * H), rn = 5;
+    for (let j = 0; j < H; j++) { let c = 0; for (let i = -rn; i < W; i++) { if (i + rn < W && !Number.isNaN(raw[j * W + i + rn])) c++; if (i - rn - 1 >= 0 && !Number.isNaN(raw[j * W + i - rn - 1])) c--; if (i >= 0) row[j * W + i] = c; } }
+    for (let i = 0; i < W; i++) { let c = 0; for (let j = -rn; j < H; j++) { if (j + rn < H) c += row[(j + rn) * W + i]; if (j - rn - 1 >= 0) c -= row[(j - rn - 1) * W + i]; if (j >= 0) near[j * W + i] = c; } }
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const k = j * W + i;
-      if (rawMask[k] !== MASK.OUT) continue;
+      if (rawMask[k] !== MASK.OUT && (near[k] > 12 || rawMask[k] === MASK.GROUND)) continue;
       const fx = (G.x0 + (i + 0.5) * R - B.x0) / B.res - 0.5, fz = (G.z0 + (j + 0.5) * R - B.z0) / B.res - 0.5, a = Math.floor(fx), b = Math.floor(fz), u = fx - a, w = fz - b;
       const q = [v(a, b), v(a + 1, b), v(a, b + 1), v(a + 1, b + 1)];
       if (q.includes(null)) continue;
       raw[k] = rawAll[k] = B.base + ((q[0] * (1 - u) + q[1] * u) * (1 - w) + (q[2] * (1 - u) + q[3] * u) * w) / 100;
     }
+    known = [...B.points, ...B.flank ?? []];
     for (const [x, z, y] of B.points) for (let d = -3; d < 3; d++) for (let c = -3; c < 3; c++) {
       const i = Math.floor((x - G.x0) / R) + c, j = Math.floor((z - G.z0) / R) + d;
       if (i >= 0 && j >= 0 && i < W && j < H && (rawMask[j * W + i] === MASK.OUT || Number.isNaN(raw[j * W + i]))) raw[j * W + i] = y;
@@ -208,7 +215,8 @@ export function loadMeasured() {
   /**
    * Moves the elevation grid (heights, meta as tools/bake/parts/terrain.mjs
    * reads them) by the measured ground's mean difference from it round each
-   * node (±15 m), where the scan covers a sixth of that; between and round
+   * node (±15 m), where the scan covers a sixth of that, else by the points
+   * set by hand round it (ground-beyond.json); between and round
    * those nodes the difference is spread smoothly (a Laplace fill) to nothing
    * at P.fade metres beyond the outline.
    * @returns {{ heights: Float32Array, nodes, max }}
@@ -235,7 +243,12 @@ export function loadMeasured() {
       if (diffs.length >= (30 / R) ** 2 / 6) {
         diffs.sort((a, b) => a - b);
         off[k] = diffs[diffs.length >> 1]; fixed[k] = 1; nodes++;
+        continue;
       }
+      // Too thinly scanned: the points set by hand within the node's reach, the nearer the heavier.
+      let w = 0, o = 0;
+      for (const [x, z, y] of known) { const u = (1 - Math.abs(x - X) / 20) * (1 - Math.abs(z - Z) / 20); if (Math.abs(x - X) < 20 && Math.abs(z - Z) < 20) { w += u; o += u * (y - bil(x, z)); } }
+      if (w > 0.25) { off[k] = o / w; fixed[k] = 1; nodes++; }
     }
     for (let it = 0; it < 400; it++) {
       for (let r = 1; r < nr - 1; r++) for (let c = 1; c < nc - 1; c++) {
