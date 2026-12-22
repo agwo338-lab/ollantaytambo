@@ -1,0 +1,14 @@
+{
+ "site": "machu-picchu",
+ "note": "The north part of the Main Plaza and the terraces along its east side (third area drawn from the scan)",
+ "views": [
+  {"name": "n-above", "x": -5, "z": -30, "up": 38, "look": [32, -82]},
+  {"name": "n-north-above", "x": 30, "z": -70, "up": 16, "look": [6, -112]},
+  {"name": "n-lawn-east", "x": 12, "z": -62, "up": 1.6, "look": [44, -72], "lookUp": 3},
+  {"name": "n-lawn-north", "x": 14, "z": -72, "up": 1.6, "look": [12, -112], "lookUp": 1.5},
+  {"name": "n-lawn-south", "x": 30, "z": -28, "up": 1.6, "look": [50, -52], "lookUp": 3},
+  {"name": "n-lawn-west", "x": 22, "z": -76, "up": 1.6, "look": [-2, -82], "lookUp": 1.5},
+  {"name": "n-low-wall", "x": 11, "z": -94, "up": 1.6, "look": [22, -101], "lookUp": 1},
+  {"name": "n-terrace", "x": 36, "z": -72, "up": 1.6, "look": [31, -100]}
+ ]
+}
