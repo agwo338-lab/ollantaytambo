@@ -440,6 +440,10 @@ history), **dropped**.
 | MP223 | The terraces and small houses east of the fountain stair and the long terraces (x 112..134, z 60..98) | fountains plan (log 2026-12-22) | open | not yet drawn from the scan |
 | MP224 | The yard behind the parapet of the high wall below the Torreón (about 2433.9 m in the scan) is outside the fountains plan, and the old rules slope it down to about 2432.5 m against the parapet | fountains plan (log 2026-12-22) | open | to be settled when that side is planned |
 | MP225 | The low ridges and the stone box at the south end of the long terraces (x 111..115, z 101..107) and the boulder near 121,98: ancient structures, fallen stone or modern | fountains plan (log 2026-12-22) | open | not drawn |
+| MP320 | West terraces between z 25 and 60: where the walls run in the ground the 2005 scan does not see, and how many treads there are | west-terraces (log 2026-12-22) | open | Built by joining seen stretches with matching head heights (inferred) |
+| MP321 | Stairs or projecting-stone steps between the western flights and at the terraces below the gate | west-terraces (log 2026-12-22) | open | None seen in the scan; two plain stairs inferred |
+| MP322 | Whether the dark slot at x -14, z 95 (between the western flights) is a drain, a stair or a gap in the scan | west-terraces (log 2026-12-22) | open | Left to the hillside |
+| MP323 | Levels and walls of the lower west flights round x -26, z 109 and of the rubble-covered treads round x 2, z 91, where model and scan differ by up to 2.5 m | west-terraces (log 2026-12-22) | open | |
 
 ## Slopes and surface (Urubamba corridor)
 
