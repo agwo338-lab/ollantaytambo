@@ -499,3 +499,13 @@ history), **dropped**.
 | MP235 | The yard and the climb north of the Torreón (x 82..93, z 70..82): the scan sees wall heads and a few points of ground; floor levels and the flight's steps | torreon plan (log 2026-12-22) | open | inferred |
 | MP236 | The roof of the wide house on the south side of the Sacred Plaza (11 x 10 m): slope, and whether it had one span | sacred-plaza plan (log 2026-12-22) | open | gables at 38 degrees, a choice |
 | MP237 | What the two low worked blocks on the Sacred Plaza were for | sacred-plaza plan (log 2026-12-22) | open | built as they stand |
+| MP260 | Plan dimensions of the cave chamber and width of its mouth (scans of Ziółkowski and Kościuk or Gavazzi) | torreon-cave | open | |
+| MP261 | Cave niches measured; whether there are four | torreon-cave | open | |
+| MP262 | Whether Müller 1929 or Erdis's 1912 drawings record the chamber | torreon-cave | open | |
+| MP263 | Level of the court before the cave mouth and its link to the stair | torreon-cave | open | |
+| MP264 | Whether water ran into the cave in Inca times | torreon-cave | open | |
+| MP265 | Whether the cave mouth had a door or screen | torreon-cave | open | |
+| MP266 | What Bingham 1930 says was found on or under the cave floor | torreon-cave | open | |
+| MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | |
+| MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
+| MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
