@@ -501,3 +501,13 @@ history), **dropped**.
 | MP237 | What the two low worked blocks on the Sacred Plaza were for | sacred-plaza plan (log 2026-12-22) | open | built as they stand |
 | MP238 | The strip of shadow at the inner (west) ends of the plaza-side terraces on the Intihuatana hill (x -23..-21, z -70..-60): a stair up the hill between its two flights of terraces, or a wall | intihuatana plan (log 2026-12-22) | open | closed with walls, inferred |
 | MP239 | The small building on the south corner of the Intihuatana's enclosure (three walls standing to 2,463-2,463.7 m, windows): its floor, its fourth side and its roof | intihuatana plan (log 2026-12-22) | open | built as three walls without windows or roof |
+| MP260 | Plan dimensions of the cave chamber and width of its mouth (scans of Ziółkowski and Kościuk or Gavazzi) | torreon-cave | open | |
+| MP261 | Cave niches measured; whether there are four | torreon-cave | open | |
+| MP262 | Whether Müller 1929 or Erdis's 1912 drawings record the chamber | torreon-cave | open | |
+| MP263 | Level of the court before the cave mouth and its link to the stair | torreon-cave | open | |
+| MP264 | Whether water ran into the cave in Inca times | torreon-cave | open | |
+| MP265 | Whether the cave mouth had a door or screen | torreon-cave | open | |
+| MP266 | What Bingham 1930 says was found on or under the cave floor | torreon-cave | open | |
+| MP267 | Number, positions and sizes of the pegs in the cave | torreon-cave | open | |
+| MP268 | Cave floor: rock or fill; which sill blocks before the mouth are in place | torreon-cave | open | |
+| MP269 | Commons views of the cave not searched (rate-limited) | torreon-cave | open | |
