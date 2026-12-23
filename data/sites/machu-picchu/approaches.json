@@ -1,0 +1,6 @@
+{
+ "note": "The two outworks on Machu Picchu's approaches (tools/bake/approaches.mjs, tools/bake/parts/approaches.mjs). Positions in scene x, z.",
+ "bridge": {
+  "cliff": { "line": [[110, 723, 2561], [129, 747, 2566], [152, 774, 2577], [172, 798, 2588], [183, 815, 2596], [192, 829, 2597], [204, 848, 2598], [222, 874, 2602]], "side": -1, "up": [12, 5, 60], "down": [14, 6, 110], "ends": 25 }
+ }
+}

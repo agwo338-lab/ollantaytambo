@@ -29,6 +29,7 @@ import { llaqtaYards } from '../parts/llaqta-yards.mjs';
 import { llaqtaWorks } from '../parts/llaqta-works.mjs';
 import { llaqtaWater } from '../parts/llaqta-water.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
+import { cliff, ledgeBox, loadApproaches } from '../approaches.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the works: the archaeological site's in OpenStreetMap
@@ -220,12 +221,13 @@ export function siteParts({ LOD, only = null }) {
       console.log(`Terrain: moved onto the scan's ground round the llaqta (${nodes} nodes measured, up to ${max.toFixed(1)} m)`);
       return heights;
     },
-    // The peaks' surface finer than the 30 m grid carries.
+    // The peaks' surface finer than the 30 m grid carries, and the cliff at the Inca Bridge, which it smooths away.
     shape: (g) => {
-      if (!peaks) return g;
-      const { detail, box: pb } = peaks;
-      const inside = (x, z) => x > pb.x0 && x < pb.x1 && z > pb.z0 && z < pb.z1;
-      const heightAt = (x, z) => g.heightAt(x, z) + (inside(x, z) ? detail(x, z) : 0);
+      const lifts = [...(peaks ? [{ box: peaks.box, lift: peaks.detail }] : []), ...(T2 ? [cliff(loadApproaches().bridge.cliff, g.heightAt)] : [])];
+      if (!lifts.length) return g;
+      const within = ({ box: b }, x, z) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
+      const inside = (x, z) => lifts.some((l) => within(l, x, z));
+      const heightAt = (x, z) => { let h = g.heightAt(x, z); for (const l of lifts) if (within(l, x, z)) h += l.lift(x, z); return h; };
       const normalAt = (x, z) => {
         if (!inside(x, z)) return g.normalAt(x, z);
         const e = 1.5;
@@ -239,7 +241,7 @@ export function siteParts({ LOD, only = null }) {
     // The llaqta keeps the measured surface, free of sub-grid relief, for
     // the terraces and platforms to come; so does the ground 20 m round it,
     // and the peaks' surface where the scan sees it.
-    keep: () => [{ out: outside }, ...(peaks ? [peaks.box] : [])],
+    keep: () => [{ out: outside }, ...(peaks ? [peaks.box] : []), ...(T2 ? [ledgeBox(loadApproaches().bridge.cliff)] : [])],
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
   if (only === 'ground') return { nat: loadTerrain().ground.heightAt };

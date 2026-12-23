@@ -193,7 +193,12 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   // Distance from the patch's edge, outside it (cells seeded at their centres, less half a cell).
   const holeGrid = distanceGrid(holeBox, 2.5, (mark) => { for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (patchMask[r * hx + c]) for (const a of [0.17, 0.5, 0.83]) for (const b of [0.17, 0.5, 0.83]) mark(HB.x0 + (c + a) * HC, HB.z0 + (r + b) * HC); });
   const patchDist = (x, z) => (inPatch(x, z) ? 0 : inBox(holeBox, x, z) ? Math.max(0.01, holeGrid(x, z)) : 1e9);
-  const roadDist = distanceGrid(TB, 4, (mark) => { for (const r of plan.roads) for (let s = 0; s <= r.L; s += 1) { const q = r.xz(s); mark(q.x, q.z); } });
+  // (The outworks beside the roads, `roads.open` [{ x, z, r }], count as road: fine ground, and no forest on them.)
+  const open = roads.open ?? [];
+  const roadDist = distanceGrid(TB, 4, (mark) => {
+    for (const r of plan.roads) for (let s = 0; s <= r.L; s += 1) { const q = r.xz(s); mark(q.x, q.z); }
+    for (const o of open) for (let a = -o.r; a <= o.r; a += 2) for (let b = -o.r; b <= o.r; b += 2) if (Math.hypot(a, b) <= o.r) mark(o.x + a, o.z + b);
+  });
   // --- The ground: H(x, z) ---------------------------------------------------
   // The roads' levels; at the tile's edge let out into the hillside, whose heights the corridor's mesh meets there.
   const designed = (x, z) => {
@@ -289,6 +294,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
       idx.add(q.x, q.z, [s, q.x, q.z, o.x, o.z, level(s), tr(s), upAt(s), pieceAt(s).type === 'stair' ? 1 : 0, r.walls[1](s) ? 1 : 0, r.walls[-1](s) ? 1 : 0, r.inGap(s) ? 1 : 0, r.rock(s)]);
     }
   });
+  for (const o of open) for (let a = -o.r; a <= o.r; a += 8) for (let b = -o.r; b <= o.r; b += 8) idx.add(o.x + a, o.z + b, [o.x, o.z, o.r, ...(o.key ?? [])]);
   // (Of the llaqta's patch: whether the works reach the cell, its ground and distance from them at nine points.)
   for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (patchMask[r * hx + c]) {
     const x = HB.x0 + c * HC, z = HB.z0 + r * HC, at = [0.1, 0.5, 0.9].flatMap((a) => [0.1, 0.5, 0.9].map((b) => [x + a * HC, z + b * HC]));
