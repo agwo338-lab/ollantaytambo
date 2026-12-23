@@ -32,6 +32,7 @@ a:hover { text-decoration-thickness: 2px; }
 #landmarks { position: fixed; inset: 0; overflow: hidden; }
 #landmarks .landmark { position: absolute; left: 0; top: 0; padding-bottom: 9px; font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity .4s; will-change: transform; }
 #landmarks .landmark::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 7px; background: #fff; box-shadow: 0 0 2px #000a; }
+#landmarks .landmark.aimed::before { content: 'E'; margin-right: 6px; padding: 0 5px; border: 1px solid currentColor; font-size: 11px; }
 #minimap { position: fixed; right: 18px; top: 16px; width: 168px; pointer-events: none; }
 #minimap canvas { width: 168px; height: 168px; border-radius: 50%; }
 #minimap .heading { margin-top: 4px; text-align: center; font-size: 14px; }

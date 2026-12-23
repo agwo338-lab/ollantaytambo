@@ -7,7 +7,10 @@
 // and every member's terrain load at the start; a member's other groups
 // (town, vegetation, life) load, one group at a time, when the camera comes
 // within LOAD_WITHIN of the member's near region, and are disposed of when
-// it is beyond UNLOAD_BEYOND; the roads by the distance from its tile, and
+// it is beyond UNLOAD_BEYOND (measured from the ground up as well: from high
+// over a town nothing of it is loaded). In place of what is not loaded, and of
+// what is far, one small file a scene stands in, which stays (`far`,
+// tools/bake/far.mjs). The roads go by the distance from its tile, and
 // the corridor's while the camera is near the land between the tiles. Each scene keeps its own feature table,
 // lighting and materials; vertices stay in their scene's own coordinates and
 // three.js places them.
@@ -34,11 +37,13 @@ const earth = values(EARTH);
 /** Drop below the camera's horizontal plane per m² of horizontal distance (refraction included). */
 export const CURVATURE = (1 - earth.refraction) / (2 * earth.radius);
 
-const LOAD_WITHIN = 3000; // m from a site's near region
+const LOAD_WITHIN = 2200; // m from a site's near region: its far shapes give way at 1 km (tools/bake/far.mjs)
 // Coming fast, it starts so many seconds of flight ahead, at most at LOAD_MOST.
 const LOAD_AHEAD = 12;
 const LOAD_MOST = 8000;
-const UNLOAD_BEYOND = 6000;
+const UNLOAD_BEYOND = 5000;
+// The groups that every scene keeps once loaded.
+const STAYS = new Set(['terrain', 'far']);
 // Once the camera is this far outside every site (m), the files of the others
 // are fetched, so that they are at hand when their turn comes.
 const FETCH_OUTSIDE = 400;
@@ -93,7 +98,11 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
   const loaded = await Promise.all(ids.map((id) => manifestOf(id)?.() ?? null));
   if (!loaded[ids.indexOf(SITE.id)]) throw new Error(`No bake for site ${SITE.id}: run npm run bake`);
   const records = new Map();
-  const tiles = new Map(); // `${scene}/${group}/${part}/${tile}` -> { levels, centre, radius, cull }
+  const tiles = new Map(); // `${scene}/${group}/${part}/${tile}` -> { levels, centre, radius, cull, box, cell? }
+  // What stands in for some tiles from afar: a town's far shapes, or a block of
+  // the land's tiles in one mesh. The viewer draws the one or the others.
+  const cells = new Map(); // `${scene}/${cell}` -> { tiles: Set, by: the tile that stands in, or null, far, on, off }
+  const cellOf = (key) => cells.get(key) ?? cells.set(key, { tiles: new Set(), by: null, far: Infinity, on: false, off: false }).get(key);
   const colliders = [], solids = [], pickables = [];
   // What the land hides (src/render/horizon.js), from every scene's terrain.
   const horizon = createHorizon(REGION ? regionBox(REGION) : { x0: -SITE.extent / 2, x1: SITE.extent / 2, z0: -SITE.extent / 2, z1: SITE.extent / 2 }, CURVATURE);
@@ -238,23 +247,26 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
         const centre = s.center.clone().applyMatrix4(o.matrixWorld);
         o.geometry.computeBoundingBox();
         bounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-        tiles.set(id, (t = { levels: [], centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity,
-          box: { x0: bounds.min.x, x1: bounds.max.x, z0: bounds.min.z, z1: bounds.max.z, top: bounds.max.y } }));
+        tiles.set(id, (t = { levels: [], bytes: 0, centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity,
+          box: { x0: bounds.min.x, x1: bounds.max.x, z0: bounds.min.z, z1: bounds.max.z, top: bounds.max.y, foot: bounds.min.y } }));
         entry.tiles.push(id);
+        const { cell, stands } = o.userData;
+        if (cell) (t.cell = cellOf(`${rec.id}/${cell}`)).tiles.add(t);
+        if (stands) { t.stands = cellOf(`${rec.id}/${stands}`); Object.assign(t.stands, { by: t, far: o.userData.far }); }
       }
-      t.levels[lod] = { o, far };
+      t.levels[lod] = { o, far: lod ? far : 0 };
       o.userData.at = t.centre; // the draw order goes by it (src/main.js)
-      if (lod === 0 && group === 'terrain' && o.userData.collide === 'ground') addToHorizon(o, t.box);
+      if (lod === 0 && group === 'terrain' && !o.userData.stands && o.userData.collide === 'ground') addToHorizon(o, t.box);
       if (streamed) {
         o.visible = false;
-        if (!t.pending) { t.pending = true; t.bytes = 0; held.push(t); }
-        for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) {
-          // Simplified levels share the tile's vertex attributes: count each array once.
-          if (a?.array && !counted.has(a.array)) { counted.add(a.array); t.bytes += a.array.byteLength; }
-        }
+        if (!t.pending) { t.pending = true; held.push(t); }
+      }
+      for (const a of [...Object.values(o.geometry.attributes), o.geometry.index]) {
+        // Simplified levels share the tile's vertex attributes: count each array once.
+        if (a?.array && !counted.has(a.array)) { counted.add(a.array); t.bytes += a.array.byteLength; }
       }
       // Simplified levels are only drawn; collision and picking use the tile.
-      if (lod > 0) continue;
+      if (lod > 0 || o.userData.stands) continue;
       const collide = o.userData.collide;
       const distance = distanceTo(t.box, eye.x, eye.z);
       world.trees++;
@@ -316,7 +328,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
   // The files of a site the camera may be on its way to.
   function fetchAhead(rec) {
     for (const [name, entry] of rec.groups) {
-      if (name === 'terrain' || entry.state !== 'idle' || entry.bytes || queue.some((q) => q.rec === rec && q.name === name)) continue;
+      if (STAYS.has(name) || entry.state !== 'idle' || entry.bytes || queue.some((q) => q.rec === rec && q.name === name)) continue;
       fetchGroup(entry);
     }
   }
@@ -333,7 +345,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
     const goneTiles = new Set(entry.tiles.map((id) => tiles.get(id)));
     const goneMaps = new Set(entry.own.map((key) => rec.materials.get(key)?.uniforms.sunMap.value));
     world.pending = world.pending.filter((t) => !goneTiles.has(t) && !goneMaps.has(t.texture));
-    for (const id of entry.tiles) tiles.delete(id);
+    for (const id of entry.tiles) { const t = tiles.get(id); t.cell?.tiles.delete(t); tiles.delete(id); }
     for (const o of entry.meshes) { o.userData.gone = true; o.geometry.boundsTree = null; released.push(o.geometry); }
     // Materials made for this group's parts, with their shadow textures.
     for (const key of entry.own) {
@@ -352,9 +364,15 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
   // region, or, where the group reaches over the whole tile (the roads,
   // `wide`), from the tile; the corridor's from the land between the sites, and from
   // the stops that stand there (`box`).
+  // Its height over what the group holds counts too. The far shapes come before what they stand in for.
+  // On a flight to a place (`goal`) the place counts like the camera's own.
   const away = (rec, name) => {
     const def = rec.groups.get(name)?.def;
-    return def?.box ? distanceTo(def.box, eye.x, eye.z) : def?.wide && rec.site ? rec.reach : rec.distance;
+    if (name === 'far') return rec.distance / 2;
+    const from = (p) => Math.hypot(distanceTo(def?.box ?? (def?.wide && rec.site ? rec.tile : rec.near), p.x, p.z), Math.max(0, p.y - (def?.top ?? Infinity)));
+    const between = rec === corridor && !def?.box; // the land between the sites is no box: its distance is known for the camera only
+    const here = between ? Math.hypot(rec.distance, Math.max(0, eye.y - (def?.top ?? Infinity))) : from(eye);
+    return goal && !between ? Math.min(here, from(goal)) : here;
   };
   // Streaming: one group at a time, nearest site first; the next one's file is fetched meanwhile.
   const queue = [];
@@ -366,7 +384,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
       while (queue.length) {
         queue.sort((a, b) => away(a.rec, a.name) - away(b.rec, b.name));
         const { rec, name } = queue.shift();
-        if (name !== 'terrain' && away(rec, name) > UNLOAD_BEYOND && rec !== home) continue;
+        if (!STAYS.has(name) && away(rec, name) > UNLOAD_BEYOND && rec !== home) continue;
         const loading = loadGroup(rec, name), after = queue[0];
         if (after) { const entry = after.rec.groups.get(after.name); if (entry.state === 'idle' && !entry.bytes) fetchGroup(entry); }
         await loading;
@@ -381,11 +399,12 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
   const distanceTo = (b, x, z) => (b ? Math.hypot(Math.max(0, b.x0 - x, x - b.x1), Math.max(0, b.z0 - z, z - b.z1)) : Infinity);
   const sites = [...records.values()].filter((r) => r.site);
   const corridor = REGION ? records.get(REGION.id) ?? null : null;
-  const eye = { x: 0, z: 0 }; // where the camera was last known to be
+  const eye = { x: 0, y: 0, z: 0 }; // where the camera was last known to be
+  let goal = null; // where a flight is about to end
   const footing = []; // bounds trees round the starting point, during the first load
 
   world = {
-    records, tiles, colliders, solids, pickables, home, corridor, horizon,
+    records, tiles, cells, colliders, solids, pickables, home, corridor, horizon,
     /** Set when groups come or go (the minimap redraws). */
     changed: false,
     /** Streamed tiles held back until the viewer lets them be drawn (`pending`, `bytes`), after their group's shadow textures ({ texture, bytes }). */
@@ -407,7 +426,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
         ...(corridor ? corridor.info.groups.filter((g) => g.required).map((g) => [corridor, g]) : [])];
       const total = first.reduce((s, [, g]) => s + g.bytes, 0);
       const got = first.map(() => 0);
-      Object.assign(eye, { x: p.x, z: p.z });
+      Object.assign(eye, { x: p.x, y: 0, z: p.z });
       const files = first.map(([rec, g], i) => fetchGroup(rec.groups.get(g.name), (n) => { got[i] = n; progress(got.reduce((s, x) => s + x) / total); }));
       // The line is free again before the last of them is set up: on to the home site's next group.
       const next = home.info.groups.find((g) => !g.required);
@@ -420,18 +439,20 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
       await ground;
       // Near things first (the queue goes by distance), and every member's terrain.
       world.update(p);
-      for (const rec of sites) if (rec.groups.has('terrain')) enqueue(rec, 'terrain');
+      for (const name of STAYS) for (const rec of records.values()) enqueue(rec, name);
     },
 
     /**
      * Streaming and the active site, for the camera at `p` (null: as last
      * time) moving at `speed` m/s: fast, the next site starts to load earlier.
+     * `ahead`: the point { x, y, z } a flight is about to end at, or null.
      */
-    update(p, speed = 0) {
-      const within = Math.min(LOAD_MOST, Math.max(LOAD_WITHIN, speed * LOAD_AHEAD)), beyond = Math.max(UNLOAD_BEYOND, within + 2000);
+    update(p, speed = 0, ahead = null) {
+      goal = ahead;
+      const within = Math.min(LOAD_MOST, Math.max(LOAD_WITHIN, speed * LOAD_AHEAD)), beyond = Math.max(UNLOAD_BEYOND, within + 1500);
       const outside = sites.every((r) => r.distance > FETCH_OUTSIDE);
       if (p) {
-        eye.x = p.x; eye.z = p.z;
+        eye.x = p.x; eye.y = p.y ?? 0; eye.z = p.z;
         for (const rec of sites) rec.distance = distanceTo(rec.near, p.x, p.z);
         let best = null, bestD = Infinity;
         for (const rec of sites) {
@@ -444,7 +465,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
       for (const rec of corridor ? [...sites, corridor] : sites) {
         for (const [name, entry] of rec.groups) {
           if (!REGION) { enqueue(rec, name); continue; } // a lone site: everything, once
-          if (name === 'terrain') continue; // members' terrain stays
+          if (STAYS.has(name)) continue;
           if (away(rec, name) < within) enqueue(rec, name);
           else if (away(rec, name) > beyond && entry.state === 'loaded') unloadGroup(rec, name);
         }

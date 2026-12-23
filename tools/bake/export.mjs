@@ -18,6 +18,7 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMaterialsUnlit, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { SITE } from '../../src/shared/config.js';
+import { cellOfTile, FAR } from './far.mjs';
 
 const DEFAULT_TILE = 100; // m
 
@@ -168,13 +169,16 @@ function simplifyNear(t, { error, light, albedo = light * 2 }, lockBorder) {
   return MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, 6, w, null, 0, error, flags)[0];
 }
 
+/** A block's mesh (`block`, writeScene): simplified as a level is, its edge kept so that it meets the tiles beside it. */
+const blockMesh = (t, error) => (error ? lodLevels(t, [{ far: 1, error, any: true }], true)[0]?.index : null) ?? Uint32Array.from(t.index);
+
 /**
  * Simplified index buffers for a tile: one per level { far, error } (error in
  * metres), skipped when a level saves less than three tenths of the triangles
  * of the one before. Albedo and irradiance weigh in, so shadow edges and colour
  * boundaries hold. A level with `light` is one for close views (simplifyNear).
  */
-function lodLevels(t, levels, lockBorder) {
+function lodLevels(t, levels, lockBorder, lock = null) {
   const n = t.positions.length / 3;
   const weights = { COLOR_0: 0.3, _IRRADIANCE: 0.15 };
   const names = Object.keys(weights).filter((k) => t.attributes[k]);
@@ -200,10 +204,10 @@ function lodLevels(t, levels, lockBorder) {
   for (const level of levels) {
     const { far, error } = level;
     if (far === 0) continue; // the tile itself (writeScene)
-    const flags = ['ErrorAbsolute', 'Prune', ...(lockBorder ? ['LockBorder'] : [])];
+    const flags = ['ErrorAbsolute', 'Prune', ...(lockBorder ? ['LockBorder'] : []), ...(level.permissive ? ['Permissive'] : [])];
     const index = level.light ? simplifyNear(t, level, lockBorder)
-      : MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, stride, w, null, 0, error, flags)[0];
-    if (index.length > last * 0.7 || index.length === 0) continue;
+      : MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, stride, w, lock, 0, error, flags)[0];
+    if ((index.length > last * 0.7 && !level.any) || index.length === 0) continue;
     out.push({ far, index });
     last = index.length;
   }
@@ -227,7 +231,16 @@ function lodLevels(t, levels, lockBorder) {
  *   lod: [{ far, error }] simplified levels, drawn beyond `far` metres from
  *   the tile's bounds; error is the simplifier's bound in metres. With
  *   `light`, a level for close views (simplifyNear); one at far 0 replaces
- *   the tile's own mesh, whose unused vertices go.
+ *   the tile's own mesh, whose unused vertices go. With `permissive`, corners
+ *   may close over a seam between two colours (tools/bake/far.mjs).
+ *   block: { size, far, error, lod?, step?, own? } — besides its tiles, the part once more in
+ *   blocks of `size` metres (a multiple of the tile), one mesh each, which the
+ *   viewer draws in place of the block's tiles beyond `far`: fewer draws.
+ *   With `own` they are left out here, and come with `only: group`, where the
+ *   part is given again for them alone (the file of the far shapes).
+ *   far: the far shapes (farOf) that stand in for the part's tiles in the same way.
+ *   lock: 1 for vertices the simplified levels may not move. Each tile's extras name what stands
+ *   in for it (`cell`), and that names itself (`stands`).
  */
 export async function writeScene(file, parts, extras) {
   // file: path of the .glb to write.
@@ -256,20 +269,26 @@ export async function writeScene(file, parts, extras) {
         .setBaseColorTexture(texture);
     }
     const step = part.step ?? [DEFAULT_STEP, DEFAULT_STEP, DEFAULT_STEP];
-    const tiles = tileMesh(g.attributes.position.array, part.attributes, g.index.array, part.tile ?? DEFAULT_TILE);
+    const size = part.tile ?? DEFAULT_TILE, { block = null, far = null } = part, ownCell = block ? `${part.only ?? extras.group}/${part.name}` : far, cell = block?.size ?? (far ? FAR.cell : null);
+    const tiles = part.only ? [] : tileMesh(g.attributes.position.array, part.lock ? { ...part.attributes, lock: part.lock } : part.attributes, g.index.array, size);
+    if (block && !block.own === !part.only) tiles.push(...tileMesh(g.attributes.position.array, part.attributes, g.index.array, block.size).map((t) => ({ ...t, block })));
     for (const raw of tiles) {
       // The tile's own mesh, less what no one can see (far 0). Where little
       // would be left, its things are no larger than the error: they stay whole.
       const base = part.lod?.find((l) => l.far === 0), whole = Uint32Array.from(raw.index);
-      const less = base ? simplifyNear({ ...raw, index: whole }, base, part.collide === 'ground') : whole;
-      const t = reorderTile({ ...raw, index: less.length < whole.length / 4 ? whole : less });
+      const less = raw.block ? blockMesh(raw, raw.block.error) : base ? simplifyNear({ ...raw, index: whole }, base, part.collide === 'ground') : whole;
+      const t = reorderTile({ ...raw, index: !raw.block && less.length < whole.length / 4 ? whole : less });
+      const lock = t.attributes.lock ?? null;
+      delete t.attributes.lock;
       const extras = {
-        collide: part.collide || false, part: part.name, tile: t.key, label: part.label ?? part.name, article: part.article ?? null,
+        collide: part.collide && !raw.block ? part.collide : false, part: part.name, tile: t.key, label: part.label ?? part.name, article: part.article ?? null,
         evidence: part.evidence ?? null, sunMap: part.sunMap?.bounds ?? null, sunTexel: part.sunMap?.texel ?? null, surface: part.surface ?? null,
         ...(part.decal ? { decal: true } : {}),
+        ...(raw.block ? { tile: `block ${t.key}`, far: raw.block.far, stands: `${ownCell}/${t.key}` } : cell ? { cell: `${ownCell}/${cellOfTile(t.key, size, cell)}` } : {}),
+        ...(part.extras ?? {}),
       };
-      const node = doc.createNode(`${part.name}:${t.key}`).setExtras(extras);
-      const q = quantize(t.positions, step);
+      const node = doc.createNode(`${part.name}:${extras.tile}`).setExtras(extras);
+      const grid = raw.block?.step ?? step, q = quantize(t.positions, grid);
       const position = doc.createAccessor().setType('VEC3').setBuffer(buffer);
       if (q) {
         position.setArray(q.array);
@@ -295,9 +314,9 @@ export async function writeScene(file, parts, extras) {
       stats.tiles++;
       stats.triangles += t.index.length / 3;
       // Simplified levels share the tile's vertex buffers.
-      const levels = part.lod ? lodLevels(t, part.lod, part.collide === 'ground') : [];
+      const lod = raw.block ? raw.block.lod : part.lod, levels = lod ? lodLevels(t, lod, part.collide === 'ground' || !!raw.block, lock) : [];
       levels.forEach(({ far, index }, i) => {
-        const lodNode = doc.createNode(`${part.name}:${t.key}:lod${i + 1}`)
+        const lodNode = doc.createNode(`${part.name}:${extras.tile}:lod${i + 1}`)
           .setExtras({ ...extras, collide: false, lod: i + 1, far });
         if (q) lodNode.setTranslation(q.translation).setScale(q.scale);
         const lodPrim = doc.createPrimitive().setMaterial(partMaterial);

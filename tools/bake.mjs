@@ -30,10 +30,12 @@ import { Worker } from 'node:worker_threads';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
+import { MeshoptSimplifier } from 'meshoptimizer';
 import { bakeDir, IS_REGION, MOMENTS, regionBox, SITE, SITE_IDS, TERRAIN_V2 } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { inputHash } from './bake/cache.mjs';
 import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
+import { farOf, farParts } from './bake/far.mjs';
 import { encodeGreyPng } from './bake/png.mjs';
 import { EMPTY, shadowField } from './bake/shadowfield.mjs';
 import { buildAtlas } from './bake/atlas.mjs';
@@ -905,6 +907,15 @@ async function bakeMoment(MOMENT) {
     }
     return out;
   };
+  /** Each textured vertex's place on its part's shadow texture, in texels. */
+  const texels = (pi, t) => {
+    const pos = parts[pi].geometry.attributes.position.array, uv = atlases[pi]?.uv, flags = textured[pi], out = new Float32Array(flags.length * 2);
+    for (let i = 0; i < flags.length; i++) {
+      if (flags[i] === 2) { out[i * 2] = uv[i * 2]; out[i * 2 + 1] = uv[i * 2 + 1]; }
+      else if (flags[i]) { out[i * 2] = (pos[i * 3] - t.block.x0) / t.block.texel; out[i * 2 + 1] = (pos[i * 3 + 2] - t.block.z0) / t.block.texel; }
+    }
+    return out;
+  };
   // A part with an atlas stores each textured vertex's texture coordinates
   // (_SUNUV); a top-down texture alone is addressed by x/z (bounds).
   const sunMaps = parts.map((p, pi) => {
@@ -913,14 +924,8 @@ async function bakeMoment(MOMENT) {
     const t = textures[ti];
     const png = encodeGreyPng(light.maps[ti], t.width, t.height);
     if (!atlases[pi]) return { png, bounds: [t.block.x0, t.block.z0, t.width * t.block.texel, t.height * t.block.texel] };
-    const pos = p.geometry.attributes.position.array, uv = atlases[pi].uv, flags = textured[pi];
-    const out = new Uint16Array(flags.length * 2);
-    for (let i = 0; i < flags.length; i++) {
-      let u = 0, v = 0;
-      if (flags[i] === 2) { u = uv[i * 2]; v = uv[i * 2 + 1]; }
-      else if (flags[i] === 1) { u = (pos[i * 3] - t.block.x0) / t.block.texel; v = (pos[i * 3 + 2] - t.block.z0) / t.block.texel; }
-      out[i * 2] = u16(u / t.width); out[i * 2 + 1] = u16(v / t.height);
-    }
+    const at = texels(pi, t), out = new Uint16Array(at.length);
+    for (let i = 0; i < at.length; i += 2) { out[i] = u16(at[i] / t.width); out[i + 1] = u16(at[i + 1] / t.height); }
     return { png, bounds: 'uv', uv: out, texel: p.atlas.texel };
   });
 
@@ -948,11 +953,18 @@ async function bakeMoment(MOMENT) {
   }) : null;
 
   const files = [];
+  await MeshoptSimplifier.ready;
+  const far = [], lone = []; // the far shapes, and the parts whose blocks go with them
   for (const group of GROUPS) {
     const file = `${DIR_ID}/${MOMENT.id}/${group.name}.glb`;
     const members = parts.map((p, pi) => ({ p, pi })).filter(({ p }) => p.group === group.name);
+    const given = members.filter(({ p }) => farOf(p)).map(({ p, pi }) => {
+      const m = sunMaps[pi], t = m && textures.find((q) => q.pi === pi), sun = Float32Array.from(irradiance[pi].a, (a, i) => (textured[pi]?.[i] ? a : 0));
+      return { part: p, rgb: irradiance[pi].rgb, sun, uv: m ? texels(pi, t) : null, map: t ? light.maps[textures.indexOf(t)] : null, width: t?.width, height: t?.height, feature: vertexFeatures[pi] };
+    });
+    for (const name of new Set(given.map((g) => farOf(g.part)))) far.push(...farParts(given, { name, sunRadiance, exposure: LIGHTING.exposure }));
     if (!members.length) continue; // a site without this group (Machu Picchu has no town yet)
-    const stats = await writeScene(`baked/${file}`, members.map(({ p, pi }) => ({
+    const written = members.map(({ p, pi }) => ({
       ...p,
       attributes: {
         COLOR_0: p.surface === 'land' ? packLand(p.geometry.attributes.normal.array, irradiance[pi]) : packAlbedo(p.albedo, irradiance[pi]), _IRRADIANCE: packIrradiance(irradiance[pi]),
@@ -975,14 +987,33 @@ async function bakeMoment(MOMENT) {
         ...(p.slope ? { _SLOPE: Uint16Array.from(p.slope, (v, i) => u16(i % 4 < 2 ? v * 0.5 + 0.5 : i % 4 === 3 ? v / 64 : v)) } : {}),
       },
       sunMap: sunMaps[pi],
-    })), { moment: MOMENT.id, group: group.name });
+      far: farOf(p),
+    }));
+    lone.push(...written.filter((p) => p.block?.own).map((p) => ({ ...p, only: group.name })));
+    const stats = await writeScene(`baked/${file}`, written, { moment: MOMENT.id, group: group.name });
     const size = statSync(`baked/${file}`).size;
     console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles, ${stats.triangles} triangles`
       + (stats.lodTriangles ? ` (+${stats.lodTriangles} in simplified levels)` : '') + (stats.floatTiles ? ` (${stats.floatTiles} unquantized)` : ''));
     // What stands in a region between its sites loads by the distance from it.
     const box = IS_REGION && group.name === 'town' ? new THREE.Box3() : null;
     for (const { p } of box ? members : []) box.union(new THREE.Box3().setFromBufferAttribute(p.geometry.attributes.position));
-    files.push({ name: group.name, file, required: group.required && !box, ...(group.wide ? { wide: true } : {}), ...(box ? { box: { x0: Math.floor(box.min.x), x1: Math.ceil(box.max.x), z0: Math.floor(box.min.z), z1: Math.ceil(box.max.z) } } : {}), bytes: size });
+    // How high it reaches: from far over it, it need not be loaded (src/world.js).
+    const top = group.name === 'terrain' ? null : Math.ceil(members.reduce((m, { p }) => { const a = p.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) if (a[i] > m) m = a[i]; return m; }, -Infinity));
+    files.push({ name: group.name, file, ...(top === null ? {} : { top }), required: group.required && !box, ...(group.wide ? { wide: true } : {}), ...(box ? { box: { x0: Math.floor(box.min.x), x1: Math.ceil(box.max.x), z0: Math.floor(box.min.z), z1: Math.ceil(box.max.z) } } : {}), bytes: size });
+  }
+  // What stands in for the towns and the stops from afar, in one small file that stays (bake/far.mjs).
+  if (far.length || lone.length) {
+    const file = `${DIR_ID}/${MOMENT.id}/far.glb`;
+    const stats = await writeScene(`baked/${file}`, [...far.map((p) => ({
+      ...p,
+      attributes: {
+        COLOR_0: packAlbedo(p.albedo, { a: new Float32Array(p.feature.length) }), _IRRADIANCE: packIrradiance({ rgb: p.light }),
+        _FEATURE: { array: p.feature, normalized: false },
+      },
+    })), ...lone], { moment: MOMENT.id, group: 'far' });
+    const size = statSync(`baked/${file}`).size;
+    files.push({ name: 'far', file, required: false, bytes: size });
+    console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} cells, ${stats.triangles} triangles (+${stats.lodTriangles} in simplified levels)`);
   }
   return {
     id: MOMENT.id,

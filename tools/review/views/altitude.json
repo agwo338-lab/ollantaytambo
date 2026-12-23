@@ -1,0 +1,17 @@
+{
+ "note": "From high up and between the places: over Machu Picchu, half-way and over Ollantaytambo at 600, 2,000 and 5,000 m above the ground (the ceiling of flight is 9,000 m above the sea), one straight down and one along the whole valley; what a frame costs there (cost.mjs)",
+ "site": "ollantaytambo",
+ "views": [
+  {"name": "mp-600", "x": -30044.0, "z": -10119.0, "up": 600, "look": [-30584, -10479], "fov": 70},
+  {"name": "mp-2000", "x": -28784.0, "z": -9279.0, "up": 2000, "look": [-30584, -10479], "fov": 70},
+  {"name": "mp-5000", "x": -26084.0, "z": -7479.0, "up": 5000, "look": [-30584, -10479], "fov": 70},
+  {"name": "mid-600", "x": -15460.0, "z": -3140.0, "up": 600, "look": [-19000, -3500], "fov": 70},
+  {"name": "mid-2000", "x": -14200.0, "z": -2300.0, "up": 2000, "look": [-19000, -3500], "fov": 70},
+  {"name": "mid-5000", "x": -11500.0, "z": -500.0, "up": 5000, "look": [-19000, -3500], "fov": 70},
+  {"name": "ol-600", "x": -540.0, "z": 360.0, "up": 600, "look": [0, 0], "fov": 70},
+  {"name": "ol-2000", "x": -1800.0, "z": 1200.0, "up": 2000, "look": [0, 0], "fov": 70},
+  {"name": "ol-5000", "x": -4500.0, "z": 3000.0, "up": 5000, "look": [0, 0], "fov": 70},
+  {"name": "top-mp", "x": -29000, "z": -9000, "up": 6000, "look": [-29400, -9300], "fov": 70},
+  {"name": "top-far", "x": -6000, "z": 2500, "up": 6000, "look": [-30000, -10000], "fov": 70}
+ ]
+}

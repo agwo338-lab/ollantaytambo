@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlayer, flightBoost, PLAYER, pressJump, stepPlayer } from '../src/player/physics.js';
+import { planGlide } from '../src/player/glide.js';
 
 const flat = (h) => () => h;
 const bounds = { minX: -1e4, maxX: 1e4, minZ: -1e4, maxZ: 1e4, maxY: 1e4 };
@@ -113,4 +114,18 @@ test('boosted flight away from the sites is faster and still holds altitude exac
   for (let t = 0; t < 2; t += 1 / 60) stepPlayer(p, { ...none, forward: true }, 1 / 60, flat(100), bounds, null, boost);
   assert.equal(p.position.y, 500);
   assert.ok(-p.position.z > PLAYER.flySpeed * boost * 1.2, 'covers the boosted distance');
+});
+
+test('a flight to a place clears the mountains between and ends before it', () => {
+  // A ridge of 1,600 m half way, a wall of 500 m close to the start, a valley floor at 2,000 m.
+  const ground = (x) => 2000 + 1600 * Math.exp(-(((x - 15000) / 2500) ** 2)) + 500 * Math.exp(-(((x - 1500) / 500) ** 2));
+  const g = planGlide({ x: 0, y: 2001, z: 0, yaw: 3, pitch: 0 }, { x: 30000, z: 0 }, ground);
+  let last = 0;
+  for (let i = 0; i <= 2000; i++) {
+    const p = g.at((g.duration * i) / 2000);
+    assert.ok(p.y >= ground(p.x) - 1e-6, `under the ground at x ${p.x}`);
+    assert.ok(p.x >= last - 1e-9, 'turns back'); last = p.x;
+  }
+  const e = g.at(g.duration);
+  assert.ok(Math.abs(e.x - 29600) < 1 && e.pitch < 0 && Math.abs(Math.sin(e.yaw) + 1) < 1e-6);
 });

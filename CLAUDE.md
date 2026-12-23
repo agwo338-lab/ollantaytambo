@@ -54,10 +54,12 @@ layout.
   corridor's heightmap retraces only the few thousand points it shades (an
   occluder with at most 20,000 changed cells, such as terrain v2's ground
   after a local edit, is swept cell by cell like any part). The viewer
-  (`src/world.js`) loads the corridor and every member's terrain at the
-  start, streams a member's other groups within 3 km of its near region (one
-  group at a time; earlier in fast flight, the files fetched ahead) and
-  disposes of them beyond 6 km. Nothing of that may block a frame: an
+  (`src/world.js`) loads the corridor, every member's terrain and its far
+  shapes (below) at the start, streams a member's other groups within 2.2 km
+  of what they hold, height over it counted (one
+  group at a time; earlier in fast flight, the files fetched ahead; on a
+  flight by E the place it ends at, 16 s before) and
+  disposes of them beyond 5 km. Nothing of that may block a frame: an
   arriving group is set up in 4 ms slices, its images and bounds trees in
   workers, its uploads and the minimap's redraw a few megabytes a frame, and
   every shader variant is compiled during the first download and kept
@@ -72,7 +74,17 @@ layout.
   readout. The baked material lowers every vertex by the Earth's curvature
   (with refraction, `src/shared/params/earth.js`) relative to the camera;
   physics and raycasts stay flat. Flight goes up to 12× faster high and far
-  from the sites (`flightBoost`). A site outside any region loads as before.
+  from the sites (`flightBoost`); E flies to the place looked at
+  (`src/player/glide.js`, pure; `tools/review/glide.mjs`). A site outside any region loads as before.
+- Far shapes (`tools/bake/far.mjs`): simplifying tile by tile stalls at the
+  seams of the shadow atlases, so what is built also comes as one coarse
+  shape per 250 m cell (`far.glb` a target, no texture, the sunlight in its
+  colours), apart for what stands (`town`, `roads`) and its ground
+  (`town-ground`, …, drawn later: from 3 km). The viewer (`placeTiles`) draws it in place of the cell's tiles from
+  its distance on, and while they are not loaded. Cells share their border
+  vertices, which no level moves. Terrain tiles join into blocks far off by the
+  same mechanism (`block` on a part, `tools/bake/export.mjs`). Judge both by
+  `tools/review/views/altitude.json`.
 
 ## Architecture
 

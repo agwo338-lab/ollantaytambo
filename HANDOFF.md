@@ -48,6 +48,8 @@ Plaza, and the table from `#bench`.
 
 ## Known faults
 
+- Far shapes (`tools/bake/far.mjs`): on arriving at Ollantaytambo a few bright dots show on
+  Pinkuylluna until its tiles are in; the valley from 5 km still draws 621k triangles.
 - Machu Picchu: a mound in the trees at (-67, -128); a saw-toothed edge below
   the Condor group near (150, 45); a smooth 4 m wall just inside the main gate
   where the scan shows a low wall with rock above; terraces on the west flank

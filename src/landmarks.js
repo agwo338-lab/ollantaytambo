@@ -67,6 +67,7 @@ const LANDMARKS = {
     { name: 'Sayacmarca', guide: true, lat: -13.228066, lon: -72.516849, rank: 1, near: 40, lift: 14 }, // the model's (OSM node 1112551949 lies 16 m west)
     { name: 'Conchamarca', lat: -13.226855, lon: -72.515697, rank: 2, near: 18, lift: 9 }, // the model's (OSM's point lies 14 m north-east)
     { name: 'Chachabamba', guide: true, lat: -13.186398, lon: -72.510323, rank: 1, near: 40, lift: 14 }, // the survey's plan (Bastante et al. 2020, Fig. 2)
+    { name: 'Choqesuysuy', guide: true, lat: -13.187796, lon: -72.530482, rank: 1, near: 60, lift: 18 }, // the survey's plan (Bastante et al. 2020), as the model places it
     { name: 'Runkurakay', guide: true, lat: -13.228401, lon: -72.501455, rank: 1, near: 30, lift: 12 }, // OSM way 474039357 (centre)
     { name: 'Abra Warmiwañusca', guide: true, lat: -13.2430205, lon: -72.4839996, rank: 1, near: 60, lift: 20 }, // OSM node 10278519440
     { name: 'Willkaraqay', guide: true, lat: -13.235390, lon: -72.423270, rank: 1, near: 50, lift: 16 }, // OSM way 157865855
@@ -91,6 +92,7 @@ const GUIDES = {
 const FAR = 3500; // labels fade out towards this distance (m)
 const MEASURED = 400; // from this distance on a label says how far it is (m)
 const APART = 20 * Math.PI / 180; // least bearing between two guides
+const AIM = 90; // px from the crosshair within which a name is looked at
 
 const km = (d) => `${d < 9950 ? (d / 1000).toFixed(1) : Math.round(d / 1000)} km`;
 
@@ -125,6 +127,7 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
   const HIDE = new Set(); // labels behind the ground or a wall, rechecked round robin
   let next = 0;
   let enabled = true;
+  let aimed = null, aimedAt = AIM; // the name looked at: { name, x, z }, and how far from the crosshair
 
   function write(it, text) {
     if (it.text === text) return;
@@ -188,11 +191,15 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
     if (on) {
       it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
       it.el.style.opacity = opacity.toFixed(2);
+      const off = Math.hypot(x - innerWidth / 2, y - 12 - innerHeight / 2);
+      if (off < aimedAt) { aimedAt = off; aimed = it; }
     } else if (it.shown) it.el.style.opacity = '0';
     it.shown = on;
   }
 
   return {
+    /** The place whose name is nearest the crosshair, if one is looked at: { name, x, z }. */
+    get aimed() { return enabled && aimed ? { name: aimed.name, x: aimed.x ?? aimed.pos.x, z: aimed.z ?? aimed.pos.z } : null; },
     toggle() { enabled = !enabled; container.style.display = enabled ? '' : 'none'; return enabled; },
     update(camera, width, height) {
       if (!enabled) return;
@@ -204,7 +211,8 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
         if (Number.isNaN(it.pos.y)) place(it);
         else if (occluded(it, eye)) HIDE.add(it); else HIDE.delete(it);
       }
-      const taken = [];
+      const taken = [], before = aimed;
+      aimed = null; aimedAt = AIM;
       for (const it of [...items].sort((a, b) => a.rank - b.rank)) {
         if (Number.isNaN(it.pos.y)) { show(it, false); continue; }
         const d = it.pos.distanceTo(eye);
@@ -228,6 +236,7 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
         show(it, ok && !(it.guide && a < 0.25), x, y, 0.85 * Math.max(0, a));
       }
       placeGuides(camera, width, height, taken);
+      if (aimed !== before) { before?.el.classList.remove('aimed'); aimed?.el.classList.add('aimed'); }
     },
   };
 }

@@ -103,7 +103,7 @@ export function siteParts({ LOD, only = null }) {
   const terrain = terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes],
     article: 'landscape-of-ollantaytambo' });
   const parts = [
-    ...terrain.map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
+    ...terrain.map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, block: p.name === 'terrain-near' ? { size: 1000, far: 1500, error: 1, lod: [{ far: 4000, error: 3 }] } : { size: 4000, far: 3000, error: 2.5, lod: [{ far: 7000, error: 6 }], step: [0.1, 0.1, 0.1], own: true }, lod: LOD.ground, group: 'terrain' })),
     ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...temple.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
@@ -113,7 +113,7 @@ export function siteParts({ LOD, only = null }) {
     ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
     ...roadStrip(roads.lines),
-    { ...vegetationPart(), group: 'vegetation', lod: LOD.vegetation },
+    { ...vegetationPart(), group: 'vegetation', block: { size: 2000, far: 2000, error: 1.5 }, lod: LOD.vegetation },
     ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
   ];
   return { parts, spawn: town.spawn, ground: terrainImages() };

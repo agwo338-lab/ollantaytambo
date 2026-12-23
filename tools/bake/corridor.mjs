@@ -337,10 +337,10 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   const step = [0.05, 0.05, 0.05];
   const parts = [
     { name: 'corridor', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: main, albedo: mainAlbedo,
-      collide: 'ground', surface: 'land', footprint: s * 0.4, sky: 0.25, tile: 2000, step, group: 'terrain',
+      collide: 'ground', surface: 'land', footprint: s * 0.4, sky: 0.25, tile: 2000, step, group: 'terrain', block: { size: 8000, far: 7000, error: 6, lod: [{ far: 16000, error: 14 }], step: [0.25, 0.1, 0.25], own: true },
       lod: [{ far: 2500, error: 2 }, { far: 7000, error: 6 }, { far: 16000, error: 14 }] },
     { name: 'corridor-skirt', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: skirt, albedo: new Float32Array(sAlb),
-      collide: false, surface: 'land', footprint: 0, tile: 2000, step, group: 'terrain', copyLight: { part: 'corridor', index: Uint32Array.from(from) } },
+      collide: false, surface: 'land', footprint: 0, tile: 8000, step, group: 'terrain', copyLight: { part: 'corridor', index: Uint32Array.from(from) } },
     { name: 'corridor-holes', label: SITE.name, evidence: 'measured', geometry: occluder, albedo: new Float32Array(oAlb),
       collide: false, footprint: 0, occluder: true },
     patch && { name: 'corridor-stops', label: SITE.name, article: SITE.article, evidence: 'measured', ...patch,

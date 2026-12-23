@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITES } from './shared/config.js';
+import { GLIDE, planGlide } from './player/glide.js';
 import { createPlayer, flightBoost, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
 import { createSky } from './render/sky.js';
@@ -365,6 +366,7 @@ function onKey(e) {
   if (e.code === 'KeyU') toggleEvidence();
   if (e.code === 'KeyQ') toggleReader();
   if (e.code === 'KeyL') landmarks.toggle();
+  if (e.code === 'KeyE') startGlide();
   if (e.code === 'KeyG') showNotice(quality.next());
   if (e.code === 'KeyM') { e.stopPropagation(); toggleMap(); return; }
   if (e.code === 'Escape' && andesMap.open) { e.stopPropagation(); toggleMap(); return; }
@@ -401,11 +403,30 @@ let lastCull = 0;
 let lodScale = 1;
 const placeTiles = () => {
   lodScale = Math.min(1.25, (renderer.domElement.height / 720) * quality.step.detail);
+  // From afar what stands in for a cell's tiles is drawn (a town's far shapes,
+  // a block of the land in one piece), and beside them while they are not all
+  // in. Tiles that come near for the first time queue for their upload.
+  for (const c of world.cells.values()) {
+    const by = c.by && !c.by.pending;
+    c.off = by && away(c.by.box) >= c.far * lodScale; // its tiles are off
+    c.on = by && (c.off || !c.tiles.size);
+    if (!by || c.off) continue;
+    for (const t of c.tiles) {
+      if (!t.sent && !t.pending) { t.pending = true; world.pending.push(t); }
+      if (t.pending) c.on = true;
+    }
+  }
   for (const t of tiles.values()) placeTile(t);
   world.setDetail(lodScale);
 };
+/** The distance from the camera to a box, m. */
+function away(b) {
+  const p = camera.position, x = Math.max(0, b.x0 - p.x, p.x - b.x1), y = Math.max(0, b.foot - p.y, p.y - b.top), z = Math.max(0, b.z0 - p.z, p.z - b.z1);
+  return Math.sqrt(x * x + y * y + z * z);
+}
 function placeTile(t) {
-  const d = t.centre.distanceTo(camera.position) - t.radius;
+  if (t.cell?.off || t.stands?.on === false) { for (const l of t.levels) l.o.visible = false; return; }
+  const d = away(t.box);
   let shown = d < t.cull * quality.step.detail && !t.pending && !(HORIZON && world.horizon.hides(t.box)) ? 0 : -1;
   if (shown === 0) for (let i = 1; i < t.levels.length; i++) if (d >= t.levels[i].far * lodScale) shown = i;
   for (let i = 0; i < t.levels.length; i++) t.levels[i].o.visible = i === shown;
@@ -427,6 +448,7 @@ function revealTiles() {
     if (t.shown) { t.shown(); continue; }
     if (t.texture) { renderer.initTexture(t.texture); budget -= t.bytes; continue; }
     t.pending = false;
+    t.sent = !t.cell?.off;
     placeTile(t);
     if (t.levels.some((l) => l.o.visible)) budget -= t.bytes; // hidden ones upload later, when they show
   }
@@ -451,7 +473,7 @@ const MAP_TILES = 40, MAP_BYTES = 3e6;
 // few hundred metres (life) left out.
 function beginMap(area) {
   const D = area.span / 2048 / 1.2e-3, meshes = [];
-  const over = [...tiles.values()].filter((t) => !t.pending && t.cull > 300
+  const over = [...tiles.values()].filter((t) => !t.pending && t.cull > 300 && !t.stands?.tiles.size
     && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius);
   for (const t of over) {
     let pick = t.levels.findIndex((l) => l?.o.visible);
@@ -518,6 +540,7 @@ const mapAhead = setInterval(() => {
 // on the ground.
 let arrival = null;
 function travelTo(id) {
+  glide = null;
   const s = world.spawnOf(id);
   world.update(s);
   player.position.x = s.x; player.position.z = s.z;
@@ -555,6 +578,40 @@ function toggleMap() {
   }
 }
 
+// E flies to the place whose name is looked at (src/player/glide.js). A
+// movement key takes over again; the mouse looks about on the way.
+let glide = null;
+// The ground's height, or that beside it where a town's ground has not been loaded.
+function groundNear(x, z) {
+  for (let r = 0; r <= 600; r += 150) for (let k = 0; k < (r ? 8 : 1); k++) {
+    const g = groundAt(x + r * Math.cos(k * Math.PI / 4), z + r * Math.sin(k * Math.PI / 4), 10000);
+    if (g !== null) return g;
+  }
+  return null;
+}
+function startGlide() {
+  const place = landmarks.aimed;
+  if (!place || !controls.active || arrival) return;
+  const p = player.position, v = { x: p.x, y: p.y, z: p.z, yaw: player.yaw, pitch: player.pitch };
+  glide = { ...planGlide(v, place, groundNear), t: 0, name: place.name, look: v, free: false };
+  player.flying = true;
+  player.flyScale = 1;
+  showNotice(`To ${place.name}`, 2500);
+}
+function stepGlide(dt) {
+  const i = controls.input, p = player.position, v = player.velocity;
+  if (i.forward || i.back || i.left || i.right || i.up || i.down || !player.flying) { glide = null; return; }
+  glide.t += dt;
+  const to = glide.at(glide.t);
+  // Once the player has turned the view, it is theirs.
+  if (player.yaw !== glide.look.yaw || player.pitch !== glide.look.pitch) glide.free = true;
+  if (!glide.free) { player.yaw = to.yaw; player.pitch = to.pitch; }
+  glide.look = { yaw: player.yaw, pitch: player.pitch };
+  const done = glide.t >= glide.duration;
+  for (const k of ['x', 'y', 'z']) { v[k] = done ? 0 : (to[k] - p[k]) / Math.max(dt, 1e-3); p[k] = to[k]; }
+  if (done) glide = null;
+}
+
 // Twice a second: which site the camera is at, and what to load or let go.
 // Every frame: the flight speed's boost away from the sites, and the near
 // plane, which follows the height above the ground in flight so the depth
@@ -564,7 +621,9 @@ function updateTravel(now) {
   const p = camera.position;
   if (now - lastTravel > 500) {
     lastTravel = now;
-    world.update(p, Math.hypot(player.velocity.x, player.velocity.z));
+    // On a flight by E the places passed over stay as they are; the one it ends at is loaded in time.
+    if (glide) world.update(p, 0, glide.duration - glide.t < GLIDE.ahead ? glide.end : null);
+    else world.update(p, Math.hypot(player.velocity.x, player.velocity.y, player.velocity.z));
     showSite(world.active);
   }
   if (player.flying && now - lastClearance > 100) {
@@ -615,6 +674,7 @@ function frame(time) {
   // Flight ends on landing (in stepPlayer) or by a double-tap of Space
   // between frames: compare with the last frame's state.
   if (arrival) holdArrival(frameStart);
+  else if (glide) stepGlide(dt);
   else stepPlayer(player, controls.input, dt, groundAt, bounds, collide, boost);
   if (wasFlying && !player.flying) leaveWalls();
   wasFlying = player.flying;
@@ -680,4 +740,4 @@ if (location.hash.includes('bench')) {
 }
 
 // For automated checks and console poking.
-window.__app = { player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation, quality, world, travelTo, andesMap, toggleMap };
+window.__app = { startGlide, get glide() { return glide; }, player, camera, scene, controls, renderer, colliders, groundAt, collide, insideSolid, leaveWalls, landmarks, adaptation, quality, world, travelTo, andesMap, toggleMap };
