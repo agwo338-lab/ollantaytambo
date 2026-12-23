@@ -80,13 +80,12 @@ Plaza, and the table from `#bench`.
    corrals by the Inca Bridge (MP400). Intipunku's gate and the Inca Bridge are built
    (`data/sites/machu-picchu/approaches.json`, `tools/bake/approaches.mjs`,
    `tools/bake/parts/approaches.mjs`).
-4. **The stops along the Inca Trail**: Patallaqta, Runkurakay, Phuyupatamarka and Wiñay Wayna are built, by a builder that reads the plans
+4. **The stops along the Inca Trail**: Patallaqta, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka and Wiñay Wayna are built, by a builder that reads the plans
    (`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`; a plan is built once it has a `model`
-   block, see the README in `data/regions/urubamba/stops/`). Three plans remain (findings and build
-   order in `research/empire/2026-12-23-trail-stops.md`): Sayacmarca with Conchamarca
-   next, then Chachabamba; then Willkaraqay above Patallaqta (its walls are traced, no plan is designed). Before building: Sayacmarca's spur is rounded off in the model's
-   ground. Where a road crosses a stop, end it at the site (`model.ends`) and re-lay that route alone with
-   `tools/road-route.mjs <tile> --only <routes>`: a full run also moves the Inca Bridge's road by metres. A terraced stop is best laid out by a script, as the three terraced ones are (`tools/stops/layout.py`:
+   block, see the README in `data/regions/urubamba/stops/`). Two remain (findings and build
+   order in `research/empire/2026-12-23-trail-stops.md`): Chachabamba
+   next, then Willkaraqay above Patallaqta (its walls are traced, no plan is designed). Where a road crosses a stop, end it at the site (`model.ends`) and re-lay that route alone with
+   `tools/road-route.mjs <tile> --only <routes>`: a full run also moves the Inca Bridge's road by metres. A terraced stop is best laid out by a script, as the five terraced ones are (`tools/stops/layout.py`:
    faces at one level each, a wall on every edge between two levels). The builder does not yet make the
    shapes `rect` and `round`. It builds on terrain v2 (Machu Picchu's tile) and on the corridor (Patallaqta: finer cells about
    the stop, the region's group `town`, loaded by the distance from it; a bake of two minutes).

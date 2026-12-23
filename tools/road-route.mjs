@@ -235,7 +235,7 @@ const layer = {
     georeference: { transform: 'none', note: 'Lines follow the model\'s ground; `moved` gives the greatest distance from the traced line.' },
     notes: 'Derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors).',
   },
-  features: ONLY ? [...old.values()].map((f) => made.get(f.properties.id) ?? added.find((a) => a.properties.id === f.properties.id) ?? f) : [...added, ...(traced?.features ?? []).filter((f) => !spec.drop[f.properties.id]).map((f) => made.get(f.properties.id) ?? f)],
+  features: ONLY ? [...added.filter((f) => !old.has(f.properties.id)), ...old.values()].map((f) => made.get(f.properties.id) ?? added.find((a) => a.properties.id === f.properties.id) ?? f) : [...added, ...(traced?.features ?? []).filter((f) => !spec.drop[f.properties.id]).map((f) => made.get(f.properties.id) ?? f)],
 };
 mkdirSync(`${SITE_DATA}/features`, { recursive: true });
 writeFileSync(OUT, `${JSON.stringify(layer, null, 1)}\n`);

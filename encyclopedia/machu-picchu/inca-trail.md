@@ -115,7 +115,7 @@ Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
 spanned it, its length and its height are inferences, and so is the short
 way on from it along the right bank.[^piaishm2]
 
-Four of the stops along the trail are built: Patallaqta, Runkurakay, Phuyupatamarka and Wiñay Wayna. Of Runkurakay, Fejos's plan
+Six of the stops along the trail are built: Patallaqta, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka and Wiñay Wayna. Of Runkurakay, Fejos's plan
 shows a round building some 20 m across with a single narrow entrance, five
 rooms about a round court, niches in the rooms, and a rectangular house
 to the south-east.[^fejosr] The model follows that plan, set on
@@ -125,6 +125,20 @@ to the road are inferences: no roof is recorded. The elevation
 model shows a slope of 27° where photographs show the building on a level
 spur, so the spur is shaped into the ground, with a bank wall above the
 building and a low retaining wall below it.
+
+Sayacmarca lies on the narrow top of a promontory and consists almost entirely of buildings.
+Fejos describes an entrance court with a large semicircular building, five groups of
+houses stepping down the spur, three baths fed by a channel from a spring
+above the court, and a huge carved boulder of white granite between two of the
+groups.[^fejoss] The model follows his plan. The plan gives no heights: the levels are
+inferred from its stairs, from his text and from photographs. The elevation model rounds the
+spur off, so its flat top and steep sides are shaped into the ground. Only two houses
+have gables. The others, whose walls end level, are given hipped thatch, and so
+is the semicircular building, which Fejos thought was probably roofed. A paved stair climbs
+to the entrance from the trail; photographs show one, but no plan gives its
+line. Conchamarca, some 150 m to the north, stands on a terraced promontory which the trail
+rounds. Three rectangular houses enclose a court on the second terrace above the
+road.[^fejosc] The steps that lead up from the road are an inference.
 
 At Phuyupatamarka two paved roads pass through the settlement, one above the
 other, joined by long stairs. Fejos's plan shows two plazas, a row of six baths fed
@@ -191,7 +205,9 @@ Values and their sources are listed in the
 [^piaishm2]: Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura.
 [^fejos33]: Fejos (1944), pp. 33, 49, 56, Fig. 2.
 [^fejosp]: Fejos (1944), pp. 20–28, Figs. 3–8.
+[^fejosc]: Fejos (1944), p. 52, Fig. 14. The figure calls the place "Small Ruins 200 Meters North of Sayac Marka".
 [^fejosr]: Fejos (1944), pp. 53–55, Fig. 15.
+[^fejoss]: Fejos (1944), pp. 29–33, Fig. 9, Pls. 15–20.
 [^fejosw]: Fejos (1944), pp. 49–51, Fig. 13.
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo*, chapter 1. Lima: Fondo Editorial PUCP.
 [^squier]: Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers, pp. 505–508.

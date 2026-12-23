@@ -5,9 +5,9 @@ retaining wall stands on every edge between faces of different levels, in the
 higher one, and round the outside, where it holds either the face or the
 hillside over it. Plan metres: u to the right, v ahead.
 """
-import json, math
+import heapq, json, math
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
-from shapely.ops import linemerge, unary_union
+from shapely.ops import linemerge, substring, unary_union
 
 def between(p, q, t=0.5, n=60):
     a, b = LineString(p), LineString(q)
@@ -90,6 +90,7 @@ class Layout:
         return (1 - a) * (1 - b) * at(i, j) + a * (1 - b) * at(i + 1, j) + (1 - a) * b * at(i, j + 1) + a * b * at(i + 1, j + 1) - self.datum
 
     def face(self, id, shape, y, **k):
+        """A face; `sheer`: the ground outside it lies that far below, whatever the model has there; `drop`: at least so far."""
         self.faces.append({'id': id, 'poly': shape.buffer(0), 'y': y, **k})
 
     def flight(self, id, p, q, y0, y1, width, risers, bay=1.3, ref='', within=None):
@@ -147,12 +148,15 @@ class Layout:
         rim = self.outside()
         ring, banks = unary_union(self.rims(rim)), []
         for f in faces:
-            if f.get('stair'): continue
+            if f.get('stair') or f.get('sheer'): continue
             for l in lines(f['poly'].boundary.intersection(ring.buffer(0.09)).difference(unary_union(self.open).buffer(1.5))):
                 if l.length > 9 and rise(l, rim, f['y']) > 2.5: banks.append({'id': f"bank-{f['id']}", 'poly': l.buffer(2.8, join_style='mitre', mitre_limit=1.5).difference(rim).difference(unary_union(self.open).buffer(2.4)), 'y': round(f['y'] + self.bank, 2), **tread, 'label': 'bank', 'evidence': 'inferred', 'source': 'choice', 'ref': 'The hillside held back behind the outermost terrace'})
         taken = rim.buffer(0.02)
         for f in sorted(banks, key=lambda f: -f['y']):
             g = f['poly'].difference(taken); taken = unary_union([taken, f['poly']])
+            # (Its tails, too thin to stand on, are left to the hillside.)
+            slim = g.buffer(-0.3, join_style='mitre').buffer(0.3, join_style='mitre')
+            if g.area - slim.area > 0.4: g = slim
             for i, q in enumerate(q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and q.area > 2): faces.append({**f, 'id': f"{f['id']}{'' if i == 0 else f'-{i}'}", 'poly': q.simplify(0.04), 'bank': True})
 
     def hold(self):
@@ -176,7 +180,7 @@ class Layout:
                 for l in lines(l):
                     if l.length < 0.3: continue
                     up = rise(l, rim, f['y'])
-                    y = f['y'] + (min(up, -f['drop']) if f.get('drop') else 0.35 if f.get('bank') and up > 0.3 else max(-3.4 if f.get('kind') == 'platform' else -2.2, up if up < -0.3 else min(up, 1.2) if up > 0.5 else -0.3))
+                    y = f['y'] + (-f['sheer'] if f.get('sheer') else min(up, -f['drop']) if f.get('drop') else 0.35 if f.get('bank') and up > 0.3 else max(-3.4 if f.get('kind') == 'platform' else -2.2, up if up < -0.3 else min(up, 1.2) if up > 0.5 else -0.3))
                     aprons.append(dict(line=[*l.simplify(0.2).coords], w=1.5, y=y)); edges.append((f, l))
         # (The ground beside an edge is drawn down by the lower edges next to it, so every outer edge has its wall.)
         for f, l in edges:
@@ -197,6 +201,46 @@ class Layout:
                     if LineString(W).length < 0.2: continue
                     walls.append(dict(id=f"{f['id']}/{i}{'' if j == 0 else f'.{j}'}", kind='retaining' if f.get('kind') == 'platform' or f.get('stair') else 'terrace', line=W, thick=t, foot=F, head=f['y'] + f.get('over', 0.1), level=f['y'], batter=f.get('batter', 6),
                         stone=f.get('stone', 'rustic'), face='right', evidence=f.get('evidence', 'inferred'), source=f.get('source', 'osm'), ref=f.get('ref', 'Wall beside a stair')))
+        self.mended = self.mend(held)
+
+    def mend(self, held, reach=0.15):
+        """A piece of wall on each stretch of an edge that ought to have one and was left without: beside a stair, at a corner, on a face's short side."""
+        # (A free wall holds nothing up: only the walls of faces count, and those that go down as far.)
+        lies = lambda w: (LineString(w['line']).buffer(w['thick'] / 2 + 0.12, cap_style='flat', join_style='mitre'), min(w['foot']))
+        have = [lies(w) for w in self.walls if 'level' in w]
+        def stone(l, foot): b = l.bounds; return unary_union([g for g, low in have if low < foot + 1.2 and g.bounds[0] <= b[2] and g.bounds[2] >= b[0] and g.bounds[1] <= b[3] and g.bounds[3] >= b[1]])
+        n = 0
+        for f in self.faces:
+            r = LineString(f['poly'].exterior.coords if f['poly'].exterior.is_ccw else [*f['poly'].exterior.coords][::-1]); t = f.get('thick', 0.6)
+            for l, foot in held[f['id']]:
+                for q in lines(l.difference(stone(l, foot))):
+                    if q.length < 0.2 or q.interpolate(0.5, normalized=True).distance(r) > 0.12: continue
+                    a, b = sorted(r.project(Point(q.coords[k])) for k in (0, -1))
+                    # (Round the ring's own beginning the stretch is the other way about.)
+                    if b - a > r.length / 2: a, b = b, a + r.length
+                    if not 0.1 < b - a < q.length * 2 + 0.5: continue
+                    two = LineString([*r.coords, *r.coords[1:]]); a, b = (a - reach, b + reach) if a > reach else (a + r.length - reach, b + r.length + reach)
+                    W = [*substring(two, a, min(b, two.length)).simplify(0.05).coords]
+                    # (What turns a corner by a few centimetres is not a side of its own.)
+                    while len(W) > 2 and math.dist(*W[:2]) < 0.2: del W[0]
+                    while len(W) > 2 and math.dist(*W[-2:]) < 0.2: del W[-1]
+                    W = [p for k, p in enumerate(W) if k in (0, len(W) - 1) or math.dist(p, W[k - 1]) > 0.12]
+                    if len(W) < 2: continue
+                    for W, F in ((inward(e, t / 2), [foot] * 2) for e in zip(W, W[1:])):  # (each side by itself: no mitre to run out)
+                        if LineString(W).length < 0.2: continue
+                        n += 1; self.walls.append(dict(id=f"{f['id']}/m{n}", kind='retaining' if f.get('kind') == 'platform' or f.get('stair') else 'terrace', line=W, thick=t, foot=F, head=f['y'] + f.get('over', 0.1), level=f['y'], batter=0,
+                            stone=f.get('stone', 'rustic'), face='right', evidence=f.get('evidence', 'inferred'), source=f.get('source', 'osm'), ref=f.get('ref', 'Wall beside a stair'))); have.append(lies(self.walls[-1]))
+        return n
+
+    def bare(self, least=0.25):
+        """Stretches of the outer edge that no wall stands on: [(length, x, y, face)], the longest first."""
+        stone = unary_union([LineString(w['line']).buffer(w['thick'] / 2 + 0.12, cap_style='flat', join_style='mitre') for w in self.walls if 'level' in w])
+        mouths = unary_union([g.buffer(0.3) for g in self.open])
+        out = []
+        for l in self.rims(self.outside()):
+            for q in lines(l.difference(stone).difference(mouths)):
+                if q.length > least: m = q.interpolate(0.5, normalized=True); out.append((round(q.length, 2), round(m.x, 1), round(m.y, 1), min(self.faces, key=lambda f: f['poly'].distance(m))['id']))
+        return sorted(out, reverse=True)
 
     def house(self, id, c, floor, height, doors=(), windows=(), front=None, gable=True, pitch=55, ref='', source='osm', **more):
         mid = lambda i, t: tuple(a + (b - a) * t for a, b in zip(c[i], c[(i + 1) % 4]))
@@ -220,10 +264,14 @@ class Layout:
         clear, left, core = [], self.outside().buffer(2), self.outside().buffer(-4)
         b = left.bounds
         spots = [c for c in (Point(x, y) for x in range(int(b[0]), int(b[2]) + 1, 5) for y in range(int(b[1]), int(b[3]) + 1, 5)) if core.contains(c)]
-        while True:
-            best = max(spots, key=lambda c: c.buffer(10, 4).intersection(left).area); disc = best.buffer(10)
+        # (Each time the spot that clears most; what a spot clears only ever shrinks, so only the top of the heap is measured again.)
+        heap = [(-math.inf, k) for k in range(len(spots))]
+        while heap:
+            _, k = heapq.heappop(heap); area = spots[k].buffer(10, 4).intersection(left).area
+            if heap and (-area, k) > heap[0]: heapq.heappush(heap, (-area, k)); continue
+            disc = spots[k].buffer(10)
             if disc.intersection(left).area < 15: break
-            clear.append([round(best.x), round(best.y), 10]); left = left.difference(disc)
+            clear.append([round(spots[k].x), round(spots[k].y), 10]); left = left.difference(disc); heapq.heappush(heap, (-area, k))
         ids = {f['id'] for f in floors} | {w['id'] for w in walls}
         for h in houses: assert h['id'] not in ids, f"{h['id']}: a house and a floor or wall share an id"
         plan = {**head, 'model': dict(floor=self.datum, beds=dict(aprons=aprons, bays=bays, fade=fade), roofs=[], open=clear, **({'grain': grain} if grain else {}), **({'ends': list(ends)} if ends else {})),
@@ -236,3 +284,6 @@ class Layout:
         d = [a['y'] - self.ground(*a['line'][len(a['line']) // 2]) for a in aprons]
         print(f'open slivers {holes:.1f} m2; aprons over the hillside by {min(d):.1f} to {max(d):.1f} m')
         print(f'{len(faces)} faces ({sum(f["poly"].area for f in faces if not f.get("stair")):.0f} m2), {len(walls)} walls ({sum(LineString(w["line"]).length for w in walls):.0f} m), {len(aprons)} aprons, {len(houses)} houses')
+        bare = self.bare()
+        if self.mended: print(f'{self.mended} short pieces of wall added where an edge had none')
+        if bare: print('outer edge without a wall:', *(f'{n} m at ({x}, {y}) {i};' for n, x, y, i in bare))

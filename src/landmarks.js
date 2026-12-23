@@ -64,7 +64,8 @@ const LANDMARKS = {
     // the last three stand on the corridor's terrain, beyond the tile.
     { name: 'Wiñay Wayna', guide: true, lat: -13.192952, lon: -72.536558, rank: 1, near: 40, lift: 14 }, // OSM way 153870610 (centre)
     { name: 'Phuyupatamarka', guide: true, lat: -13.206222, lon: -72.531681, rank: 1, near: 40, lift: 14 }, // OSM way 770646875 (centre)
-    { name: 'Sayacmarca', guide: true, lat: -13.227991, lon: -72.516989, rank: 1, near: 40, lift: 14 }, // OSM node 1112551949
+    { name: 'Sayacmarca', guide: true, lat: -13.228066, lon: -72.516849, rank: 1, near: 40, lift: 14 }, // the model's (OSM node 1112551949 lies 16 m west)
+    { name: 'Conchamarca', lat: -13.226855, lon: -72.515697, rank: 2, near: 18, lift: 9 }, // the model's (OSM's point lies 14 m north-east)
     { name: 'Runkurakay', guide: true, lat: -13.228401, lon: -72.501455, rank: 1, near: 30, lift: 12 }, // OSM way 474039357 (centre)
     { name: 'Abra Warmiwañusca', guide: true, lat: -13.2430205, lon: -72.4839996, rank: 1, near: 60, lift: 20 }, // OSM node 10278519440
     { name: 'Patallaqta', guide: true, lat: -13.231227, lon: -72.425032, rank: 1, near: 60, lift: 18 }, // OSM way 157865854 (centre)

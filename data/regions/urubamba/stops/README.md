@@ -90,7 +90,7 @@ it holds, down to which its back is built. A wall with a `door` is a gate.
 A `fountain` with a `spout` (metres over its floor `y`) has a basin of `size` cut before
 the wall, which stands `wall` m behind `at`; `bearing` is the way the water leaves
 and `run` the length of its groove. A `channel` with a `fall` (metres down at its end) is a
-bay of a race.
+bay of a race; with `fall` 0 it runs level, without falling water.
 
 An opening of type `window` goes through the wall, and so do the `windows` of a free wall. A `hip`
 roof lies on the building's outline, or, over walls that are not a rectangle, on its `rect`. A rock
@@ -98,10 +98,11 @@ with half axes `r` is built as jointed granite: `at`, `turn` (degrees clockwise 
 `lean` (how fast the top rises towards +v), `low` or `slab`. A floor with the surface `rock` is
 worked granite. A building may not share its id with a floor or a wall.
 
-`winay-wayna.json`, `phuyupatamarka.json` and `patallaqta.json` are written by `tools/stops/winay_wayna.py`,
-`phuyupatamarka.py` and `patallaqta.py` from the traced lines: change them there. `tools/stops/layout.py` lays a site
+`winay-wayna.json`, `phuyupatamarka.json`, `patallaqta.json`, `sayacmarca.json` and `conchamarca.json` are written by the
+script of the same name in `tools/stops/` from the traced lines: change them there. `tools/stops/layout.py` lays a site
 out as faces, each at one level (the first named wins where two overlap), and puts one wall on every edge
-where a face stands over its neighbour. Each script takes the model's ground as a grid
+where a face stands over its neighbour. It fills in the short stretches that would be left without one, and names any
+part of the outer edge that still has none. Each script takes the model's ground as a grid
 (`ground.mjs --grid`).
 
 ## Sources

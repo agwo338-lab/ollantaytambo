@@ -279,13 +279,15 @@ function buildStop(stop, M) {
     for (const s of [1, -1]) for (let a = v1 + 0.14; a < f.run - 0.1; a += 0.34) add(s > 0 ? [0.05, 0.19] : [-0.19, -0.05], [y - 0.05, y + 0.045], [a, Math.min(f.run, a + 0.335)], 0.85);
   }
 
-  // A channel along a floor between two rows of stones, the water falling into it from the floor above.
+  // A channel along a floor between two rows of stones, the water falling into it from the floor above, if it has a `fall`.
   for (const f of stop.water.filter((q) => q.kind === 'channel' && q.fall !== undefined)) {
     const K = of(f, 'channel', { pattern: 'pecked' }), WK = { ...key(`${f.id}-water`, 'water of the channel', f.evidence, f.source, f.ref), kind: 'part' }, y = Y + f.y, [a, b] = f.line.map(P), l = Math.hypot(b.x - a.x, b.z - a.z);
     const F = localFrame(a, (Math.atan2(b.x - a.x, -(b.z - a.z)) * 180) / Math.PI - 90), h = f.width / 2;
     M.water.add(flat(faces([[F.S(-h, y + 0.05, 0), F.S(h, y + 0.05, 0), F.S(h, y + 0.05, l), F.S(-h, y + 0.05, l)]], F.S(0, y - 5, l / 2)), 0.6), WA.water, WK);
-    M.water.add(sheet({ lip: F.S(0, y + f.fall + 0.05, -0.06), out: F.f, width: f.width * 0.8, thick: 0.03, v0: 0.5, drop: f.fall, narrow: 0.75 }), WA.jet, WK);
-    M.water.add(splash(landing(F.S(0, y + f.fall + 0.05, -0.06), F.f, 0.5, f.fall), 0.2, 0.06, 3 + 7 * rand()), WA.foam, WK);
+    if (f.fall > 0) {
+      M.water.add(sheet({ lip: F.S(0, y + f.fall + 0.05, -0.06), out: F.f, width: f.width * 0.8, thick: 0.03, v0: 0.5, drop: f.fall, narrow: 0.75 }), WA.jet, WK);
+      M.water.add(splash(landing(F.S(0, y + f.fall + 0.05, -0.06), F.f, 0.5, f.fall), 0.2, 0.06, 3 + 7 * rand()), WA.foam, WK);
+    }
     for (const s of [1, -1]) for (let v = 0.04; v < l - 0.15;) { const e = Math.min(l, v + 0.35 + 0.35 * rand()); M.stones.add(stone(F, s > 0 ? [h, h + 0.24 + 0.08 * rand()] : [-h - 0.24 - 0.08 * rand(), -h], [y - 0.1, y + 0.13 + 0.06 * rand()], [v, e - 0.01], { j: 0.012, r: 0.02, rand }), cutStone(0.95), K); v = e; }
   }
 
@@ -416,7 +418,7 @@ export function stopParts(stops) {
       { name: name('ground'), label: `Floors of ${stop.name}`, ...common, ...M.ground.build(), surface: 'earth', collide: 'ground', footprint: 0.12, bias: 0.03, sky: 0.5, smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, sunTexture: { texel: 0.25, k: 2, up: 0.75 } },
       { name: name('walls'), label: `Walls of ${stop.name}`, ...common, ...M.walls.build(), surface: 'stone', collide: 'solid', footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: texel.walls, k: 2, central: true }, smooth: { radius: 3, vertical: 0.4 } },
       { name: name('stones'), label: `Stones of ${stop.name}`, ...common, ...M.stones.build(), surface: 'stone', collide: 'solid', footprint: 0.05, bias: 0.012, sky: 1 },
-      { name: name('water'), label: `Water at ${stop.name}`, ...common, ...(stop.water.some((q) => q.spout || q.fall) ? M.water.build() : {}), collide: false, footprint: 0.02, bias: 0.005, sky: 0.5 },
+      { name: name('water'), label: `Water at ${stop.name}`, ...common, ...(stop.water.some((q) => q.spout || q.fall !== undefined) ? M.water.build() : {}), collide: false, footprint: 0.02, bias: 0.005, sky: 0.5 },
       { name: name('roof'), ...common, ...thatch, ...built('roofs'), collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: texel.roof, central: true }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
       { name: name('fringe'), ...common, ...thatch, ...built('fringe'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       { name: name('timber'), label: `Roof frames of ${stop.name}`, ...common, ...built('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
