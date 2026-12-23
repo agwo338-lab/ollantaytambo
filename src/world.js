@@ -519,7 +519,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
     },
 
     /** How finely terrain v2's forest is drawn, against its distances for 720 lines (src/render/quality.js). */
-    setDetail(k) { for (const rec of records.values()) rec.vegetation?.setDetail(k); },
+    setDetail(k) { for (const rec of records.values()) rec.vegetation?.setDetail(k); beyond?.setDetail(k); },
 
     /** Every material of every scene. */
     *materials() { for (const rec of records.values()) yield* rec.materials.values(); },

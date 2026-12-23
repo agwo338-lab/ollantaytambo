@@ -94,7 +94,8 @@ fitted), `machu-picchu-peaks.json`
 (terrain v2's forest), `ollantaytambo.json`, `landscape.json`
 (the open ground by distance, from a forest's edge to the horizon, along the
 flight from Ollantaytambo to Machu Picchu; `near-`, `mid-` and `far-` views
-in v2, the default, and with `--query terrain=v1`).
+in v2, the default, and with `--query terrain=v1`), `horizon.json` (the sky, the far land, the
+clouds and the mist, from both sites and the air).
 
 ## Conventions
 

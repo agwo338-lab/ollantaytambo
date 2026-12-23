@@ -18,7 +18,7 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { args } from '../review/lib.mjs';
 import { REGIONS, regionBox } from '../../src/shared/config.js';
 
-const A = args(), ERROR = Number(A.error ?? 0.3), SECTORS = 10, SKIRT = 60, CELLS = 120;
+const A = args(), ERROR = Number(A.error ?? 0.3), SECTORS = 16, SKIRT = 60, CELLS = 120;
 const G = JSON.parse(readFileSync('src/sky/data/land.json'));
 const { width: W, height: H, s0: S0, k: K, outer: OUTER } = G, B = regionBox(REGIONS.urubamba);
 const y0 = new Float32Array(readFileSync('data/raw/sky/land.f32').buffer.slice(0));

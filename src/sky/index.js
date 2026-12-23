@@ -34,6 +34,8 @@ export function createSurroundings({ scene, curvature, lighting, sunDirection, e
         return { textures: got.flatMap((g) => g.textures), show() { for (const g of got) g.show(); } };
       } finally { loading = false; }
     },
+    /** The graphics setting's share of detail (src/render/quality.js). */
+    setDetail(k) { for (const p of parts) p.setDetail?.(k); },
     /** Before each frame. */
     update(camera, horizon) { for (const p of parts) p.update?.(horizon, camera); },
   };

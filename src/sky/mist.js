@@ -18,6 +18,7 @@ export function createMist({ group, evidence, curvature, exposure, toe, light, s
   const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   blank.needsUpdate = true;
   const material = new THREE.ShaderMaterial({
+    name: 'mist',
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: {

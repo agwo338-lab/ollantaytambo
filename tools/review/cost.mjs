@@ -26,16 +26,17 @@ import { args, enter, launch } from './lib.mjs';
 const A = args(process.argv.slice(2));
 const [file, out] = A._;
 if (!file || !out) { console.error('usage: node tools/review/cost.mjs <views.json> <out.json> [--url U] [--query k=v&..] [--size WxH] [--only a,b] [--walk s] [--timeout s]'); process.exit(2); }
-const { SITES, regionOf, siteFrame } = await import('../../src/shared/config.js');
+const { lonLatToFrame, SITES, regionOf, siteFrame } = await import('../../src/shared/config.js');
 const [W, H] = (A.size ?? '1280x720').split('x').map(Number);
 const timeout = Number(A.timeout ?? 180) * 1000;
 const raw = JSON.parse(readFileSync(file, 'utf8'));
 const only = A.only ? new Set(A.only.split(',')) : null;
 const views = (Array.isArray(raw) ? raw : raw.views).filter((v) => !only || only.has(v.name)).map((v) => {
   const site = v.site ?? raw.site, f = siteFrame(site);
-  const at = (p) => ({ x: f.x + f.scaleX * p.x, z: f.z + p.z });
+  // (Places and directions as shoot.mjs reads them.)
+  const at = (q) => { const p = q.lon !== undefined ? lonLatToFrame(SITES[site].origin, q.lon, q.lat) : q; return { x: f.x + f.scaleX * p.x, z: f.z + p.z }; };
   const l = v.look && (Array.isArray(v.look) ? { x: v.look[0], z: v.look[1], y: v.look[2] } : v.look);
-  return { name: v.name, site, page: regionOf(site)?.id ?? site, at: at(v), y: v.y ?? null, up: v.up ?? 1.6, look: l ? { ...at(l), y: l.y ?? null } : null, yaw: v.yaw ?? 0, pitch: v.pitch ?? 0 };
+  return { name: v.name, site, page: regionOf(site)?.id ?? site, at: at(v), y: v.y ?? null, up: v.up ?? 1.6, look: l ? { ...at(l), y: l.y ?? null } : null, yaw: v.bearing !== undefined ? (-v.bearing * Math.PI) / 180 : v.yaw ?? 0, pitch: v.tilt !== undefined ? (v.tilt * Math.PI) / 180 : v.pitch ?? 0 };
 });
 
 const browser = await launch();
@@ -114,10 +115,10 @@ const measure = () => page.evaluate(async () => {
   ms.sort((a, b) => a - b);
 
   // Overdraw: clones made in the materials' own order keep the draw order's ties.
-  const mats = [...new Set(drawn.flatMap((o) => o.material))].filter((m) => !m.transparent).sort((a, b) => a.id - b.id);
+  const mats = [...new Set(drawn.flatMap((o) => o.material))].sort((a, b) => a.id - b.id);
   const labels = [...new Set(mats.map(label))];
   const size = renderer.getDrawingBufferSize(camera.position.clone());
-  const Color = mats.find((m) => m.uniforms?.fogColor).uniforms.fogColor.value.constructor;
+  const Color = mats.find((m) => m.uniforms?.sunDisc).uniforms.sunDisc.value.constructor;
   const clearColor = renderer.getClearColor(new Color()), clearAlpha = renderer.getClearAlpha();
   const count = (want) => {
     const map = new Map();

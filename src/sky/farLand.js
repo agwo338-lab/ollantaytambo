@@ -16,6 +16,7 @@ import meshUrl from './data/land.bin?url';
 import pictureUrl from './data/land.avif?url';
 import coverUrl from './data/cover.avif?url';
 
+const DROP = 5000; // m: more than the Earth's curve lowers anything here
 const f = (v) => { const s = String(v); return /[.e]/.test(s) ? s : `${s}.0`; };
 
 export function createFarLand({ group, curvature, exposure, toe, light, sunDirection, rock, evidence }) {
@@ -23,11 +24,12 @@ export function createFarLand({ group, curvature, exposure, toe, light, sunDirec
   blank.needsUpdate = true;
   const { x0, x1, z0, z1 } = G.box;
   const material = new THREE.ShaderMaterial({
+    name: 'far land',
     side: THREE.DoubleSide, // the skirt under the seam
     uniforms: {
       ...airUniforms,
       exposure: { value: exposure }, toe: { value: toe }, curvature: { value: curvature },
-      picture: { value: blank }, cover: { value: blank },
+      fine: { value: 1 }, picture: { value: blank }, cover: { value: blank },
       ...landUniforms, sunDir: { value: new THREE.Vector3(...sunDirection) }, rockAlbedo: { value: new THREE.Vector3(...rock) },
  evidenceMix: { value: 0 }, evidence: { value: new THREE.Vector3(...evidence) },
     },
@@ -53,6 +55,7 @@ export function createFarLand({ group, curvature, exposure, toe, light, sunDirec
       #define SUN ${f(light.sun[1] / light.sky[1])}
       uniform sampler2D picture, cover;
       uniform vec3 sunDir, rockAlbedo;
+      uniform float fine;
       uniform float exposure, toe, evidenceMix;
       uniform vec3 evidence;
       varying vec2 vAt;
@@ -63,7 +66,7 @@ export function createFarLand({ group, curvature, exposure, toe, light, sunDirec
       void main() {
         vec3 light = pow(texture2D(picture, vAt).rgb, vec3(${f(G.power)})) * ${f(G.scale)};
         // Near the corridor's edge, the ground between the picture's texels: crowns and relief, as on the corridor.
-        float px = landPixel(vRel), near = smoothstep(16.0, 5.0, px);
+        float px = landPixel(vRel), near = smoothstep(45.0, 14.0, px / fine);
         if (near > 0.0) {
           vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
           n *= sign(n.y);
@@ -103,15 +106,11 @@ export function createFarLand({ group, curvature, exposure, toe, light, sunDirec
       g.setAttribute('position', position);
       g.setIndex(indices);
       g.setDrawRange(s.start, s.count);
-      const all = new THREE.Box3();
-      for (const [a, b, c, d, top, low] of s.boxes) all.union(new THREE.Box3(new THREE.Vector3(a, low, c), new THREE.Vector3(b, top, d)));
-      // (Lowered by the Earth's curve, by 5 km at the most.)
-      all.min.y -= 5000;
-      g.boundingSphere = all.getBoundingSphere(new THREE.Sphere());
       const mesh = new THREE.Mesh(g, material);
       mesh.name = 'far land';
       mesh.matrixAutoUpdate = false;
-      sectors.push({ mesh, boxes: s.boxes.map(([a, b, c, d, top]) => ({ x0: a, x1: b, z0: c, z1: d, top })) });
+      mesh.frustumCulled = false; // update() asks for its squares, a sector being too long for one bound
+      sectors.push({ mesh, boxes: s.boxes.map(([a, b, c, d, top, low]) => ({ x0: a, x1: b, z0: c, z1: d, top, hidden: false, box: new THREE.Box3(new THREE.Vector3(a, low - DROP, c), new THREE.Vector3(b, top, d)) })) });
     }
     const [texture, cover] = [bitmap, kinds].map((b) => {
       const t = new THREE.Texture(b);
@@ -129,12 +128,18 @@ export function createFarLand({ group, curvature, exposure, toe, light, sunDirec
     } };
   }
 
-  let stamp = -1;
-  /** Which sectors the land in front hides wholly, asked again when the horizon has moved. */
-  function update(horizon) {
-    if (!sectors.length || horizon?.stamp === stamp) return;
-    stamp = horizon?.stamp;
-    for (const s of sectors) s.mesh.visible = !horizon || !s.boxes.every((b) => horizon.hides(b));
+  let stamp = null;
+  const frustum = new THREE.Frustum(), view = new THREE.Matrix4();
+  /** Draws the sectors with a square of ground in the picture that the land in front does not hide. */
+  function update(horizon, camera) {
+    if (!sectors.length) return;
+    if ((horizon?.stamp ?? null) !== stamp) {
+      stamp = horizon?.stamp ?? null;
+      for (const s of sectors) for (const b of s.boxes) b.hidden = !!horizon?.hides(b);
+    }
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+    for (const s of sectors) s.mesh.visible = s.boxes.some((b) => !b.hidden && frustum.intersectsBox(b.box));
   }
-  return { material, load, update };
+  return { material, load, update, setDetail(k) { material.uniforms.fine.value = k ** 2; } };
 }

@@ -56,6 +56,7 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
   const white = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   white.needsUpdate = true;
   const material = new THREE.ShaderMaterial({
+    name: 'clouds',
     transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: {
@@ -132,6 +133,7 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
 
   let ready = false, stamp = null, order = null;
   const clouds = [];
+  let least = 0; // the smallest cloud drawn: its half width by its distance
   const eye = new THREE.Vector3(Infinity), to = new THREE.Vector3();
   async function load(data) {
     if (!data) return null;
@@ -176,6 +178,7 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
       to.set(c.x - at.x, c.y + 200 - at.y, c.z - at.z);
       c.far = to.length();
       const r = 1100 * c.size;
+      if (r < least * c.far) continue;
       if (horizon?.hides({ x0: c.x - r, x1: c.x + r, z0: c.z - r, z1: c.z + r, top: c.y + 900 * c.size })) continue;
       to.divideScalar(c.far || 1);
       if (c.far > 3000 && Math.acos(Math.min(1, to.dot(ahead))) > half + r / c.far) continue;
@@ -196,5 +199,5 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
     geometry.instanceCount = n;
     if (waiting) eye.set(Infinity, 0, 0); // the next frame goes on
   }
-  return { material, attributes: { position: 3, puff: 1 }, load, update };
+  return { material, attributes: { position: 3, puff: 1 }, load, update, setDetail(k) { least = k < 0.75 ? 0.02 : 0; stamp = undefined; } };
 }

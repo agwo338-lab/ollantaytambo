@@ -8,6 +8,7 @@ import { TONEMAP_GLSL } from './tonemap.js';
 export function createSky(texture, sunDisc, sunDirection, { exposure, toe = 0.03 }, reversedDepth = false) {
   const { width, height } = texture.image;
   const material = new THREE.ShaderMaterial({
+    name: 'sky',
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
