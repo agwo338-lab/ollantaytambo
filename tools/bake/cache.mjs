@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
 import { bakeDir, bakesV2, REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS, SITES, TERRAIN_V2 } from '../../src/shared/config.js';
+import { stopFiles } from './stop-files.mjs';
 
 // A site's inputs: the modules its bake imports (followed from tools/bake.mjs
 // and the site's own module, so a change to a part only another site uses does
@@ -64,12 +65,13 @@ export function inputHash(site = SITE.id, v2 = site === SITE.id && TERRAIN_V2) {
     // A region's member reads the region's heights and reflectance for the
     // ground round its tile (tools/bake/parts/surroundings.mjs), not the
     // rest of the region's data (its OpenStreetMap extracts and feature
-    // layers are the corridor's; the plans in stops/ are not built yet).
+    // layers are the corridor's), and of the plans in stops/ those that its
+    // terrain v2 target builds (./stop-files.mjs).
     const region = regionOf(site);
     const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/(osm|features|stops)(/|$)` : '(^|/)regions(/|$)';
     const skip = new RegExp(`${regions}|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
     const code = importGraph(['tools/bake.mjs', `tools/bake/sites/${site}.mjs`], v2 ? skip : new RegExp(`${skip.source}|${T2.source}`));
-    list = [...code, ...files('data', [], skip), 'package-lock.json'];
+    list = [...code, ...files('data', [], skip), ...(v2 ? stopFiles(site) : []), 'package-lock.json'];
   }
   const h = createHash('sha256').update(site).update(v2 ? '\0terrain v2\0' : '\0');
   for (const f of list) h.update(f).update('\0').update(readFileSync(f)).update('\0');

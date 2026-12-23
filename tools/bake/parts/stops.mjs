@@ -1,0 +1,272 @@
+// The stops along the Inca Trail (data/regions/<region>/stops/*.json, the
+// ground under them ../stops.mjs): walls swept along the plan's lines, with
+// their niches and doorways, floors, and thatched roofs, over a rectangle or
+// bent round a ring.
+
+import * as THREE from 'three';
+import { LANDCOVER, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
+import { faces, paved } from '../llaqta/stonework.mjs';
+import { mix3, noise, scale3 } from '../terraces.mjs';
+import { eaveHead, eaveSection, hipFrame, place } from '../town/shapes.mjs';
+import { hipRoof } from '../town/thatch.mjs';
+import { flag, flat, granite, random } from './approaches.mjs';
+import { collector } from './temple.mjs';
+import { Collector, roofLook, SCENE_FRAME } from './town.mjs';
+
+const TR = values(MP_TERRACES), GRANITE = TR.albedo.granite, SWARD = TR.albedo.sward, LAWN = TR.albedo.lawn, SOIL = values(LANDCOVER).albedo.bareSoil;
+const { thatch: [CORD, THATCH], timber: [TIMBER] } = values(TOWN).albedo, ROOF = values(TOWN).roof;
+const ARTICLE = 'inca-trail';
+const lerp = (a, b, t) => a + (b - a) * t;
+const EARTH = scale3(mix3(SOIL, GRANITE, 0.2), 0.9);
+const DOOR_LEAN = 0.03; // the doorways' jambs, 88° (MP_BUILDINGS.door.jamb)
+const NICHE_TOP = 0.84; // a niche's width at its head, of that at its sill
+
+/**
+ * A wall along a line: its faces `thick`/2 either side of it, mitred at the
+ * bends, from `foot` to `head` (one level, or one a point; over the plan's
+ * 0, with `Y` added), its face on the side `out` (±1, right of the line
+ * positive) leaning by `lean`, with niches in its faces.
+ * @param o.line [{ x, z }, …]; closed: its end joined to its start
+ * @param o.niches [{ i, s, side, width, height, sill, depth }]: on segment i, s m along it, in the face on `side`
+ * @param o.ends how much the free ends lean into the opening beyond them per metre of height, [start, end]
+ * @returns indexed flat-faced geometries
+ */
+function sweptWall({ line, closed = false, thick, foot, head, Y, y0 = Y, out = 1, lean = 0, niches = [], ends = [0, 0], under = false }) {
+  const n = line.length, segs = closed ? n : n - 1, at = (v, i) => (Array.isArray(v) ? v[i % n] : v);
+  const dir = Array.from({ length: segs }, (_, i) => { const a = line[i], b = line[(i + 1) % n], l = Math.hypot(b.x - a.x, b.z - a.z); return { x: (b.x - a.x) / l, z: (b.z - a.z) / l, l }; });
+  // The mitre at each point: to the right of the line, one wall-metre long.
+  const mitre = line.map((_, i) => {
+    const a = i > 0 || closed ? dir[(i - 1 + segs) % segs] : dir[0], b = i < segs ? dir[i] : closed ? dir[0] : dir[segs - 1];
+    const x = -(a.z + b.z), z = a.x + b.x, l2 = x * x + z * z;
+    return { x: (2 * x) / l2, z: (2 * z) / l2 };
+  });
+  const offset = (side, y) => side * (thick / 2 - (side === out ? lean * (y - y0) : 0));
+  /** The point of segment i at the share t along it, on `side`, at the level y. */
+  const Q = (i, t, side, y) => {
+    const j = (i + 1) % n, o = offset(side, y), a = line[i], b = line[j], p = mitre[i], q = mitre[j], d = dir[i], up = y - y0;
+    const e0 = !closed && i === 0 ? -ends[0] * up : 0, e1 = !closed && i === segs - 1 ? ends[1] * up : 0;
+    return [lerp(a.x + p.x * o + d.x * e0, b.x + q.x * o + d.x * e1, t), y, lerp(a.z + p.z * o + d.z * e0, b.z + q.z * o + d.z * e1, t)];
+  };
+  const quads = [];
+  for (let i = 0; i < segs; i++) {
+    const F0 = Y + at(foot, i), F1 = Y + at(foot, i + 1), H0 = Y + at(head, i), H1 = Y + at(head, i + 1), d = dir[i];
+    const mid = Q(i, 0.5, 0, (F0 + H0) / 2);
+    for (const side of [1, -1]) {
+      const own = niches.filter((q) => q.i === i && q.side === side).sort((a, b) => a.s - b.s), Lo = (t) => lerp(F0, F1, t), Hi = (t) => lerp(H0, H1, t);
+      const put = (...pts) => quads.push([pts, mid]);
+      let t0 = 0;
+      own.forEach((q, k) => {
+        // The strip of wall about the niche, and the niche.
+        const t1 = k + 1 < own.length ? (q.s + own[k + 1].s) / 2 / d.l : 1, ys = y0 + q.sill, yt = ys + q.height, w = q.width / 2 / d.l, c = q.s / d.l;
+        const A = Q(i, c - w, side, ys), B = Q(i, c + w, side, ys), C = Q(i, c + w * NICHE_TOP, side, yt), D = Q(i, c - w * NICHE_TOP, side, yt);
+        put(Q(i, t0, side, Lo(t0)), Q(i, t1, side, Lo(t1)), Q(i, t1, side, ys), B, A, Q(i, t0, side, ys));
+        put(Q(i, t0, side, ys), A, D, Q(i, t0, side, yt)); put(B, Q(i, t1, side, ys), Q(i, t1, side, yt), C);
+        put(Q(i, t0, side, yt), D, C, Q(i, t1, side, yt), Q(i, t1, side, Hi(t1)), Q(i, t0, side, Hi(t0)));
+        const inw = [d.z * side * q.depth, 0, -d.x * side * q.depth], back = [A, B, C, D].map((p) => p.map((v, m) => v + inw[m]));
+        // (Its faces look towards its middle: wound away from a point far behind each.)
+        const m = [0, 1, 2].map((e) => (A[e] + C[e]) / 2 + inw[e] / 2), F = [A, B, C, D];
+        for (let e = 0; e < 4; e++) { const g = (e + 1) % 4, quad = [F[e], F[g], back[g], back[e]], c0 = quad.reduce((s, p) => s.map((v, z) => v + p[z] / 4), [0, 0, 0]); quads.push([quad, c0.map((v, z) => 2 * v - m[z])]); }
+        quads.push([back, m.map((v, z) => v + 3 * inw[z])]);
+        t0 = t1;
+      });
+      if (!own.length) put(Q(i, 0, side, F0), Q(i, 1, side, F1), Q(i, 1, side, H1), Q(i, 0, side, H0));
+    }
+    quads.push([[Q(i, 0, 1, H0), Q(i, 1, 1, H1), Q(i, 1, -1, H1), Q(i, 0, -1, H0)], mid]);
+    if (under) quads.push([[Q(i, 0, 1, F0), Q(i, 1, 1, F1), Q(i, 1, -1, F1), Q(i, 0, -1, F0)], mid]);
+    if (!closed && i === 0) quads.push([[Q(i, 0, 1, F0), Q(i, 0, -1, F0), Q(i, 0, -1, H0), Q(i, 0, 1, H0)], mid]);
+    if (!closed && i === segs - 1) quads.push([[Q(i, 1, 1, F1), Q(i, 1, -1, F1), Q(i, 1, -1, H1), Q(i, 1, 1, H1)], mid]);
+  }
+  return quads.map(([q, c]) => faces([q], c));
+}
+
+const FOLLOW = 0.9; // m between the points a bent roof follows the ring at
+
+/** The triangles cut at every x of `at` (ascending), their attributes with them: each clipped to the strips between. */
+function sliceX(g, at) {
+  const names = ['position', ...Object.keys(g.attributes).filter((k) => k !== 'position')], A = names.map((k) => g.attributes[k]), out = names.map(() => []);
+  const vert = (i) => A.flatMap((a) => Array.from({ length: a.itemSize }, (_, k) => a.array[i * a.itemSize + k]));
+  const clip = (poly, x, sg) => poly.flatMap((a, i) => {
+    const b = poly[(i + 1) % poly.length], da = sg * (a[0] - x), db = sg * (b[0] - x), t = da / (da - db);
+    return [...(da >= 0 ? [a] : []), ...(da * db < 0 ? [a.map((v, k) => v + (b[k] - v) * t)] : [])];
+  });
+  for (let i = 0; i < A[0].count; i += 3) {
+    const T = [vert(i), vert(i + 1), vert(i + 2)], x0 = Math.min(...T.map((q) => q[0])), x1 = Math.max(...T.map((q) => q[0]));
+    const X = [-Infinity, ...at.filter((x) => x > x0 + 0.01 && x < x1 - 0.01), Infinity];
+    for (let k = 0; k + 1 < X.length; k++) {
+      let q = T;
+      if (k) q = clip(q, X[k], 1);
+      if (k + 2 < X.length) q = clip(q, X[k + 1], -1);
+      for (let m = 1; m + 1 < q.length; m++) {
+        const t = [q[0], q[m], q[m + 1]], [a, b, c] = t, u = [0, 1, 2].map((e) => b[e] - a[e]), w = [0, 1, 2].map((e) => c[e] - a[e]);
+        if (Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) < 6e-4) continue; // (a sliver vanishes in the rounding of the scene's coordinates)
+        for (const v of t) { let e = 0; A.forEach((p, n) => { for (let z = 0; z < p.itemSize; z++) out[n].push(v[e++]); }); }
+      }
+    }
+  }
+  const h = new THREE.BufferGeometry();
+  names.forEach((k, n) => h.setAttribute(k, new THREE.Float32BufferAttribute(out[n], A[n].itemSize)));
+  return h;
+}
+
+/** A geometry of a straight roof (x along it, z across, 0 at the outer face) bent round `c`: its outer face at the radius ro, x = 0 at the angle a0, x measured at the radius R. */
+function bent(g, { c, ro, R, a0 }) {
+  const data = g.userData;
+  g = g.index ? g.toNonIndexed() : g;
+  // What is long is cut across, at the same places in every piece, so that their edges still meet.
+  // (The thatch's courses are close enough as they come.)
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox, q = g.attributes.position.array;
+  let long = 0;
+  for (let i = 0; i < q.length; i += 9) long = Math.max(long, Math.max(q[i], q[i + 3], q[i + 6]) - Math.min(q[i], q[i + 3], q[i + 6]));
+  if (long > 1.5 * FOLLOW) g = sliceX(g, Array.from({ length: Math.ceil((max.x - min.x) / FOLLOW) + 1 }, (_, i) => (Math.floor(min.x / FOLLOW) + i + 0.5) * FOLLOW));
+  g.userData = data;
+  const p = g.attributes.position.array, f = g.attributes.slope?.array;
+  for (let i = 0; i < p.length; i += 3) {
+    const a = a0 + p[i] / R, r = ro - p[i + 2], cos = Math.cos(a), sin = Math.sin(a);
+    p[i] = c.x + r * cos; p[i + 2] = c.z + r * sin;
+    // Along the ring (-sin, cos), inwards (-cos, -sin).
+    if (f) { const j = (i / 3) * 4, fx = f[j], fz = f[j + 1]; f[j] = -sin * fx - cos * fz; f[j + 1] = cos * fx - sin * fz; }
+  }
+  return g;
+}
+
+/** A hipped roof over length × span at the level `eave`, put in place by put(geometry). */
+function roof(col, { length, span, eave, pitch, overhang, seed, put, roofKey, frameKey, headKey }) {
+  const rad = (pitch * Math.PI) / 180, look = roofLook(seed, 0.35, THATCH);
+  const S = eaveSection({ eave: 0, pitch: rad, ledge: 0.04, plate: ROOF.plate, rafter: ROOF.rafterDiameter });
+  const h = hipRoof({ length, span, eave: S.raise, pitch: rad, overhang, thickness: ROOF.thatch, look, seed });
+  const f = hipFrame({ length, span, eave: S.raise, pitch: rad, overhang, spacing: 1.1, rafter: ROOF.rafterDiameter, ridgePole: ROOF.ridgePole, lash: ROOF.lashing, foot: h.soffit + 0.04, plates: { y: S.plate.y, r: S.plate.r, in: S.plate.in } });
+  col.add('roofs', SCENE_FRAME, [...h.thatch, ...h.detail].map(put), THATCH, eave, roofKey);
+  col.add('timber', SCENE_FRAME, [...h.cords, ...f.cords].map(put), CORD, eave, frameKey);
+  col.add('timber', SCENE_FRAME, [...f.timber, ...f.plates].map(put), TIMBER, eave, frameKey);
+  for (const [zo, dz] of [[0, 1], [span, -1]]) col.add('walls', SCENE_FRAME, eaveHead({ eave: 0, section: S, x0: 0.2, x1: length - 0.2, zo, dz, width: 0.6 }).map(put), GRANITE, eave, headKey);
+}
+
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** The nearest point of a line of plan points to p: { d, i, s, side }. */
+function nearest(line, closed, p) {
+  let best = { d: Infinity };
+  for (let i = 0; i < line.length - (closed ? 0 : 1); i++) {
+    const a = line[i], b = line[(i + 1) % line.length], l = dist(a, b), e = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], w = [p[0] - a[0], p[1] - a[1]];
+    const s = Math.min(l, Math.max(0, w[0] * e[0] + w[1] * e[1])), d = Math.hypot(w[0] - e[0] * s, w[1] - e[1] * s);
+    if (d < best.d) best = { d, i, s, l, cross: e[0] * w[1] - e[1] * w[0] };
+  }
+  return best;
+}
+const inOutline = (ring, [u, v]) => { let k = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if ((b > v) !== (d > v) && u < ((c - a) * (v - b)) / (d - b) + a) k = !k; } return k; };
+
+function buildStop(stop, M) {
+  const { P, Y } = stop, rand = random(9001 + stop.id.length * 131), X = (p) => { const q = P(p); return [q.x, q.z]; };
+  const key = (id, label, evidence, source, ref, extra = {}) => ({ key: `stop:${stop.id}:${id}`, label: `${stop.name}: ${label}`, kind: 'part', evidence, source, ref, article: ARTICLE, ...extra });
+  const of = (q, label, extra) => key(q.id, label, q.evidence === 'measured' ? 'sourced' : q.evidence, q.source === 'photos' || q.source === 'choice' ? 'fejos1944' : q.source, q.ref, extra);
+  const NAMES = { house: 'wall', division: 'partition', retaining: 'retaining wall', terrace: 'terrace wall', enclosure: 'enclosure wall', gate: 'gate' };
+  // The right of a line in the plan is its right in the scene, where +v is ahead and +u to the right.
+  const right = (line, i, p) => { const a = line[i], b = line[(i + 1) % line.length]; return Math.sign((b[1] - a[1]) * (p[0] - a[0]) - (b[0] - a[0]) * (p[1] - a[1])) || 1; };
+
+  // --- The walls: the plan's lines, and the outlines of the houses that stand alone, cut at their doorways ---
+  const walls = stop.walls.map((w) => ({ ...w, Y, entry: of(w, NAMES[w.kind], { pattern: w.kind === 'retaining' || w.kind === 'terrace' ? 'terrace' : 'house' }) }));
+  const lintels = [];
+  for (const b of stop.buildings) {
+    if (b.walls === 'listed') continue;
+    const line = b.outline, entry = of(b, 'house', { kind: 'building', pattern: 'house' });
+    const common = { id: b.id, kind: 'house', thick: b.thick, foot: -1.6, head: b.height, batter: b.batter ?? 0, Y: Y + b.floor, y0: Y + b.floor, entry, own: true };
+    const cuts = b.openings.filter((o) => o.type === 'door').map((o) => ({ o, ...nearest(line, true, o.at) })).sort((p, q) => p.i - q.i || p.s - q.s);
+    const on = (c, s) => { const a = line[c.i], e = line[(c.i + 1) % line.length]; return [lerp(a[0], e[0], s / c.l), lerp(a[1], e[1], s / c.l)]; };
+    if (!cuts.length) walls.push({ ...common, line, closed: true });
+    cuts.forEach((c, k) => {
+      const n = cuts[(k + 1) % cuts.length], pts = [on(c, c.s + c.o.width / 2)];
+      for (let i = c.i, first = true; first || i !== n.i; i = (i + 1) % line.length, first = false) { if (cuts.length > 1 && i === n.i) break; pts.push(line[(i + 1) % line.length]); }
+      pts.push(on(n, n.s - n.o.width / 2));
+      walls.push({ ...common, line: pts, doors: [true, true] });
+    });
+  }
+  for (const w of walls) { w.closed ??= false; w.niches = []; w.ends = [0, 0]; }
+  for (const b of stop.buildings) for (const o of b.openings) {
+    const at = walls.filter((w) => !['retaining', 'terrace'].includes(w.kind)).map((w) => ({ w, ...nearest(w.line, w.closed, o.at) })).sort((p, q) => p.d - q.d);
+    if (o.type === 'niche') {
+      const q = at[0], half = o.width / 2 + 0.12;
+      if (q.d > 0.8 || q.l < 2 * half) continue;
+      // It opens into the room it belongs to.
+      const s = Math.min(q.l - half, Math.max(half, q.s)), a = q.w.line[q.i], e = q.w.line[(q.i + 1) % q.w.line.length], d = [(e[0] - a[0]) / q.l, (e[1] - a[1]) / q.l];
+      const side = [1, -1].map((k) => [a[0] + d[0] * s + d[1] * k * (q.w.thick / 2 + 0.3), a[1] + d[1] * s - d[0] * k * (q.w.thick / 2 + 0.3)]).find((p) => inOutline(b.outline, p)) ?? o.at;
+      if (!q.w.niches.some((r) => r.i === q.i && Math.abs(r.s - s) < o.width)) q.w.niches.push({ ...o, i: q.i, s, side: right(q.w.line, q.i, side) });
+    } else if (o.type === 'door') {
+      // The two wall ends about it, and the lintel across.
+      const ends = walls.filter((w) => !w.closed).flatMap((w) => [0, 1].map((e) => ({ w, e, p: w.line[e ? w.line.length - 1 : 0] }))).sort((p, q) => dist(p.p, o.at) - dist(q.p, o.at)).slice(0, 2);
+      if (dist(ends[0].p, ends[1].p) > o.width + 0.5) throw new Error(`${stop.id}: no wall ends about the door of ${b.id}`);
+      for (const q of ends) q.w.ends[q.e] = DOOR_LEAN;
+      lintels.push({ o, a: ends[0], b: ends[1], floor: b.floor, w: ends[0].w });
+    }
+  }
+  // Niches on both faces of a thin wall do not break through it.
+  for (const w of walls) for (const q of w.niches) q.depth = Math.min(q.depth, w.niches.some((r) => r.i === q.i && r.side !== q.side) ? (w.thick - 0.12) / 2 : w.thick - 0.2);
+  const lean = (d) => Math.tan(((d ?? 0) * Math.PI) / 180);
+  const outward = (w) => (w.face ? (w.face === 'right' ? 1 : -1) : -right(w.line, 0, w.own ? [w.line.reduce((s, p) => s + p[0], 0) / w.line.length, w.line.reduce((s, p) => s + p[1], 0) / w.line.length] : [0, 0]));
+  for (const w of walls) for (const g of sweptWall({ line: w.line.map(P), closed: w.closed, thick: w.thick, foot: w.own ? w.foot : Array.isArray(w.foot) ? w.foot : w.foot - 0.3, head: w.head, Y: w.Y, y0: w.y0 ?? w.Y, out: outward(w), lean: lean(w.batter), niches: w.niches, ends: w.ends })) M.walls.add(flat(g), granite(41), w.entry);
+  for (const { o, a, b, floor, w } of lintels) {
+    const l = dist(a.p, b.p), e = [(b.p[0] - a.p[0]) / l, (b.p[1] - a.p[1]) / l], end = (p, k) => P([p[0] + e[0] * k, p[1] + e[1] * k]), y = Y + floor, H = y + o.height, top = Y + (w.own ? floor : 0) + w.head;
+    const beam = key('lintels', 'lintel', 'inferred', 'fejos1944', 'The doorways are drawn on the plan (Fig. 15); their lintels do not stand', { pattern: 'pecked' });
+    const t = w.thick - (w.own ? 2 * lean(w.batter) * 0.9 : 0);
+    for (const g of sweptWall({ line: [end(a.p, -0.22), end(b.p, 0.22)], thick: t + 0.05, foot: o.height, head: o.height + 0.26, Y: y, under: true })) M.stones.add(flat(g), granite(43), beam);
+    if (top - H > 0.3) for (const g of sweptWall({ line: [end(a.p, -0.02), end(b.p, 0.02)], thick: t - 0.01, foot: o.height + 0.2, head: top - y, Y: y, out: outward(w), lean: 0 })) M.walls.add(flat(g), granite(41), w.entry);
+  }
+
+  // --- Floors ---
+  const earth = (x, y, z) => scale3(EARTH, 0.86 + 0.2 * noise(x * 0.8, z * 0.8, 91) + 0.08 * noise(x * 3.1, z * 3.1, 92));
+  const grass = (x, y, z) => scale3(mix3(SWARD, LAWN, 0.2 + 0.5 * noise(x * 0.5, z * 0.5, 93)), 0.88 + 0.24 * noise(x * 1.1, z * 1.1, 94));
+  for (const f of stop.floors) {
+    if (f.kind === 'platform' && !f.lay) continue; // (the ground itself, levelled: ../stops.mjs)
+    const green = f.surface === 'grass', y = Y + f.y;
+    M.ground.add(flat(paved(f.outline.map(X), (f.holes ?? []).map((h) => h.map(X)), y - 0.35, y, 0.9), 0.9), green ? grass : earth, of(f, f.kind === 'path' ? 'forecourt' : green ? 'terrace' : 'floor', green ? { pattern: 'sward' } : {}));
+    if (f.surface !== 'paved') continue;
+    const U = f.outline.map((p) => p[0]), V = f.outline.map((p) => p[1]), k = of(f, 'paving', { pattern: 'pecked' });
+    k.key += '-stones';
+    for (let u = Math.min(...U) + 0.3; u < Math.max(...U); u += 0.6) for (let v = Math.min(...V) + 0.3; v < Math.max(...V); v += 0.6) {
+      const p = [u + 0.22 * (rand() - 0.5), v + 0.22 * (rand() - 0.5)];
+      if (rand() < 0.1 || !inOutline(f.outline, p)) continue;
+      const q = P(p); M.stones.add(flat(flag(q.x, y, q.z, 0.29 + 0.09 * rand(), 0.02 + 0.02 * rand(), rand)), granite(44), k);
+    }
+  }
+
+  // --- Roofs ---
+  const note = (b) => b.fills?.find((f) => f.fields.includes('roof')) ?? { evidence: b.evidence, why: b.ref };
+  const keysOf = (b) => { const f = note(b); return { roofKey: key('roof', 'thatched roof', f.evidence, 'fejos1944', f.why, { kind: 'roof' }), frameKey: key('frame', 'roof frame', f.evidence, 'fejos1944', 'As the llaqta\'s roofs'), headKey: key('heads', 'wall heads', 'inferred', 'fejos1944', 'Packing between the rafters\' feet') }; };
+  const rings = stop.buildings.filter((b) => b.roof?.type === 'ring');
+  if (rings.length) {
+    // One roof over all rooms of the ring, open at the entrance passage.
+    const { ring } = stop.model, c = P(rings[0].roof.centre), S = ring.sector.map((p) => { const q = P(p); return Math.atan2(q.z - c.z, q.x - c.x); });
+    const span = ring.outer - ring.inner, R = ring.outer - span / 2, turn = ((S[1] - S[0]) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), B = { c, ro: ring.outer, R, a0: S[0] };
+    roof(M.col, { length: turn * R, span, eave: Y + ring.head, pitch: rings[0].roof.pitch, overhang: rings[0].roof.eave, seed: 5531, put: (g) => bent(g, B), ...keysOf(rings[0]) });
+  }
+  for (const b of stop.buildings) if (b.roof?.type === 'hip') {
+    // From the corner whose inward side lies to the left of the way along the longest wall, as the roof's frame has it.
+    const O = b.outline.map(P), mid = O.reduce((s, p) => ({ x: s.x + p.x / O.length, z: s.z + p.z / O.length }), { x: 0, z: 0 });
+    const len = (i) => Math.hypot(O[(i + 1) % 4].x - O[i].x, O[(i + 1) % 4].z - O[i].z), i = len(0) >= len(1) ? 0 : 1;
+    let a = O[i], e = O[i + 1];
+    const L = len(i), W = len((i + 1) % 4), h = b.thick / 2 - lean(b.batter) * b.height;
+    if (-(e.z - a.z) * (mid.x - a.x) + (e.x - a.x) * (mid.z - a.z) < 0) [a, e] = [e, a];
+    const ux = (e.x - a.x) / L, uz = (e.z - a.z) / L, pl = { theta: Math.atan2(-uz, ux), x: a.x - ux * h + uz * h, z: a.z - uz * h - ux * h };
+    roof(M.col, { length: L + 2 * h, span: W + 2 * h, eave: Y + b.floor + b.height, pitch: b.roof.pitch, overhang: b.roof.eave, seed: 5540 + b.id.length, put: (g) => place(g, pl), ...keysOf(b) });
+  }
+}
+
+/** The parts of the stops (../stops.mjs, loadStops()): each stop its own, since a shadow texture cannot span two. */
+export function stopParts(stops) {
+  return stops.flatMap((stop) => {
+    const M = { walls: collector(), ground: collector(), stones: collector(), col: new Collector({ heightAt: () => stop.Y }, () => false, () => Infinity) };
+    buildStop(stop, M);
+    const name = (k) => `stop-${stop.id}-${k}`, common = { article: ARTICLE, evidence: 'inferred' }, built = (k) => M.col.build(k);
+    const thatch = { surface: 'thatch', label: `Thatched roofs of ${stop.name}` };
+    const parts = [
+      { name: name('ground'), label: `Floors of ${stop.name}`, ...common, ...M.ground.build(), surface: 'earth', collide: 'ground', footprint: 0.12, bias: 0.03, sky: 0.5, smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, sunTexture: { texel: 0.25, k: 2, up: 0.75 } },
+      { name: name('walls'), label: `Walls of ${stop.name}`, ...common, ...M.walls.build(), surface: 'stone', collide: 'solid', footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: 0.15, k: 2 }, smooth: { radius: 3, vertical: 0.4 } },
+      { name: name('stones'), label: `Stones of ${stop.name}`, ...common, ...M.stones.build(), surface: 'stone', collide: 'solid', footprint: 0.05, bias: 0.012, sky: 1 },
+      { name: name('roof'), ...common, ...thatch, ...built('roofs'), collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
+      { name: name('fringe'), ...common, ...thatch, ...built('fringe'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
+      { name: name('timber'), label: `Roof frames of ${stop.name}`, ...common, ...built('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
+      { name: name('heads'), label: `Walls of ${stop.name}`, ...common, ...built('walls'), surface: 'stone', collide: 'solid', footprint: 0.05, bias: 0.01, sky: 0.5 },
+    ].filter((p) => p.geometry);
+    console.log(`Stop ${stop.name}: ${parts.map((p) => `${p.name.split('-').at(-1)} ${(p.geometry.index ?? p.geometry.attributes.position).count / 3}`).join(', ')} triangles`);
+    return parts;
+  });
+}

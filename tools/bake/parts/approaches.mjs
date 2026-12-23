@@ -29,7 +29,7 @@ const GRANITE = TR.albedo.granite, LAWN = TR.albedo.lawn, SWARD = TR.albedo.swar
 const { thatch: [CORD, THATCH], timber: [TIMBER] } = values(TOWN).albedo;
 const ARTICLE = 'inca-trail';
 const lerp = (a, b, t) => a + (b - a) * t;
-const random = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const random = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const entry = (key, label, evidence, source, ref, extra = {}) => ({ key: `approach:${key}`, label, kind: 'part', evidence, source, ref, article: ARTICLE, ...extra });
 
 const PHOTO = 'arrangement and heights from openly licensed photographs, on the outline OpenStreetMap traces';
@@ -53,10 +53,10 @@ const E = {
   logs: entry('bridge-logs', 'Log crossing of the Inca Bridge', 'inferred', 'wrightValencia2000', 'Tomo I pp. 335–337: a movable crossing of logs that could be drawn back. The timbers there today are replacements; number and length after them'),
   parapet: entry('bridge-parapet', 'Parapet of the Inca Bridge road', 'sourced', 'outworks2020', 'Tomo II p. 238: a wall on the side of the precipice, in places with windows a few centimetres above the road; where it stands here is a choice', { pattern: 'house' }),
 };
-const granite = (seed) => (x, y, z) => scale3(GRANITE, 0.86 + 0.26 * noise(x * 0.9 + y * 0.7, z * 0.9 - y * 0.5, seed));
+export const granite = (seed) => (x, y, z) => scale3(GRANITE, 0.86 + 0.26 * noise(x * 0.9 + y * 0.7, z * 0.9 - y * 0.5, seed));
 const lichened = (x, y, z) => { const c = smooth((noise((x + z) * 1.3, y * 1.1, 64) * 0.6 + noise((x - z) * 4, y * 3, 65) * 0.4 - 0.38) / 0.4); return scale3(mix3(scale3(GRANITE, 0.85), scale3(ROCK, 0.9), c), 0.92 + 0.16 * noise(x * 3, z * 3 + y * 2, 66)); };
 /** A geometry as the collector takes it: divided to `edge`, flat faces, indexed. (The normals before dividing: on the small triangles rounding turns some by a degree, and those fall out of their wall's shadow chart.) */
-const flat = (g, edge = 0.8) => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return mergeVertices(subdivide(n, edge), 1e-4); };
+export const flat = (g, edge = 0.8) => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return mergeVertices(subdivide(n, edge), 1e-4); };
 
 /** Where the Inca Trail breaks off for the gate, for the roads (./inca-roads.mjs, v2.gates). */
 export function gateOf(I) {
@@ -82,7 +82,7 @@ function planWall(F, Y, q) {
 }
 
 /** A flat stone of five to seven sides about (x, z), its top `up` over y. */
-function flag(x, y, z, r, up, rand) {
+export function flag(x, y, z, r, up, rand) {
   const n = 5 + Math.floor(3 * rand()), t0 = 6.28 * rand(), sq = 0.65 + 0.35 * rand();
   const ring = Array.from({ length: n }, (_, i) => { const t = t0 + ((i + 0.5 * (rand() - 0.5)) / n) * 2 * Math.PI, q = r * (0.85 + 0.3 * rand()); return [x + q * Math.cos(t), z + q * sq * Math.sin(t)]; });
   return paved(ring, [], y - 0.08, y + up, 0.5);

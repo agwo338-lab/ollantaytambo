@@ -77,7 +77,7 @@ function runs(points, keep, min = 20) {
 }
 
 /** What the pieces of a road are called and rest on: entry(kind, feature key). byKey: the features by key. */
-function roadEntries(byKey) {
+function roadEntries(byKey, ways = new Map()) {
   const shared = {
     riser: { key: 'roads:steps', label: 'Steps of the Inca road', kind: 'part', evidence: 'inferred', source: 'fejos1944', pattern: 'steps',
       ref: `${FEJOS}: stairs part built, part cut in the rock; flights where the elevation model's slope needs them, each of even risers (src/shared/params/roads.js)` },
@@ -103,8 +103,8 @@ function roadEntries(byKey) {
   const waynaSteps = { ...shared.riser, key: 'roads:wayna-steps', label: 'Steps of the Huayna Picchu stair', source: 'osm',
     ref: 'OpenStreetMap way 42871036 (steps); how much of the stair is original is open; flights from the elevation model' };
   const entry = (kind, fkey) => {
-    const f = byKey.get(fkey);
-    if (kind === 'tread') return { key: `${fkey}:tread`, label: f.label, kind: 'path', evidence: f.evidence, source: f.source, ref: f.ref, article: ARTICLE, pattern: f.attr('structure') === 'tunnel' ? 'boulder' : paving(byKey)(fkey) ? 'road' : 'trodden' };
+    const f = byKey.get(fkey) ?? ways.get(fkey);
+    if (kind === 'tread') return { key: `${fkey}:tread`, label: f.label, kind: 'path', evidence: f.evidence, source: f.source, ref: f.ref, article: ARTICLE, pattern: f.attr('structure') === 'tunnel' ? 'boulder' : ways.has(fkey) || paving(byKey)(fkey) ? 'road' : 'trodden' };
     if (kind === 'riser' && f.id === 'wayna-stair') return waynaSteps;
     return shared[kind];
   };
@@ -221,7 +221,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   const cover = nearCover();
   const inLlaqta = (x, z, m = 0) => llaqtaHoles.some((h) => inBox(h, x, z, m));
 
-  const entry = roadEntries(byKey);
+  const entry = roadEntries(byKey, new Map((v2?.ways ?? []).map((w) => [w.key, { ...w, attr: () => undefined }])));
   const groundKeys = [
     { key: 'roads:hillside', label: 'Ridge and gorge of Machu Picchu', kind: 'part', evidence: 'measured', source: 'copernicusDem', article: 'machu-picchu', ref: 'The elevation model\'s surface round the roads' },
     { key: 'roads:shoulder', label: 'Shoulder of the Inca road', kind: 'part', evidence: 'choice', ref: 'Trodden earth between the paving and the bank (src/shared/params/roads.js, shoulder)' },
@@ -259,6 +259,8 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   if (v2) for (const f of mine.filter((g) => g.attr('structure') === 'tunnel')) specs.push({ name: f.id, points: dense(f), hw: RD.tunnel.width / 2 + 0.25, gmax: 1, passes: 0, tunnel: true, paved: () => true });
   // Its branches, each from the edge of the road it leaves.
   for (const f of mine.filter((g) => ['trail-upper', 'winay-wayna'].includes(g.id))) runs(dense(f), keepNear).forEach((pts, i) => specs.push({ name: `${f.id}${i}`, points: pts, ...trailSpec }));
+  // The ways of the stops beside the trail (`v2.ways`, ../stops.mjs), as laid.
+  for (const w of v2?.ways ?? []) specs.push({ name: w.name, points: densify(w.points.map((p) => ({ ...p, key: w.key }))), hw: w.hw, gmax: RD.gradient.trail, passes: 4, paved: () => true, y0: w.y0, y1: w.y1 });
   const bridge = mine.find((f) => f.id === 'inca-bridge');
   // The bridge road's facing and gap stand on a cliff of the fault face,
   // which the 7.5 m terrain does not resolve: round the gap the ground is

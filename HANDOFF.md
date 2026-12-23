@@ -80,13 +80,14 @@ Plaza, and the table from `#bench`.
    corrals by the Inca Bridge (MP400). Intipunku's gate and the Inca Bridge are built
    (`data/sites/machu-picchu/approaches.json`, `tools/bake/approaches.mjs`,
    `tools/bake/parts/approaches.mjs`).
-4. **The stops along the Inca Trail**: plans of seven are ready
-   (`data/regions/urubamba/stops/`, findings and build order in
-   `research/empire/2026-12-23-trail-stops.md`): Runkurakay as the first, small trial, then Wiñay
-   Wayna, Phuyupatamarka, Patallaqta, Sayacmarca with Conchamarca, Chachabamba. Before building: the
-   road crosses the terraces of Phuyupatamarka and Patallaqta, and Sayacmarca's spur is rounded off in
-   the model's ground. When a builder reads the plans, take `stops` out of the exceptions in
-   `tools/bake/cache.mjs`.
+4. **The stops along the Inca Trail**: Runkurakay is built, by a builder that reads the plans
+   (`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`; a plan is built once it has a `model`
+   block, see the README in `data/regions/urubamba/stops/`). Six plans remain (findings and build
+   order in `research/empire/2026-12-23-trail-stops.md`): Wiñay Wayna next, then Phuyupatamarka,
+   Patallaqta, Sayacmarca with Conchamarca, Chachabamba. Before building: the road crosses the
+   terraces of Phuyupatamarka and Patallaqta, and Sayacmarca's spur is rounded off in the model's
+   ground. The builder does not yet make stairs, fountains, rocks, gabled roofs, windows or the
+   shapes `rect` and `round`, and builds only on terrain v2 (Machu Picchu's tile, not the corridor).
 5. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
 

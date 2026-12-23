@@ -1,7 +1,8 @@
 # Stop plans
 
 Designs of the Inca sites along the roads between Ollantaytambo and Machu
-Picchu, one JSON a site, for a builder. Nothing bakes them yet. Findings,
+Picchu, one JSON a site. The bake builds those with a `model` block
+(`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`). Findings,
 sources, photographs and build notes: `research/empire/2026-12-23-trail-stops.md`.
 
     node tools/stops/draw.mjs [--out dir] [--local] data/regions/urubamba/stops/x.json
@@ -41,10 +42,30 @@ about a metre).
 | `floors` | `kind` (`court`, `plaza`, `terrace`, `path`, `platform`); shape; `y`; `surface` (`earth`, `paved`, `gravel`, `grass`) |
 | `water` | `kind` `fountain` (`at`, `size [u, v]`, `y`, `depth`) or `channel` (`line`, `width`, `y`, `depth`, `covered`) |
 | `rocks` | shape, `top`, `carved`, `cave` |
-| `roads` | `line` with `width` and `surface` (the site's own way), or `built {file, id}` (the model's road, for reference) |
+| `roads` | `line` with `width` and `surface` (the site's own way), `y0`, `y1` (its level where it starts and ends away from a road); or `built {file, id}` (the model's road, for reference) |
 
 A trapezoidal opening narrows by the usual Inca taper unless the source says
 otherwise; `width` is at the sill.
+
+## Into the model
+
+`model` sets the plan into the bake of the site named by `frame`:
+
+- `floor`: the scene's level of local height 0 (this replaces `datum`).
+- `pads`: the ground, levelled and shaped. Each has a centre `c`, a level `y`,
+  its edge `r`, the `step` of the ground just beyond the edge (down behind a
+  revetment, up before a bank's wall) and `fade`, the metres over which it
+  gives way to the model's hillside: `r`, `step` and `fade` by compass bearing
+  from `c`, `[[bearing, metres], …]` ascending.
+- `ring`: one roof bent round over the rooms of a round building: `outer` and
+  `inner` radius of the walls' faces, `head` (the walls' top) and `sector`,
+  two points between whose directions, clockwise, it runs.
+- `roofs`: `{c, r, y}`, where a roof keeps the sky from the ground.
+- `open`: `[u, v, radius]`, ground kept clear of forest.
+
+A floor of kind `platform` is ground only, unless it has `lay`. A building
+whose `walls` are `listed` stands on the lines of `walls`; else its outline is
+built, cut at its doors. A niche opens into the building that lists it.
 
 ## Sources
 

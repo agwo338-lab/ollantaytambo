@@ -30,7 +30,9 @@ import { llaqtaWorks } from '../parts/llaqta-works.mjs';
 import { llaqtaWater } from '../parts/llaqta-water.mjs';
 import { approachParts, gateOf } from '../parts/approaches.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
+import { stopParts } from '../parts/stops.mjs';
 import { cliff, ledgeBox, loadApproaches, openGround, outworks, pass } from '../approaches.mjs';
+import { loadStops, stopGround, stopOpen, stopTop, stopWays } from '../stops.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the works: the archaeological site's in OpenStreetMap
@@ -206,6 +208,7 @@ export function siteParts({ LOD, only = null }) {
   // Terrain v2: the forest's ground (the surface model lowered under the
   // canopy) before the summits are raised, and relief over the whole tile.
   let forest = null, peaks = null, crags = [];
+  const stops = T2 ? loadStops() : [];
   const half = SITE.extent / 2 - 30;
   configureTerrain({
     // The summits raised, Huayna Picchu and Huchuy Picchu set on the laser
@@ -222,9 +225,9 @@ export function siteParts({ LOD, only = null }) {
       console.log(`Terrain: moved onto the scan's ground round the llaqta (${nodes} nodes measured, up to ${max.toFixed(1)} m)`);
       return heights;
     },
-    // The peaks' surface finer than the 30 m grid carries, and the cliff at the Inca Bridge and the pass of Intipunku, which it smooths away.
+    // The peaks' surface finer than the 30 m grid carries, and the cliff at the Inca Bridge and the pass of Intipunku, which it smooths away; the ground of the trail's stops.
     shape: (g) => {
-      if (T2) crags = [cliff(loadApproaches().bridge.cliff, g.heightAt), pass(loadApproaches().intipunku, g.heightAt)];
+      if (T2) crags = [cliff(loadApproaches().bridge.cliff, g.heightAt), pass(loadApproaches().intipunku, g.heightAt), ...stops.map((s) => stopGround(s, g.heightAt))];
       const lifts = [...(peaks ? [{ box: peaks.box, lift: peaks.detail }] : []), ...crags];
       if (!lifts.length) return g;
       const within = ({ box: b }, x, z) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
@@ -257,13 +260,13 @@ export function siteParts({ LOD, only = null }) {
     const C = values(ROADS).causeway;
     const A = loadApproaches();
     const roads = incaRoadParts({ holes: llaqta.holes, LOD, planOnly: only === 'plan',
-      v2: { crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip, gates: [gateOf(A.intipunku)], facing: [A.bridge.facing.before, A.bridge.facing.after] } });
+      v2: { crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip, gates: [gateOf(A.intipunku)], facing: [A.bridge.facing.before, A.bridge.facing.after], ways: stopWays(stops) } });
     if (only === 'plan') return { roads, llaqta };
     const water = llaqtaWater({ llaqta, LOD });
     const works = outworks({ road: roads.plan.roads.find((r) => r.gap), nat: roads.nat });
-    const approaches = approachParts({ works, roads });
+    const approaches = [...approachParts({ works, roads }), ...stopParts(stops)];
     if (only === 'roads') return { roads, llaqta, water, approaches };
-    const t2 = T2.terrain2Parts({ llaqta, roads: { ...withOutworks(withCanal(roads, water.terrace), works), open: openGround(), crags }, detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
+    const t2 = T2.terrain2Parts({ llaqta, roads: { ...withOutworks(withCanal(roads, water.terrace), works, stopTop(stops)), open: [...openGround(), ...stopOpen(stops)], crags }, detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, lod: LOD.town, ...p, group: 'town' })),
       ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
@@ -285,8 +288,8 @@ export function siteParts({ LOD, only = null }) {
   return { parts, spawn: spawnPoint(), llaqta, houses, roads, water, ground: terrainImages() };
 }
 
-/** The roads' ground with that of the Inca Bridge and Intipunku (../approaches.mjs) over it. */
-const withOutworks = (roads, works) => ({ ...roads, top: works.top, plan: { ...roads.plan, designed: (x, z) => works.designed(x, z, roads.plan.designed(x, z)) } });
+/** The roads' ground with that of the Inca Bridge and Intipunku (../approaches.mjs) over it, and what is laid over the ground at the trail's stops. */
+const withOutworks = (roads, works, over) => ({ ...roads, top: (x, z) => works.top(x, z) ?? over(x, z), plan: { ...roads.plan, designed: (x, z) => works.designed(x, z, roads.plan.designed(x, z)) } });
 
 /** The roads with the canal's terrace among them, for terrain v2's ground: its levels where no road's reach. */
 function withCanal(roads, { plan }) {

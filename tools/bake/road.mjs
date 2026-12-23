@@ -520,9 +520,20 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
     }
     if (!sp.tunnel) for (const end of ['y0', 'y1']) {
       if (end === 'y1') pts.reverse();
-      let join = null;
-      while (pts.length > 4) { const j = onRoad(pts[0], 0.1); if (!j) break; join = j; pts.shift(); }
-      if (join) sp[end] = join.r.profile.level(join.s);
+      let join = null, last = null, before = null;
+      while (pts.length > 4) { const j = onRoad(pts[0], 0.1); if (!j) break; join = j; before = last; last = pts.shift(); }
+      if (join) {
+        sp[end] = join.r.profile.level(join.s);
+        // From within the edge, not from the first whole metre past it: far
+        // enough that a branch leaving askew has no gap at its outer corner.
+        const inside = -Math.min(0.45, join.r.hw - 0.1);
+        const at = (t) => ({ ...pts[0], x: lerp(last.x, pts[0].x, t), z: lerp(last.z, pts[0].z, t) });
+        if (before && !onRoad(last, inside)) { pts.unshift(last); last = before; }
+        let t0 = 0, t1 = 1;
+        for (let k = 0; k < 8; k++) { const t = (t0 + t1) / 2; if (onRoad(at(t), inside)) t0 = t; else t1 = t; }
+        const q = at(t0);
+        if (Math.hypot(q.x - pts[0].x, q.z - pts[0].z) < 0.3) pts[0] = q; else pts.unshift(q);
+      }
       if (end === 'y1') pts.reverse();
     }
     let moved = 0;
