@@ -1,0 +1,13 @@
+{
+ "note": "The maize harvest of 20 May 1520 on the agricultural terraces (tools/bake/llaqta/harvest.mjs; measures in src/shared/params/sites/machu-picchu/trappings.js, harvest). The treads of the planned areas named here are fields, but for those in `not`. The harvest goes uphill: treads below `stooked` (m a.s.l.) are cut and cleared, from there to `standing` the stalks stand in stooks, above it the maize still stands. A choice: no source says which crop stood where or how far a harvest had got. The western terraces, whose upper walls were unfinished, and the north-eastern flank are left in grass.",
+ "areas": {
+  "farm": {"stooked": 2436, "standing": 2471, "not": ["slump", "field stair strip", "yard 1", "yard 2", "yard 2b", "yard 3", "yard 4", "yard 5", "yard 5n"]},
+  "guardhouse": {"stooked": 2470, "standing": 2490, "not": ["court 1", "court 2", "bank", "rough ground"]},
+  "gate-terraces": {"stooked": 2446, "standing": 2468, "not": ["platform", "ledge", "corner", "gap-a", "gap-b"]},
+  "east-terraces": {"stooked": 2424, "standing": 2468, "not": ["shelf east of the house", "north tread", "ledge", "ledge foot", "ledge south", "west shelf", "east tread by the cross walls"]}
+ },
+ "ears": [{"at": [203.0, 162.9], "turn": -52, "cloth": 0, "kind": 0}, {"at": [200.9, 161.3], "turn": -50, "cloth": 1, "kind": 1}, {"at": [198.7, 159.7], "turn": -54, "cloth": 0, "kind": 3}, {"at": [201.0, 164.6], "turn": -50, "cloth": 2, "kind": 0}],
+ "husks": [{"at": [197.6, 162.4], "r": 0.9}],
+ "sacks": [{"at": [203.6, 166.6], "count": 7}],
+ "watch": [{"at": [145.5, 198.3], "open": -60}]
+}

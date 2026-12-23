@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16 };
 
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
@@ -928,6 +928,18 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = 0.5 * dot(b * f1 * 0.4 + t * 1.1 + l * 1.3, sunDir.xz);
         return albedo * hue * max(0.35, 1.0 + 0.25 * b.y * f1 + 0.8 * t.x + 1.1 * l.x);
       }
+      // Straw lying on a cut field (pattern stubble): bits of leaf and stalk a hand to a forearm long, one to a cell,
+      // each its own way; w the share of cells that hold one. Returns their cover, and in tone how pale each is.
+      float straws(vec2 xz, float cell, float w, float px, out float tone) {
+        vec2 p = xz / cell, c = mod(floor(p), 289.0);
+        vec4 h = fract(sin(vec4(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)), dot(c, vec2(419.2, 371.9)), dot(c, vec2(83.7, 247.1)))) * 43758.5453);
+        tone = 0.75 + 0.5 * h.w;
+        float a = 6.2832 * h.z;
+        vec2 d = (fract(p) - 0.3 - 0.4 * h.xy) * cell, q = vec2(d.x * cos(a) + d.y * sin(a), d.y * cos(a) - d.x * sin(a));
+        q.y += 1.2 * q.x * q.x / cell * (h.x - 0.5);
+        float r = cell * (0.035 + 0.045 * h.y), e = max(px, 0.002);
+        return step(h.w * 0.999, w) * (1.0 - smoothstep(r - e, r + e, abs(q.y))) * (1.0 - smoothstep(0.24, 0.3, abs(q.x) / cell));
+      }
       vec3 stonyEarth(vec3 albedo, vec2 xz, float px, float stony, out float tilt) { // px: metres per pixel
         float broad = 1.0 + 0.2 * (vnoise(xz * 0.3) + 0.5 * vnoise(xz * 1.1 + 3.0) + 0.25 * vnoise(xz * 0.07 + 8.0) - 0.875);
         vec3 hue = mix(vec3(1.0), vec3(1.05, 0.98, 0.9), smoothstep(0.35, 0.75, vnoise(xz * 0.18 + 21.0)) * stony);
@@ -1142,6 +1154,18 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
           float stony = 1.0 - smoothstep(0.38, 0.62, vKind.x / max(0.01, 1.0 - vKind.y) + ragged);
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
+          if (pattern == 16) {
+            // The field's stored albedo is its mean, straw and earth: the earth a little darker, the straw over it.
+            float p1 = length(fwidth(P.xz)), k = 1.0 - smoothstep(0.02, 0.06, p1), t1, t2, t3, cover;
+            albedo = stonyEarth(albedo * mix(1.0, 0.86, k), vWorldXZ, p1, 1.0, tilt);
+            if (k > 0.0) {
+              float dense = 0.55 + 0.45 * vnoise(vWorldXZ * 0.9 + 5.0);
+              float s1 = straws(vWorldXZ, 0.31, dense, p1, t1), s2 = straws(mat2(0.8, -0.6, 0.6, 0.8) * vWorldXZ + 3.7, 0.23, dense, p1, t2), s3 = straws(mat2(0.6, 0.8, -0.8, 0.6) * vWorldXZ + 9.1, 0.14, dense, p1, t3);
+              cover = max(s1, max(s2, s3)) * k;
+              albedo = mix(albedo, vec3(0.34, 0.27, 0.15) * (s1 > 0.5 ? t1 : s2 > 0.5 ? t2 : t3), cover);
+              tilt = mix(tilt, 0.1, cover);
+            }
+          } else {
           float pxz = length(fwidth(P.xz)), pzy = length(fwidth(P.zy)), pxy = length(fwidth(P.xy));
           if (abs(nr.y) > 0.8) albedo = earth(albedo, vWorldXZ, pxz, stony, tilt);
           else {
@@ -1157,6 +1181,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
             if (w.z > 0.0) c += w.z * earth(albedo, vec2(P.x, P.y) + 41.0, pxy, stony, t3);
             albedo = c;
             tilt = w.y * t1 + (w.x * t2 + w.z * t3) * 0.5;
+          }
           }
           #ifdef GROUND
           // A hillside a patch of ground runs up (a town's foot, the ground between terraces): the near ground's relief, as round the patch.

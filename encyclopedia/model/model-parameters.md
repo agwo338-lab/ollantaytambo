@@ -1032,6 +1032,21 @@ surface reflectances in red, green and blue.
 | Leaf of the main gate: number of poles, their length and diameter | (9, 2.45, 0.14) m | Inferred[^bingham1913] | Nothing of a leaf survives. Bingham supposed rough-hewn logs of hard wood lashed together; Lumbreras (Tomo II p. 211) sticks or canes lashed into a panel. The count fills the 1.2 m doorway. |
 | Bars of the main gate: length of the cross-bar and of the upright, diameter | (2.05, 2.9, 0.1) m | Inferred[^bingham1913] | The cross-bar reaches from hold to hold, the upright from a hole in the ground to the ring. |
 | Albedo of poles standing in the weather | (0.165, 0.143, 0.115) | Modelling choice | Debarked wood greys within a year; between fresh alder and the grey of old fence posts. |
+| Maize hills: distance between the rows and along a row; stalks in a hill | (0.8, 0.55, 2) m | Modelling choice[^guamanPoma1615] | Hand-planted in holes made with the foot plough, two or three grains together; the spacing of highland maize planted so today. |
+| Ripe maize: height, length of a leaf, stalk diameter at the foot | (2, 0.62, 0.024) m | Modelling choice | Highland maize of the upper valley, dead ripe and dry in May. |
+| Stubble: height of the cut stalks | (0.1, 0.24) m | Modelling choice | Cut with a hand blade near the ground. |
+| Stooks: height, foot diameter, stalks drawn, field to a stook | (1.75, 1.1, 26, 34) m, m, , m² | Modelling choice[^guamanPoma1615] | May is the month of the maize harvest (manuscript p. 1153). Stalks set up to dry in bundles are the custom of the valley today; their size and spacing are a choice. |
+| Cloths for the ears: width, length | (1.1, 1.9) m | Modelling choice | As the mats and blankets ears are dried on in the valley today. |
+| Albedo of dry maize leaves and stalks | (0.36, 0.285, 0.155) | Modelling choice | Straw a few weeks dead, between ripe stalk and bleached litter. |
+| Share of the ground of a cut field that litter covers | (0.18, 0.4) | Modelling choice | Fallen leaves among the hills; more under standing maize. |
+| Shelter of the field watch: radius, height | (1.15, 1.7) m | Modelling choice[^guamanPoma1615] | Guards kept the maize from sowing to ripening against birds, animals and thieves (manuscript pp. 1141–1162); that they had a grass lean-to, and its place, are a choice. |
+| Stone-cutters' huts: radius, height | (1.75, 2.15) m | Inferred[^astete2020] | Rustic semicircular lodgings of the stone-cutters were excavated beside the quarry (Tomo I pp. 193, 204). Poles and thatch, the open side, their number and their places here are inferred or chosen. |
+| Blocks in work: length, height, breadth, from the least to the greatest | (0.55, 0.35, 0.4); (1.35, 0.7, 0.8) m | Inferred[^astete2020] | Blocks left roughed out in the quarry, some propped on small stones for work (Tomo I pp. 316–321); sizes as the squared blocks of the walls. |
+| Spalls: length | (0.04, 0.2) m | Inferred[^astete2020] | Heaps of waste flakes lie about the blocks in the quarry. |
+| Ramp through the gap of the unfinished wall: width, side slope | (2.4, 0.9) m, m a metre | Inferred[^astete2020] | The last retaining walls of the western side were still being built, with inclined planes for moving blocks (Tomo I pp. 316–321). This one's size follows the gap in the wall. |
+| Levers: length, diameter; rollers: length, diameter | (2.1, 0.08, 1.5, 0.13) m | Inferred[^bingham1948] | No timber survives; Bingham supposed poles used as levers and short round logs under the blocks. |
+| Hauling rope: diameter | 0.035 m | Modelling choice | Twisted grass or hide. |
+| Albedo of freshly broken granite | (0.44, 0.42, 0.385) | Modelling choice | A clean fracture is paler than the weathered face. |
 | Bars standing beside the entrances of the compounds: diameter | 0.07 m | Inferred[^bingham1948] | The compounds' entrances could be closed by a bar lashed across the inside (p. 33). By day it stands by; which entrances kept their holds is not published. |
 | Share of the houses with a stick across the doorway | 0.1 | Modelling choice[^bingham1948] | "A little stick across the door as the sign that the master was out and nobody went in" (p. 33, from a conquistador's will). The share is a choice. |
 | Stick across a doorway: diameter | 0.035 m | Modelling choice |  |

@@ -24,6 +24,7 @@ import { loadPlans, boulderGeometry, rockGeometry } from '../llaqta/plan.mjs';
 import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR, nearCover } from './terrain.mjs';
+import { loadHarvest } from '../llaqta/harvest.mjs';
 import { loadWays } from '../llaqta/ways.mjs';
 
 /** The feature layers this part builds. */
@@ -185,6 +186,11 @@ export function llaqtaParts({ area }) {
   // The worn ways (data/sites/machu-picchu/ways.json): how far the feet of a
   // day have worn the ground here, 0 .. 1, by the way's count of passing.
   const wayAt = loadWays(P.cover.ways, noise);
+  // The harvest's fields among the plans' treads (../llaqta/harvest.mjs).
+  const crops = loadHarvest(plans);
+  const CROP = Object.fromEntries([['cut', 'Maize field, cut and cleared'], ['stooked', 'Maize field, cut, the stalks set up to dry'], ['standing', 'Maize field, ripe and not yet cut']].map(([k, label]) => [k, {
+    key: `harvest:${k}`, label, kind: 'part', evidence: 'choice', source: 'wright1999', pattern: 'stubble',
+    ref: 'The terraces outside the wall were farmed, maize among their crops; level measured by the 2005 laser scan. Which stood in maize on 20 May 1520 and how far its harvest had got is a choice (data/sites/machu-picchu/harvest.json)' }]));
   // L: the designed ground at (x, z) (../llaqta/build.mjs, designed), or null beyond the plan.
   const colour = (x, z, L, blend) => {
     const base = terrain.albedoAt(x, z, NEAR.step, true);
@@ -230,10 +236,10 @@ export function llaqtaParts({ area }) {
     } else if (L.kind === KIND.PAD) {
       a = scale3(grassy(x, z, L.plaza ? 0.92 : 0.88), jit);
       fid = L.plaza ? id(entryOf(byKey.get(L.plaza.key), SWARD)) : id(platformKey);
-    } else if (L.use === 'field') {
+    } else if (L.use === 'field' || crops.get(L.plan?.key)) {
       // Stubble: earth flecked with straw; under standing maize the earth is
       // littered with dead leaves and shaded.
-      a = isCut(L.crop) ? scale3(mix3(LC.bareSoil, STALK, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
+      a = (L.plan ? crops.get(L.plan.key) !== 'standing' : isCut(L.crop)) ? scale3(mix3(LC.bareSoil, STALK, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
         : scale3(mix3(LC.bareSoil, STALK, 0.45 + 0.15 * noise(x * 0.8, z * 0.8, 8)), 0.6 * jit);
       // Cured grass along the walls.
       if (L.masonry < 1.2) a = mix3(a, LAWN, 0.6 * (1 - L.masonry / 1.2));
@@ -245,7 +251,7 @@ export function llaqtaParts({ area }) {
       if (L.masonry < 1) a = mix3(a, SW, 0.4 * (1 - L.masonry));
       fid = plaza ? id(entryOf(plaza, SWARD)) : id(platformKey);
     }
-    if (L.plan) fid = id(planKeys.get(L.plan.key));
+    if (L.plan) fid = crops.has(L.plan.key) && L.kind === KIND.TREAD && !L.stair ? id(CROP[crops.get(L.plan.key)]) : id(planKeys.get(L.plan.key));
     // Where people walk the grass is gone, the earth trodden hard and a little pale.
     const way = L.stair || (L.hill && L.hill.rock > 0.3) ? 0 : wayAt(x, z);
     if (way > 0) {
@@ -358,7 +364,7 @@ export function llaqtaParts({ area }) {
     holes: T.holes,
     worked: wild.worked,
     worksDist: T.worksDist,
-    groundAt: T.levelAt,
+    crops, wayAt, groundAt: T.levelAt,
     // Each building claim's floor: claim key -> { y (m a.s.l.), pad (key of
     // the pad or face it shares), on ('tread', 'plaza', 'measured' or 'fitted'), claims (on it) }.
     floors: T.floors,

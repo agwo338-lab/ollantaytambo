@@ -23,7 +23,9 @@ import { loadMeasured } from '../measured.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
+import { llaqtaHarvest } from '../parts/llaqta-harvest.mjs';
 import { llaqtaTrappings } from '../parts/llaqta-trappings.mjs';
+import { llaqtaWorks } from '../parts/llaqta-works.mjs';
 import { llaqtaWater } from '../parts/llaqta-water.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
@@ -243,7 +245,7 @@ export function siteParts({ LOD, only = null }) {
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
   // The temples, and what stood out of doors and has gone (../parts/llaqta-trappings.mjs).
-  const monuments = [...llaqtaMonuments(), ...llaqtaTrappings({ groundAt: llaqta.groundAt, houses: houses.report.houses })];
+  const monuments = [...llaqtaMonuments(), ...llaqtaTrappings({ groundAt: llaqta.groundAt, houses: houses.report.houses }), ...llaqtaWorks({ llaqta }), ...llaqtaHarvest({ llaqta })];
   // The Inca Trail, the Inca bridge road and the Huayna Picchu stair (../parts/inca-roads.mjs).
   if (T2) {
     const detail = SITE.terrain2.detail;
@@ -254,7 +256,7 @@ export function siteParts({ LOD, only = null }) {
     if (only === 'roads') return { roads, llaqta, water };
     const t2 = T2.terrain2Parts({ llaqta, roads: withCanal(roads, water.terrace), detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
-      ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+      ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
       ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
       ...roads.parts,
       ...t2.parts,
@@ -266,7 +268,7 @@ export function siteParts({ LOD, only = null }) {
   const parts = [
     ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
       .map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
-    ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
     ...roads.parts,
   ];
