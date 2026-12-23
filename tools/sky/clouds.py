@@ -72,7 +72,7 @@ for i in range(SHAPES):
     sky = .55 * through(2 * march(rho, (0, 1, 0))) + .25 * through(march(rho, (.8, .1, .59))) + .2 * through(march(rho, (-.8, .1, -.59)))
     # A face turned to the sun takes more than one it grazes (the drops' many scatterings leave half of the difference).
     face = np.stack(np.gradient(ni.gaussian_filter(rho, 2.2))); face = -face / np.maximum(np.linalg.norm(face, axis=0), .004)
-    sun *= .42 + .58 * np.clip(.15 + .85 * (face * np.array(SUN)[:, None, None, None]).sum(0), 0, 1)
+    sun *= .3 + .7 * np.clip(.15 + .85 * (face * np.array(SUN)[:, None, None, None]).sum(0), 0, 1)
     s2, k2 = ni.gaussian_filter(sun, 1.5), ni.gaussian_filter(sky, 1.5)
     grad = np.stack(np.gradient(s2, CELL))
     inside = ni.distance_transform_edt(rho > .35) * CELL
@@ -83,6 +83,10 @@ for i in range(SHAPES):
         q = tuple(spots[j]); r = np.clip((45 + .7 * inside[q]) * grow, 60, 230); c = np.array([X[q], Y_[q], Z[q]])
         if all(((c - o[:3]) ** 2).sum() > (.85 * min(r, o[3])) ** 2 for o in puffs) and len(puffs) < 150:
             puffs.append(np.array([*c, r, s2[q], k2[q], *(grad[(slice(None), *q)] * r), min(1, .35 + inside[q] / 130)]))
+    # Shreds round it: large and thin.
+    skin = np.argwhere((rho > .1) & (rho < .45))
+    for j in rng.choice(len(skin), min(len(skin), len(puffs) // 7), replace=False):
+        q = tuple(skin[j]); puffs.append(np.array([X[q], Y_[q], Z[q], rng.uniform(110, 190) * grow, s2[q], k2[q], *(grad[(slice(None), *q)] * 100), rng.uniform(.05, .13)]))
     shapes.append(np.array(puffs))
 print('puffs a shape', [len(s) for s in shapes])
 
@@ -97,19 +101,21 @@ clouds, taken, stands = [], [], []
 box0 = lambda x, z, m=0: (x > g.X0 - m) & (x < g.X1 + m) & (z > g.Z0 - m) & (z < g.Z1 + m)
 tried = shadedOut = 0
 OUTSIDE = 60000
-TRIES = 170000, 9000                                               # over the corridor, and round it
+TRIES = 330000, 9500                                               # over the corridor, and round it
 while tried < sum(TRIES):
     tried += 1
-    m = 3500 if tried <= TRIES[0] else OUTSIDE
+    m = 0 if tried <= TRIES[0] else OUTSIDE
     x = rng.uniform(g.X0 - m, g.X1 + m); z = rng.uniform(g.Z0 - m, g.Z1 + m)
     near = box0(x, z, 3500)
-    if near and m == OUTSIDE: continue
+    if m and box0(x, z): continue
     k = rng.integers(SHAPES); size = rng.uniform(.6, 1.1) if near else rng.choice((1., 1.4, 2.1), p=(.5, .35, .15)) * rng.uniform(.85, 1.2)
+    if not box0(x, z, 25000): k = k // 3 * 3; size *= 1.7        # far off, few puffs do
     w = float(wet(x, z)[0]); base = P['baseWet'] * w + P['baseDry'] * (1 - w) + rng.normal(0, 90)
     half = np.abs(shapes[k][:, :3]).max(0)[[0, 2]].max() * size
     a = np.linspace(0, 2 * np.pi, 9)[:-1]
     peak = max(ground(x, z)[0], ground(x + np.cos(a) * 500, z + np.sin(a) * 500).max())
     chance = (P['coverHigh'] * w + P['coverDry'] * (1 - w)) * smooth(base - 900, base + 50, peak) * smooth(base + 900, base + 400, peak)
+    if box0(x, z) and peak < base - 120: continue                  # over the corridor they hang on the crests
     if rng.uniform() > chance * (1 if near else .8): continue
     if any((x - o[0]) ** 2 + (z - o[1]) ** 2 < (.7 * (half + o[2])) ** 2 for o in taken): continue
     q = shapes[k] * 1.; px, py, pz = x + q[:, 0] * size, base + q[:, 1] * size, z + q[:, 2] * size
@@ -122,7 +128,7 @@ while tried < sum(TRIES):
     if near:
         over = box0(fx, fz)
         if over.any() and shaded(fx[over], fz[over], ground(fx[over], fz[over]) + 5).mean() < SHADE: shadedOut += 1; continue
-        if any(np.hypot(x - s['x'], z - s['z']) < 1500 + half for s in sites): continue
+        if any(np.hypot(x - s['x'], z - s['z']) < 3500 + half for s in sites): continue
     clear = py - ground(px, pz) - .45 * q[:, 3] * size             # clear of the slopes it leans on
     if (clear > 0).mean() < .45: continue
     clouds.append((x, base, z, k, size)); stands.append(clear > 0); taken.append((x, z, half))
@@ -130,6 +136,14 @@ clouds = np.array(clouds)
 inbox = box0(clouds[:, 0], clouds[:, 2])
 total = sum(int(q.sum()) for q in stands)
 print(len(clouds), 'clouds,', int(inbox.sum()), 'over the corridor (', shadedOut, 'refused for their shadow ),', total, 'puffs')
+# Which stand over the skyline from the two towns.
+for name, s in g.C['places'].items():
+    eye = float(ground(s['x'], s['z'])[0]) + 2; n = []
+    for x, h, z, k, size in clouds:
+        far = np.hypot(x - s['x'], z - s['z']); t = np.linspace(.02, .98, 200)
+        rise = lambda q, d: (q - d * d * 6.83e-8 - eye) / d
+        if rise(h + 250 * size, far) > rise(ground(s['x'] + (x - s['x']) * t, s['z'] + (z - s['z']) * t), far * t).max() + .003 and far < 60000: n.append(round(float(np.degrees(np.arctan2(x - s['x'], s['z'] - z)) % 360)))
+    print(f'  seen from the middle of {name} at bearings', sorted(n))
 np.savez(g.raw('clouds.npz'), clouds=clouds, stands=np.concatenate(stands), **{f's{i}': s for i, s in enumerate(shapes)})
 
 # --- The mist: over the river below Machu Picchu.

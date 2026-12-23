@@ -34,7 +34,7 @@ function puffTexture(size = 64) {
       const u = ((x + 0.5) / size) * 2 - 1, v = ((y + 0.5) / size) * 2 - 1, d = Math.hypot(u, v);
       let sum = 0;
       for (const [a, b, r] of balls) { const q = ((u - a) ** 2 + (v - b) ** 2) / (r * r); if (q < 1) sum += r * (1 - q) ** 2; }
-      h[y * size + x] = (0.55 * Math.max(0, 1 - d * d) ** 1.5 + sum) * Math.min(1, Math.max(0, (0.98 - d) / 0.3));
+      h[y * size + x] = (0.8 * Math.max(0, 1 - d * d) ** 1.5 + 0.75 * sum) * Math.min(1, Math.max(0, (0.98 - d) / 0.3));
     }
     const at = (x, y) => h[Math.min(size - 1, Math.max(0, y)) * size + Math.min(size - 1, Math.max(0, x))];
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -107,12 +107,12 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
         if (dot(vUv, vUv) > 1.0) discard;
         vec2 q = vec2(vTurn.x * vUv.x - vTurn.y * vUv.y, vTurn.y * vUv.x + vTurn.x * vUv.y);
         vec4 t = texture2D(billows, (q * 0.49 + 0.5 + vAt) * 0.5);
-        float alpha = 1.0 - exp(-4.5 * vTurn.z * t.r);
+        float alpha = 1.0 - exp(-3.4 * vTurn.z * t.r);
         vec2 lean = t.gb * 2.0 - 1.0;
         lean = vec2(vTurn.x * lean.x + vTurn.y * lean.y, -vTurn.y * lean.x + vTurn.x * lean.y);
         // The sun through the cloud (two-stream), brighter on the billows' sides that face it; and what thin edges send on once.
-        float sun = max(0.05, vLight.x + dot(vLight.zw, vUv)) * (1.0 + 0.8 * dot(vec3(lean, 0.0), vSunTo));
-        vec3 light = sunLight * (0.72 * sun + vTurn.w * vLight.x * vLight.x * (1.0 - alpha)) + skyLight * (vLight.y + 0.1 * lean.y);
+        float sun = max(0.05, vLight.x + dot(vLight.zw, vUv)) * (1.0 + 0.42 * dot(vec3(lean, 0.0), vSunTo));
+        vec3 light = sunLight * (0.62 * sun + vTurn.w * vLight.x * vLight.x * (1.0 - alpha)) + skyLight * (vLight.y + 0.06 * lean.y);
         gl_FragColor = vec4(tonemap(haze(light, vRel), exposure, toe), 1.0);
         if (evidenceMix > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, evidence * (0.3 + 1.2 * dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722))), evidenceMix);
         #include <colorspace_fragment>
