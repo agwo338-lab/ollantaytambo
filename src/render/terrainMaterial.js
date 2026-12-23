@@ -43,6 +43,7 @@ import * as THREE from 'three';
 import { createBakedMaterial } from './bakedMaterial.js';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
 import { TONEMAP_GLSL } from './tonemap.js';
+import { AIR_GLSL, airUniforms } from './air.js';
 import { RING, MORPH } from '../shared/terrain2.js';
 
 let helpers = null;
@@ -50,7 +51,7 @@ let helpers = null;
 function soilHelpers() {
   if (helpers) return helpers;
   const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
-  const ref = createBakedMaterial({ exposure: 1, irradianceScale: 1 }, { color: [0, 0, 0], range: 1 }, null, blank, 0.2, 'soil');
+  const ref = createBakedMaterial({ exposure: 1, irradianceScale: 1 }, null, blank, 0.2, 'soil');
   const fs = ref.fragmentShader;
   const start = fs.indexOf('#ifdef NOISE_HASH'), end = fs.lastIndexOf('void main()');
   if (start < 0 || end < start) throw new Error('terrainMaterial: the soil pattern was not found in bakedMaterial.js');
@@ -61,7 +62,6 @@ function soilHelpers() {
 
 /**
  * @param lighting the moment's lighting ({ exposure, toe, irradianceScale, sunRadiance }) and sun direction
- * @param fog { color, range }
  * @param featureColors the scene's feature table texture (bakedMaterial.js, featureColorTexture)
  * @param codes texture: feature table index per material code (RG8, index = r + 256 g)
  * @param holes { texture, x0, z0, cell, width, height }: where the llaqta's own ground lies
@@ -83,7 +83,7 @@ export function diffuseTransmittance(t) {
 }
 const FLOOR_N = 17; // the floor's diffuse transmittance, tabulated over cover 0–1
 
-export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featureColors, codes, holes, bounds, frame, curvature, N, vegetation = null, crowns = null, detail = null }) {
+export function createTerrainMaterial({ lighting, sunDirection, rock, featureColors, codes, holes, bounds, frame, curvature, N, vegetation = null, crowns = null, detail = null }) {
   const H = soilHelpers();
   const tau = vegetation ? crowns?.tau ?? 1 : 0;
   const dummy = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
@@ -97,8 +97,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       sunRadiance: { value: new THREE.Vector3(...(lighting.sunRadiance ?? [0, 0, 0])) },
       sunDir: { value: new THREE.Vector3(...sunDirection) },
       rockAlbedo: { value: new THREE.Vector3(...(rock ?? [0.13, 0.11, 0.09])) },
-      fogColor: { value: new THREE.Color().setRGB(...fog.color) },
-      fogDensity: { value: 3.912 / fog.range },
+      ...airUniforms,
       evidenceMix: { value: 0 },
       ...landUniforms,
       litter: { value: new THREE.Vector3(...(vegetation?.trees.litter ?? [0.06, 0.05, 0.03])) }, // the forest floor's reflectance
@@ -202,8 +201,8 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize, spacing, shadeSpacing, debugRings;
-      uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
+      uniform float exposure, toe, irradianceScale, evidenceMix, pavingSize, spacing, shadeSpacing, debugRings;
+      uniform vec3 sunRadiance, sunDir, rockAlbedo;
       uniform sampler2D sunMap, featureColors, noiseMap, codeTable, holeMask;
       // (16 textures at most in all: tools/review/limits.mjs.)
       uniform highp sampler2DArray imA, imN, imL, imS, imW, imV, imC;
@@ -223,6 +222,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
       varying vec3 vRel;
       varying float vDepth;
       ${TONEMAP_GLSL}
+      ${AIR_GLSL}
       ${H.glsl}
       ${LANDSCAPE_GLSL}
       void main() {
@@ -303,7 +303,7 @@ export function createTerrainMaterial({ lighting, sunDirection, rock, fog, featu
         float sunFloor = visF * mix(gapSun, 1.0, crownW), sunTop = visT * seen;
         vec3 floorE = sky * (Fd + (1.0 - Fd) * 0.5 * leafScatter) + sunRadiance * (sunDir.y * visT * (1.0 - gapSun) * 0.5 * leafScatter);
         vec3 E = mix(floorE, sky, canopy) * mix(1.0, skyL, land) + sunRadiance * mix(max(0.0, dot(n, sunDir) + tilt), lit, land) * mix(sunFloor, sunTop, canopy);
-        vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
+        vec3 radiance = haze(albedo * E, vRel);
         vec3 color = tonemap(radiance, exposure, toe);
         if (evidenceMix > 0.0) {
           // The feature at the nearest node of the finer level.

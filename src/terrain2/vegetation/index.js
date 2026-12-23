@@ -61,12 +61,12 @@ function geometryOf({ index, attributes }) {
  * @param root the site's group; tileUrl (layer, k, tx, tz) → url
  * @returns { update(camera, renderer), materials, stats() } or null without vegetation maps
  */
-export function createVegetation({ info, root, fog, curvature, featureColors, tileUrl }) {
+export function createVegetation({ info, root, curvature, featureColors, tileUrl }) {
   const T = info.terrain2, V = T.vegetation;
   if (!V || !T.levels.v) return null;
   const P = V.params, bounds = T.bounds;
   const feature = T.codes[V.code] ?? 0;
-  const opts = (band, thin = 0) => ({ lighting: info.lighting, sunDirection: info.sun.direction, fog, curvature, featureColors, feature, params: P, band, thin });
+  const opts = (band, thin = 0) => ({ lighting: info.lighting, sunDirection: info.sun.direction, curvature, featureColors, feature, params: P, band, thin });
   // band: inner and outer distance, and the half-widths of the hand-over at each.
   const materials = [
     createTreeMaterial(opts([0, BANDS.near, 0, FADE.near])),

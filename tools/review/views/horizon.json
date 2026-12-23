@@ -1,0 +1,26 @@
+{
+  "site": "machu-picchu",
+  "note": "The sky, the far ranges, the clouds and the mist in the gorge: from the ground at both sites, from the valley between them, and from high flight in every direction, where the corridor's edge and the far land meet.",
+  "views": [
+    { "name": "mp-main-plaza-north", "x": 30, "z": -40, "bearing": 340, "tilt": 6, "note": "the Main Plaza at eye level, past Huayna Picchu" },
+    { "name": "mp-main-plaza-east", "x": 30, "z": -40, "bearing": 80, "tilt": 8, "note": "the Main Plaza at eye level, to Putucusi and the range of Veronica" },
+    { "name": "mp-guardhouse", "x": 97, "z": 214, "up": 3, "bearing": 345, "tilt": -2, "note": "the classic view from the Guardhouse" },
+    { "name": "mp-guardhouse-east", "x": 97, "z": 214, "up": 3, "bearing": 60, "tilt": -4, "note": "east from the Guardhouse, over the gorge" },
+    { "name": "mp-guardhouse-west", "x": 90, "z": 214, "up": 12, "bearing": 285, "tilt": -2, "note": "west from above the Guardhouse, to Pumasillo's range" },
+    { "name": "mp-intipunku", "x": 1255, "z": 690, "up": 12, "bearing": 305, "tilt": -6, "note": "the city from the Sun Gate's side" },
+    { "name": "mp-intihuatana-south", "x": -15, "z": -30, "up": 8, "bearing": 190, "tilt": 6, "note": "south from the Intihuatana hill, to Machu Picchu mountain" },
+    { "name": "mp-gorge-air", "x": -900, "z": 1300, "y": 3000, "look": [300, -600, 2150], "note": "over the gorge from the south-west" },
+    { "name": "ot-main-plaza", "site": "ollantaytambo", "x": 65, "z": -105, "bearing": 330, "tilt": 8, "note": "the main plaza of Ollantaytambo, to the north-west" },
+    { "name": "ot-main-plaza-west", "site": "ollantaytambo", "x": 65, "z": -105, "look": [-417.2, -82.9], "note": "the main plaza, to the Temple Hill" },
+    { "name": "ot-temple-hill-east", "site": "ollantaytambo", "x": -418, "z": -70, "up": 3, "bearing": 100, "tilt": 3, "note": "from the Temple Hill over the town and up the valley" },
+    { "name": "ot-temple-hill-west", "site": "ollantaytambo", "x": -440, "z": -70, "up": 6, "bearing": 250, "tilt": 6, "note": "from the Temple Hill down the valley" },
+    { "name": "valley-flight", "lon": -72.40, "lat": -13.22, "y": 4300, "bearing": 270, "tilt": -6, "note": "mid-valley, west to Machu Picchu" },
+    { "name": "valley-flight-east", "lon": -72.36, "lat": -13.23, "y": 4300, "bearing": 100, "tilt": -4, "note": "mid-valley, east to Ollantaytambo" },
+    { "name": "high-north", "lon": -72.41, "lat": -13.22, "y": 7500, "bearing": 0, "tilt": -12, "note": "high flight over the middle of the corridor; its north edge" },
+    { "name": "high-east", "lon": -72.41, "lat": -13.22, "y": 7500, "bearing": 90, "tilt": -12, "note": "the same, east" },
+    { "name": "high-south", "lon": -72.41, "lat": -13.22, "y": 7500, "bearing": 180, "tilt": -12, "note": "the same, south: Salkantay" },
+    { "name": "high-west", "lon": -72.41, "lat": -13.22, "y": 7500, "bearing": 270, "tilt": -12, "note": "the same, west" },
+    { "name": "edge-west", "lon": -72.63, "lat": -13.17, "y": 5200, "bearing": 285, "tilt": -14, "note": "at the corridor's west edge, down on the seam" },
+    { "name": "edge-south", "lon": -72.50, "lat": -13.32, "y": 6500, "bearing": 200, "tilt": -16, "note": "at the south edge, by Salkantay" }
+  ]
+}

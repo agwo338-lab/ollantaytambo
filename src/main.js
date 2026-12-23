@@ -5,8 +5,8 @@ import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITES } from './shared/config.js';
 import { createPlayer, flightBoost, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
-import { HAZE } from './shared/params/index.js';
 import { createSky } from './render/sky.js';
+import { setAir } from './render/air.js';
 import { createAdaptation } from './render/adaptation.js';
 import { createBVHPool } from './render/bvhPool.js';
 import { createPrograms } from './render/programs.js';
@@ -78,9 +78,8 @@ for (const { attribution: line } of Object.values(SOURCES)) {
 // The scenes: the site, or its whole region (src/world.js). The moment to
 // show: ?moment=<id>, else the first the bake wrote.
 const wanted = new URLSearchParams(location.search).get('moment');
-// Fog fades to the horizon sky's radiance, before tone mapping, over the
-// visual range (src/shared/params/earth.js). Sky and exposure come from the
-// site asked for; every site shows the same moment, so they agree.
+// Sky (src/render/air.js) and exposure go by the site asked for; every site
+// shows the same moment, so they agree.
 MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1)));
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const buildBVH = createBVHPool(Math.max(1, Math.min(3, (navigator.hardwareConcurrency ?? 2) - 1)));
@@ -89,13 +88,13 @@ const programs = createPrograms(renderer, camera);
 renderer.debug.checkShaderErrors = !!import.meta.env.DEV;
 let world;
 try {
-  world = await createWorld({ scene, loader, buildBVH, fogRange: HAZE.visualRange.value, wanted, prepare: programs.prepare });
+  world = await createWorld({ scene, loader, buildBVH, wanted, prepare: programs.prepare });
 } catch (err) {
   status.textContent = 'Could not load the baked scene. Run `npm run bake`.';
   throw err;
 }
 const info = world.home.info;
-const sky = createSky(info.sky, info.sun.direction, info.lighting, renderer.capabilities.reversedDepthBuffer);
+const sky = createSky(setAir(info.sun.direction, info.sky.model), info.sky.sunDisc, info.sun.direction, info.lighting, renderer.capabilities.reversedDepthBuffer);
 scene.add(sky);
 const { colliders, solids, pickables, tiles } = world;
 

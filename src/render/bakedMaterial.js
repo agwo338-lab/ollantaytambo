@@ -5,9 +5,9 @@
 // comes from the part's shadow texture: a top-down texture, or a sun atlas whose charts
 // hold the flat sun-facing faces (walls, jambs, eave edges); vertices in a
 // chart carry their atlas coordinates (`sunUv`). The shader adds that sun term, multiplies
-// by albedo, applies distance fog in radiance space, then exposure and the
+// by albedo, applies the haze in radiance space (./air.js), then exposure and the
 // tone curve the sky uses. Keeping these apart from the stored data lets
-// albedo, exposure and fog change without tracing rays again.
+// albedo, exposure and haze change without tracing rays again.
 //
 // Each vertex also carries the index of its entry in the scene's feature
 // table (the part, or the surveyed feature it was built from); the evidence
@@ -34,6 +34,7 @@ export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
 import { TONEMAP_GLSL } from './tonemap.js';
+import { AIR_GLSL, airUniforms } from './air.js';
 import { ROADS } from '../shared/params/roads.js';
 import { TOWN } from '../shared/params/town.js';
 import { STONE_SIZE, STONE_SLOPE, WARMTH } from './stones.js';
@@ -102,13 +103,12 @@ export function featureColorTexture(table, colorOf, patternOf = () => 0) {
 
 /**
  * @param lighting scene extras: { exposure, toe, irradianceScale, sunRadiance }
- * @param fog { color (radiance), range (m): the visual range, over which the contrast of a dark object against the horizon falls to 2% }
  * @param sunMap optional { texture, bounds: [x0, z0, width, height] | null (atlas), texel?: atlas texel size, m }
  * @param featureColors texture of the feature table's overlay colours
  *   (linear RGB, entry i at texel (i % width, i / width)), shown when the
  *   `evidenceMix` uniform is above 0 (src/render/evidence.js).
  */
-export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0], rock = [0.13, 0.11, 0.09] }, fog, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0, decal = false, ground = null) {
+export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sunRadiance = [0, 0, 0], sunDirection = [0, 1, 0], rock = [0.13, 0.11, 0.09] }, sunMap, featureColors, pavingSize = 0.2, surface = null, frame = { x: 0, z: 0, scaleX: 1 }, curvature = 0, decal = false, ground = null) {
   if (sunMap) {
     sunMap.texture.colorSpace = THREE.NoColorSpace; // visibility, not colour
     sunMap.texture.format = THREE.RedFormat; // one channel (R8): a quarter of the memory and bandwidth of RGBA
@@ -139,8 +139,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       noiseMap: { value: NOISE_MAP },
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
       sunTexel: { value: sunMap?.texel ?? 0.1 }, // atlas texel size, m
-      fogColor: { value: new THREE.Color().setRGB(...fog.color) },
-      fogDensity: { value: 3.912 / fog.range }, // extinction, 1/m (Koschmieder: ln 50 / visual range)
+      ...airUniforms,
       siteFrame: { value: new THREE.Vector4(frame.x, frame.z, 1 / frame.scaleX, 0) }, // x, z offset, 1 / x stretch
       curvature: { value: curvature }, // m of drop per m² of horizontal distance
       // The open ground's images (./groundImages.js) and the landscape's patterns (./landscape.js).
@@ -258,8 +257,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float exposure, toe, irradianceScale, fogDensity, evidenceMix, pavingSize;
-      uniform vec3 fogColor, sunRadiance, sunDir, rockAlbedo;
+      uniform float exposure, toe, irradianceScale, evidenceMix, pavingSize;
+      uniform vec3 sunRadiance, sunDir, rockAlbedo;
       #if SURFACE == 6
       varying vec3 vNormal;
       #endif
@@ -292,6 +291,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec3 vWorld, vRel;
       varying float vDepth;
       ${TONEMAP_GLSL}
+      ${AIR_GLSL}
       #ifdef NOISE_HASH
       vec2 hash2(vec2 p) {
         p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
@@ -1303,8 +1303,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           E -= (1.0 - crowns) * lit * Es;
         }
         #endif
-        // Haze: the light of the ground dims and the horizon sky's takes its place along the line of sight (Beer-Lambert).
-        vec3 radiance = mix(albedo * E, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
+        vec3 radiance = haze(albedo * E, vRel);
         vec3 color = tonemap(radiance, exposure, toe);
         // Evidence overlay: the feature's class colour, shaded by the scene's brightness.
         if (evidenceMix > 0.0) {

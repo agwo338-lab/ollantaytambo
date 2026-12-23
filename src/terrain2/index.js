@@ -50,7 +50,7 @@ async function inflate(bytes) {
  * @param root the site's group (its frame in the drawn one)
  * @returns the terrain: { object (pseudo-collider), materials, update(camera), heightAt(x, z), ready, stats() }
  */
-export function createTerrain2({ info, root, frame, featureColors, fog, curvature, rock, scene: sceneId, vegetation = true, horizon: land = null }) {
+export function createTerrain2({ info, root, frame, featureColors, curvature, rock, scene: sceneId, vegetation = true, horizon: land = null }) {
   const T = info.terrain2;
   const levels = T.levels, bounds = T.bounds;
   const tileUrl = (layer, k, tx, tz) => tileUrls[`../../baked/${T.paths[layer]}/${layer}${k}_${tx}_${tz}.bin`] ?? null;
@@ -385,7 +385,7 @@ export function createTerrain2({ info, root, frame, featureColors, fog, curvatur
     geometry.setIndex(indexBuf);
     geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e7);
     const material = createTerrainMaterial({
-      lighting: info.lighting, sunDirection: info.sun.direction, rock, fog, featureColors, codes: codeTex,
+      lighting: info.lighting, sunDirection: info.sun.direction, rock, featureColors, codes: codeTex,
       holes: { texture: holeTex, near: holeNear, ...holes }, bounds, frame, curvature, N,
       vegetation: withV ? T.vegetation.params : null, crowns, detail: T.detail,
     });

@@ -79,13 +79,12 @@ function without(list, gone, of = (x) => x) {
  * @param scene the THREE.Scene to add to
  * @param loader a GLTFLoader with the meshopt decoder
  * @param buildBVH (geometry, distance) => Promise, bounds trees built off the main thread, nearest first
- * @param fogRange the haze's visual range, m (the colour is the home site's horizon)
  * @param wanted the moment asked for (?moment=), else each scene's first
  * @param prepare optional ([{ material, attributes: { name: size } }]) => Promise,
  *   called with the materials of a streamed group before its tiles are drawn
  *   (the viewer compiles their shader programs there)
  */
-export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
+export async function createWorld({ scene, loader, buildBVH, wanted, prepare = null }) {
   let world = null; // (the stone and landscape maps may be drawn before it stands)
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
   // A site with terrain v2 loads the bake of the terrain asked for (baked/<id>-t2/; src/terrain2/), else the other.
@@ -134,15 +133,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   const home = records.get(SITE.id);
   loadLandscape(home.info.sun.direction, () => { if (world) world.changed = true; });
   exposure = home.info.lighting.exposure;
-  const fog = { color: home.info.sky.horizon, range: fogRange };
   // Terrain v2: the ground drawn by a clipmap from image tiles, in place of the terrain group.
   // Its code (and the addresses of its thousands of tiles) loads only where it is used.
   for (const rec of records.values()) {
     if (!rec.info.terrain2) continue;
     const [{ createTerrain2 }, { createVegetation }] = await Promise.all([import('./terrain2/index.js'), import('./terrain2/vegetation/index.js')]);
-    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION, horizon });
+    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION, horizon });
     rec.terrain2.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; rec.materials.set(`terrain2:${i}`, m); });
-    rec.vegetation = T2_VEGETATION ? createVegetation({ info: rec.info, root: rec.root, fog, curvature: CURVATURE, featureColors: rec.featureColors, tileUrl: rec.terrain2.tileUrl }) : null;
+    rec.vegetation = T2_VEGETATION ? createVegetation({ info: rec.info, root: rec.root, curvature: CURVATURE, featureColors: rec.featureColors, tileUrl: rec.terrain2.tileUrl }) : null;
     if (rec.vegetation) {
       const add = (m, i) => { m.uniforms.exposure.value = exposure; m.uniforms.evidenceMix.value = evidenceMix; rec.materials.set(`vegetation:${i}`, m); };
       rec.vegetation.materials.forEach(add);
@@ -159,7 +157,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       // sunMap: the top-down texture's bounds, or 'uv' for a sun atlas whose
       // vertices carry their texture coordinates.
       const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
-      const material = createBakedMaterial({ ...rec.info.lighting, sunDirection: rec.info.sun.direction }, fog, map, rec.featureColors,
+      const material = createBakedMaterial({ ...rec.info.lighting, sunDirection: rec.info.sun.direction }, map, rec.featureColors,
         TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE, decal, rec.ground);
       material.uniforms.evidenceMix.value = evidenceMix;
       material.uniforms.exposure.value = exposure;
@@ -486,7 +484,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       const made = (rec) => VARIANTS.forEach(([surface, map, decal = false, ground = false]) => {
         // Terrain v2 has its own ground, and the crowns' shadows on what stands on it; the corridor has only ground.
         if (rec.terrain2 ? ground : rec === corridor && !ground) return;
-        const material = createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, fog, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
+        const material = createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
           home.featureColors, TOWN.street.stoneSize.value, surface, home.frame, CURVATURE, decal, ground ? blank : null);
         rec.terrain2?.attachCrowns(material);
         list.push({ material, attributes: { position: 3 } });
