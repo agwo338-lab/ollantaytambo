@@ -4,6 +4,10 @@
 // ground or a wall stands between it and the eye, and gives way to labels of
 // higher rank when two would overlap on screen. L toggles them.
 //
+// For the way between places, guides: on the horizon, at its true bearing,
+// the nearest place in each direction and how far it is (GUIDES and the
+// entries marked `guide`).
+//
 // Positions are WGS84, per site: for Ollantaytambo from
 // research/ollantaytambo/2026-12-07-landmark-coordinates.md and the traced
 // layers in data/sites/ollantaytambo/features/ (the main plaza is the model's
@@ -26,13 +30,13 @@ const LANDMARKS = {
     { name: 'Inkamisana', lat: -13.255895, lon: -72.264851, rank: 2, near: 20, lift: 6 },
     { name: 'Inkawatana', lat: -13.2553, lon: -72.26705, rank: 2, near: 20, lift: 6 },
     { name: 'Pinkuylluna storehouses', lat: -13.25625, lon: -72.26107, rank: 1, near: 30, lift: 10 },
-    { name: 'Kachiqhata quarries', lat: -13.26603, lon: -72.29355, rank: 1, near: 80, lift: 30 },
+    { name: 'Kachiqhata quarries', guide: true, lat: -13.26603, lon: -72.29355, rank: 1, near: 80, lift: 30 },
   ],
   // research/machu-picchu/2026-12-10-machu-picchu-sources.md §2.2: OpenStreetMap
   // nodes and ways, with Wikidata where it agrees (to 3–15 m). Names are the
   // modern ones.
   'machu-picchu': [
-    { name: 'Huayna Picchu', lat: -13.15666, lon: -72.54599, rank: 0, near: 60, lift: 25 }, // OSM node 1696000048, WD Q845427
+    { name: 'Huayna Picchu', guide: true, lat: -13.15666, lon: -72.54599, rank: 0, near: 60, lift: 25 }, // OSM node 1696000048, WD Q845427
     { name: 'Main plaza', lat: -13.162872, lon: -72.545275, rank: 0, near: 40, lift: 10 }, // centre of the OSM lawn between the western and eastern groups (derived)
     { name: 'Temple of the Sun (Torreón)', lat: -13.164084, lon: -72.544746, rank: 0, near: 20, lift: 8 }, // OSM node 874540057, WD Q65491063
     { name: 'Intihuatana', lat: -13.163067, lon: -72.545680, rank: 1, near: 20, lift: 8 }, // OSM node 874540036, WD Q76737966
@@ -53,20 +57,39 @@ const LANDMARKS = {
     { name: 'Dry Moat', lat: -13.164334, lon: -72.544518, rank: 2, near: 20, lift: 6 },
     { name: 'Spring of the canal', lat: -13.168548, lon: -72.540320, rank: 2, near: 15, lift: 6 },
     { name: 'Huchuy Picchu', lat: -13.16097, lon: -72.54671, rank: 2, near: 25, lift: 10 }, // OSM node 3675820727
-    { name: 'Sun Gate (Intipunku)', lat: -13.16964, lon: -72.53393, rank: 1, near: 30, lift: 10 }, // OSM node 257715976
-    { name: 'Inca bridge', lat: -13.17078, lon: -72.54383, rank: 1, near: 25, lift: 8 }, // OSM node 2283176602
+    { name: 'Sun Gate (Intipunku)', guide: true, lat: -13.16964, lon: -72.53393, rank: 1, near: 30, lift: 10 }, // OSM node 257715976
+    { name: 'Inca bridge', guide: true, lat: -13.17078, lon: -72.54383, rank: 1, near: 25, lift: 8 }, // OSM node 2283176602
     { name: 'Putucusi', lat: -13.15727, lon: -72.53476, rank: 2, near: 80, lift: 25 }, // OSM node 966961221
     // On the Inca Trail (tools/osm-roads.mjs, research/empire/2026-12-10-urubamba-inca-roads.md §4.1);
     // the last three stand on the corridor's terrain, beyond the tile.
-    { name: 'Wiñay Wayna', lat: -13.192952, lon: -72.536558, rank: 1, near: 40, lift: 14 }, // OSM way 153870610 (centre)
-    { name: 'Phuyupatamarka', lat: -13.206222, lon: -72.531681, rank: 1, near: 40, lift: 14 }, // OSM way 770646875 (centre)
-    { name: 'Sayacmarca', lat: -13.227991, lon: -72.516989, rank: 1, near: 40, lift: 14 }, // OSM node 1112551949
-    { name: 'Runkurakay', lat: -13.228401, lon: -72.501455, rank: 1, near: 30, lift: 12 }, // OSM way 474039357 (centre)
-    { name: 'Abra Warmiwañusca', lat: -13.2430205, lon: -72.4839996, rank: 1, near: 60, lift: 20 }, // OSM node 10278519440
-    { name: 'Patallaqta', lat: -13.231227, lon: -72.425032, rank: 1, near: 60, lift: 18 }, // OSM way 157865854 (centre)
+    { name: 'Wiñay Wayna', guide: true, lat: -13.192952, lon: -72.536558, rank: 1, near: 40, lift: 14 }, // OSM way 153870610 (centre)
+    { name: 'Phuyupatamarka', guide: true, lat: -13.206222, lon: -72.531681, rank: 1, near: 40, lift: 14 }, // OSM way 770646875 (centre)
+    { name: 'Sayacmarca', guide: true, lat: -13.227991, lon: -72.516989, rank: 1, near: 40, lift: 14 }, // OSM node 1112551949
+    { name: 'Runkurakay', guide: true, lat: -13.228401, lon: -72.501455, rank: 1, near: 30, lift: 12 }, // OSM way 474039357 (centre)
+    { name: 'Abra Warmiwañusca', guide: true, lat: -13.2430205, lon: -72.4839996, rank: 1, near: 60, lift: 20 }, // OSM node 10278519440
+    { name: 'Patallaqta', guide: true, lat: -13.231227, lon: -72.425032, rank: 1, near: 60, lift: 18 }, // OSM way 157865854 (centre)
+  ],
+};
+// The sites themselves come before everything else in their direction; the
+// summits (coordinates of tools/sky/peaks.py) fill the directions that hold
+// no place of the model.
+const GUIDES = {
+  ollantaytambo: [
+    { name: 'Ollantaytambo', lat: -13.2581, lon: -72.2633, site: true, near: 900 },
+    { name: 'Chicón', lat: -13.2133, lon: -71.9889, near: 3000 },
+    { name: 'Wakaywillka (Veronica)', lat: -13.1644, lon: -72.3278, near: 3000 },
+  ],
+  'machu-picchu': [
+    { name: 'Machu Picchu', lat: -13.16333, lon: -72.54556, site: true, near: 900 },
+    { name: 'Salkantay', lat: -13.334, lon: -72.544, near: 3000 },
+    { name: 'Pumasillo', lat: -13.2456, lon: -72.8211, near: 3000 },
   ],
 };
 const FAR = 3500; // labels fade out towards this distance (m)
+const MEASURED = 400; // from this distance on a label says how far it is (m)
+const APART = 20 * Math.PI / 180; // least bearing between two guides
+
+const km = (d) => `${d < 9950 ? (d / 1000).toFixed(1) : Math.round(d / 1000)} km`;
 
 /**
  * siteIds: the sites whose labels to show (a region's members, or the site);
@@ -80,8 +103,18 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
     el.className = 'landmark';
     el.textContent = s.name;
     container.appendChild(el);
-    return { ...s, el, pos: new THREE.Vector3(x, NaN, z), shown: false, width: 7 * s.name.length + 16 };
+    return { ...s, el, text: s.name, pos: new THREE.Vector3(x, NaN, z), shown: false, width: 7 * s.name.length + 16 };
   });
+  const guides = [
+    ...siteIds.flatMap((id) => (GUIDES[id] ?? []).map((s) => ({ ...s, ...toScene(id, s.lon, s.lat) }))),
+    ...items.filter((it) => it.guide).map((it) => ({ name: it.name, near: MEASURED, x: it.pos.x, z: it.pos.z, item: it })),
+  ].map((s) => {
+    const el = document.createElement('div');
+    el.className = 'landmark guide';
+    container.appendChild(el);
+    return { ...s, el, text: '', shown: false, d: 0, bearing: 0 };
+  });
+  let chosen = [], chosenAt = -Infinity;
   const ray = new THREE.Raycaster();
   ray.firstHitOnly = true;
   const v = new THREE.Vector3();
@@ -89,6 +122,51 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
   const HIDE = new Set(); // labels behind the ground or a wall, rechecked round robin
   let next = 0;
   let enabled = true;
+
+  function write(it, text) {
+    if (it.text === text) return;
+    it.el.textContent = it.text = text;
+    it.width = 7 * text.length + 16;
+  }
+
+  // The nearest place in each direction: the sites first, then by distance,
+  // each unless a guide stands within APART of its bearing already.
+  function choose(eye) {
+    for (const g of guides) {
+      g.d = Math.hypot(g.x - eye.x, g.z - eye.z);
+      g.bearing = Math.atan2(g.x - eye.x, eye.z - g.z);
+    }
+    chosen = [];
+    for (const g of [...guides].sort((a, b) => !!b.site - !!a.site || a.d - b.d)) {
+      if (g.d < g.near) continue;
+      if (chosen.every((c) => Math.abs(Math.atan2(Math.sin(c.bearing - g.bearing), Math.cos(c.bearing - g.bearing))) > APART)) chosen.push(g);
+    }
+  }
+
+  // Guides stand on the horizon line, level with the eye, or at the edge of
+  // the picture nearest to it when the player looks far up or down.
+  function placeGuides(camera, width, height, taken) {
+    const now = performance.now();
+    if (now - chosenAt > 250) { chosenAt = now; choose(camera.position); }
+    const f = height / 2 / Math.tan(camera.fov * Math.PI / 360);
+    const pitch = Math.max(-1.2, Math.min(1.2, camera.rotation.x));
+    const level = Math.max(70, Math.min(height - 60, height / 2 + f * Math.tan(pitch))) - 14;
+    for (const g of guides) {
+      const turn = g.bearing + camera.rotation.y; // yaw turns to the left, bearings to the right
+      let ok = chosen.includes(g) && Math.cos(turn) > 0.1 && !g.item?.shown;
+      if (!ok) { show(g, false); continue; }
+      write(g, `${g.name} ${km(g.d)}`);
+      const x = width / 2 + f * Math.tan(turn) / Math.cos(pitch);
+      ok = x > g.width / 2 && x < width - g.width / 2;
+      let y = level;
+      for (let k = 0; ok && k < 3; k++, y -= 24) {
+        const r = { x0: x - g.width / 2, x1: x + g.width / 2, y0: y - 26, y1: y };
+        if (!taken.some((t) => r.x0 < t.x1 && r.x1 > t.x0 && r.y0 < t.y1 && r.y1 > t.y0)) { taken.push(r); break; }
+        if (k === 2) ok = false;
+      }
+      show(g, ok, x, y, 0.9);
+    }
+  }
 
   function place(it) {
     const g = groundAt(it.pos.x, it.pos.z, 6000);
@@ -136,14 +214,17 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
         const x = (v.x * 0.5 + 0.5) * width, y = (0.5 - v.y * 0.5) * height;
         let ok = ahead && d > it.near && d < FAR && !HIDE.has(it) && x > -50 && x < width + 50 && y > 0 && y < height;
         if (ok) {
+          write(it, d > MEASURED ? `${it.name} ${km(d)}` : it.name);
           const r = { x0: x - it.width / 2, x1: x + it.width / 2, y0: y - 22, y1: y };
           ok = !taken.some((t) => r.x0 < t.x1 && r.x1 > t.x0 && r.y0 < t.y1 && r.y1 > t.y0);
           if (ok) taken.push(r);
         }
         // Fade in past `near`, out towards FAR.
         const a = Math.min(1, (d - it.near) / it.near) * Math.min(1, (FAR - d) / (FAR * 0.4));
-        show(it, ok, x, y, 0.85 * Math.max(0, a));
+        // (Its guide takes over before it has faded.)
+        show(it, ok && !(it.guide && a < 0.25), x, y, 0.85 * Math.max(0, a));
       }
+      placeGuides(camera, width, height, taken);
     },
   };
 }
