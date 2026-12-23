@@ -1298,8 +1298,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         else if (crowns < 1.0) {
           vec3 Es = sunRadiance * max(0.0, dot(nr, sunDir));
           vec3 lum = vec3(0.2126, 0.7152, 0.0722);
-          float full = dot(Es, lum), sky = dot(texture(crownLight, vec3((crownAt + 0.5) / crownWin.x, 0.0)).rgb * irradianceScale, lum);
+          vec3 ground = texture(crownLight, vec3((crownAt + 0.5) / crownWin.x, 0.0)).rgb * irradianceScale;
+          float full = dot(Es, lum), sky = dot(ground, lum);
           float lit = full > 1e-4 ? clamp((dot(E, lum) - sky) / full, 0.0, 1.0) : 0.0;
+          // The sun's share by colour as well: what is left has the hue of the ground's sky light. In shade there is none to take away.
+          float hue = Es.r * ground.b - Es.b * ground.r;
+          lit = min(lit, hue > 1e-6 ? clamp((E.r * ground.b - E.b * ground.r) / hue, 0.0, 1.0) : 0.0);
           E -= (1.0 - crowns) * lit * Es;
         }
         #endif

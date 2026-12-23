@@ -54,6 +54,15 @@ function dense(f) {
   return out;
 }
 
+/** The points with others between them where they lie more than about a metre apart. */
+function densify(points) {
+  return points.flatMap((p, i) => {
+    if (!i) return [p];
+    const a = points[i - 1], n = Math.max(1, Math.round(Math.hypot(p.x - a.x, p.z - a.z)));
+    return Array.from({ length: n }, (_, k) => ({ ...p, x: a.x + ((p.x - a.x) * (k + 1)) / n, z: a.z + ((p.z - a.z) * (k + 1)) / n }));
+  });
+}
+
 /** Runs of consecutive points where keep(p) holds and no gap exceeds 3 m. */
 function runs(points, keep, min = 20) {
   const out = [];
@@ -234,11 +243,18 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   const SHIFT = shiftOf(byKey), common0 = { paved: paving(byKey), y0: endLevel, y1: endLevel };
   /** A road's end at the tile's edge meets the corridor's bed (benchRoads), one at the llaqta its ground. */
   function endLevel(p) {
+    for (const g of v2?.gates ?? []) for (const e of g.ends) if (Math.hypot(p.x - e.x, p.z - e.z) < 0.1) return e.y;
     if (Math.min(p.x - tile.x0, tile.x1 - p.x, p.z - tile.z0, tile.z1 - p.z) < 1) return edgeLevel(nat, p, tile, RD.width.trail / 2);
     return inLlaqta(p.x, p.z, 6) ? nat(p.x, p.z) + 0.02 : null;
   }
   const trailSpec = { hw: RD.width.trail / 2, gmax: RD.gradient.trail, shift: SHIFT, span: 400, crossings: true, ...trailCrossing, ...common0 };
-  runs(trailFeatures.flatMap(dense), keepNear).forEach((pts, i) => specs.push({ name: `trail${i}`, points: pts, ...trailSpec }));
+  // At a gate (`v2.gates`: { x, z, r, ends: [{ x, z, y }, …] }) the trail breaks off, to run through it on the gate's own floor and steps.
+  const gates = v2?.gates ?? [], gateAt = (p, m = 0) => gates.find((g) => Math.hypot(p.x - g.x, p.z - g.z) < g.r + m);
+  const toGate = (pts) => {
+    const meet = (p) => { const g = gateAt(p, 3); return g ? [g.ends.map((e) => ({ ...e, key: p.key })).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]] : []; };
+    return densify([...meet(pts[0]), ...pts, ...meet(pts.at(-1))]);
+  };
+  runs(trailFeatures.flatMap(dense), (p) => keepNear(p) && !gateAt(p)).forEach((pts, i) => specs.push({ name: `trail${i}`, points: gates.length ? toGate(pts) : pts, ...trailSpec }));
   // Its tunnel, between the two stretches that end at its mouths; on v1 the trail breaks off there.
   if (v2) for (const f of mine.filter((g) => g.attr('structure') === 'tunnel')) specs.push({ name: f.id, points: dense(f), hw: RD.tunnel.width / 2 + 0.25, gmax: 1, passes: 0, tunnel: true, paved: () => true });
   // Its branches, each from the edge of the road it leaves.
@@ -255,7 +271,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
     // Run on 12 m past the bridge, so the gap is crossed onto a stretch of road.
     const a = pts[pts.length - 2], b = pts[pts.length - 1], l = Math.hypot(b.x - a.x, b.z - a.z);
     for (let k = 1; k <= 12; k++) pts.push({ x: b.x + ((b.x - a.x) / l) * k, z: b.z + ((b.z - a.z) / l) * k, key: b.key });
-    runs(pts, keepNear).forEach((q, i, all) => specs.push({ name: `bridge${i}`, points: q, hw: RD.width.bridge / 2, gmax: RD.gradient.trail, shift: SHIFT, freeEnd: true, crossings: true, ...common0, y1: null, gap: i === all.length - 1 ? 12 : 0 }));
+    runs(pts, keepNear).forEach((q, i, all) => specs.push({ name: `bridge${i}`, points: q, hw: RD.width.bridge / 2, gmax: RD.gradient.trail, shift: SHIFT, freeEnd: true, crossings: true, ...common0, y1: null, gap: i === all.length - 1 ? 12 : 0, ...(v2?.facing && { facing: v2.facing }) }));
   }
   const wayna = mine.find((f) => f.id === 'wayna-stair');
   if (wayna) runs(dense(wayna), keepNear).forEach((q, i) => specs.push({ name: `wayna${i}`, points: q, hw: RD.width.wayna / 2, gmax: RD.gradient.wayna, passes: 1, landing: RD.switchback.landing / 2, wallMax: RD.switchback.wall, openEnd: true, paved: paving(byKey) }));

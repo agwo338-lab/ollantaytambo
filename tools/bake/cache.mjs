@@ -45,7 +45,7 @@ function regionFiles(region) {
   const code = importGraph(['tools/bake.mjs', 'tools/bake/corridor.mjs', 'tools/bake/worker.mjs'], new RegExp(sites));
   const members = region.members.flatMap((id) => [...files(`data/sites/${id}/terrain`, [], /$^/), ...files(`data/sites/${id}/landcover`, [], /$^/),
     `data/sites/${id}/osm/waterways.json`, `src/shared/params/sites/${id}/landcover.js`].filter((f) => existsSync(f)));
-  return [...code, ...files(`data/regions/${region.id}`, [], /$^/), ...members, 'package-lock.json'];
+  return [...code, ...files(`data/regions/${region.id}`, [], /(^|\/)stops$/), ...members, 'package-lock.json'];
 }
 
 // Terrain v2's code (tools/bake/terrain2/, src/shared/terrain2.js) is read
@@ -64,9 +64,9 @@ export function inputHash(site = SITE.id, v2 = site === SITE.id && TERRAIN_V2) {
     // A region's member reads the region's heights and reflectance for the
     // ground round its tile (tools/bake/parts/surroundings.mjs), not the
     // rest of the region's data (its OpenStreetMap extracts and feature
-    // layers are the corridor's).
+    // layers are the corridor's; the plans in stops/ are not built yet).
     const region = regionOf(site);
-    const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/(osm|features)(/|$)` : '(^|/)regions(/|$)';
+    const regions = region ? `^src/shared/params/regions(/|$)|^data/regions/(?!${region.id}(/|$))|^data/regions/${region.id}/(osm|features|stops)(/|$)` : '(^|/)regions(/|$)';
     const skip = new RegExp(`${regions}|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
     const code = importGraph(['tools/bake.mjs', `tools/bake/sites/${site}.mjs`], v2 ? skip : new RegExp(`${skip.source}|${T2.source}`));
     list = [...code, ...files('data', [], skip), 'package-lock.json'];

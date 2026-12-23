@@ -258,8 +258,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
       if (!(L.kind === 'bank' && L.cut < 0.05 && L.fill < 0.05)) cover = [nrm[1], L.kind === 'bank' ? cover[1] * 0.5 : 0, 0.5, L.kind === 'bank' && L.cut > 0.05 && L.rock > 0.5 ? cover[3] : 0];
       if (L.kind === 'gap') cover[3] = Math.max(cover[3], roads.cliff?.(x, z) ?? 0);
     }
-    // (A cliff the site shapes, `roads.crag`: bare granite, with moss and grass where a ledge holds them.)
-    const crag = roads.crag?.face(x, z) ?? 0;
+    // (A cliff the site shapes, `roads.crags`: bare granite, with moss and grass where a ledge holds them.)
+    const crag = Math.max(0, ...(roads.crags ?? []).map((c) => c.face(x, z)));
     if (crag > 0 && !(L && ['tread', 'shoulder', 'wall'].includes(L.kind))) {
       const k = crag * smooth((0.98 - t.ground.normalAt(x, z)[1]) / 0.3);
       albedo = albedo.map((v, i) => v + (CRAG[i] - v) * k); cover = [cover[0], cover[1] * (1 - k), cover[2], Math.max(cover[3], k)];
@@ -303,8 +303,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   });
   for (const o of open) for (let a = -o.r; a <= o.r; a += 8) for (let b = -o.r; b <= o.r; b += 8) idx.add(o.x + a, o.z + b, [o.x, o.z, o.r, ...(o.key ?? [])]);
   // (The cliff is part of the ground, whose own key is the 30 m grid's: its lift and faces every 2 m.)
-  if (roads.crag) for (let { x0, x1, z0, z1 } = roads.crag.box, x = Math.floor(x0 / 8) * 8; x < x1; x += 8) for (let z = Math.floor(z0 / 8) * 8; z < z1; z += 8) {
-    const at = [1, 3, 5, 7].flatMap((a) => [1, 3, 5, 7].flatMap((b) => [Math.round(100 * roads.crag.lift(x + a, z + b)), Math.round(100 * roads.crag.face(x + a, z + b))]));
+  for (const c of roads.crags ?? []) for (let { x0, x1, z0, z1 } = c.box, x = Math.floor(x0 / 8) * 8; x < x1; x += 8) for (let z = Math.floor(z0 / 8) * 8; z < z1; z += 8) {
+    const at = [1, 3, 5, 7].flatMap((a) => [1, 3, 5, 7].flatMap((b) => [Math.round(100 * c.lift(x + a, z + b)), Math.round(100 * c.face(x + a, z + b))]));
     if (at.some(Boolean)) idx.add(x + 4, z + 4, at);
   }
   // (Of the llaqta's patch: whether the works reach the cell, its ground and distance from them at nine points.)
@@ -629,7 +629,8 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
         for (let r = br; r < r1; r++) for (let c = bc; c < c1; c++) {
           const x = (grid.i0 + c) * grid.s, z = (grid.j0 + r) * grid.s, i = r * grid.nx + c, o = ((r - br) * w + c - bc) * 4;
           // Inside the llaqta's patch, on the patch (its ground is the llaqta's, not cached here).
-          const y = inHole(x, z) ? llaqta.groundAt?.(x, z) ?? got[o] : got[o];
+          // Where works are laid over the ground (roads.top), on them: a point under a floor would darken the ground round it.
+          const y = inHole(x, z) ? llaqta.groundAt?.(x, z) ?? got[o] : Math.max(got[o], roads.top?.(x, z) ?? got[o]);
           pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
           nor[i * 3] = got[o + 1]; nor[i * 3 + 1] = got[o + 2]; nor[i * 3 + 2] = got[o + 3];
         }

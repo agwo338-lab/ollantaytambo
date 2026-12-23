@@ -610,6 +610,16 @@ history), **dropped**.
 | MP392 | Number, places and floor plans of the stone-cutters' semicircular lodgings beside conjunto 13 (Tomo I pp. 193, 204). | 2026-12-23 | open | Three huts of poles and thatch (number and places a choice) |
 | MP393 | Where metal was worked out of doors at Machu Picchu, and the form of its furnaces (slag, clay lumps and mould: Tomo I pp. 282-283; conjunto 25 room 7, p. 194). | 2026-12-23 | open | One yard at the south end of the Mortars group, a pierced clay tube (inferred) |
 | MP394 | Which houses of the model are rooms 1 and 2 of conjunto 36 (red) and the kancha north of the Three Doorways (red clay, 1912). Adds to MP379. | 2026-12-23 | open | mortars/h1 and h3, on the wall the washed-out clay had stained; north-houses/a and d (inferred) |
+| MP395 | How much of Intipunku's piers and walls was rebuilt, and by whom (Maqque 2010; the Ministry's conservation files); photographs from before the clearing. | 2026-12-23 | open | Drawn at their present heights, the room to one head |
+| MP396 | Whether Intipunku's room was roofed: pegs or barrel holders on the inner faces of the piers. | 2026-12-23 | open | Hipped thatch open on one side, inferred from the form of a wayrana |
+| MP397 | Whether Intipunku's openings carried lintels. | 2026-12-23 | open | None drawn; the roof's beam runs over them |
+| MP398 | Inca Bridge: restoration of the facing; whether the rougher wall under the slot is original. | 2026-12-23 | open | Drawn as it stands |
+| MP399 | Inca Bridge: measured width and depth of the slot, height of the facing, size of the timbers. | 2026-12-23 | open | 4 m, 6 m, 12 m; four logs of 6.5 m, by the proportions of photographs |
+| MP400 | Where the gate, stores and corrals of Wright and Valencia stand by the Inca Bridge, and the thatched roof seen in a photograph there. | 2026-12-23 | open | Not built |
+| MP401 | What the flat, carved outcrop at Intipunku was: quarry, shrine or natural rock. | 2026-12-23 | open | Drawn cut in three shelves on a low platform |
+| MP402 | The two groups of terraces at Intipunku: number and heights (Fletcher et al., full figures). | 2026-12-23 | open | Three small terraces beside the gate; the larger groups are not built |
+| MP403 | Exact bearing of Intipunku and whether an opening faces a solstice sunrise. | 2026-12-23 | open | Bearing 35° from OpenStreetMap; no alignment claimed |
+| MP404 | Hyslop 1984, Kendall and Bingham's plates on Intipunku and the Inca Bridge. | 2026-12-23 | open | Not consulted |
 | MP340 | Floors, basins and spout levels of Machu Picchu's sixteen fountains: none scanned, none published | mp-water-positions | modelled | Set between measured neighbours, falling throughout |
 | MP341 | Which bay of the fountain stair is fountain 8, and what the bay below fountain 7 is | mp-water-positions | modelled | The bay at (99.2, 72.5), entered from the bay below; low confidence |
 | MP342 | How the canal crossed the Dry Moat and the town wall | mp-water-positions | modelled | A low wall over the moat's head with an opening below, covered channels on both sides (choice) |

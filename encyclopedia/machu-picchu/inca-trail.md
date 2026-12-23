@@ -93,8 +93,16 @@ stands on a nearly vertical dry-stone wall on the downhill
 side, mostly 1 to 3 m high and at most about 7 m. It crosses gullies and
 streams on short walled fills with a culvert at the floor. On Huayna Picchu, whose faces the
 model derives from coarse elevation data, the stair still falls and climbs
-where the real one does not. At the Inca bridge three logs span a gap of 6 m in
-the road's stone facing.
+where the real one does not. 
+At the Inca bridge, on the road that leaves the city to the south, a facing of
+small stones carries the road along a cliff.[^wright] A slot is cut into its
+top, 4 m wide and 6 m deep in the model, and four logs span it. The widths of
+5 to 6 m that are commonly given are not from a survey; the model's sizes
+are read from the proportions of photographs, as is the height of the facing,
+12 m beside the slot. The elevation model smooths the cliff
+to a slope of about 30°, so the rock face behind the road is an inference.
+A parapet with small openings just above the paving borders the approach; such
+a wall is recorded on this road,[^sector] but not where along it.
 
 The bridge at Ollantaytambo is a suspension bridge of two spans over a stone
 pier, after Squier's description: a floor 1.2 m wide on cables of braided
@@ -111,7 +119,22 @@ The tunnel below Phuyupatamarka passes through a buttress of granite with
 the slopes Fejos measured: a stair of 37.5° in its western half and a
 ramp of 8.5° in its eastern. Its height, 2.6 m, and the shape of the
 rock round it are choices, as the elevation model does not show the outcrop.
-The gate structure of Intipunku is not built. Values and their sources are listed in the
+Intipunku stands on a platform across the pass, 26 m long, on the outline and
+bearing traced in OpenStreetMap. Rectangular rooms in rustic masonry with
+trapezoidal openings and niches are recorded there, with two groups of
+terraces on both sides of the road.[^sector] The arrangement follows
+photographs: a stair of twelve steps climbs from the side of the city and narrows
+between tall piers, behind which lie a room with niches and an open floor beside
+the terraces. No plan has been published, and how much of the walls was
+rebuilt in the twentieth century is not known. No roof is recorded either. The
+model roofs the room with hipped thatch open to one side, because a niched
+room behind a front of piers has the form of a *wayrana*. The heap of
+stones beside the way follows Garcilaso's account of travellers who left a
+stone at the head of a climb.[^garcilaso] The sign at the gate gives its
+height as 2,720 m; in the model, which takes the pass from the elevation data,
+it stands at 2,684 m.
+
+Values and their sources are listed in the
 [model parameters](../model/model-parameters.md).
 
 ## References
@@ -125,4 +148,6 @@ The gate structure of Intipunku is not built. Values and their sources are liste
 [^quispecusi]: Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura.
 [^bastante]: Bastante, José M. et al. (2020). In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vols. I and II. Lima: Ministerio de Cultura.
 [^wright]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–337.
-[^osm]: OpenStreetMap contributors. Route relation 15703494 "Camino Inca a Machu Picchu", ways 96021921 (road to the Inca bridge) and 42871036 (Huayna Picchu stair), retrieved 11 December 2026; licensed under the Open Database License 1.0.
+[^sector]: Astete and Bastante (eds.) (2020), vol. II, p. 238 (sectors of the 2017 season).
+[^garcilaso]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*, book II, chapter 4. Lisbon.
+[^osm]: OpenStreetMap contributors. Route relation 15703494 "Camino Inca a Machu Picchu", ways 96021921 (road to the Inca bridge), 42871036 (Huayna Picchu stair) and 614955542 (Intipunku), retrieved 11 December 2026; licensed under the Open Database License 1.0.

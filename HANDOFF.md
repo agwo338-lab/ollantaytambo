@@ -61,8 +61,7 @@ Plaza, and the table from `#bench`.
 - The valley between the sites has no individual trees (old terrain there).
 - Sunlit walls are paler than in photographs (MP230).
 - Roads: 247 m below Intipunku lie on a face of up to 65°; the Huayna Picchu
-  stair falls and climbs on the model's coarse face (R21); the Intipunku gate
-  is not built. The river lies wide of the bridge at Km 88: the elevation model
+  stair falls and climbs on the model's coarse face (R21). The river lies wide of the bridge at Km 88: the elevation model
   shows no channel there.
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
@@ -71,14 +70,16 @@ Plaza, and the table from `#bench`.
 1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):
    the standing stone, gate and roof ties, the unfinished works on the west side and
    the harvest, the yards and the offerings are built; the list is finished but for things
-   whose place is not known (the midden by the San Miguel road, cupules, pictograms) and the
-   stone heap at Intipunku, which goes with the gate. No outdoor motifs, gold, flags or
+   whose place is not known (the midden by the San Miguel road, cupules, pictograms). No outdoor motifs, gold, flags or
    fences: nothing supports them.
 2. **Carved rock**: the Condor, the two mortars and the Sacred Rock are built
    (`tools/bake/llaqta/carved.mjs`, `tools/cast/plan/wrap.py`). Left: the stepped
    carvings elsewhere, for which no positions were found (MP373).
-3. Outlying structures, after research: the Inca Bridge, Intipunku, the
-   terraces on Huayna Picchu's summit, the Temple of the Moon.
+3. Outlying structures, after research: the terraces on Huayna Picchu's summit, the
+   Temple of the Moon, Intipunku's two terrace groups (MP402), the gate, stores and
+   corrals by the Inca Bridge (MP400). Intipunku's gate and the Inca Bridge are built
+   (`data/sites/machu-picchu/approaches.json`, `tools/bake/approaches.mjs`,
+   `tools/bake/parts/approaches.mjs`).
 4. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
 

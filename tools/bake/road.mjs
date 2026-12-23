@@ -498,7 +498,7 @@ function fromPieces(pieces, L, rest) {
 
 /**
  * Plans the roads on the hillside `nat(x, z)`.
- * roads: [{ name, points: [{x, z, key}], hw, gmax, passes?, gap?: s from the end of the log crossing's centre, rockAt(x, z) }]
+ * roads: [{ name, points: [{x, z, key}], hw, gmax, passes?, gap?: s from the end of the log crossing's centre, facing?: [m before, m after] the gap whose facing and logs the site builds, rockAt(x, z) }]
  * Returns { roads, designed(x, z), rings, near(x, z, m) }.
  */
 export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
@@ -569,8 +569,10 @@ export function planRoads({ roads: specs, nat, rockAt = () => 0 }) {
         const q = road.xz(s, sgn * (road.hw + WALL + 0.6));
         // The facing either side of the log crossing is walled on its downhill
         // side for 2.5 m: the abutments the logs rest on.
+        // (Where the site builds the facing itself, `facing` m before and after the gap, no wall of the road's.)
+        const own = road.gap && sp.facing && sgn !== up && s > road.gap.s0 - sp.facing[0] && s < road.gap.s1 + sp.facing[1];
         const abut = road.gap && sgn !== up && !inGap(s) && Math.min(Math.abs(s - road.gap.s0), Math.abs(s - road.gap.s1)) < 2.5;
-        need[sgn].push(!inGap(s) && (abut || nat(q.x, q.z) < y - (sgn === up ? CAUSEWAY : DROP)));
+        need[sgn].push(!inGap(s) && !own && (abut || nat(q.x, q.z) < y - (sgn === up ? CAUSEWAY : DROP)));
       }
     }
     const clean = (arr, val, min) => {
@@ -1001,7 +1003,7 @@ export function buildRoads(plan, { ground, nat, rand, entry }) {
     r.stats.culverts = mouths;
 
     // --- The log crossing ----------------------------------------------------------
-    if (r.gap) {
+    if (r.gap && !r.spec.facing) {
       const y = level((r.gap.s0 + r.gap.s1) / 2), up = upAt((r.gap.s0 + r.gap.s1) / 2), foot = () => r.slot.floor - 0.4;
       const frame = (s, o, yy) => { const q = r.xz(s, o); return [q.x, yy, q.z]; };
       // The facing's ends, across the road and its wall, under the tread
