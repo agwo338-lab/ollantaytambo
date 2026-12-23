@@ -563,7 +563,7 @@ history), **dropped**.
 | MP303 | The ledges at x 148..156, z -12..28: fallen terraces, unfinished work or natural rock | east-terraces (log 2026-12-22) | open | Drawn sloping |
 | MP304 | The linear feature at x 171..176, z -36..-12 below the terraces | east-terraces (log 2026-12-22) | open | Not drawn |
 | TS1 | A surveyed plan of the Patallaqta house block and terraces (Kendall) | trail-stops | open | OSM maps 31 houses; photographs show more; nine terraces are interpolated |
-| TS2 | Built road lines across the terraces of Phuyupatamarka and Patallaqta | trail-stops | open | The stop plans carry the site roads; the route guides want changing |
+| TS2 | Built road lines across the terraces of Phuyupatamarka and Patallaqta | trail-stops | partial | Phuyupatamarka: the trail now ends at the site's own roads on both sides (Fejos's Fig. 3). Patallaqta still open |
 | TS3 | True altitudes of the ridge sites against the model and OpenStreetMap | trail-stops | open | Phuyupatamarka: model 3577, OSM 3620, Fejos 3520 in passing |
 | TS4 | Roofs at Runkurakay, Phuyupatamarka and Sayacmarca | trail-stops | open | None recorded; hipped or ringed thatch chosen |
 | TS5 | A measured plan of Wiñay Wayna | trail-stops | open | Fejos Fig. 13 is a small-scale sketch. The model (12-23) follows OpenStreetMap's walls and building outlines; levels, the terraces between the traced ones and the rooms are inferred |

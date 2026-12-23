@@ -138,6 +138,9 @@ export const stopTop = (stops) => (x, z) => {
 export const stopOpen = (stops) => stops.flatMap((s) => (s.model.open ?? []).map(([u, v, r]) => ({ ...s.P([u, v]), r, key: s.key })));
 
 /** The stops' own ways, for the roads (./parts/inca-roads.mjs, v2.ways): each begins or ends on a road, or at the level it gives. */
+/** The ends of the long-distance roads that stop at a stop's own roads, at its levels (`gates` of parts/inca-roads.mjs, without a gap of their own). */
+export const stopEnds = (stops) => stops.flatMap((s) => (s.model?.ends ?? []).map((e) => { const p = { ...s.P(e.at), y: s.Y + e.y }; return { x: p.x, z: p.z, r: 0, ends: [p] }; }));
+
 export const stopWays = (stops) => stops.flatMap((s) => (s.roads ?? []).filter((r) => r.line && s.model).map((r) => ({
   name: `${s.id}-${r.id}`, hw: r.width / 2, points: r.line.map(s.P), y0: r.y0 === undefined ? null : s.Y + r.y0, y1: r.y1 === undefined ? null : s.Y + r.y1,
   key: `stop:${s.id}:${r.id}`, label: `Way at ${s.name}`, evidence: r.evidence, source: r.source, ref: r.ref })));

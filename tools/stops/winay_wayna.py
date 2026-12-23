@@ -15,19 +15,14 @@ The site is drawn as faces, each at one level; a retaining wall stands on
 every edge between faces of different levels, and round the outside, where it
 holds either the face or the hillside over it.
 """
-import json, math, sys
-from shapely.geometry import LineString, MultiLineString, Point, Polygon
-from shapely.ops import linemerge, unary_union
+import math, sys
+from shapely.geometry import LineString, Point, Polygon
+from layout import Layout, between
 
 DATUM = 2600
-dem = json.load(open(sys.argv[1]))
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'data/regions/urubamba/stops/winay-wayna.json'
-
-def ground(u, v):
-    x, y = (u - dem['u0']) / dem['s'], (v - dem['v0']) / dem['s']
-    i, j = min(dem['n'] - 2, max(0, int(x))), min(dem['m'] - 2, max(0, int(y)))
-    a, b, at = x - i, y - j, lambda i, j: dem['y'][j * dem['n'] + i]
-    return (1 - a) * (1 - b) * at(i, j) + a * (1 - b) * at(i + 1, j) + (1 - a) * b * at(i, j + 1) + a * b * at(i + 1, j + 1) - DATUM
+site = Layout(sys.argv[1], DATUM)
+face, flight, house, walls = site.face, site.flight, site.house, site.walls
 
 # --- The lower group's frame: a along the rows of houses, south-east; b from the front wall into the hill.
 O, E1, E2 = (23.4, -11.1), (0.798, -0.603), (-0.603, -0.798)
@@ -65,30 +60,11 @@ line = lambda k: [p for p in T[k] if p]
 Y = {1213: 92.2, 1212: 86.7, 1211: 81.2, 1210: 75.7, 1209: 70.2, 1190: 61.2, 1191: 56.7, 1192: 52.1, 1193: 47.6, 1198: 43.1, 1199: 38.5, 1201: 34, 1203: 29.6, 1204: 25.4, 1205: 21.2,
      1206: 16.8, 1207: 12.2, 1208: 7.4, 1215: 2.2, 1216: -2.8, 1217: -7.8}
 
-def between(p, q, t=0.5, n=60):
-    a, b = LineString(p), LineString(q)
-    return [tuple(x + (y - x) * t for x, y in zip(a.interpolate(k / n, normalized=True).coords[0], b.interpolate(k / n, normalized=True).coords[0])) for k in range(n + 1)]
-
-faces = []  # later faces give way to earlier ones
-def face(id, shape, y, **k):
-    faces.append({'id': id, 'poly': shape.buffer(0), 'y': y, **k})
-
 fj = dict(evidence='inferred', source='osm')
 WAY = 'ways 1422751190-1217 and building outlines 1422751194-1197, 1214; steps between the platforms from photographs'
 platform = dict(kind='platform', surface='earth', thick=0.75, over=0.5, stone='coursed', ref=WAY, **fj)
 
 # --- Stairs: bays of their own among the faces; `flight` also gives the steps ---
-stairs, mouths = [], []
-def flight(id, p, q, y0, y1, width, risers, bay=1.3, ref=''):
-    width += 0.7 if width > 1.5 else 0
-    n = max(1, round(math.dist(p, q) / bay)); d = ((q[0] - p[0]) / math.dist(p, q), (q[1] - p[1]) / math.dist(p, q)); w = (-d[1] * width / 2, d[0] * width / 2)
-    at = lambda t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
-    for e in (p, q): mouths.append(LineString([(e[0] + w[0], e[1] + w[1]), (e[0] - w[0], e[1] - w[1])]).buffer(0.12, cap_style='flat'))
-    for k in range(n):
-        a, b = at(k / n), at((k + 1) / n)
-        face(f'{id}-{k}', Polygon([(a[0] + w[0], a[1] + w[1]), (b[0] + w[0], b[1] + w[1]), (b[0] - w[0], b[1] - w[1]), (a[0] - w[0], a[1] - w[1])]), y0 + (y1 - y0) * (k + 1) / n, lo=y0 + (y1 - y0) * k / n, stair=id, over=0.15, thick=0.35, stone='rustic')
-    stairs.append(dict(id=id, **{'from': [*p, y0], 'to': [*q, y1]}, width=width, risers=risers, kind='steps', evidence='inferred', source='osm' if 'stair' in id else 'choice', ref=ref or 'A short flight between two platforms, where the levels need one'))
-
 LONG = dict(p=(11.3, -32.6), q=(-22.0, -32.6), y0=29.6, y1=61.2)
 flight('long-stair', width=1.7, risers=144, ref='Way 91537674; Fejos p. 49 and Fig. 13: the long stair between the two groups', **LONG)
 flight('house-stair', L(5.5, 14.4), L(5.5, 20.6), 25.4, 29.6, 1.7, 20, ref='Way 91537674; the stair beside the tall houses (photographs)')
@@ -144,127 +120,12 @@ for a, b in zip(low, low[1:]):
     p, q = line(a) + (inner if a == 1203 else []), line(b) + (outer if b == 1203 else [])
     zone(b, p, q, Y[a], Y[b], a != 1190)
 
-# --- Each face without those before it; what is left in slivers goes to a neighbour ---
-taken, out = None, []
-for f in faces:
-    g = f['poly'] if taken is None else f['poly'].difference(taken)
-    taken = f['poly'] if taken is None else unary_union([taken, f['poly']]).buffer(0)
-    parts = [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and q.area > (0.3 if f.get('stair') else 2.5) and not q.buffer(-0.35 if not f.get('stair') else -0.05).is_empty]
-    for i, q in enumerate(parts): out.append({**f, 'id': f['id'] + (f'-{i + 1}' if len(parts) > 1 else ''), 'poly': q.simplify(0.04)})
-faces = out
-
-# --- Where the hillside stands over the outermost faces, a bank of it held up behind a wall ---
-OPEN = [Point(0.2, 75.0).buffer(1.5)]  # where the way comes in
-def lines(g):
-    ls = [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'LineString' and q.length > 0.02]
-    if not ls: return []
-    m = linemerge(MultiLineString(ls)) if len(ls) > 1 else ls[0]
-    return list(m.geoms) if hasattr(m, 'geoms') else [m]
-def outside():
-    site = unary_union([f['poly'].buffer(0.04, join_style='mitre') for f in faces]).buffer(-0.04, join_style='mitre')
-    return max(site.geoms, key=lambda g: g.area) if hasattr(site, 'geoms') else site
-def rise(l, rim, y, far=5):
-    """How far the hillside `far` m outside the edge l stands over y."""
-    out = []
-    for t in (0.2, 0.5, 0.8):
-        p, q, m = (l.interpolate(k, normalized=True) for k in (t - 0.05, t + 0.05, t)); d = p.distance(q); n = ((q.y - p.y) / d, -(q.x - p.x) / d)
-        s = 1 if not Point(m.x + n[0] * 0.4, m.y + n[1] * 0.4).within(rim) else -1
-        out.append(ground(m.x + s * n[0] * far, m.y + s * n[1] * far) - y)
-    return sum(out) / 3
-BANK, rim = 2.3, outside()
-ring, banks = LineString(rim.exterior.coords), []
-for f in faces:
-    if f.get('stair'): continue
-    for l in lines(f['poly'].boundary.intersection(ring.buffer(0.09)).difference(unary_union(OPEN).buffer(1.5))):
-        if l.length > 9 and rise(l, rim, f['y']) > 2.5: banks.append({'id': f"bank-{f['id']}", 'poly': l.buffer(2.8, join_style='mitre', mitre_limit=1.5).difference(rim), 'y': round(f['y'] + BANK, 2), **tread, 'label': 'bank', 'evidence': 'inferred', 'source': 'choice', 'ref': 'The hillside held back behind the outermost terrace'})
-taken = rim.buffer(0.02)
-for f in sorted(banks, key=lambda f: -f['y']):
-    g = f['poly'].difference(taken); taken = unary_union([taken, f['poly']])
-    for i, q in enumerate(q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and q.area > 2): faces.append({**f, 'id': f"{f['id']}{'' if i == 0 else f'-{i}'}", 'poly': q.simplify(0.04), 'bank': True})
-
-# --- The walls: one on every edge where a face stands over what is beside it, in the higher face; round a face they run on as one ---
-MOUTHS, rim = unary_union(mouths), outside()
-ring, aprons, held, edges = LineString(rim.exterior.coords), [], {f['id']: [] for f in faces}, []
-for i, a in enumerate(faces):
-    for b in faces[i + 1:]:
-        if a.get('stair') and a.get('stair') == b.get('stair') or a['poly'].distance(b['poly']) > 0.06: continue
-        hi, lo = (a, b) if a['y'] > b['y'] else (b, a)
-        foot = lo.get('lo', lo['y'])
-        if hi['y'] - foot < 0.12: continue
-        for l in lines(hi['poly'].boundary.intersection(lo['poly'].buffer(0.07)).difference(MOUTHS)): held[hi['id']].append((l, foot - 0.5))
-for f in faces:
-    for l in lines(f['poly'].boundary.intersection(ring.buffer(0.09))):
-        for g in OPEN:
-            if l.intersects(g): aprons.append(dict(line=[*l.simplify(0.2).coords], w=1.6, y=f['y'])); l = l.difference(g)
-        for l in lines(l):
-            if l.length < 0.3: continue
-            up = rise(l, rim, f['y'])
-            y = f['y'] + (0.35 if f.get('bank') and up > 0.3 else max(-3.4 if f['kind'] == 'platform' else -2.2, up if up < -0.3 else min(up, 1.2) if up > 0.5 else -0.3))
-            aprons.append(dict(line=[*l.simplify(0.2).coords], w=1.5, y=y)); edges.append((f, l))
-# (The ground beside an edge is drawn down by the lower edges next to it, so every outer edge has its wall.)
-for f, l in edges:
-    near = [a['y'] for a in aprons if LineString(a['line']).distance(l) < 3]
-    held[f['id']].append((l, min(near + [f['y']]) - 2.6))
-
-walls = []
-def runs(poly, pieces):
-    """The walls round a face: [(points, foot at each)], counterclockwise, from the pieces of its edge that need one."""
-    for r in [poly.exterior, *poly.interiors]:
-        c = list(r.coords); c = c if r.is_ccw == (r is poly.exterior or r.equals(poly.exterior)) else c[::-1]
-        r = LineString(c); at = {0.0, r.length, *(r.project(Point(p)) for p in c[1:-1])}
-        for l, _ in pieces:
-            for e in (l.coords[0], l.coords[-1]):
-                if r.distance(Point(e)) < 0.12: at.add(r.project(Point(e)))
-        at = sorted(at); at = [s for i, s in enumerate(at) if i == 0 or s - at[i - 1] > 0.06]
-        if r.length - at[-1] > 1e-6: at[-1] = r.length
-        seg = []
-        for s0, s1 in zip(at, at[1:]):
-            m = r.interpolate((s0 + s1) / 2); near = [foot for l, foot in pieces if l.distance(m) < 0.1]
-            seg.append((r.interpolate(s0).coords[0], r.interpolate(s1).coords[0], min(near) if near else None))
-        # Begin where there is no wall, so that a run is not cut.
-        k = next((i for i, q in enumerate(seg) if q[2] is None), 0); seg = seg[k:] + seg[:k]; run = []
-        for q in [*seg, (None, None, None)]:
-            if q[2] is not None: run.append(q); continue
-            if run:
-                P = [run[0][0], *(t[1] for t in run)]; F = [run[0][2], *(min(x[2], y[2]) for x, y in zip(run, run[1:])), run[-1][2]]
-                yield P, F
-            run = []
-def tidy(P, F):
-    k = 1
-    while k < len(P) - 1:
-        if LineString([P[k - 1], P[k + 1]]).distance(Point(P[k])) < 0.05: F[k - 1] = min(F[k - 1], F[k]); F[k + 1] = min(F[k + 1], F[k]); del P[k], F[k]
-        else: k += 1
-    return P, F
-def inward(P, d):
-    """The line moved d to its left, mitred."""
-    n = [((a[1] - b[1]) / math.dist(a, b), (b[0] - a[0]) / math.dist(a, b)) for a, b in zip(P, P[1:])]; out = []
-    for i, p in enumerate(P):
-        a, b = n[max(0, i - 1)], n[min(len(n) - 1, i)]; m = (a[0] + b[0], a[1] + b[1]); l2 = max(0.6, m[0] ** 2 + m[1] ** 2)
-        out.append((p[0] + 2 * m[0] / l2 * d, p[1] + 2 * m[1] / l2 * d))
-    return out
-for f in faces:
-    for i, (P, F) in enumerate(runs(f['poly'], held[f['id']]) if held[f['id']] else []):
-        P, F = tidy(P, F)
-        if LineString(P).length < (0.2 if f.get('stair') else 0.5): continue
-        t = f.get('thick', 0.6); W = inward(P, t / 2)
-        for k in range(len(W) - 1, 0, -1):
-            if math.dist(W[k], W[k - 1]) < 0.12 and len(W) > 2: F[k - 1] = min(F[k], F[k - 1]); del W[k], F[k]
-        walls.append(dict(id=f"{f['id']}/{i}", kind='retaining' if f.get('kind') == 'platform' or f.get('stair') else 'terrace', line=W, thick=t, foot=F, head=f['y'] + f.get('over', 0.1), level=f['y'], batter=f.get('batter', 6),
-            stone=f.get('stone', 'rustic'), face='right', evidence=f.get('evidence', 'inferred'), source=f.get('source', 'osm'), ref=f.get('ref', 'Wall beside a stair')))
+site.settle()
+site.open.append(Point(0.2, 75.0).buffer(1.5))  # where the way comes in
+site.banks(tread)
+site.hold()
 
 # --- The houses: corners [front left, front right, back right, back left]; at, a point on the wall ---
-houses = []
-def house(id, c, floor, height, doors=(), windows=(), front=None, gable=True, pitch=55, plaster=None, ref='', cells=1):
-    mid = lambda i, t: tuple(a + (b - a) * t for a, b in zip(c[i], c[(i + 1) % 4]))
-    op = [dict(type='door', at=mid(i, t), width=0.85, height=1.8) for i, t in doors]
-    for i, n in windows:
-        for k in range(n): op.append(dict(type='window', at=mid(i, (k + 0.7) / (n + 0.4)), width=0.5, height=0.85, sill=0.8))
-    if front is not None: op.append(dict(type='front', at=mid(front, 0.5), width=round(math.dist(c[front], c[(front + 1) % 4]) - 1.7, 2), height=round(height - 0.32, 2)))
-    if gable: op += [dict(type='window', gable=True, at=mid(i, 0.5), width=0.5, height=0.7, sill=height + 0.45) for i in (1, 3)]
-    for i in (1, 3):
-        for t in (0.28, 0.72): op.append(dict(type='niche', at=mid(i, t), width=0.42, height=0.55, sill=1.0, depth=0.26))
-    r = lambda p: [round(p[0], 2), round(p[1], 2)]
-    houses.append(dict(id=id, outline=[r(p) for p in c], floor=floor, height=height, thick=0.65, batter=3, roof=dict(type='gable', pitch=pitch, eave=0.45, thatch='ichu'), openings=[{**o, 'at': r(o['at'])} for o in op], stone='coursed', evidence='inferred', source='osm', ref=ref))
 box = lambda a0, a1, b0, b1: [L(a0, b0), L(a1, b0), L(a1, b1), L(a0, b1)]
 row = 'Building outlines 1422751195 and 1422751214; Fejos p. 50: rooms on terraces, gabled at the sides, windows to the canyon in the outer wall, open to a passage behind'
 house('front-1', box(3.6, 11.3, 1.8, 5.6), 22, 2.2, windows=[(0, 5)], front=2, ref=row)
@@ -292,30 +153,7 @@ for w in water:
     u, y = w['at'][0] - 0.75, w['y']
     walls.append(dict(id=w['id'] + '-screen', kind='enclosure', line=[[round(u + 0.05, 2), -34.02], [round(u + 1.55, 2), -34.02]], thick=0.35, foot=round(y - 1.6, 2), head=round(y + 1.15, 2), batter=0, stone='fine-coursed', evidence='inferred', source='fejos1944', ref='Fig. 13: the side walls of the bath stalls'))
 
-r2 = lambda ps: [[round(x, 2), round(y, 2)] for x, y in list(ps)[:-1]]
-floors = [dict(id=f['id'], kind=f['kind'], **({'label': f['label']} if f.get('label') else {}), outline=r2(f['poly'].exterior.coords), **({'holes': [r2(h.coords) for h in f['poly'].interiors]} if f['poly'].interiors else {}), y=f['y'], surface=f['surface'], **({'lay': True} if f['kind'] == 'platform' or f.get('lay') else {}), evidence=f['evidence'], source=f['source'], ref=f['ref']) for f in faces if not f.get('stair')]
-bays = [dict(outline=r2(f['poly'].exterior.coords), y=round(f['lo'], 2)) for f in faces if f.get('stair')]
-
-# Kept clear of forest: the site and a few metres about it.
-clear, left, core = [], outside().buffer(2), outside().buffer(-4)
-b = left.bounds
-spots = [c for c in (Point(x, y) for x in range(int(b[0]), int(b[2]) + 1, 5) for y in range(int(b[1]), int(b[3]) + 1, 5)) if core.contains(c)]
-while True:
-    best = max(spots, key=lambda c: c.buffer(10, 4).intersection(left).area); disc = best.buffer(10)
-    if disc.intersection(left).area < 15: break
-    clear.append([round(best.x), round(best.y), 10]); left = left.difference(disc)
-
-plan = dict(id='winay-wayna', name='Wiñay Wayna', frame='machu-picchu', origin=dict(lat=-13.192952, lon=-72.536558, bearing=0, datum=DATUM),
+site.write(OUT, dict(id='winay-wayna', name='Wiñay Wayna', frame='machu-picchu', origin=dict(lat=-13.192952, lon=-72.536558, bearing=0, datum=DATUM),
     about='Terraced settlement on a spur above the Urubamba, the last large stop before Intipunku: a bowl of curved terraces, an upper group behind a gateway, a long stair with ten baths, and a lower group of gabled houses in stepped rows with a lookout at its end. Written by tools/stops/winay_wayna.py: the lines from OpenStreetMap (ODbL), what stood on them from Fejos (1944), the steps between platforms from photographs; levels inferred. Local v is north.',
-    inUse='May 1520: in use; a station on the road to Machu Picchu with many baths (inferred; Fejos reports Cuzco Plain ware on the surface).',
-    model=dict(floor=DATUM, beds=dict(aprons=aprons, bays=bays, fade=40), roofs=[], open=clear),
-    buildings=houses, walls=walls, stairs=stairs, floors=floors, water=water, rocks=[],
+    inUse='May 1520: in use; a station on the road to Machu Picchu with many baths (inferred; Fejos reports Cuzco Plain ware on the surface).'), water=water,
     roads=[dict(id='way', line=[[1, 83], [-0.1, 77.5], [0.2, 74.9]], width=1.6, surface='paved', y1=61.2, evidence='sourced', source='osm', ref='Way 847023886: the path from the trail')])
-R = lambda x: {k: R(v) for k, v in x.items()} if isinstance(x, dict) else [R(v) for v in x] if isinstance(x, (list, tuple)) else round(x, 2) if isinstance(x, float) else x
-J = lambda e: json.dumps(e if isinstance(e, dict) and 'lat' in e else R(e), ensure_ascii=False)
-body = ',\n'.join(f' {J(k)}: ' + ('[\n' + ',\n'.join('  ' + J(e) for e in v) + '\n ]' if isinstance(v, list) and v else J(v)) for k, v in plan.items())
-open(OUT, 'w').write('{\n' + body + '\n}\n')
-holes = sum(Polygon(h).area for h in rim.interiors)
-d = [a['y'] - ground(*a['line'][len(a['line']) // 2]) for a in aprons]
-print(f'open slivers {holes:.1f} m2 in {len(rim.interiors)}; aprons over the hillside by {min(d):.1f} to {max(d):.1f} m')
-print(f'{len(faces)} faces ({sum(f["poly"].area for f in faces if not f.get("stair")):.0f} m2), {len(walls)} walls ({sum(LineString(w["line"]).length for w in walls):.0f} m), {len(aprons)} aprons, {len(houses)} houses')

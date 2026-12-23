@@ -80,14 +80,15 @@ Plaza, and the table from `#bench`.
    corrals by the Inca Bridge (MP400). Intipunku's gate and the Inca Bridge are built
    (`data/sites/machu-picchu/approaches.json`, `tools/bake/approaches.mjs`,
    `tools/bake/parts/approaches.mjs`).
-4. **The stops along the Inca Trail**: Runkurakay and Wiñay Wayna are built, by a builder that reads the plans
+4. **The stops along the Inca Trail**: Runkurakay, Phuyupatamarka and Wiñay Wayna are built, by a builder that reads the plans
    (`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`; a plan is built once it has a `model`
-   block, see the README in `data/regions/urubamba/stops/`). Five plans remain (findings and build
-   order in `research/empire/2026-12-23-trail-stops.md`): Phuyupatamarka next, then
-   Patallaqta, Sayacmarca with Conchamarca, Chachabamba. Before building: the road crosses the
-   terraces of Phuyupatamarka and Patallaqta, and Sayacmarca's spur is rounded off in the model's
-   ground. A terraced stop is best laid out by a script, as Wiñay Wayna is (`tools/stops/winay_wayna.py`:
-   faces at one level each, a wall on every edge between two levels). The builder does not yet make rocks or the
+   block, see the README in `data/regions/urubamba/stops/`). Four plans remain (findings and build
+   order in `research/empire/2026-12-23-trail-stops.md`): Patallaqta next, then
+   Sayacmarca with Conchamarca, Chachabamba. Before building: the road crosses the
+   terraces of Patallaqta (end it at the site, `model.ends`, and re-lay that route alone with
+   `tools/road-route.mjs machu-picchu --only <routes>`: a full run also moves the Inca Bridge's road by metres), and Sayacmarca's spur is rounded off in the model's
+   ground. A terraced stop is best laid out by a script, as Wiñay Wayna and Phuyupatamarka are (`tools/stops/layout.py`:
+   faces at one level each, a wall on every edge between two levels). The builder does not yet make the
    shapes `rect` and `round`, and builds only on terrain v2 (Machu Picchu's tile, not the corridor).
    The guides on the horizon (`GUIDES` in `src/landmarks.js`) name the nearest place each way with its
    distance: add a stop's place there when it is built.

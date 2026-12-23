@@ -115,7 +115,7 @@ Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
 spanned it, its length and its height are inferences, and so is the short
 way on from it along the right bank.[^piaishm2]
 
-Two of the stops along the trail are built: Runkurakay and Wiñay Wayna. Of Runkurakay, Fejos's plan
+Three of the stops along the trail are built: Runkurakay, Phuyupatamarka and Wiñay Wayna. Of Runkurakay, Fejos's plan
 shows a round building some 20 m across with a single narrow entrance, five
 rooms about a round court, niches in the rooms, and a rectangular house
 to the south-east.[^fejosr] The model follows that plan, set on
@@ -125,6 +125,16 @@ to the road are inferences: no roof is recorded. The elevation
 model shows a slope of 27° where photographs show the building on a level
 spur, so the spur is shaped into the ground, with a bank wall above the
 building and a low retaining wall below it.
+
+At Phuyupatamarka two paved roads pass through the settlement, one above the
+other, joined by long stairs. Fejos's plan shows two plazas, a row of six baths fed
+from a spring, four small groups of houses and curved terraces between
+them.[^fejosp] The model follows the plan, and the trail enters by the upper road and
+leaves at the foot of the western stair. The plan gives no heights. The levels are inferred
+from its stairs, from photographs and from the statement that the lower road, the main one, is
+almost level. No roof is recorded, so the hipped thatch is a choice. The larger plaza is
+given two levels, and the outcrops are simplified. Three caves and a round lookout above the
+settlement are not built.
 
 At Wiñay Wayna Fejos counted more than forty terraces, and some thirty
 buildings in two groups joined by a long stair with a row of ten baths beside
@@ -168,6 +178,7 @@ Values and their sources are listed in the
 [^fejos]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund, pp. 54–57.
 [^piaishm2]: Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura.
 [^fejos33]: Fejos (1944), pp. 33, 49, 56, Fig. 2.
+[^fejosp]: Fejos (1944), pp. 20–28, Figs. 3–8.
 [^fejosr]: Fejos (1944), pp. 53–55, Fig. 15.
 [^fejosw]: Fejos (1944), pp. 49–51, Fig. 13.
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo*, chapter 1. Lima: Fondo Editorial PUCP.

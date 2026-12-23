@@ -42,6 +42,10 @@ export function outlineOf(item) {
     const { c, r } = item.round;
     return Array.from({ length: 24 }, (_, i) => [c[0] + r * Math.cos((i / 24) * 2 * Math.PI), c[1] + r * Math.sin((i / 24) * 2 * Math.PI)]);
   }
+  if (item.at && item.r) { // a rock: half axes across and along `turn`, clockwise of +v
+    const [a, b] = item.r, t = rad(item.turn ?? 0);
+    return Array.from({ length: 24 }, (_, i) => { const x = a * Math.cos((i / 24) * 2 * Math.PI), y = b * Math.sin((i / 24) * 2 * Math.PI); return [item.at[0] + x * Math.cos(t) + y * Math.sin(t), item.at[1] - x * Math.sin(t) + y * Math.cos(t)]; });
+  }
   throw new Error(`${item.id}: no shape`);
 }
 

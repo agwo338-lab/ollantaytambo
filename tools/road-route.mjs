@@ -4,6 +4,7 @@
 // off it), and writes the layers the bake builds (features/inca-roads.geojson).
 //
 //   node tools/road-route.mjs machu-picchu|ollantaytambo|urubamba   (each tile on its own ground)
+//       [--only trail-east,trail-upper]   those routes alone, the others left as the layer has them
 //
 // A line traced from GPS tracks and imagery lies metres to tens of metres off
 // the elevation model's slopes, more under forest; read as it stands it would
@@ -26,7 +27,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { LOD } from './review/lib.mjs';
 
-const TILE = process.argv[2];
+const TILE = process.argv[2], ONLY = process.argv[3] === '--only' ? process.argv[4].split(',') : null;
 process.env.BAKE_SITE = TILE;
 if (TILE === 'machu-picchu') process.env.BAKE_TERRAIN = 'v2'; else delete process.env.BAKE_TERRAIN;
 const { lonLatToScene, sceneToLonLat, SITE_DATA } = await import('../src/shared/config.js');
@@ -188,7 +189,9 @@ function cut(line, at) {
 const byId = new Map((traced?.features ?? []).map((f) => [f.properties.id, f]));
 const lonlat = (line) => line.map((p) => { const { lon, lat } = sceneToLonLat(p.x, p.z); return [Math.round(lon * 1e7) / 1e7, Math.round(lat * 1e7) / 1e7]; });
 const made = new Map(), roads = new Map(), added = [];
+const old = ONLY ? new Map(JSON.parse(before).features.map((f) => [f.properties.id, f])) : null;
 for (const r of spec.routes.filter((q) => q.tile === TILE)) {
+  if (ONLY && !ONLY.includes(r.id)) { roads.set(r.id, (r.from ?? [r.id]).flatMap((id) => old.get(id)?.geometry.coordinates ?? []).map(xz)); continue; }
   const src = (r.from ?? []).map((id) => byId.get(id));
   let guide = (r.points ?? src.flatMap((f) => f.geometry.coordinates)).map(xz);
   // Its ends moved to where the model has them (`first`, `last`), the guide beyond them left out.
@@ -232,7 +235,7 @@ const layer = {
     georeference: { transform: 'none', note: 'Lines follow the model\'s ground; `moved` gives the greatest distance from the traced line.' },
     notes: 'Derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors).',
   },
-  features: [...added, ...(traced?.features ?? []).filter((f) => !spec.drop[f.properties.id]).map((f) => made.get(f.properties.id) ?? f)],
+  features: ONLY ? [...old.values()].map((f) => made.get(f.properties.id) ?? added.find((a) => a.properties.id === f.properties.id) ?? f) : [...added, ...(traced?.features ?? []).filter((f) => !spec.drop[f.properties.id]).map((f) => made.get(f.properties.id) ?? f)],
 };
 mkdirSync(`${SITE_DATA}/features`, { recursive: true });
 writeFileSync(OUT, `${JSON.stringify(layer, null, 1)}\n`);

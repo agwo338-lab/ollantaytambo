@@ -26,18 +26,37 @@
    "id": "trail-east",
    "tile": "machu-picchu",
    "from": [
-    "trail-5c",
+    "trail-5c"
+   ],
+   "reach": 160,
+   "hold": 30,
+   "line": "fitted",
+   "why": "The traced line (OpenStreetMap, GPS tracks under forest, up to 150 m below the contour the trail keeps) laid on the model's ground, to the south end of Phuyupatamarka's upper road, by which it enters the settlement (Fejos 1944, Fig. 3)",
+   "ease": 14,
+   "first": [
+    -72.5240922,
+    -13.2159889
+   ],
+   "last": [
+    -72.531512,
+    -13.206689
+   ]
+  },
+  {
+   "id": "trail-north",
+   "tile": "machu-picchu",
+   "from": [
     "trail-6a",
     "trail-7a"
    ],
    "reach": 160,
    "hold": 30,
    "line": "fitted",
-   "why": "The traced line (OpenStreetMap, GPS tracks under forest, up to 150 m below the contour the trail keeps) laid on the model's ground",
+   "why": "The traced line (OpenStreetMap, GPS tracks under forest, up to 150 m below the contour the trail keeps) laid on the model's ground, from the foot of Phuyupatamarka's western stair, by which it leaves the settlement (Fejos 1944, Fig. 3)",
    "ease": 14,
    "first": [
-    -72.5240922,
-    -13.2159889
+    -72.5322209,
+    -13.2062684
    ]
   },
   {
@@ -385,7 +404,6 @@
      -13.2062107
     ]
    ],
-   "joins": "trail-east",
    "reach": 60,
    "hold": 40,
    "ease": 18,
@@ -398,7 +416,12 @@
     "attributes": {
      "surface": "paved"
     }
-   }
+   },
+   "last": [
+    -72.5323244,
+    -13.2064099
+   ],
+   "why": "Its end at the west end of Phuyupatamarka's lower road, the main one there (Fejos 1944, p. 26 and Fig. 3)"
   },
   {
    "id": "winay-wayna",
@@ -517,7 +540,7 @@
      -13.1866535
     ]
    ],
-   "joins": "trail-east",
+   "joins": "trail-north",
    "reach": 45,
    "hold": 20,
    "line": "fitted",

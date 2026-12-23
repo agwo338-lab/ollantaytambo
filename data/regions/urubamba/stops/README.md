@@ -68,6 +68,8 @@ otherwise; `width` is at the sill.
   two points between whose directions, clockwise, it runs.
 - `roofs`: `{c, r, y}`, where a roof keeps the sky from the ground.
 - `open`: `[u, v, radius]`, ground kept clear of forest.
+- `ends`: `{road, at, y}`, where a road of `../roads/routes.json` stops at the site's own
+  roads and at what level; give the route the same point as its `first` or `last`.
 
 A floor of kind `platform` is ground only, unless it has `lay`. A building
 whose `walls` are `listed` stands on the lines of `walls`; else its outline is
@@ -82,11 +84,20 @@ head and stands out from towards the foot by `batter`. `level` is that of the gr
 it holds, down to which its back is built. A wall with a `door` is a gate.
 A `fountain` with a `spout` (metres over its floor `y`) has a basin of `size` cut before
 the wall, which stands `wall` m behind `at`; `bearing` is the way the water leaves
-and `run` the length of its groove.
+and `run` the length of its groove. A `channel` with a `fall` (metres down at its end) is a
+bay of a race.
 
-`winay-wayna.json` is written by `tools/stops/winay_wayna.py` from the traced
-lines: change it there. The script lays the site out as faces, each at one level, and puts
-one wall on every edge where a face stands over its neighbour.
+An opening of type `window` goes through the wall, and so do the `windows` of a free wall. A `hip`
+roof lies on the building's outline, or, over walls that are not a rectangle, on its `rect`. A rock
+with half axes `r` is built as jointed granite: `at`, `turn` (degrees clockwise of +v), `top`, `foot`,
+`lean` (how fast the top rises towards +v), `low` or `slab`. A floor with the surface `rock` is
+worked granite. A building may not share its id with a floor or a wall.
+
+`winay-wayna.json` and `phuyupatamarka.json` are written by `tools/stops/winay_wayna.py` and
+`phuyupatamarka.py` from the traced lines: change them there. `tools/stops/layout.py` lays a site
+out as faces, each at one level (the first named wins where two overlap), and puts one wall on every edge
+where a face stands over its neighbour. Each script takes the model's ground as a grid
+(`ground.mjs --grid`).
 
 ## Sources
 

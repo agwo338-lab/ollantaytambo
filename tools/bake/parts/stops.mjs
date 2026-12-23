@@ -8,6 +8,7 @@ import { LANDCOVER, MP_TERRACES, TOWN, values } from '../../../src/shared/params
 import { MP_WATER } from '../../../src/shared/params/sites/machu-picchu/water.js';
 import { faces, paved, stone } from '../llaqta/stonework.mjs';
 import { mix3, noise, scale3 } from '../terraces.mjs';
+import { jointed, rockMesh, smax, weathered } from '../rock.mjs';
 import { eaveHead, eaveSection, hipFrame, place, pole, wall as shapeWall } from '../town/shapes.mjs';
 import { hipRoof } from '../town/thatch.mjs';
 import { flag, flat, granite, random } from './approaches.mjs';
@@ -66,11 +67,13 @@ function sweptWall({ line, closed = false, thick, foot, head, Y, y0 = Y, out = 1
         put(Q(i, t0, side, Lo(t0)), Q(i, t1, side, Lo(t1)), Q(i, t1, side, ys), B, A, Q(i, t0, side, ys));
         put(Q(i, t0, side, ys), A, D, Q(i, t0, side, yt)); put(B, Q(i, t1, side, ys), Q(i, t1, side, yt), C);
         put(Q(i, t0, side, yt), D, C, Q(i, t1, side, yt), Q(i, t1, side, Hi(t1)), Q(i, t0, side, Hi(t0)));
-        const inw = [d.z * side * q.depth, 0, -d.x * side * q.depth], back = [A, B, C, D].map((p) => p.map((v, m) => v + inw[m]));
+        // (A window goes through: its reveals run to the other face, from one side only.)
+        if (q.through && side < 0) { t0 = t1; return; }
+        const inw = [d.z * side * q.depth, 0, -d.x * side * q.depth], back = q.through ? [Q(i, c - w, -1, ys), Q(i, c + w, -1, ys), Q(i, c + w * NICHE_TOP, -1, yt), Q(i, c - w * NICHE_TOP, -1, yt)] : [A, B, C, D].map((p) => p.map((v, m) => v + inw[m]));
         // (Its faces look towards its middle: wound away from a point far behind each.)
         const m = [0, 1, 2].map((e) => (A[e] + C[e]) / 2 + inw[e] / 2), F = [A, B, C, D];
         for (let e = 0; e < 4; e++) { const g = (e + 1) % 4, quad = [F[e], F[g], back[g], back[e]], c0 = quad.reduce((s, p) => s.map((v, z) => v + p[z] / 4), [0, 0, 0]); quads.push([quad, c0.map((v, z) => 2 * v - m[z])]); }
-        quads.push([back, m.map((v, z) => v + 3 * inw[z])]);
+        if (!q.through) quads.push([back, m.map((v, z) => v + 3 * inw[z])]);
         t0 = t1;
       });
       if (show && side !== show.side) { const lo = (i2) => Math.max(Y + at(foot, i2), show.y); put(Q(i, 0, side, lo(i)), Q(i, 1, side, lo(i + 1)), Q(i, 1, side, H1), Q(i, 0, side, H0)); continue; }
@@ -160,6 +163,9 @@ function nearest(line, closed, p) {
 }
 const inOutline = (ring, [u, v]) => { let k = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if ((b > v) !== (d > v) && u < ((c - a) * (v - b)) / (d - b) + a) k = !k; } return k; };
 
+/** Bare granite in the open: grey, with paler and darker patches of lichen. */
+const bare = (x, y, z) => scale3(WA.granite, 0.72 + 0.34 * noise(x * 0.7, z * 0.7 + y * 0.6, 61) + 0.22 * (noise(x * 3.3, z * 3.3 + y * 2, 62) - 0.5));
+
 function buildStop(stop, M) {
   const { P, Y } = stop, rand = random(9001 + stop.id.length * 131), X = (p) => { const q = P(p); return [q.x, q.z]; };
   const key = (id, label, evidence, source, ref, extra = {}) => ({ key: `stop:${stop.id}:${id}`, label: `${stop.name}: ${label}`, kind: 'part', evidence, source, ref, article: ARTICLE, ...extra });
@@ -171,7 +177,7 @@ function buildStop(stop, M) {
   // --- The walls: the plan's lines, and the outlines of the houses that stand alone, cut at their doorways ---
   const PATTERN = { rustic: 'terrace', coursed: 'house', 'fine-coursed': 'fitted', 'fine-polygonal': 'fitted' };
   const holds = (w) => w.kind === 'retaining' || w.kind === 'terrace', gates = stop.walls.filter((w) => w.door);
-  const walls = stop.walls.filter((w) => !w.door).map((w) => ({ ...w, Y, entry: of(w, NAMES[w.kind], { pattern: PATTERN[w.stone] ?? (holds(w) ? 'terrace' : 'house') }) }));
+  const walls = stop.walls.filter((w) => !w.door).map((w) => ({ ...w, Y, ...(w.y === undefined ? {} : { y0: Y + w.y }), entry: of(w, NAMES[w.kind], { pattern: PATTERN[w.stone] ?? (holds(w) ? 'terrace' : 'house') }) }));
   const lintels = [];
   for (const b of stop.buildings) {
     if (b.walls === 'listed' || b.roof?.type === 'gable') continue;
@@ -181,14 +187,18 @@ function buildStop(stop, M) {
     const on = (c, s) => { const a = line[c.i], e = line[(c.i + 1) % line.length]; return [lerp(a[0], e[0], s / c.l), lerp(a[1], e[1], s / c.l)]; };
     if (!cuts.length) walls.push({ ...common, line, closed: true });
     cuts.forEach((c, k) => {
-      const n = cuts[(k + 1) % cuts.length], pts = [on(c, c.s + c.o.width / 2)];
-      for (let i = c.i, first = true; first || i !== n.i; i = (i + 1) % line.length, first = false) { if (cuts.length > 1 && i === n.i) break; pts.push(line[(i + 1) % line.length]); }
+      const n = cuts[(k + 1) % cuts.length], pts = [on(c, c.s + c.o.width / 2)], next = cuts.length > 1 && n.i === c.i && n.s > c.s; // (the next door on the same side)
+      if (!next) for (let i = c.i, first = true; first || i !== n.i; i = (i + 1) % line.length, first = false) { if (cuts.length > 1 && i === n.i && !first) break; pts.push(line[(i + 1) % line.length]); }
       pts.push(on(n, n.s - n.o.width / 2));
       walls.push({ ...common, line: pts, doors: [true, true] });
     });
   }
   for (const w of walls) { w.closed ??= false; w.niches = []; w.ends = [0, 0]; }
+  // Windows: in both faces of the wall they are drawn on, or, of a house, of its own.
+  const through = (w, o) => { const q = nearest(w.line, w.closed, o.at), s = Math.min(q.l - o.width / 2 - 0.15, Math.max(o.width / 2 + 0.15, q.s)); for (const side of [1, -1]) w.niches.push({ ...o, i: q.i, s, side, depth: w.thick, through: true }); };
+  for (const w of walls) for (const o of w.windows ?? []) through(w, o);
   for (const b of stop.buildings) if (b.roof?.type !== 'gable') for (const o of b.openings) {
+    if (o.type === 'window') { through(walls.filter((w) => w.own && w.id === b.id).sort((p, q) => nearest(p.line, p.closed, o.at).d - nearest(q.line, q.closed, o.at).d)[0], o); continue; }
     const at = walls.filter((w) => !['retaining', 'terrace'].includes(w.kind)).map((w) => ({ w, ...nearest(w.line, w.closed, o.at) })).sort((p, q) => p.d - q.d);
     if (o.type === 'niche') {
       const q = at[0], half = o.width / 2 + 0.12;
@@ -206,7 +216,7 @@ function buildStop(stop, M) {
     }
   }
   // Niches on both faces of a thin wall do not break through it.
-  for (const w of walls) for (const q of w.niches) q.depth = Math.min(q.depth, w.niches.some((r) => r.i === q.i && r.side !== q.side) ? (w.thick - 0.12) / 2 : w.thick - 0.2);
+  for (const w of walls) for (const q of w.niches) if (!q.through) q.depth = Math.min(q.depth, w.niches.some((r) => r.i === q.i && r.side !== q.side) ? (w.thick - 0.12) / 2 : w.thick - 0.2);
   const lean = (d) => Math.tan(((d ?? 0) * Math.PI) / 180);
   const outward = (w) => (w.face ? (w.face === 'right' ? 1 : -1) : -right(w.line, 0, w.own ? [w.line.reduce((s, p) => s + p[0], 0) / w.line.length, w.line.reduce((s, p) => s + p[1], 0) / w.line.length] : [0, 0]));
   for (const w of walls) {
@@ -269,10 +279,41 @@ function buildStop(stop, M) {
     for (const s of [1, -1]) for (let a = v1 + 0.14; a < f.run - 0.1; a += 0.34) add(s > 0 ? [0.05, 0.19] : [-0.19, -0.05], [y - 0.05, y + 0.045], [a, Math.min(f.run, a + 0.335)], 0.85);
   }
 
+  // A channel along a floor between two rows of stones, the water falling into it from the floor above.
+  for (const f of stop.water.filter((q) => q.kind === 'channel' && q.fall !== undefined)) {
+    const K = of(f, 'channel', { pattern: 'pecked' }), WK = { ...key(`${f.id}-water`, 'water of the channel', f.evidence, f.source, f.ref), kind: 'part' }, y = Y + f.y, [a, b] = f.line.map(P), l = Math.hypot(b.x - a.x, b.z - a.z);
+    const F = localFrame(a, (Math.atan2(b.x - a.x, -(b.z - a.z)) * 180) / Math.PI - 90), h = f.width / 2;
+    M.water.add(flat(faces([[F.S(-h, y + 0.05, 0), F.S(h, y + 0.05, 0), F.S(h, y + 0.05, l), F.S(-h, y + 0.05, l)]], F.S(0, y - 5, l / 2)), 0.6), WA.water, WK);
+    M.water.add(sheet({ lip: F.S(0, y + f.fall + 0.05, -0.06), out: F.f, width: f.width * 0.8, thick: 0.03, v0: 0.5, drop: f.fall, narrow: 0.75 }), WA.jet, WK);
+    M.water.add(splash(landing(F.S(0, y + f.fall + 0.05, -0.06), F.f, 0.5, f.fall), 0.2, 0.06, 3 + 7 * rand()), WA.foam, WK);
+    for (const s of [1, -1]) for (let v = 0.04; v < l - 0.15;) { const e = Math.min(l, v + 0.35 + 0.35 * rand()); M.stones.add(stone(F, s > 0 ? [h, h + 0.24 + 0.08 * rand()] : [-h - 0.24 - 0.08 * rand(), -h], [y - 0.1, y + 0.13 + 0.06 * rand()], [v, e - 0.01], { j: 0.012, r: 0.02, rand }), cutStone(0.95), K); v = e; }
+  }
+
+  // --- Rocks: a slab laid flat, or a mass of granite standing up out of the ground, `r` its half axes at the foot ---
+  for (const [n, q] of (stop.rocks ?? []).filter((r) => r.r).entries()) {
+    const K = of(q, q.slab ? 'slab' : 'outcrop', { pattern: 'boulder' }), o = P(q.at), t = ((stop.origin.bearing + q.turn) * Math.PI) / 180, [a, b] = q.r, top = Y + q.top, foot = Y + q.foot;
+    const uv = (x, z) => { const dx = x - o.x, dz = z - o.z; return [dx * Math.cos(t) + dz * Math.sin(t), dx * Math.sin(t) - dz * Math.cos(t)]; };
+    const reach = Math.hypot(a, b) + 0.5, big = Math.max(a, b) > 4, grain = weathered(q.low || q.slab ? 0.05 : 0.13, 51 + n), tall = top - foot;
+    const joints = q.low || q.slab ? () => 0 : jointed({ dir: 0.4 + n * 0.7, size: big ? [4.2, 3.3, 2.7] : [2.3, 1.9, 1.7], tilt: [0.35, -0.25], step: big ? 0.42 : 0.2, open: [0.1, 0.2], arris: 0.3, seed: 90 + n });
+    const field = (x, y, z) => {
+      const [u, v] = uv(x, z), e = q.low ? Math.hypot(u / a, v / b) : (Math.abs(u / a) ** 3 + Math.abs(v / b) ** 3) ** (1 / 3), k = Math.max(0, (y - foot) / tall);
+      if (q.low) return y - (top - (top - foot) * Math.min(1.5, e) ** 2.4) + grain(x, y, z);
+      if (q.slab) return smax(smax(Math.abs(u) - a, Math.abs(v) - b, 0.12), Math.abs(y - (top + foot) / 2) - tall / 2, 0.08) + grain(x, y, z) * 0.6;
+      // Steep sides under a top that rises with the hill (`lean`).
+      let f = smax((e - 1.05 + 0.25 * k ** 1.6) * Math.min(a, b) * 0.85, (y - top - (q.lean ?? 0) * v) * 0.85, 0.9);
+      // Seats: a step cut level and upright into either side.
+      if (q.seats) f = Math.max(f, -smax(smax(a * 0.62 - Math.abs(u), Math.abs(v + 0.4) - 0.75, 0.03), foot + 0.8 + q.seats - y, 0.03));
+      return f + joints(x, y, z) + grain(x, y, z);
+    };
+    const g = rockMesh({ box: { x0: o.x - reach, x1: o.x + reach, z0: o.z - reach, z1: o.z + reach, y0: foot, y1: top + (q.lean ?? 0) * b + 1 }, cell: q.slab ? 0.14 : big ? 0.45 : 0.26, field });
+    if (g) M.stones.add(g, bare, K);
+  }
+
   // --- Floors ---
   const earth = (x, y, z) => scale3(EARTH, 0.86 + 0.2 * noise(x * 0.8, z * 0.8, 91) + 0.08 * noise(x * 3.1, z * 3.1, 92));
   const grass = (x, y, z) => scale3(mix3(SWARD, LAWN, 0.2 + 0.5 * noise(x * 0.5, z * 0.5, 93)), 0.88 + 0.24 * noise(x * 1.1, z * 1.1, 94));
   for (const f of stop.floors) {
+    if (f.surface === 'rock') { M.stones.add(flat(paved(f.outline.map(X), (f.holes ?? []).map((h) => h.map(X)), Y + f.y - 0.35, Y + f.y, 1.6), 1.6), bare, of(f, f.label ?? 'outcrop, worked level', { pattern: 'boulder' })); continue; }
     if (f.kind === 'platform' && !f.lay) continue; // (the ground itself, levelled: ../stops.mjs)
     const green = f.surface === 'grass', y = Y + f.y;
     M.ground.add(flat(paved(f.outline.map(X), (f.holes ?? []).map((h) => h.map(X)), y - 0.35, y, stop.model.beds ? 2.4 : 0.9), stop.model.beds ? 2.4 : 0.9), green ? grass : earth, of(f, f.label ?? (f.kind === 'path' ? 'forecourt' : green ? 'terrace' : 'floor'), green ? { pattern: 'sward' } : {}));
@@ -340,7 +381,8 @@ function buildStop(stop, M) {
   }
   for (const b of stop.buildings) if (b.roof?.type === 'hip') {
     // From the corner whose inward side lies to the left of the way along the longest wall, as the roof's frame has it.
-    const O = b.outline.map(P), mid = O.reduce((s, p) => ({ x: s.x + p.x / O.length, z: s.z + p.z / O.length }), { x: 0, z: 0 });
+    // (`rect`: the rectangle its plates lie on, over walls that are not one.)
+    const O = (b.roof.rect ?? b.outline).map(P), mid = O.reduce((s, p) => ({ x: s.x + p.x / O.length, z: s.z + p.z / O.length }), { x: 0, z: 0 });
     const len = (i) => Math.hypot(O[(i + 1) % 4].x - O[i].x, O[(i + 1) % 4].z - O[i].z), i = len(0) >= len(1) ? 0 : 1;
     let a = O[i], e = O[i + 1];
     const L = len(i), W = len((i + 1) % 4), h = b.thick / 2 - lean(b.batter) * b.height;
@@ -362,7 +404,7 @@ export function stopParts(stops) {
       { name: name('ground'), label: `Floors of ${stop.name}`, ...common, ...M.ground.build(), surface: 'earth', collide: 'ground', footprint: 0.12, bias: 0.03, sky: 0.5, smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, sunTexture: { texel: 0.25, k: 2, up: 0.75 } },
       { name: name('walls'), label: `Walls of ${stop.name}`, ...common, ...M.walls.build(), surface: 'stone', collide: 'solid', footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: 0.15, k: 2, central: true }, smooth: { radius: 3, vertical: 0.4 } },
       { name: name('stones'), label: `Stones of ${stop.name}`, ...common, ...M.stones.build(), surface: 'stone', collide: 'solid', footprint: 0.05, bias: 0.012, sky: 1 },
-      { name: name('water'), label: `Water at ${stop.name}`, ...common, ...(stop.water.some((q) => q.spout) ? M.water.build() : {}), collide: false, footprint: 0.02, bias: 0.005, sky: 0.5 },
+      { name: name('water'), label: `Water at ${stop.name}`, ...common, ...(stop.water.some((q) => q.spout || q.fall) ? M.water.build() : {}), collide: false, footprint: 0.02, bias: 0.005, sky: 0.5 },
       { name: name('roof'), ...common, ...thatch, ...built('roofs'), collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12, central: true }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
       { name: name('fringe'), ...common, ...thatch, ...built('fringe'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       { name: name('timber'), label: `Roof frames of ${stop.name}`, ...common, ...built('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },

@@ -32,7 +32,7 @@ import { approachParts, gateOf } from '../parts/approaches.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { stopParts } from '../parts/stops.mjs';
 import { cliff, ledgeBox, loadApproaches, openGround, outworks, pass } from '../approaches.mjs';
-import { loadStops, stopGround, stopOpen, stopTop, stopWays } from '../stops.mjs';
+import { loadStops, stopEnds, stopGround, stopOpen, stopTop, stopWays } from '../stops.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the works: the archaeological site's in OpenStreetMap
@@ -260,7 +260,7 @@ export function siteParts({ LOD, only = null }) {
     const C = values(ROADS).causeway;
     const A = loadApproaches();
     const roads = incaRoadParts({ holes: llaqta.holes, LOD, planOnly: only === 'plan',
-      v2: { crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip, gates: [gateOf(A.intipunku)], facing: [A.bridge.facing.before, A.bridge.facing.after], ways: stopWays(stops) } });
+      v2: { crossing: { fill: C.fill, wall: C.wall, span: true }, dip: C.dip, gates: [gateOf(A.intipunku), ...stopEnds(stops)], facing: [A.bridge.facing.before, A.bridge.facing.after], ways: stopWays(stops) } });
     if (only === 'plan') return { roads, llaqta };
     const water = llaqtaWater({ llaqta, LOD });
     const works = outworks({ road: roads.plan.roads.find((r) => r.gap), nat: roads.nat });
