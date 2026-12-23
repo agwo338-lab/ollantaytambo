@@ -366,7 +366,7 @@ function buildStop(stop, M) {
     let e = { x: (q.x - o.x) / l, z: (q.z - o.z) / l }, d = { x: -e.z, z: e.x };
     if ((to.x - o.x) * d.x + (to.z - o.z) * d.z < 0) { o = q; e = { x: -e.x, z: -e.z }; d = { x: -e.z, z: e.x }; }
     const L = l, depth = (to.x - o.x) * d.x + (to.z - o.z) * d.z, t = b.thick, run = L - 2 * t, lo = (p) => { const w = P(p), x = w.x - o.x, z = w.z - o.z; return { u: x * e.x + z * e.z, v: x * d.x + z * d.z }; };
-    const at = { front: [], back: [], ends: [[], []] }, doors = { front: [], back: [], ends: [[], []] }, open = [], bare = [];
+    const at = { front: [], back: [], ends: [[], []] }, doors = { front: [], back: [], ends: [[], []] }, open = [], bare = [], props = {};
     const niches = { back: 0, ends: [0, 0] };
     for (const p of b.openings) {
       const { u, v } = lo(p.at), w = [['back', v], ['front', depth - v], ['end0', u], ['end1', L - u]].sort((x, y) => x[1] - y[1])[0][0];
@@ -374,11 +374,11 @@ function buildStop(stop, M) {
       if (p.type === 'window') put(at, { at: long ? u - t : v, bottom: p.sill, width: p.width, height: p.height });
       else if (p.type === 'door') put(doors, { ...DOOR, width: p.width, topWidth: DOOR.topWidth + p.width - DOOR.width, height: p.height, at: (long ? u : v) - t });
       else if (p.type === 'niche') { if (w.startsWith('end')) niches.ends[+w.at(-1)]++; }
-      else if (p.type === 'front') { open.push(w); if (p.pillar === false) bare.push(w); }
+      else if (p.type === 'front') { open.push(w); if (p.pillar === false) bare.push(w); props[w] = p.pillars ?? 1; }
     }
     const walls = of(b, 'house', { kind: 'building', pattern: 'house' }), pitch = (b.roof.pitch * Math.PI) / 180, floor = Y + b.floor, eave = b.height;
     const fit = { open, backNiches: at.back.length ? 0 : Math.max(1, Math.floor(run / 1.6)), endNiches: niches.ends, frontNiches: !open.length && !at.front.length, gablePegs: true, legs: false, endDoors: doors.ends, windows: at, noEnds: [],
-      pillars: open.filter((w) => !bare.includes(w)).map((w) => ({ side: w, at: run / 2, size: 0.6 })) };
+      pillars: open.filter((w) => !bare.includes(w)).flatMap((w) => Array.from({ length: props[w] }, (_, i) => ({ side: w, at: (run * (i + 1)) / (props[w] + 1), size: 0.6 }))) };
     const room = (c, n) => {
       if (Math.abs(n.y) > 0.7) return null;
       const x = c.x - o.x, z = c.z - o.z, u = x * e.x + z * e.z, v = x * d.x + z * d.z, h = Math.hypot(n.x, n.z) || 1, a = (n.x * e.x + n.z * e.z) / h, w = (n.x * d.x + n.z * d.z) / h;

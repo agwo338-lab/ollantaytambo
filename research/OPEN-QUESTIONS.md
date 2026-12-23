@@ -574,6 +574,7 @@ history), **dropped**.
 | TS10 | Which ridge sites were occupied in May 1520 | trail-stops | open | No excavated dates seen; taken as in use |
 | TS11 | Plan of Choqesuysuy from the georeferenced survey in Bastante 2020 vol. II | trail-stops | open | Not yet traced or designed |
 | TS12 | How the model's traveller reaches Chachabamba and Choqesuysuy | trail-stops | partial | Chachabamba: the road down from Wiñay Wayna is built on OSM's path (12-23); where it entered Wiñay Wayna is inferred. Not built: the valley-floor road (survey), the bridge at Km 104, the way up the quebrada to Sayacmarca (Fejos p. 37) |
+| TS13 | Willkaraqay: a survey, the rooms not traced, the use of the round end, the second curved wall below it | willkaraqay | open | Built (12-23) from OSM's walls, the 30 m elevation model and two photographs; levels, stairs and roofs inferred; 20 of a reported 31 rooms placed |
 
 ## The map
 

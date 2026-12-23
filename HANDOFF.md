@@ -80,15 +80,15 @@ Plaza, and the table from `#bench`.
    corrals by the Inca Bridge (MP400). Intipunku's gate and the Inca Bridge are built
    (`data/sites/machu-picchu/approaches.json`, `tools/bake/approaches.mjs`,
    `tools/bake/parts/approaches.mjs`).
-4. **The stops along the Inca Trail**: Patallaqta, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna and Chachabamba are built, by a builder that reads the plans
+4. **The stops along the Inca Trail**: Patallaqta, Willkaraqay, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna and Chachabamba are built, by a builder that reads the plans
    (`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`; a plan is built once it has a `model`
-   block, see the README in `data/regions/urubamba/stops/`). One remains (findings
-   in `research/empire/2026-12-23-trail-stops.md`): Willkaraqay above Patallaqta (its walls are traced, no plan is designed); Choqesuysuy
+   block, see the README in `data/regions/urubamba/stops/`). The list of
+   `research/empire/2026-12-23-trail-stops.md` is finished; Choqesuysuy
    could follow (TS11), down the valley from Chachabamba. Where a road crosses a stop, end it at the site (`model.ends`) and re-lay that route alone with
-   `tools/road-route.mjs <tile> --only <routes>`: a full run also moves the Inca Bridge's road by metres. A terraced stop is best laid out by a script, as the six terraced ones are (`tools/stops/layout.py`:
+   `tools/road-route.mjs <tile> --only <routes>`: a full run also moves the Inca Bridge's road by metres. A terraced stop is best laid out by a script, as the seven terraced ones are (`tools/stops/layout.py`:
    faces at one level each, a wall on every edge between two levels). The builder does not yet make the
-   shapes `rect` and `round`. It builds on terrain v2 (Machu Picchu's tile) and on the corridor (Patallaqta: finer cells about
-   the stop, the region's group `town`, loaded by the distance from it; a bake of two minutes).
+   shapes `rect` and `round`. It builds on terrain v2 (Machu Picchu's tile) and on the corridor (Patallaqta, Willkaraqay: finer cells about
+   the stop, the region's group `town`, loaded by the distance from it; a bake of two minutes; where the 45 m grid is too coarse, `beds.relief`).
    The guides on the horizon (`GUIDES` in `src/landmarks.js`) name the nearest place each way with its
    distance: add a stop's place there when it is built.
    The sky, the haze, the land out to the horizon, the clouds and the gorge's mist are built

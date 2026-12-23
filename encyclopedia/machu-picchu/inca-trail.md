@@ -115,7 +115,7 @@ Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
 spanned it, its length and its height are inferences, and so is the short
 way on from it along the right bank.[^piaishm2]
 
-Seven of the stops along the trail are built: Patallaqta, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna and Chachabamba. Of Runkurakay, Fejos's plan
+Eight of the stops along the trail are built: Patallaqta, Willkaraqay, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna and Chachabamba. Of Runkurakay, Fejos's plan
 shows a round building some 20 m across with a single narrow entrance, five
 rooms about a round court, niches in the rooms, and a rectangular house
 to the south-east.[^fejosr] The model follows that plan, set on
@@ -177,6 +177,15 @@ line of the present trail crosses the terraces instead. A round
 building on a rock near the river is taken to be the one called Pulpituyoq, an
 identification for which no source has been found.
 
+Willkaraqay stands across the Kusichaka from Patallaqta, some 160 m higher, on a spur behind which
+the road crosses a saddle. A wall runs round the whole spur, and its high eastern end is a half-round with
+tall openings. No measured plan of it is openly available. The model takes its walls from
+OpenStreetMap:[^osmw] four long halls back to back on a lane, twelve small rooms in four rows, two halls
+at the round end and two rooms at the low western point, most of them open on one side.
+Photographs give the masonry, the parapet and the openings of the round end.[^willka] The levels are read off the
+elevation model, and the stairs, the thatched gables with their beams and piers and the terraces on the
+north slope are inferred.
+
 Chachabamba stands on the valley floor, on the left bank of the Urubamba. A granite
 boulder at its river side is cut with two broad seats and four small steps, and carries
 a small building of two fitted courses under field stone. Behind it lie two plazas, the second 1.5 m
@@ -234,4 +243,6 @@ Values and their sources are listed in the
 [^garcilaso]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*, book II, chapter 4. Lisbon.
 [^osmp]: OpenStreetMap contributors. Way 157865854 (Patallaqta) and the buildings and walls about it, retrieved 23 December 2026; licensed under the Open Database License 1.0.
 [^pata]: Dyan, Emmanuel. "Patallacta, Inca Trail (First Day), Peru". Photograph. Flickr, CC BY 2.0. https://www.flickr.com/photos/17616316@N00/4288286697/; Hayes, John. "Inca Trail Patallacta 1". Photograph. Flickr, CC BY 2.0. https://www.flickr.com/photos/21822583@N08/15548006764/
+[^osmw]: OpenStreetMap contributors. Ways 157865855 (Willkaraqay), 1118929223–1118929254 (its walls) and 1451849161 (the path over the saddle), retrieved 23 December 2026; licensed under the Open Database License 1.0.
+[^willka]: Greshake Tzovaras, Bastian (10 November 2025). Photographs 9d94b7ea-be58-41e1-a449-db5d5f9fc71a and 2a1085e0-a8d6-44d3-8c78-a045135eb828. Panoramax, CC BY-SA 4.0.
 [^osm]: OpenStreetMap contributors. Route relation 15703494 "Camino Inca a Machu Picchu", ways 96021921 (road to the Inca bridge), 42871036 (Huayna Picchu stair) and 614955542 (Intipunku), retrieved 11 December 2026; licensed under the Open Database License 1.0.

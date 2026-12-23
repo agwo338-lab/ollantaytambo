@@ -87,8 +87,11 @@ function bedGrid(stop) {
  * between that and the model's hillside, `beds.fade` m away, what it is raised
  * or cut by spreads evenly (Laplace's equation).
  */
-function bedGround(stop, base) {
-  const G = bedGrid(stop), { u0, v0, n, m, floor, out, fade } = G, D = new Float64Array(n * m), fixed = new Uint8Array(n * m), near = Math.ceil(2.7 / CELL);
+function bedGround(stop, hill) {
+  // The hillside with the plan's own finer ground (`beds.relief`) on it.
+  const relief = reliefOf(stop), base = relief ? (x, z) => hill(x, z) + relief.at(x, z) : hill;
+  const G = bedGrid(stop), { u0, v0, n, m, floor, out, fade } = G, D = new Float64Array(n * m), fixed = new Uint8Array(n * m), under = stop.frame === 'urubamba' ? 3.3 : 1.5, near = Math.ceil(Math.max(2.7, under) / CELL);
+  // (`under`: how far in from a wall the ground keeps down to what is outside it: more than the ground's own triangles, 2.25 m on the corridor, reach across.)
   const at = (i, j) => { const p = stop.P([u0 + i * CELL, v0 + j * CELL]); return base(p.x, p.z); };
   const known = new Set();
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
@@ -100,7 +103,7 @@ function bedGround(stop, base) {
       if (ii < 0 || jj < 0 || ii >= n || jj >= m) continue;
       const q = jj * n + ii;
       if (r <= 2.7 && within && !Number.isNaN(floor[q])) y = Math.min(y, floor[q] - SUNK);
-      if (r <= 1.5 && !Number.isNaN(out[q])) y = Math.min(y, out[q] - (within ? 0.1 : 0));
+      if (r <= (within ? under : 1.5) && !Number.isNaN(out[q])) y = Math.min(y, out[q] - (within ? 0.1 : 0));
     }
     D[k] = stop.Y + y - at(i, j); fixed[k] = 1; known.add(k);
   }
@@ -111,14 +114,38 @@ function bedGround(stop, base) {
   for (let it = 0; it < 500; it++) for (const k of free) D[k] += 1.85 * ((D[k - 1] + D[k + 1] + D[k - n] + D[k + n]) / 4 - D[k]);
   const cs = [[u0, v0], [u0 + (n - 1) * CELL, v0], [u0, v0 + (m - 1) * CELL], [u0 + (n - 1) * CELL, v0 + (m - 1) * CELL]].map(stop.P);
   const box = { x0: Math.min(...cs.map((p) => p.x)), x1: Math.max(...cs.map((p) => p.x)), z0: Math.min(...cs.map((p) => p.z)), z1: Math.max(...cs.map((p) => p.z)) };
-  const lift = (x, z) => {
+  const bed = (x, z) => {
     if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) return 0;
     const [u, v] = stop.UV(x, z), a = (u - u0) / CELL, b = (v - v0) / CELL, i = Math.floor(a), j = Math.floor(b);
     if (i < 0 || j < 0 || i >= n - 1 || j >= m - 1) return 0;
     const s = a - i, t = b - j, k = j * n + i;
     return (1 - t) * ((1 - s) * D[k] + s * D[k + 1]) + t * ((1 - s) * D[k + n] + s * D[k + n + 1]);
   };
-  return { box, lift, face: () => 0, green: greenOf(lift) };
+  if (!relief) return { box, lift: bed, face: () => 0, green: greenOf(bed) };
+  const r = relief.box, all = { x0: Math.min(box.x0, r.x0), x1: Math.max(box.x1, r.x1), z0: Math.min(box.z0, r.z0), z1: Math.max(box.z1, r.z1) };
+  return { box: all, lift: (x, z) => bed(x, z) + relief.at(x, z), face: () => 0, green: greenOf(bed) };
+}
+
+/**
+ * What a finer elevation model of a stop's hill differs by from the model's
+ * ground (`beds.relief`: { u0, v0, s, n, m, dy }, metres on a grid of the plan,
+ * 0 round its edge): { box, at(x, z) }, or null. The corridor's 45 m grid
+ * rounds a spur like Willkaraqay's off by up to 33 m.
+ */
+function reliefOf(stop) {
+  const R = stop.model.beds.relief;
+  if (!R) return null;
+  const cs = [[0, 0], [R.n - 1, 0], [0, R.m - 1], [R.n - 1, R.m - 1]].map(([i, j]) => stop.P([R.u0 + i * R.s, R.v0 + j * R.s]));
+  const box = { x0: Math.min(...cs.map((p) => p.x)), x1: Math.max(...cs.map((p) => p.x)), z0: Math.min(...cs.map((p) => p.z)), z1: Math.max(...cs.map((p) => p.z)) };
+  const node = (i, j) => R.dy[Math.min(R.m - 1, Math.max(0, j)) * R.n + Math.min(R.n - 1, Math.max(0, i))];
+  // (Catmull-Rom: the grid is coarse, and its creases would show.)
+  const cubic = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  return { box, at: (x, z) => {
+    const [u, v] = stop.UV(x, z), a = (u - R.u0) / R.s, b = (v - R.v0) / R.s;
+    if (a < 0 || b < 0 || a > R.n - 1 || b > R.m - 1) return 0;
+    const i = Math.min(R.n - 2, Math.floor(a)), j = Math.min(R.m - 2, Math.floor(b)), s = a - i, t = b - j;
+    return cubic(...[-1, 0, 1, 2].map((q) => cubic(node(i - 1, j + q), node(i, j + q), node(i + 1, j + q), node(i + 2, j + q), s)), t);
+  } };
 }
 
 /** The surface over the ground at (x, z) where a stop's roofs or floors lie on it, for the ground's light; null elsewhere. */

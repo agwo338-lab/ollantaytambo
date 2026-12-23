@@ -69,6 +69,7 @@ const LANDMARKS = {
     { name: 'Chachabamba', guide: true, lat: -13.186398, lon: -72.510323, rank: 1, near: 40, lift: 14 }, // the survey's plan (Bastante et al. 2020, Fig. 2)
     { name: 'Runkurakay', guide: true, lat: -13.228401, lon: -72.501455, rank: 1, near: 30, lift: 12 }, // OSM way 474039357 (centre)
     { name: 'Abra Warmiwañusca', guide: true, lat: -13.2430205, lon: -72.4839996, rank: 1, near: 60, lift: 20 }, // OSM node 10278519440
+    { name: 'Willkaraqay', guide: true, lat: -13.235390, lon: -72.423270, rank: 1, near: 50, lift: 16 }, // OSM way 157865855
     { name: 'Patallaqta', guide: true, lat: -13.231227, lon: -72.425032, rank: 1, near: 60, lift: 18 }, // OSM way 157865854 (centre)
   ],
 };

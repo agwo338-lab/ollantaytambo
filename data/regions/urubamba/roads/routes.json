@@ -925,16 +925,183 @@
    "tile": "urubamba",
    "from": [
     "trail-1c",
-    "trail-1d",
+    "trail-1d"
+   ],
+   "reach": 180,
+   "hold": 60,
+   "line": "fitted",
+   "why": "The traced line laid on the corridor's ground (45 m), to the saddle behind Willkaraqay, whose plan carries it over",
+   "last": [
+    -72.4226333,
+    -13.2352525
+   ]
+  },
+  {
+   "id": "trail-1e",
+   "tile": "urubamba",
+   "points": [
+    [
+     -72.4228307,
+     -13.2357291
+    ],
+    [
+     -72.4228916,
+     -13.2357406
+    ],
+    [
+     -72.4228607,
+     -13.2357941
+    ],
+    [
+     -72.4228049,
+     -13.2358227
+    ],
+    [
+     -72.4228084,
+     -13.2358816
+    ],
+    [
+     -72.4228419,
+     -13.2358907
+    ],
+    [
+     -72.4228875,
+     -13.2358737
+    ],
+    [
+     -72.4229677,
+     -13.2359195
+    ],
+    [
+     -72.4231075,
+     -13.2359743
+    ],
+    [
+     -72.4231706,
+     -13.2359495
+    ],
+    [
+     -72.423196,
+     -13.2359652
+    ],
+    [
+     -72.423263,
+     -13.2361153
+    ],
+    [
+     -72.423546,
+     -13.2362301
+    ],
+    [
+     -72.4236225,
+     -13.2362432
+    ],
+    [
+     -72.4236636,
+     -13.2362273
+    ],
+    [
+     -72.4236614,
+     -13.2361231
+    ],
+    [
+     -72.423766,
+     -13.2359913
+    ],
+    [
+     -72.4238639,
+     -13.2359939
+    ],
+    [
+     -72.4239699,
+     -13.236101
+    ],
+    [
+     -72.4240449,
+     -13.2360095
+    ],
+    [
+     -72.4241562,
+     -13.2359313
+    ],
+    [
+     -72.4242635,
+     -13.236097
+    ],
+    [
+     -72.4243521,
+     -13.2361701
+    ],
+    [
+     -72.4245143,
+     -13.2361179
+    ],
+    [
+     -72.4246485,
+     -13.2362328
+    ],
+    [
+     -72.4247785,
+     -13.2362589
+    ],
+    [
+     -72.4247793,
+     -13.2361762
+    ],
+    [
+     -72.4248308,
+     -13.2361061
+    ],
+    [
+     -72.4249877,
+     -13.2359965
+    ],
+    [
+     -72.4250749,
+     -13.2358659
+    ],
+    [
+     -72.4251285,
+     -13.2358254
+    ],
+    [
+     -72.4252103,
+     -13.2358085
+    ],
+    [
+     -72.4252817,
+     -13.2358929
+    ],
+    [
+     -72.4253444,
+     -13.2357354
+    ],
+    [
+     -72.4254397,
+     -13.235601
+    ]
+   ],
+   "reach": 90,
+   "hold": 40,
+   "step": 6,
+   "line": "fitted",
+   "properties": {
+    "label": "Inca road, Willkaraqay to the Kusichaka",
+    "evidence": "inferred",
+    "source": "osm",
+    "ref": "OpenStreetMap route relation 15703494 (main, approach and alternative members): the line of the trek; that it keeps the Inca road's line here is inferred from the waystations it passes"
+   },
+   "why": "The traced line down from the saddle behind Willkaraqay"
+  },
+  {
+   "id": "trail-south",
+   "tile": "urubamba",
+   "from": [
     "trail-2a",
     "trail-2b",
     "trail-3a"
    ],
    "via": [
-    [
-     -72.4254397,
-     -13.235601
-    ],
     [
      -72.4839996,
      -13.2430205
@@ -943,7 +1110,11 @@
    "reach": 180,
    "hold": 60,
    "line": "fitted",
-   "why": "The traced line laid on the corridor's ground (45 m)"
+   "why": "The traced line laid on the corridor's ground (45 m)",
+   "first": [
+    -72.4254397,
+    -13.235601
+   ]
   },
   {
    "id": "km88",
@@ -970,7 +1141,7 @@
    "from": [
     "trail-km88b"
    ],
-   "joins": "trail",
+   "joins": "trail-south",
    "reach": 120,
    "hold": 50,
    "line": "fitted",
