@@ -157,7 +157,9 @@ Ranked by what is seen from the road and the sites, the evidence, and the work.
 
 ### Build notes
 
-Common: build plans as parts (a part a stop, under `tools/bake/parts/`), footprints claimed so that
+Common: nothing reads the plans yet, but as files under `data/` they already change the input
+hash of all three bake targets; until a builder reads them, `tools/bake/cache.mjs` could leave
+`data/regions/*/stops/` out. Build plans as parts (a part a stop, under `tools/bake/parts/`), footprints claimed so that
 forest and roads keep out; anchor each plan's datum to the model at its origin; level the ground under
 buildings and courts as the town's platforms do, and let terrace walls take their feet from the ground
 where it lies below the planned foot. The 30 m DEM cannot hold a terrace: the walls must carry the
