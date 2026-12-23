@@ -1,6 +1,6 @@
 // The mist that a clear night leaves in the gorge below Machu Picchu: one
 // sheet at its upper surface (tools/sky/clouds.py), whose picture holds how
-// deep the mist is under each point, whether the sun has reached it and how
+// deep the mist is under each point, the sun on it and how
 // high it lies. What it hides grows with the way the eye's ray takes through
 // it, so that it thins out against the slopes instead of ending at a line.
 import * as THREE from 'three';
@@ -9,10 +9,10 @@ import { TONEMAP_GLSL } from '../render/tonemap.js';
 import { CLOUDS } from '../shared/params/clouds.js';
 import { fetchFile } from '../files.js';
 import { bytesOf, float, PHASE_GLSL } from './clouds.js';
-import DATA from './data/clouds.json';
+import M from './data/mist.json';
 import pictureUrl from './data/mist.avif?url';
 
-const M = DATA.mist, BACK = (0.75 * (1 - CLOUDS.asymmetry.value));
+const BACK = 0.75 * (1 - CLOUDS.asymmetry.value);
 
 export function createMist({ group, evidence, curvature, exposure, toe, light, sunDirection }) {
   const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -54,9 +54,9 @@ export function createMist({ group, evidence, curvature, exposure, toe, light, s
         if (deep < 0.004) discard;
         // Nearly level rays leave through the sheet's waves again.
         float way = deep / max(0.22, abs(dir.y)), alpha = (1.0 - exp(-way)) * smoothstep(20.0, 160.0, d);
-        // Two-stream: what comes back from above, or through from below.
-        float back = ${float(BACK)} * deep, sun = dir.y < 0.0 ? 0.35 + 0.45 * back / (0.4 + back) : 0.62 / (1.0 + back);
-        vec3 light = sunLight * t.g * (sun + once(dir) * exp(-way)) + skyLight * 0.8;
+        // Two-stream: what comes back from above, or through from below, of the sun on the sheet (green: its n·S).
+        float back = ${float(BACK)} * deep, sun = dir.y < 0.0 ? 0.3 + 0.6 * back / (0.5 + back) : 0.7 / (1.0 + back);
+        vec3 light = sunLight * t.g * (sun + 0.5 * once(dir) * exp(-way)) + skyLight * 0.8;
         gl_FragColor = vec4(tonemap(haze(light, vRel), exposure, toe), 1.0);
         if (evidenceMix > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, evidence * (0.3 + 1.2 * dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722))), evidenceMix);
         #include <colorspace_fragment>
@@ -64,11 +64,11 @@ export function createMist({ group, evidence, curvature, exposure, toe, light, s
       }`,
   });
 
-  async function load() {
+  async function load(data) {
     const image = await fetchFile(pictureUrl, M.picture);
-    if (!image) return null;
+    if (!image || !data) return null;
     const bitmap = await createImageBitmap(new Blob([image], { type: 'image/avif' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-    const tops = new Uint16Array(bytesOf(M.tops).buffer), cells = bytesOf(M.cells), at = new Map(), place = [], index = [], size = M.step * M.texel;
+    const tops = new Uint16Array(bytesOf(data.tops).buffer), cells = bytesOf(data.cells), at = new Map(), place = [], index = [], size = M.step * M.texel;
     const vertex = (r, c) => {
       const k = r * M.rows + c;
       if (!at.has(k)) { at.set(k, place.length / 3); place.push(M.x + (c * M.step + 0.5) * M.texel, 1500 + tops[k] / 10, M.z + (r * M.step + 0.5) * M.texel); }

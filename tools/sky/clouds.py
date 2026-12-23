@@ -10,8 +10,8 @@ clear sky, so a cloud over the corridor stands only where its shadow falls
 largely (SHADE) on ground the land shades anyway, and none shades a site or comes between it
 and the sun. A cloud is one of SHAPES volumes, each cut into soft puffs that
 carry the light at their place: the sun's through the cloud (two-stream) and
-its gradient, and the sky's. Writes src/sky/data/clouds.json and mist.avif,
-and data/raw/sky/clouds.npz for land.py.
+its gradient, and the sky's. Writes src/sky/data/clouds.json,
+mist.json and mist.avif, and data/raw/sky/clouds.npz for land.py.
 """
 import base64, json, os, subprocess
 import numpy as np
@@ -70,6 +70,9 @@ for i in range(SHAPES):
     through = lambda t: 1 / (1 + .75 * (1 - P['asymmetry']) * t)   # two-stream, no absorption
     sun = through(march(rho, SUN) * 1.6)                           # (along a slanting way light also leaves sideways)
     sky = .55 * through(2 * march(rho, (0, 1, 0))) + .25 * through(march(rho, (.8, .1, .59))) + .2 * through(march(rho, (-.8, .1, -.59)))
+    # A face turned to the sun takes more than one it grazes (the drops' many scatterings leave half of the difference).
+    face = np.stack(np.gradient(ni.gaussian_filter(rho, 2.2))); face = -face / np.maximum(np.linalg.norm(face, axis=0), .004)
+    sun *= .42 + .58 * np.clip(.15 + .85 * (face * np.array(SUN)[:, None, None, None]).sum(0), 0, 1)
     s2, k2 = ni.gaussian_filter(sun, 1.5), ni.gaussian_filter(sky, 1.5)
     grad = np.stack(np.gradient(s2, CELL))
     inside = ni.distance_transform_edt(rho > .35) * CELL
@@ -101,7 +104,7 @@ while tried < sum(TRIES):
     x = rng.uniform(g.X0 - m, g.X1 + m); z = rng.uniform(g.Z0 - m, g.Z1 + m)
     near = box0(x, z, 3500)
     if near and m == OUTSIDE: continue
-    k = rng.integers(SHAPES); size = rng.uniform(.6, 1.1) if near else rng.uniform(1, 1.6)
+    k = rng.integers(SHAPES); size = rng.uniform(.6, 1.1) if near else rng.choice((1., 1.4, 2.1), p=(.5, .35, .15)) * rng.uniform(.85, 1.2)
     w = float(wet(x, z)[0]); base = P['baseWet'] * w + P['baseDry'] * (1 - w) + rng.normal(0, 90)
     half = np.abs(shapes[k][:, :3]).max(0)[[0, 2]].max() * size
     a = np.linspace(0, 2 * np.pi, 9)[:-1]
@@ -145,13 +148,16 @@ def fbm(cells, seed):
     for c, a in cells:
         out = out + a * ni.zoom(r.standard_normal((MW // c + 5,) * 2), c, order=3)[c:c + MW, c:c + MW]
     return out
-top = floor + P['mistTop'] * (1 + .22 * fbm(((48, 1), (22, .5)), 3))
+swell = fbm(((9, 7), (5, 5), (3, 3)), 5)                             # m: the sheet's own billows
+top = floor + P['mistTop'] * (1 + .22 * fbm(((48, 1), (22, .5)), 3)) + swell
 dark = ni.gaussian_filter(shaded(x, z, G + 60).astype(float), 160 / MS)
-patch = smooth(-.55, .5, fbm(((40, .8), (17, .55), (8, .3), (4, .14)), 11) + 2.4 * (dark - .55))
+patch = smooth(-.6, 1.3, fbm(((40, .75), (17, .6), (8, .45), (4, .3), (2, .16)), 11) + 2.4 * (dark - .55))
 low = smooth(2350, 2200, floor)                                    # the river's gorge, not its side valleys
 deep = np.clip(top - np.maximum(G + 8, floor + 20), 0, 400) * patch * low
 rim = np.minimum.reduce([u, v, MW * MS - u, MW * MS - v]); deep *= smooth(0, 900, rim)
-lit = ni.gaussian_filter(1 - shaded(x, z, top).astype(float), 1.2)
+tz, tx = np.gradient(top + 2.2 * swell, MS)
+slant = np.clip((SUN[1] - tx * SUN[0] - tz * SUN[2]) / np.sqrt(1 + tx * tx + tz * tz), 0, 1)
+lit = ni.gaussian_filter(1 - shaded(x, z, top).astype(float), 1.2) * slant
 im = np.stack([np.sqrt(np.clip(deep / 250, 0, 1)), lit, np.clip((top - 1500) / 1500, 0, 1)], -1)
 Image.fromarray((im * 255).round().astype(np.uint8)).save(f'{g.OUT}/mist.avif', quality=80, subsampling='4:4:4', speed=2)
 print('mist: %.1f km2 deeper than 20 m, deepest %.0f m, %.0f %% of it sunlit' % ((deep > 20).sum() * MS * MS / 1e6, deep.max(), 100 * lit[deep > 20].mean()))
@@ -169,7 +175,7 @@ for s in shapes:
     q[:, :4] = np.round(s[:, :4] * 4); q[:, 4:6] = np.round(s[:, 4:6] * 4096); q[:, 6:9] = np.round(np.clip(s[:, 6:9], -2, 2) * 4096); q[:, 9] = np.round(s[:, 9] * 4096)
     table.append(b64(q.astype('<i2')))
 c = np.round(clouds * np.array([.1, 1, .1, 1, 1000])).astype(int)
-json.dump({'note': 'Written by tools/sky/clouds.py.', 'shapes': table, 'clouds': c.ravel().tolist(), 'stands': b64(np.packbits(np.concatenate(stands), bitorder='little')),
-           'mist': {'x': round(ox, 1), 'z': round(oz, 1), 'texel': MS, 'size': MW, 'step': STEP, 'rows': int(T.shape[0]), 'tops': b64(T), 'cells': b64(cells), 'picture': os.path.getsize(f'{g.OUT}/mist.avif')}},
-          open(f'{g.OUT}/clouds.json', 'w'), separators=(',', ':'))
-print('clouds.json', os.path.getsize(f'{g.OUT}/clouds.json'), 'mist.avif', os.path.getsize(f'{g.OUT}/mist.avif'))
+json.dump({'shapes': table, 'clouds': c.ravel().tolist(), 'stands': b64(np.packbits(np.concatenate(stands), bitorder='little')), 'tops': b64(T), 'cells': b64(cells)}, open(f'{g.OUT}/clouds.json', 'w'), separators=(',', ':'))
+size = lambda name: os.path.getsize(f'{g.OUT}/{name}')
+json.dump({'note': 'Written by tools/sky/clouds.py.', 'x': round(ox, 1), 'z': round(oz, 1), 'texel': MS, 'size': MW, 'step': STEP, 'rows': int(T.shape[0]), 'picture': size('mist.avif'), 'clouds': size('clouds.json')}, open(f'{g.OUT}/mist.json', 'w'))
+print('clouds.json', size('clouds.json'), 'mist.avif', size('mist.avif'))

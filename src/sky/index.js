@@ -8,13 +8,16 @@ import * as THREE from 'three';
 import { createClouds } from './clouds.js';
 import { createFarLand } from './farLand.js';
 import { createMist } from './mist.js';
+import { fetchFile } from '../files.js';
+import dataUrl from './data/clouds.json?url';
+import MIST from './data/mist.json';
 import LAND from './data/land.json';
 
 export function createSurroundings({ scene, curvature, lighting, sunDirection, evidence }) {
   const group = new THREE.Group();
   scene.add(group);
   const opts = { group, curvature, exposure: lighting.exposure, toe: lighting.toe, light: { sun: lighting.sunRadiance, sky: LAND.skylight }, sunDirection };
-  const parts = [createFarLand({ ...opts, evidence: evidence.measured }), createMist({ ...opts, evidence: evidence.choice }), createClouds({ ...opts, evidence: evidence.inferred })];
+  const parts = [createFarLand({ ...opts, rock: lighting.rock, evidence: evidence.measured }), createMist({ ...opts, evidence: evidence.choice }), createClouds({ ...opts, evidence: evidence.inferred })];
   let loading = false;
   return {
     group,
@@ -26,10 +29,12 @@ export function createSurroundings({ scene, curvature, lighting, sunDirection, e
     async load() {
       loading = true;
       try {
-        const got = (await Promise.all(parts.map((p) => p.load().catch((e) => { console.warn('sky', e); return null; })))).filter(Boolean);
+        const data = fetchFile(dataUrl, MIST.clouds).then((b) => b && JSON.parse(new TextDecoder().decode(b)));
+        const got = (await Promise.all(parts.map(async (p) => p.load(p === parts[0] ? null : await data).catch((e) => { console.warn('sky', e); return null; })))).filter(Boolean);
         return { textures: got.flatMap((g) => g.textures), show() { for (const g of got) g.show(); } };
       } finally { loading = false; }
     },
+    /** Before each frame. */
     update(camera, horizon) { for (const p of parts) p.update?.(horizon, camera); },
   };
 }

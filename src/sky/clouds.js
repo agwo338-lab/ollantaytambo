@@ -9,7 +9,6 @@ import * as THREE from 'three';
 import { AIR_GLSL, airUniforms } from '../render/air.js';
 import { TONEMAP_GLSL } from '../render/tonemap.js';
 import { CLOUDS } from '../shared/params/clouds.js';
-import DATA from './data/clouds.json';
 
 export const bytesOf = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 export const float = (v) => { const s = String(v); return /[.e]/.test(s) ? s : `${s}.0`; };
@@ -29,7 +28,7 @@ function puffTexture(size = 64) {
   let seed = 7;
   const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; };
   for (let k = 0; k < 4; k++) {
-    const balls = Array.from({ length: 34 }, () => { const a = random() * 6.2832, r = Math.sqrt(random()) * 0.62; return [Math.cos(a) * r, Math.sin(a) * r, 0.13 + 0.2 * random() * (1.1 - r)]; });
+    const balls = Array.from({ length: 18 }, () => { const a = random() * 6.2832, r = Math.sqrt(random()) * 0.62; return [Math.cos(a) * r, Math.sin(a) * r, 0.2 + 0.26 * random() * (1.1 - r)]; });
     const h = new Float32Array(size * size);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const u = ((x + 0.5) / size) * 2 - 1, v = ((y + 0.5) / size) * 2 - 1, d = Math.hypot(u, v);
@@ -52,14 +51,6 @@ function puffTexture(size = 64) {
 }
 
 export function createClouds({ group, evidence, curvature, exposure, toe, light, sunDirection }) {
-  const shapes = DATA.shapes.map((s) => new Int16Array(bytesOf(s).buffer));
-  const clouds = [];
-  for (let i = 0, first = 0; i < DATA.clouds.length; i += 5) {
-    const [x, y, z, k, size] = DATA.clouds.slice(i, i + 5), n = shapes[k].length / 10;
-    clouds.push({ x: x * 10, y, z: z * 10, shape: shapes[k], size: size / 1000, first, n, order: null, from: new THREE.Vector3(), far: 0 });
-    first += n;
-  }
-  const total = clouds.reduce((n, c) => n + c.n, 0);
   const blank = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
   blank.needsUpdate = true;
   const white = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -120,8 +111,8 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
         vec2 lean = t.gb * 2.0 - 1.0;
         lean = vec2(vTurn.x * lean.x + vTurn.y * lean.y, -vTurn.y * lean.x + vTurn.x * lean.y);
         // The sun through the cloud (two-stream), brighter on the billows' sides that face it; and what thin edges send on once.
-        float sun = max(0.05, vLight.x + dot(vLight.zw, vUv)) * (1.0 + 0.55 * dot(vec3(lean, 0.0), vSunTo));
-        vec3 light = sunLight * (0.78 * sun + vTurn.w * vLight.x * vLight.x * (1.0 - alpha)) + skyLight * (vLight.y + 0.1 * lean.y);
+        float sun = max(0.05, vLight.x + dot(vLight.zw, vUv)) * (1.0 + 0.8 * dot(vec3(lean, 0.0), vSunTo));
+        vec3 light = sunLight * (0.72 * sun + vTurn.w * vLight.x * vLight.x * (1.0 - alpha)) + skyLight * (vLight.y + 0.1 * lean.y);
         gl_FragColor = vec4(tonemap(haze(light, vRel), exposure, toe), 1.0);
         if (evidenceMix > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, evidence * (0.3 + 1.2 * dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722))), evidenceMix);
         #include <colorspace_fragment>
@@ -132,9 +123,6 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
-  const order = new THREE.InstancedBufferAttribute(new Float32Array(total), 1);
-  order.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('puff', order);
   geometry.instanceCount = 0;
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'clouds';
@@ -142,37 +130,61 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 2e6; // after the sky
 
-  let ready = false, stamp = null;
+  let ready = false, stamp = null, order = null;
+  const clouds = [];
   const eye = new THREE.Vector3(Infinity), to = new THREE.Vector3();
-  async function load() {
-    const rows = Math.ceil(total / WIDE), data = new Float32Array(rows * WIDE * FIELDS * 4);
+  async function load(data) {
+    if (!data) return null;
+    const shapes = data.shapes.map((s) => new Int16Array(bytesOf(s).buffer));
+    for (let i = 0, first = 0; i < data.clouds.length; i += 5) {
+      const [x, y, z, k, size] = data.clouds.slice(i, i + 5), n = shapes[k].length / 10;
+      clouds.push({ x: x * 10, y, z: z * 10, shape: shapes[k], size: size / 1000, first, n, order: null, from: new THREE.Vector3(), far: 0 });
+      first += n;
+    }
+    const total = clouds.reduce((n, c) => n + c.n, 0);
+    // Not the puffs that would lie in the ground.
+    const stands = bytesOf(data.stands), there = (i) => (stands[i >> 3] >> (i & 7)) & 1;
+    for (const c of clouds) c.order = Uint16Array.from({ length: c.n }, (_, i) => i).filter((i) => there(c.first + i));
+    order = new THREE.InstancedBufferAttribute(new Float32Array(total), 1);
+    order.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('puff', order);
+    const rows = Math.ceil(total / WIDE), texels = new Float32Array(rows * WIDE * FIELDS * 4);
     for (const c of clouds) for (let i = 0; i < c.n; i++) {
       const s = c.shape, j = i * 10, o = (c.first + i) * FIELDS * 4;
-      data.set([c.x + (s[j] / 4) * c.size, c.y + (s[j + 1] / 4) * c.size, c.z + (s[j + 2] / 4) * c.size, (s[j + 3] / 4) * c.size, s[j + 4] / 4096, s[j + 5] / 4096, s[j + 9] / 4096, 0, s[j + 6] / 4096, s[j + 7] / 4096, s[j + 8] / 4096, 0], o);
+      texels.set([c.x + (s[j] / 4) * c.size, c.y + (s[j + 1] / 4) * c.size, c.z + (s[j + 2] / 4) * c.size, (s[j + 3] / 4) * c.size, s[j + 4] / 4096, s[j + 5] / 4096, s[j + 9] / 4096, 0, s[j + 6] / 4096, s[j + 7] / 4096, s[j + 8] / 4096, 0], o);
     }
-    const texture = new THREE.DataTexture(data, WIDE * FIELDS, rows, THREE.RGBAFormat, THREE.FloatType);
+    const texture = new THREE.DataTexture(texels, WIDE * FIELDS, rows, THREE.RGBAFormat, THREE.FloatType);
     texture.needsUpdate = true;
     const billows = puffTexture();
     return { textures: [texture, billows], show() { material.uniforms.puffs.value = texture; material.uniforms.billows.value = billows; ready = true; group.add(mesh); } };
   }
 
-  // Farthest first: the clouds among each other when the eye has moved, a cloud's own puffs when it is seen from some degrees aside.
+  // Farthest first: the clouds among each other when the eye has moved or turned, a cloud's own puffs when it is
+  // seen from some degrees aside, SORTS clouds a frame.
+  const SORTS = 40, ahead = new THREE.Vector3(), looked = new THREE.Vector3();
   function update(horizon, camera) {
     if (!ready) return;
     const at = camera.position;
-    if (at.distanceToSquared(eye) < 400 && (horizon?.stamp ?? null) === stamp) return;
-    eye.copy(at); stamp = horizon?.stamp ?? null;
+    camera.getWorldDirection(ahead);
+    if (at.distanceToSquared(eye) < 400 && (horizon?.stamp ?? null) === stamp && ahead.dot(looked) > 0.99) return;
+    eye.copy(at); looked.copy(ahead); stamp = horizon?.stamp ?? null;
+    // Half the picture's diagonal, and what the view may turn before this is asked again.
+    const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * Math.hypot(1, camera.aspect)) + 0.15;
     const shown = [];
+    let sorts = 0, waiting = false;
     for (const c of clouds) {
       to.set(c.x - at.x, c.y + 200 - at.y, c.z - at.z);
       c.far = to.length();
       const r = 1100 * c.size;
       if (horizon?.hides({ x0: c.x - r, x1: c.x + r, z0: c.z - r, z1: c.z + r, top: c.y + 900 * c.size })) continue;
-      shown.push(c);
       to.divideScalar(c.far || 1);
-      if (c.order && c.from.dot(to) > 0.996 && c.far > 3000) continue;
+      if (c.far > 3000 && Math.acos(Math.min(1, to.dot(ahead))) > half + r / c.far) continue;
+      shown.push(c);
+      if (c.from.dot(to) > 0.996 && c.far > 3000) continue;
+      if (sorts >= SORTS) { waiting = true; continue; }
+      sorts++;
       const s = c.shape, key = Float32Array.from({ length: c.n }, (_, i) => (s[i * 10] * to.x + s[i * 10 + 1] * to.y + s[i * 10 + 2] * to.z));
-      c.order = Uint16Array.from({ length: c.n }, (_, i) => i).sort((a, b) => key[b] - key[a]);
+      c.order.sort((a, b) => key[b] - key[a]);
       c.from.copy(to);
     }
     shown.sort((a, b) => b.far - a.far);
@@ -182,6 +194,7 @@ export function createClouds({ group, evidence, curvature, exposure, toe, light,
     order.addUpdateRange(0, n);
     order.needsUpdate = true;
     geometry.instanceCount = n;
+    if (waiting) eye.set(Infinity, 0, 0); // the next frame goes on
   }
   return { material, attributes: { position: 3, puff: 1 }, load, update };
 }

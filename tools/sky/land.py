@@ -228,7 +228,11 @@ im = Image.fromarray(q)
 os.makedirs(g.OUT, exist_ok=True)
 im.save(f'{g.OUT}/land.avif', quality=62, speed=2)
 print('land.avif', im.size, os.path.getsize(f'{g.OUT}/land.avif'), 'brightest', light.max((0, 1)))
-json.dump({'note': 'Written by tools/sky/land.py.', 'box': g.BOX, 's0': g.S0, 'k': g.K, 'outer': g.OUTER, 'width': W, 'height': H, 'scale': SCALE, 'power': POWER, 'skylight': np.round(P['level'], 4).tolist(), 'picture': os.path.getsize(f'{g.OUT}/land.avif')}, open(f'{g.OUT}/land.json', 'w'))
+# What stands on it, at half the size: red the share under trees (shrubs 0.4), green snow.
+half = lambda a: (a[:H // 2 * 2:2, :W // 2 * 2:2] + a[1:H // 2 * 2:2, :W // 2 * 2:2] + a[:H // 2 * 2:2, 1:W // 2 * 2:2] + a[1:H // 2 * 2:2, 1:W // 2 * 2:2]) / 4
+kind = np.stack([half(np.clip(share['tree'] + .4 * share['shrub'], 0, 1) * (1 - snow)), half(snow), half(snow)], -1)
+Image.fromarray((kind * 255).round().astype(np.uint8)).save(f'{g.OUT}/cover.avif', quality=45, speed=2)
+json.dump({'note': 'Written by tools/sky/land.py.', 'box': g.BOX, 's0': g.S0, 'k': g.K, 'outer': g.OUTER, 'width': W, 'height': H, 'scale': SCALE, 'power': POWER, 'skylight': np.round(P['level'], 4).tolist(), 'picture': os.path.getsize(f'{g.OUT}/land.avif'), 'cover': os.path.getsize(f'{g.OUT}/cover.avif')}, open(f'{g.OUT}/land.json', 'w'))
 if '--png' in sys.argv:
     out = sys.argv[sys.argv.index('--png') + 1]
     im.save(f'{out}/land.png'); Image.fromarray((np.clip(albedo, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(f'{out}/albedo.png')
