@@ -202,7 +202,7 @@ export function llaqtaMonuments() {
       g.setAttribute('position', new THREE.Float32BufferAttribute(s.pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(s.nor, 3));
       g.setIndex(s.idx);
-      col.add(g, GRANITE.map((c) => c * s.tone), entry);
+      col.add(g, GRANITE.map((c) => c * s.tone), s.kind === 'field' ? { ...entry, key: `${entry.key}:field`, pattern: 'house' } : entry);
       stones++;
     }
     const bed = { key: `llaqta:monument-rock:${m.id}`, label: `Rock under the ${m.label}`, kind: 'rock', evidence: 'measured', source: m.source, ref: 'The granite the walls stand on, its surface read off the laser scan; where the scan does not reach its foot, inferred', pattern: 'pecked' };

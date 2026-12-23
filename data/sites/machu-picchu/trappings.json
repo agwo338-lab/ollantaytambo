@@ -1,0 +1,54 @@
+{
+ "note": "Things out of doors that are gone (tools/bake/parts/llaqta-trappings.mjs; measures in src/shared/params/sites/machu-picchu/trappings.js). Scene x, z in metres.",
+ "stone": {
+  "at": [23.3, -59.3],
+  "axis": [0.94, -0.342],
+  "kerb": [0.973, -0.23],
+  "note": "Where the 2005 scan shows the edge of the stone as it was laid down in 1978, 'where its base is recorded' (Bastante and Fernandez 2020, p. 280); their aerial photograph (Fig. 20), fitted to the terraces round the lawn, puts it within 1.5 m of this."
+ },
+ "gate": {
+  "wall": "main-gate",
+  "in": [
+   [53.25, 158.4],
+   [52.05, 158.42]
+  ],
+  "sill": 2465.45,
+  "ring": [52.55, 158.35, 2468.62],
+  "holds": [
+   [53.79, 158.38, 2466.81],
+   [51.235, 158.42, 2466.86]
+  ],
+  "leaf": {
+   "foot": [
+    [50.44, 154.95],
+    [50.7, 156.22]
+   ],
+   "lean": 0.5,
+   "side": 1
+  },
+  "bars": [{"lying": [[49.688, 153.916], [48.613, 152.17]]}, {"lying": [[49.723, 154.36], [48.322, 151.82]]}]
+ },
+ "entrances": [
+  {
+   "id": "north-1",
+   "label": "Western gateway of the northern houses",
+   "foot": [74.994, -101.817],
+   "head": [75.027, -101.397],
+   "length": 1.8
+  },
+  {
+   "id": "north-2",
+   "label": "Eastern gateway of the northern houses",
+   "foot": [79.671, -104.722],
+   "head": [80.038, -104.517],
+   "length": 1.8
+  },
+  {
+   "id": "east-1",
+   "label": "Entrance of the eastern compounds from the plaza",
+   "foot": [57.678, -64.824],
+   "head": [57.403, -64.505],
+   "length": 1.85
+  }
+ ]
+}

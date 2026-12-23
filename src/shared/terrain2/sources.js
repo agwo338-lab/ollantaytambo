@@ -1,11 +1,20 @@
 // Works cited only by terrain v2's parameters (the vegetation of
-// src/shared/params/sites/machu-picchu/terrain2/) and by Machu Picchu's water. They live beside v2's
+// src/shared/params/sites/machu-picchu/terrain2/) and by Machu Picchu's water
+// and outdoor trappings. They live beside v2's
 // code rather than in src/shared/sources.js so that the v1 bakes' inputs
 // stay as they are (tools/bake/cache.mjs leaves terrain2 paths out of their
 // hashes); they move into SOURCES when v2 becomes the default. The parameter
 // list (tools/params-report.mjs) and the viewer's readout read both.
 
 export const T2_SOURCES = {
+  bingham1948: {
+    kind: 'work',
+    cite: 'Bingham, Hiram (1948). *Lost City of the Incas: The Story of Machu Picchu and its Builders*. New York: Duell, Sloan and Pearce. Pages after the 2002 reprint (London: Weidenfeld & Nicolson).',
+  },
+  bastanteFernandez2020: {
+    kind: 'work',
+    cite: 'Bastante, José M.; Fernández Flórez, Alicia (2020). "Avances de las investigaciones interdisciplinarias en Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 269–288.',
+  },
   planMaestroShm: {
     kind: 'work',
     cite: 'SERNANP; Ministerio de Cultura (2024). *Plan Maestro del Santuario Histórico de Machupicchu*, diagnóstico y anexos: sistemas ecológicos del Santuario (Cuadro 2). Cusco. https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-11-DIAGNOSTICO-Y-ANEXOS-PLAN-MAESTRO-DEL-SHM.pdf',

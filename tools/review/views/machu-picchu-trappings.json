@@ -1,0 +1,20 @@
+{
+ "site": "machu-picchu",
+ "note": "Things out of doors that are gone: the Main Plaza's standing stone, the main gate's leaf, bars and ring stone, the gables' ties, the entrances' bars (tools/bake/parts/llaqta-trappings.mjs)",
+ "views": [
+  {"name": "gate-in", "x": 53, "z": 152, "up": 1.65, "bearing": 180, "tilt": 2, "fov": 65},
+  {"name": "gate-out", "x": 52.6, "z": 165, "up": 1.65, "bearing": 0, "tilt": 4, "fov": 60},
+  {"name": "gate-leaf", "x": 53.2, "z": 154.6, "up": 1.65, "look": [50.4, 155.8, 2466.2], "fov": 65},
+  {"name": "gate-ring", "x": 52.9, "z": 156.4, "up": 1.65, "look": [52.4, 158.4, 2468.1], "fov": 60},
+  {"name": "plaza-se", "x": 31, "z": -46, "up": 1.65, "bearing": 330, "tilt": 2, "fov": 65},
+  {"name": "stone", "x": 27, "z": -53.5, "up": 1.65, "look": [23.3, -59.3, 2437.9], "fov": 60},
+  {"name": "stone-se", "x": 28.5, "z": -60.5, "up": 1.65, "look": [23.3, -59.3, 2437.8], "fov": 60},
+  {"name": "gable-a", "x": 84.5, "z": -79, "up": 1.65, "look": [88.5, -75, 2445.8]},
+  {"name": "gable-b", "x": 93.8, "z": 217.5, "up": 1.65, "look": [99.9, 223, 2503]},
+  {"name": "bar-north", "x": 77.5, "z": -106.5, "up": 1.65, "look": [79.6, -104.4, 2442.9], "fov": 60},
+  {"name": "bar-north-w", "x": 76.6, "z": -105.5, "up": 1.65, "look": [75, -101.6, 2442.8], "fov": 60},
+  {"name": "bar-east", "x": 60.5, "z": -65, "up": 1.65, "look": [57.4, -64.7, 2447], "fov": 60},
+  {"name": "gate-bars", "x": 51.8, "z": 154, "up": 1.65, "bearing": 262, "tilt": -28, "fov": 65},
+  {"name": "door-stick", "x": 43.9, "z": 119.4, "y": 2466.05, "up": 1.65, "bearing": 341, "tilt": -8, "fov": 65}
+ ]
+}

@@ -28,7 +28,8 @@ await Promise.all(sites.map(async (site) => {
   });
   await page.goto(`${url}?site=${site}`);
   await page.waitForFunction(() => { const n = window.__programs.length, s = window.__seen; window.__seen = { n, t: s?.n === n ? s.t : performance.now() }; return n > 3 && performance.now() - window.__seen.t > 8000; }, null, { timeout: 90000, polling: 500 });
-  const rows = await page.evaluate(() => window.__programs.map(([gl, p]) => {
+  // (Programs the page has deleted again are not drawn with and answer nothing.)
+  const rows = await page.evaluate(() => window.__programs.filter(([gl, p]) => gl.isProgram(p)).map(([gl, p]) => {
     const samplers = new Set([gl.SAMPLER_2D, gl.SAMPLER_3D, gl.SAMPLER_CUBE, gl.SAMPLER_2D_ARRAY, gl.SAMPLER_2D_SHADOW, gl.INT_SAMPLER_2D, gl.UNSIGNED_INT_SAMPLER_2D, gl.INT_SAMPLER_2D_ARRAY, gl.UNSIGNED_INT_SAMPLER_2D_ARRAY]);
     const names = [];
     let textures = 0, vectors = 0;

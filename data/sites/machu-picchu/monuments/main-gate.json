@@ -4,13 +4,13 @@
  "evidence": "measured",
  "source": "cast2005",
  "ref": "The wall across the lane at the south end of the city and its doorway: faces, width, head and wall top from the 2005 laser scan (CAST)",
- "note": "The sizes of the courses, of the jamb blocks and of the lintel, and the boss above it, are drawn after photographs of the gate (MG1, MG2); the floor south of the gate is not seen by the scan.",
+ "note": "The sizes of the courses, of the jamb blocks and of the lintel, and the two lock-holes on the inside, and the field stones round them, are drawn after photographs of the gate (MG1–MG3); the ring stone over the lintel stands in ../trappings.json; the floor south of the gate is not seen by the scan.",
  "joint": 0.008,
  "cut": 0.02,
  "chains": [{
   "points": [[50.4, 159.55], [55.15, 159.45]], "thickness": 1.1, "y0": 2465.45, "lean": [0.015, -0.015], "foot": 2465.0,
   "heads": [2465.95, 2466.45, 2466.95, 2467.45, 2468.0, 2468.62, 2468.98, 2469.3, 2469.6, 2469.9],
-  "len": [0.3, 0.65], "ends": {"start": null},
+  "field": true, "ends": {"start": null},
   "faces": {
    "out0": {
     "openings": [{"foot": [1.65, 2.85], "top": [1.67, 2.8], "sill": 2465.45, "head": 2468.0}],
@@ -21,13 +21,16 @@
     ]
    },
    "in0": {
+    "openings": [
+     {"foot": [1.23, 1.39], "top": [1.23, 1.39], "sill": 2466.81, "head": 2466.95, "depth": 0.17, "notch": [1.0, 1.92, 2466.3]},
+     {"foot": [3.79, 3.94], "top": [3.79, 3.94], "sill": 2466.86, "head": 2467.0, "depth": 0.17, "notch": [3.7, 4.3, 2466.45]}
+    ],
     "blocks": [
      {"u": [1.15, 3.4], "y": [2468.0, 2468.62]},
-     {"u": [1.2, 1.9], "y": [2465.45, 2466.3]}, {"u": [1.0, 1.92], "y": [2466.3, 2466.95]}, {"u": [1.3, 1.93], "y": [2466.95, 2467.5]}, {"u": [0.95, 1.94], "y": [2467.5, 2468.0]},
+     {"u": [1.2, 1.9], "y": [2465.45, 2466.3]}, {"u": [1.3, 1.93], "y": [2466.95, 2467.5]}, {"u": [0.95, 1.94], "y": [2467.5, 2468.0]},
      {"u": [3.12, 4.1], "y": [2465.45, 2466.45]}, {"u": [3.12, 3.7], "y": [2466.45, 2467.0]}, {"u": [3.1, 4.2], "y": [2467.0, 2467.55]}, {"u": [3.08, 3.65], "y": [2467.55, 2468.0]}
     ]
    }
-  },
-  "pegs": [["in0", 2.5, 2468.82, 0.2, 0.2, 0.26]]
+  }
  }]
 }

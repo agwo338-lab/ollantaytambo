@@ -114,7 +114,7 @@ export function stonesOf(m) {
       for (const [a, b, c] of g.t) { const n = normal(g.p[a], g.p[b], g.p[c]); if (Math.hypot(...n) < 2e-7) continue; idx.push(a + pos.length / 3, b + pos.length / 3, c + pos.length / 3); for (const i of [a, b, c]) for (let k = 0; k < 3; k++) N[i][k] += n[k]; }
       for (const [i, p] of g.p.entries()) { const l = Math.hypot(...N[i]) || 1; pos.push(...p); nor.push(...N[i].map((v) => v / l)); }
     }
-    if (idx.length) out.push({ pos, nor, idx, tone: 0.92 + 0.16 * rnd(`${m.id}|${key}|tone`), kind, key });
+    if (idx.length) out.push({ pos, nor, idx, tone: kind === 'field' ? 0.98 : kind === 'among' ? 0.8 + 0.3 * rnd(`${m.id}|${key}|tone`) : 0.92 + 0.16 * rnd(`${m.id}|${key}|tone`), kind, key });
   };
 
   /**
@@ -152,7 +152,12 @@ export function stonesOf(m) {
     emit(groups, key, kind);
   };
 
+  // Between its dressed blocks a wall of field stones (`field: true`) is one face at the joints' depth; the pattern of
+  // the houses' masonry draws the stones on it.
+  const field = (at, quad, key, opt = {}) => panel((u, y, d) => at(u, y, d + J), quad, key, { ...opt, cut: 0, joint: 0, edges: [0, 0, 0, 0], kind: 'field' });
+
   for (const [ci, ch] of m.chains.entries()) {
+    const lay = ch.field ? field : panel;
     const runs = chainFaces(ch), y0 = ch.y0, t = ch.thickness, both = ch.lean[0] + ch.lean[1];
     faces.push(Object.fromEntries(runs.flatMap((r, k) => [[`out${k}`, r.out], [`in${k}`, r.in]])));
     const spec = (name) => ch.faces?.[name] ?? {};
@@ -196,10 +201,26 @@ export function stonesOf(m) {
           // A block that runs to a corner or a free end follows it.
           const e = q.map(([u, y], i) => (u === 'end' ? [f.lim[1](y), stop(y)] : u === 'start' ? [f.lim[0](y), stop(y)] : [u, stop(y)]));
           b.q = e;
-          panel(at, e, `${ci}.${name}.block${bi}`, { nodes, cut: b.cut ?? 1.6 * m.cut });
+          if (ch.field) {
+            // A jamb block runs to its opening's edge; a strip behind the others' edges closes the joint with the field stones.
+            const near = openings[name].filter((o) => !o.notch), inside = (u, y) => near.some((o) => y > o.sill && y < o.head && u > edge(o, y, 0) && u < edge(o, y, 1)), r = 0.03;
+            for (const p of e) for (const o of near) for (const k of [0, 1]) { const u = edge(o, Math.min(o.head, Math.max(o.sill, p[1])), k); if (p[1] <= o.head + 1e-6 && e[0][1] < o.head - 0.05 && Math.abs(p[0] - u) < 0.05) p[0] = u; }
+            const [[u0, y0], [u1, y1]] = [e[0], e[2]], my = (y0 + y1) / 2, mu = (u0 + u1) / 2, w = [inside(u0 - r, my) ? 0 : r, inside(mu, y0 - r) ? 0 : r, inside(u1 + r, my) ? 0 : r];
+            panel((u, y, d) => at(u, y, d + J + 0.03), [[u0 - w[0], y0 - w[1]], [u1 + w[2], y0 - w[1]], [u1 + w[2], y1 + r], [u0 - w[0], y1 + r]], `${ci}.${name}.behind${bi}`, { cut: 0, joint: 0, step: 3 });
+          }
+          panel(at, e, `${ci}.${name}.block${bi}`, { nodes, cut: b.cut ?? 1.6 * m.cut, kind: ch.field ? 'among' : undefined });
+        }
+        // A hole cut into the head of one block (`notch`: the block's [left, right] and foot): the block in three pieces, its edges whole where they are one stone.
+        const notched = openings[name].filter((o) => o.notch);
+        for (const [i, o] of notched.entries()) {
+          const [u0, u1, y0] = o.notch, [h0, h1] = o.foot, key = `${ci}.${name}.notch${i}`, cut = 1.6 * m.cut;
+          panel(at, [[u0, y0], [u1, y0], [u1, o.sill], [u0, o.sill]], key, { cut, edges: [1, 1, 0, 1], kind: 'among' });
+          panel(at, [[u0, o.sill], [h0, o.sill], [h0, o.head], [u0, o.head]], key, { cut, edges: [0, 1, 1, 1], kind: 'among' });
+          panel(at, [[h1, o.sill], [u1, o.sill], [u1, o.head], [h1, o.head]], key, { cut, edges: [0, 1, 1, 1], kind: 'among' });
         }
         const holes = [
-          ...openings[name].map((o) => ({ lo: o.sill, hi: o.head, left: (y) => edge(o, y, 0), right: (y) => edge(o, y, 1) })),
+          ...notched.map((o) => ({ lo: o.notch[2], hi: o.head, left: () => o.notch[0], right: () => o.notch[1] })),
+          ...openings[name].filter((o) => !o.notch).map((o) => ({ lo: o.sill, hi: o.head, left: (y) => edge(o, y, 0), right: (y) => edge(o, y, 1) })),
           ...(s.blocks ?? []).map((b) => ({ lo: Math.min(b.q[0][1], b.q[1][1]), hi: Math.max(b.q[2][1], b.q[3][1]), left: (y) => lerp(b.q[0][0], b.q[3][0], (y - b.q[0][1]) / (b.q[3][1] - b.q[0][1])), right: (y) => lerp(b.q[1][0], b.q[2][0], (y - b.q[1][1]) / (b.q[2][1] - b.q[1][1])) })),
           ...(s.gaps ?? []).map((g) => ({ lo: g.y[0], hi: g.y[1], left: () => g.u[0], right: () => g.u[1] })),
         ];
@@ -215,9 +236,9 @@ export function stonesOf(m) {
             for (let j = 0; j < bounds.length; j += 2) {
               const [L, R] = [bounds[j], bounds[j + 1]], u0 = L(mid), u1 = R(mid);
               if (u1 - u0 < 0.02) continue;
-              const inside = (s.joints?.[ri] ?? null)?.filter((u) => u > u0 + 0.08 && u < u1 - 0.08) ?? divide(u0, u1, len, below, `${m.id}|${ci}|${name}|${ri}|${j}|${yi}`);
+              const inside = ch.field ? [] : (s.joints?.[ri] ?? null)?.filter((u) => u > u0 + 0.08 && u < u1 - 0.08) ?? divide(u0, u1, len, below, `${m.id}|${ci}|${name}|${ri}|${j}|${yi}`);
               const at4 = [L, ...inside.map((u) => () => u), R];
-              for (let i = 0; i + 1 < at4.length; i++) panel(at, [[at4[i](a), a], [at4[i + 1](a), a], [at4[i + 1](b), stop(b)], [at4[i](b), stop(b)]], `${ci}.${name}.${ri}.${j}.${yi}.${i}`, { nodes, ...(ri >= heads.length - (s.rough ?? ch.rough ?? 0) ? { cut: 2.2 * m.cut } : {}) });
+              for (let i = 0; i + 1 < at4.length; i++) lay(at, [[at4[i](a), a], [at4[i + 1](a), a], [at4[i + 1](b), stop(b)], [at4[i](b), stop(b)]], `${ci}.${name}.${ri}.${j}.${yi}.${i}`, { nodes, ...(ri >= heads.length - (s.rough ?? ch.rough ?? 0) ? { cut: 2.2 * m.cut } : {}) });
               joints.push(...inside);
             }
           }
@@ -274,7 +295,7 @@ export function stonesOf(m) {
       const rows = [e, 0.52, 1 - e];
       for (let w = 0; w < 2; w++) {
         const js = [a[0], ...divide(a[0], a[1], ch.len ?? [0.4, 0.8], [], `${m.id}|${ci}|top${k}|${w}`), a[1]];
-        for (let i = 0; i + 1 < js.length; i++) panel((s, v, d) => at(s, v, d), [[js[i], rows[w]], [js[i + 1], rows[w]], [js[i + 1], rows[w + 1]], [js[i], rows[w + 1]]], `${ci}.top${k}.${w}.${i}`, { nodes: r.out.curved ? r.out.S : undefined });
+        for (let i = 0; i + 1 < js.length; i++) lay((s, v, d) => at(s, v, d), [[js[i], rows[w]], [js[i + 1], rows[w]], [js[i + 1], rows[w + 1]], [js[i], rows[w + 1]]], `${ci}.top${k}.${w}.${i}`, { nodes: r.out.curved ? r.out.S : undefined });
       }
     });
 
@@ -291,7 +312,7 @@ export function stonesOf(m) {
         const [A, B] = st ? [I, O] : [O, I];
         const at = (w, y, d) => { const p = mix(A(y), B(y), w / t); return p.map((v, c) => v + dir[c] * d); };
         const cut = own || i % 2 ? [] : [t * (0.4 + 0.2 * rnd(`${m.id}|${ci}|${which}|${i}`))], js = [0, ...cut, t];
-        for (let j = 0; j + 1 < js.length; j++) panel(at, [[js[j], ys[i]], [js[j + 1], ys[i]], [js[j + 1], stop(ys[i + 1])], [js[j], stop(ys[i + 1])]], `${ci}.${which}.${i}.${j}`, {});
+        for (let j = 0; j + 1 < js.length; j++) lay(at, [[js[j], ys[i]], [js[j + 1], ys[i]], [js[j + 1], stop(ys[i + 1])], [js[j], stop(ys[i + 1])]], `${ci}.${which}.${i}.${j}`, {});
       }
     }
   }

@@ -1015,6 +1015,27 @@ surface reflectances in red, green and blue.
 | Splash at the foot of a jet | (0.42, 0.44, 0.45) | Modelling choice |  |
 | Mouth of a drain | (0.012, 0.011, 0.01) | Modelling choice | The dark of a hole some decimetres deep, drawn on the wall's face. |
 
+## Things out of doors: Machu Picchu
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Standing stone of the Main Plaza: height, width at the foot and at the head, thickness | (2.5, 1.2, 0.6, 0.5) m | Inferred[^bastanteFernandez2020] | Scaled from E. Ingris's photograph of 1961 (Fig. 24) against the man beside it, taken as 1.72 m with his hat. It has since broken and is shorter. The thickness is a choice. |
+| Rustic enclosure round the stone: length, width, height of its stones over the lawn | (4.6, 2.6, 0.38) m | Inferred[^bastanteFernandez2020] | Excavation unit UE25 (2016) found a segment and a corner of wall and many stones round the monolith, read as a rustic rectangular structure (p. 281). Length and width are those of the spread of stones in Fig. 25, scaled by the stone; the height is a choice. |
+| Packing stones inside the enclosure: length | (0.12, 0.34) m | Inferred[^bastanteFernandez2020] | As the stones in Fig. 25 look beside the monolith. |
+| Pierced lashing stones in the gables: length, width, thickness | (0.61, 0.15, 0.05) m | Documented[^bingham1948] | Slabs of about 2 feet by 6 inches by 2 inches with a bored eye about 2 inches from the outer end, set at right angles to the slope and flush with it (p. 32; also Bingham 1913). |
+| Lashing stones up each slope of a gable | 4 | Documented[^bingham1913] | "Usually four"; eight or ten to a gable in Bingham 1948. Fewer on slopes too short to take them. |
+| Eye of a lashing stone: diameter, and its distance from the end | (0.055, 0.05) m | Inferred[^bingham1948] | About 2 inches from the end; the bore is not given. |
+| Purlins tied to the lashing stones: diameter | 0.08 m | Modelling choice[^puelles2020] | Cross-purlins of smaller roundwood than the rafters (Tomo I p. 430); no size recorded. |
+| Cord of the purlin ties: diameter | 0.022 m | Modelling choice | Several turns of finger-thick cord read as one. |
+| Bar-holds of the main gate: height and diameter of the stone cylinders | (0.15, 0.076) m | Documented[^bingham1913] | 6 by 3 inches, set in lock-holes cut in the door-posts. The two holes, 1.6 m over the sill, are seen in photograph MG2. |
+| Ring stone over the lintel: width, height, projection, eye | (0.17, 0.34, 0.3, 0.08) m | Inferred[^bingham1913] | The slab stands out of the wall over the lintel in photograph MG2, from which its size is scaled; the eye after Bingham. |
+| Leaf of the main gate: number of poles, their length and diameter | (9, 2.45, 0.14) m | Inferred[^bingham1913] | Nothing of a leaf survives. Bingham supposed rough-hewn logs of hard wood lashed together; Lumbreras (Tomo II p. 211) sticks or canes lashed into a panel. The count fills the 1.2 m doorway. |
+| Bars of the main gate: length of the cross-bar and of the upright, diameter | (2.05, 2.9, 0.1) m | Inferred[^bingham1913] | The cross-bar reaches from hold to hold, the upright from a hole in the ground to the ring. |
+| Albedo of poles standing in the weather | (0.165, 0.143, 0.115) | Modelling choice | Debarked wood greys within a year; between fresh alder and the grey of old fence posts. |
+| Bars standing beside the entrances of the compounds: diameter | 0.07 m | Inferred[^bingham1948] | The compounds' entrances could be closed by a bar lashed across the inside (p. 33). By day it stands by; which entrances kept their holds is not published. |
+| Share of the houses with a stick across the doorway | 0.1 | Modelling choice[^bingham1948] | "A little stick across the door as the sign that the master was out and nobody went in" (p. 33, from a conquistador's will). The share is a choice. |
+| Stick across a doorway: diameter | 0.035 m | Modelling choice |  |
+
 ## Vegetation (terrain v2): Machu Picchu
 
 | Parameter | Value | Basis | Notes |
@@ -1107,6 +1128,8 @@ surface reflectances in red, green and blue.
 [^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
 [^fernandez2020]: Fernández Flórez, Alicia (2020). "Materialización del culto al agua a través de la arquitectura hidráulica en la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura, pp. 321–336.
+[^bastanteFernandez2020]: Bastante, José M.; Fernández Flórez, Alicia (2020). "Avances de las investigaciones interdisciplinarias en Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 269–288.
+[^bingham1948]: Bingham, Hiram (1948). *Lost City of the Incas: The Story of Machu Picchu and its Builders*. New York: Duell, Sloan and Pearce. Pages after the 2002 reprint (London: Weidenfeld & Nicolson).
 [^planMaestroShm]: SERNANP; Ministerio de Cultura (2024). *Plan Maestro del Santuario Histórico de Machupicchu*, diagnóstico y anexos: sistemas ecológicos del Santuario (Cuadro 2). Cusco. https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-11-DIAGNOSTICO-Y-ANEXOS-PLAN-MAESTRO-DEL-SHM.pdf
 [^monteagudo2021]: Monteagudo, A. et al. (2021). "Diversidad, estructura y dinámica de dos parcelas permanentes en el Santuario Histórico de Machupicchu". *Q'EUÑA* 12(1): 21–43. https://eprints.whiterose.ac.uk/179695/
 [^breon2002]: Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.

@@ -161,7 +161,29 @@ and 35 × 17 m); the walls whose treads stand 1.7 to 3.2 m above the Main
 Plaza's lawn are built as raised platforms at its edges. The platform before
 the Guardhouse, which Astete gives as 60 × 30 m, spans 17 m of height in the
 scan; it is built as the agricultural terraces whose walls cross
-it.[^astete][^bastante2] Every building outline stands on a level platform,
+it.[^astete][^bastante2]
+
+A tall stone, a *wanka*, stood in the middle of the Main Plaza. Photographs of
+1928 to 1950 show it leaning; it was set upright again by 1958 and laid down in
+1978 so that a helicopter could land on the lawn. A photograph of 1961 shows it
+larger than it is today, with marks of carving. Excavation round it in 2016
+found many stones and a segment and corner of wall, from which Bastante and
+Fernández conclude that it stood upright inside a rustic rectangular structure,
+possibly the city's first *ushnu*, the platform of public ceremony.[^bastanteFF] The model stands it where the scan shows the
+edge of the fallen stone, inside a low kerb of field stones. Its height,
+2.5 m, is scaled from a photograph of 1961; the kerb's height, and whether the
+structure still stood in 1520, are not known.
+
+The main gate could be closed from inside. A ring stone projects over its
+lintel, and each side of the doorway has a square hole holding an upright
+stone cylinder; Bingham concluded that a cross-bar was lashed to the cylinders
+and an upright bar to the ring, behind a leaf of heavy logs of which nothing
+survives.[^bingham1913] The leaf in the model, nine poles lashed to three
+battens, stands open against the lane's wall with its two bars. Poles also
+stand beside three entrances of the compounds, which Bingham reports could be
+barred in the same way.[^bingham1948]
+
+Every building outline stands on a level platform,
 as Astete describes the platforms and terraces being built before the
 houses:[^astete] its floor as the scan measures it (72 outlines), else a level
 fitted to the scan or the ground round it. Beside the dry moat the houses of
@@ -194,7 +216,9 @@ Puelles describes for the site: walls of granite fieldstone laid in clay,
 0.85 m thick and battered 4° from the vertical on their outer faces, rising
 2.5 m to the eaves, two gable ends carrying a thatched roof pitched at 55°,
 cylindrical stone pegs set in each gable at 1.4 m intervals, and rafters a
-metre apart.[^puelles] Doorways and niches are trapezoidal, their jambs
+metre apart.[^puelles] Up to four thin slabs with a bored eye are let into each
+slope of a gable, flush with it; the purlins that carry the thatch run out over
+the gable and are tied down through the eyes.[^bingham1948] Doorways and niches are trapezoidal, their jambs
 leaning at the 87.5° and 87° Puelles measured; their widths and heights,
 and the number of doors and niches, are the model's choices. The inner
 faces are plastered in the ochre-yellow clay finish Gibaja found under the
@@ -227,6 +251,9 @@ slope, a retaining wall of the same masonry holds the hillside behind it.
 [^bastante2]: Bastante, José M.; Astete, Fernando; Fernández, A.; Usca, E. (2020). State of archaeological research at Machu Picchu, with the plans of the Ministry's programme. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 141–236.
 [^wright2000]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil" (chs. 2 and 5). In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–352.
 [^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*. Boston and New York: Houghton Mifflin, ch. XVII.
+[^bastanteFF]: Bastante, José M.; Fernández Flórez, Alicia (2020). "Avances de las investigaciones interdisciplinarias en Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 269–288.
+[^bingham1913]: Bingham, Hiram (1913). "In the Wonderland of Peru". *National Geographic Magazine* 24 (4): 387–573, at pp. 464–467.
+[^bingham1948]: Bingham, Hiram (1948). *Lost City of the Incas: The Story of Machu Picchu and its Builders*. New York: Duell, Sloan and Pearce. Pages 31–33 of the 2002 reprint (London: Weidenfeld & Nicolson).
 [^wright2021]: Wright, Kenneth R. (2021). "The masterful water engineers of Machu Picchu". *Water* 13(21): 3049. doi:10.3390/w13213049.
 [^puelles]: Puelles Escalante (2020). Structural survey of the buildings of Machu Picchu. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 418–437.
 [^gibaja]: Gibaja Oviedo, Arminda M. (2020). Chapter on the plasters and paints of the llaqta. In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 329–330.

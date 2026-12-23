@@ -29,15 +29,19 @@
 
 import { MP_BUILDINGS, MP_MASONRY, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
 import { Vector3 } from 'three';
-import { fromTriangles } from '../town/shapes.mjs';
+import { MP_TRAPPINGS } from '../../../src/shared/params/sites/machu-picchu/trappings.js';
+import { fromTriangles, place as setDown } from '../town/shapes.mjs';
 import { inRing, loadFeatures } from '../features.mjs';
+import { gableTies } from '../llaqta/gables.mjs';
 import { monumentRoofs } from './llaqta-monuments.mjs';
 import { addBuilding, Collector, SCENE_FRAME } from './town.mjs';
 
 const B = values(MP_BUILDINGS);
 const MS = values(MP_MASONRY);
 const TW = values(TOWN);
+const TIES = values(MP_TRAPPINGS).gable;
 const GRANITE = values(MP_TERRACES).albedo.granite;
+const TIMBER = TW.albedo.timber[0], CORD = TW.albedo.thatch[0], MP_WOOD = values(MP_TRAPPINGS).wood;
 const DEG = Math.PI / 180;
 const ARTICLE = 'machu-picchu';
 const LAYER = 'llaqta-buildings';
@@ -86,6 +90,9 @@ const ENTRIES = {
   packing: part('eave-packing', 'Stones and clay packed between the rafter feet', 'choice', null, 'Closes the joint between plate and mat', { pattern: 'house' }),
   lashing: part('roof-lashing', 'Cord lashings of the roof frame', 'inferred', 'cobo1895', 'Bk. 14 ch. 3: tied with cords, no nails'),
   cords: part('gable-cords', 'Cords tying the thatch to the gable pegs', 'inferred', 'puelles2020', 'The roof was lashed to stone pegs set in the gables (Puelles, Tomo I p. 430)'),
+  purlins: part('purlins', 'Purlins over the gables', 'inferred', 'puelles2020', 'Cross-purlins of smaller roundwood under the thatch (Puelles, Tomo I p. 430), tied to the lashing stones of the gables (Bingham 1948, pp. 31–32)'),
+  ties: part('purlin-ties', 'Cords tying the purlins to the lashing stones', 'inferred', 'bingham1948', 'P. 32: the purlins were fastened to the gables by being tied to the eye-bonders'),
+  eyes: part('eye-stones', 'Lashing stone with a bored eye, let into the gable', 'sourced', 'bingham1948', 'Pp. 31–32; Bingham 1913, pp. 455–456: thin slabs set in the slope of the gable, usually four to a slope. Which gables keep theirs is not published', { pattern: 'dressed' }),
   capCords: part('cap-cords', 'Cords over the ridge cap', 'choice', 'commonsThatch2014', 'A minority of modern caps are tied; nothing Inca is recorded'),
 };
 // Jambs and lintels: dressed blocks standing a little proud of the outer
@@ -478,6 +485,14 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
     const pl = { theta: Math.atan2(-r.e.z, r.e.x), x: r.origin.x, z: r.origin.z };
     const colour = GRANITE.map((c) => c * (0.92 + 0.16 * hash(f.key)));
     addBuilding(col, SCENE_FRAME, pl, { ...spec, entries: { ...ENTRIES, walls }, zones }, colour, f.key, fl.y);
+    // The purlins and the pierced stones they are tied to (../llaqta/gables.mjs).
+    const ties = gableTies({ L: r.L, depth: r.depth, eave: spec.eave, pitch: spec.pitch, t, batter: Math.tan(B.wall.batter.outer * DEG), ends: [0, 1].map((k) => !fit.noEnds.includes(k)),
+      roof: DIMS.roof, peg: B.peg.gableSpacing, seed: Math.round(hash(f.key) * 997) }, TIES);
+    const bare = (list) => list.map((g) => setDown(g.toNonIndexed(), pl));
+    col.add('timber', SCENE_FRAME, bare(ties.purlins), TIMBER.map((c) => c * (0.9 + 0.2 * hash(`${f.key}p`))), fl.y, ENTRIES.purlins);
+    col.add('timber', SCENE_FRAME, bare(ties.ends), TIMBER.map((c, i) => (c + MP_WOOD[i]) / 2), fl.y, ENTRIES.purlins);
+    col.add('timber', SCENE_FRAME, bare(ties.cords), CORD, fl.y, ENTRIES.ties);
+    col.add('walls', SCENE_FRAME, bare(ties.eyes), colour.map((c) => c * 1.06), fl.y, ENTRIES.eyes);
     // The dressed stones of the openings, on each wall's outer face.
     const neg = (v) => ({ x: -v.x, z: -v.z });
     const lean = Math.tan(B.wall.batter.outer * DEG);
@@ -495,11 +510,10 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
     }
     report.built[kind]++;
     // Where each doorway is (scene x, z, the way out), for checks and the life layer.
-    const out = pick.side === 'front' ? r.d : pick.side === 'end0' ? { x: -r.e.x, z: -r.e.z } : r.e;
     report.houses.push({ id: f.id, kind, y: fl.y, L: r.L, depth: r.depth, frame: { origin: r.origin, e: r.e, d: r.d }, doors: [
-      ...front.map((d) => ({ ...add(add(r.origin, r.e, t + d.at), r.d, r.depth), out })),
+      ...front.map((d) => ({ ...add(add(r.origin, r.e, t + d.at), r.d, r.depth), out: { ...r.d } })),
       ...backDoors.map((d) => ({ ...add(r.origin, r.e, t + d.at), out: { x: -r.d.x, z: -r.d.z } })),
-      ...endDoors.flatMap((ds, k) => ds.map((d) => ({ ...add(add(r.origin, r.d, t + d.at), r.e, k ? r.L : 0), out }))),
+      ...endDoors.flatMap((ds, k) => ds.map((d) => ({ ...add(add(r.origin, r.d, t + d.at), r.e, k ? r.L : 0), out: k ? { ...r.e } : { x: -r.e.x, z: -r.e.z } }))),
     ] });
     if (p.trimmed) report.trimmed.push(`${f.id} ${p.L0.toFixed(1)}×${p.D0.toFixed(1)} → ${r.L.toFixed(1)}×${r.depth.toFixed(1)} m`);
   }

@@ -23,6 +23,7 @@ import { loadMeasured } from '../measured.mjs';
 import { llaqtaParts } from '../parts/llaqta.mjs';
 import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
+import { llaqtaTrappings } from '../parts/llaqta-trappings.mjs';
 import { llaqtaWater } from '../parts/llaqta-water.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
@@ -241,7 +242,8 @@ export function siteParts({ LOD, only = null }) {
   if (only === 'ground') return { nat: loadTerrain().ground.heightAt };
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
-  const monuments = llaqtaMonuments();
+  // The temples, and what stood out of doors and has gone (../parts/llaqta-trappings.mjs).
+  const monuments = [...llaqtaMonuments(), ...llaqtaTrappings({ groundAt: llaqta.groundAt, houses: houses.report.houses })];
   // The Inca Trail, the Inca bridge road and the Huayna Picchu stair (../parts/inca-roads.mjs).
   if (T2) {
     const detail = SITE.terrain2.detail;

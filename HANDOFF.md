@@ -1,7 +1,7 @@
 # Handoff
 
-State of the work on 22 December 2026, for whoever picks it up next. Details
-are in `log/2026-12-22.md`; how to work here is in `CLAUDE.md`.
+State of the work on 23 December 2026, for whoever picks it up next. Details
+are in `log/2026-12-22.md` and `log/2026-12-23.md`; how to work here is in `CLAUDE.md`.
 
 ## What went live with this push
 
@@ -15,10 +15,13 @@ are in `log/2026-12-22.md`; how to work here is in `CLAUDE.md`.
   gate: 46 km and 9 km of branches.
 - The site opens at Machu Picchu (`src/start.js`).
 
-On `claude/develop` since: Machu Picchu's water (canal, sixteen fountains, drains;
-`water.json`, `parts/llaqta-water.mjs`), and walls and ground that meet what they
-touch, measured by `tools/review/seams.mjs` (run it with `walk.mjs` after any
-change to the llaqta).
+- **Machu Picchu's water** (canal, sixteen fountains, drains; `water.json`,
+  `parts/llaqta-water.mjs`), and walls and ground that meet what they touch, measured
+  by `tools/review/seams.mjs` (run it with `walk.mjs` after any change to the llaqta).
+
+On `claude/develop` since: the first outdoor trappings of 1520: the Main Plaza's
+standing stone, the roofs' ties, the main gate's leaf, bars and fixtures, bars beside
+three entrances (`parts/llaqta-trappings.mjs`, `trappings.json`, `llaqta/gables.mjs`).
 
 ## Performance of the new terrain
 
@@ -60,11 +63,10 @@ Plaza, and the table from `#bench`.
 ## Ready to build
 
 1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):
-   first the standing stone of the Main Plaza, the gables' eye-stones with their
-   cords and the main gate's leaf and bars; then the unfinished works on the west
-   side (ramps, blocks, spalls, cutters' huts) and the harvest on the terraces;
-   then the metal yard, offerings and small things. No outdoor motifs, gold,
-   flags or fences: nothing supports them.
+   the first group is built. Next the unfinished works on the west side (ramps, blocks,
+   spalls, cutters' huts) and the harvest on the terraces; then the metal yard,
+   offerings and small things. No outdoor motifs, gold, flags or fences: nothing
+   supports them.
 2. **Carved rock**: the Condor, the two mortars and the Sacred Rock are built
    (`tools/bake/llaqta/carved.mjs`, `tools/cast/plan/wrap.py`). Left: the stepped
    carvings elsewhere, for which no positions were found (MP373).
