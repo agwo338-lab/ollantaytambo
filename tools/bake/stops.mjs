@@ -162,7 +162,11 @@ export const stopTop = (stops) => (x, z) => {
 };
 
 /** The ground kept open at the stops, for terrain v2 (roads.open). */
-export const stopOpen = (stops) => stops.flatMap((s) => (s.model.open ?? []).map(([u, v, r]) => ({ ...s.P([u, v]), r, key: s.key })));
+export const stopOpen = (stops) => stops.flatMap((s) => [
+  ...(s.model.open ?? []),
+  // No tree grows out of a rock that is built: one stood inside it, and showed black through its side.
+  ...(s.rocks ?? []).map((k) => [...k.at, Math.max(...k.r) + 1]),
+].map(([u, v, r]) => ({ ...s.P([u, v]), r, key: s.key })));
 
 /** The stops' own ways, for the roads (./parts/inca-roads.mjs, v2.ways): each begins or ends on a road, or at the level it gives. */
 /** The ends of the long-distance roads that stop at a stop's own roads, at its levels (`gates` of parts/inca-roads.mjs, without a gap of their own). */

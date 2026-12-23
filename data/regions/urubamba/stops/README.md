@@ -102,12 +102,12 @@ with half axes `r` is built as jointed granite: `at`, `turn` (degrees clockwise 
 `at` across and along `turn`, `y` over its `foot`) it is one smooth mass with those seats and steps cut out of it. A floor with the surface `rock` is
 worked granite. A building may not share its id with a floor or a wall.
 
-`winay-wayna.json`, `phuyupatamarka.json`, `patallaqta.json`, `sayacmarca.json`, `conchamarca.json`, `chachabamba.json` and `willkaraqay.json` are written by the
+`winay-wayna.json`, `phuyupatamarka.json`, `patallaqta.json`, `sayacmarca.json`, `conchamarca.json`, `chachabamba.json`, `willkaraqay.json` and `choqesuysuy.json` are written by the
 script of the same name in `tools/stops/` from the traced lines: change them there. `tools/stops/layout.py` lays a site
 out as faces, each at one level (the first named wins where two overlap), and puts one wall on every edge
 where a face stands over its neighbour. It fills in the short stretches that would be left without one, and names any
 part of the outer edge that still has none. Each script takes the model's ground as a grid
-(`ground.mjs --grid`).
+(`ground.mjs --grid`; a plan with an `extent`, `[u0, v0, u1, v1]`, gets the grid 70 m beyond it).
 
 ## Sources
 

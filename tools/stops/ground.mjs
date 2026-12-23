@@ -32,9 +32,12 @@ function at(plan, p) {
   return { y, raw: y, in: 'corridor', x: b.x, z: b.z };
 }
 
+/** The grid's bounds for a plan that reaches further: 70 m about what the plan's `extent` [u0, v0, u1, v1] gives. */
+const gridBox = (plan) => { const e = plan.extent; return e ? { u0: e[0] - 70, v0: e[1] - 70, n: Math.ceil((e[2] - e[0] + 140) / 2) + 1, m: Math.ceil((e[3] - e[1] + 140) / 2) + 1 } : {}; };
+
 if (grid) {
   // (A stop on the corridor's coarse ground is a town with its fields: a wider grid, no finer than that ground needs.)
-  const plan = load(args[0]), wide = plan.frame === 'urubamba', G = wide ? { u0: -260, v0: -260, s: 4, n: 151, m: 161, y: [] } : { u0: -100, v0: -100, s: 2, n: 121, m: 101, y: [] };
+  const plan = load(args[0]), wide = plan.frame === 'urubamba', G = wide ? { u0: -260, v0: -260, s: 4, n: 151, m: 161, y: [] } : { u0: -100, v0: -100, s: 2, n: 121, m: 101, y: [], ...gridBox(plan) };
   for (let j = 0; j < G.m; j++) for (let i = 0; i < G.n; i++) G.y.push(+at(plan, [G.u0 + i * G.s, G.v0 + j * G.s]).y.toFixed(wide ? 2 : 1));
   writeFileSync(grid, JSON.stringify(G)); args.length = 0;
 }

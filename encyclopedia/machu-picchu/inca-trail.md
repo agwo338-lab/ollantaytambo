@@ -115,7 +115,7 @@ Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
 spanned it, its length and its height are inferences, and so is the short
 way on from it along the right bank.[^piaishm2]
 
-Eight of the stops along the trail are built: Patallaqta, Willkaraqay, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna and Chachabamba. Of Runkurakay, Fejos's plan
+Nine of the stops along the trail and its branches are built: Patallaqta, Willkaraqay, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna, Chachabamba and Choqesuysuy. Of Runkurakay, Fejos's plan
 shows a round building some 20 m across with a single narrow entrance, five
 rooms about a round court, niches in the rooms, and a rectangular house
 to the south-east.[^fejosr] The model follows that plan, set on
@@ -199,6 +199,15 @@ beam. The rough rooms behind the plazas, which he thought were perhaps stores, a
 roofs. The road up to Wiñay Wayna follows the path walked today; how it entered the lower
 houses there is not known.
 
+Choqesuysuy lies two kilometres down the river from Chachabamba, on the same bank, and covers 5.3 ha of a steep
+slope. Some twenty terraces rise on either side of one long stair. Beside it a spur carries 27 round pits
+inside a double wall that climbs in steps and ends in an ornamental façade to the west. Below are two compounds
+of houses and five baths; five storehouses stand in a row by an outcrop to the east.[^choq] Fejos
+found the place on the road along the river.[^fejoscq] The model follows the published survey, moved 20 m to the
+east, where its contours agree best with the elevation model. The levels between the contours, the
+thatched gables and the shapes of the outcrops are inferred, and so is the line of the road from
+Chachabamba. The use of the pits is not known.
+
 The tunnel below Phuyupatamarka passes through a buttress of granite with
 the slopes Fejos measured: a stair of 37.5° in its western half and a
 ramp of 8.5° in its eastern. Its height, 2.6 m, and the shape of the
@@ -230,6 +239,8 @@ Values and their sources are listed in the
 [^fejosc]: Fejos (1944), p. 52, Fig. 14. The figure calls the place "Small Ruins 200 Meters North of Sayac Marka".
 [^fejosch]: Fejos (1944), pp. 37–41, Fig. 11, Pls. 32–44.
 [^chacha]: Bastante, José M.; Sieczkowska, Dominika; Deza, Alexander (2020). "Investigaciones en el monumento arqueológico Chachabamba". In Astete and Bastante (eds.), vol. II, pp. 289–304, Fig. 2.
+[^choq]: Bastante, José M. et al. (2020), on Choquesuysuy. In Astete and Bastante (eds.), vol. II, pp. 269–287, Fig. 2.
+[^fejoscq]: Fejos (1944), pp. 41–49.
 [^fejosr]: Fejos (1944), pp. 53–55, Fig. 15.
 [^fejoss]: Fejos (1944), pp. 29–33, Fig. 9, Pls. 15–20.
 [^fejosw]: Fejos (1944), pp. 49–51, Fig. 13.

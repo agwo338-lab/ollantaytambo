@@ -2224,6 +2224,130 @@
     }
    },
    "why": "Its last metres inferred: into Wiñay Wayna's lower houses from the south, and onto the road along the back of Chachabamba"
+  },
+  {
+   "id": "choqesuysuy",
+   "tile": "machu-picchu",
+   "points": [
+    [
+     -72.5107687,
+     -13.1866626
+    ],
+    [
+     -72.51112,
+     -13.1862143
+    ],
+    [
+     -72.5116732,
+     -13.1858528
+    ],
+    [
+     -72.5124108,
+     -13.1858528
+    ],
+    [
+     -72.5131484,
+     -13.1858799
+    ],
+    [
+     -72.5141626,
+     -13.1861239
+    ],
+    [
+     -72.5148818,
+     -13.1864583
+    ],
+    [
+     -72.5156378,
+     -13.1864403
+    ],
+    [
+     -72.5163754,
+     -13.1861691
+    ],
+    [
+     -72.5169286,
+     -13.1855816
+    ],
+    [
+     -72.5173896,
+     -13.1852201
+    ],
+    [
+     -72.5182194,
+     -13.1853105
+    ],
+    [
+     -72.5190492,
+     -13.1855816
+    ],
+    [
+     -72.5197868,
+     -13.1855816
+    ],
+    [
+     -72.5207088,
+     -13.185672
+    ],
+    [
+     -72.5216308,
+     -13.1857895
+    ],
+    [
+     -72.522645,
+     -13.1860335
+    ],
+    [
+     -72.5233826,
+     -13.186151
+    ],
+    [
+     -72.5242124,
+     -13.1863047
+    ],
+    [
+     -72.5250975,
+     -13.1865758
+    ],
+    [
+     -72.5260564,
+     -13.1868922
+    ],
+    [
+     -72.526794,
+     -13.1871633
+    ],
+    [
+     -72.527716,
+     -13.1873441
+    ],
+    [
+     -72.5284813,
+     -13.1874345
+    ],
+    [
+     -72.5289607,
+     -13.1874887
+    ],
+    [
+     -72.5293756,
+     -13.1874833
+    ]
+   ],
+   "reach": 60,
+   "hold": 45,
+   "step": 6,
+   "line": "routed",
+   "properties": {
+    "label": "Inca road from Chachabamba to Choqesuysuy",
+    "evidence": "inferred",
+    "source": "fejos1944",
+    "ref": "p. 42: the road to Choqesuysuy comes down the bottom of the valley from Chachabamba; no line of it is published. Its line here by least cost between the slope and the river (OpenStreetMap way 391997102)",
+    "attributes": {
+     "surface": "earth"
+    }
+   },
+   "why": "The railway has taken the bank since; the line is guided 40 m from the river"
   }
  ],
  "titles": {
