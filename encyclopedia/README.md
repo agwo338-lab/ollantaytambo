@@ -41,6 +41,7 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 - [Terrain model](model/terrain-model.md)
 - [Baked lighting](model/baked-lighting.md)
 - [Ground-cover model](model/ground-cover-model.md)
+- [Sky, haze and horizon](model/sky-and-horizon.md)
 - [Model parameters](model/model-parameters.md)
 
 ## Style guide

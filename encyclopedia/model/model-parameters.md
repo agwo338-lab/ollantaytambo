@@ -1115,6 +1115,45 @@ surface reflectances in red, green and blue.
 | Size of the sunflecks the crowns let through (the noise that turns their transmittance into lit and unlit ground) | 1.5 m | Modelling choice | A crown passes light through gaps between its leaves; on the ground the sun field is lit or not, so each half-metre sample of the floor is lit where a noise threshold lies below the transmittance of the crowns over it (Beer–Lambert on their envelopes' chords). The noise's grain sets the flecks' size: real sunflecks are images of the sun a few centimetres to decimetres across, far below the field's metre; 1.5 m gathers them into patches the 1 m field keeps. The lit share is the crowns' transmittance whatever the grain. |
 | Light on the ground under the canopy: sun and sky through gaps (a turbid medium) | P(θ) = exp(−τ·c / cos θ) | Inferred[^campbellNorman1998] | Where the crowns are drawn into the sun field the floor's sun is the field's; elsewhere it is the gap probability along the sun, exp(−τ·c / sin altitude), with c the canopy cover and τ the canopy's vertical optical depth at full cover, which the bake measures from the crowns it draws (the lit share under closed canopy: 38 % at this moment's sun, a vertical optical depth of 0.59, lower than a flat stand of these crowns would give because most of the forest stands on slopes facing the morning sun). The floor's sky and bounce are the ground images' times the hemispherical transmittance of the same medium for diffuse light, 2E₃(τ·c) (Campbell and Norman 1998, ch. 15: the gap probability weighted by cos θ over the hemisphere), so the floor is not lit as open ground; it is not traced tree by tree. Light the canopy intercepts is scattered once, half of it downwards, by the leaves' single-scattering albedo (twice their reflectance), as on the trees. |
 
+## Air
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Height at which the sky is worked out | 2600 m | Modelling choice | Between Machu Picchu's Main Plaza (2,430 m) and Ollantaytambo (2,850 m). |
+| Optical depth of the aerosol at 550 nm, above the valley floors | 0.08 | Inferred[^huancayoAod] | The mean at Huancayo (3,313 m, central Andes) is about 0.10 with a peak in September from Amazonian burning; late May comes before the burning season. No record for Cusco was found (SL12). At Machu Picchu's height it gives a visual range of 80 km, the haze's own figure; the air thins with height, so that at 3,000 m the range is 110 km and at 5,000 m some 300 km. |
+| Ångström exponent of the aerosol | 1.4 | Modelling choice | Continental background aerosol of small particles. |
+| Single-scattering albedo of the aerosol | 0.94 | Modelling choice | Little soot: hearths and no smoke from the plains in May. |
+| Asymmetry of the aerosol's scattering | 0.68 | Modelling choice | Henyey and Greenstein's function; usual for continental aerosol at 550 nm. |
+| Height below which the aerosol is even | 2000 m | Modelling choice | The floor of the Urubamba gorge below Machu Picchu. |
+| Height over which the aerosol thins to a third | 1500 m | Modelling choice | The mixing layer over mountain valleys. |
+| Ozone column | 250 DU | Documented[^ziemke2011] | The tropical column, about the same all year. |
+| Reflectance of the land as the sky sees it | 0.12 | Inferred[^sentinel2] | The broadband reflectance of this country's grass and scrub in the model's Sentinel-2 composite, 0.10 to 0.16. |
+
+## Far land
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Distance to which the land goes on beyond the corridor | 250 km | Inferred[^copernicusDem] | From 7,500 m the horizon over land 3,500 m high lies 240 km off (Earth curvature with refraction); from the sites, ridges hide everything beyond some 40 km. |
+| Fall of the lower edge of glaciers and snowfields from the 2021 one to that of 1520 | 180 m | Inferred[^taggart2009] | Glacier equilibrium lines in the Cordillera Vilcabamba, in valleys by Salkantay, have risen by 165–200 m since the moraines of the late Little Ice Age (late 18th to early 19th century). About 1520 the ice was in the same cold period but not dated here; the fall is taken whole, as the glaciers have shrunk by more than half again between 1975 and 2020 (Taylor et al. 2022, whose areas for 2020 the 2021 land cover repeats within a fifth). Applied to the mean height of the 2021 margin on slopes of the same exposure within some 10 km. |
+| Width beyond the corridor over which the fall sets in | 2500 m | Modelling choice | The corridor keeps the extent of 2021 (see its glaciers), so the two meet without a step on Salkantay's and Veronica's ranges. |
+| Reflectance of snow and firn | (0.7, 0.71, 0.73) | Documented[^cuffeyPaterson2010] | As on the corridor's summits. |
+| Reflectance of bare glacier ice at the lower edge | (0.36, 0.4, 0.44) | Documented[^cuffeyPaterson2010] | Clean ice 0.34–0.51 broadband; the lowest 150 m of the ice. |
+| Slope from which the rock shows through snow | (48, 62)° | Modelling choice | No snow holds on the upper figure. |
+
+## Clouds and mist
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Cloud over high ground (above 3,500 m) on the wet side of the range | 0.3 | Inferred[^sentinel2Scl] | 120 Sentinel-2 scenes of 15 May to 15 June, 2017–2026, taken near 10:05 local solar time. Within 8 km of Machu Picchu a median 17 % of the ground lay under cloud; in scenes with 2 to 35 % of cloud, 2 % of the gorge floor, 28 % at 3,000–3,500 m and 36 % above. The model shows such a morning, less full an hour earlier. |
+| Cloud over high ground on the dry side, round Ollantaytambo | 0.1 | Inferred[^sentinel2Scl] | Within 8 km of Ollantaytambo the median scene had 3 % of cloud; in scenes with 2 to 35 %, 6 % over the valley floor and 23 to 27 % above 4,000 m. |
+| Height of the clouds' base on the forested side | 3350 m | Inferred[^sentinel2Scl] | Between the ground under 3,000 m, seldom covered, and the ridges above 3,000–3,500 m, often covered. Air at 14 °C and 70 % relative humidity at 2,430 m condenses some 700 m higher. |
+| Height of the clouds' base over the dry valleys and the plateau | 4700 m | Inferred[^sentinel2Scl] | Cover grows above 4,000–4,500 m round Ollantaytambo. |
+| Extinction in the clouds | 0.03 1/m | Modelling choice | Small cumulus: 0.3 g/m³ of water in drops of 10 to 15 µm. |
+| Asymmetry of scattering by drops | 0.85 | Modelling choice | The usual figure for water clouds in visible light. |
+| Top of the mist above the river in the gorge | 150 m | Modelling choice | Machu Picchu stands 430 m above the river. In 28 % of the Sentinel-2 scenes cloud lay over part of the gorge floor near the city and in 24 % over most of it, an hour after the model's moment; the mist is drawn on the part, where the sun has not come down to it. |
+| Extinction in the mist | 0.018 1/m | Modelling choice | Thin fog breaking up: a visual range of some 200 m within it. |
+| High cloud | 0 | Inferred[^sentinel2Scl] | The scenes' cirrus class covers 0 to 2 % of the ground at this season; none is drawn. |
+
 ## References
 
 [^protzen2014]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.
@@ -1181,3 +1220,7 @@ surface reflectances in red, green and blue.
 [^monteagudo2021]: Monteagudo, A. et al. (2021). "Diversidad, estructura y dinámica de dos parcelas permanentes en el Santuario Histórico de Machupicchu". *Q'EUÑA* 12(1): 21–43. https://eprints.whiterose.ac.uk/179695/
 [^breon2002]: Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.
 [^campbellNorman1998]: Campbell, G. S. and Norman, J. M. (1998). *An Introduction to Environmental Biophysics*, 2nd ed., ch. 15 "Radiation fluxes in vegetation". New York: Springer. doi:10.1007/978-1-4612-1626-1.
+[^huancayoAod]: Estevan, R.; Martínez-Castro, D.; Suarez-Salas, L.; Moya, A.; Silva, Y. (2019). "First two and a half years of aerosol measurements with an AERONET sunphotometer at the Huancayo Observatory, Peru". *Atmospheric Environment: X* 3: 100037. doi:10.1016/j.aeaoa.2019.100037.
+[^ziemke2011]: Ziemke, J. R. et al. (2011). "A global climatology of tropospheric and stratospheric ozone derived from Aura OMI and MLS measurements". *Atmospheric Chemistry and Physics* 11: 9237–9251. doi:10.5194/acp-11-9237-2011.
+[^taggart2009]: Taggart, Jean R. (2009). *Developing a 'Little Ice Age' glacial chronology in the southern Peruvian Andes using lichenometry and cosmogenic beryllium-10 surface exposure dating*. MS thesis, University of New Hampshire. https://scholars.unh.edu/thesis/498
+[^sentinel2Scl]: Copernicus Sentinel-2 Level-2A scene classification, tile 18LYL, 15 May–15 June 2017–2026 (120 scenes), via Earth Search (Element 84); tools/sky/s2-clouds.py.

@@ -9,15 +9,19 @@ import { MP_VEGETATION } from '../src/shared/params/sites/machu-picchu/terrain2/
 import { MP_APPROACHES } from '../src/shared/params/sites/machu-picchu/approaches.js';
 import { MP_TRAPPINGS } from '../src/shared/params/sites/machu-picchu/trappings.js';
 import { MP_WATER } from '../src/shared/params/sites/machu-picchu/water.js';
+import { AIR } from '../src/shared/params/air.js';
+import { CLOUDS } from '../src/shared/params/clouds.js';
+import { FAR_LAND } from '../src/shared/params/farLand.js';
 import { SOURCES as BASE_SOURCES } from '../src/shared/sources.js';
 import { T2_SOURCES } from '../src/shared/terrain2/sources.js';
+import { SKY_SOURCES } from '../src/sky/sources.js';
 
 // Terrain v2's parameters and sources are kept out of the registry's index and
 // sources.js until v2 becomes the default, so the v1 bakes' inputs do not
 // change (tools/bake/cache.mjs); so are Machu Picchu's water and outdoor trappings,
-// which its bake alone reads. The list includes them.
-const GROUPS = [...BASE_GROUPS, MP_WATER, MP_TRAPPINGS, MP_APPROACHES, MP_VEGETATION];
-const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES };
+// which its bake alone reads, and the sky, the far land and the clouds, which no bake reads. The list includes them.
+const GROUPS = [...BASE_GROUPS, MP_WATER, MP_TRAPPINGS, MP_APPROACHES, MP_VEGETATION, AIR, FAR_LAND, CLOUDS];
+const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES, ...SKY_SOURCES };
 
 export const ARTICLE = 'encyclopedia/model/model-parameters.md';
 

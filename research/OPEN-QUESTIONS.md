@@ -628,3 +628,14 @@ history), **dropped**.
 | MP345 | Where the 129 drain outlets are (Wright & Valencia 2000 may map them) | mp-water-positions | modelled | Set by rule; 26 in houses (choice) |
 | MP346 | The channel after fountain 16, and where it met the main drain | mp-water-positions | modelled | Let out at the foot of the next terrace wall (choice) |
 | MP347 | Which fountains the published fall of 19.8 m over 55 m counts from and to | mp-water-positions | open | In the model 25.0 m from the first spout to the last floor, 21.3 m from the second spout to the fifteenth floor |
+
+## Sky, far land and clouds
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| SK1 | Where the glaciers of the Vilcabamba and Urubamba ranges ended about 1520 (moraines of that century, not of the late 1700s) | sky (log 2026-12-23) | modelled | The 2021 margin lowered by 180 m, from Taggart 2009 (165–200 m of ELA since the late Little Ice Age; abstract only read); extends V11, UI3 |
+| SK2 | The corridor's glaciers keep their extent of 2021: lower them with the far land's? | sky (log 2026-12-23) | open | A change of the corridor's land cover, so a rebake of `urubamba`; the far land's fall now sets in over 2.5 km beyond the edge |
+| SK3 | Cloud at 09:00 at Machu Picchu in late May: share, base and how often the gorge holds mist (hourly record, webcam or SENAMHI station) | sky (log 2026-12-23) | modelled | From Sentinel-2 at 10:05 (`tools/sky/s2-clouds.py`); no hourly source read. Extends SL12, V12 |
+| SK4 | Aerosol at Cusco or Machu Picchu in May | sky (log 2026-12-23) | modelled | 0.08 at 550 nm, from Huancayo's mean of about 0.10; see SL12 |
+| SK5 | Should the bakes take their skylight from the physical sky (brighter horizon, darker zenith than Preetham's)? | sky (log 2026-12-23) | open | On level ground the two agree within 2 %; walls would gain light from the horizon. Would relight every scene |
+| SK6 | Cloud shadows on the corridor and the sites' outer ground, so that clouds may stand anywhere | sky (log 2026-12-23) | open | Needs the sun apart from the rest of the baked light in every ground material |

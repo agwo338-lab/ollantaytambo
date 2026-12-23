@@ -11,7 +11,7 @@
 //   sun's ray from two points of the crown's axis (interpolated between
 //   them by height; below the lower, falling off as the canopy's along the
 //   sun's slant path; for a tree without them, the canopy's from its top);
-// and then fogged, exposed and tone-mapped as the ground is
+// and then hazed (src/render/air.js), exposed and tone-mapped as the ground is
 // (src/render/terrainMaterial.js), and lowered by the Earth's curvature.
 // The foliage is drawn with a pattern of overlapping leaves (landMaps.js,
 // layer 3) at two sizes, leaves and sprays, laid on along the model's nearest
@@ -26,6 +26,7 @@
 // level thins out with distance by each tree's rank: no blending anywhere.
 import * as THREE from 'three';
 import { TONEMAP_GLSL } from '../../render/tonemap.js';
+import { AIR_GLSL, airUniforms } from '../../render/air.js';
 import { AZIMUTHS, ELEVATIONS, ROWS } from './impostor.js';
 import { H0, W0, SUN_AZIMUTHS } from './tree.js';
 import { landUniforms } from '../../render/landscape.js';
@@ -100,13 +101,13 @@ const COMMON = /* glsl */ `
 `;
 
 const FRAGMENT_COMMON = /* glsl */ `
-  uniform float exposure, toe, fogDensity, evidenceMix;
-  uniform vec3 fogColor;
+  uniform float exposure, toe, evidenceMix;
   uniform sampler2D featureColors;
   uniform int feature;
   varying vec3 vRel;
   varying vec4 vFade;
   ${TONEMAP_GLSL}
+  ${AIR_GLSL}
   float dither(float k) {
     vec3 p = vec3(floor(gl_FragCoord.xy), floor(vFade.w * 4096.0) + k);
     p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -119,7 +120,7 @@ const FRAGMENT_COMMON = /* glsl */ `
     if (vFade.z < 1.0 && dither(17.0) >= vFade.z) discard;
   }
   vec4 shade(vec3 radiance) {
-    radiance = mix(radiance, fogColor, 1.0 - exp(-fogDensity * length(vRel)));
+    radiance = haze(radiance, vRel);
     vec3 color = tonemap(radiance, exposure, toe);
     if (evidenceMix > 0.0) {
       int w = textureSize(featureColors, 0).x;
@@ -131,15 +132,14 @@ const FRAGMENT_COMMON = /* glsl */ `
   }
 `;
 
-function uniforms({ lighting, sunDirection, fog, curvature, featureColors, feature, params, band, thin = 0 }) {
+function uniforms({ lighting, sunDirection, curvature, featureColors, feature, params, band, thin = 0 }) {
   return {
     exposure: { value: lighting.exposure },
     toe: { value: lighting.toe ?? 0.03 },
     irradianceScale: { value: lighting.irradianceScale },
     sunRadiance: { value: new THREE.Vector3(...(lighting.sunRadiance ?? [0, 0, 0])) },
     sunDir: { value: new THREE.Vector3(...sunDirection) },
-    fogColor: { value: new THREE.Color().setRGB(...fog.color) },
-    fogDensity: { value: 3.912 / fog.range },
+    ...airUniforms,
     evidenceMix: { value: 0 },
     featureColors: { value: featureColors },
     feature: { value: feature },

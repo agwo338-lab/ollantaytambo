@@ -88,6 +88,11 @@ Plaza, and the table from `#bench`.
    terraces of Phuyupatamarka and Patallaqta, and Sayacmarca's spur is rounded off in the model's
    ground. The builder does not yet make stairs, fountains, rocks, gabled roofs, windows or the
    shapes `rect` and `round`, and builds only on terrain v2 (Machu Picchu's tile, not the corridor).
+   The sky, the haze, the land out to the horizon, the clouds and the gorge's mist are built
+   (`src/sky/`, `src/render/air.js`, computed beforehand by `tools/sky/`; article
+   `encyclopedia/model/sky-and-horizon.md`, open questions SK1 to SK6): no bake input; a new time of day
+   needs `tools/sky/` run again. Left: clouds cast no shadow on the corridor, a whitish seam where the
+   corridor's 2021 glaciers end by Salkantay.
 5. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
 

@@ -22,6 +22,7 @@ import { redTexture } from './render/redMaps.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { fetchFile } from './files.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
+import { createSurroundings } from './sky/index.js';
 
 const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
 const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
@@ -79,13 +80,12 @@ function without(list, gone, of = (x) => x) {
  * @param scene the THREE.Scene to add to
  * @param loader a GLTFLoader with the meshopt decoder
  * @param buildBVH (geometry, distance) => Promise, bounds trees built off the main thread, nearest first
- * @param fogRange the haze's visual range, m (the colour is the home site's horizon)
  * @param wanted the moment asked for (?moment=), else each scene's first
  * @param prepare optional ([{ material, attributes: { name: size } }]) => Promise,
  *   called with the materials of a streamed group before its tiles are drawn
  *   (the viewer compiles their shader programs there)
  */
-export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, prepare = null }) {
+export async function createWorld({ scene, loader, buildBVH, wanted, prepare = null }) {
   let world = null; // (the stone and landscape maps may be drawn before it stands)
   const ids = REGION ? [...REGION.members, REGION.id] : [SITE.id];
   // A site with terrain v2 loads the bake of the terrain asked for (baked/<id>-t2/; src/terrain2/), else the other.
@@ -134,15 +134,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
   const home = records.get(SITE.id);
   loadLandscape(home.info.sun.direction, () => { if (world) world.changed = true; });
   exposure = home.info.lighting.exposure;
-  const fog = { color: home.info.sky.horizon, range: fogRange };
   // Terrain v2: the ground drawn by a clipmap from image tiles, in place of the terrain group.
   // Its code (and the addresses of its thousands of tiles) loads only where it is used.
   for (const rec of records.values()) {
     if (!rec.info.terrain2) continue;
     const [{ createTerrain2 }, { createVegetation }] = await Promise.all([import('./terrain2/index.js'), import('./terrain2/vegetation/index.js')]);
-    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, fog, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION, horizon });
+    rec.terrain2 = createTerrain2({ info: rec.info, root: rec.root, frame: rec.frame, featureColors: rec.featureColors, curvature: CURVATURE, rock: rec.info.lighting.rock, scene: rec.id, vegetation: T2_VEGETATION, horizon });
     rec.terrain2.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; rec.materials.set(`terrain2:${i}`, m); });
-    rec.vegetation = T2_VEGETATION ? createVegetation({ info: rec.info, root: rec.root, fog, curvature: CURVATURE, featureColors: rec.featureColors, tileUrl: rec.terrain2.tileUrl }) : null;
+    rec.vegetation = T2_VEGETATION ? createVegetation({ info: rec.info, root: rec.root, curvature: CURVATURE, featureColors: rec.featureColors, tileUrl: rec.terrain2.tileUrl }) : null;
     if (rec.vegetation) {
       const add = (m, i) => { m.uniforms.exposure.value = exposure; m.uniforms.evidenceMix.value = evidenceMix; rec.materials.set(`vegetation:${i}`, m); };
       rec.vegetation.materials.forEach(add);
@@ -150,6 +149,10 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
     colliders.push(rec.terrain2.object);
     pickables.push(rec.terrain2.object);
   }
+
+  // The far land, the clouds and the mist (src/sky/), in a region's frame; loaded once exploring has begun.
+  const beyond = REGION ? createSurroundings({ scene, curvature: CURVATURE, lighting: home.info.lighting, sunDirection: home.info.sun.direction, evidence: EVIDENCE_COLORS }) : null;
+  beyond?.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; home.materials.set(`sky:${i}`, m); });
 
   // Parts with a shadow texture get their own material carrying it.
   function materialFor(rec, o, own) {
@@ -159,7 +162,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       // sunMap: the top-down texture's bounds, or 'uv' for a sun atlas whose
       // vertices carry their texture coordinates.
       const map = sunMap ? { texture: o.material.map, bounds: Array.isArray(sunMap) ? sunMap : null, texel: sunTexel } : null;
-      const material = createBakedMaterial({ ...rec.info.lighting, sunDirection: rec.info.sun.direction }, fog, map, rec.featureColors,
+      const material = createBakedMaterial({ ...rec.info.lighting, sunDirection: rec.info.sun.direction }, map, rec.featureColors,
         TOWN.street.stoneSize.value, surface, rec.frame, CURVATURE, decal, rec.ground);
       material.uniforms.evidenceMix.value = evidenceMix;
       material.uniforms.exposure.value = exposure;
@@ -452,6 +455,17 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         rec.terrain2?.update(camera, renderer, hide ? horizon : null);
         rec.vegetation?.update(camera, renderer, hide ? horizon : null);
       }
+      beyond?.update(camera, hide ? horizon : null);
+    },
+
+    /** Whether what lies beyond the scenes is drawn (the minimap goes without). */
+    set beyondShown(on) { if (beyond) beyond.group.visible = on; },
+    /** Loads what lies beyond the scenes: the far land, the clouds and the mist. */
+    async loadBeyond() {
+      const got = await beyond?.load().catch((e) => { console.warn('far land', e); return null; });
+      if (!got) return;
+      // Its images join the uploads' queue, one a frame; then it shows.
+      world.pending.push(...got.textures.map((texture) => ({ texture, bytes: texture.image.width * texture.image.height * 4 })), { shown: () => { got.show(); world.changed = true; }, bytes: 0 });
     },
 
     /** Distance from (x, z) to the nearest site's near region, m (0 inside one). */
@@ -486,7 +500,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
       const made = (rec) => VARIANTS.forEach(([surface, map, decal = false, ground = false]) => {
         // Terrain v2 has its own ground, and the crowns' shadows on what stands on it; the corridor has only ground.
         if (rec.terrain2 ? ground : rec === corridor && !ground) return;
-        const material = createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, fog, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
+        const material = createBakedMaterial({ ...home.info.lighting, sunDirection: home.info.sun.direction }, map ? { texture, bounds: map === 'top' ? [0, 0, 1, 1] : null } : null,
           home.featureColors, TOWN.street.stoneSize.value, surface, home.frame, CURVATURE, decal, ground ? blank : null);
         rec.terrain2?.attachCrowns(material);
         list.push({ material, attributes: { position: 3 } });
@@ -498,13 +512,14 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
         if (rec.terrain2) list.push({ material: rec.terrain2.materials[0], attributes: { position: 3 } });
         rec.vegetation?.materials.forEach((material, i) => list.push({ material, attributes: rec.vegetation.attributes[i] }));
       }
+      if (!others) list.push(...(beyond?.variants() ?? []));
       // The corridor's.
       if (!others && corridor && home.terrain2) made(corridor);
       return list;
     },
 
     /** How finely terrain v2's forest is drawn, against its distances for 720 lines (src/render/quality.js). */
-    setDetail(k) { for (const rec of records.values()) rec.vegetation?.setDetail(k); },
+    setDetail(k) { for (const rec of records.values()) rec.vegetation?.setDetail(k); beyond?.setDetail(k); },
 
     /** Every material of every scene. */
     *materials() { for (const rec of records.values()) yield* rec.materials.values(); },
@@ -519,7 +534,7 @@ export async function createWorld({ scene, loader, buildBVH, fogRange, wanted, p
      * seen its position).
      */
     busy() {
-      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (landPending() ? 1 : 0);
+      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (landPending() ? 1 : 0) + (beyond?.loading ? 1 : 0);
       for (const rec of records.values()) {
         for (const e of rec.groups.values()) if (e.state === 'loading') n++;
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);
