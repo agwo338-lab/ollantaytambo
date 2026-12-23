@@ -29,7 +29,7 @@ for (const file of args) {
   const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
   const m = 8, x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m;
   const S = Math.min(1500 / (x1 - x0), 1200 / (y1 - y0), 22);
-  const W = Math.max(700, Math.round((x1 - x0) * S)), H = Math.round((y1 - y0) * S) + 60;
+  const W = Math.max(900, Math.round((x1 - x0) * S)), H = Math.round((y1 - y0) * S) + 60;
   const X = (p) => { const q = P(p); return `${((q[0] - x0) * S).toFixed(1)},${((y1 - q[1]) * S + 40).toFixed(1)}`; };
   const path = (pts, close) => `M${pts.map(X).join('L')}${close ? 'Z' : ''}`;
   const s = [`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="sans-serif">`, `<rect width="${W}" height="${H}" fill="#fbfaf6"/>`];
