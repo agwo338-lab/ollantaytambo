@@ -1,0 +1,17 @@
+{
+ "note": "Work and offerings out of doors at Machu Picchu on 20 May 1520, and what stands by the house doors (tools/bake/parts/llaqta-yards.mjs; research/machu-picchu/2026-12-22-lost-trappings.md, sections 3, 8 and 10). x east, z south, metres in the site's frame; turn in degrees, x towards z. Every place is chosen: clear, level ground off the worn ways.",
+ "metal": { "at": [96.8, 12.0], "turn": -15 },
+ "ornament": [ { "at": [44.5, 120.6], "turn": 8 }, { "at": [57.3, -80.0], "turn": 62 } ],
+ "looms": [ { "at": [84.5, -29.5], "turn": 150 }, { "at": [44.7, -106.75], "turn": 45 }, { "at": [114.2, -36.9], "turn": 90 } ],
+ "offerings": [
+  { "id": "standing-stone", "label": "Offering at the standing stone", "at": [25.6, -57.2], "turn": -80, "jars": 2, "cloth": true },
+  { "id": "sacred-rock", "label": "Offering before the Sacred Rock", "at": [-19.35, -182.0], "turn": 40, "jars": 3, "cloth": true },
+  { "id": "condor", "label": "Jars beside the condor stone", "at": [116.3, 36.3], "turn": 200, "jars": 2, "cloth": false }
+ ],
+ "kantu": [ [97.0, 81.0], [98.8, 85.6], [98.5, 90.0], [101.3, 92.7], [103.0, 97.0], [92.5, 40.0], [100.0, 45.0], [76.35, 31.4], [78.0, 38.0], [99.75, 62.0], [94.0, -22.0], [82.6, -18.65], [84.5, -24.0], [110.7, -28.25] ],
+ "bare": [ "plan:torreon", "plan:sacred-plaza", "plan:guardhouse", "plan:farm", "plan:north-lawn" ],
+ "plaster": {
+  "red": { "houses": [ "plan:mortars/h1", "plan:mortars/h3", "plan:north-houses/a", "plan:north-houses/d" ] },
+  "pale": { "houses": [ "plan:north-lawn/rock-house-e" ] }
+ }
+}

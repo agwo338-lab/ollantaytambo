@@ -37,7 +37,7 @@ if (!A.reuse) {
   let site; try { site = siteParts({ LOD }); } finally { console.log = log; }
   const P = [], K = [], keys = [], at = new Map(), S = [];
   for (const p of site.parts) {
-    if (!p.name.startsWith('llaqta') || /roof|thatch|maize|works-wood/.test(p.name)) continue; // (leaves and stems have a face either way at one place)
+    if (!p.name.startsWith('llaqta') || /roof|thatch|maize|works-wood|kantu/.test(p.name)) continue; // (leaves and stems have a face either way at one place)
     const pos = p.geometry.getAttribute('position').array, I = p.geometry.index?.array ?? Uint32Array.from({ length: pos.length / 3 }, (_, i) => i), f = p.features, n = pos.length / 3;
     const keyOf = (v) => (f?.ids ? f.keys[f.ids[v]] : null);
     let wall = null;

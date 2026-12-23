@@ -165,7 +165,7 @@ export function llaqtaHarvest({ llaqta }) {
     things.add(heap({ at: c.at, a: W / 2, b: LEN / 2, dir: turn, step: 0.07, groundAt, h: (u, v, x, z) => 0.014 + 0.012 * noise(x * 5, z * 5, 89) }), (x, y, z) => { const u = Math.abs((x - c.at[0]) * cs + (z - c.at[1]) * sn); return Math.abs(u - W * 0.42) < 0.036 ? mix3(cloth, L.loom.colours[c.cloth === 2 ? 0 : 2], 0.75) : cloth; }, EARS);
     for (let i = 0; i < Math.floor(LEN / (cd * 1.5)); i++) for (let j = 0; j < Math.floor(W / (cl * 1.12)); j++) {
       if (rand() < 0.12) continue;
-      list.push(objects.cob(cl * lerp(0.8, 1.05, rand()), cd * 1.2, scale3(rand() < 0.12 ? L.maize.colours[Math.floor(rand() * 4)].slice(0, 3) : kind, 0.5 + 0.4 * rand())).rotateY(0.9 * (rand() - 0.5)).translate(-W / 2 + (j + 0.5) * cl * 1.12 + 0.03, 0.022 + cd / 2, -LEN / 2 + (i + 0.7) * cd * 1.5));
+      list.push(objects.cob(cl * lerp(0.8, 1.05, rand()), cd * 1.2, scale3(rand() < 0.12 ? L.maize.colours[Math.floor(rand() * 4)].slice(0, 3) : kind, 0.5 + 0.4 * rand())).rotateY(2.4 * (rand() - 0.5)).translate(-W / 2 + (j + 0.5 + 0.5 * (rand() - 0.5)) * cl * 1.12 + 0.03, 0.022 + cd * (0.5 + 0.45 * rand()), -LEN / 2 + (i + 0.7 + 0.9 * (rand() - 0.5)) * cd * 1.5));
     }
     lay(list, c.at[0], c.at[1], turn, EARS);
   }

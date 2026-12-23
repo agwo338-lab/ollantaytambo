@@ -28,6 +28,8 @@
 // walls the scan still finds standing.
 
 import { MP_BUILDINGS, MP_MASONRY, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { SITE_DATA } from '../../../src/shared/config.js';
 import { Vector3 } from 'three';
 import { MP_TRAPPINGS } from '../../../src/shared/params/sites/machu-picchu/trappings.js';
 import { fromTriangles, place as setDown } from '../town/shapes.mjs';
@@ -143,6 +145,14 @@ function dressedStones({ at, along, out, lean, t0, t1 }, doors, windows, seed) {
 }
 const PLASTER = { entry: part('plaster', 'Clay plaster with an ochre-yellow finish, inside a house', 'inferred', 'gibaja2020',
   'Three coats, 2.5 cm, the finish of clay, fine sand and chopped straw: found under the niches of conjunto 14, room 17 (Gibaja, Tomo I p. 329)'), colour: B.wall.plaster };
+const YARDS = `${SITE_DATA}/yards.json`;
+// The rooms whose plaster is recorded in another colour (yards.json, `plaster`; MP_TRAPPINGS.plaster).
+const TINTS = new Map(Object.entries(existsSync(YARDS) ? JSON.parse(readFileSync(YARDS, 'utf8')).plaster : {}).flatMap(([tone, { houses }]) => {
+  const z = { entry: part(`plaster-${tone}`, tone === 'red' ? 'Red clay plaster, inside a house' : 'Pale ochre plaster, inside a hall', 'inferred', 'gibaja2020',
+    tone === 'red' ? 'Two rooms of the Mortars group were painted red, and thick red clay plaster stood north of the Three Doorways in 1912 (Tomo I pp. 50–52, 329–330); which houses they are is inferred'
+      : '3–5 cm of pale ochre plaster, its skin hardened by fire, in one of the halls by the Sacred Rock (Tomo I p. 329); which of the two is a choice'), colour: values(MP_TRAPPINGS).plaster[tone] };
+  return houses.map((id) => [id, z]);
+}));
 
 /**
  * The plan of an outline: a rectangle in the frame of the side that gives
@@ -479,7 +489,7 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
         const inRoom = (a, b, m) => a > room.t + m && a < room.L - room.t - m && b > (room.open.has('back') ? -1 : room.t) + m && b < (room.open.has('front') ? room.depth + 1 : room.depth - room.t) - m
           && !(room.divider && Math.abs(b - room.depth / 2) < room.divider / 2 + m);
         if (inRoom(u, v, 0.05)) return null; // pegs and pillars standing in the room
-        return inRoom(u + 0.5 * nu, v + 0.5 * nv, 0) ? PLASTER : null;
+        return inRoom(u + 0.5 * nu, v + 0.5 * nv, 0) ? TINTS.get(f.id) ?? PLASTER : null;
       },
     };
     const pl = { theta: Math.atan2(-r.e.z, r.e.x), x: r.origin.x, z: r.origin.z };

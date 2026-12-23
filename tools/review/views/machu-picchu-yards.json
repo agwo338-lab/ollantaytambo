@@ -1,0 +1,15 @@
+{"site":"machu-picchu","note":"The yards, offerings, door things, painted rooms and kantu (tools/bake/parts/llaqta-yards.mjs)","views":[
+{"name":"metal","x":99.2,"z":9.71,"up":1.6,"look":[96.6,11.9,2433.59],"fov":60},
+{"name":"metal-near","x":97.36,"z":10.18,"up":1.6,"look":[95.9,11.4,2433.59],"fov":60},
+{"name":"ornament","x":46.22,"z":119.16,"up":1.6,"look":[44.5,120.6,2466.3],"fov":60},
+{"name":"loom","x":46.66,"z":-108.4,"up":1.6,"look":[44.7,-106.75,2445.71],"fov":60},
+{"name":"loom-2","x":116.76,"z":-36.9,"up":1.6,"look":[114.2,-36.9,2434.76],"fov":60},
+{"name":"offer-stone","x":27.9,"z":-59.13,"up":1.6,"look":[25.6,-57.2,2437.15],"fov":60},
+{"name":"offer-condor","x":118.69,"z":34.29,"up":1.6,"look":[116.3,36.3,2424.14],"fov":65},
+{"name":"garden-2","x":104.5,"z":41.14,"up":1.6,"look":[99.9,45,2428.55],"fov":60},
+{"name":"offer-rock","x":-21.6,"z":-177.9,"up":1.6,"bearing":32,"tilt":-14,"fov":60},
+{"name":"red-room","x":92.6,"z":9.3,"up":1.6,"bearing":345,"tilt":0,"fov":70},
+{"name":"door-wood","x":75.74,"z":66.28,"up":1.6,"bearing":353,"tilt":-24,"fov":65},
+{"name":"door-broom","x":54.39,"z":-81.11,"up":1.6,"bearing":1,"tilt":-24,"fov":65},
+{"name":"door-dung","x":93.54,"z":10.85,"up":1.6,"bearing":360,"tilt":-24,"fov":65},
+{"name":"garden","x":99.9,"z":95.2,"up":1.6,"look":[98.5,86.5,2434.5],"fov":65}]}

@@ -25,6 +25,9 @@ three entrances (`parts/llaqta-trappings.mjs`, `trappings.json`, `llaqta/gables.
 The maize harvest on the farm terraces (`parts/llaqta-harvest.mjs`, `harvest.json`: which
 areas are fields, and up to which height they are cut, in stooks or standing) and the
 building works on the western side (`parts/llaqta-works.mjs`, `works.json`).
+The yards (`parts/llaqta-yards.mjs`, `llaqta/kits.mjs`, `yards.json`): metalworkers,
+ornament makers, looms, offerings, things by the house doors, kantu; and red or pale
+plaster in the rooms where it is recorded (`plaster` in `yards.json`).
 
 ## Performance of the new terrain
 
@@ -67,8 +70,10 @@ Plaza, and the table from `#bench`.
 
 1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):
    the standing stone, gate and roof ties, the unfinished works on the west side and
-   the harvest are built. Next the metal yard, offerings and small things. No outdoor motifs, gold, flags or fences: nothing
-   supports them.
+   the harvest, the yards and the offerings are built; the list is finished but for things
+   whose place is not known (the midden by the San Miguel road, cupules, pictograms) and the
+   stone heap at Intipunku, which goes with the gate. No outdoor motifs, gold, flags or
+   fences: nothing supports them.
 2. **Carved rock**: the Condor, the two mortars and the Sacred Rock are built
    (`tools/bake/llaqta/carved.mjs`, `tools/cast/plan/wrap.py`). Left: the stepped
    carvings elsewhere, for which no positions were found (MP373).

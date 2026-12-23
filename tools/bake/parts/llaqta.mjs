@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { TERRAIN_V2 } from '../../../src/shared/config.js';
 import { LANDCOVER, MP_BUILDINGS, MP_LEVELS, MP_TERRACES, PUMATALLIS, ROADS, TERRAIN, values } from '../../../src/shared/params/index.js';
+import { MP_TRAPPINGS } from '../../../src/shared/params/sites/machu-picchu/trappings.js';
 import { inRing, loadFeatures, ringDistance } from '../features.mjs';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
@@ -25,7 +26,7 @@ import { hash, KIND, mix3, noise, scale3, smooth } from '../terraces.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR, nearCover } from './terrain.mjs';
 import { loadHarvest } from '../llaqta/harvest.mjs';
-import { loadWays } from '../llaqta/ways.mjs';
+import { loadWays, troddenYards } from '../llaqta/ways.mjs';
 
 /** The feature layers this part builds. */
 export const LLAQTA_LAYERS = ['llaqta-terraces', 'llaqta-buildings', 'llaqta-plazas', 'llaqta-cast'];
@@ -185,7 +186,7 @@ export function llaqtaParts({ area }) {
   };
   // The worn ways (data/sites/machu-picchu/ways.json): how far the feet of a
   // day have worn the ground here, 0 .. 1, by the way's count of passing.
-  const wayAt = loadWays(P.cover.ways, noise);
+  const wayAt = loadWays(P.cover.ways, noise, troddenYards(values(MP_TRAPPINGS).yards.trodden));
   // The harvest's fields among the plans' treads (../llaqta/harvest.mjs).
   const crops = loadHarvest(plans);
   const CROP = Object.fromEntries([['cut', 'Maize field, cut and cleared'], ['stooked', 'Maize field, cut, the stalks set up to dry'], ['standing', 'Maize field, ripe and not yet cut']].map(([k, label]) => [k, {

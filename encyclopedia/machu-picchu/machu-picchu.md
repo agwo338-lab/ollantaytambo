@@ -211,6 +211,21 @@ ends are left in courses. Three semicircular huts of poles and thatch stand
 beside the quarry, where excavation found the rough lodgings of the
 stone-cutters; their roofs, the levers, rollers and ropes, and the place of
 each block are inferred.
+
+Bronze was alloyed and worked at the site for its own use.[^burger2020]
+Excavation found slag, lumps of clay and a mould but no fixed furnace, and
+the excavators suppose portable ones;[^bastanteFF] the model sets one, a
+pierced clay tube, in a yard of the Mortars group, with the three-legged
+braziers Bingham took for metalworkers' and the blowpipes he
+supposed.[^bingham1948] Schist discs, beads and pendants lay
+half-finished in the patios of the gate group,[^bastante2] where the model
+shows a place for making them, and another among the eastern compounds. Three
+ground looms, the firewood, dung fuel and jars beside the doorways, and the
+jars and folded cloth before the standing stone and the Sacred Rock follow
+Andean custom and are recorded nowhere at Machu Picchu. The kantu shrubs of
+the small terraces follow pollen found in the garden soils;[^bastante2] where
+they grew is not known.
+
 Platforms and plazas are short grass with patches worn to earth. The grass
 takes the colour of the site's lawns in Sentinel-2 imagery of late May, at
 the end of the rains, when they are greener than in the dry season (the

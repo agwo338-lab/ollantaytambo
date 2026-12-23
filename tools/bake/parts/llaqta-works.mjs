@@ -5,7 +5,7 @@
 // of a retaining wall that is still going up; the stone-cutters' huts.
 import { existsSync, readFileSync } from 'node:fs';
 import { SITE_DATA } from '../../../src/shared/config.js';
-import { MP_TERRACES, TERRAIN, values } from '../../../src/shared/params/index.js';
+import { LANDCOVER, MP_TERRACES, TERRAIN, values } from '../../../src/shared/params/index.js';
 import { MP_TRAPPINGS } from '../../../src/shared/params/sites/machu-picchu/trappings.js';
 import { cord, fieldstone, log } from '../llaqta/fixtures.mjs';
 import { shelter } from '../llaqta/shelter.mjs';
@@ -16,6 +16,7 @@ import * as THREE from 'three';
 
 const FILE = `${SITE_DATA}/works.json`;
 const V = values(MP_TRAPPINGS), W = V.works, GRANITE = values(MP_TERRACES).albedo.granite, ROCK = values(TERRAIN).cover.rockGranite;
+const TROD = scale3(values(LANDCOVER).albedo.bareSoil, values(MP_TERRACES).cover.ways[3]);
 const EARTH = [0.17, 0.135, 0.095], RAD = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
 const random = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -159,7 +160,7 @@ export function llaqtaWorks({ llaqta }) {
   });
 
   for (const p of D.spalls) {
-    soil.add(heap({ at: p.at, a: p.r * 1.3, b: p.r * 1.3, step: 0.11, groundAt, h: (u, v, x, z) => 0.13 * p.r * (1 - (Math.hypot(u, v) / p.r) ** 1.3) + 0.07 * (noise(x * 8, z * 8, 97) - 0.5) }), (x, y, z) => scale3(mix3(W.fresh, EARTH, 0.65 + 0.35 * noise(x * 13, z * 13, 98)), 0.8 + 0.3 * noise(x * 25, z * 25, 99)), SPALL);
+    soil.add(heap({ at: p.at, a: p.r * 1.3, b: p.r * 1.3, step: 0.11, groundAt, h: (u, v, x, z) => 0.13 * p.r * (1 - (Math.hypot(u, v) / p.r) ** 1.3) + 0.07 * (noise(x * 8, z * 8, 97) - 0.5) }), (x, y, z) => { const q = Math.hypot(x - p.at[0], z - p.at[1]) / p.r + 0.3 * (noise(x * 3, z * 3, 100) - 0.5); return mix3(scale3(mix3(W.fresh, EARTH, 0.65 + 0.35 * noise(x * 13, z * 13, 98)), 0.8 + 0.3 * noise(x * 25, z * 25, 99)), TROD, Math.min(1, Math.max(0, (q - 0.35) / 0.5))); }, SPALL); // (its rim takes the colour of the trodden earth round it: ../llaqta/ways.mjs)
     for (let i = 0; i < 260 * p.r; i++) {
       const a = 6.283 * rand(), d = p.r * 1.7 * Math.sqrt(rand()) * (0.35 + 0.65 * rand()), x = p.at[0] + d * Math.cos(a), z = p.at[1] + d * Math.sin(a), l = lerp(...W.spall, rand() ** 2);
       stone.add(fieldstone([x, groundAt(x, z) + Math.max(0, 0.13 * p.r * (1 - (d / p.r) ** 1.3)) + l * 0.12, z], [l / 2, l * 0.16, l * 0.36], 6.283 * rand(), rand, 1), tone(W.fresh, 0.75, 1.1), SPALL);

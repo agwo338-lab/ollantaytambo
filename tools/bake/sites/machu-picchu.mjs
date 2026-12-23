@@ -25,6 +25,7 @@ import { llaqtaHouses } from '../parts/llaqta-houses.mjs';
 import { llaqtaMonuments } from '../parts/llaqta-monuments.mjs';
 import { llaqtaHarvest } from '../parts/llaqta-harvest.mjs';
 import { llaqtaTrappings } from '../parts/llaqta-trappings.mjs';
+import { llaqtaYards } from '../parts/llaqta-yards.mjs';
 import { llaqtaWorks } from '../parts/llaqta-works.mjs';
 import { llaqtaWater } from '../parts/llaqta-water.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
@@ -245,7 +246,7 @@ export function siteParts({ LOD, only = null }) {
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
   // The temples, and what stood out of doors and has gone (../parts/llaqta-trappings.mjs).
-  const monuments = [...llaqtaMonuments(), ...llaqtaTrappings({ groundAt: llaqta.groundAt, houses: houses.report.houses }), ...llaqtaWorks({ llaqta }), ...llaqtaHarvest({ llaqta })];
+  const monuments = [...llaqtaMonuments(), ...llaqtaTrappings({ groundAt: llaqta.groundAt, houses: houses.report.houses }), ...llaqtaWorks({ llaqta }), ...llaqtaHarvest({ llaqta }), ...llaqtaYards({ llaqta, houses: houses.report.houses })];
   // The Inca Trail, the Inca bridge road and the Huayna Picchu stair (../parts/inca-roads.mjs).
   if (T2) {
     const detail = SITE.terrain2.detail;

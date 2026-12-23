@@ -3,16 +3,25 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const FILE = fileURLToPath(new URL('../../../data/sites/machu-picchu/ways.json', import.meta.url)), CELL = 4;
+const FILE = fileURLToPath(new URL('../../../data/sites/machu-picchu/ways.json', import.meta.url)), CELL = 4, YARDS = fileURLToPath(new URL('../../../data/sites/machu-picchu/yards.json', import.meta.url)), WORKS = fileURLToPath(new URL('../../../data/sites/machu-picchu/works.json', import.meta.url));
+
+/** The places where people work out of doors (yards.json; the heaps of spalls in works.json), trodden bare: [x, z, radius]. */
+export function troddenYards([small, great]) {
+  if (!existsSync(YARDS)) return [];
+  const D = JSON.parse(readFileSync(YARDS, 'utf8'));
+  const heaps = existsSync(WORKS) ? JSON.parse(readFileSync(WORKS, 'utf8')).spalls : [];
+  return [...heaps.map((q) => [...q.at, 1.5 * q.r + 0.3]), [...D.metal.at, great], ...D.ornament.map((q) => [...q.at, small]), ...D.looms.map((q) => [...q.at, small])];
+}
 
 /**
  * (x, z) → wear, 0 .. 1. shape: half width of a way one household walks and of the main ways (from `full` passing on),
  * the breadth of their edge, (the trodden earth's tone,) the count at which a way is worn bare.
+ * spots: [x, z, radius] trodden bare besides.
  */
-export function loadWays([narrow, broad, edge, , full], noise) {
+export function loadWays([narrow, broad, edge, , full], noise, spots = []) {
   const ways = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')).ways : [], grid = new Map();
-  for (const w of ways) {
-    const t = Math.min(1, Math.log1p(w.use) / Math.log1p(full)), half = narrow + (broad - narrow) * t * t, deep = 0.35 + 0.65 * t, r = half + 2 * edge;
+  for (const w of [...ways, ...spots.map(([x, z, r]) => ({ points: [[x, z], [x, z]], r }))]) {
+    const t = w.r ? 1 : Math.min(1, Math.log1p(w.use) / Math.log1p(full)), half = w.r ? w.r - edge : narrow + (broad - narrow) * t * t, deep = 0.35 + 0.65 * t, r = half + 2 * edge;
     for (let i = 1; i < w.points.length; i++) {
       const [a, b] = [w.points[i - 1], w.points[i]], s = { a, e: [b[0] - a[0], b[1] - a[1]], half, deep };
       for (let j = Math.floor((Math.min(a[1], b[1]) - r) / CELL); j <= Math.floor((Math.max(a[1], b[1]) + r) / CELL); j++)
