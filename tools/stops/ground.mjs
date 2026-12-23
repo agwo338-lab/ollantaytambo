@@ -2,7 +2,9 @@
 // forest lowered as terrain v2 lowers it (Machu Picchu's tile), else the
 // corridor's 45 m grid. Sub-grid relief and the roads' benches are left out.
 //   node tools/stops/ground.mjs [--write] [--list] data/regions/urubamba/stops/x.json ...
-// --write puts the summary into each plan's `ground` block.
+// --write puts the summary into each plan's `ground` block; --grid <file> writes
+// the ground 100 m about the first plan's origin instead, every 2 m of the plan's
+// frame ({ u0, v0, s, n, m, y }), for scripts that lay a plan out (winay_wayna.py).
 import { writeFileSync } from 'node:fs';
 process.env.BAKE_SITE = 'machu-picchu';
 const { SITES, lonLatToFrame, tileHalf } = await import('../../src/shared/config.js');
@@ -13,7 +15,7 @@ const { load, toLonLat, outlineOf, centroid } = await import('./plan.mjs');
 
 const args = process.argv.slice(2);
 const flag = (k) => { const i = args.indexOf(k); return i >= 0 && !!args.splice(i, 1); };
-const write = flag('--write'), list = flag('--list');
+const write = flag('--write'), list = flag('--list'), gi = args.indexOf('--grid'), grid = gi >= 0 ? args.splice(gi, 2)[1] : null;
 
 const site = SITES['machu-picchu'];
 const mp = readHeights('data/sites/machu-picchu'), cor = readHeights('data/regions/urubamba');
@@ -28,6 +30,12 @@ function at(plan, p) {
   const b = lonLatToFrame(R, lon, lat);
   const y = corridor.heightAt(b.x, b.z);
   return { y, raw: y, in: 'corridor', x: b.x, z: b.z };
+}
+
+if (grid) {
+  const G = { u0: -100, v0: -100, s: 2, n: 121, m: 101, y: [] }, plan = load(args[0]);
+  for (let j = 0; j < G.m; j++) for (let i = 0; i < G.n; i++) G.y.push(+at(plan, [G.u0 + i * G.s, G.v0 + j * G.s]).y.toFixed(1));
+  writeFileSync(grid, JSON.stringify(G)); args.length = 0;
 }
 
 const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];

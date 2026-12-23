@@ -10,7 +10,7 @@ import { lonLatToScene, SITE } from '../../src/shared/config.js';
 import { stopFiles } from './stop-files.mjs';
 import { localFrame } from './water/shapes.mjs';
 
-const VERSION = 2; // of the ground's code here, for the cache of terrain v2's tiles
+const VERSION = 4; // of the ground's code here, for the cache of terrain v2's tiles
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /** The active site's stops: each plan with P([u, v]) → { x, z } of the scene, Y its level 0 and `key`, a hash of the plan. */
@@ -28,6 +28,10 @@ function byBearing(T, b) {
   return v0 + (v1 - v0) * smooth((b - a0) / (a1 - a0));
 }
 
+// Grass and shrubs, not rock, on what a stop's ground is raised or cut by, however steep: photographs show Runkurakay's
+// spur green to its foot, and the forest up to Wiñay Wayna's walls.
+const greenOf = (lift) => (x, z) => smooth((Math.abs(lift(x, z)) - 0.5) / 2);
+
 /**
  * The ground of a stop. Each pad { c: [u, v], y, r, step, fade } is a level
  * disc at y (over the plan's 0) out to `r` m; past its edge the ground steps by
@@ -37,6 +41,7 @@ function byBearing(T, b) {
  * @returns { box, lift(x, z), face(x, z) } as cliff() (./approaches.mjs)
  */
 export function stopGround(stop, base) {
+  if (stop.model.beds) return bedGround(stop, base);
   const EDGE = 0.75; // m over which the step rises
   const pads = stop.model.pads.map((p) => ({ ...p, at: stop.P(p.c), reach: Math.max(...p.r.map((q) => q[1])) + EDGE + Math.max(...p.fade.map((q) => q[1])) }));
   const box = { x0: Math.min(...pads.map((p) => p.at.x - p.reach)), x1: Math.max(...pads.map((p) => p.at.x + p.reach)), z0: Math.min(...pads.map((p) => p.at.z - p.reach)), z1: Math.max(...pads.map((p) => p.at.z + p.reach)) };
@@ -53,13 +58,79 @@ export function stopGround(stop, base) {
     }
     return y - y0;
   };
-  // (Grass, not rock: photographs show Runkurakay's spur green to its foot.)
-  return { box, lift, face: () => 0 };
+  return { box, lift, face: () => 0, green: greenOf(lift) };
+}
+
+const CELL = 1, SUNK = 0.4; // m: the beds' grid; how far the ground lies under the lowest floor about it
+const inside = (ring, u, v) => { let k = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [c, d] = ring[j]; if ((b > v) !== (d > v) && u < ((c - a) * (v - b)) / (d - b) + a) k = !k; } return k; };
+const toLine = (line, u, v) => { let m = Infinity; for (let i = 0; i + 1 < line.length; i++) { const [a, b] = line[i], du = line[i + 1][0] - a, dv = line[i + 1][1] - b, t = Math.max(0, Math.min(1, ((u - a) * du + (v - b) * dv) / (du * du + dv * dv || 1))); m = Math.min(m, Math.hypot(a + du * t - u, b + dv * t - v)); } return m; };
+
+/** A stop's floors on a grid of plan metres: `floor` the level of the face at each node, `out` that of the ground just outside the walls; NaN elsewhere. */
+function bedGrid(stop) {
+  const { aprons, bays, fade } = stop.model.beds, faces = [...stop.floors, ...bays];
+  const all = faces.flatMap((f) => f.outline), lo = (k) => Math.floor(Math.min(...all.map((p) => p[k])) - fade - 3), hi = (k) => Math.ceil(Math.max(...all.map((p) => p[k])) + fade + 3);
+  const u0 = lo(0), v0 = lo(1), n = (hi(0) - u0) / CELL + 1, m = (hi(1) - v0) / CELL + 1;
+  const floor = new Float64Array(n * m).fill(NaN), out = new Float64Array(n * m).fill(NaN);
+  const cells = (ps, pad, fn) => {
+    const U = ps.map((p) => p[0]), V = ps.map((p) => p[1]);
+    for (let j = Math.max(0, Math.ceil((Math.min(...V) - pad - v0) / CELL)); j < m && v0 + j * CELL <= Math.max(...V) + pad; j++) for (let i = Math.max(0, Math.ceil((Math.min(...U) - pad - u0) / CELL)); i < n && u0 + i * CELL <= Math.max(...U) + pad; i++) fn(j * n + i, u0 + i * CELL, v0 + j * CELL);
+  };
+  for (const f of faces) cells(f.outline, 0, (k, u, v) => { if (inside(f.outline, u, v) && !(f.holes ?? []).some((h) => inside(h, u, v))) floor[k] = f.y; });
+  for (const a of aprons) cells(a.line, a.w, (k, u, v) => { if (Number.isNaN(floor[k]) && toLine(a.line, u, v) <= a.w) out[k] = Number.isNaN(out[k]) ? a.y : Math.min(out[k], a.y); });
+  return { u0, v0, n, m, floor, out, fade };
+}
+
+/**
+ * The ground of a stop built in terraces: under its floors it lies below the
+ * lowest of those about it (the treads and walls are built over it); outside
+ * its walls it takes the level the plan gives there (`beds.aprons`), and
+ * between that and the model's hillside, `beds.fade` m away, what it is raised
+ * or cut by spreads evenly (Laplace's equation).
+ */
+function bedGround(stop, base) {
+  const G = bedGrid(stop), { u0, v0, n, m, floor, out, fade } = G, D = new Float64Array(n * m), fixed = new Uint8Array(n * m), near = Math.ceil(2.7 / CELL);
+  const at = (i, j) => { const p = stop.P([u0 + i * CELL, v0 + j * CELL]); return base(p.x, p.z); };
+  const known = new Set();
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i, within = !Number.isNaN(floor[k]);
+    if (!within && Number.isNaN(out[k])) continue;
+    let y = within ? floor[k] - SUNK : out[k];
+    for (let b = -near; b <= near; b++) for (let a = -near; a <= near; a++) {
+      const r = Math.hypot(a, b) * CELL, ii = i + a, jj = j + b;
+      if (ii < 0 || jj < 0 || ii >= n || jj >= m) continue;
+      const q = jj * n + ii;
+      if (r <= 2.7 && within && !Number.isNaN(floor[q])) y = Math.min(y, floor[q] - SUNK);
+      if (r <= 1.5 && !Number.isNaN(out[q])) y = Math.min(y, out[q] - (within ? 0.1 : 0));
+    }
+    D[k] = stop.Y + y - at(i, j); fixed[k] = 1; known.add(k);
+  }
+  // Nothing moves beyond the fade.
+  const reach = Math.ceil(fade / CELL), near2 = new Uint8Array(n * m);
+  for (const k of known) if (![k - 1, k + 1, k - n, k + n].every((q) => fixed[q])) { const i = k % n, j = (k - i) / n; for (let b = -reach; b <= reach; b++) for (let a = -reach; a <= reach; a++) if (a * a + b * b < reach * reach && i + a > 0 && j + b > 0 && i + a < n - 1 && j + b < m - 1) near2[(j + b) * n + i + a] = 1; }
+  const free = []; for (let k = 0; k < n * m; k++) if (near2[k] && !fixed[k]) free.push(k);
+  for (let it = 0; it < 500; it++) for (const k of free) D[k] += 1.85 * ((D[k - 1] + D[k + 1] + D[k - n] + D[k + n]) / 4 - D[k]);
+  const cs = [[u0, v0], [u0 + (n - 1) * CELL, v0], [u0, v0 + (m - 1) * CELL], [u0 + (n - 1) * CELL, v0 + (m - 1) * CELL]].map(stop.P);
+  const box = { x0: Math.min(...cs.map((p) => p.x)), x1: Math.max(...cs.map((p) => p.x)), z0: Math.min(...cs.map((p) => p.z)), z1: Math.max(...cs.map((p) => p.z)) };
+  const lift = (x, z) => {
+    if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) return 0;
+    const [u, v] = stop.UV(x, z), a = (u - u0) / CELL, b = (v - v0) / CELL, i = Math.floor(a), j = Math.floor(b);
+    if (i < 0 || j < 0 || i >= n - 1 || j >= m - 1) return 0;
+    const s = a - i, t = b - j, k = j * n + i;
+    return (1 - t) * ((1 - s) * D[k] + s * D[k + 1]) + t * ((1 - s) * D[k + n] + s * D[k + n + 1]);
+  };
+  return { box, lift, face: () => 0, green: greenOf(lift) };
 }
 
 /** The surface over the ground at (x, z) where a stop's roofs or floors lie on it, for the ground's light; null elsewhere. */
 export const stopTop = (stops) => (x, z) => {
-  for (const s of stops) for (const r of s.model.roofs ?? []) { const c = s.P(r.c); if (Math.hypot(x - c.x, z - c.z) < r.r) return s.Y + r.y; }
+  for (const s of stops) {
+    for (const r of s.model.roofs ?? []) { const c = s.P(r.c); if (Math.hypot(x - c.x, z - c.z) < r.r) return s.Y + r.y; }
+    if (!s.model.beds) continue;
+    const G = (s.bedGrid ??= bedGrid(s)), [u, v] = s.UV(x, z), i = Math.round((u - G.u0) / CELL), j = Math.round((v - G.v0) / CELL);
+    if (i < 0 || j < 0 || i >= G.n || j >= G.m || Number.isNaN(G.floor[j * G.n + i])) continue;
+    const b = s.buildings.find((q) => q.roof && inside(q.outline, u, v));
+    return s.Y + (b ? b.floor + b.height + 3 : G.floor[j * G.n + i] + 0.1);
+  }
   return null;
 };
 

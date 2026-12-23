@@ -57,6 +57,12 @@ otherwise; `width` is at the sill.
   revetment, up before a bank's wall) and `fade`, the metres over which it
   gives way to the model's hillside: `r`, `step` and `fade` by compass bearing
   from `c`, `[[bearing, metres], …]` ascending.
+- `beds` instead of `pads`, for a stop built in terraces, whose floors and walls
+  cover their whole ground: under the `floors` and `bays` (`{outline, y}`, the
+  ground under a flight of steps) the model's ground lies below the lowest
+  floor about it; along each of the `aprons` (`{line, w, y}`, just outside
+  the outer walls) it takes the level `y`; from there to `fade` m away it goes
+  over into the hillside.
 - `ring`: one roof bent round over the rooms of a round building: `outer` and
   `inner` radius of the walls' faces, `head` (the walls' top) and `sector`,
   two points between whose directions, clockwise, it runs.
@@ -66,6 +72,21 @@ otherwise; `width` is at the sill.
 A floor of kind `platform` is ground only, unless it has `lay`. A building
 whose `walls` are `listed` stands on the lines of `walls`; else its outline is
 built, cut at its doors. A niche opens into the building that lists it.
+
+A building with a `gable` roof is built as the llaqta's houses are
+(`tools/bake/parts/llaqta-houses.mjs`): `outline` is then its four outer corners,
+the ridge running along the first side; an opening of type `front` leaves
+that side open on a pillar. With `beds`, the `line` of a `terrace` or `retaining`
+wall runs half its thickness inside the edge it holds, which its face meets at the
+head and stands out from towards the foot by `batter`. `level` is that of the ground
+it holds, down to which its back is built. A wall with a `door` is a gate.
+A `fountain` with a `spout` (metres over its floor `y`) has a basin of `size` cut before
+the wall, which stands `wall` m behind `at`; `bearing` is the way the water leaves
+and `run` the length of its groove.
+
+`winay-wayna.json` is written by `tools/stops/winay_wayna.py` from the traced
+lines: change it there. The script lays the site out as faces, each at one level, and puts
+one wall on every edge where a face stands over its neighbour.
 
 ## Sources
 

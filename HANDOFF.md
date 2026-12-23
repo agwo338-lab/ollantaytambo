@@ -80,14 +80,17 @@ Plaza, and the table from `#bench`.
    corrals by the Inca Bridge (MP400). Intipunku's gate and the Inca Bridge are built
    (`data/sites/machu-picchu/approaches.json`, `tools/bake/approaches.mjs`,
    `tools/bake/parts/approaches.mjs`).
-4. **The stops along the Inca Trail**: Runkurakay is built, by a builder that reads the plans
+4. **The stops along the Inca Trail**: Runkurakay and Wiñay Wayna are built, by a builder that reads the plans
    (`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`; a plan is built once it has a `model`
-   block, see the README in `data/regions/urubamba/stops/`). Six plans remain (findings and build
-   order in `research/empire/2026-12-23-trail-stops.md`): Wiñay Wayna next, then Phuyupatamarka,
+   block, see the README in `data/regions/urubamba/stops/`). Five plans remain (findings and build
+   order in `research/empire/2026-12-23-trail-stops.md`): Phuyupatamarka next, then
    Patallaqta, Sayacmarca with Conchamarca, Chachabamba. Before building: the road crosses the
    terraces of Phuyupatamarka and Patallaqta, and Sayacmarca's spur is rounded off in the model's
-   ground. The builder does not yet make stairs, fountains, rocks, gabled roofs, windows or the
+   ground. A terraced stop is best laid out by a script, as Wiñay Wayna is (`tools/stops/winay_wayna.py`:
+   faces at one level each, a wall on every edge between two levels). The builder does not yet make rocks or the
    shapes `rect` and `round`, and builds only on terrain v2 (Machu Picchu's tile, not the corridor).
+   The guides on the horizon (`GUIDES` in `src/landmarks.js`) name the nearest place each way with its
+   distance: add a stop's place there when it is built.
    The sky, the haze, the land out to the horizon, the clouds and the gorge's mist are built
    (`src/sky/`, `src/render/air.js`, computed beforehand by `tools/sky/`; article
    `encyclopedia/model/sky-and-horizon.md`, open questions SK1 to SK6): no bake input; a new time of day

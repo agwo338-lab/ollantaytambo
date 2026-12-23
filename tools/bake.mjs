@@ -124,7 +124,7 @@ const t0 = Date.now();
 //   part's upward faces comes from a top-down shadow texture at this
 //   resolution instead of from the vertices, for sharp shadows. The texture
 //   stores a signed distance to the shadow edge (bake/shadowfield.mjs).
-// - atlas { texel (m), k?, bias? (m, default 0.05), adopt? (m) }: direct sun on the part's other flat, sun-facing
+// - atlas { texel (m), k?, bias? (m, default 0.05), adopt? (m), central? }: direct sun on the part's other flat, sun-facing
 //   faces (walls, jambs, the gable ends of the thatch) comes from a texture
 //   too, one chart per plane (bake/atlas.mjs), for sharp eave and doorway
 //   shadows on walls; k follows sunTexture's where both are set. `adopt`:
@@ -366,8 +366,14 @@ async function bakeMoment(MOMENT) {
     }
     const tex = { pi, part: p.name, k, top: top + 1, bias: p.bias ?? LIGHTING.bias, block };
     if (p.atlas) {
-      const a = buildAtlas(p.geometry, S, { texel: p.atlas.texel, skip: (n) => !!block && n[1] > UP, block });
-      const adopted = p.atlas.adopt ? adoptFacets(p.geometry, S, p.atlas.texel, p.atlas.adopt, a) : 0;
+      // (Kilometres from the origin a plane's distance from it is too noisy to tell which pieces share the plane:
+      // such a part's atlas is laid out about the part's own middle.)
+      let g = p.geometry;
+      const c = p.atlas.central ? [(minX + maxX) / 2, top, (minZ + maxZ) / 2].map(Math.round) : null;
+      if (c) g = { index: g.index, attributes: { ...g.attributes, position: { array: Float32Array.from(pos, (v, i) => v - c[i % 3]) } } };
+      const a = buildAtlas(g, S, { texel: p.atlas.texel, skip: (n) => !!block && n[1] > UP, block });
+      const adopted = p.atlas.adopt ? adoptFacets(g, S, p.atlas.texel, p.atlas.adopt, a) : 0;
+      if (c) for (let i = 0; i < a.tris.length; i += 18) for (let j = 0; j < 9; j++) a.tris[i + 6 + j] += c[j % 3];
       atlases[pi] = a;
       // A larger ray offset than the vertices': surveyed walls overlap a
       // centimetre or two at their joints, and the atlas would draw the

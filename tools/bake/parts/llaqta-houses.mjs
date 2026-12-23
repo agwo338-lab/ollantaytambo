@@ -63,7 +63,7 @@ const MORTARS = 'b844865413';
 
 // The dimensions building() takes (town.mjs), Machu Picchu's where given.
 const tan = (deg) => Math.tan(deg * DEG);
-const DIMS = {
+export const DIMS = {
   ...TW,
   inner: B.wall.thickness,
   batter: B.wall.batter,
@@ -71,7 +71,7 @@ const DIMS = {
   peg: { ...TW.peg, ...B.peg },
   roof: { ...TW.roof, rafterSpacing: B.roof.rafterSpacing },
 };
-const DOOR = { width: B.door.width, topWidth: B.door.width - 2 * B.door.height * tan(90 - B.door.jamb), height: B.door.height };
+export const DOOR = { width: B.door.width, topWidth: B.door.width - 2 * B.door.height * tan(90 - B.door.jamb), height: B.door.height };
 
 const dot = (p, v) => p.x * v.x + p.z * v.z;
 const add = (p, v, k = 1) => ({ x: p.x + v.x * k, z: p.z + v.z * k });
@@ -83,7 +83,7 @@ const hash = (s) => {
 
 // Feature entries for the pieces (the bake's feature table).
 const part = (key, label, evidence, source, ref, extra = {}) => ({ key: `llaqta:${key}`, label, kind: 'part', evidence, source, ref, ...extra });
-const ENTRIES = {
+export const ENTRIES = {
   roofs: part('roofs', 'Thatched gable roof', 'inferred', 'puelles2020',
     'Most of the buildings were thatched (Wright and Valencia, Tomo I p. 345); gables at 55° and roundwood rafters at about 1 m under ichu (Puelles, Tomo I pp. 429–432); the thatch laid as at Ollantaytambo'),
   timber: part('roof-frame', 'Roof frame of roundwood: rafters and ridge pole', 'sourced', 'puelles2020', 'Rafter pairs on a ridge pole and wall plates, roundwood at about 1 m (Puelles, Tomo I pp. 430–432)'),
@@ -99,7 +99,7 @@ const ENTRIES = {
 };
 // Jambs and lintels: dressed blocks standing a little proud of the outer
 // face, narrow joints between them showing the wall behind.
-const DRESSED = part('door-stones', 'Jambs and lintels of dressed granite', 'inferred', 'commonsMasonry',
+export const DRESSED = part('door-stones', 'Jambs and lintels of dressed granite', 'inferred', 'commonsMasonry',
   'At every doorway jambs of large dressed blocks, two to four to the height, under one lintel stone 1.5–2 m long and 0.3–0.5 m deep, and small lintels over windows (photographs of the main gate and the Torreón group, MG2, MG3, TS2); the sizes of each a rule', { pattern: 'dressed' });
 
 /**
@@ -109,7 +109,7 @@ const DRESSED = part('door-stones', 'Jambs and lintels of dressed granite', 'inf
  * wall's ends along it. Returns [{ geometry, tone }] with heights above the
  * floor.
  */
-function dressedStones({ at, along, out, lean, t0, t1 }, doors, windows, seed) {
+export function dressedStones({ at, along, out, lean, t0, t1 }, doors, windows, seed) {
   const S = MS.door, stones = [];
   // A prism on the face: [s, y] corners of its outline, standing proud.
   const block = (q, tone) => {
@@ -143,7 +143,7 @@ function dressedStones({ at, along, out, lean, t0, t1 }, doors, windows, seed) {
   });
   return stones;
 }
-const PLASTER = { entry: part('plaster', 'Clay plaster with an ochre-yellow finish, inside a house', 'inferred', 'gibaja2020',
+export const PLASTER = { entry: part('plaster', 'Clay plaster with an ochre-yellow finish, inside a house', 'inferred', 'gibaja2020',
   'Three coats, 2.5 cm, the finish of clay, fine sand and chopped straw: found under the niches of conjunto 14, room 17 (Gibaja, Tomo I p. 329)'), colour: B.wall.plaster };
 const YARDS = `${SITE_DATA}/yards.json`;
 // The rooms whose plaster is recorded in another colour (yards.json, `plaster`; MP_TRAPPINGS.plaster).

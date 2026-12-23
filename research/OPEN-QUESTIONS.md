@@ -566,7 +566,7 @@ history), **dropped**.
 | TS2 | Built road lines across the terraces of Phuyupatamarka and Patallaqta | trail-stops | open | The stop plans carry the site roads; the route guides want changing |
 | TS3 | True altitudes of the ridge sites against the model and OpenStreetMap | trail-stops | open | Phuyupatamarka: model 3577, OSM 3620, Fejos 3520 in passing |
 | TS4 | Roofs at Runkurakay, Phuyupatamarka and Sayacmarca | trail-stops | open | None recorded; hipped or ringed thatch chosen |
-| TS5 | A measured plan of Wiñay Wayna | trail-stops | open | Fejos Fig. 13 is a small-scale sketch |
+| TS5 | A measured plan of Wiñay Wayna | trail-stops | open | Fejos Fig. 13 is a small-scale sketch. The model (12-23) follows OpenStreetMap's walls and building outlines; levels, the terraces between the traced ones and the rooms are inferred |
 | TS6 | Plans of Salapunku, Paucarcancha, Wayllabamba and Qoriwayrachina | trail-stops | open | None found; Kendall and the Machu Picchu programme unread for them |
 | TS7 | Chachabamba: doors or windows in the survey's breaks; rooms 1, 2 and 12; the circles of sector B | trail-stops | open | Read from the plan figure only |
 | TS8 | Is the round structure by the river at Patallaqta Pulpituyoq | trail-stops | open | Unsourced identification |

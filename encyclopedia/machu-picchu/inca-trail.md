@@ -115,7 +115,7 @@ Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
 spanned it, its length and its height are inferences, and so is the short
 way on from it along the right bank.[^piaishm2]
 
-Runkurakay is the first of the stops along the trail to be built. Fejos's plan
+Two of the stops along the trail are built: Runkurakay and Wiñay Wayna. Of Runkurakay, Fejos's plan
 shows a round building some 20 m across with a single narrow entrance, five
 rooms about a round court, niches in the rooms, and a rectangular house
 to the south-east.[^fejosr] The model follows that plan, set on
@@ -125,6 +125,21 @@ to the road are inferences: no roof is recorded. The elevation
 model shows a slope of 27° where photographs show the building on a level
 spur, so the spur is shaped into the ground, with a bank wall above the
 building and a low retaining wall below it.
+
+At Wiñay Wayna Fejos counted more than forty terraces, and some thirty
+buildings in two groups joined by a long stair with a row of ten baths beside
+it.[^fejosw] The model takes the terrace walls and the outlines of the building
+groups from OpenStreetMap.[^osm] Between most of the traced walls stands one more, as
+those traced are twice as far apart in height as the walls in photographs. The elevation
+model shows only an even slope of 34° there, so the level of each terrace
+is an inference. The upper group stands on a platform behind a
+gateway with a double jamb. In the lower group, rows of gabled houses with
+windows towards the canyon step down a spur, open at the back to a
+passage, and end in a lookout; the division into sixteen houses, their heights and
+their thatched roofs are inferred from Fejos's description and from photographs of the standing
+gables. The baths follow the pattern of the fountains at Machu
+Picchu, as their own form is not published. Five more baths and about half of the buildings he
+counted are not placed.
 
 The tunnel below Phuyupatamarka passes through a buttress of granite with
 the slopes Fejos measured: a stair of 37.5° in its western half and a
@@ -154,6 +169,7 @@ Values and their sources are listed in the
 [^piaishm2]: Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura.
 [^fejos33]: Fejos (1944), pp. 33, 49, 56, Fig. 2.
 [^fejosr]: Fejos (1944), pp. 53–55, Fig. 15.
+[^fejosw]: Fejos (1944), pp. 49–51, Fig. 13.
 [^protzen]: Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo*, chapter 1. Lima: Fondo Editorial PUCP.
 [^squier]: Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers, pp. 505–508.
 [^bingham]: Bingham, Hiram (1922). *Inca Land: Explorations in the Highlands of Peru*, chapter X. Boston: Houghton Mifflin.
