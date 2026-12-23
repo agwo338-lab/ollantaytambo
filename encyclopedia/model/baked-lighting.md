@@ -33,10 +33,9 @@ by an exposure factor and tone-maps it with a filmic curve. The curve is the
 Narkowicz fit to ACES with its linear coefficient raised from 0.03 to 0.10,
 which lifts the toe so that ground in shade keeps visible detail.
 
-The browser evaluates the same sky model for the sky dome, with the
-coefficients the bake used, and draws it through the same exposure and curve.
-It fades distant ground towards the mean radiance of the horizon before tone
-mapping, so the sky matches the ground.
+The browser draws the sky and fades distant ground with a separate, physical
+model of the air, which gives level ground the same skylight; it is
+described under [sky, haze and horizon](sky-and-horizon.md).
 
 ## Shadow textures
 

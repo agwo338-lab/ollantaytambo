@@ -22,6 +22,7 @@ import { redTexture } from './render/redMaps.js';
 import { EVIDENCE_COLORS } from './render/evidence.js';
 import { fetchFile } from './files.js';
 import { EARTH, TOWN, values } from './shared/params/index.js';
+import { createSurroundings } from './sky/index.js';
 
 const manifests = import.meta.glob('../baked/*/manifest.json', { import: 'default' });
 const sceneUrls = import.meta.glob('../baked/*/*/*.glb', { query: '?url', import: 'default', eager: true });
@@ -148,6 +149,10 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
     colliders.push(rec.terrain2.object);
     pickables.push(rec.terrain2.object);
   }
+
+  // The far land, the clouds and the mist (src/sky/), in a region's frame; loaded once exploring has begun.
+  const beyond = REGION ? createSurroundings({ scene, curvature: CURVATURE, lighting: home.info.lighting, sunDirection: home.info.sun.direction, evidence: EVIDENCE_COLORS }) : null;
+  beyond?.materials.forEach((m, i) => { m.uniforms.exposure.value = exposure; home.materials.set(`sky:${i}`, m); });
 
   // Parts with a shadow texture get their own material carrying it.
   function materialFor(rec, o, own) {
@@ -450,6 +455,17 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
         rec.terrain2?.update(camera, renderer, hide ? horizon : null);
         rec.vegetation?.update(camera, renderer, hide ? horizon : null);
       }
+      beyond?.update(camera, hide ? horizon : null);
+    },
+
+    /** Whether what lies beyond the scenes is drawn (the minimap goes without). */
+    set beyondShown(on) { if (beyond) beyond.group.visible = on; },
+    /** Loads what lies beyond the scenes: the far land, the clouds and the mist. */
+    async loadBeyond() {
+      const got = await beyond?.load().catch((e) => { console.warn('far land', e); return null; });
+      if (!got) return;
+      // Its images join the uploads' queue, one a frame; then it shows.
+      world.pending.push(...got.textures.map((texture) => ({ texture, bytes: texture.image.width * texture.image.height * 4 })), { shown: () => { got.show(); world.changed = true; }, bytes: 0 });
     },
 
     /** Distance from (x, z) to the nearest site's near region, m (0 inside one). */
@@ -496,6 +512,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
         if (rec.terrain2) list.push({ material: rec.terrain2.materials[0], attributes: { position: 3 } });
         rec.vegetation?.materials.forEach((material, i) => list.push({ material, attributes: rec.vegetation.attributes[i] }));
       }
+      if (!others) list.push(...(beyond?.variants() ?? []));
       // The corridor's.
       if (!others && corridor && home.terrain2) made(corridor);
       return list;
@@ -517,7 +534,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
      * seen its position).
      */
     busy() {
-      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (landPending() ? 1 : 0);
+      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (landPending() ? 1 : 0) + (beyond?.loading ? 1 : 0);
       for (const rec of records.values()) {
         for (const e of rec.groups.values()) if (e.state === 'loading') n++;
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);

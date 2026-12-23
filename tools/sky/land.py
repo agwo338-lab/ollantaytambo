@@ -141,15 +141,17 @@ north = np.gradient(Y)[0] > 0                         # falls towards the north:
 rim = S & ~ni.binary_erosion(S)
 margin = []
 for side in (north, ~north):
-    e = (rim & side).astype(np.float32)
-    est, conf = np.full(Y.shape, 5050, np.float32), np.zeros(Y.shape, np.float32)
-    for sigma in (400, 100, 60):                      # cells of 123 m: 49, 12 and 7 km
-        w = ni.gaussian_filter(e, sigma, truncate=2.5); h = ni.gaussian_filter(e * Y, sigma, truncate=2.5) / np.maximum(w, 1e-9)
+    e = rim & side                                    # summed over 10 x 10 cells of 123 m: this goes wide
+    cells = lambda a: np.add.reduceat(np.add.reduceat(a, np.arange(0, a.shape[0], 10), 0), np.arange(0, a.shape[1], 10), 1)
+    many, sums = cells(e.astype(np.float64)), cells(np.where(e, Y, 0).astype(np.float64))
+    est = np.full(many.shape, 5050.)
+    for sigma in (40, 10, 6):                         # 49, 12 and 7 km
+        w = ni.gaussian_filter(many, sigma, truncate=2.5, mode='constant'); h = ni.gaussian_filter(sums, sigma, truncate=2.5, mode='constant') / np.maximum(w, 1e-9)
         t = np.clip(w * sigma * sigma * 6.3 / 60, 0, 1); est = est * (1 - t) + h * t
     margin.append(est)
 lon, lat = g.lonlat(x, z)
-back = [(lat0 - lat) * n - .5, (lon - lon0) * n - .5]
-line = np.where(gz > 0, ni.map_coordinates(margin[0], back, order=1), ni.map_coordinates(margin[1], back, order=1))
+back = [((lat0 - lat) * n - .5) / 10 - .45, ((lon - lon0) * n - .5) / 10 - .45]
+line = np.where(gz > 0, ni.map_coordinates(margin[0], back, order=1, mode='nearest'), ni.map_coordinates(margin[1], back, order=1, mode='nearest'))
 # (z grows southwards: ground rising with z faces north.)
 line = blur(line, 2)
 hollow = np.clip(blur(y, 4) - y, -60, 60)             # ice lies deeper in hollows, spurs stand out of it
@@ -179,6 +181,23 @@ while (s * tan < y.max() - y.min()).any():
     lit = np.minimum(lit, smooth(0.12, -0.12, over / size))      # soft over a fraction of a cell
     s = s + np.maximum(size * .8, s * .06)
     if s.min() * tan > 5200: break
+# The clouds beyond the corridor (tools/sky/clouds.py) shade it too: each puff a soft disc where its shadow falls.
+if os.path.exists(g.raw('clouds.npz')):
+    c = np.load(g.raw('clouds.npz')); depth, n0 = np.zeros((H, W), np.float32), 0
+    for x0, y0, z0, k, m in c['clouds']:
+        q = c[f's{int(k)}'] * np.array([m, m, m, m, 1, 1, 1, 1, 1, 1]); stands = c['stands'][n0:n0 + len(q)]; n0 += len(q)
+        for px, py, pz, pr, *_, o in q[stands]:
+            fx, fz = x0 + px, z0 + pz
+            for _i in range(8):
+                h = float(at(np.array([fx]), np.array([fz]))[0]); t = (y0 + py - h) / SUN[1]
+                fx, fz = x0 + px - SUN[0] * t, z0 + pz - SUN[2] * t
+            u0, v0 = (float(q) for q in g.to_uv(fx, fz)); cu, cv = g.spacing(fx, fz); r = pr * 1.2
+            a, b = int(max(1, r / cu + 1)), int(max(1, r / cv + 1)); iu, iv = int(u0), int(v0)
+            if not (a < iu < W - a - 1 and b < iv < H - b - 1): continue
+            box = np.s_[iv - b:iv + b + 2, iu - a:iu + a + 2]
+            along = (x[box] - fx) * hx + (z[box] - fz) * hz; across = (x[box] - fx) * -hz + (z[box] - fz) * hx
+            depth[box] += 1.6 * o * np.exp(-1.5 * ((along * SUN[1]) ** 2 + across ** 2) / (r * r))
+    lit *= np.where(away > 0, .12 + .88 * np.exp(-depth), 1)
 ns = np.maximum(0, nrm @ SUN)
 direct = (lit * ns)[..., None] * np.array(P['sun'])
 print('sunlit share', lit.mean(), flush=True)
@@ -200,16 +219,16 @@ for a in range(12):
 round_ = blur(albedo * (direct + P['bounceSky'] * level), 4)
 E = direct + sky + np.clip(1 - seen, 0, 1)[..., None] * round_
 light = albedo * E
-np.savez(g.raw('land.npz'), y=y.astype(np.float32), snow=snow.astype(np.float32))
+y.astype('<f4').tofile(g.raw('land.f32'))
 
 # --- The picture: a root, so that the dark keeps its steps; the scale and power are the viewer's too (src/sky/farLand.js).
 SCALE, POWER = 3.0, 2.2
 q = (np.clip(light / SCALE, 0, 1) ** (1 / POWER) * 255).round().astype(np.uint8)
 im = Image.fromarray(q)
 os.makedirs(g.OUT, exist_ok=True)
-im.save(f'{g.OUT}/land.avif', quality=50, speed=2)
+im.save(f'{g.OUT}/land.avif', quality=62, speed=2)
 print('land.avif', im.size, os.path.getsize(f'{g.OUT}/land.avif'), 'brightest', light.max((0, 1)))
-json.dump({'note': 'Written by tools/sky/land.py.', 'box': g.BOX, 's0': g.S0, 'k': g.K, 'outer': g.OUTER, 'width': W, 'height': H, 'scale': SCALE, 'power': POWER}, open(f'{g.OUT}/land.json', 'w'))
+json.dump({'note': 'Written by tools/sky/land.py.', 'box': g.BOX, 's0': g.S0, 'k': g.K, 'outer': g.OUTER, 'width': W, 'height': H, 'scale': SCALE, 'power': POWER, 'skylight': np.round(P['level'], 4).tolist(), 'picture': os.path.getsize(f'{g.OUT}/land.avif')}, open(f'{g.OUT}/land.json', 'w'))
 if '--png' in sys.argv:
     out = sys.argv[sys.argv.index('--png') + 1]
     im.save(f'{out}/land.png'); Image.fromarray((np.clip(albedo, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(f'{out}/albedo.png')

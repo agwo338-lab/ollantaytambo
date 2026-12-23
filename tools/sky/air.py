@@ -9,7 +9,7 @@ multiple scattering after Hillaire (2020): the light reaching the eye at
 The viewer's dome was Preetham's fit (src/shared/sky.js), made for sea level;
 --check prints the two side by side. The brightness is not taken from here:
 the whole is scaled to give level ground the skylight the bake gave it.
-Writes src/sky/air.json: the sky as a table over height and bearing from the
+Writes src/sky/data/air.json: the sky as a table over height and bearing from the
 sun, and the haze's extinction by colour. Inputs and their sources are in
 src/shared/params/air.js, which is read, not repeated.
 """

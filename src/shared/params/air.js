@@ -15,5 +15,5 @@ export const AIR = {
   aerosolBase: p('Height below which the aerosol is even', 2000, 'm', 'choice', null, 'The floor of the Urubamba gorge below Machu Picchu.'),
   aerosolDepth: p('Height over which the aerosol thins to a third', 1500, 'm', 'choice', null, 'The mixing layer over mountain valleys.'),
   ozone: p('Ozone column', 250, 'DU', 'sourced', 'ziemke2011', 'The tropical column, about the same all year.'),
-  ground: p('Reflectance of the land as the sky sees it', 0.12, '', 'inferred', 'copernicusS2', 'The broadband reflectance of this country\'s grass and scrub in the model\'s Sentinel-2 composite, 0.10 to 0.16.'),
+  ground: p('Reflectance of the land as the sky sees it', 0.12, '', 'inferred', 'sentinel2', 'The broadband reflectance of this country\'s grass and scrub in the model\'s Sentinel-2 composite, 0.10 to 0.16.'),
 };

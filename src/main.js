@@ -21,11 +21,12 @@ import { createMinimap } from './minimap.js';
 import { createLandmarks } from './landmarks.js';
 import { createMapDoor } from './map/index.js';
 import { MAP_SOURCES } from './map/sources.js';
+import { SKY_SOURCES } from './sky/sources.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
 import { createWorld, FRAME, REGION } from './world.js';
 import { castFirst } from './cast.js';
 // Terrain v2's sources live beside its code until v2 becomes the default (src/shared/terrain2/sources.js).
-const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES, ...MAP_SOURCES };
+const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES, ...SKY_SOURCES, ...MAP_SOURCES };
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -60,10 +61,10 @@ const scene = new THREE.Scene();
 // The scene is static: matrices are computed once on load, and the sky,
 // the only thing that moves, is updated by hand each frame.
 scene.matrixWorldAutoUpdate = false;
-// The far plane takes in a region's corridor end to end (about 55 km). The
+// The far plane takes in the far land's corners (src/sky/farLand.js). The
 // near plane follows the height above the ground in flight (updateNear), so
 // the depth buffer keeps its precision at range.
-const NEAR = 0.1, FAR = 90000;
+const NEAR = 0.1, FAR = 420000;
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, NEAR, FAR);
 camera.rotation.order = 'YXZ';
 
@@ -256,6 +257,7 @@ function showSite(rec) {
 showSite(world.active);
 status.textContent = 'Click to explore';
 overlay.classList.add('ready');
+world.loadBeyond();
 const hud = document.getElementById('hud');
 
 // The flight speed, briefly under the crosshair when the wheel changes it
@@ -422,6 +424,7 @@ function revealTiles() {
   else if (revealing) { revealing = false; mapDirty = true; }
   while (world.pending.length && budget > 0) {
     const t = world.pending.shift();
+    if (t.shown) { t.shown(); continue; }
     if (t.texture) { renderer.initTexture(t.texture); budget -= t.bytes; continue; }
     t.pending = false;
     placeTile(t);
@@ -457,9 +460,9 @@ function beginMap(area) {
   }
   // Terrain v2's rings are no tiles: the scene as it stands, without them.
   const rings = [...world.records.values()].some((r) => r.terrain2);
-  if (rings) { sky.visible = false; for (const t of tiles.values()) for (const l of t.levels) if (l) l.o.visible = false; }
+  if (rings) { sky.visible = world.beyondShown = false; for (const t of tiles.values()) for (const l of t.levels) if (l) l.o.visible = false; }
   minimap.begin(renderer, area.x, area.z, area.span, meshes, rings ? scene : null);
-  if (rings) { sky.visible = true; placeTiles(); }
+  if (rings) { sky.visible = world.beyondShown = true; placeTiles(); }
 }
 // The minimap covers the active site's mapped ground (its `minimap` square
 // about its origin) while the player is over it; elsewhere (the corridor, or
