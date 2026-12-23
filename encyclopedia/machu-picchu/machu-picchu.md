@@ -196,9 +196,21 @@ of the Intihuatana hill, part of the boulder field on which the llaqta was
 built.[^astete] The Inca Trail enters the works below the Guardhouse as a
 stair of its own width, and the stairs of the llaqta run between the faces
 they join, with landings at their levels. On the agricultural terraces the
-maize harvest of 20 May 1520 is under way: a little over half the treads are
-cut to stubble, the rest still carry the dry crop, after the pollen of
-potato, a legume and maize recovered from the terraces.[^burger2020]
+maize harvest of 20 May 1520 is under way, after the pollen of
+potato, a legume and maize recovered from the terraces.[^burger2020] The
+lowest treads are cut to stubble, those above them carry the stalks set up in
+stooks to dry, and the highest, beside the Guardhouse, are still uncut; ears
+dry on cloths above the storehouses. Which terraces stood in maize that year,
+and how far the harvest had got, is not recorded and is chosen for the model.
+
+The unfinished works Astete describes are shown on the western side.[^astete]
+In the boulder field blocks stand propped on small stones, partly squared,
+among their spalls and hammerstones, and a ramp of earth and rubble leads
+through the gap that the scan shows in the uppermost western wall, whose
+ends are left in courses. Three semicircular huts of poles and thatch stand
+beside the quarry, where excavation found the rough lodgings of the
+stone-cutters; their roofs, the levers, rollers and ropes, and the place of
+each block are inferred.
 Platforms and plazas are short grass with patches worn to earth. The grass
 takes the colour of the site's lawns in Sentinel-2 imagery of late May, at
 the end of the rains, when they are greener than in the dry season (the

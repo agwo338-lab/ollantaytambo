@@ -1,25 +1,23 @@
 {
  "note": "The works on Machu Picchu's western side as they may have stood on 20 May 1520 (tools/bake/parts/llaqta-works.mjs; measures in src/shared/params/sites/machu-picchu/trappings.js, works). That building went on here, in the quarry and on the last western retaining walls, is published (Astete, Tomo I pp. 316-321); the places of the single things are chosen where the built ground lies free. Coordinates x, z in the site's frame, angles in degrees, x towards z.",
- "ramp": {"foot": [0.4, 91.4], "head": [11.2, 90.6], "note": "through the gap the scan leaves in the wall between (3.6, 89.2) and (3.5, 93)"},
+ "ramp": {"foot": [2.2, 92.3], "head": [11.2, 90.6], "note": "through the gap the scan leaves in the wall between (3.6, 89.2) and (3.5, 93)"},
  "ends": [{"at": [3.75, 89.15], "to": [3.62, 91.0], "top": 1.45}, {"at": [3.45, 93.1], "to": [3.58, 91.4], "top": 1.4}],
  "blocks": [
   {"at": [7.4, 90.9], "turn": -4, "size": 0.75, "state": "hauled"},
-  {"at": [13.6, 90.7], "turn": 20, "size": 0.95, "state": "hauled"},
-  {"at": [15.6, 92.6], "turn": 70, "size": 0.4, "state": "work"},
+  {"at": [12.3, 90.5], "turn": 2, "size": 0.9, "state": "hauled"},
   {"at": [1.2, 95.2], "turn": 60, "size": 0.3, "state": "done"},
   {"at": [0.9, 96.4], "turn": 40, "size": 0.45, "state": "done"},
-  {"at": [41.0, 51.6], "turn": 25, "size": 0.9, "state": "work"},
-  {"at": [42.9, 54.4], "turn": -40, "size": 0.55, "state": "work"},
-  {"at": [44.6, 56.6], "turn": 75, "size": 0.35, "state": "done"},
-  {"at": [39.4, 49.7], "turn": 100, "size": 0.2, "state": "done"},
-  {"at": [35.6, 79.4], "turn": 15, "size": 1.0, "state": "work"},
-  {"at": [33.6, 81.8], "turn": -60, "size": 0.5, "state": "work"},
-  {"at": [38.2, 78.0], "turn": 50, "size": 0.3, "state": "done"}
+  {"at": [39.1, 47.3], "turn": 25, "size": 0.95, "state": "work"},
+  {"at": [41.0, 50.5], "turn": -40, "size": 0.5, "state": "work"},
+  {"at": [37.3, 47.2], "turn": 80, "size": 0.25, "state": "done"},
+  {"at": [38.4, 76.4], "turn": 15, "size": 1.0, "state": "work"},
+  {"at": [38.8, 79.7], "turn": -60, "size": 0.5, "state": "work"},
+  {"at": [32.3, 79.6], "turn": 50, "size": 0.35, "state": "done"}
  ],
- "spalls": [{"at": [40.2, 53.1], "r": 1.1}, {"at": [43.9, 53.6], "r": 0.7}, {"at": [34.4, 78.2], "r": 1.2}, {"at": [32.6, 80.6], "r": 0.7}, {"at": [16.9, 91.4], "r": 0.8}],
- "stock": [{"at": [-0.3, 95.6], "count": 26, "r": 1.0}, {"at": [2.0, 87.0], "count": 20, "r": 0.8}, {"at": [10.6, 93.8], "count": 14, "r": 0.8}],
- "levers": [{"at": [42.4, 51.2], "turn": 40, "n": 3}, {"at": [36.6, 80.9], "turn": -20, "n": 2}, {"at": [9.4, 92.7], "turn": 5, "n": 3}],
- "ropes": [{"at": [12.2, 92.4]}, {"at": [43.6, 50.9]}],
- "hammers": [{"at": [41.9, 52.6], "n": 7}, {"at": [36.7, 78.9], "n": 5}, {"at": [15.0, 91.7], "n": 4}],
- "huts": [{"at": [41.2, 57.4], "open": 20}, {"at": [37.6, 54.6], "open": 10}, {"at": [15.6, 87.0], "open": 100}]
+ "spalls": [{"at": [39.9, 48.8], "r": 0.9}, {"at": [41.9, 51.6], "r": 0.6}, {"at": [36.9, 77.6], "r": 1.0}, {"at": [40.1, 78.8], "r": 0.6}],
+ "stock": [{"at": [-0.3, 95.6], "count": 22, "r": 1.0}, {"at": [2.0, 87.0], "count": 18, "r": 0.8}, {"at": [10.6, 93.8], "count": 12, "r": 0.8}],
+ "levers": [{"at": [38.7, 50.4], "turn": 30, "n": 3}, {"at": [37.4, 80.4], "turn": -20, "n": 2}, {"at": [9.4, 92.7], "turn": 5, "n": 3}],
+ "ropes": [{"at": [9.0, 94.0]}, {"at": [41.8, 48.8]}],
+ "hammers": [{"at": [38.3, 48.2], "n": 7}, {"at": [37.1, 75.6], "n": 5}],
+ "huts": [{"at": [35.6, 45.4], "open": 40}, {"at": [43.4, 54.6], "open": -110}, {"at": [13.4, 112.7], "open": -70}]
 }

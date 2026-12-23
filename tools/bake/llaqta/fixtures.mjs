@@ -101,13 +101,13 @@ export function cylinder([x, y0, z], h, r, sides = 10) {
   return solid(tris);
 }
 
-/** A field stone, unworked: half sizes [along, up, across], its long side along `dir` (radians, x towards z), its middle at p; broken flat on a few sides, its edges worn. */
-export function fieldstone(p, [a, b, c], dir, rand, detail = 3) {
+/** A field stone, unworked: half sizes [along, up, across], its long side along `dir` (radians, x towards z), its middle at p; broken flat on a few sides, its edges worn; `square`, how near a block its form is. */
+export function fieldstone(p, [a, b, c], dir, rand, detail = 3, square = 3.2) {
   const cos = Math.cos(dir), sin = Math.sin(dir), g = mergeVertices(new THREE.IcosahedronGeometry(1, detail).deleteAttribute('uv').deleteAttribute('normal'), 1e-4), q = g.attributes.position;
   const unit = () => { const h = 2 * rand() - 1, t = 6.283 * rand(), s = Math.sqrt(1 - h * h); return [s * Math.cos(t), h, s * Math.sin(t)]; };
   const cuts = Array.from({ length: 11 }, () => [unit(), 0.7 + 0.24 * rand()]), waves = Array.from({ length: 3 }, () => [unit(), 2 + 2.5 * rand(), 6.283 * rand()]);
   for (let i = 0; i < q.count; i++) {
-    const d = [q.getX(i), q.getY(i), q.getZ(i)], m = (Math.abs(d[0]) ** 3.2 + Math.abs(d[1]) ** 3.2 + Math.abs(d[2]) ** 3.2) ** (-1 / 3.2);
+    const d = [q.getX(i), q.getY(i), q.getZ(i)], m = (Math.abs(d[0]) ** square + Math.abs(d[1]) ** square + Math.abs(d[2]) ** square) ** (-1 / square);
     let r = m;
     for (const [n, o] of cuts) { const k = d[0] * n[0] + d[1] * n[1] + d[2] * n[2]; if (k > 0.1) r = -Math.log(Math.exp(-34 * r) + Math.exp((-34 * o) / k)) / 34; }
     for (const [n, f, t] of waves) r *= 1 + 0.018 * Math.sin(f * (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) * 2 + t);

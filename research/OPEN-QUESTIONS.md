@@ -593,6 +593,9 @@ history), **dropped**.
 | MP387 | Eaton 1916 and Burger and Salazar 2012 for wooden objects, cord and textile finds that could stand outdoors. | 2026-12-22 | open | |
 | MP388 | Where the main gate's leaf stood when open. | 2026-12-22 | open | |
 | MP389 | Dean 2010 and other work on cloth-dressed rocks: any Inca (not colonial) evidence that a rock at an estate was kept dressed. | 2026-12-22 | open | |
+| MP390 | Which terraces of Machu Picchu stood in maize, and in what rotation; how the stalks and ears were dried there. | 2026-12-23 | open | Fields and the state of their harvest are a choice (data/sites/machu-picchu/harvest.json) |
+| MP391 | Where along the western walls the inclined planes for blocks were found, and their slope and width (Astete, Tomo I pp. 316-321, gives no plan). | 2026-12-23 | open | One ramp, through the gap the 2005 scan shows at (3.6, 91) (inferred) |
+| MP392 | Number, places and floor plans of the stone-cutters' semicircular lodgings beside conjunto 13 (Tomo I pp. 193, 204). | 2026-12-23 | open | Three huts of poles and thatch (number and places a choice) |
 | MP340 | Floors, basins and spout levels of Machu Picchu's sixteen fountains: none scanned, none published | mp-water-positions | modelled | Set between measured neighbours, falling throughout |
 | MP341 | Which bay of the fountain stair is fountain 8, and what the bay below fountain 7 is | mp-water-positions | modelled | The bay at (99.2, 72.5), entered from the bay below; low confidence |
 | MP342 | How the canal crossed the Dry Moat and the town wall | mp-water-positions | modelled | A low wall over the moat's head with an opening below, covered channels on both sides (choice) |

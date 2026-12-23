@@ -239,8 +239,10 @@ export function llaqtaParts({ area }) {
     } else if (L.use === 'field' || crops.get(L.plan?.key)) {
       // Stubble: earth flecked with straw; under standing maize the earth is
       // littered with dead leaves and shaded.
-      a = (L.plan ? crops.get(L.plan.key) !== 'standing' : isCut(L.crop)) ? scale3(mix3(LC.bareSoil, STALK, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.92 * jit)
+      a = (L.plan ? crops.get(L.plan.key) !== 'standing' : isCut(L.crop)) ? scale3(mix3(LC.bareSoil, STALK, 0.18 + 0.12 * noise(x * 0.8, z * 0.8, 8)), 0.62 * jit)
         : scale3(mix3(LC.bareSoil, STALK, 0.45 + 0.15 * noise(x * 0.8, z * 0.8, 8)), 0.6 * jit);
+      // Weeds come up between the hills, where the ground was hoed last in summer.
+      a = mix3(a, SW, 0.5 * smooth((noise(x * 0.22, z * 0.22, 28) * 0.65 + noise(x * 1.1, z * 1.1, 29) * 0.35 - 0.46) / 0.22));
       // Cured grass along the walls.
       if (L.masonry < 1.2) a = mix3(a, LAWN, 0.6 * (1 - L.masonry / 1.2));
       fid = id(fieldKey);

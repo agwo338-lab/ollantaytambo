@@ -22,6 +22,9 @@ are in `log/2026-12-22.md` and `log/2026-12-23.md`; how to work here is in `CLAU
 On `claude/develop` since: the first outdoor trappings of 1520: the Main Plaza's
 standing stone, the roofs' ties, the main gate's leaf, bars and fixtures, bars beside
 three entrances (`parts/llaqta-trappings.mjs`, `trappings.json`, `llaqta/gables.mjs`).
+The maize harvest on the farm terraces (`parts/llaqta-harvest.mjs`, `harvest.json`: which
+areas are fields, and up to which height they are cut, in stooks or standing) and the
+building works on the western side (`parts/llaqta-works.mjs`, `works.json`).
 
 ## Performance of the new terrain
 
@@ -63,17 +66,15 @@ Plaza, and the table from `#bench`.
 ## Ready to build
 
 1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):
-   the first group is built. Next the unfinished works on the west side (ramps, blocks,
-   spalls, cutters' huts) and the harvest on the terraces; then the metal yard,
-   offerings and small things. No outdoor motifs, gold, flags or fences: nothing
+   the standing stone, gate and roof ties, the unfinished works on the west side and
+   the harvest are built. Next the metal yard, offerings and small things. No outdoor motifs, gold, flags or fences: nothing
    supports them.
 2. **Carved rock**: the Condor, the two mortars and the Sacred Rock are built
    (`tools/bake/llaqta/carved.mjs`, `tools/cast/plan/wrap.py`). Left: the stepped
    carvings elsewhere, for which no positions were found (MP373).
-3. The quarry at work: half-split blocks with wedge holes, dressed stones.
-4. Outlying structures, after research: the Inca Bridge, Intipunku, the
+3. Outlying structures, after research: the Inca Bridge, Intipunku, the
    terraces on Huayna Picchu's summit, the Temple of the Moon.
-5. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
+4. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
 
 People and daily life at Machu Picchu wait until the structures are done (owner).

@@ -937,7 +937,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float a = 6.2832 * h.z;
         vec2 d = (fract(p) - 0.3 - 0.4 * h.xy) * cell, q = vec2(d.x * cos(a) + d.y * sin(a), d.y * cos(a) - d.x * sin(a));
         q.y += 1.2 * q.x * q.x / cell * (h.x - 0.5);
-        float r = cell * (0.035 + 0.045 * h.y), e = max(px, 0.002);
+        float r = cell * (0.016 + 0.024 * h.y), e = max(px, 0.002);
         return step(h.w * 0.999, w) * (1.0 - smoothstep(r - e, r + e, abs(q.y))) * (1.0 - smoothstep(0.24, 0.3, abs(q.x) / cell));
       }
       vec3 stonyEarth(vec3 albedo, vec2 xz, float px, float stony, out float tilt) { // px: metres per pixel
@@ -1159,10 +1159,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
             float p1 = length(fwidth(P.xz)), k = 1.0 - smoothstep(0.02, 0.06, p1), t1, t2, t3, cover;
             albedo = stonyEarth(albedo * mix(1.0, 0.86, k), vWorldXZ, p1, 1.0, tilt);
             if (k > 0.0) {
-              float dense = 0.55 + 0.45 * vnoise(vWorldXZ * 0.9 + 5.0);
+              float dense = 0.15 + 0.85 * smoothstep(0.25, 0.75, vnoise(vWorldXZ * 1.4 + 5.0));
               float s1 = straws(vWorldXZ, 0.31, dense, p1, t1), s2 = straws(mat2(0.8, -0.6, 0.6, 0.8) * vWorldXZ + 3.7, 0.23, dense, p1, t2), s3 = straws(mat2(0.6, 0.8, -0.8, 0.6) * vWorldXZ + 9.1, 0.14, dense, p1, t3);
               cover = max(s1, max(s2, s3)) * k;
-              albedo = mix(albedo, vec3(0.34, 0.27, 0.15) * (s1 > 0.5 ? t1 : s2 > 0.5 ? t2 : t3), cover);
+              albedo = mix(albedo, vec3(0.225, 0.178, 0.1) * (s1 > 0.5 ? t1 : s2 > 0.5 ? t2 : t3), cover);
               tilt = mix(tilt, 0.1, cover);
             }
           } else {

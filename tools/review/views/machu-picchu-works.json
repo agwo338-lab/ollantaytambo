@@ -1,13 +1,12 @@
 {"site":"machu-picchu","note":"The maize harvest on the terraces and the building works on the western side (tools/bake/parts/llaqta-harvest.mjs, llaqta-works.mjs).","views":[
-{"name":"ramp-below","x":-3.2,"z":95.5,"up":1.65,"bearing":65,"tilt":-4,"fov":70},
-{"name":"ramp-above","x":14.6,"z":94.2,"up":1.65,"bearing":292,"tilt":-14,"fov":70},
+{"name":"ramp-below","x":-0.8,"z":94.2,"y":2448.2,"look":[7.5,90.4,2448.2],"fov":70},
+{"name":"ramp-above","x":14.2,"z":94.6,"y":2454.4,"look":[4,90.6,2447.6],"fov":65},
 {"name":"ramp-air","x":-9,"z":98,"y":2456,"look":[7,90,2447],"fov":55},
-{"name":"cutters","x":46.2,"z":51.4,"up":1.65,"bearing":235,"tilt":-8,"fov":70},
-{"name":"cutters-hut","x":46.6,"z":56.2,"up":1.65,"bearing":262,"tilt":-6,"fov":65},
-{"name":"quarry-work","x":39.6,"z":82.6,"up":1.65,"bearing":305,"tilt":-12,"fov":65},
+{"name":"cutters","x":43.2,"z":47.8,"up":1.65,"bearing":255,"tilt":-8,"fov":70},
+{"name":"cutters-hut","x":39.6,"z":52.4,"up":1.65,"bearing":118,"tilt":-6,"fov":65},
+{"name":"quarry-work","x":41.2,"z":77.6,"up":1.65,"bearing":268,"tilt":-14,"fov":65},
 {"name":"stooks","x":160,"z":170,"up":1.65,"bearing":300,"tilt":-4,"fov":70},
 {"name":"stubble","x":196,"z":157,"up":1.65,"bearing":110,"tilt":-10,"fov":70},
-{"name":"ears","x":205.2,"z":161.6,"up":1.65,"bearing":245,"tilt":-14,"fov":65},
-{"name":"standing","x":143,"z":194.5,"up":1.65,"bearing":170,"tilt":-2,"fov":65},
-{"name":"farm-from-guardhouse","x":96,"z":222,"y":2502.2,"bearing":60,"tilt":-14,"fov":70}
+{"name":"ears","x":204.6,"z":166.4,"y":2436.2,"look":[199.5,162.6,2434.5],"fov":65},
+{"name":"standing","x":139.4,"z":197.6,"y":2476.2,"look":[147,199.4,2472.6],"fov":65}
 ]}
