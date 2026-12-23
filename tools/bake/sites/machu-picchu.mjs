@@ -29,7 +29,7 @@ import { llaqtaYards } from '../parts/llaqta-yards.mjs';
 import { llaqtaWorks } from '../parts/llaqta-works.mjs';
 import { llaqtaWater } from '../parts/llaqta-water.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
-import { cliff, ledgeBox, loadApproaches } from '../approaches.mjs';
+import { cliff, ledgeBox, loadApproaches, openGround } from '../approaches.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
 // The outline of the works: the archaeological site's in OpenStreetMap
@@ -204,7 +204,7 @@ export function siteParts({ LOD, only = null }) {
   const measured = loadMeasured();
   // Terrain v2: the forest's ground (the surface model lowered under the
   // canopy) before the summits are raised, and relief over the whole tile.
-  let forest = null, peaks = null;
+  let forest = null, peaks = null, crag = null;
   const half = SITE.extent / 2 - 30;
   configureTerrain({
     // The summits raised, Huayna Picchu and Huchuy Picchu set on the laser
@@ -223,7 +223,8 @@ export function siteParts({ LOD, only = null }) {
     },
     // The peaks' surface finer than the 30 m grid carries, and the cliff at the Inca Bridge, which it smooths away.
     shape: (g) => {
-      const lifts = [...(peaks ? [{ box: peaks.box, lift: peaks.detail }] : []), ...(T2 ? [cliff(loadApproaches().bridge.cliff, g.heightAt)] : [])];
+      if (T2) crag = cliff(loadApproaches().bridge.cliff, g.heightAt);
+      const lifts = [...(peaks ? [{ box: peaks.box, lift: peaks.detail }] : []), ...(crag ? [crag] : [])];
       if (!lifts.length) return g;
       const within = ({ box: b }, x, z) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
       const inside = (x, z) => lifts.some((l) => within(l, x, z));
@@ -257,7 +258,7 @@ export function siteParts({ LOD, only = null }) {
     if (only === 'plan') return { roads, llaqta };
     const water = llaqtaWater({ llaqta, LOD });
     if (only === 'roads') return { roads, llaqta, water };
-    const t2 = T2.terrain2Parts({ llaqta, roads: withCanal(roads, water.terrace), detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
+    const t2 = T2.terrain2Parts({ llaqta, roads: { ...withCanal(roads, water.terrace), open: openGround(), crag }, detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, lod: LOD.town, ...p, group: 'town' })),
       ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),

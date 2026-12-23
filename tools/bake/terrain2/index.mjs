@@ -34,7 +34,7 @@ import { dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spacing, TILE, sampleLevel } from '../../../src/shared/terrain2.js';
 import { SITE_DATA } from '../../../src/shared/config.js';
-import { MP_TERRAIN, ROADS, values } from '../../../src/shared/params/index.js';
+import { MP_TERRAIN, ROADS, TERRAIN, values } from '../../../src/shared/params/index.js';
 import { linearToSrgb } from '../export.mjs';
 import { loadWorldCover } from '../landcover.mjs';
 import { groundCover, loadTerrain, nearHeightAt } from '../parts/terrain.mjs';
@@ -51,6 +51,7 @@ const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3
 export const LEVELS = { h: [0, 1, 2, 3, 4, 5, 6, 7], m: [1, 2, 4], l: [3, 5], s: [1, 3], v: [2, 4] };
 // The vegetation's own code and parameters, left out of the ground's build key (./vegetation.mjs keeps its own).
 const VEGETATION_CODE = /\/(terrain2\/vegetation\.mjs|terrain2\/crowns\.mjs|terrain2\/forest\.js|terrain2\/crown\.js|terrain2\/vegetation\.js)$/;
+const CRAG = values(TERRAIN).cover.rockGranite;
 const ROAD_BAND = 16; // m round a road's centreline with 1 m heights
 const FAR_BAND = 40; // m round a road beyond the detail box with 2 and 4 m heights and 4 m material
 const ROAD_EDGE = 12; // m over which a road's ground gives way to the hillside's at the tile's edge, where the corridor's mesh takes over
@@ -257,6 +258,12 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
       if (!(L.kind === 'bank' && L.cut < 0.05 && L.fill < 0.05)) cover = [nrm[1], L.kind === 'bank' ? cover[1] * 0.5 : 0, 0.5, L.kind === 'bank' && L.cut > 0.05 && L.rock > 0.5 ? cover[3] : 0];
       if (L.kind === 'gap') cover[3] = Math.max(cover[3], roads.cliff?.(x, z) ?? 0);
     }
+    // (A cliff the site shapes, `roads.crag`: bare granite, with moss and grass where a ledge holds them.)
+    const crag = roads.crag?.face(x, z) ?? 0;
+    if (crag > 0 && !(L && ['tread', 'shoulder', 'wall'].includes(L.kind))) {
+      const k = crag * smooth((0.98 - t.ground.normalAt(x, z)[1]) / 0.3);
+      albedo = albedo.map((v, i) => v + (CRAG[i] - v) * k); cover = [cover[0], cover[1] * (1 - k), cover[2], Math.max(cover[3], k)];
+    }
     // Hollowness in steps of 2/31 (it darkens by at most a quarter, so a
     // step is 1.6 % of albedo and the error at most 0.8 %): its noise does
     // not compress. Convex ground (below 0.5) is stored as the step just
@@ -295,6 +302,11 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
     }
   });
   for (const o of open) for (let a = -o.r; a <= o.r; a += 8) for (let b = -o.r; b <= o.r; b += 8) idx.add(o.x + a, o.z + b, [o.x, o.z, o.r, ...(o.key ?? [])]);
+  // (The cliff is part of the ground, whose own key is the 30 m grid's: its lift and faces every 2 m.)
+  if (roads.crag) for (let { x0, x1, z0, z1 } = roads.crag.box, x = Math.floor(x0 / 8) * 8; x < x1; x += 8) for (let z = Math.floor(z0 / 8) * 8; z < z1; z += 8) {
+    const at = [1, 3, 5, 7].flatMap((a) => [1, 3, 5, 7].flatMap((b) => [Math.round(100 * roads.crag.lift(x + a, z + b)), Math.round(100 * roads.crag.face(x + a, z + b))]));
+    if (at.some(Boolean)) idx.add(x + 4, z + 4, at);
+  }
   // (Of the llaqta's patch: whether the works reach the cell, its ground and distance from them at nine points.)
   for (let r = 0; r < hz; r++) for (let c = 0; c < hx; c++) if (patchMask[r * hx + c]) {
     const x = HB.x0 + c * HC, z = HB.z0 + r * HC, at = [0.1, 0.5, 0.9].flatMap((a) => [0.1, 0.5, 0.9].map((b) => [x + a * HC, z + b * HC]));
