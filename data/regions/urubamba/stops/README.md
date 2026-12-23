@@ -83,22 +83,24 @@ built, cut at its doors. A niche opens into the building that lists it.
 A building with a `gable` roof is built as the llaqta's houses are
 (`tools/bake/parts/llaqta-houses.mjs`): `outline` is then its four outer corners,
 the ridge running along the first side; an opening of type `front` leaves
-that side open on a pillar. With `beds`, the `line` of a `terrace` or `retaining`
+that side open on a pillar (`pillar: false`: without one). With `beds`, the `line` of a `terrace` or `retaining`
 wall runs half its thickness inside the edge it holds, which its face meets at the
 head and stands out from towards the foot by `batter`. `level` is that of the ground
 it holds, down to which its back is built. A wall with a `door` is a gate.
 A `fountain` with a `spout` (metres over its floor `y`) has a basin of `size` cut before
 the wall, which stands `wall` m behind `at`; `bearing` is the way the water leaves
 and `run` the length of its groove. A `channel` with a `fall` (metres down at its end) is a
-bay of a race; with `fall` 0 it runs level, without falling water.
+bay of a race; with `fall` 0 it runs level, without falling water. A `pool` is standing water
+in its `outline`, with its surface at `y`.
 
 An opening of type `window` goes through the wall, and so do the `windows` of a free wall. A `hip`
 roof lies on the building's outline, or, over walls that are not a rectangle, on its `rect`. A rock
 with half axes `r` is built as jointed granite: `at`, `turn` (degrees clockwise of +v), `top`, `foot`,
-`lean` (how fast the top rises towards +v), `low` or `slab`. A floor with the surface `rock` is
+`lean` (how fast the top rises towards +v), `low` or `slab`; with `cuts` (`{u, v, y}`, in metres from
+`at` across and along `turn`, `y` over its `foot`) it is one smooth mass with those seats and steps cut out of it. A floor with the surface `rock` is
 worked granite. A building may not share its id with a floor or a wall.
 
-`winay-wayna.json`, `phuyupatamarka.json`, `patallaqta.json`, `sayacmarca.json` and `conchamarca.json` are written by the
+`winay-wayna.json`, `phuyupatamarka.json`, `patallaqta.json`, `sayacmarca.json`, `conchamarca.json` and `chachabamba.json` are written by the
 script of the same name in `tools/stops/` from the traced lines: change them there. `tools/stops/layout.py` lays a site
 out as faces, each at one level (the first named wins where two overlap), and puts one wall on every edge
 where a face stands over its neighbour. It fills in the short stretches that would be left without one, and names any

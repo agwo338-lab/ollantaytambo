@@ -176,7 +176,7 @@ class Layout:
         for f in faces:
             for l in lines(f['poly'].boundary.intersection(ring.buffer(0.09))):
                 for g in self.open:
-                    if l.intersects(g): aprons.append(dict(line=[*l.simplify(0.2).coords], w=1.6, y=f['y'])); l = l.difference(g)
+                    if l.intersects(g): aprons += [dict(line=[*q.simplify(0.2).coords], w=1.6, y=f['y']) for q in lines(l) if q.intersects(g)]; l = l.difference(g)
                 for l in lines(l):
                     if l.length < 0.3: continue
                     up = rise(l, rim, f['y'])
@@ -254,7 +254,7 @@ class Layout:
         r = lambda p: [round(p[0], 2), round(p[1], 2)]
         self.houses.append({**dict(id=id, outline=[r(p) for p in c], floor=floor, height=height, thick=0.65, batter=3, roof=dict(type='gable', pitch=pitch, eave=0.45, thatch='ichu'), openings=[{**o, 'at': r(o['at'])} for o in op], stone='coursed', evidence='inferred', source=source, ref=ref), **more})
 
-    def write(self, out, head, water=(), rocks=(), roads=(), ends=(), fade=40, grain=None):
+    def write(self, out, head, water=(), rocks=(), roads=(), ends=(), fade=40, grain=None, open_too=()):
         """The plan, `head` first; what is said of it on the way out: how much of the site no face covers, and how far it stands from the hillside."""
         faces, walls, houses, aprons, rim = self.faces, self.walls, self.houses, self.aprons, self.outside()
         r2 = lambda ps: [[round(x, 2), round(y, 2)] for x, y in list(ps)[:-1]]
@@ -272,6 +272,7 @@ class Layout:
             disc = spots[k].buffer(10)
             if disc.intersection(left).area < 15: break
             clear.append([round(spots[k].x), round(spots[k].y), 10]); left = left.difference(disc); heapq.heappush(heap, (-area, k))
+        clear += [list(c) for c in open_too]  # (small works apart from the rest, a cleared field)
         ids = {f['id'] for f in floors} | {w['id'] for w in walls}
         for h in houses: assert h['id'] not in ids, f"{h['id']}: a house and a floor or wall share an id"
         plan = {**head, 'model': dict(floor=self.datum, beds=dict(aprons=aprons, bays=bays, fade=fade), roofs=[], open=clear, **({'grain': grain} if grain else {}), **({'ends': list(ends)} if ends else {})),

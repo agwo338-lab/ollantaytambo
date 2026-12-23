@@ -75,6 +75,7 @@ for (const file of args) {
   }
   for (const w of plan.water ?? []) {
     if (w.line) s.push(`<path d="${path(w.line, false)}" fill="none" stroke="#2a8fd0" stroke-width="${Math.max(1.5, w.width * S)}"${DASH[w.evidence]}/>`);
+    else if (w.outline) s.push(`<path d="${path(w.outline, true)}" fill="#8cc8ee" stroke="#2a8fd0"/>`);
     else {
       const [px, py] = X(w.at).split(',').map(Number);
       s.push(`<rect x="${px - (w.size[0] * S) / 2}" y="${py - (w.size[1] * S) / 2}" width="${w.size[0] * S}" height="${w.size[1] * S}" fill="#8cc8ee" stroke="#2a8fd0"/>`);

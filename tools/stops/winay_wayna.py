@@ -122,6 +122,7 @@ for a, b in zip(low, low[1:]):
 
 site.settle()
 site.open.append(Point(0.2, 75.0).buffer(1.5))  # where the way comes in
+VALLEY = (51.4, -51.55); site.open.append(Point(*VALLEY).buffer(1.2))  # where the road up from Chachabamba comes in
 site.banks(tread)
 site.hold()
 
@@ -156,4 +157,5 @@ for w in water:
 site.write(OUT, dict(id='winay-wayna', name='Wiñay Wayna', frame='machu-picchu', origin=dict(lat=-13.192952, lon=-72.536558, bearing=0, datum=DATUM),
     about='Terraced settlement on a spur above the Urubamba, the last large stop before Intipunku: a bowl of curved terraces, an upper group behind a gateway, a long stair with ten baths, and a lower group of gabled houses in stepped rows with a lookout at its end. Written by tools/stops/winay_wayna.py: the lines from OpenStreetMap (ODbL), what stood on them from Fejos (1944), the steps between platforms from photographs; levels inferred. Local v is north.',
     inUse='May 1520: in use; a station on the road to Machu Picchu with many baths (inferred; Fejos reports Cuzco Plain ware on the surface).'), water=water,
-    roads=[dict(id='way', line=[[1, 83], [-0.1, 77.5], [0.2, 74.9]], width=1.6, surface='paved', y1=61.2, evidence='sourced', source='osm', ref='Way 847023886: the path from the trail')])
+    roads=[dict(id='way', line=[[1, 83], [-0.1, 77.5], [0.2, 74.9]], width=1.6, surface='paved', y1=61.2, evidence='sourced', source='osm', ref='Way 847023886: the path from the trail')],
+    ends=[dict(road='chachabamba', at=list(VALLEY), y=23.6)])

@@ -568,12 +568,12 @@ history), **dropped**.
 | TS4 | Roofs at Runkurakay, Phuyupatamarka and Sayacmarca | trail-stops | open | None recorded; hipped or ringed thatch chosen. Sayacmarca: gables on two houses only; Fejos (p. 29) thought the semicircular building probably roofed |
 | TS5 | A measured plan of Wiñay Wayna | trail-stops | open | Fejos Fig. 13 is a small-scale sketch. The model (12-23) follows OpenStreetMap's walls and building outlines; levels, the terraces between the traced ones and the rooms are inferred |
 | TS6 | Plans of Salapunku, Paucarcancha, Wayllabamba and Qoriwayrachina | trail-stops | open | None found; Kendall and the Machu Picchu programme unread for them |
-| TS7 | Chachabamba: doors or windows in the survey's breaks; rooms 1, 2 and 12; the circles of sector B | trail-stops | open | Read from the plan figure only |
+| TS7 | Chachabamba: doors or windows in the survey's breaks; rooms 1, 2 and 12; the circles of sector B | trail-stops | partial | Built (12-23) from the survey plan, Fejos pp. 37-41 and Pls. 32-44: the breaks in the back walls are windows; circle 3 taken as Fejos's cistern. Open: rooms 1, 2, 12 (low hip roofs), circle 4, all levels, the roof over the boulder |
 | TS8 | Is the round structure by the river at Patallaqta Pulpituyoq | trail-stops | open | Unsourced identification; built as such, with the level of its floor and wall from photographs |
 | TS9 | Position, orientation and levels of Sayacmarca and Conchamarca | trail-stops | open | Built from Fejos's Figs. 9 and 14 (12-23). Sayacmarca: bearing 105, about 15 degrees; origin moved 10 m along the spur, good to about 15 m. Conchamarca: moved 14 m south-west of OSM's point, where the model's slope fits the plan. All levels inferred, and the line of the stair up to Sayacmarca |
 | TS10 | Which ridge sites were occupied in May 1520 | trail-stops | open | No excavated dates seen; taken as in use |
 | TS11 | Plan of Choqesuysuy from the georeferenced survey in Bastante 2020 vol. II | trail-stops | open | Not yet traced or designed |
-| TS12 | How the model's traveller reaches Chachabamba and Choqesuysuy | trail-stops | open | No built road; the survey shows the valley-floor road at both |
+| TS12 | How the model's traveller reaches Chachabamba and Choqesuysuy | trail-stops | partial | Chachabamba: the road down from Wiñay Wayna is built on OSM's path (12-23); where it entered Wiñay Wayna is inferred. Not built: the valley-floor road (survey), the bridge at Km 104, the way up the quebrada to Sayacmarca (Fejos p. 37) |
 
 ## The map
 

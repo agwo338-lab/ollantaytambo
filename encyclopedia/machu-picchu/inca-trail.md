@@ -115,7 +115,7 @@ Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
 spanned it, its length and its height are inferences, and so is the short
 way on from it along the right bank.[^piaishm2]
 
-Six of the stops along the trail are built: Patallaqta, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka and Wiñay Wayna. Of Runkurakay, Fejos's plan
+Seven of the stops along the trail are built: Patallaqta, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna and Chachabamba. Of Runkurakay, Fejos's plan
 shows a round building some 20 m across with a single narrow entrance, five
 rooms about a round court, niches in the rooms, and a rectangular house
 to the south-east.[^fejosr] The model follows that plan, set on
@@ -177,6 +177,19 @@ line of the present trail crosses the terraces instead. A round
 building on a rock near the river is taken to be the one called Pulpituyoq, an
 identification for which no source has been found.
 
+Chachabamba stands on the valley floor, on the left bank of the Urubamba. A granite
+boulder at its river side is cut with two broad seats and four small steps, and carries
+a small building of two fitted courses under field stone. Behind it lie two plazas, the second 1.5 m
+above the first, with a double gabled building between them whose rooms open one to each plaza, and at the
+four corners of the site fourteen baths, seven on either side.[^fejosch] The model follows the plan
+the excavators surveyed.[^chacha] Its levels are inferred from the contours of that plan,
+from Fejos's text and from photographs. The channels run from a round cistern above the
+road, as Fejos supposed; their lines between the cistern and the baths are partly
+inferred. The roof over the boulder is an inference from the pier in its rear wall, which Fejos took for the support of a
+beam. The rough rooms behind the plazas, which he thought were perhaps stores, are given low hipped
+roofs. The road up to Wiñay Wayna follows the path walked today; how it entered the lower
+houses there is not known.
+
 The tunnel below Phuyupatamarka passes through a buttress of granite with
 the slopes Fejos measured: a stair of 37.5° in its western half and a
 ramp of 8.5° in its eastern. Its height, 2.6 m, and the shape of the
@@ -206,6 +219,8 @@ Values and their sources are listed in the
 [^fejos33]: Fejos (1944), pp. 33, 49, 56, Fig. 2.
 [^fejosp]: Fejos (1944), pp. 20–28, Figs. 3–8.
 [^fejosc]: Fejos (1944), p. 52, Fig. 14. The figure calls the place "Small Ruins 200 Meters North of Sayac Marka".
+[^fejosch]: Fejos (1944), pp. 37–41, Fig. 11, Pls. 32–44.
+[^chacha]: Bastante, José M.; Sieczkowska, Dominika; Deza, Alexander (2020). "Investigaciones en el monumento arqueológico Chachabamba". In Astete and Bastante (eds.), vol. II, pp. 289–304, Fig. 2.
 [^fejosr]: Fejos (1944), pp. 53–55, Fig. 15.
 [^fejoss]: Fejos (1944), pp. 29–33, Fig. 9, Pls. 15–20.
 [^fejosw]: Fejos (1944), pp. 49–51, Fig. 13.

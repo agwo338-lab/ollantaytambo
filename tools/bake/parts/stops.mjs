@@ -166,6 +166,10 @@ const inOutline = (ring, [u, v]) => { let k = false; for (let i = 0, j = ring.le
 /** Bare granite in the open: grey, with paler and darker patches of lichen. */
 const bare = (x, y, z) => scale3(WA.granite, 0.72 + 0.34 * noise(x * 0.7, z * 0.7 + y * 0.6, 61) + 0.22 * (noise(x * 3.3, z * 3.3 + y * 2, 62) - 0.5));
 
+// Granite worked smooth and rained on since: even, streaked down its sides.
+const SMOOTHED = mix3(WA.granite, Array(3).fill(WA.granite.reduce((a, b) => a + b) / 3), 0.5);
+const smoothed = (x, y, z) => { const run = noise(x * 1.9, z * 1.9 + y * 0.15, 65), spot = noise(x * 0.6, z * 0.6 + y * 0.5, 64); return scale3(SMOOTHED, 1.08 - 0.42 * Math.max(0, run - 0.45) - 0.3 * Math.max(0, spot - 0.4)); };
+
 function buildStop(stop, M) {
   const { P, Y } = stop, rand = random(9001 + stop.id.length * 131), X = (p) => { const q = P(p); return [q.x, q.z]; };
   const key = (id, label, evidence, source, ref, extra = {}) => ({ key: `stop:${stop.id}:${id}`, label: `${stop.name}: ${label}`, kind: 'part', evidence, source, ref, article: ARTICLE, ...extra });
@@ -291,13 +295,23 @@ function buildStop(stop, M) {
     for (const s of [1, -1]) for (let v = 0.04; v < l - 0.15;) { const e = Math.min(l, v + 0.35 + 0.35 * rand()); M.stones.add(stone(F, s > 0 ? [h, h + 0.24 + 0.08 * rand()] : [-h - 0.24 - 0.08 * rand(), -h], [y - 0.1, y + 0.13 + 0.06 * rand()], [v, e - 0.01], { j: 0.012, r: 0.02, rand }), cutStone(0.95), K); v = e; }
   }
 
+  // Standing water in a cistern.
+  for (const f of stop.water.filter((q) => q.kind === 'pool')) M.water.add(flat(paved(f.outline.map(X), [], Y + f.y - 0.1, Y + f.y, 0.8), 0.8), WA.water, { ...key(`${f.id}-water`, 'water of the cistern', f.evidence, f.source, f.ref), kind: 'part' });
+
   // --- Rocks: a slab laid flat, or a mass of granite standing up out of the ground, `r` its half axes at the foot ---
   for (const [n, q] of (stop.rocks ?? []).filter((r) => r.r).entries()) {
-    const K = of(q, q.slab ? 'slab' : 'outcrop', { pattern: 'boulder' }), o = P(q.at), t = ((stop.origin.bearing + q.turn) * Math.PI) / 180, [a, b] = q.r, top = Y + q.top, foot = Y + q.foot;
+    const K = of(q, q.slab ? 'slab' : q.cuts ? 'carved boulder' : 'outcrop', { pattern: q.cuts ? 'pecked' : 'boulder' }), o = P(q.at), t = ((stop.origin.bearing + q.turn) * Math.PI) / 180, [a, b] = q.r, top = Y + q.top, foot = Y + q.foot;
     const uv = (x, z) => { const dx = x - o.x, dz = z - o.z; return [dx * Math.cos(t) + dz * Math.sin(t), dx * Math.sin(t) - dz * Math.cos(t)]; };
     const reach = Math.hypot(a, b) + 0.5, big = Math.max(a, b) > 4, grain = weathered(q.low || q.slab ? 0.05 : 0.13, 51 + n), tall = top - foot;
     const joints = q.low || q.slab ? () => 0 : jointed({ dir: 0.4 + n * 0.7, size: big ? [4.2, 3.3, 2.7] : [2.3, 1.9, 1.7], tilt: [0.35, -0.25], step: big ? 0.42 : 0.2, open: [0.1, 0.2], arris: 0.3, seed: 90 + n });
     const field = (x, y, z) => {
+      if (q.cuts) {
+        // One smooth mass, its sides nearly upright, its top rising to the back (`lean`); steps and seats cut out of it, level and upright.
+        const [u, v] = uv(x, z), h = (y - foot) / tall, e = (Math.abs(u / a) ** 3.4 + Math.abs(v / b) ** 3.4) ** (1 / 3.4);
+        let f = smax((e - 1 + 0.05 * h * h) * Math.min(a, b) * 0.9, (y - top - (q.lean ?? 0) * v) * 0.95, 0.45) + grain(x, y, z) * 0.3;
+        for (const c of q.cuts) f = Math.max(f, -Math.max(c.u[0] - u, u - c.u[1], c.v[0] - v, v - c.v[1], foot + c.y - y));
+        return f;
+      }
       const [u, v] = uv(x, z), e = q.low ? Math.hypot(u / a, v / b) : (Math.abs(u / a) ** 3 + Math.abs(v / b) ** 3) ** (1 / 3), k = Math.max(0, (y - foot) / tall);
       if (q.low) return y - (top - (top - foot) * Math.min(1.5, e) ** 2.4) + grain(x, y, z);
       if (q.slab) return smax(smax(Math.abs(u) - a, Math.abs(v) - b, 0.12), Math.abs(y - (top + foot) / 2) - tall / 2, 0.08) + grain(x, y, z) * 0.6;
@@ -307,8 +321,8 @@ function buildStop(stop, M) {
       if (q.seats) f = Math.max(f, -smax(smax(a * 0.62 - Math.abs(u), Math.abs(v + 0.4) - 0.75, 0.03), foot + 0.8 + q.seats - y, 0.03));
       return f + joints(x, y, z) + grain(x, y, z);
     };
-    const g = rockMesh({ box: { x0: o.x - reach, x1: o.x + reach, z0: o.z - reach, z1: o.z + reach, y0: foot, y1: top + (q.lean ?? 0) * b + 1 }, cell: q.slab ? 0.14 : big ? 0.45 : 0.26, field });
-    if (g) M.stones.add(g, bare, K);
+    const g = rockMesh({ box: { x0: o.x - reach, x1: o.x + reach, z0: o.z - reach, z1: o.z + reach, y0: foot, y1: top + (q.lean ?? 0) * b + 1 }, cell: q.slab || q.cuts ? 0.14 : big ? 0.45 : 0.26, field });
+    if (g) M.stones.add(g, q.cuts ? smoothed : bare, K);
   }
 
   // --- Floors ---
@@ -352,7 +366,7 @@ function buildStop(stop, M) {
     let e = { x: (q.x - o.x) / l, z: (q.z - o.z) / l }, d = { x: -e.z, z: e.x };
     if ((to.x - o.x) * d.x + (to.z - o.z) * d.z < 0) { o = q; e = { x: -e.x, z: -e.z }; d = { x: -e.z, z: e.x }; }
     const L = l, depth = (to.x - o.x) * d.x + (to.z - o.z) * d.z, t = b.thick, run = L - 2 * t, lo = (p) => { const w = P(p), x = w.x - o.x, z = w.z - o.z; return { u: x * e.x + z * e.z, v: x * d.x + z * d.z }; };
-    const at = { front: [], back: [], ends: [[], []] }, doors = { front: [], back: [], ends: [[], []] }, open = [];
+    const at = { front: [], back: [], ends: [[], []] }, doors = { front: [], back: [], ends: [[], []] }, open = [], bare = [];
     const niches = { back: 0, ends: [0, 0] };
     for (const p of b.openings) {
       const { u, v } = lo(p.at), w = [['back', v], ['front', depth - v], ['end0', u], ['end1', L - u]].sort((x, y) => x[1] - y[1])[0][0];
@@ -360,11 +374,11 @@ function buildStop(stop, M) {
       if (p.type === 'window') put(at, { at: long ? u - t : v, bottom: p.sill, width: p.width, height: p.height });
       else if (p.type === 'door') put(doors, { ...DOOR, width: p.width, topWidth: DOOR.topWidth + p.width - DOOR.width, height: p.height, at: (long ? u : v) - t });
       else if (p.type === 'niche') { if (w.startsWith('end')) niches.ends[+w.at(-1)]++; }
-      else if (p.type === 'front') open.push(w);
+      else if (p.type === 'front') { open.push(w); if (p.pillar === false) bare.push(w); }
     }
     const walls = of(b, 'house', { kind: 'building', pattern: 'house' }), pitch = (b.roof.pitch * Math.PI) / 180, floor = Y + b.floor, eave = b.height;
     const fit = { open, backNiches: at.back.length ? 0 : Math.max(1, Math.floor(run / 1.6)), endNiches: niches.ends, frontNiches: !open.length && !at.front.length, gablePegs: true, legs: false, endDoors: doors.ends, windows: at, noEnds: [],
-      pillars: open.map((w) => ({ side: w, at: run / 2, size: 0.6 })) };
+      pillars: open.filter((w) => !bare.includes(w)).map((w) => ({ side: w, at: run / 2, size: 0.6 })) };
     const room = (c, n) => {
       if (Math.abs(n.y) > 0.7) return null;
       const x = c.x - o.x, z = c.z - o.z, u = x * e.x + z * e.z, v = x * d.x + z * d.z, h = Math.hypot(n.x, n.z) || 1, a = (n.x * e.x + n.z * e.z) / h, w = (n.x * d.x + n.z * d.z) / h;

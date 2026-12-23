@@ -261,7 +261,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   // Its tunnel, between the two stretches that end at its mouths; on v1 the trail breaks off there.
   if (v2) for (const f of mine.filter((g) => g.attr('structure') === 'tunnel')) specs.push({ name: f.id, points: dense(f), hw: RD.tunnel.width / 2 + 0.25, gmax: 1, passes: 0, tunnel: true, paved: () => true });
   // Its branches, each from the edge of the road it leaves.
-  for (const f of mine.filter((g) => ['trail-upper', 'winay-wayna', 'sayacmarca-stair'].includes(g.id))) runs(dense(f), keepNear).forEach((pts, i) => specs.push({ name: `${f.id}${i}`, points: pts, ...trailSpec }));
+  for (const f of mine.filter((g) => ['trail-upper', 'winay-wayna', 'sayacmarca-stair', 'chachabamba'].includes(g.id))) runs(dense(f), keepNear).forEach((pts, i) => specs.push({ name: `${f.id}${i}`, points: pts, ...trailSpec }));
   // The ways of the stops beside the trail (`v2.ways`, ../stops.mjs), as laid.
   for (const w of v2?.ways ?? []) specs.push({ name: w.name, points: densify(w.points.map((p) => ({ ...p, key: w.key }))), hw: w.hw, gmax: RD.gradient.trail, passes: 4, paved: () => true, y0: w.y0, y1: w.y1 });
   const bridge = mine.find((f) => f.id === 'inca-bridge');
@@ -308,7 +308,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   const n = t.n;
   const dbox = box(DRAPE_IN);
   const canopy = (x, z) => { let k = 0; for (const dx of [-10, 0, 10]) for (const dz of [-10, 0, 10]) if (t.classAt(x + dx, z + dz) === COVER.FOREST) k++; return k / 9; };
-  const lines = mine.filter((f) => (f.id.startsWith('trail-') || f.id === 'winay-wayna' || f.id === 'sayacmarca-stair') && f.attr('structure') !== 'tunnel').flatMap((f) => runs(dense(f), (p) => !inBox(dbox, p.x, p.z), 2)
+  const lines = mine.filter((f) => (f.id.startsWith('trail-') || ['winay-wayna', 'sayacmarca-stair', 'chachabamba'].includes(f.id)) && f.attr('structure') !== 'tunnel').flatMap((f) => runs(dense(f), (p) => !inBox(dbox, p.x, p.z), 2)
     .map((points) => ({ points, hw: RD.width.trail / 2, verge: RD.verge, entry: f.key, tread: f.attr('surface') === 'paved' ? GRANITE : EARTH })));
   const D = drape({
     lines: lines.map((l) => ({ ...l, entry: { key: l.entry } })),
