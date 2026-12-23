@@ -146,12 +146,13 @@ function edgeLevel(nat, p, tile, hw) {
  * its bridges.
  * @param ground (x, z) → the drawn mesh's height
  * @param tiles the tiles ({ x0, x1, z0, z1 }) a road may end at the edge of
+ * @param gates, ways where roads end at a stop's own, and the ways of the stops (../stops.mjs, stopEnds, stopWays)
  * @returns { plan, nat, parts, lines } — lines: the features drawn, for the draped strip
  */
-export function benchRoads({ ground, LOD, name, tiles = [], planOnly = false }) {
+export function benchRoads({ ground, LOD, name, tiles = [], gates = [], ways = [], planOnly = false }) {
   const F = loadFeatures().byKind('path').filter((f) => [ROAD_LAYER, 'inca-bridges'].includes(f.layer)), byKey = new Map(F.map((f) => [f.key, f]));
   const spans = F.filter((f) => f.attr('structure') === 'bridge'), lines = F.filter((f) => !f.attr('structure'));
-  const entry = roadEntries(byKey);
+  const entry = roadEntries(byKey, new Map(ways.map((w) => [w.key, { ...w, attr: () => undefined }])));
   // Sections that follow on from one another make one road.
   const chains = [];
   for (const f of lines) {
@@ -174,16 +175,17 @@ export function benchRoads({ ground, LOD, name, tiles = [], planOnly = false }) 
     return [f.key, f.attr('bridge') === 'suspension' ? y : [Math.max(...y), Math.max(...y)]];
   }));
   const endLevel = (p) => {
+    for (const g of gates) for (const e of g.ends) if (Math.hypot(p.x - e.x, p.z - e.z) < 0.1) return e.y;
     for (const b of spans) for (const e of [0, 1]) { const q = e ? b.points.at(-1) : b.points[0]; if (Math.hypot(p.x - q.x, p.z - q.z) < 6) return decks.get(b.key)[e] - 0.02; }
     for (const t of tiles) if (Math.min(Math.abs(p.x - t.x0), Math.abs(p.x - t.x1), Math.abs(p.z - t.z0), Math.abs(p.z - t.z1)) < 3) return edgeLevel(ground, p, t, RD.width.trail / 2);
     return null;
   };
   // Where a line crosses a watercourse of the map, without a bridge.
   const file = `${SITE_DATA}/osm/waterways.json`;
-  const ways = (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).ways : []).map((w) => w.coords.map(([lat, lon]) => lonLatToScene(lon, lat)));
+  const streams = (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).ways : []).map((w) => w.coords.map(([lat, lon]) => lonLatToScene(lon, lat)));
   const crossings = (line) => {
     const out = [];
-    for (let i = 0; i + 1 < line.length; i++) for (const w of ways) for (let k = 0; k + 1 < w.length; k++) {
+    for (let i = 0; i + 1 < line.length; i++) for (const w of streams) for (let k = 0; k + 1 < w.length; k++) {
       const a = line[i], c = w[k], rx = line[i + 1].x - a.x, rz = line[i + 1].z - a.z, sx = w[k + 1].x - c.x, sz = w[k + 1].z - c.z, d = rx * sz - rz * sx;
       if (Math.abs(d) < 1e-9) continue;
       const t = ((c.x - a.x) * sz - (c.z - a.z) * sx) / d, u = ((c.x - a.x) * rz - (c.z - a.z) * rx) / d;
@@ -197,6 +199,7 @@ export function benchRoads({ ground, LOD, name, tiles = [], planOnly = false }) 
       hw: (c[0].attr('width') ?? (c[0].id.startsWith('left-bank') || c[0].id.startsWith('town-') ? RD.bench.width : RD.width.trail)) / 2, gmax: RD.gradient.trail, bench: true, dip: RD.causeway.dip,
       streams: crossings(points), y0: endLevel, y1: endLevel, paved: paving(byKey) }));
   });
+  for (const w of ways) specs.push({ name: w.name, points: densify(w.points.map((p) => ({ ...p, key: w.key }))), hw: w.hw, gmax: RD.gradient.trail, passes: 4, bench: true, dip: RD.causeway.dip, streams: [], paved: () => true, y0: w.y0, y1: w.y1 });
   const plan = planRoads({ roads: specs, nat: ground });
   const parts = planOnly ? [] : builtParts(plan, { ground, nat: ground, entry, LOD, name, bridges: spans.map((f) => ({ f, deck: decks.get(f.key) })) });
   return { plan, nat: ground, parts, lines: lines.map((f) => ({ points: f.points, key: f.key, tread: paving(byKey)(f.key) ? GRANITE : EARTH })) };

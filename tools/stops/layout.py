@@ -176,7 +176,7 @@ class Layout:
                 for l in lines(l):
                     if l.length < 0.3: continue
                     up = rise(l, rim, f['y'])
-                    y = f['y'] + (0.35 if f.get('bank') and up > 0.3 else max(-3.4 if f.get('kind') == 'platform' else -2.2, up if up < -0.3 else min(up, 1.2) if up > 0.5 else -0.3))
+                    y = f['y'] + (min(up, -f['drop']) if f.get('drop') else 0.35 if f.get('bank') and up > 0.3 else max(-3.4 if f.get('kind') == 'platform' else -2.2, up if up < -0.3 else min(up, 1.2) if up > 0.5 else -0.3))
                     aprons.append(dict(line=[*l.simplify(0.2).coords], w=1.5, y=y)); edges.append((f, l))
         # (The ground beside an edge is drawn down by the lower edges next to it, so every outer edge has its wall.)
         for f, l in edges:
@@ -210,7 +210,7 @@ class Layout:
         r = lambda p: [round(p[0], 2), round(p[1], 2)]
         self.houses.append({**dict(id=id, outline=[r(p) for p in c], floor=floor, height=height, thick=0.65, batter=3, roof=dict(type='gable', pitch=pitch, eave=0.45, thatch='ichu'), openings=[{**o, 'at': r(o['at'])} for o in op], stone='coursed', evidence='inferred', source=source, ref=ref), **more})
 
-    def write(self, out, head, water=(), rocks=(), roads=(), ends=(), fade=40):
+    def write(self, out, head, water=(), rocks=(), roads=(), ends=(), fade=40, grain=None):
         """The plan, `head` first; what is said of it on the way out: how much of the site no face covers, and how far it stands from the hillside."""
         faces, walls, houses, aprons, rim = self.faces, self.walls, self.houses, self.aprons, self.outside()
         r2 = lambda ps: [[round(x, 2), round(y, 2)] for x, y in list(ps)[:-1]]
@@ -226,7 +226,7 @@ class Layout:
             clear.append([round(best.x), round(best.y), 10]); left = left.difference(disc)
         ids = {f['id'] for f in floors} | {w['id'] for w in walls}
         for h in houses: assert h['id'] not in ids, f"{h['id']}: a house and a floor or wall share an id"
-        plan = {**head, 'model': dict(floor=self.datum, beds=dict(aprons=aprons, bays=bays, fade=fade), roofs=[], open=clear, **({'ends': list(ends)} if ends else {})),
+        plan = {**head, 'model': dict(floor=self.datum, beds=dict(aprons=aprons, bays=bays, fade=fade), roofs=[], open=clear, **({'grain': grain} if grain else {}), **({'ends': list(ends)} if ends else {})),
             'buildings': houses, 'walls': walls, 'stairs': self.stairs, 'floors': floors, 'water': list(water), 'rocks': list(rocks), 'roads': list(roads)}
         R = lambda x: {k: R(v) for k, v in x.items()} if isinstance(x, dict) else [R(v) for v in x] if isinstance(x, (list, tuple)) else round(x, 2) if isinstance(x, float) else x
         J = lambda e: json.dumps(e if isinstance(e, dict) and 'lat' in e else R(e), ensure_ascii=False)

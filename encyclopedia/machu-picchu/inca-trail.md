@@ -115,7 +115,7 @@ Urubamba is crossed by a suspension bridge of a single span of 38 m; that ropes
 spanned it, its length and its height are inferences, and so is the short
 way on from it along the right bank.[^piaishm2]
 
-Three of the stops along the trail are built: Runkurakay, Phuyupatamarka and Wiñay Wayna. Of Runkurakay, Fejos's plan
+Four of the stops along the trail are built: Patallaqta, Runkurakay, Phuyupatamarka and Wiñay Wayna. Of Runkurakay, Fejos's plan
 shows a round building some 20 m across with a single narrow entrance, five
 rooms about a round court, niches in the rooms, and a rectangular house
 to the south-east.[^fejosr] The model follows that plan, set on
@@ -150,6 +150,18 @@ their thatched roofs are inferred from Fejos's description and from photographs 
 gables. The baths follow the pattern of the fountains at Machu
 Picchu, as their own form is not published. Five more baths and about half of the buildings he
 counted are not placed.
+
+Patallaqta stands at the mouth of the Kusichaka. No measured plan of it is openly
+available. The model takes the outlines of 31 houses, of two rooms by the river and of the two walls
+along it from OpenStreetMap,[^osmp] and the rest from photographs taken across the
+river:[^pata] terraces around the spur, one straight stair through them, a
+sloping field below with low walls and boulders, a second block of houses behind a high wall and
+a third to the north. The terraces follow the contours of the elevation model, each 2.8 m above
+the next. The seventeen houses of the two outer blocks, the short stairs between the rows and all the thatched
+gables are inferred. The road from Km 88 runs on the strip between the two river walls; the traced
+line of the present trail crosses the terraces instead. A round
+building on a rock near the river is taken to be the one called Pulpituyoq, an
+identification for which no source has been found.
 
 The tunnel below Phuyupatamarka passes through a buttress of granite with
 the slopes Fejos measured: a stair of 37.5° in its western half and a
@@ -189,4 +201,6 @@ Values and their sources are listed in the
 [^wright]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2020 [2000]). "Machu Picchu, maravilla de la ingeniería civil". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 335–337.
 [^sector]: Astete and Bastante (eds.) (2020), vol. II, p. 238 (sectors of the 2017 season).
 [^garcilaso]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*, book II, chapter 4. Lisbon.
+[^osmp]: OpenStreetMap contributors. Way 157865854 (Patallaqta) and the buildings and walls about it, retrieved 23 December 2026; licensed under the Open Database License 1.0.
+[^pata]: Dyan, Emmanuel. "Patallacta, Inca Trail (First Day), Peru". Photograph. Flickr, CC BY 2.0. https://www.flickr.com/photos/17616316@N00/4288286697/; Hayes, John. "Inca Trail Patallacta 1". Photograph. Flickr, CC BY 2.0. https://www.flickr.com/photos/21822583@N08/15548006764/
 [^osm]: OpenStreetMap contributors. Route relation 15703494 "Camino Inca a Machu Picchu", ways 96021921 (road to the Inca bridge), 42871036 (Huayna Picchu stair) and 614955542 (Intipunku), retrieved 11 December 2026; licensed under the Open Database License 1.0.

@@ -46,7 +46,7 @@ export const PLACES = [
   P('Pisac', -13.421, -71.8505, 250),
   P('Chinchero', -13.4098, -72.0439, 300),
   P('Saqsaywaman', -13.5078, -71.9822, 900),
-  P('Patallaqta', -13.2314, -72.4314, 900),
+  P('Patallaqta', -13.2314, -72.4252, 900),
   P('Wiñay Wayna', -13.1928, -72.5364, 1800),
   P('Phuyupatamarka', -13.2068, -72.5302, 1800),
   P('Sayaqmarka', -13.228, -72.517, 1800),

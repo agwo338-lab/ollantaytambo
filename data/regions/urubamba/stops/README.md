@@ -25,6 +25,9 @@ The datum is chosen to fit the model's ground, which differs from the true
 altitude by up to tens of metres. Levels within a plan are relative: anchor
 the plan to the model at its origin and keep the differences.
 
+A stop whose `frame` is `urubamba` is built by the region's own bake (`tools/bake/corridor.mjs`): the 45 m cells its
+ground reaches are drawn at 2.25 m, and the viewer loads what stands there within 3 km of it.
+
 ## Items
 
 Every item has `id`, `evidence` (`measured`, `sourced`, `inferred`,
@@ -63,6 +66,8 @@ otherwise; `width` is at the sill.
   floor about it; along each of the `aprons` (`{line, w, y}`, just outside
   the outer walls) it takes the level `y`; from there to `fade` m away it goes
   over into the hillside.
+- `grain`: metres; for a stop that covers a whole hillside (Patallaqta), the size of its floors' triangles.
+  Its sun textures are coarser too.
 - `ring`: one roof bent round over the rooms of a round building: `outer` and
   `inner` radius of the walls' faces, `head` (the walls' top) and `sector`,
   two points between whose directions, clockwise, it runs.
@@ -93,8 +98,8 @@ with half axes `r` is built as jointed granite: `at`, `turn` (degrees clockwise 
 `lean` (how fast the top rises towards +v), `low` or `slab`. A floor with the surface `rock` is
 worked granite. A building may not share its id with a floor or a wall.
 
-`winay-wayna.json` and `phuyupatamarka.json` are written by `tools/stops/winay_wayna.py` and
-`phuyupatamarka.py` from the traced lines: change them there. `tools/stops/layout.py` lays a site
+`winay-wayna.json`, `phuyupatamarka.json` and `patallaqta.json` are written by `tools/stops/winay_wayna.py`,
+`phuyupatamarka.py` and `patallaqta.py` from the traced lines: change them there. `tools/stops/layout.py` lays a site
 out as faces, each at one level (the first named wins where two overlap), and puts one wall on every edge
 where a face stands over its neighbour. Each script takes the model's ground as a grid
 (`ground.mjs --grid`).

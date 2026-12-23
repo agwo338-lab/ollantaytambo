@@ -17,6 +17,10 @@
 // - The hole cells themselves are traced as occluders only, so the corridor
 //   next to a tile is shaded and sky-lit as if the tile's ground were there.
 //   The members are not relit: their tiles keep the light of their own bakes.
+// - Stops of the Inca Trail that lie here (./stops.mjs; the plans whose frame
+//   is the region): the cells their ground reaches are drawn finer, as a part
+//   of their own that meets the grid along whole cells, and what stands on
+//   them is the group `town`, streamed by the distance from it.
 
 import * as THREE from 'three';
 import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITE_DATA, SITES } from '../../src/shared/config.js';
@@ -25,10 +29,14 @@ import { COVER_RULES, ROADS, values } from '../../src/shared/params/index.js';
 import { groundImages } from './groundImages.mjs';
 import { drape, gridLocator } from './drape.mjs';
 import { benchRoads } from './parts/inca-roads.mjs';
+import { stopParts } from './parts/stops.mjs';
+import { groundCover } from './parts/terrain.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
 import { border, memberEdge, readHeights, zip } from './region.mjs';
+import { loadStops, stopEnds, stopGround, stopWays } from './stops.mjs';
 
 const SKIRT = 20; // m below the seam
+const FINE = 20; // parts of a cell's side where a stop's ground is drawn (2.25 m)
 // The members' rules the region's transition chooses between: the dry
 // valley's east of it, the cloud forest's west of it.
 const DRY = values(COVER_RULES.ollantaytambo), FOREST = values(COVER_RULES['machu-picchu']);
@@ -40,7 +48,10 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   const box = regionBox(SITE);
   if (X0 !== box.x0 || Z0 !== box.z0 || X0 + (nx - 1) * s !== box.x1) throw new Error(`${SITE.id}: heightmap does not match the region's box; run fetch-dem`);
   const hf = new HeightField(heights, meta);
-  if (only === 'ground') return { nat: (x, z) => hf.heightAt(x, z) };
+  // The ground with the stops' on it.
+  const stops = loadStops(), beds = stops.map((q) => stopGround(q, (x, z) => hf.heightAt(x, z)));
+  const lift = (x, z) => { let y = 0; for (const b of beds) y += b.lift(x, z); return y; }, groundAt = (x, z) => hf.heightAt(x, z) + lift(x, z);
+  if (only === 'ground') return { nat: groundAt };
   const vid = (c, r) => r * nx + c;
 
   // Normals of the whole grid, holes included, so the rim matches what the
@@ -104,6 +115,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   // Within seamBlend of a member's tile the corridor's colour fades into the
   // member's own (its land cover by its rules on its 10 m grid, as its
   // terrain draws it), so that the two meet without a step.
+  const classAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
   const albedoAt = (x, z) => {
     let a = sample(lc.albedo, x, z);
     for (const m of members) {
@@ -136,6 +148,13 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   }
   const inHole = (c, r) => holes.findIndex((h) => c >= h.c0 && c < h.c1 && r >= h.r0 && r < h.r1);
 
+  // The cells a stop's ground reaches (2), and those beside them (1), which join the fine to the coarse.
+  const fine = new Uint8Array(nx * nz);
+  for (const b of beds) for (let r = Math.floor((b.box.z0 - Z0) / s); r <= (b.box.z1 - Z0) / s; r++) for (let c = Math.floor((b.box.x0 - X0) / s); c <= (b.box.x1 - X0) / s; c++) {
+    for (let j = 0; j <= FINE && fine[vid(c, r)] < 2; j++) for (let i = 0; i <= FINE; i++) if (Math.abs(lift(X0 + (c + i / FINE) * s, Z0 + (r + j / FINE) * s)) > 1e-3) { fine[vid(c, r)] = 2; break; }
+  }
+  for (let r = 1; r < nz - 1; r++) for (let c = 1; c < nx - 1; c++) if (!fine[vid(c, r)] && [vid(c - 1, r), vid(c + 1, r), vid(c, r - 1), vid(c, r + 1)].some((i) => fine[i] === 2)) fine[vid(c, r)] = 1;
+
   // Main part: the grid outside the holes, then the rings' inner vertices.
   const keep = new Int32Array(nx * nz).fill(-1);
   const pos = [], nor = [], alb = [], index = [];
@@ -150,7 +169,8 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   };
   for (let r = 0; r < nz - 1; r++) {
     for (let c = 0; c < nx - 1; c++) {
-      if (inHole(c, r) >= 0) continue;
+      if (inHole(c, r) >= 0) { if (fine[vid(c, r)]) throw new Error(`${SITE.id}: a stop's ground reaches a member's tile`); continue; }
+      if (fine[vid(c, r)]) continue;
       const a = gridVertex(c, r), b = gridVertex(c, r + 1), d = gridVertex(c + 1, r), e = gridVertex(c + 1, r + 1);
       index.push(a, b, d, d, b, e);
     }
@@ -171,6 +191,37 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   main.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3));
   main.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
   const mainAlbedo = new Float32Array(alb);
+
+  const patch = beds.length ? finePatch() : null;
+  /** The cells about the stops: { geometry, albedo }. */
+  function finePatch() {
+    const id = new Map(), P = [], N = [], A = [], C = [], I = [], step = s / FINE, ground = { heightAt: groundAt };
+    // On the grid of the parts; the normal the coarse surface's, tilted by what the stop does to it.
+    const vertex = (i, j) => {
+      const k = j * nx * FINE + i;
+      if (!id.has(k)) {
+        const x = X0 + i * step, z = Z0 + j * step, n = normalAt(x, z), e = 1, gx = (lift(x + e, z) - lift(x - e, z)) / (2 * e), gz = (lift(x, z + e) - lift(x, z - e)) / (2 * e);
+        const q = [n[0] / n[1] - gx, 1, n[2] / n[1] - gz], l = Math.hypot(...q);
+        id.set(k, P.length / 3); P.push(x, groundAt(x, z), z); N.push(q[0] / l, 1 / l, q[2] / l); A.push(...albedoAt(x, z)); C.push(...groundCover(ground, x, z, 1 / l, classAt));
+      }
+      return id.get(k);
+    };
+    for (let r = 0; r < nz - 1; r++) for (let c = 0; c < nx - 1; c++) {
+      const kind = fine[vid(c, r)], i0 = c * FINE, j0 = r * FINE;
+      if (kind === 2) for (let j = j0; j < j0 + FINE; j++) for (let i = i0; i < i0 + FINE; i++) { const a = vertex(i, j), b = vertex(i, j + 1), d = vertex(i + 1, j); I.push(a, b, d, d, b, vertex(i + 1, j + 1)); }
+      if (kind !== 1) continue;
+      // A fan from the middle, which lies on the cell's diagonal and so on both its triangles; its sides cut as the neighbour is.
+      const cut = (q) => (fine[q] === 2 ? 1 : FINE), rim = [], R = (n, at) => { for (let t = 0; t < FINE; t += n) rim.push(vertex(...at(t))); };
+      R(cut(vid(c - 1, r)), (t) => [i0, j0 + t]); R(cut(vid(c, r + 1)), (t) => [i0 + t, j0 + FINE]); R(cut(vid(c + 1, r)), (t) => [i0 + FINE, j0 + FINE - t]); R(cut(vid(c, r - 1)), (t) => [i0 + FINE - t, j0]);
+      const m = vertex(i0 + FINE / 2, j0 + FINE / 2);
+      rim.forEach((v, k) => I.push(m, v, rim[(k + 1) % rim.length]));
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
+    return { geometry, albedo: new Float32Array(A), cover: new Float32Array(C) };
+  }
 
   // Skirts: down from each seam, both faces, taking the seam vertex's light.
   const sPos = [], sNor = [], sAlb = [], sIdx = [], from = [];
@@ -263,7 +314,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       return null;
     };
     const clsAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
-    const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? hf.heightAt(x, z); }, LOD, name: 'corridor-road', tiles: edges.map((e) => e.tile), planOnly: only === 'plan' });
+    const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? groundAt(x, z); }, LOD, name: 'corridor-road', tiles: edges.map((e) => e.tile), gates: stopEnds(stops), ways: stopWays(stops), planOnly: only === 'plan' });
     if (only === 'plan' || only === 'roads') return { roads };
     roadParts = roads.parts;
     const D = drape({
@@ -292,9 +343,10 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       collide: false, surface: 'land', footprint: 0, tile: 2000, step, group: 'terrain', copyLight: { part: 'corridor', index: Uint32Array.from(from) } },
     { name: 'corridor-holes', label: SITE.name, evidence: 'measured', geometry: occluder, albedo: new Float32Array(oAlb),
       collide: false, footprint: 0, occluder: true },
-    trailPart, ...roadParts,
+    patch && { name: 'corridor-stops', label: SITE.name, article: SITE.article, evidence: 'measured', ...patch,
+      collide: 'ground', surface: 'soil', footprint: 1, bias: 0.2, sky: 0.5, sunTexture: { texel: 0.5, k: 2 }, tile: 250, step, group: 'terrain', lod: LOD.ground },
+    trailPart, ...roadParts, ...stopParts(stops).map((p) => ({ tile: 60, group: 'town', lod: LOD.town, ...p })),
   ].filter(Boolean);
-  const classAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
-  const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: false };
+  const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: !!patch };
   return { parts, spawn: { x: 0, z: 0, yaw: 0 }, ground };
 }

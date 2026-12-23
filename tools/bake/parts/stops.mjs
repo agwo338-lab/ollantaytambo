@@ -223,7 +223,7 @@ function buildStop(stop, M) {
     // A wall that holds ground up leans back over its foot from the line it is drawn on, which is its face at its head; its back is in the ground.
     const holding = stop.model.beds && holds(w), out = outward(w);
     for (const g of sweptWall({ line: w.line.map(P), closed: w.closed, thick: w.thick, foot: w.own ? w.foot : Array.isArray(w.foot) ? w.foot : w.foot - 0.3, head: w.head, Y: w.Y, y0: holding ? Y + w.head : w.y0 ?? w.Y, out, lean: lean(w.batter), niches: w.niches, ends: w.ends,
-      show: holding ? { side: out, y: Y + (w.level ?? w.head - 0.75) } : null })) M.walls.add(flat(g, holding ? 1.6 : 0.8), granite(41), w.entry);
+      show: holding ? { side: out, y: Y + (w.level ?? w.head - 0.75) } : null })) M.walls.add(flat(g, holding ? (stop.model.grain ? 2.6 : 1.6) : 0.8), granite(41), w.entry);
   }
   for (const { o, a, b, floor, w } of lintels) {
     const l = dist(a.p, b.p), e = [(b.p[0] - a.p[0]) / l, (b.p[1] - a.p[1]) / l], end = (p, k) => P([p[0] + e[0] * k, p[1] + e[1] * k]), y = Y + floor, H = y + o.height, top = Y + (w.own ? floor : 0) + w.head;
@@ -316,7 +316,8 @@ function buildStop(stop, M) {
     if (f.surface === 'rock') { M.stones.add(flat(paved(f.outline.map(X), (f.holes ?? []).map((h) => h.map(X)), Y + f.y - 0.35, Y + f.y, 1.6), 1.6), bare, of(f, f.label ?? 'outcrop, worked level', { pattern: 'boulder' })); continue; }
     if (f.kind === 'platform' && !f.lay) continue; // (the ground itself, levelled: ../stops.mjs)
     const green = f.surface === 'grass', y = Y + f.y;
-    M.ground.add(flat(paved(f.outline.map(X), (f.holes ?? []).map((h) => h.map(X)), y - 0.35, y, stop.model.beds ? 2.4 : 0.9), stop.model.beds ? 2.4 : 0.9), green ? grass : earth, of(f, f.label ?? (f.kind === 'path' ? 'forecourt' : green ? 'terrace' : 'floor'), green ? { pattern: 'sward' } : {}));
+    const edge = stop.model.grain ?? (stop.model.beds ? 2.4 : 0.9);
+    M.ground.add(flat(paved(f.outline.map(X), (f.holes ?? []).map((h) => h.map(X)), y - 0.35, y, edge), edge), green ? grass : earth, of(f, f.label ?? (f.kind === 'path' ? 'forecourt' : green ? 'terrace' : 'floor'), green ? { pattern: 'sward' } : {}));
     if (f.surface !== 'paved') continue;
     const U = f.outline.map((p) => p[0]), V = f.outline.map((p) => p[1]), k = of(f, 'paving', { pattern: 'pecked' });
     k.key += '-stones';
@@ -376,8 +377,8 @@ function buildStop(stop, M) {
       [{ at: put(0, 0), along: d, out: neg(e), t0: 0.1, t1: depth - 0.1 }, shift(doors.ends[0]), at.ends[0].filter((w) => w.bottom < eave)], [{ at: put(L, 0), along: d, out: e, t0: 0.1, t1: depth - 0.1 }, shift(doors.ends[1]), at.ends[1].filter((w) => w.bottom < eave)]]) {
       for (const st of dressedStones({ ...face, lean: Math.tan((DIMS.batter.outer * Math.PI) / 180) }, D, W, `${b.id}|${face.out.x.toFixed(2)}`)) M.col.add('walls', SCENE_FRAME, st.geometry, colour.map((c) => c * st.tone), floor, DRESSED);
     }
-    // The beam an open front's plate and rafters rest on, from wall to pillar to wall.
-    for (const w of open) { const z = w === 'front' ? depth - 0.42 : 0.42, [A, C] = [put(t - 0.2, z), put(L - t + 0.2, z)], y = floor + eave - 0.1; M.col.add('timber', SCENE_FRAME, [pole(new THREE.Vector3(A.x, y, A.z), new THREE.Vector3(C.x, y, C.z), 0.12, 8)], TIMBER, floor, ENTRIES.timber); }
+    // The beam an open front's plate and rafters rest on, from wall to pillar to wall (its height over the floor, as the stones').
+    for (const w of open) { const z = w === 'front' ? depth - 0.42 : 0.42, [A, C] = [put(t - 0.2, z), put(L - t + 0.2, z)], y = eave - 0.1; M.col.add('timber', SCENE_FRAME, [pole(new THREE.Vector3(A.x, y, A.z), new THREE.Vector3(C.x, y, C.z), 0.12, 8)], TIMBER, floor, ENTRIES.timber); }
   }
   for (const b of stop.buildings) if (b.roof?.type === 'hip') {
     // From the corner whose inward side lies to the left of the way along the longest wall, as the roof's frame has it.
@@ -392,24 +393,36 @@ function buildStop(stop, M) {
   }
 }
 
+const FAR = 8192; // m from the scene's origin beyond which single precision (1 mm) is too coarse to build in
+/** The stop about a point near it, and where that point is; as it stands within FAR. */
+function nearby(stop) {
+  const o = stop.P([0, 0]), x = Math.round(o.x), z = Math.round(o.z);
+  if (Math.max(Math.abs(x), Math.abs(z)) < FAR) return { stop, x: 0, z: 0 };
+  return { stop: { ...stop, P: (p) => { const q = stop.P(p); return { x: q.x - x, z: q.z - z }; }, UV: (a, b) => stop.UV(a + x, b + z) }, x, z };
+}
+
 /** The parts of the stops (../stops.mjs, loadStops()): each stop its own, since a shadow texture cannot span two. */
 export function stopParts(stops) {
-  return stops.flatMap((stop) => {
+  return stops.flatMap((scene) => {
+    const { stop, x, z } = nearby(scene);
     const M = { walls: collector(), ground: collector(), stones: collector(), water: collector(), col: new Collector({ heightAt: () => M.level ?? stop.Y }, () => false, () => Infinity) };
     buildStop(stop, M);
     const name = (k) => `stop-${stop.id}-${k}`, common = { article: ARTICLE, evidence: 'inferred' }, built = (k) => M.col.build(k);
     const gable = stop.buildings.some((b) => b.roof?.type === 'gable');
+    // Over a whole hillside the sun textures are coarser, or they outgrow their largest size.
+    const texel = stop.model.grain ? { walls: 0.24, roof: 0.18, heads: 0.16 } : { walls: 0.15, roof: 0.12, heads: 0.1 };
     const thatch = { surface: 'thatch', label: `Thatched roofs of ${stop.name}` };
     const parts = [
       { name: name('ground'), label: `Floors of ${stop.name}`, ...common, ...M.ground.build(), surface: 'earth', collide: 'ground', footprint: 0.12, bias: 0.03, sky: 0.5, smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, sunTexture: { texel: 0.25, k: 2, up: 0.75 } },
-      { name: name('walls'), label: `Walls of ${stop.name}`, ...common, ...M.walls.build(), surface: 'stone', collide: 'solid', footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: 0.15, k: 2, central: true }, smooth: { radius: 3, vertical: 0.4 } },
+      { name: name('walls'), label: `Walls of ${stop.name}`, ...common, ...M.walls.build(), surface: 'stone', collide: 'solid', footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: texel.walls, k: 2, central: true }, smooth: { radius: 3, vertical: 0.4 } },
       { name: name('stones'), label: `Stones of ${stop.name}`, ...common, ...M.stones.build(), surface: 'stone', collide: 'solid', footprint: 0.05, bias: 0.012, sky: 1 },
       { name: name('water'), label: `Water at ${stop.name}`, ...common, ...(stop.water.some((q) => q.spout || q.fall) ? M.water.build() : {}), collide: false, footprint: 0.02, bias: 0.005, sky: 0.5 },
-      { name: name('roof'), ...common, ...thatch, ...built('roofs'), collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12, central: true }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
+      { name: name('roof'), ...common, ...thatch, ...built('roofs'), collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: texel.roof, central: true }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
       { name: name('fringe'), ...common, ...thatch, ...built('fringe'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       { name: name('timber'), label: `Roof frames of ${stop.name}`, ...common, ...built('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
-      { name: name('heads'), label: `Walls of ${stop.name}`, ...common, ...built('walls'), surface: gable ? 'plaster' : 'stone', collide: 'solid', footprint: gable ? 0.6 : 0.05, bias: gable ? 0.02 : 0.01, sky: 0.5, ...(gable ? { atlas: { texel: 0.1, k: 2, adopt: 0.06, central: true }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 } : {}) },
+      { name: name('heads'), label: `Walls of ${stop.name}`, ...common, ...built('walls'), surface: gable ? 'plaster' : 'stone', collide: 'solid', footprint: gable ? 0.6 : 0.05, bias: gable ? 0.02 : 0.01, sky: 0.5, ...(gable ? { atlas: { texel: texel.heads, k: 2, adopt: 0.06, central: true }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 } : {}) },
     ].filter((p) => p.geometry);
+    if (x || z) for (const p of parts) p.geometry.translate(x, 0, z);
     console.log(`Stop ${stop.name}: ${parts.map((p) => `${p.name.split('-').at(-1)} ${(p.geometry.index ?? p.geometry.attributes.position).count / 3}`).join(', ')} triangles`);
     return parts;
   });

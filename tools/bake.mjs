@@ -979,7 +979,10 @@ async function bakeMoment(MOMENT) {
     const size = statSync(`baked/${file}`).size;
     console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles, ${stats.triangles} triangles`
       + (stats.lodTriangles ? ` (+${stats.lodTriangles} in simplified levels)` : '') + (stats.floatTiles ? ` (${stats.floatTiles} unquantized)` : ''));
-    files.push({ name: group.name, file, required: group.required, ...(group.wide ? { wide: true } : {}), bytes: size });
+    // What stands in a region between its sites loads by the distance from it.
+    const box = IS_REGION && group.name === 'town' ? new THREE.Box3() : null;
+    for (const { p } of box ? members : []) box.union(new THREE.Box3().setFromBufferAttribute(p.geometry.attributes.position));
+    files.push({ name: group.name, file, required: group.required && !box, ...(group.wide ? { wide: true } : {}), ...(box ? { box: { x0: Math.floor(box.min.x), x1: Math.ceil(box.max.x), z0: Math.floor(box.min.z), z1: Math.ceil(box.max.z) } } : {}), bytes: size });
   }
   return {
     id: MOMENT.id,

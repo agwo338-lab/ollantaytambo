@@ -562,14 +562,14 @@ history), **dropped**.
 | MP302 | How the eastern treads were reached and linked: stairs or projecting steps in the risers not resolved by the scan | east-terraces (log 2026-12-22) | open | None drawn |
 | MP303 | The ledges at x 148..156, z -12..28: fallen terraces, unfinished work or natural rock | east-terraces (log 2026-12-22) | open | Drawn sloping |
 | MP304 | The linear feature at x 171..176, z -36..-12 below the terraces | east-terraces (log 2026-12-22) | open | Not drawn |
-| TS1 | A surveyed plan of the Patallaqta house block and terraces (Kendall) | trail-stops | open | OSM maps 31 houses; photographs show more; nine terraces are interpolated |
-| TS2 | Built road lines across the terraces of Phuyupatamarka and Patallaqta | trail-stops | partial | Phuyupatamarka: the trail now ends at the site's own roads on both sides (Fejos's Fig. 3). Patallaqta still open |
+| TS1 | A surveyed plan of the Patallaqta house block and terraces (Kendall) | trail-stops | modelled | Built from OSM's 31 houses, photographs and the contours of the model's ground; the two outer blocks (17 houses) and all levels are inferred. A survey would replace them |
+| TS2 | Built road lines across the terraces of Phuyupatamarka and Patallaqta | trail-stops | partial | Phuyupatamarka: the trail now ends at the site's own roads on both sides (Fejos's Fig. 3). Patallaqta: carried on the strip between the river walls (`inferred`); its real line there is not known |
 | TS3 | True altitudes of the ridge sites against the model and OpenStreetMap | trail-stops | open | Phuyupatamarka: model 3577, OSM 3620, Fejos 3520 in passing |
 | TS4 | Roofs at Runkurakay, Phuyupatamarka and Sayacmarca | trail-stops | open | None recorded; hipped or ringed thatch chosen |
 | TS5 | A measured plan of Wiñay Wayna | trail-stops | open | Fejos Fig. 13 is a small-scale sketch. The model (12-23) follows OpenStreetMap's walls and building outlines; levels, the terraces between the traced ones and the rooms are inferred |
 | TS6 | Plans of Salapunku, Paucarcancha, Wayllabamba and Qoriwayrachina | trail-stops | open | None found; Kendall and the Machu Picchu programme unread for them |
 | TS7 | Chachabamba: doors or windows in the survey's breaks; rooms 1, 2 and 12; the circles of sector B | trail-stops | open | Read from the plan figure only |
-| TS8 | Is the round structure by the river at Patallaqta Pulpituyoq | trail-stops | open | Unsourced identification |
+| TS8 | Is the round structure by the river at Patallaqta Pulpituyoq | trail-stops | open | Unsourced identification; built as such, with the level of its floor and wall from photographs |
 | TS9 | Orientation of Sayacmarca | trail-stops | open | Fitted to the OSM outline, about 15 degrees |
 | TS10 | Which ridge sites were occupied in May 1520 | trail-stops | open | No excavated dates seen; taken as in use |
 | TS11 | Plan of Choqesuysuy from the georeferenced survey in Bastante 2020 vol. II | trail-stops | open | Not yet traced or designed |

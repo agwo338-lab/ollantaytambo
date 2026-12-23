@@ -1,7 +1,7 @@
 // Arriving at a site: what the main thread does while its groups stream in.
 //
 //   node tools/review/arrive.mjs <out.json> [--url http://localhost:5173/] [--from ollantaytambo]
-//     [--to machu-picchu] [--away 3600] [--speed 120] [--query k=v&..] [--stall 25]
+//     [--to machu-picchu | --at x,z (the region's frame: a stop of the corridor)] [--away 3600] [--speed 120] [--query k=v&..] [--stall 25]
 //
 // Loads the page at one site of a region, waits until it has settled, puts the
 // eye `away` m east of the other site's near region (outside streaming
@@ -23,8 +23,9 @@ const { SITES, siteFrame } = await import('../../src/shared/config.js');
 const from = A.from ?? 'ollantaytambo', to = A.to ?? 'machu-picchu';
 const speed = Number(A.speed ?? 120), away = Number(A.away ?? 3600), stall = Number(A.stall ?? 25);
 const f = siteFrame(to), near = SITES[to].near;
-const goal = { x: f.x + (f.scaleX * (near.x0 + near.x1)) / 2, z: f.z + (near.z0 + near.z1) / 2 };
-const begin = { x: f.x + f.scaleX * near.x1 + away, z: goal.z };
+const at = A.at?.split(',').map(Number);
+const goal = at ? { x: at[0], z: at[1] } : { x: f.x + (f.scaleX * (near.x0 + near.x1)) / 2, z: f.z + (near.z0 + near.z1) / 2 };
+const begin = { x: (at ? goal.x : f.x + f.scaleX * near.x1) + away, z: goal.z };
 
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 320, height: 180 } });

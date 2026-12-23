@@ -42,11 +42,12 @@ function importGraph(entries, skip) {
 }
 
 function regionFiles(region) {
-  const sites = `(^|/)sites/(${SITE_IDS.join('|')})(\\.mjs|\\.js|/|$)`;
+  // With the trail's stops in it, the walls, roofs and water of the city's own parameters count too.
+  const stops = stopFiles(region.id), sites = `${stops.length ? '^tools/bake/' : '(^|/)'}sites/(${SITE_IDS.join('|')})(\\.mjs|\\.js|/|$)`;
   const code = importGraph(['tools/bake.mjs', 'tools/bake/corridor.mjs', 'tools/bake/worker.mjs'], new RegExp(sites));
   const members = region.members.flatMap((id) => [...files(`data/sites/${id}/terrain`, [], /$^/), ...files(`data/sites/${id}/landcover`, [], /$^/),
     `data/sites/${id}/osm/waterways.json`, `src/shared/params/sites/${id}/landcover.js`].filter((f) => existsSync(f)));
-  return [...code, ...files(`data/regions/${region.id}`, [], /(^|\/)stops$/), ...members, 'package-lock.json'];
+  return [...code, ...files(`data/regions/${region.id}`, [], /(^|\/)stops$/), ...stops, ...members, 'package-lock.json'];
 }
 
 // Terrain v2's code (tools/bake/terrain2/, src/shared/terrain2.js) is read

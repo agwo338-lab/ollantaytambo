@@ -350,8 +350,12 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
 
   // How far the camera is from what a group holds: a site's from its near
   // region, or, where the group reaches over the whole tile (the roads,
-  // `wide`), from the tile; the corridor's from the land between the sites.
-  const away = (rec, name) => (rec.groups.get(name)?.def.wide && rec.site ? rec.reach : rec.distance);
+  // `wide`), from the tile; the corridor's from the land between the sites, and from
+  // the stops that stand there (`box`).
+  const away = (rec, name) => {
+    const def = rec.groups.get(name)?.def;
+    return def?.box ? distanceTo(def.box, eye.x, eye.z) : def?.wide && rec.site ? rec.reach : rec.distance;
+  };
   // Streaming: one group at a time, nearest site first; the next one's file is fetched meanwhile.
   const queue = [];
   let pumping = false;

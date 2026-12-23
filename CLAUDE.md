@@ -38,7 +38,8 @@ layout.
   `siteFrame(id, region)` (an offset and a 0.04 % x scale) and keeps its own
   coordinates, bake and feature table, so no site is relit for the region.
   The region bakes as its own target (`baked/urubamba/`, `BAKE_SITE=urubamba`,
-  its own input hash, in `allSitesHash()`): the corridor terrain
+  its own input hash, in `allSitesHash()`; it also builds the trail's stops whose
+  plan has `frame: "urubamba"`, as its group `town`): the corridor terrain
   (`tools/bake/corridor.mjs`, 45 m grid from `data/regions/<id>/`, made by the
   fetch tools with `BAKE_SITE=<region>`) with holes where the members' tiles
   lie, zipped to their edge vertices, a skirt below the seam, and an occluder

@@ -625,17 +625,49 @@
    "id": "km88",
    "tile": "urubamba",
    "from": [
-    "trail-km88a",
+    "trail-km88a"
+   ],
+   "reach": 120,
+   "hold": 50,
+   "line": "fitted",
+   "why": "The traced line laid on the corridor's ground (45 m), from the abutment of the bridge to the north end of Patallaqta's river terrace, which carries it from there",
+   "first": [
+    -72.4364054,
+    -13.2256498
+   ],
+   "last": [
+    -72.42487049,
+    -13.2293233
+   ]
+  },
+  {
+   "id": "km88-south",
+   "tile": "urubamba",
+   "from": [
     "trail-km88b"
    ],
    "joins": "trail",
    "reach": 120,
    "hold": 50,
    "line": "fitted",
-   "why": "The traced line laid on the corridor's ground (45 m), from the abutment of the bridge",
+   "why": "The traced line laid on the corridor's ground (45 m), from the south end of Patallaqta's river terrace over the bridge of the Kusichaka",
    "first": [
-    -72.4364054,
-    -13.2256498
+    -72.42506892,
+    -13.23297696
+   ],
+   "via": [
+    [
+     -72.4250566,
+     -13.2331111
+    ],
+    [
+     -72.42502,
+     -13.2331841
+    ],
+    [
+     -72.4249614,
+     -13.2332242
+    ]
    ]
   },
   {
