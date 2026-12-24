@@ -32,7 +32,7 @@ export const MP_RIVER = {
   albedo: {
     water: p('River water', [0.028, 0.034, 0.022], 'linear RGB', 'measured', 'sentinel2', 'What comes up out of clear, shallow water of the Urubamba on the valley floor at Ollantaytambo, in the satellite\'s bands; the sky it reflects is added by the angle of view (src/render/bakedMaterial.js, pattern river).'),
     foam: c('White water', [0.52, 0.55, 0.55], 'linear RGB', 'Air in water scatters like snow with less of it; a diffuse stand-in.'),
-    gravel: c('River gravel and sand', [0.2, 0.185, 0.155], 'linear RGB', 'Granite broken small, with sand between; a little darker than the boulders.'),
+    gravel: c('River gravel and sand', [0.155, 0.147, 0.13], 'linear RGB', 'Granite broken small, damp, with sand between: darker than the boulders. The soil pattern (src/render/bakedMaterial.js) draws stones on ground as grey as this.'),
     boulder: c('River boulders', [0.27, 0.255, 0.23], 'linear RGB', 'Granite scoured clean by the floods, paler than the lichened rock of the slopes.'),
   },
 };

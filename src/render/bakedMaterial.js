@@ -1054,6 +1054,25 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // The fragment's height (m above 2,850 m), when the material knows it
       // (soilYOn 1; terrain v2's material reuses soil() without it).
       float soilY = 0.0, soilYOn = 0.0;
+      // River gravel: rounded stones of two sizes, each its own tone, darker in the gaps; mean about 1.
+      vec3 shingle(vec3 c, vec2 xz, float px) {
+        for (int k = 0; k < 2; k++) {
+          float size = k == 0 ? 0.55 : 0.16, w = 1.0 - smoothstep(0.25, 0.7, px / size);
+          if (w <= 0.0) continue;
+          vec2 q = xz / size + float(k) * 13.0, ci = floor(q), id = ci;
+          float d1 = 9.0, d2 = 9.0;
+          for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+            vec2 o = ci + vec2(float(i), float(j)), e = o + 0.15 + 0.7 * hash2(o) - q;
+            float d = dot(e, e);
+            if (d < d1) { d2 = d1; d1 = d; id = o; } else d2 = min(d2, d);
+          }
+          vec2 h = hash2(id + 5.0);
+          float gap = sqrt(d2) - sqrt(d1), stone = step(k == 0 ? 0.62 : 0.15, h.y);
+          float tone = mix(1.0, (0.72 + 0.66 * h.x) * (0.5 + 0.55 * smoothstep(0.02, 0.3, gap)) + 0.1, stone);
+          c *= mix(1.0, tone, w);
+        }
+        return c;
+      }
       vec3 soil(vec3 albedo, vec2 xz, vec4 cover, out float tilt) {
         float px = length(fwidth(xz));
         float up = cover.x, wet = cover.y, hollow = cover.z, rockShare = cover.w;
@@ -1077,7 +1096,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float grassTilt = 0.0;
         float pg = groundPixel(xz, px);
         c *= 1.0 + 0.34 * (vnoise(mat2(0.8, -0.6, 0.6, 0.8) * xz * 1.3 + 47.0) - 0.5) * (1.0 - smoothstep(0.15, 0.5, pg));
-        if (pg < 0.11 && rockShare < 0.9) {
+        // (Grey ground, as little of the earth has: the gravel of the river's bars. No grass; stones by hand and by head, sand between.)
+        float gravel = smoothstep(0.8, 0.85, albedo.b / max(0.01, albedo.g)) * (1.0 - smoothstep(0.1, 0.4, rockShare));
+        if (gravel > 0.5) c = shingle(c, xz + 0.15 * g, pg);
+        else if (pg < 0.11 && rockShare < 0.9) {
           c = turf(c, xz, pg, grassTilt);
           float share = mix(0.3, 0.75, smoothstep(0.95, 1.2, albedo.r / max(0.01, albedo.g))) * (1.0 - 0.6 * wet);
           c = tussocks(c, xz + 0.3 * (g.yx), 0.62, share, pg, grassTilt);
@@ -1224,8 +1246,13 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float mean = turb * turb * 0.75, edge = mix(0.67, 0.32, turb);
         foam = mix(mean, smoothstep(edge, edge + 0.16, n) * min(1.0, 0.35 + turb), near);
         // Ripples stand across the current; what they mirror of the sky changes with their tilt (mean 1).
-        vec2 a = vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + warp * 0.5;
-        ripple = 1.0 + near * 1.5 * (vnoise(a * vec2(1.1, 0.45)) - 0.5) + fine * 1.7 * (vnoise(a * vec2(4.3, 1.9) + 7.0) - 0.5);
+        // Two trains cross at an angle, over patches of smoother and rougher water.
+        // (In the scene's axes: turned with the current, whose direction bends, coordinates kilometres long would shear into stripes.)
+        vec2 a = p + warp * 1.4;
+        vec2 u = mat2(0.88, 0.47, -0.47, 0.88) * a, v = mat2(0.82, -0.57, 0.57, 0.82) * a;
+        float rough = smoothstep(0.3, 0.7, vnoise(p * 0.17 + 31.0)), close = 1.0 - smoothstep(0.03, 0.14, px);
+        ripple = 1.0 + near * (0.5 + 0.6 * rough) * (vnoise(u * vec2(0.8, 0.5)) + vnoise(v * vec2(1.3, 0.8) + 5.0) - 1.0);
+        ripple += close * (0.4 + 0.9 * rough) * (vnoise(u * vec2(3.1, 2.1) + 7.0) + vnoise(v * vec2(4.7, 3.1) + 3.0) - 1.0);
         return mix(body * (0.65 + 0.7 * mix(0.5, n, near)), vec3(0.52, 0.55, 0.55), foam);
       }
       #endif
