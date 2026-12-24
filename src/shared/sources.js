@@ -2,7 +2,10 @@
 // (src/shared/params/), and the overlay's attribution lines are built from the
 // datasets' `attribution`, so licence notices cannot fall behind the data.
 
+import { CUSCO_SOURCES } from './params/sites/cusco/sources.js';
+
 export const SOURCES = {
+  ...CUSCO_SOURCES,
   protzen2014: {
     kind: 'work',
     cite: 'Protzen, Jean-Pierre (2014). *Arquitectura y construcción incas en Ollantaytambo* (2nd ed.). Lima: Fondo Editorial PUCP.',

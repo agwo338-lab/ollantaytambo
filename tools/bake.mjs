@@ -265,7 +265,7 @@ for (const p of parts) {
 }
 
 // Patterns projected along the body's own normal, not along a wall's direction.
-const ROCK_PATTERNS = new Set(['outcrop', 'boulder', 'carved', 'polished']);
+const ROCK_PATTERNS = new Set(['outcrop', 'boulder', 'carved', 'polished', 'metal']);
 
 /** Per vertex, the normal's horizontal direction as two u16 (x, z mapped from -1..1); (0.5, 0.5) where it has none. */
 function facingOf(geometry) {

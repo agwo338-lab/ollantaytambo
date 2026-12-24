@@ -1,0 +1,197 @@
+{
+ "id": "qorikancha",
+ "credit": "Side lengths, bearing and room footprints: measurements published by Ziółkowski and Kościuk 2018 (Teka 2018/1) from a laser scan of 2011–2014, lengths off their figure 18 to ±0.5 m. Position: © OpenStreetMap contributors, ODbL (±2–6 m).",
+ "note": "u: metres west along the north wall from the north-east corner; v: metres south. `state`: what stands of a room (kept, part) or whether it is reconstructed. Terraces, levels, doors not named in the paper and everything over the stonework are inferred (params/sites/cusco/qorikancha.js).",
+ "corner": [-71.975106, -13.519935],
+ "azimuth": 247,
+ "west": [
+  [84.2, 0],
+  [85.6, 0.35],
+  [86.7, 1.2],
+  [87.4, 2.5],
+  [87.3, 4.2],
+  [86.0, 8.0],
+  [82.8, 13.9],
+  [78.2, 19.4],
+  [72.5, 24.6],
+  [65.9, 29.4],
+  [60.2, 33.6],
+  [57.0, 37.6],
+  [54.6, 42.4],
+  [50.4, 51.4],
+  [45.8, 61.4],
+  [41.03, 70.57]
+ ],
+ "east": 70.57,
+ "rooms": [
+  {
+   "id": "R-1",
+   "box": [1.36, 10.8, 6.2, 23.6],
+   "front": "w",
+   "doors": [13.9, 20.5],
+   "state": "part"
+  },
+  {
+   "id": "R-2",
+   "box": [1.36, 29.1, 6.6, 42.1],
+   "front": "w",
+   "doors": [32.3, 38.9],
+   "state": "kept"
+  },
+  {
+   "id": "R-3",
+   "box": [42.4, 27.1, 52.5, 42.1],
+   "front": "e",
+   "doors": [32.3, 37.55],
+   "tall": [34.95],
+   "state": "kept",
+   "use": "sun"
+  },
+  {
+   "id": "R-4",
+   "box": [42.4, 11.3, 52.5, 25.8],
+   "front": "e",
+   "doors": [15.9, 21.15],
+   "tall": [18.5],
+   "state": "part",
+   "use": "moon"
+  },
+  {
+   "id": "R-A",
+   "box": [6.0, 1.36, 24.4, 9.0],
+   "front": "s",
+   "doors": [9.6, 15.2, 20.8],
+   "state": "reconstructed"
+  },
+  {
+   "id": "R-B",
+   "box": [26.0, 1.36, 44.3, 9.0],
+   "front": "s",
+   "doors": [29.6, 35.2, 40.8],
+   "state": "reconstructed"
+  },
+  {
+   "id": "R-E",
+   "box": [53.2, 1.36, 67.5, 9.0],
+   "front": "s",
+   "doors": [57.2, 63.5],
+   "state": "reconstructed"
+  },
+  {
+   "id": "R-C",
+   "box": [6.8, 43.2, 23.2, 56.2],
+   "front": "n",
+   "doors": [10.0, 15.0, 20.0],
+   "state": "reconstructed"
+  },
+  {
+   "id": "R-D",
+   "box": [24.9, 43.2, 41.4, 56.2],
+   "front": "n",
+   "doors": [28.2, 33.15, 38.1],
+   "state": "reconstructed"
+  }
+ ],
+ "gate": 25.2,
+ "court": [6.6, 9.0, 42.4, 43.2],
+ "basin": [24.4, 26.1],
+ "garden": [33.4, 29.2, 39.6, 40.2],
+ "terraces": {
+  "note": "Stations from north to south: the first and the last of the five walls below the curved one ([u, v] each), the level at the foot of the curved wall and the fall from terrace to terrace.",
+  "stations": [
+   [
+    [93, -34],
+    [118, -34],
+    3393,
+    2.7
+   ],
+   [
+    [93, -8],
+    [124, -6],
+    3393,
+    2.7
+   ],
+   [
+    [92, 6],
+    [122, 14],
+    3393,
+    2.7
+   ],
+   [
+    [84, 18],
+    [113, 34],
+    3393,
+    2.8
+   ],
+   [
+    [72, 30],
+    [104, 50],
+    3393,
+    2.95
+   ],
+   [
+    [62, 41],
+    [95, 64],
+    3393,
+    3.0
+   ],
+   [
+    [54.5, 58],
+    [86, 84],
+    3393,
+    3.0
+   ],
+   [
+    [48, 74],
+    [80, 104],
+    3393,
+    3.0
+   ],
+   [
+    [46, 100],
+    [75, 128],
+    3391.6,
+    2.9
+   ],
+   [
+    [46, 140],
+    [73, 160],
+    3389.8,
+    2.5
+   ],
+   [
+    [47, 204],
+    [72, 204],
+    3387,
+    2.0
+   ]
+  ],
+  "flights": [
+   [1, 0.4],
+   [2, 0.43],
+   [3, 0.46],
+   [4, 0.49],
+   [5, 0.52]
+  ]
+ },
+ "saphi": [
+  [157, -32, 3385.0],
+  [151, 16, 3381.9],
+  [145, 40, 3379.6],
+  [132, 84, 3375.8],
+  [119, 124, 3375.0],
+  [84, 203, 3374.6]
+ ],
+ "ring": [
+  [-7, -34],
+  [-7, 74],
+  [36, 76],
+  [37, 206],
+  [92, 208],
+  [128, 128],
+  [141, 88],
+  [154, 42],
+  [160, 16],
+  [166, -34]
+ ]
+}

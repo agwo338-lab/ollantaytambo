@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17, river: 18, polished: 19 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17, river: 18, polished: 19, metal: 20 };
 
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
@@ -1295,6 +1295,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         int pattern = int(entry.a * 255.0 + 0.5);
         if (pattern == 1) albedo = paving(albedo, vWorldXZ, pavingSize);
         float tilt = 0.0; // added to n·S by relief finer than the mesh
+        vec3 metalN = vec3(0.0);
         float skyMirror = 0.0; // of the sky's light, mirrored by water
         float landSkyShare = 1.0; // of the sky's light, left by the landscape's crowns and hollows
         #if SURFACE == 3
@@ -1396,6 +1397,19 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           albedo = river(albedo, vWorldXZ, normalize(vFacing * 2.0 - 1.0), vWall.w > 1.0 ? -1.0 : vWall.z * 0.0038148, skyMirror, ripple);
           // The sky's light mirrored by the face of the water, more the lower the line of sight; ripples keep it from closing to a mirror.
           skyMirror = (1.0 - skyMirror) * max(0.1, ripple) * (0.02 + 0.45 * pow(1.0 - min(1.0, abs(vRel.y) / length(vRel)), 4.0));
+        } else if (pattern == 20) {
+          // Hammered sheet metal: its stored colour is its reflectance; the body's smooth normal, dented.
+          vec3 nf = normalize(cross(dFdx(vRel), dFdy(vRel)));
+          vec2 hm = vFacing * 2.0 - 1.0;
+          metalN = normalize(vec3(hm.x, sign(nf.y) * sqrt(max(0.0, 1.0 - dot(hm, hm))), hm.y));
+          if (dot(metalN, nf) < 0.3) metalN = nf;
+          vec3 mt = abs(metalN.y) > 0.7 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-metalN.z, 0.0, metalN.x)), mb = cross(metalN, mt);
+          vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
+          vec2 q = vec2(dot(P, mt), dot(P, mb));
+          float px = length(fwidth(q));
+          vec2 dent = 0.16 * noiseGrad(q * 0.9 + 3.0) * (1.0 - smoothstep(0.25, 0.6, px));
+          if (px < 0.05) dent += 0.10 * noiseGrad(q * 14.0) * (1.0 - smoothstep(0.015, 0.05, px));
+          metalN = normalize(metalN - mt * dent.x - mb * dent.y);
         } else
         #endif
         if (pattern != 1) {
@@ -1482,6 +1496,21 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           float hue = Es.r * ground.b - Es.b * ground.r;
           lit = min(lit, hue > 1e-6 ? clamp((E.r * ground.b - E.b * ground.r) / hue, 0.0, 1.0) : 0.0);
           E -= (1.0 - crowns) * lit * Es;
+        }
+        #endif
+        #if SURFACE == 5
+        if (pattern == 20) {
+          // A broad gloss over a dull share: the sky and the lit ground from where the sheet looks, the sun drawn out to a wide patch.
+          const vec3 lum = vec3(0.2126, 0.7152, 0.0722);
+          vec3 r = reflect(normalize(vRel), metalN);
+          float lit = vIrradiance.a > 0.0 ? sunVisibility(vSunUv) : smoothstep(0.12, 0.45, dot(E, lum) / dot(sunRadiance, lum));
+          vec3 sky = vIrradiance.a > 0.0 ? vIrradiance.rgb * irradianceScale : min(E, 0.3 * sunRadiance);
+          float s = max(0.0, dot(r, sunDir));
+          // In a plated room what light there is has gone from wall to wall, and taken the metal's colour.
+          sky *= mix(albedo / dot(albedo, lum), vec3(1.0), smoothstep(0.02, 0.12, dot(sky, lum) / dot(sunRadiance, lum)));
+          // Light that bounces from dent to dent is coloured twice.
+          mirrored = albedo * (sky * (0.9 + 0.5 * r.y) + sunRadiance * lit * 2.6 * pow(s, 14.0)) + albedo * albedo * sunRadiance * lit * 0.22 * pow(s, 2.0);
+          albedo *= albedo * 0.3;
         }
         #endif
         vec3 radiance = haze(albedo * E + mirrored, vRel);

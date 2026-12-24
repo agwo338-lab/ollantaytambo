@@ -71,6 +71,8 @@ Plaza, and the table from `#bench`.
   stair falls and climbs on the model's coarse face (R21).
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
+- Qorikancha: which room was the Sun's, the place of the north door, the court's paving, heights and terraces are inferred (CU44 to CU49);
+  the bank from Intipampa down to the foot of the curved wall and the ground east of the temple are plain earth until the streets are built.
 - Cusco: the city below is a stand-in (735 plain halls, 452 houses in the outlying districts) without fields between them;
   the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
   water level and outlet are guesses by rule (CU32); two banks between the terraces of the slope are bare earth; Qolqampata's front
@@ -79,7 +81,11 @@ Plaza, and the table from `#bench`.
 ## Ready to build
 
 0. **Cusco** (24 December): Saqsaywaman, Suchuna, the round basin, the slope and Qolqampata are built (`data/sites/cusco/README.md`;
-   bake three minutes). Next: Qorikancha and the streets to the plaza, after better sources (CU9 to CU17).
+   bake three and a half minutes). Qorikancha is built (`plan/qorikancha.json`, `parts/qorikancha.mjs`) with its terraces and a reach
+   of the walled Saphi. Next: the streets and blocks from Intipampa to the plaza (`research/cusco/2026-12-24-streets-and-blocks-to-the-plaza.md`:
+   Loreto, Hatunkancha's wall with its 55 niches, Kusikancha), and the Saphi carried on; note that the levels suggested
+   there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model. New parameters and sources of Cusco go in
+   `src/shared/params/sites/cusco/{index,sources}.js`, which rebakes no other site.
    Single stones are laid by `tools/bake/dry-stone.mjs` (walls, niches, flights of steps). The plans of Mar, Matos and Beltrán-Caballero are not openly
    licensed: cite their reading, do not trace them; for the city centre, ask them for permission.
 
