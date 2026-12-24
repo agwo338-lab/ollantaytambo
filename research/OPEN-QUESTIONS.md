@@ -235,10 +235,10 @@ history), **dropped**.
 | RU4 | Round or rectangular houses for the retainers round Ollantaytambo: date of Simapuqio's round ones | common-people-of-the-valley-and-cusco | open | See M64 |
 | RU5 | Positions of the fourteen workers' villages round Cusco (Farrington 2013, ch. 10) | common-people-of-the-valley-and-cusco | open |  |
 | RU6 | Where the resettled Chachapoya, Cañari and Colla of Yucay lived, village by village (Villanueva 1970; Covey and Amado 2008) | common-people-of-the-valley-and-cusco | open |  |
-| RU7 | The line of the road from Cusco by Chinchero and Urquillos to the valley, and its descent | common-people-of-the-valley-and-cusco | open | No surveyed line found; needed for the valley on to Cusco |
+| RU7 | The line of the road from Cusco by Chinchero and Urquillos to the valley, and its descent | common-people-of-the-valley-and-cusco | modelled | No surveyed line found; the model lays it by least cost along OpenStreetMap's footpaths by Piuray and Urquillos, inferred (`valley-4` to `valley-6`, log 2026-12-24) |
 | RU8 | Commoners' yards, corrals, middens, threshing floors and herders' houses, with measurements | common-people-of-the-valley-and-cusco | open | No measured example found |
 | RU9 | Licence of the Ministry of Culture's road layer (`PQN_CAM_2022v2`) | common-people-of-the-valley-and-cusco | open | None stated: cited, geometry not committed |
-| RU10 | Inca bridges at Pachar, Urubamba, Yucay, Calca, Huayllabamba and Pisac | common-people-of-the-valley-and-cusco | open | No evidence found in this run |
+| RU10 | Inca bridges at Pachar, Urubamba, Yucay, Calca, Huayllabamba and Pisac | common-people-of-the-valley-and-cusco | open | No evidence found in this run; the model has a rope bridge at Huayllabamba, where the road from Urquillos meets the river, inferred |
 
 ## Sun and sky
 

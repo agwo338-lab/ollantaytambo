@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false # a bake under way finishes, and its cache is kept
       matrix:
-        site: [ollantaytambo, machu-picchu, cusco, urubamba]
+        site: [ollantaytambo, machu-picchu, cusco, urubamba, chinchero]
     env:
       BAKE_SITE: ${{ matrix.site }}
     steps:

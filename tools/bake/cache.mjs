@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
-import { bakeDir, bakesV2, REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS, SITES, TERRAIN_V2 } from '../../src/shared/config.js';
+import { bakeDir, bakesV2, joinedRegions, REGION_IDS, regionOf, REGIONS, SITE, SITE_IDS, SITES, TERRAIN_V2 } from '../../src/shared/config.js';
 import { stopFiles } from './stop-files.mjs';
 
 // A site's inputs: the modules its bake imports (followed from tools/bake.mjs
@@ -27,7 +27,9 @@ function files(path, out = [], skip) {
 // (followed from tools/bake.mjs and the corridor builder, without the sites'
 // own modules and parameters), its own data, and of its members only what
 // their ground at the seams reads (heightmaps, land cover, waterways and
-// land-cover rules). A site's other edits do not rebake it.
+// land-cover rules). A site's other edits do not rebake it, nor do the
+// parameters of sites outside the region. Of the regions drawn as one land
+// with it: their heights and rivers, and the land cover its colours go on from.
 const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"](\.[^'"]+)['"]|import\s*['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]\s*\)|new URL\(\s*['"](\.[^'"]+)['"]\s*,\s*import\.meta\.url\)/g;
 function importGraph(entries, skip) {
   const seen = new Set();
@@ -43,11 +45,14 @@ function importGraph(entries, skip) {
 
 function regionFiles(region) {
   // With the trail's stops in it, the walls, roofs and water of the city's own parameters count too.
-  const stops = stopFiles(region.id), sites = `${stops.length ? '^tools/bake/' : '(^|/)'}sites/(${SITE_IDS.join('|')})(\\.mjs|\\.js|/|$)`;
+  const stops = stopFiles(region.id), others = SITE_IDS.filter((id) => !region.members.includes(id));
+  const sites = `${stops.length ? '^tools/bake/' : '(^|/)'}sites/(${SITE_IDS.join('|')})(\\.mjs|\\.js|/|$)|(^|/)sites/(${others.join('|')})(\\.js|/|$)`;
   const code = importGraph(['tools/bake.mjs', 'tools/bake/corridor.mjs', 'tools/bake/worker.mjs'], new RegExp(sites));
   const members = region.members.flatMap((id) => [...files(`data/sites/${id}/terrain`, [], /$^/), ...files(`data/sites/${id}/landcover`, [], /$^/),
     `data/sites/${id}/osm/waterways.json`, `src/shared/params/sites/${id}/landcover.js`].filter((f) => existsSync(f)));
-  return [...code, ...files(`data/regions/${region.id}`, [], /(^|\/)stops$/), ...stops, ...members, 'package-lock.json'];
+  const from = REGIONS[region.beside], near = joinedRegions(region).filter((r) => r !== region).flatMap((r) => [...files(`data/regions/${r.id}/terrain`, [], /$^/), `data/regions/${r.id}/river.json`]);
+  if (from) near.push(...files(`data/regions/${from.id}/landcover`, [], /$^/), `data/regions/${from.id}/osm/waterways.json`, ...from.members.map((id) => `src/shared/params/sites/${id}/landcover.js`));
+  return [...code, ...files(`data/regions/${region.id}`, [], /(^|\/)stops$/), ...stops, ...members, ...near, 'package-lock.json'];
 }
 
 // Terrain v2's code (tools/bake/terrain2/, src/shared/terrain2.js) is read
@@ -73,6 +78,8 @@ export function inputHash(site = SITE.id, v2 = site === SITE.id && TERRAIN_V2) {
     const skip = new RegExp(`${regions}|^tools/bake/corridor\\.mjs$${others.length ? `|(^|/)sites/(${others.join('|')})(\\.mjs|\\.js|/|$)` : ''}`);
     const code = importGraph(['tools/bake.mjs', `tools/bake/sites/${site}.mjs`], v2 ? skip : new RegExp(`${skip.source}|${T2.source}`));
     list = [...code, ...files('data', [], skip), ...(v2 ? stopFiles(site) : []), 'package-lock.json'];
+    // The river of the land its region is part of (./river.mjs).
+    if (region) list.push(...joinedRegions(region).filter((r) => r !== region).map((r) => `data/regions/${r.id}/river.json`));
   }
   const h = createHash('sha256').update(site).update(v2 ? '\0terrain v2\0' : '\0');
   for (const f of list) h.update(f).update('\0').update(readFileSync(f)).update('\0');

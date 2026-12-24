@@ -3,12 +3,47 @@
 // (./parts/surroundings.mjs).
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { siteFrame, SITES, tileHalf } from '../../src/shared/config.js';
+import { joinedRegions, regionBox, siteFrame, SITES, tileHalf } from '../../src/shared/config.js';
 
 export function readHeights(dir) {
   const meta = JSON.parse(readFileSync(`${dir}/terrain/heightmap.json`, 'utf8'));
   const buf = readFileSync(`${dir}/terrain/heightmap.f32`);
   return { meta, heights: new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length)) };
+}
+
+/**
+ * The regions drawn as one land with `region` that lie beside it: they share
+ * the grid's vertices along a line of x (an east edge on a west edge).
+ * [{ region, meta, heights, x (the line), east (whether it lies to the east),
+ * z0, z1 (the stretch shared) }]
+ */
+export function beside(region) {
+  const a = regionBox(region);
+  return joinedRegions(region).filter((r) => r !== region).flatMap((r) => {
+    const b = regionBox(r), east = b.x0 === a.x1, z0 = Math.max(a.z0, b.z0), z1 = Math.min(a.z1, b.z1);
+    if ((!east && b.x1 !== a.x0) || z1 <= z0) return [];
+    return [{ region: r, ...readHeights(`data/regions/${r.id}`), x: east ? a.x1 : a.x0, east, z0, z1 }];
+  });
+}
+
+/**
+ * The normals along the line shared with a region beside: from the triangles
+ * on both sides of it, the same whichever region asks. `own`: { meta, heights }.
+ * Returns the normal at each shared vertex, from z0 on: [[x, y, z], ...].
+ */
+export function seamNormals(own, other) {
+  const s = own.meta.spacing, rows = Math.round((other.z1 - other.z0) / s) + 1;
+  const at = ({ meta: m, heights: h }, dx, k) => h[Math.round((other.z0 - m.originZ) / s + k) * m.width + Math.round((other.x + dx * s - m.originX) / s)];
+  const [west, east] = other.east ? [own, other] : [other, own];
+  const pos = new Float32Array(rows * 9), index = [];
+  for (let k = 0; k < rows; k++) [[west, -1], [own, 0], [east, 1]].forEach(([g, dx], c) => pos.set([dx * s, at(g, dx, k), k * s], (k * 3 + c) * 3));
+  for (let k = 0; k < rows - 1; k++) for (let c = 0; c < 2; c++) { const i = k * 3 + c; index.push(i, i + 3, i + 1, i + 1, i + 3, i + 4); }
+  const strip = new THREE.BufferGeometry();
+  strip.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  strip.setIndex(index);
+  strip.computeVertexNormals();
+  const n = strip.attributes.normal.array;
+  return Array.from({ length: rows }, (_, k) => [...n.subarray((k * 3 + 1) * 3, (k * 3 + 2) * 3)]);
 }
 
 /**

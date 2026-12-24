@@ -1429,8 +1429,18 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec2 at = groundUv(vWorldXZ + landWarp(vWorldXZ) * groundBox.z);
           albedo = texture2D(groundAlbedo, at).rgb;
           float k = texture2D(groundCover, at).r * 2.0 - 1.0; // -1 rock .. 0 open .. 1 forest
-          vec3 n = normalize(vNormal);
-          tilt = landscape(albedo, vWorldXZ, vWorld.y, n, vIrradiance.a, landPixel(vRel), max(0.0, k), max(0.0, -k), 1.0, landSkyShare) - vIrradiance.a;
+          vec3 n = normalize(vNormal), own = albedo;
+          // Near by the ground is that of the sites' (soil: grass, tussocks, stony earth), the crowns staying until one fills the picture.
+          float pl = landPixel(vRel), far = smoothstep(0.06, 0.2, pl) * max(smoothstep(0.4, 0.7, k), smoothstep(0.3, 0.6, pl));
+          if (far > 0.0) tilt = landscape(albedo, vWorldXZ, vWorld.y, n, vIrradiance.a, pl, max(0.0, k), max(0.0, -k), 1.0, landSkyShare) - vIrradiance.a;
+          if (far < 1.0) {
+            float bend;
+            soilY = vWorld.y - 2850.0; soilYOn = 1.0;
+            vec3 c = soil(own, vWorldXZ, vec4(n.y, 0.0, 0.5, max(0.0, -k)), bend);
+            albedo = far > 0.0 ? mix(c, albedo, far) : c;
+            tilt = mix(bend, tilt, far);
+            landSkyShare = mix(1.0, landSkyShare, far);
+          }
           if (k > 0.45) tilt += (vIrradiance.a + tilt) * (landSeen(vRel) - 1.0) * smoothstep(0.45, 0.72, k);
         }
         #endif

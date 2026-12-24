@@ -1057,6 +1057,19 @@ surface reflectances in red, green and blue.
 | Extent of glaciers and snowfields | modern (WorldCover 2021) | Modelling choice | Shown where ESA WorldCover maps snow and ice in 2021 (Salkantay and the Vilcabamba summits; none on either site's tile). In the Little Ice Age glaciers of the tropical Andes stood lower and wider than today, at their largest in the second half of the 17th century (Rabatel et al. 2008, Bolivia); c. 1520 their fronts lay below the 2021 extent by an amount not measured for these ranges, so the modern extent is kept rather than a guess. |
 | Trees, shrubs and cacti placed | false | Modelling choice | None in the corridor: it is background, seen from a kilometre or more, and its woods show as the ground's colour. A known limitation where the flight passes low over the gorge. |
 
+## Ground cover rules: Chinchero and the upper valley
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Reading of modern land cover | transition | Modelling choice | Both sites' rules are those of a dry valley; Cusco's let grass turn to puna lower down and leave more level grass as pasture. The imagery is read against the class medians of the Urubamba valley's corridor, so that the same ground has the same colour on both sides of their seam. |
+| Latitudes between which Cusco's reading takes over | (-13.4, -13.43)° | Modelling choice | From the plateau of Chinchero to the hills north of the city; Cusco's tile begins at 13.444° S. |
+| Modern works left out of the ground: rings of longitude and latitude | (-72.0775,-13.3705, -72.0695,-13.3705, -72.058,-13.3935, -72.0565,-13.417, -72.0655,-13.4175, -72.0735,-13.39) | Modelling choice | The earthworks of the airport begun at Chinchero in 2019, bare in the imagery of 2023. Their cells are read as open grass in the colours of the ground about them. The elevation model (2011 to 2015) is older than they are. |
+| River widths by OpenStreetMap name; other rivers | (Río Urubamba, 20); (Río Vilcanota, 20); (other, 4) m | Modelling choice | As in the Urubamba valley. |
+| Height band over which grass turns to puna grassland | (3900, 4300) m | Modelling choice | As at Ollantaytambo; the cells take their own site's rules. |
+| Distance over which the ground colour passes into Cusco's tile | 300 m | Modelling choice | As in the Urubamba valley. |
+| Extent of glaciers and snowfields | modern (WorldCover 2021) | Modelling choice | On the summits north of the valley (Chicón, Pumahuanca). As in the Urubamba valley: the extent of 1520 was wider by an amount not measured here. |
+| Trees, shrubs and cacti placed | false | Modelling choice | None: a background seen from the air, its woods the ground's colour and pattern. |
+
 ## Landscape at a distance
 
 | Parameter | Value | Basis | Notes |
@@ -1204,6 +1217,8 @@ surface reflectances in red, green and blue.
 | Slope of the ground built up where the model lies under the river, fall over run | 0.3 | Modelling choice | The line runs a little over the lowest cells of the model. |
 | Wander of the water's edge either way | 1.7 m | Modelling choice | Bars and bays of a gravel shore. |
 | Trees keep off the channel by | 2 m | Modelling choice | Floods strip the banks. |
+| Lakes: what comes up out of the water | (0.02, 0.028, 0.026) | Modelling choice | Deep, still and dark: Piuray and Huaypo stand among the darkest surfaces of the satellite composite. The sky is added by the angle of view. |
+| Lakes: height of the water over the elevation model's level there | 0.35 m | Modelling choice | Keeps the sheet clear of the ground's triangles. |
 | Boulders in the channel: least, median and greatest length | (1.1, 2.2, 7) m | Modelling choice | Unsourced recollection: below Machu Picchu the bed is crowded with granite boulders from a metre to the size of a small house. |
 | Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches | (7, 4) m | Modelling choice | Densest where the river falls fastest. |
 | Boulders in the channel: stretch they are placed on in full (x, z of the scene); elsewhere one in five | (-1200, 4900); (-1700, 2900) m | Modelling choice | The gorge round Machu Picchu, along which the river roads run. |

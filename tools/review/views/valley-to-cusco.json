@@ -1,0 +1,11 @@
+{"site":"ollantaytambo","note":"From Ollantaytambo's valley over the plateau of Chinchero to Cusco (coordinates in the regions' common frame, which is Ollantaytambo's).","views":[
+{"name":"seam-west","x":8500,"z":2500,"up":150,"look":[10500,2700,2850]},
+{"name":"valley-road","x":12883,"z":3751,"up":1.8,"look":[13300,3990,2880]},
+{"name":"huayllabamba","x":21590,"z":8450,"up":20,"look":[21710,8565,2880]},
+{"name":"urquillos","x":23300,"z":9650,"up":60,"look":[24000,11300,3150]},
+{"name":"piuray","x":23500,"z":15000,"up":250,"look":[26500,16700,3700]},
+{"name":"plateau-road","x":26157,"z":16502,"up":1.8,"look":[26500,16900,3720]},
+{"name":"cusco-edge","x":30000,"z":19700,"up":250,"look":[30600,23500,3900]},
+{"name":"high","x":17000,"z":10500,"up":5500,"look":[30800,28600,3400]},
+{"name":"corner","x":9600,"z":9600,"up":700,"look":[4500,13500,3500]}
+]}

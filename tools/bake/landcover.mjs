@@ -365,9 +365,13 @@ const loaded = new Map();
  * what the satellite sees of the wider modern river beside it take the
  * colour of the bank (the bed and the water are drawn over them, and a grid
  * of 10 m or more would carry their colour far up the bank).
+ * `given`: { medians, modern }: the class medians the imagery is read
+ * against, where another grid's are to hold (the region beside this one, so
+ * that the two agree at their seam), and (x, z) → whether a modern work lies
+ * there that is to be left out (its cells take the ground about them).
  * One result per data folder, computed once.
  */
-export function loadLandcover(hf, estate = () => false, rulesAt = null, other = null, built = null) {
+export function loadLandcover(hf, estate = () => false, rulesAt = null, other = null, built = null, given = {}) {
   const dir = other?.dir ?? SITE_DATA, base = other?.rules ?? RULES;
   if (loaded.has(dir)) return loaded.get(dir);
   const { meta, wc } = loadWorldCover(dir);
@@ -405,7 +409,8 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
   }
   const waterDist = distanceField(Uint8Array.from(channel, (v, i) => (v > 0.3 || nearWay[i] ? 1 : 0)), n, sp, rows);
   // 1 in the built river's channel, 2 water of today beside it.
-  const river = new Uint8Array(cells), land = Uint8Array.from(wc);
+  const river = new Uint8Array(cells), land = Uint8Array.from(wc), erased = new Uint8Array(cells);
+  if (given.modern) for (let i = 0; i < cells; i++) if (given.modern(xOf(i % n), zOf(Math.floor(i / n)))) { erased[i] = 1; land[i] = 30; }
   if (built) {
     for (let i = 0; i < cells; i++) {
       const e = built.clear(xOf(i % n), zOf(Math.floor(i / n)));
@@ -442,10 +447,10 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
 
   // Imagery: per-class median colour, then each pixel's tint relative to it.
   const obs = new Float32Array(cells * 3);
-  const hasObs = (i) => rgb8[i * 3] > 0 && !river[i];
+  const hasObs = (i) => rgb8[i * 3] > 0 && !river[i] && !erased[i];
   for (let i = 0; i < cells; i++) for (let k = 0; k < 3; k++) obs[i * 3 + k] = fromSrgbByte(rgb8[i * 3 + k]);
-  const medians = {};
-  for (const c of TINTED) {
+  const medians = { ...given.medians };
+  for (const c of given.medians ? [] : TINTED) {
     const hist = [0, 1, 2].map(() => new Uint32Array(256));
     let count = 0;
     for (let i = 0; i < cells; i++) {
@@ -510,7 +515,7 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
     albedo.set(a, i * 3);
   }
 
-  const out = { meta, n, rows, spacing: sp, xOf, zOf, wc, cls, height, slope, waterDist, channel, albedo, ways };
+  const out = { meta, n, rows, spacing: sp, xOf, zOf, wc, cls, height, slope, waterDist, channel, albedo, ways, medians };
   loaded.set(dir, out);
   return out;
 }

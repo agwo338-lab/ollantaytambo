@@ -171,7 +171,7 @@ const SITE_SCENES = {
     'S2A_18LZL_20230723_0_L2A',
   ],
 };
-const SCENES = IS_REGION ? [...new Set(REGIONS[SITE.id].members.flatMap((id) => SITE_SCENES[id] ?? []))].sort() : SITE_SCENES[SITE.id];
+const SCENES = IS_REGION ? [...new Set([...REGIONS[SITE.id].members, ...(SITE.beside ? REGIONS[SITE.beside].members : [])].flatMap((id) => SITE_SCENES[id] ?? []))].sort() : SITE_SCENES[SITE.id];
 if (!SCENES?.length) throw new Error(`No Sentinel-2 scenes chosen for ${SITE.id}`);
 // Imagery at about the grid's spacing: a region's coarse grid reads an overview.
 const S2_RES = IS_REGION ? grid.spacing : 0;

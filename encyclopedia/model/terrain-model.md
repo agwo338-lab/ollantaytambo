@@ -308,6 +308,24 @@ sides can differ in brightness over a few tens of metres. Along the seam
 itself the corridor takes the site's own surface normals, so both sides are
 shaded alike.
 
+## Chinchero and the upper valley
+
+A second corridor continues the first to Cusco, 31 km east and 29 km south of Ollantaytambo. It covers a rectangle
+of 39.0 by 47.3 km that begins where the Urubamba corridor ends, 9,045 m east of Ollantaytambo, and takes in
+the upper valley, the plateau of Chinchero and the hills round Cusco, with heights from 2,825 m on the river to
+5,696 m. It is made in the same way, on the same 45 m grid: the two corridors share the vertices of their
+common edge, and Cusco's square is joined to it as the other sites' squares are to theirs. Ground
+colour passes from Ollantaytambo's rules to Cusco's between 13.40° and 13.43° S. The earthworks of the airport begun near
+Chinchero in 2019, which the imagery of 2023 shows bare, are read as open grass.
+
+The lakes of Piuray and Huaypo are drawn as sheets of still water at the level the elevation model gives them, within
+their outlines in OpenStreetMap.[^osm] The [road from Cusco to
+Ollantaytambo](../inca/road-from-cusco-to-ollantaytambo.md) crosses the corridor.
+
+The three sites and the two corridors together would be too large to load at once. The viewer keeps the whole land in memory
+as simplified blocks, 8 km wide in the corridors, and loads the full ground of a site or a corridor when the observer comes within
+6 km of it. Near the observer the outer ground is drawn with the same grass, stones and earth as the ground of the sites.
+
 ## Earth curvature
 
 The scenes are built flat. Over a site the Earth's curvature lowers the

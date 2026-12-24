@@ -3,7 +3,8 @@
 //
 // The course and the level are one line for the whole region
 // (data/regions/<region>/river.json, tools/river-levels.mjs), so that the
-// water passes from the corridor into a site's tile without a step. The
+// water passes from the corridor into a site's tile without a step; where the
+// region beside continues a line, the two are joined. The
 // ground about the river is held between a bank rising from the channel's
 // edge and a fill under it (river(), as a lift over the model). Its meshes
 // and images are too coarse for a shore, so in the channel the ground lies
@@ -13,7 +14,7 @@
 
 import * as THREE from 'three';
 import { existsSync, readFileSync } from 'node:fs';
-import { IS_REGION, regionOf, SITE, siteFrame, tileHalf } from '../../src/shared/config.js';
+import { IS_REGION, joinedRegions, regionOf, SITE, siteFrame, tileHalf } from '../../src/shared/config.js';
 import { values } from '../../src/shared/params/index.js';
 import { RIVER } from '../../src/shared/params/river.js';
 import { collector } from './parts/temple.mjs';
@@ -27,11 +28,20 @@ const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 *
 
 /** The rivers' lines in the active frame, their points 6 m apart, `pad` m beyond the box: [{ id, label, points: [{ x, z, y, half, wet }] }]. */
 function lines(box, pad) {
-  const region = IS_REGION ? SITE : regionOf(SITE.id), file = `data/regions/${region.id}/river.json`;
-  if (!existsSync(file)) throw new Error(`${file} is missing: run node tools/river-levels.mjs`);
+  const region = IS_REGION ? SITE : regionOf(SITE.id), all = new Map();
+  for (const r of joinedRegions(region)) {
+    const file = `data/regions/${r.id}/river.json`;
+    if (!existsSync(file)) throw new Error(`${file} is missing: run node tools/river-levels.mjs ${r.id}`);
+    for (const l of JSON.parse(readFileSync(file, 'utf8')).lines) {
+      const had = all.get(l.id);
+      // Of two pieces of one river, the one that ends where the other begins comes first.
+      if (!had) all.set(l.id, l);
+      else { const [a, b] = l.points.at(-1)[2] > had.points[0][2] - 1e-6 ? [l, had] : [had, l]; all.set(l.id, { ...had, points: [...a.points.slice(0, -1), ...b.points] }); }
+    }
+  }
   const f = IS_REGION ? { x: 0, z: 0, scaleX: 1 } : siteFrame(SITE.id, region);
   const near = (p) => p.x > box.x0 - pad && p.x < box.x1 + pad && p.z > box.z0 - pad && p.z < box.z1 + pad;
-  return JSON.parse(readFileSync(file, 'utf8')).lines.map(({ id, label, points }) => {
+  return [...all.values()].map(({ id, label, points }) => {
     const all = points.map(([x, z, y, half, wet]) => ({ x: (x - f.x) / f.scaleX, z: z - f.z, y, half, wet }));
     const pts = all.slice(all.findIndex(near), all.findLastIndex(near) + 1);
     const mid = (a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, (a[k] + b[k]) / 2]));

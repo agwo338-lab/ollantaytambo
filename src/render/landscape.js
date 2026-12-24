@@ -139,7 +139,8 @@ export const LANDSCAPE_GLSL = /* glsl */ `
     sun *= ns / max(0.5 * (ns + sqrt(ns * ns + 0.64 * spread * spread)), 0.001);
     float seen = max(sun, 0.02);
     // Foliage where the images show it mixed with ground: darker and greener than the mixture, the ground then lighter.
-    vec3 leaf = min(albedo, vec3(dot(albedo, vec3(0.3, 0.6, 0.1))) * vec3(0.62, 0.74, 0.4));
+    // (On brown, dry ground the scrub is dry too: olive and grey, not green.)
+    vec3 leaf = min(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * mix(vec3(0.62, 0.74, 0.4), vec3(0.72, 0.68, 0.46), smoothstep(1.05, 1.45, albedo.r / max(0.01, albedo.g))));
     // Hollows darker and moister, crests bleached; patches.
     float mot = (r1.b - 0.5) * 0.5 * rough + (r2.b - 0.5) * 0.35 + (r2.a - 0.5) * 0.4;
     vec3 ground = albedo * (1.0 + ${f(2 * P.slope.mottle)} * mot * mix(1.0, mix(0.4, 1.3, smoothstep(2.0, 8.0, px)), forest)) * (1.0 + vec3(0.09, 0.0, -0.08) * mot); // (a forest's from stand to stand, seen where its crowns no longer are)
@@ -154,11 +155,12 @@ export const LANDSCAPE_GLSL = /* glsl */ `
     if (shrubs > 0.004 && fadeS < 1.0) {
       // Bunched: the noise gathers them into thickets and hollows.
       float want = clamp(shrubs * (0.35 + 1.3 * r2.a) + 0.12 * (0.5 - r1.b) * step(0.02, shrubs), 0.0, 0.95);
-      vec3 c = crownsAt(xz + 91.0, ${f(P.canopy.shrub)}, along + gs, tanS, px, want);
+      vec4 lf = texture(landMap, vec3(xz * ${f(1 / 11)}, 3.0));
+      vec3 c = crownsAt(xz + 91.0 + (lf.gb - 0.5) * ${f(P.canopy.clumps[0] * 0.6)}, ${f(P.canopy.shrub)}, along + gs, tanS, px, want);
       float here = 1.0 - smoothstep(-0.03 - 0.2 * fadeS, 0.03 + 0.2 * fadeS, c.z - want);
       // (What stands between them: as much lighter as they are darker, in the ground's own hue.)
       vec3 rest = open * clamp((1.0 - want * dot(leaf, vec3(0.3, 0.6, 0.1)) / dot(open, vec3(0.3, 0.6, 0.1))) / max(0.05, 1.0 - want), 0.6, 1.8);
-      ground = mix(mix(rest, leaf, here), open, fadeS);
+      ground = mix(mix(rest, leaf * (1.0 + ${f(2 * P.canopy.clumps[1])} * (lf.r - 0.5)), here), open, fadeS);
       sun = mix(sun * mix(1.0, ${f(P.canopy.through)} + ${f(1 - P.canopy.through)} * c.x, here), sun, fadeS);
       sky *= mix(mix(1.0, 0.6 + 0.5 * c.y, here), 1.0, fadeS);
     }

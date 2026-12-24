@@ -71,6 +71,8 @@ Plaza, and the table from `#bench`.
   stair falls and climbs on the model's coarse face (R21).
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
+- The valley to Cusco: the road's line is inferred throughout (RU7), as is the bridge at Huayllabamba (RU10); the ground is empty of houses, fields and trees;
+  streams are colour on the ground; scrub seen from near by is a flat pattern; the corridor's 45 m grid shows as soft hills close up.
 - Qorikancha: which room was the Sun's, the place of the north door, the court's paving, heights and terraces are inferred (CU44 to CU49);
   the bank from Intipampa down to the foot of the curved wall and the ground east of the temple are plain earth.
 - Cusco's streets: only the lines, some heights and Kusikancha's grid are recorded; houses, courts, doors and roofs are by rule (CU35 to CU42).
@@ -122,15 +124,12 @@ Plaza, and the table from `#bench`.
    `encyclopedia/model/sky-and-horizon.md`, open questions SK1 to SK6): no bake input; a new time of day
    needs `tools/sky/` run again. Left: clouds cast no shadow on the corridor, a whitish seam where the
    corridor's 2021 glaciers end by Salkantay.
-5. **The valley on to Cusco** (asked for on 24 December): Cusco lies 31 km east and 29 km south of Ollantaytambo. One rectangle for the whole
-   region would be 2.6 M cells at 45 m, mostly empty; rather a second corridor (Ollantaytambo to Cusco by Chinchero) as a bake target of its own, streamed by
-   distance over the far land that is there already, with Cusco joining as a member of the region. It needs the ground, land cover and rivers of that
-   stretch, the Inca road between (then E follows it to Cusco too), and a look at the frame's x scale that far east.
-   With it, leave the parameters of sites outside a region out of its hash (`regionFiles` in `tools/bake/cache.mjs`): a new Cusco parameter now
-   rebakes the corridor (two minutes, the same bytes).
-   The owner's next theme goes with it: **common people** (villages, farmsteads, country roads, bridges); the research is
-   `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md` (rules for a patchwork in its section 9, open questions RU1 to RU10). First
-   patch proposed: Simapuqio-Muyupata, Markaqocha and Pumamarka round Ollantaytambo, where their ground is already in the model.
+5. **Common people** (the owner's next theme): villages, farmsteads, country roads, bridges, as a patchwork over the land that now runs
+   from Machu Picchu to Cusco. Research: `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md` (rules in its section 9, open
+   questions RU1 to RU10). First Simapuqio-Muyupata, Markaqocha and Pumamarka round Ollantaytambo; then the known villages along the valley and on
+   the plateau (Yucay, Urquillos, Umasbamba and others with a position), then hamlets by rule, marked as invented. A place in a corridor is a stop
+   (`data/regions/<region>/stops/`, finer ground cells about it); the builder has only been used in `urubamba` so far.
+   The valley itself is done: region `chinchero` (CLAUDE.md, Regions), the Inca road Ollantaytambo to Cusco (53 km, `valley-1` to `valley-6`), E flies along it.
 6. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
 

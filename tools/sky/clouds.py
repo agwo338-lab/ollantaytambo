@@ -98,16 +98,16 @@ def wet(x, z):
     return smooth(.25, .75, ni.map_coordinates(wetmap, [(box[3] - lat) / (box[3] - box[1]) * wetmap.shape[0], (lon - box[0]) / (box[2] - box[0]) * wetmap.shape[1]], order=1, mode='nearest'))
 sites = list(g.C['places'].values())
 clouds, taken, stands = [], [], []
-box0 = lambda x, z, m=0: (x > g.X0 - m) & (x < g.X1 + m) & (z > g.Z0 - m) & (z < g.Z1 + m)
+box0 = g.on
 tried = shadedOut = 0
 OUTSIDE = 60000
-TRIES = 330000, 9500                                               # over the corridor, and round it
+TRIES = round(330000 * (g.X1 - g.X0) * (g.Z1 - g.Z0) / 1.63e9), 9500  # over the corridors (as many a km2 whatever the box), and round it
 while tried < sum(TRIES):
     tried += 1
     m = 0 if tried <= TRIES[0] else OUTSIDE
     x = rng.uniform(g.X0 - m, g.X1 + m); z = rng.uniform(g.Z0 - m, g.Z1 + m)
     near = box0(x, z, 3500)
-    if m and box0(x, z): continue
+    if bool(m) == bool(box0(x, z)): continue
     k = rng.integers(SHAPES); size = rng.uniform(.6, 1.1) if near else rng.choice((1., 1.4, 2.1), p=(.5, .35, .15)) * rng.uniform(.85, 1.2)
     if not box0(x, z, 25000): k = k // 3 * 3; size *= 1.7        # far off, few puffs do
     w = float(wet(x, z)[0]); base = P['baseWet'] * w + P['baseDry'] * (1 - w) + rng.normal(0, 90)

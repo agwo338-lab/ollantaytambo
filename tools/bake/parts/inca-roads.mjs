@@ -40,6 +40,22 @@ const NEAR_START = 22.5, DRAPE_IN = 30;
 const shiftOf = (byKey) => (key) => ((byKey.get(key)?.attr('line') ?? 'traced') === 'traced' ? 15 : 4);
 const paving = (byKey) => (key) => ['paved', 'steps'].includes(byKey.get(key)?.attr('surface') ?? 'paved');
 
+/** Within `m` of an Inca road's line (features/inca-roads.geojson), where no tree or shrub stands. */
+export function onRoad(m = 2.6) {
+  const cells = new Map(), C = 20;
+  for (const f of loadFeatures().byKind('path').filter((q) => q.layer === ROAD_LAYER)) f.points.slice(1).forEach((b, i) => {
+    const a = f.points[i], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2);
+    for (let k = 0; k <= n; k++) {
+      const p = [a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n], key = `${Math.floor(p[0] / C)},${Math.floor(p[1] / C)}`;
+      cells.get(key)?.push(p) ?? cells.set(key, [p]);
+    }
+  });
+  return (x, z) => {
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (cells.get(`${Math.floor(x / C) + i},${Math.floor(z / C) + j}`)?.some(([a, b]) => Math.hypot(a - x, b - z) < m)) return true;
+    return false;
+  };
+}
+
 const box = (m) => ({ x0: NEAR.x0 + m, x1: NEAR.x1 - m, z0: NEAR.z0 + m, z1: NEAR.z1 - m });
 const inBox = (b, x, z, m = 0) => x >= b.x0 - m && x <= b.x1 + m && z >= b.z0 - m && z <= b.z1 + m;
 
@@ -104,7 +120,7 @@ function roadEntries(byKey, ways = new Map()) {
     ref: 'OpenStreetMap way 42871036 (steps); how much of the stair is original is open; flights from the elevation model' };
   const entry = (kind, fkey) => {
     const f = byKey.get(fkey) ?? ways.get(fkey);
-    if (kind === 'tread') return { key: `${fkey}:tread`, label: f.label, kind: 'path', evidence: f.evidence, source: f.source, ref: f.ref, article: ARTICLE, pattern: f.attr('structure') === 'tunnel' ? 'boulder' : ways.has(fkey) || paving(byKey)(fkey) ? 'road' : 'trodden' };
+    if (kind === 'tread') return { key: `${fkey}:tread`, label: f.label, kind: 'path', evidence: f.evidence, source: f.source, ref: f.ref, article: f.article ?? ARTICLE, pattern: f.attr('structure') === 'tunnel' ? 'boulder' : ways.has(fkey) || paving(byKey)(fkey) ? 'road' : 'trodden' };
     if (kind === 'riser' && f.id === 'wayna-stair') return waynaSteps;
     return shared[kind];
   };

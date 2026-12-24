@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
-import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITES } from './shared/config.js';
+import { frameToLonLat, joinedMembers, lonLatToFrame, SITE, SITES } from './shared/config.js';
 import { GLIDE, planGlide } from './player/glide.js';
 import { planRoute, roadGraph, ROUTE } from './player/route.js';
 import INCA_ROADS, { heights as ROAD_HEIGHTS } from 'virtual:inca-roads';
@@ -27,7 +27,7 @@ import { createMapDoor } from './map/index.js';
 import { MAP_SOURCES } from './map/sources.js';
 import { SKY_SOURCES } from './sky/sources.js';
 import { EVIDENCE_COLORS, fillLegend } from './render/evidence.js';
-import { createWorld, FRAME, REGION } from './world.js';
+import { BOXES, createWorld, FRAME, LAND, REGION } from './world.js';
 import { castFirst } from './cast.js';
 // Terrain v2's sources live beside its code until v2 becomes the default (src/shared/terrain2/sources.js).
 const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES, ...SKY_SOURCES, ...MAP_SOURCES };
@@ -107,8 +107,15 @@ const { colliders, solids, pickables, tiles } = world;
 // the home site's required ones and the corridor are in, and the rest stream
 // in afterwards, by distance.
 const half = SITE.extent / 2 - 10;
-const box = REGION ? regionBox(REGION) : { x0: -half, x1: half, z0: -half, z1: half };
+const box = LAND ?? { x0: -half, x1: half, z0: -half, z1: half };
 const bounds = { minX: box.x0 + 10, maxX: box.x1 - 10, minZ: box.z0 + 10, maxZ: box.z1 - 10, maxY: 9000 };
+// The regions' ground is not all of the box round them: off it the player is put back to its nearest edge.
+function keepOn(p) {
+  if (BOXES.length < 2 || BOXES.some((b) => p.x >= b.x0 && p.x <= b.x1 && p.z >= b.z0 && p.z <= b.z1)) return;
+  const edge = BOXES.map((b) => ({ x: Math.min(b.x1 - 1, Math.max(b.x0 + 1, p.x)), z: Math.min(b.z1 - 1, Math.max(b.z0 + 1, p.z)) }));
+  const to = edge.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a));
+  p.x = to.x; p.z = to.z;
+}
 const spawn = world.spawnOf(SITE.id);
 // The starting site's shader programs, made and drawn once while the files
 // come in; the other sites' after the first picture, so that none is
@@ -476,7 +483,9 @@ const MAP_TILES = 40, MAP_BYTES = 3e6;
 // few hundred metres (life) left out.
 function beginMap(area) {
   const D = area.span / 2048 / 1.2e-3, meshes = [];
-  const over = [...tiles.values()].filter((t) => !t.pending && t.cull > 300 && !t.stands?.tiles.size
+  // A far shape only while some of the tiles it stands for are not there yet.
+  const stoodFor = ({ stands }) => stands?.tiles.size && ![...stands.tiles].some((t) => t.pending);
+  const over = [...tiles.values()].filter((t) => !t.pending && t.cull > 300 && !stoodFor(t)
     && Math.abs(t.centre.x - area.x) < area.span / 2 + t.radius && Math.abs(t.centre.z - area.z) < area.span / 2 + t.radius);
   for (const t of over) {
     let pick = t.levels.findIndex((l) => l?.o.visible);
@@ -513,7 +522,7 @@ const adaptation = new URLSearchParams(location.search).get('adapt') === '0' ? n
 // Labels of every site in view, placed in the drawn frame.
 // Each is hung over the ground it finds once, so not before all of that can be walked on.
 const landmarks = createLandmarks(document.getElementById('landmarks'), (x, z, y) => (world.trees ? null : groundAt(x, z, y)), colliders,
-  REGION ? REGION.members.filter((id) => world.records.has(id)) : [SITE.id],
+  REGION ? joinedMembers(REGION).filter((id) => world.records.has(id)) : [SITE.id],
   (id, lon, lat) => { const p = lonLatToFrame(SITES[id].origin, lon, lat); return world.toFrame(world.records.get(id), p.x, p.z); });
 
 // The map (M) frees the mouse while it is open and takes it back on closing.
@@ -526,7 +535,7 @@ const andesMap = createMapDoor(document.getElementById('map'), {
     return { lon, lat, yaw: player.yaw };
   },
   here: () => world.active.id,
-  nearby: (id) => !!REGION && REGION.members.includes(id) && world.records.has(id),
+  nearby: (id) => !!REGION && joinedMembers(REGION).includes(id) && world.records.has(id),
   travel: (id) => { toggleMap(); travelTo(id); },
   onClose: () => toggleMap(),
   onError: () => { toggleMap(); showNotice('The map could not be loaded'); },
@@ -547,7 +556,7 @@ function travelTo(id) {
   const s = world.spawnOf(id);
   world.update(s);
   player.position.x = s.x; player.position.z = s.z;
-  player.position.y = groundAt(s.x, s.z, 10000) ?? player.position.y;
+  player.position.y = groundNear(s.x, s.z) ?? player.position.y;
   player.velocity.x = player.velocity.y = player.velocity.z = 0;
   player.yaw = s.yaw; player.pitch = 0;
   player.flying = false; player.flyScale = 1;
@@ -586,11 +595,17 @@ function toggleMap() {
 // an arc over the land (src/player/glide.js). The wheel sets its pace. A
 // movement key takes over again; the mouse looks about on the way.
 let glide = null;
-// The ground's height, or that beside it where a town's ground has not been loaded.
+// The ground's height; where its own ground is not loaded, that of the land's
+// blocks from afar, or else that beside it (a town's ground still to come).
 function groundNear(x, z) {
-  for (let r = 0; r <= 600; r += 150) for (let k = 0; k < (r ? 8 : 1); k++) {
-    const g = groundAt(x + r * Math.cos(k * Math.PI / 4), z + r * Math.sin(k * Math.PI / 4), 10000);
-    if (g !== null) return g;
+  const g = groundAt(x, z, 10000);
+  if (g !== null) return g;
+  raycaster.set(origin.set(x, 10000, z), down);
+  const hit = castFirst(raycaster, world.coarse);
+  if (hit) return hit.point.y;
+  for (let r = 150; r <= 600; r += 150) for (let k = 0; k < 8; k++) {
+    const h = groundAt(x + r * Math.cos(k * Math.PI / 4), z + r * Math.sin(k * Math.PI / 4), 10000);
+    if (h !== null) return h;
   }
   return null;
 }
@@ -642,7 +657,7 @@ function updateTravel(now) {
   if (now - lastTravel > 500) {
     lastTravel = now;
     // On a flight by E what lies some seconds ahead loads in time: along a road each place it passes, in an arc only the one it ends at.
-    if (glide) { const t = glide.t + GLIDE.ahead * Math.max(1, player.flyScale); world.update(p, 0, t >= glide.duration ? glide.end : glide.road ? glide.at(t) : null); }
+    if (glide) { const t = glide.t + GLIDE.ahead * Math.max(1, player.flyScale); world.update(p, 0, t >= glide.duration ? glide.end : glide.road ? glide.at(t) : null, glide.end); }
     else world.update(p, Math.hypot(player.velocity.x, player.velocity.y, player.velocity.z));
     showSite(world.active);
   }
@@ -715,7 +730,7 @@ function frame(time) {
   // between frames: compare with the last frame's state.
   if (arrival) holdArrival(frameStart);
   else if (glide) stepGlide(dt);
-  else stepPlayer(player, controls.input, dt, groundAt, bounds, collide, boost);
+  else { stepPlayer(player, controls.input, dt, groundAt, bounds, collide, boost); keepOn(player.position); }
   if (wasFlying && !player.flying) leaveWalls();
   wasFlying = player.flying;
   if (player.flyScale !== shownScale) showFlySpeed(player.flyScale);

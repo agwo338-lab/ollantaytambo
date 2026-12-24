@@ -80,8 +80,8 @@ export const SITE_IDS = Object.keys(SITES);
 // member's scene stands at its origin's offset (siteFrame), and a corridor
 // terrain of its own (data/regions/<id>/, tools/bake/corridor.mjs, baked to
 // baked/<id>/): the ground round and between the members' tiles, with holes
-// where they lie. The viewer loads the corridor and every member's terrain
-// at once and the rest of a member's scene as the camera nears it
+// where they lie. Regions in one frame are drawn as one land. The viewer
+// loads what is near the camera and shows the rest by its far shapes
 // (src/world.js).
 export const REGIONS = {
   urubamba: {
@@ -98,11 +98,31 @@ export const REGIONS = {
     spacing: 45,
     article: 'terrain-model',
   },
+  // From there up the Vilcanota to Pisac and over the plateau of Chinchero
+  // to Cusco. In the same frame, so that the viewer draws both as one land
+  // (joinedRegions): its west edge lies on the east edge of the valley's
+  // box, on the same grid, and the two share the vertices there.
+  chinchero: {
+    id: 'chinchero',
+    name: 'Chinchero and the upper valley',
+    origin: SITES.ollantaytambo.origin,
+    members: ['cusco'],
+    // The box itself, m: 9,045 is the valley's x1 (regionBox).
+    box: { x0: 9045, x1: 48015, z0: -6750, z1: 40590 },
+    spacing: 45,
+    article: 'terrain-model',
+    // The region whose class medians its land cover is read against, whose river its own runs into.
+    beside: 'urubamba',
+  },
 };
 export const REGION_IDS = Object.keys(REGIONS);
 
 /** The region a site belongs to, or null. */
 export const regionOf = (id) => Object.values(REGIONS).find((r) => r.members.includes(id)) ?? null;
+/** The regions drawn as one land with `region`, itself among them: those that share its frame. */
+export const joinedRegions = (region) => Object.values(REGIONS).filter((r) => r.origin === region.origin);
+/** Every site of the land a region is part of. */
+export const joinedMembers = (region) => joinedRegions(region).flatMap((r) => r.members);
 
 function activeSite() {
   const asked = typeof location !== 'undefined'
@@ -207,8 +227,9 @@ export function memberTile(id, region = regionOf(id)) {
   return { x0: f.x - h * f.scaleX, x1: f.x + h * f.scaleX, z0: f.z - h, z1: f.z + h };
 }
 
-/** A region's corridor box: its members' tiles widened by its margin, snapped outwards to its grid. */
+/** A region's corridor box: its members' tiles widened by its margin, snapped outwards to its grid; or the box it names. */
 export function regionBox(region) {
+  if (region.box) return region.box;
   const tiles = region.members.map((id) => memberTile(id, region));
   const s = region.spacing, m = region.margin;
   return {

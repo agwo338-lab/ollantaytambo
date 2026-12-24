@@ -27,6 +27,10 @@ export const RIVER = {
     shore: c('Wander of the water\'s edge either way', 1.7, 'm', 'Bars and bays of a gravel shore.'),
     clear: c('Trees keep off the channel by', 2, 'm', 'Floods strip the banks.'),
   },
+  lakes: {
+    colour: c('Lakes: what comes up out of the water', [0.02, 0.028, 0.026], 'linear RGB', 'Deep, still and dark: Piuray and Huaypo stand among the darkest surfaces of the satellite composite. The sky is added by the angle of view.'),
+    over: c('Lakes: height of the water over the elevation model\'s level there', 0.35, 'm', 'Keeps the sheet clear of the ground\'s triangles.'),
+  },
   boulders: {
     size: c('Boulders in the channel: least, median and greatest length', [1.1, 2.2, 7], 'm', 'Unsourced recollection: below Machu Picchu the bed is crowded with granite boulders from a metre to the size of a small house.'),
     each: c('Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches', [7, 4], 'm', 'Densest where the river falls fastest.'),

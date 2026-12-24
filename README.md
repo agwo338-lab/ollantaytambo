@@ -3,10 +3,10 @@
 Walkable, flyable reconstructions of Inca sites in the browser, with lighting
 baked ahead of time (three.js); the browser only combines stored light with
 surface colour. The first site is Ollantaytambo in Peru's Sacred Valley;
-Machu Picchu, where the page opens, is the second. Each site is its own scene; the two
-share the Urubamba valley region, so one can fly from one to the other down
-the gorge (about 35 km) without a reload, over a coarser corridor terrain
-between them, and the map (M) travels between them. The [encyclopedia](encyclopedia/README.md), published with the
+Machu Picchu, where the page opens, is the second, Cusco the third. Each site is its own scene; the three
+stand in one land, so one can fly from Machu Picchu up the gorge to Ollantaytambo and on by Chinchero
+to Cusco (about 100 km by the Inca roads) without a reload, over a coarser corridor terrain
+between them that loads as one comes near, and the map (M) travels between them. The [encyclopedia](encyclopedia/README.md), published with the
 site at `/encyclopedia/`, documents the sites and the model; `ART-DIRECTION.md`
 states the visual rules.
 
@@ -36,7 +36,7 @@ npm run bake
 build` always replaces a quick bake with a full one. The bake runs on all
 cores (`-- --threads=N` to limit it) and bakes each site in turn
 (`BAKE_SITE=<id>` limits it to one), then each region's corridor terrain
-(`BAKE_SITE=urubamba`, written to `baked/urubamba/`). Per site it writes one file per part
+(`BAKE_SITE=urubamba` or `chinchero`, written to `baked/<region>/`). Per site it writes one file per part
 group and moment, `baked/<site>/<moment>/<group>.glb`, plus
 `baked/<site>/manifest.json` (moments, files, lighting, input hash).
 `?site=<id>` in the URL picks the site (where you start, for a site in a
@@ -104,7 +104,7 @@ drawn from above, and widens while you fly.
 | `data/sites/<site>/osm/` | OpenStreetMap extracts: the town or llaqta, and waterways over the tile (committed; ODbL) |
 | `data/sites/<site>/landcover/` | Land cover and surface reflectance on a 10 m grid (committed) |
 | `data/sites/<site>/features/` | Surveyed and traced features (GeoJSON), each with source and evidence; see its README |
-| `data/regions/<region>/` | A region's corridor: heightmap (45 m), waterways and land cover on the same grid (committed) |
+| `data/regions/<region>/` | A region's corridor (`urubamba`, and `chinchero` from the upper valley to Cusco): heightmap (45 m), waterways, lakes, roads and land cover on the same grid (committed) |
 | `research/` | Working notes from research runs, in folders: `empire/` (shared and empire-wide), one per site |
 | `log/` | Running project log, one file per day |
 | `encyclopedia/` | Articles, in folders by subject: one per site, `inca/`, `model/`; rendered to HTML by `tools/encyclopedia.mjs` |

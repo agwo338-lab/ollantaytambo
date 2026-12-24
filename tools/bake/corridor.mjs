@@ -21,11 +21,14 @@
 //   is the region): the cells their ground reaches are drawn finer, as a part
 //   of their own that meets the grid along whole cells, and what stands on
 //   them is the group `town`, streamed by the distance from it.
+// - Regions beside each other in one frame (joinedRegions) meet along a line
+//   of shared vertices: the same heights and normals on both, the colours read
+//   against the same medians, and each traced against the other's ground.
 // - The rivers (./river.mjs): their channel cut into cells drawn finer, their
 //   water, shores and boulders with the roads.
 
 import * as THREE from 'three';
-import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITE_DATA, siteFrame, SITES } from '../../src/shared/config.js';
+import { frameToLonLat, lonLatToFrame, regionBox, REGIONS, SITE, SITE_DATA, siteFrame, SITES } from '../../src/shared/config.js';
 import { HeightField } from '../../src/shared/heightfield.js';
 import { COVER_RULES, ROADS, values } from '../../src/shared/params/index.js';
 import { groundImages } from './groundImages.mjs';
@@ -33,8 +36,9 @@ import { drape, gridLocator } from './drape.mjs';
 import { benchRoads } from './parts/inca-roads.mjs';
 import { stopParts } from './parts/stops.mjs';
 import { groundCover } from './parts/terrain.mjs';
+import { lakeParts } from './lakes.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
-import { border, memberEdge, readHeights, zip } from './region.mjs';
+import { beside, border, memberEdge, readHeights, seamNormals, zip } from './region.mjs';
 import { refinement } from './refine.mjs';
 import { gravelled, meshed, river, riverParts } from './river.mjs';
 import { loadStops, stopEnds, stopGround, stopWays } from './stops.mjs';
@@ -43,9 +47,19 @@ const SKIRT = 20; // m below the seam
 const FINE = 20; // parts of a cell's side where a stop's ground is drawn (2.25 m)
 const RIVER = [5, 10]; // … where a great river's channel is (9 m), a side river's (4.5 m)
 const EDGE = 4; // … of a member's own cells there, 30 m wide (./parts/terrain.mjs)
-// The members' rules the region's transition chooses between: the dry
-// valley's east of it, the cloud forest's west of it.
-const DRY = values(COVER_RULES.ollantaytambo), FOREST = values(COVER_RULES['machu-picchu']);
+const BESIDE = 8000; // m: how far the ground of a region beside this one is traced against (as ./parts/surroundings.mjs)
+/**
+ * Which site's rules read a cell of a region's land cover: between two sites'
+ * a transition along a line of longitude or latitude (`transition`), in patches.
+ */
+const SETS = { urubamba: ['lon', 'ollantaytambo', 'machu-picchu'], chinchero: ['lat', 'ollantaytambo', 'cusco'] };
+function rulesOf(region) {
+  const [axis, first, second] = SETS[region.id], A = values(COVER_RULES[first]), B = values(COVER_RULES[second]), [from, to] = values(COVER_RULES[region.id]).transition;
+  return (x, z) => {
+    const t = Math.min(1, Math.max(0, (frameToLonLat(region.origin, x, z)[axis] - from) / (to - from)));
+    return t + 0.3 * fbm(x, z, { minWave: 200, maxWave: 3000, seed: 41 }) > 0.5 ? B : A;
+  };
+}
 
 /** { parts, spawn }: the corridor, its skirts and the occluders in its holes. */
 export function siteParts({ LOD = {}, only = null } = {}) {
@@ -72,7 +86,8 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   for (let r = 0; r < nz - 1; r++) for (let c = 0; c < nx - 1; c++) { const i = vid(c, r); allCells.push(i, i + nx, i + 1, i + 1, i + nx, i + nx + 1); }
   full.setIndex(allCells);
   full.computeVertexNormals();
-  const gridNor = full.attributes.normal.array;
+  const gridNor = full.attributes.normal.array, sides = beside(SITE);
+  for (const q of sides) seamNormals({ meta, heights }, q).forEach((n, k) => gridNor.set(n, vid(q.east ? nx - 1 : 0, Math.round((q.z0 - Z0) / s) + k) * 3));
   const normalAt = (x, z) => {
     const { col, row, u, v } = hf.cell(x, z);
     const N = (c, r) => [0, 1, 2].map((k) => gridNor[vid(c, r) * 3 + k]);
@@ -85,13 +100,15 @@ export function siteParts({ LOD = {}, only = null } = {}) {
 
   // --- Albedo: land cover read by each cell's rules, with the members'
   // sub-grid variation and river channels (as tools/bake/parts/terrain.mjs).
-  const [lonDry, lonForest] = RULES.transition;
-  const rulesAt = (x, z) => {
-    const { lon } = frameToLonLat(SITE.origin, x, z);
-    const t = Math.min(1, Math.max(0, (lon - lonDry) / (lonForest - lonDry)));
-    return t + 0.3 * fbm(x, z, { minWave: 200, maxWave: 3000, seed: 41 }) > 0.5 ? FOREST : DRY;
-  };
-  const lc = loadLandcover(hf, () => false, rulesAt, null, rivers);
+  const rulesAt = rulesOf(SITE);
+  // The class medians the imagery is read against: its own, or those of the region whose colours it goes on from.
+  const from0 = SITE.beside ? REGIONS[SITE.beside] : null, medians = from0 ? (() => {
+    const { meta: m, heights: h } = readHeights(`data/regions/${from0.id}`), own = new HeightField(h, m);
+    return loadLandcover(own, () => false, rulesOf(from0), { dir: `data/regions/${from0.id}`, toScene: (lon, lat) => lonLatToFrame(from0.origin, lon, lat), rules: values(COVER_RULES[from0.id]) }, river((x, z) => own.heightAt(x, z), regionBox(from0))).medians;
+  })() : null;
+  const works = (RULES.modern ?? []).map((ring) => ring.map(([lon, lat]) => lonLatToFrame(SITE.origin, lon, lat)));
+  const modern = works.length ? (x, z) => works.some((ring) => { let y = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a.z > z) !== (b.z > z) && x < a.x + ((z - a.z) * (b.x - a.x)) / (b.z - a.z)) y = !y; } return y; }) : null;
+  const lc = loadLandcover(hf, () => false, rulesAt, null, rivers, { medians, modern });
   if (lc.n !== nx || lc.rows !== nz || lc.meta.originX !== X0) throw new Error(`${SITE.id}: land cover grid does not match the terrain's; run fetch-landcover`);
   const sample = (raster, x, z) => {
     const fx = Math.min(nx - 1.001, Math.max(0, (x - X0) / s)), fz = Math.min(nz - 1.001, Math.max(0, (z - Z0) / s));
@@ -329,6 +346,18 @@ export function siteParts({ LOD = {}, only = null } = {}) {
     const edge = loop.map((p) => { oPos.push(p.x, p.y, p.z); oNor.push(...normalAt(p.x, p.z)); oAlb.push(...albedoAt(p.x, p.z)); return oPos.length / 3 - 1; });
     zip(edge, border(h, oVertex), oPos, (tile.x0 + tile.x1) / 2, (tile.z0 + tile.z1) / 2, oIdx);
   });
+  // … and the ground of the regions beside this one, from the vertices they share.
+  for (const { region, meta: m, heights: h, east } of sides) {
+    const b = regionBox(region), at = new Map();
+    const c0 = east ? 0 : Math.max(0, m.width - 1 - Math.ceil(BESIDE / s)), c1 = east ? Math.min(m.width - 1, Math.ceil(BESIDE / s)) : m.width - 1;
+    const r0 = Math.max(0, Math.round((box.z0 - BESIDE - b.z0) / s)), r1 = Math.min(m.height - 1, Math.round((box.z1 + BESIDE - b.z0) / s));
+    const V = (c, r) => {
+      const i = r * m.width + c;
+      if (!at.has(i)) { at.set(i, oPos.length / 3); oPos.push(b.x0 + c * s, h[i], b.z0 + r * s); oNor.push(0, 1, 0); oAlb.push(...ALBEDO.grass); }
+      return at.get(i);
+    };
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { const a = V(c, r), q = V(c, r + 1), d = V(c + 1, r), e = V(c + 1, r + 1); oIdx.push(a, q, d, d, q, e); }
+  }
   const occluder = new THREE.BufferGeometry();
   occluder.setAttribute('position', new THREE.BufferAttribute(new Float32Array(oPos), 3));
   occluder.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(oNor), 3));
@@ -371,7 +400,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       return null;
     };
     const clsAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
-    const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? groundAt(x, z); }, LOD, name: 'corridor-road', tiles: edges.map((e) => e.tile), gates: stopEnds(stops), ways: stopWays(stops), planOnly: only === 'plan' });
+    const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? groundAt(x, z); }, LOD, name: 'corridor-road', tiles: [...edges.map((e) => e.tile), ...(sides.length ? [box] : [])], gates: stopEnds(stops), ways: stopWays(stops), planOnly: only === 'plan' });
     if (only === 'plan' || only === 'roads') return { roads };
     roadParts = roads.parts; bridgeEnds = roads.spans.flatMap((f) => f.points);
     const D = drape({
@@ -392,22 +421,25 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   // (tools/bake.mjs, LOD); tiles of 2 km, positions on a 5 cm grid (a tile's
   // relief stays within 16 bits of it).
   const step = [0.05, 0.05, 0.05];
+  // The land once more in blocks, held where the tiles are not loaded: every piece of the ground, or the others show a hole where it lies.
+  const block = { size: 8000, far: 7000, error: 6, lod: [{ far: 16000, error: 14 }], step: [0.25, 0.1, 0.25], own: true };
   const parts = [
     { name: 'corridor', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: main, albedo: mainAlbedo,
-      collide: 'ground', surface: 'land', footprint: s * 0.4, sky: 0.25, tile: 2000, step, group: 'terrain', block: { size: 8000, far: 7000, error: 6, lod: [{ far: 16000, error: 14 }], step: [0.25, 0.1, 0.25], own: true },
+      collide: 'ground', surface: 'land', footprint: s * 0.4, sky: 0.25, tile: 2000, step, group: 'terrain', block,
       lod: [{ far: 2500, error: 2 }, { far: 7000, error: 6 }, { far: 16000, error: 14 }] },
     { name: 'corridor-skirt', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: skirt, albedo: new Float32Array(sAlb),
       collide: false, surface: 'land', footprint: 0, tile: 8000, step, group: 'terrain', copyLight: { part: 'corridor', index: Uint32Array.from(from) } },
     { name: 'corridor-holes', label: SITE.name, evidence: 'measured', geometry: occluder, albedo: new Float32Array(oAlb),
       collide: false, footprint: 0, occluder: true },
     patch && { name: 'corridor-stops', label: SITE.name, article: SITE.article, evidence: 'measured', ...patch,
-      collide: 'ground', surface: 'soil', footprint: 1, bias: 0.2, sky: 0.5, sunTexture: { texel: 0.5, k: 2 }, tile: 250, step, group: 'terrain', lod: LOD.ground },
+      collide: 'ground', surface: 'soil', footprint: 1, bias: 0.2, sky: 0.5, sunTexture: { texel: 0.5, k: 2 }, tile: 250, step, group: 'terrain', block, lod: LOD.ground },
     { name: 'corridor-river', label: SITE.name, article: SITE.article, evidence: 'inferred', ...channel,
-      collide: 'ground', surface: 'soil', footprint: 3, bias: 0.2, sky: 0.4, tile: 1000, step, group: 'terrain', lod: LOD.ground },
+      collide: 'ground', surface: 'soil', footprint: 3, bias: 0.2, sky: 0.4, tile: 1000, step, group: 'terrain', block: { ...block, error: 3, lod: [{ far: 16000, error: 8 }] }, lod: LOD.ground },
     ...riverParts(rivers, { groundAt: drawnAt, albedoAt, keepOut: (x, z, r) => bridgeEnds.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + r), mine: (x, z) => x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1 && !edges.some(({ tile: t }) => x > t.x0 && x < t.x1 && z > t.z0 && z < t.z1) })
       .map((p) => ({ tile: 200, group: 'roads', lod: LOD.town, ...p })),
+    ...lakeParts({ dir: SITE_DATA, toScene: (lon, lat) => lonLatToFrame(SITE.origin, lon, lat), groundAt: (x, z) => hf.heightAt(x, z) }),
     trailPart, ...roadParts, ...stopParts(stops).map((p) => ({ tile: 60, group: 'town', lod: LOD.town, ...p })),
   ].filter(Boolean);
-  const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: !!patch };
+  const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: true };
   return { parts, spawn: { x: 0, z: 0, yaw: 0 }, ground };
 }

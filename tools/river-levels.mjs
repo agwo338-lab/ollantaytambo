@@ -2,13 +2,15 @@
 // which every ground they cross reads (tools/bake/river.mjs), so that the water
 // goes on from the corridor into a site's tile without a step.
 //
-//   node tools/river-levels.mjs
+//   node tools/river-levels.mjs [chinchero]
 //
 // The course is OpenStreetMap's. The 30 m elevation model follows the crowns
 // and walls of the gorge where it is narrow, so along the river it climbs and
 // falls by tens of metres; the level is the falling line through its low
 // points (isotonic regression with unequal weights). In a site's tile the
 // ground is the site's own (woods lowered, summits set), asked of its bake.
+// With a region beside it, that region's own stretch, which ends at the point
+// and the level the first begins with (data/regions/<region>/river.json).
 // Parameters: src/shared/params/river.js.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, writeSync } from 'node:fs';
@@ -22,15 +24,16 @@ if (asked) { // a child, started with the site's environment: its ground at the 
   process.exit(0);
 }
 
-process.env.BAKE_SITE = 'urubamba';
+const AT = process.argv[2] ?? 'urubamba';
+process.env.BAKE_SITE = AT;
 const { frameToLonLat, lonLatToFrame, regionBox, REGIONS, siteFrame, SITES, tileHalf } = await import('../src/shared/config.js');
 const { HeightField } = await import('../src/shared/heightfield.js');
 const { values } = await import('../src/shared/params/index.js');
 const { RIVER } = await import('../src/shared/params/river.js');
 const { readHeights } = await import('./bake/region.mjs');
-const P = values(RIVER), C = P.channel, STEP = 6, EVERY = 2, REGION = REGIONS.urubamba, box = regionBox(REGION);
+const P = values(RIVER), C = P.channel, STEP = 6, EVERY = 2, REGION = REGIONS[AT], box = regionBox(REGION);
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-const { meta, heights } = readHeights('data/regions/urubamba'), corridor = new HeightField(heights, meta);
+const { meta, heights } = readHeights(`data/regions/${AT}`), corridor = new HeightField(heights, meta);
 
 /** The ways joined end to end, every STEP m where they lie in the region's box, corners rounded off. */
 function course(ways) {
@@ -89,19 +92,21 @@ function falling(h, side, least) {
 /** The fall about each point over 3 km, m a metre. */
 const slopes = (y) => y.map((_, i) => { const a = Math.max(0, i - 250), b = Math.min(y.length - 1, i + 250); return (y[a] - y[b]) / ((b - a) * STEP); });
 
-const OSM = JSON.parse(readFileSync('data/regions/urubamba/osm/waterways.json', 'utf8')).ways;
-const RIVERS = [
+const OSM = JSON.parse(readFileSync(`data/regions/${AT}/osm/waterways.json`, 'utf8')).ways;
+const goesOn = REGION.beside ? JSON.parse(readFileSync(`data/regions/${REGION.beside}/river.json`, 'utf8')).lines[0].points[0] : null;
+const RIVERS = goesOn ? [{ id: 'urubamba', label: 'Río Urubamba', ways: OSM.filter((w) => ['Río Urubamba', 'Río Vilcanota'].includes(w.tags.name)) }] : [
   { id: 'urubamba', label: 'Río Urubamba', ways: OSM.filter((w) => w.tags.name === 'Río Urubamba') },
   // From above the trail's bridge over it to its mouth.
   { id: 'kusichaka', label: 'Río Kusichaka', ways: OSM.filter((w) => w.id === 342852456), from: -13.2592, into: 'urubamba' },
 ];
 const lines = RIVERS.map((r) => {
   let pts = course(r.ways);
+  if (goesOn) pts.push({ x: goesOn[0], z: goesOn[1] });
   if (r.from) pts = pts.slice(pts.findIndex((p) => frameToLonLat(REGION.origin, p.x, p.z).lat > r.from));
   return { ...r, pts };
 });
 const probes = [], ask = lines.map(({ pts }) => pts.map((p, i) => {
-  const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
+  const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
   return [-16, -8, 0, 8, 16].map((d) => probes.push([p.x + nx * d, p.z + nz * d]) - 1);
 }));
 const H = groundAt(probes), done = {};
@@ -118,6 +123,7 @@ const out = lines.map(({ id, label, into, pts }, q) => {
     const m = pts.at(-1), to = done[into].reduce((a, p) => (Math.hypot(p.x - m.x, p.z - m.z) < Math.hypot(a.x - m.x, a.z - m.z) ? p : a)).y;
     const n = y.length; y = y.map((v, i) => { const t = smooth(((n - 1 - i) * STEP) / 150); return to + Math.max(0.0005 * (n - 1 - i) * STEP, v - to) * t; });
   }
+  if (goesOn) { const by = goesOn[2] - y.at(-1), n = y.length; console.log(`the level at the seam: ${y.at(-1).toFixed(1)}, taken to ${goesOn[2]}`); y = y.map((v, i) => v + by * smooth(1 - ((n - 1 - i) * STEP) / 2500)); }
   const s = slopes(y), wide = (i, k) => { const t = smooth((s[i] - P.slopes[0]) / (P.slopes[1] - P.slopes[0])); return (into ? C.side[k] : C.valley[k] + ([C.width, C.water][k] - C.valley[k]) * t) / 2; };
   done[id] = pts.map((p, i) => ({ ...p, y: y[i] }));
   const over = low.map((v, i) => v - y[i]);
@@ -125,4 +131,4 @@ const out = lines.map(({ id, label, into, pts }, q) => {
   return { id, label, points: pts.map((p, i) => [+p.x.toFixed(1), +p.z.toFixed(1), +y[i].toFixed(2), +wide(i, 0).toFixed(1), +wide(i, 1).toFixed(1)]).filter((_, i) => i % EVERY === 0 || i === pts.length - 1) };
 });
 const ABOUT = ('The rivers of the region, down their course: [x, z (m, the region\'s frame), level of the water (m), half its channel, half its water (m)]. Made by tools/river-levels.mjs from OpenStreetMap (© OpenStreetMap contributors, ODbL) and the Copernicus elevation model; not edited by hand.');
-writeFileSync('data/regions/urubamba/river.json', `{"about": ${JSON.stringify(ABOUT)},\n"lines": [\n${out.map((l) => JSON.stringify(l)).join(',\n')}\n]}\n`);
+writeFileSync(`data/regions/${AT}/river.json`, `{"about": ${JSON.stringify(ABOUT)},\n"lines": [\n${out.map((l) => JSON.stringify(l)).join(',\n')}\n]}\n`);

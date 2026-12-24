@@ -31,8 +31,8 @@ Machu Picchu's height the visual range is 79 km; at 3,000 m it is 108 km and at
 
 ## The far land
 
-Beyond the modelled corridor of the Urubamba the land continues for 250 km as
-one mesh of 221,000 triangles, taken from the Copernicus elevation
+Beyond the modelled corridors, from Machu Picchu to Cusco, the land continues for 250 km as
+one mesh of 331,000 triangles, taken from the Copernicus elevation
 model.[^dem] Its grid is 80 m wide at the corridor's edge and widens with the
 distance, so that a triangle covers about the same angle in the eye everywhere.
 Its innermost vertices are those of the corridor's own edge. One picture on the
@@ -49,8 +49,8 @@ plazas.
 Glaciers and snowfields stand at a lower limit than today. Glaciers in the
 Cordillera Vilcabamba near Salkantay have lost 165 to 200 m of equilibrium-line
 altitude since the late Little Ice Age,[^taggart] and the model lowers the
-margin of 2021 by 180 m. The snow beyond the corridor grows from 551 to
-1,105 km². Within the corridor the extent of 2021 is kept.
+margin of 2021 by 180 m. The snow beyond the corridors grows from 553 to
+1,154 km². Within the corridor the extent of 2021 is kept.
 
 ## Clouds and mist
 
@@ -60,7 +60,7 @@ covered a median of 17 % of the ground within 8 km of Machu Picchu and 3 % round
 Ollantaytambo.[^scl] In scenes of broken cloud the gorge floor was nearly free,
 with 2 %, and the ground above 3,500 m covered by 36 %. Cloud over the high
 Andes is least frequent in June at all hours, and more frequent on the forested
-eastern slope.[^halladay] The reconstruction draws 289 small cumulus on the ridges that
+eastern slope.[^halladay] The reconstruction draws 281 small cumulus on the ridges that
 reach their base, at about 3,350 m on the forested side and 4,700 m on the dry
 side. High thin cloud covered 2 % or less in the images and is left out.
 

@@ -22,11 +22,16 @@ def dem(x, z):
         return ni.map_coordinates(a, [(b[3] - lat) / (b[3] - b[1]) * a.shape[0] - .5, (lon - b[0]) / (b[2] - b[0]) * a.shape[1] - .5], order=1, mode='nearest')
     b = d['nearBox']
     return np.where((lon > b[0]) & (lon < b[2]) & (lat > b[1]) & (lat < b[3]), read(d['near'], b), read(d['far'], d['farBox']))
-m = json.load(open('data/regions/urubamba/terrain/heightmap.json'))
-h = np.fromfile('data/regions/urubamba/terrain/heightmap.f32', '<f4').reshape(m['height'], m['width'])
+OWN = []
+for region, b in g.BOXES.items():
+    m = json.load(open(f'data/regions/{region}/terrain/heightmap.json'))
+    OWN.append((b, m, np.fromfile(f'data/regions/{region}/terrain/heightmap.f32', '<f4').reshape(m['height'], m['width'])))
 def corridor(x, z):
-    r, c = (z - g.Z0) / m['spacing'], (x - g.X0) / m['spacing']
-    return np.where((r >= 0) & (c >= 0) & (r <= m['height'] - 1) & (c <= m['width'] - 1), ni.map_coordinates(h, [r, c], order=1, mode='nearest'), -9999)
+    out = np.full(np.shape(x), -9999.)
+    for b, m, h in OWN:
+        r, c = (z - b['z0']) / m['spacing'], (x - b['x0']) / m['spacing']
+        out = np.where((r >= 0) & (c >= 0) & (r <= m['height'] - 1) & (c <= m['width'] - 1), ni.map_coordinates(h, [r, c], order=1, mode='nearest'), out)
+    return out
 V = np.fromfile(g.raw('land-mesh.f32'), '<f4').reshape(-1, 3); T = np.fromfile(g.raw('land-mesh.u32'), '<u4').reshape(-1, 3)
 E = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0)
 t = np.linspace(0, 1, 9)[None, :, None]
@@ -49,7 +54,7 @@ for name, lon, lat in (('Machu Picchu, Main Plaza', -72.5453, -13.1629), ('Ollan
     q = P - (x0, eye, z0); r = np.hypot(q[:, 0], q[:, 2])
     b = (np.degrees(np.arctan2(q[:, 0], -q[:, 2])) % 360 / STEP).astype(int) % len(AZ)
     np.maximum.at(drawn, b, np.degrees(np.arctan((q[:, 1] - r * r * DROP) / r)))
-    e = drawn - true; beyond = [i for i in range(len(AZ)) if not (g.X0 < x0 + np.sin(AZ[i]) * far[i] < g.X1 and g.Z0 < z0 - np.cos(AZ[i]) * far[i] < g.Z1)]
+    e = drawn - true; beyond = [i for i in range(len(AZ)) if not g.on(x0 + np.sin(AZ[i]) * far[i], z0 - np.cos(AZ[i]) * far[i])]
     print(f'{name}: eye {eye:.0f} m; drawn skyline less the model\'s: mean {e.mean():+.2f}, spread {e.std():.2f}, worst {np.abs(e).max():.2f} degrees; {100 * len(beyond) / len(AZ):.0f} % of it is far land' + (f' (there {e[beyond].mean():+.2f}, spread {e[beyond].std():.2f})' if beyond else ''))
     for p, (lo, la) in PEAKS.items():
         cx, cz = g.frame(lo, la); u, v = np.meshgrid(np.arange(-1500, 1501, 30.), np.arange(-1500, 1501, 30.)); H = dem(cx + u, cz + v); i = np.unravel_index(H.argmax(), H.shape)

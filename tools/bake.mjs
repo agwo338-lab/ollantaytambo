@@ -995,7 +995,22 @@ async function bakeMoment(MOMENT) {
       sunMap: sunMaps[pi],
       far: farOf(p),
     }));
-    lone.push(...written.filter((p) => p.block?.own).map((p) => ({ ...p, only: group.name })));
+    // Blocks that go with the far shapes do without the shadow texture: its sun is added to their vertices' light.
+    const alone = written.flatMap((w, k) => {
+      if (!w.block?.own) return [];
+      const { p, pi } = members[k], m = sunMaps[pi];
+      if (!m) return [{ ...w, only: group.name }];
+      const t = textures.find((q) => q.pi === pi), map = light.maps[textures.indexOf(t)], uv = texels(pi, t), rgb = Float32Array.from(irradiance[pi].rgb), R = 3;
+      for (let i = 0; i < irradiance[pi].a.length; i++) {
+        if (!textured[pi]?.[i] || !(irradiance[pi].a[i] > 0)) continue;
+        let lit = 0, n = 0;
+        for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { const x = Math.round(uv[i * 2]) + a * 2, y = Math.round(uv[i * 2 + 1]) + b * 2; if (x >= 0 && y >= 0 && x < t.width && y < t.height) { n++; lit += map[y * t.width + x] >= 128; } }
+        for (let c = 0; c < 3 && n; c++) rgb[i * 3 + c] += sunRadiance[c] * irradiance[pi].a[i] * (lit / n);
+      }
+      const { _SUNUV, ...attributes } = w.attributes;
+      return [{ ...w, only: group.name, sunMap: null, attributes: { ...attributes, COLOR_0: packAlbedo(p.albedo, { a: new Float32Array(irradiance[pi].a.length) }), _IRRADIANCE: packIrradiance({ rgb }) } }];
+    });
+    lone.push(...alone);
     const stats = await writeScene(`baked/${file}`, written, { moment: MOMENT.id, group: group.name });
     const size = statSync(`baked/${file}`).size;
     console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles, ${stats.triangles} triangles`
@@ -1005,7 +1020,7 @@ async function bakeMoment(MOMENT) {
     for (const { p } of box ? members : []) box.union(new THREE.Box3().setFromBufferAttribute(p.geometry.attributes.position));
     // How high it reaches: from far over it, it need not be loaded (src/world.js).
     const top = group.name === 'terrain' ? null : Math.ceil(members.reduce((m, { p }) => { const a = p.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) if (a[i] > m) m = a[i]; return m; }, -Infinity));
-    files.push({ name: group.name, file, ...(top === null ? {} : { top }), required: group.required && !box, ...(group.wide ? { wide: true } : {}), ...(box ? { box: { x0: Math.floor(box.min.x), x1: Math.ceil(box.max.x), z0: Math.floor(box.min.z), z1: Math.ceil(box.max.z) } } : {}), bytes: size });
+    files.push({ name: group.name, file, ...(top === null ? {} : { top }), required: group.required && !box, ...(group.wide ? { wide: true } : {}), ...(alone.length ? { streams: true } : {}), ...(box ? { box: { x0: Math.floor(box.min.x), x1: Math.ceil(box.max.x), z0: Math.floor(box.min.z), z1: Math.ceil(box.max.z) } } : {}), bytes: size });
   }
   // What stands in for the towns and the stops from afar, in one small file that stays (bake/far.mjs).
   if (far.length || lone.length) {

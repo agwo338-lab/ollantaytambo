@@ -25,7 +25,7 @@ const { lonLatToScene, SITE_DATA } = await import('../../src/shared/config.js');
 const lines = [];
 const log = console.log;
 if (!A.log) console.log = (...a) => lines.push(a.join(' '));
-const site = (await import(SITE_ID === 'urubamba' ? '../bake/corridor.mjs' : `../bake/sites/${SITE_ID}.mjs`)).siteParts({ LOD, only: A.build ? 'roads' : 'plan' });
+const site = (await import(['urubamba', 'chinchero'].includes(SITE_ID) ? '../bake/corridor.mjs' : `../bake/sites/${SITE_ID}.mjs`)).siteParts({ LOD, only: A.build ? 'roads' : 'plan' });
 console.log = log;
 const plan = site.roads.plan, nat = site.roads.nat;
 if (A.build) for (const p of site.roads.parts) {
@@ -97,4 +97,4 @@ for (const r of plan.roads) {
   }
 }
 if (A.dump) writeFileSync(A.dump, JSON.stringify(dump));
-if (A.walk) writeFileSync(A.walk, `${JSON.stringify({ site: SITE_ID === 'urubamba' ? 'ollantaytambo' : SITE_ID, note: 'Along the roads at eye height (tools/review/roads.mjs --walk).', views }, null, 1)}\n`);
+if (A.walk) writeFileSync(A.walk, `${JSON.stringify({ site: { urubamba: 'ollantaytambo', chinchero: 'cusco' }[SITE_ID] ?? SITE_ID, note: 'Along the roads at eye height (tools/review/roads.mjs --walk).', views }, null, 1)}\n`);

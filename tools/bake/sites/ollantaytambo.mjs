@@ -4,11 +4,9 @@
 // structures and the claims-aware typology stand on it.
 
 import { CUT, configureTerrain, loadTerrain, NEAR, nearHeightAt, terrainImages, terrainParts } from '../parts/terrain.mjs';
-import { loadFeatures } from '../features.mjs';
-import { benchRoads, ROAD_LAYER } from '../parts/inca-roads.mjs';
-import { ROADS, values } from '../../../src/shared/params/index.js';
+import { benchRoads, onRoad } from '../parts/inca-roads.mjs';
 import { meshed, raised, river, riverClear, riverParts } from '../river.mjs';
-import { drape, gridLocator } from '../drape.mjs';
+import { roadStrip } from '../road-strip.mjs';
 import { esplanade } from '../esplanade.mjs';
 import { loadGrid } from '../town/grid.mjs';
 import { quadDistance } from '../vegetation/place.mjs';
@@ -38,36 +36,6 @@ function inTown() {
     grid.blocks.find((b) => b.row === 5 && b.col === 0).corners[3],
   ];
   return (x, z) => quadDistance(outline, { x, z }) < 12;
-}
-
-/** Within `m` of an Inca road's line (features/inca-roads.geojson), where no tree or shrub stands. */
-function onRoad(m = 2.6) {
-  const cells = new Map(), C = 20;
-  for (const f of loadFeatures().byKind('path').filter((q) => q.layer === ROAD_LAYER)) f.points.slice(1).forEach((b, i) => {
-    const a = f.points[i], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2);
-    for (let k = 0; k <= n; k++) {
-      const p = [a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n], key = `${Math.floor(p[0] / C)},${Math.floor(p[1] / C)}`;
-      cells.get(key)?.push(p) ?? cells.set(key, [p]);
-    }
-  });
-  return (x, z) => {
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (cells.get(`${Math.floor(x / C) + i},${Math.floor(z / C) + j}`)?.some(([a, b]) => Math.hypot(a - x, b - z) < m)) return true;
-    return false;
-  };
-}
-
-/** Beyond the near terrain, a strip draped on the 30 m ground under the road, for the eye far off (../drape.mjs). */
-function roadStrip(lines, urubamba) {
-  const t = loadTerrain(), n = t.n, R = values(ROADS), M = 30;
-  const strip = drape({
-    lines: lines.map((l) => ({ points: l.points, hw: R.bench.width / 2, verge: R.verge, entry: { key: l.key }, tread: l.tread })),
-    grid: { x0: t.meta.originX, z0: t.meta.originZ, s: t.meta.spacing, heightAt: (x, z) => t.hf.heightAt(x, z) + urubamba.lift(x, z),
-      locate: ((at) => (x, z) => (x > NEAR.x0 - M && x < NEAR.x1 + M && z > NEAR.z0 - M && z < NEAR.z1 + M ? null : at(x, z)))(gridLocator(t.hf, (c, r) => (c >= 0 && r >= 0 && c < n && r < n ? r * n + c : -1))) },
-    vertexAlbedo: t.albedo, vertexNormal: t.normals, lift: 0.03, step: 4,
-  });
-  if (!strip) return [];
-  return [{ name: 'road-drape', label: 'Inca roads', article: 'inca-trail', evidence: 'inferred', geometry: strip.geometry, albedo: strip.albedo, features: { keys: strip.features.keys.map((k) => k.key), ids: strip.features.ids },
-    collide: false, footprint: 0, decal: true, across: strip.across, copyLight: { part: 'terrain', ...strip.copyLight }, group: 'terrain', tile: 1000 }];
 }
 
 /** { parts, spawn }: the site's parts with their groups and levels of detail. */
@@ -109,7 +77,7 @@ export function siteParts({ LOD, only = null }) {
   const terrain = terrainParts({ hole: town.hole, holes: [...temple.holes, ...water.holes, ...pumatallis.holes, ...storehouses.holes],
     article: 'landscape-of-ollantaytambo' });
   const parts = [
-    ...terrain.map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, block: p.name === 'terrain-near' ? { size: 1000, far: 1500, error: 1, lod: [{ far: 4000, error: 3 }] } : { size: 4000, far: 3000, error: 2.5, lod: [{ far: 7000, error: 6 }], step: [0.1, 0.1, 0.1], own: true }, lod: LOD.ground, group: 'terrain' })),
+    ...terrain.map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, block: p.name === 'terrain-near' ? { size: 1000, far: 1500, error: 1, lod: [{ far: 4000, error: 3 }, { far: 12000, error: 8 }], own: true } : { size: 4000, far: 3000, error: 2.5, lod: [{ far: 7000, error: 6 }, { far: 16000, error: 12 }], step: [0.1, 0.1, 0.1], own: true }, lod: LOD.ground, group: 'terrain' })),
     ...town.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...surveyed.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...temple.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
@@ -119,7 +87,7 @@ export function siteParts({ LOD, only = null }) {
     ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
     ...riverParts(urubamba, { groundAt: ((far) => (x, z) => (x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1 ? drawn(x, z) : far(x, z)))(meshed(drawn, t.meta.originX, t.meta.originZ, t.meta.spacing / CUT)), albedoAt: (x, z) => t.albedoAt(x, z, t.meta.spacing / CUT, true), keepOut: (x, z, r) => roads.spans.some((f) => f.points.some((p) => Math.hypot(p.x - x, p.z - z) < 5 + r)) }).map((p) => ({ tile: 200, group: 'roads', lod: LOD.town, ...p })),
-    ...roadStrip(roads.lines, urubamba),
+    ...roadStrip(roads.lines, urubamba.lift),
     { ...vegetationPart(), group: 'vegetation', block: { size: 2000, far: 2000, error: 1.5 }, lod: LOD.vegetation },
     ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
   ];

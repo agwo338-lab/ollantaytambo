@@ -69,8 +69,7 @@ u, v = np.meshgrid(np.arange(W), np.arange(H))
 x, z = g.to_xz(u, v)
 y = height(x, z)
 sx, sz = g.spacing(x, z)
-away = np.maximum(sx, sz) - g.S0
-away = np.hypot(sx - g.S0, sz - g.S0) / g.K          # m outside the box
+which, bx, bz, away = g.nearest(x, z)                # the nearest corridor's ground, and how far it is
 print('heights', W, H, y.min(), y.max(), flush=True)
 
 # --- Reflectance: the corridor's, by class and height.
@@ -80,11 +79,14 @@ def classes(x, z):
     lon, lat = g.lonlat(x, z)
     r, c = ((cb[3] - lat) / (cb[3] - cb[1]) * cover.shape[0]).astype(int), ((lon - cb[0]) / (cb[2] - cb[0]) * cover.shape[1]).astype(int)
     return cover[np.clip(r, 0, cover.shape[0] - 1), np.clip(c, 0, cover.shape[1] - 1)]
-meta = json.load(open('baked/urubamba/manifest.json'))['ground']
-s8 = np.asarray(Image.open(f"baked/{meta['albedo']}").convert('RGB')) / 255.
-own = np.where(s8 <= .04045, s8 / 12.92, ((s8 + .055) / 1.055) ** 2.4)
-cz, cx = np.meshgrid(meta['z0'] + np.arange(meta['height']) * meta['spacing'], meta['x0'] + np.arange(meta['width']) * meta['spacing'], indexing='ij')
-cy, cc = height(cx, cz), classes(cx, cz)
+grounds = []
+for region in g.BOXES:
+    meta = json.load(open(f'baked/{region}/manifest.json'))['ground']
+    s8 = np.asarray(Image.open(f"baked/{meta['albedo']}").convert('RGB')) / 255.
+    own = np.where(s8 <= .04045, s8 / 12.92, ((s8 + .055) / 1.055) ** 2.4)
+    cz, cx = np.meshgrid(meta['z0'] + np.arange(meta['height']) * meta['spacing'], meta['x0'] + np.arange(meta['width']) * meta['spacing'], indexing='ij')
+    grounds.append((meta, own, height(cx, cz), classes(cx, cz)))
+own, cy, cc = np.concatenate([q[1].reshape(-1, 3) for q in grounds]), np.concatenate([q[2].ravel() for q in grounds]), np.concatenate([q[3].ravel() for q in grounds])
 STEPS = np.array([1800, 2400, 3000, 3600, 4200, 4800.])
 KINDS = {'tree': (10, 95), 'shrub': (20,), 'grass': (30, 40, 50, 100, 90), 'bare': (60,)}
 tab = {}
@@ -117,9 +119,11 @@ rng = np.random.default_rng(7)
 noise = sum(ni.zoom(rng.standard_normal((H // k + 3, W // k + 3)), k, order=3)[:H, :W] * a for k, a in ((3, .35), (9, .5), (31, .5)))
 albedo *= np.exp(.12 * noise)[..., None]
 # At the seam the colour starts from the corridor's own and goes over to the classes'.
-bx, bz = np.clip(x, g.X0, g.X1), np.clip(z, g.Z0, g.Z1)
-idx = [(bz - meta['z0']) / meta['spacing'], (bx - meta['x0']) / meta['spacing']]
-edge = np.stack([ni.map_coordinates(blur(own, 3)[..., i], idx, order=1, mode='nearest') for i in range(3)], -1)
+edge = np.zeros((H, W, 3), np.float32)
+for k, (meta, ground, *_) in enumerate(grounds):
+    m, soft = which == k, blur(ground, 3)
+    idx = [(bz[m] - meta['z0']) / meta['spacing'], (bx[m] - meta['x0']) / meta['spacing']]
+    edge[m] = np.stack([ni.map_coordinates(soft[..., i], idx, order=1, mode='nearest') for i in range(3)], -1)
 
 # --- Snow and ice. The margin of 2021 by slopes of like exposure, then lower.
 gy, gx = np.gradient(y)
@@ -232,7 +236,7 @@ print('land.avif', im.size, os.path.getsize(f'{g.OUT}/land.avif'), 'brightest', 
 half = lambda a: (a[:H // 2 * 2:2, :W // 2 * 2:2] + a[1:H // 2 * 2:2, :W // 2 * 2:2] + a[:H // 2 * 2:2, 1:W // 2 * 2:2] + a[1:H // 2 * 2:2, 1:W // 2 * 2:2]) / 4
 kind = np.stack([half(np.clip(share['tree'] + .4 * share['shrub'], 0, 1) * (1 - snow)), half(snow), half(snow)], -1)
 Image.fromarray((kind * 255).round().astype(np.uint8)).save(f'{g.OUT}/cover.avif', quality=45, speed=2)
-json.dump({'note': 'Written by tools/sky/land.py.', 'box': g.BOX, 's0': g.S0, 'k': g.K, 'outer': g.OUTER, 'width': W, 'height': H, 'scale': SCALE, 'power': POWER, 'skylight': np.round(P['level'], 4).tolist(), 'picture': os.path.getsize(f'{g.OUT}/land.avif'), 'cover': os.path.getsize(f'{g.OUT}/cover.avif')}, open(f'{g.OUT}/land.json', 'w'))
+json.dump({'note': 'Written by tools/sky/land.py.', 'box': g.BOX, 's0': g.S0, 'k': g.K, 'step': g.STEP, 'outer': g.OUTER, 'width': W, 'height': H, 'scale': SCALE, 'power': POWER, 'skylight': np.round(P['level'], 4).tolist(), 'picture': os.path.getsize(f'{g.OUT}/land.avif'), 'cover': os.path.getsize(f'{g.OUT}/cover.avif')}, open(f'{g.OUT}/land.json', 'w'))
 if '--png' in sys.argv:
     out = sys.argv[sys.argv.index('--png') + 1]
     im.save(f'{out}/land.png'); Image.fromarray((np.clip(albedo, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(f'{out}/albedo.png')

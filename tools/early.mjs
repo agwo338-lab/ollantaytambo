@@ -6,7 +6,7 @@
 // its manifests to the browser; src/files.js takes over from there. The dev
 // server goes without.
 import { existsSync, readFileSync } from 'node:fs';
-import { bakeDir, bakesV2, regionOf, SITE_IDS } from '../src/shared/config.js';
+import { bakeDir, bakesV2, joinedMembers, joinedRegions, regionOf, SITE_IDS } from '../src/shared/config.js';
 import { openAt, START_SITE } from '../src/start.js';
 
 // A site's bake, with the default terrain where that is baked (as src/world.js chooses it).
@@ -52,10 +52,10 @@ export function earlyPlugin() {
           const groups = [...home.moments[0].groups.filter((g) => g.required), ...(corridor?.moments[0].groups ?? []).filter((g) => g.required)];
           sites[id] = {
             files: groups.map((g) => [asset(`baked/${g.file}`), g.bytes]),
-            modules: (region ? [...region.members, region.id] : [id]).map((m) => files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith(`/baked/${folderOf(m)}/manifest.json`))?.fileName).filter(Boolean),
+            modules: (region ? [...joinedMembers(region), ...joinedRegions(region).map((r) => r.id)] : [id]).map((m) => files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith(`/baked/${folderOf(m)}/manifest.json`))?.fileName).filter(Boolean),
           };
           // Terrain v2's code, where a scene of the page has it (its first tiles it asks for itself).
-          if ((region?.members ?? [id]).some((m) => manifestOf(m)?.moments[0].terrain2)) {
+          if ((region ? joinedMembers(region) : [id]).some((m) => manifestOf(m)?.moments[0].terrain2)) {
             for (const path of ['/src/terrain2/index.js', '/src/terrain2/vegetation/index.js']) {
               const chunk = files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith(path))?.fileName;
               if (chunk) sites[id].modules.push(chunk);

@@ -3,7 +3,7 @@
 Browser reconstructions (three.js) of Inca sites, each its own baked scene,
 reached from one another through the map (M). The sites are shown at 09:00
 local apparent solar time on 20 May 1520 (Julian), in the maize harvest.
-Ollantaytambo and Machu Picchu are built; Cusco is begun, with Saqsaywaman. See README.md for commands and
+Ollantaytambo and Machu Picchu are built; Cusco is begun, with Saqsaywaman, Qorikancha and the streets between. See README.md for commands and
 layout.
 
 ## Sites
@@ -78,6 +78,16 @@ layout.
   about 100 m above the Inca roads that lead there (`src/player/route.js`; the roads with their ground's heights from
   `virtual:inca-roads`, `tools/map/roads-plugin.mjs`), or in an arc where none does (`src/player/glide.js`; both pure;
   `tools/review/glide.mjs`). A site outside any region loads as before.
+- Regions that share an origin are one land (`joinedRegions`, `joinedMembers`): `chinchero` (the upper valley, Chinchero, the hills
+  to Cusco; member Cusco; an own `box`, since one rectangle over both would be mostly empty) joins `urubamba` along
+  x = 9,045 m on one 45 m grid, so that its edge vertices are the same. Each bakes by itself. The land's detailed ground
+  streams: a terrain whose parts have `own` blocks (`block: { …, own: true }`, `tools/bake.mjs`) is written into `far.glb` once more
+  in 8 km (sites: 1 and 4 km) blocks, which stay loaded, and its `terrain.glb` (`streams` in the manifest) is held only within
+  6 km (`TERRAIN`, `src/world.js`; ahead of a flight, and where it ends). Every piece of a corridor's ground needs such a block,
+  or a hole shows where it lies. Until the tiles are in, `groundNear` walks and flies on the blocks. The player is kept to
+  the union of the boxes (`keepOn`). The far land (`tools/sky/`) leaves an L-shaped hole for the two boxes; run `land.py`, `clouds.py`,
+  `land.py`, `mesh.mjs` in that order after changing a box. Lakes: `tools/bake/lakes.mjs`. A road over a site's own coarse
+  terrain: `tools/bake/road-strip.mjs`. Views: `tools/review/views/valley-to-cusco.json`.
 - Far shapes (`tools/bake/far.mjs`): simplifying tile by tile stalls at the
   seams of the shadow atlases, so what is built also comes as one coarse
   shape per 250 m cell (`far.glb` a target, no texture, the sunlight in its
@@ -211,7 +221,7 @@ layout.
   their own class albedos (`albedo`, tint limits). The llaqta's patch keeps
   sward within a few metres of its works; beyond it is `llaqta-hillside`, a
   part with the near ground's soil and cover.
-- Cusco (`?site=cusco`, outside any region) stands on an open laser survey of Saqsaywaman, cleaned and
+- Cusco (`?site=cusco`, region `chinchero`) stands on an open laser survey of Saqsaywaman, cleaned and
   committed as ground grids (`tools/saqsaywaman/`, `tools/bake/survey.mjs`; data and recipe in
   `data/sites/cusco/README.md`). Its zigzag walls are laid stone by stone along the surveyed lines
   (`tools/bake/megalith.mjs`, `parts/saqsaywaman.mjs`), its towers and halls stand on the surveyed foundations

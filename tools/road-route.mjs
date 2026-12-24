@@ -3,7 +3,7 @@
 // the Inca kind near its guide (the line OpenStreetMap traces, or points read
 // off it), and writes the layers the bake builds (features/inca-roads.geojson).
 //
-//   node tools/road-route.mjs machu-picchu|ollantaytambo|urubamba   (each tile on its own ground)
+//   node tools/road-route.mjs machu-picchu|ollantaytambo|cusco|urubamba|chinchero   (each tile on its own ground)
 //       [--only trail-east,trail-upper]   those routes alone, the others left as the layer has them
 //
 // A line traced from GPS tracks and imagery lies metres to tens of metres off
@@ -30,7 +30,7 @@ import { LOD } from './review/lib.mjs';
 const TILE = process.argv[2], ONLY = process.argv[3] === '--only' ? process.argv[4].split(',') : null;
 process.env.BAKE_SITE = TILE;
 if (TILE === 'machu-picchu') process.env.BAKE_TERRAIN = 'v2'; else delete process.env.BAKE_TERRAIN;
-const { lonLatToScene, sceneToLonLat, SITE_DATA } = await import('../src/shared/config.js');
+const { IS_REGION, lonLatToScene, regionBox, sceneToLonLat, SITE, SITE_DATA } = await import('../src/shared/config.js');
 const { ROADS, values } = await import('../src/shared/params/index.js');
 const C = values(ROADS).route;
 const DIR = 'data/regions/urubamba/roads';
@@ -41,9 +41,10 @@ const traced = existsSync(tracedFile) ? JSON.parse(readFileSync(tracedFile, 'utf
 const OUT = `${SITE_DATA}/features/inca-roads.geojson`, before = existsSync(OUT) ? readFileSync(OUT) : null;
 rmSync(OUT, { force: true });
 process.on('exit', () => { if (before && !existsSync(OUT)) writeFileSync(OUT, before); });
-const { nat } = (await import(TILE === 'urubamba' ? './bake/corridor.mjs' : `./bake/sites/${TILE}.mjs`)).siteParts({ LOD, only: 'ground' });
-const { river } = await import('./bake/river.mjs'), { regionBox, REGIONS } = await import('../src/shared/config.js');
-const channel = TILE === 'urubamba' ? river(() => 0, regionBox(REGIONS.urubamba)) : river(() => 0); // the rivers' beds, which no road enters
+const { nat } = (await import(IS_REGION ? './bake/corridor.mjs' : `./bake/sites/${TILE}.mjs`)).siteParts({ LOD, only: 'ground' });
+const { river } = await import('./bake/river.mjs');
+// The rivers' beds, which no road enters (none in Cusco's tile).
+const channel = TILE === 'cusco' ? { clear: () => Infinity } : IS_REGION ? river(() => 0, regionBox(SITE)) : river(() => 0);
 const rivers = JSON.parse(readFileSync(`${SITE_DATA}/osm/waterways.json`, 'utf8')).ways.filter((w) => w.tags.waterway === 'river')
   .map((w) => w.coords.map(([lat, lon]) => lonLatToScene(lon, lat)));
 
@@ -80,7 +81,7 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if ((i || j) && gcd(i, j) === 1 && Math.hypot(i, j) < 4.2) MOVES.push([i, j]);
 
 /** The least-cost line from a to b near `guide`. */
-function route(a, b, guide, { reach, hold, step = TILE === 'urubamba' ? 12 : 6, gradient = C.gradient }) {
+function route(a, b, guide, { reach, hold, step = IS_REGION ? 12 : 6, gradient = C.gradient }) {
   const near = [a, ...guide, b];
   const x0 = Math.min(...near.map((p) => p.x)) - reach, x1 = Math.max(...near.map((p) => p.x)) + reach;
   const z0 = Math.min(...near.map((p) => p.z)) - reach, z1 = Math.max(...near.map((p) => p.z)) + reach;
@@ -232,7 +233,7 @@ for (const r of spec.routes.filter((q) => q.tile === TILE)) {
 const layer = {
   type: 'FeatureCollection',
   layer: {
-    title: spec.titles[TILE], source: 'osm', ref: 'Route relation 15703494 and the ways named in each feature (OpenStreetMap API, retrieved 2026-12-11 and 2026-12-22)',
+    title: spec.titles[TILE], source: 'osm', ref: 'Route relation 15703494 and the ways named in each feature (OpenStreetMap API, retrieved 2026-12-11, 2026-12-22 and 2026-12-24)',
     method: 'node tools/osm-roads.mjs, then node tools/road-route.mjs: the traced lines laid on the model\'s ground by data/regions/urubamba/roads/routes.json (least cost of gradient, slope across and distance from the traced line)',
     georeference: { transform: 'none', note: 'Lines follow the model\'s ground; `moved` gives the greatest distance from the traced line.' },
     notes: 'Derived from OpenStreetMap data, ODbL 1.0 (© OpenStreetMap contributors).',

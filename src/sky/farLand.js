@@ -43,7 +43,7 @@ export function createFarLand({ group, curvature, exposure, toe, light, sunDirec
         return q < 0.0 ? a - (exp(${f(G.k)} * -q) - 1.0) * ${f(G.s0 / G.k)} : q > m ? b + (exp(${f(G.k)} * (q - m)) - 1.0) * ${f(G.s0 / G.k)} : a + q * ${f(G.s0)};
       }
       void main() {
-        vec2 q = position.xy * ${f(1 / 32)};
+        vec2 q = position.xy * ${f(G.step ?? 1 / 32)};
         vAt = (q + 0.5) / vec2(${f(G.width)}, ${f(G.height)});
         vec4 world = vec4(metres(q.x - ${f(G.outer)}, ${f(x0)}, ${f(x1)}), position.z * 0.1, metres(q.y - ${f(G.outer)}, ${f(z0)}, ${f(z1)}), 1.0);
         vWorld = world.xyz;
