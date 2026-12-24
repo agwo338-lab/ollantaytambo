@@ -270,6 +270,11 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
       const k = green * Math.max(cover[3], smooth((0.82 - nrm[1]) / 0.2));
       albedo = albedo.map((v, i) => v + (BANK[i] - v) * k); cover = [cover[0], cover[1], cover[2], cover[3] * (1 - green)];
     }
+    // (A river's bed and bars, `bed` with its `albedo`: bare gravel.)
+    for (const { bed } of roads.crags ?? []) {
+      const k = bed && !(L && ['tread', 'shoulder', 'wall'].includes(L.kind)) ? bed(x, z) : 0;
+      if (k > 0) { albedo = albedo.map((v, i) => v + (bed.albedo[i] - v) * k); cover = [cover[0], cover[1] * (1 - k), cover[2], cover[3] * (1 - k)]; }
+    }
     // Hollowness in steps of 2/31 (it darkens by at most a quarter, so a
     // step is 1.6 % of albedo and the error at most 0.8 %): its noise does
     // not compress. Convex ground (below 0.5) is stored as the step just
@@ -310,7 +315,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   for (const o of open) for (let a = -o.r; a <= o.r; a += 8) for (let b = -o.r; b <= o.r; b += 8) idx.add(o.x + a, o.z + b, [o.x, o.z, o.r, ...(o.key ?? [])]);
   // (The cliff is part of the ground, whose own key is the 30 m grid's: its lift and faces every 2 m.)
   for (const c of roads.crags ?? []) for (const box of c.boxes ?? [c.box]) for (let { x0, x1, z0, z1 } = box, x = Math.floor(x0 / 8) * 8; x < x1; x += 8) for (let z = Math.floor(z0 / 8) * 8; z < z1; z += 8) {
-    const at = [1, 3, 5, 7].flatMap((a) => [1, 3, 5, 7].flatMap((b) => [Math.round(100 * c.lift(x + a, z + b)), Math.round(100 * c.face(x + a, z + b)), Math.round(100 * (c.green?.(x + a, z + b) ?? 0))]));
+    const at = [1, 3, 5, 7].flatMap((a) => [1, 3, 5, 7].flatMap((b) => [Math.round(100 * c.lift(x + a, z + b)), Math.round(100 * c.face(x + a, z + b)), Math.round(100 * (c.green?.(x + a, z + b) ?? 0)), ...(c.bed ? [Math.round(100 * c.bed(x + a, z + b))] : [])]));
     if (at.some(Boolean)) idx.add(x + 4, z + 4, at);
   }
   // (Of the llaqta's patch: whether the works reach the cell, its ground and distance from them at nine points.)

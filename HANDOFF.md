@@ -87,8 +87,10 @@ Plaza, and the table from `#bench`.
 4. **The stops along the Inca Trail**: Patallaqta, Willkaraqay, Runkurakay, Sayacmarca, Conchamarca, Phuyupatamarka, Wiñay Wayna, Chachabamba and Choqesuysuy are built, by a builder that reads the plans
    (`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`; a plan is built once it has a `model`
    block, see the README in `data/regions/urubamba/stops/`). The list of
-   `research/empire/2026-12-23-trail-stops.md` is finished. Not built: the river road past Choqesuysuy
-   and the bridge at Km 104 (TS12). Where a road crosses a stop, end it at the site (`model.ends`) and re-lay that route alone with
+   `research/empire/2026-12-23-trail-stops.md` is finished. The river roads are built too: both banks, the bridges at
+   Km 104 and Km 111.5 and the climb from there to the llaqta (TS12), and the river itself in Machu Picchu's tile
+   (`tools/bake/river.mjs`). Left: the gateway above Km 111.5 (no plan published), the way up the quebrada at Choqesuysuy,
+   and the river in the corridor, which has no bed or water yet. Where a road crosses a stop, end it at the site (`model.ends`) and re-lay that route alone with
    `tools/road-route.mjs <tile> --only <routes>`: a full run also moves the Inca Bridge's road by metres. A terraced stop is best laid out by a script, as the eight terraced ones are (`tools/stops/layout.py`:
    faces at one level each, a wall on every edge between two levels). The builder does not yet make the
    shapes `rect` and `round`. It builds on terrain v2 (Machu Picchu's tile) and on the corridor (Patallaqta, Willkaraqay: finer cells about

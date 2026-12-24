@@ -120,12 +120,14 @@ export function river(base, half) {
     return weight(x, z, d) * (shaped(d, y, h) - h);
   };
   const face = (x, z) => { const { d } = at(x, z); return d < HALF - 2 || d === Infinity ? 0 : 0.85 * smooth((-lift(x, z) - 1.5) / 5); };
+  /** The bed and its bars: gravel (weight, 0 .. 1), up to where the floods reach on the banks. */
+  const bed = Object.assign((x, z) => { const { d } = at(x, z); return d === Infinity ? 0 : 1 - smooth((d - HALF - 0.5) / 3); }, { albedo: P.albedo.gravel });
   // Boxes of about 500 m along it, for what is sampled over the shaped ground only.
   const boxes = [];
   for (let i = 0; i < n; i += 80) { const s = line.slice(i, i + 82), X = s.map((p) => p.x), Z = s.map((p) => p.z); boxes.push({ x0: Math.min(...X) - REACH, x1: Math.max(...X) + REACH, z0: Math.min(...Z) - REACH, z1: Math.max(...Z) + REACH }); }
   const cut = line.map((p, i) => low[i] - p.y);
   console.log(`River: ${((n * STEP) / 1000).toFixed(1)} km, from ${line[0].y.toFixed(0)} to ${line.at(-1).y.toFixed(0)} m; the model's low points stand up to ${Math.max(...cut).toFixed(0)} m over it and ${Math.max(0, -Math.min(...cut)).toFixed(0)} m under it`);
-  return { line, at, lift, face, box, boxes, half, key: P };
+  return { line, at, lift, face, bed, box, boxes, half, key: P };
 }
 
 /** How far (x, z) lies from the ground the river keeps free of trees, m (≤ 0 on it). */

@@ -1211,7 +1211,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #if SURFACE == 5
       // Running water: white where it breaks (turb, 0..1), in streaks drawn out along the flow (dir): noise averaged
       // over a stretch of it, so that the streaks follow the river's bends without a frame of their own. Far off its mean.
-      vec3 river(vec3 body, vec2 p, vec2 dir, float turb, out float foam) {
+      vec3 river(vec3 body, vec2 p, vec2 dir, float turb, out float foam, out float ripple) {
         float px = length(fwidth(p)), near = 1.0 - smoothstep(0.25, 0.9, px), fine = 1.0 - smoothstep(0.06, 0.25, px);
         vec2 warp = 1.6 * vec2(vnoise(p * 0.23 + 3.0), vnoise(p * 0.23 + 19.0));
         float n = 0.0, m = 0.0;
@@ -1221,9 +1221,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           if (fine > 0.0) m += vnoise((p + dir * float(i) * 0.28) * 4.1 + warp);
         }
         n = n / 5.0 + (m / 5.0 - 0.5) * 0.45 * fine;
-        float mean = turb * turb * 0.75, edge = mix(0.78, 0.34, turb);
+        float mean = turb * turb * 0.75, edge = mix(0.67, 0.32, turb);
         foam = mix(mean, smoothstep(edge, edge + 0.16, n) * min(1.0, 0.35 + turb), near);
-        return mix(body * (0.8 + 0.4 * mix(0.5, n, near)), vec3(0.52, 0.55, 0.55), foam);
+        // Ripples stand across the current; what they mirror of the sky changes with their tilt (mean 1).
+        vec2 a = vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))) + warp * 0.5;
+        ripple = 1.0 + near * 1.5 * (vnoise(a * vec2(1.1, 0.45)) - 0.5) + fine * 1.7 * (vnoise(a * vec2(4.3, 1.9) + 7.0) - 0.5);
+        return mix(body * (0.65 + 0.7 * mix(0.5, n, near)), vec3(0.52, 0.55, 0.55), foam);
       }
       #endif
       void main() {
@@ -1330,9 +1333,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #elif SURFACE > 0
         #if SURFACE == 5
         if (pattern == 18) {
-          albedo = river(albedo, vWorldXZ, normalize(vFacing * 2.0 - 1.0), vWall.z * 0.0038148, skyMirror);
+          float ripple;
+          albedo = river(albedo, vWorldXZ, normalize(vFacing * 2.0 - 1.0), vWall.z * 0.0038148, skyMirror, ripple);
           // The sky's light mirrored by the face of the water, more the lower the line of sight; ripples keep it from closing to a mirror.
-          skyMirror = (1.0 - skyMirror) * (0.02 + 0.6 * pow(1.0 - min(1.0, abs(vRel.y) / length(vRel)), 4.0));
+          skyMirror = (1.0 - skyMirror) * max(0.1, ripple) * (0.02 + 0.45 * pow(1.0 - min(1.0, abs(vRel.y) / length(vRel)), 4.0));
         } else
         #endif
         if (pattern != 1) {
@@ -1389,7 +1393,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         #endif
         vec3 E = vIrradiance.rgb * irradianceScale * (1.0 + skyTilt) * landSkyShare;
-        vec3 mirrored = E * skyMirror;
+        // (The vertices' light holds the sun's too: what is over its share is the sky's; in shade it is all the sky's.)
+        vec3 mirrored = skyMirror > 0.0 ? skyMirror * max(E - sunRadiance * max(0.0, sunDir.y), min(E, 0.15 * sunRadiance)) : vec3(0.0);
         float crowns = crownShade();
         #ifdef CROWNS
         vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel))); // outside the branch: derivatives need uniform control flow

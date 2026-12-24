@@ -25,13 +25,14 @@ export const MP_RIVER = {
   },
   boulders: {
     size: c('Boulders in the channel: least, median and greatest length', [1.1, 2.2, 7], 'm', 'Unsourced recollection: below Machu Picchu the bed is crowded with granite boulders from a metre to the size of a small house.'),
-    each: c('Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches', [10, 5], 'm', 'Densest where the river falls fastest.'),
+    each: c('Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches', [7, 4], 'm', 'Densest where the river falls fastest.'),
     stretch: c('Boulders in the channel: stretch they are placed on in full (x, z of the scene); elsewhere one in five', [[-1200, 4900], [-1700, 2900]], 'm', 'The gorge round Machu Picchu, along which the river roads run.'),
     round: c('Boulders in the channel: relief of their faces', 0.16, '', 'Worn round by the river.'),
   },
   albedo: {
     water: p('River water', [0.028, 0.034, 0.022], 'linear RGB', 'measured', 'sentinel2', 'What comes up out of clear, shallow water of the Urubamba on the valley floor at Ollantaytambo, in the satellite\'s bands; the sky it reflects is added by the angle of view (src/render/bakedMaterial.js, pattern river).'),
     foam: c('White water', [0.52, 0.55, 0.55], 'linear RGB', 'Air in water scatters like snow with less of it; a diffuse stand-in.'),
+    gravel: c('River gravel and sand', [0.2, 0.185, 0.155], 'linear RGB', 'Granite broken small, with sand between; a little darker than the boulders.'),
     boulder: c('River boulders', [0.27, 0.255, 0.23], 'linear RGB', 'Granite scoured clean by the floods, paler than the lichened rock of the slopes.'),
   },
 };

@@ -1033,11 +1033,12 @@ surface reflectances in red, green and blue.
 | Slope of the ground built up where the model lies under the river, fall over run | 0.3 | Modelling choice | The line runs a little over the lowest cells of the model. |
 | Trees keep off the channel by | 2 m | Modelling choice | Floods strip the banks. |
 | Boulders in the channel: least, median and greatest length | (1.1, 2.2, 7) m | Modelling choice | Unsourced recollection: below Machu Picchu the bed is crowded with granite boulders from a metre to the size of a small house. |
-| Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches | (10, 5) m | Modelling choice | Densest where the river falls fastest. |
+| Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches | (7, 4) m | Modelling choice | Densest where the river falls fastest. |
 | Boulders in the channel: stretch they are placed on in full (x, z of the scene); elsewhere one in five | (-1200, 4900); (-1700, 2900) m | Modelling choice | The gorge round Machu Picchu, along which the river roads run. |
 | Boulders in the channel: relief of their faces | 0.16 | Modelling choice | Worn round by the river. |
 | River water | (0.028, 0.034, 0.022) | Measured[^sentinel2] | What comes up out of clear, shallow water of the Urubamba on the valley floor at Ollantaytambo, in the satellite's bands; the sky it reflects is added by the angle of view (src/render/bakedMaterial.js, pattern river). |
 | White water | (0.52, 0.55, 0.55) | Modelling choice | Air in water scatters like snow with less of it; a diffuse stand-in. |
+| River gravel and sand | (0.2, 0.185, 0.155) | Modelling choice | Granite broken small, with sand between; a little darker than the boulders. |
 | River boulders | (0.27, 0.255, 0.23) | Modelling choice | Granite scoured clean by the floods, paler than the lichened rock of the slopes. |
 
 ## Things out of doors: Machu Picchu
