@@ -25,6 +25,7 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 ### Cusco
 - [Saqsaywaman](cusco/saqsaywaman.md)
 - [Qorikancha](cusco/qorikancha.md)
+- [Streets of Cusco](cusco/streets-of-cusco.md)
 
 ### Inca towns and building
 - [Inca town planning](inca/inca-town-planning.md)

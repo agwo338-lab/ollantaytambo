@@ -72,8 +72,10 @@ Plaza, and the table from `#bench`.
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
 - Qorikancha: which room was the Sun's, the place of the north door, the court's paving, heights and terraces are inferred (CU44 to CU49);
-  the bank from Intipampa down to the foot of the curved wall and the ground east of the temple are plain earth until the streets are built.
-- Cusco: the city below is a stand-in (735 plain halls, 452 houses in the outlying districts) without fields between them;
+  the bank from Intipampa down to the foot of the curved wall and the ground east of the temple are plain earth.
+- Cusco's streets: only the lines, some heights and Kusikancha's grid are recorded; houses, courts, doors and roofs are by rule (CU35 to CU42).
+  Hatunkancha's lane is very dark, the plaza before the front is still the old open ground, serpents and the Sunturwasi are left out.
+- Cusco: the rest of the city is a stand-in (735 plain halls, 452 houses in the outlying districts) without fields between them;
   the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
   water level and outlet are guesses by rule (CU32); two banks between the terraces of the slope are bare earth; Qolqampata's front
   looks south and is in shade at nine; one side of the square towers draws no joints (CU18 to CU34).
@@ -82,9 +84,10 @@ Plaza, and the table from `#bench`.
 
 0. **Cusco** (24 December): Saqsaywaman, Suchuna, the round basin, the slope and Qolqampata are built (`data/sites/cusco/README.md`;
    bake three and a half minutes). Qorikancha is built (`plan/qorikancha.json`, `parts/qorikancha.mjs`) with its terraces and a reach
-   of the walled Saphi. Next: the streets and blocks from Intipampa to the plaza (`research/cusco/2026-12-24-streets-and-blocks-to-the-plaza.md`:
-   Loreto, Hatunkancha's wall with its 55 niches, Kusikancha), and the Saphi carried on; note that the levels suggested
-   there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model. New parameters and sources of Cusco go in
+   of the walled Saphi. The streets and blocks from Intipampa to the plaza are built (`plan/streets.json`, `parts/cusco-streets.mjs`,
+   from `research/cusco/2026-12-24-streets-and-blocks-to-the-plaza.md`; the levels suggested
+   there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model). Next: Haukaypata itself (sand, ushnu, basin,
+   the Saphi's deck) and the Saphi carried on. New parameters and sources of Cusco go in
    `src/shared/params/sites/cusco/{index,sources}.js`, which rebakes no other site.
    Single stones are laid by `tools/bake/dry-stone.mjs` (walls, niches, flights of steps). The plans of Mar, Matos and Beltrán-Caballero are not openly
    licensed: cite their reading, do not trace them; for the city centre, ask them for permission.
@@ -119,7 +122,15 @@ Plaza, and the table from `#bench`.
    `encyclopedia/model/sky-and-horizon.md`, open questions SK1 to SK6): no bake input; a new time of day
    needs `tools/sky/` run again. Left: clouds cast no shadow on the corridor, a whitish seam where the
    corridor's 2021 glaciers end by Salkantay.
-5. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
+5. **The valley on to Cusco** (asked for on 24 December): Cusco lies 31 km east and 29 km south of Ollantaytambo. One rectangle for the whole
+   region would be 2.6 M cells at 45 m, mostly empty; rather a second corridor (Ollantaytambo to Cusco by Chinchero) as a bake target of its own, streamed by
+   distance over the far land that is there already, with Cusco joining as a member of the region. It needs the ground, land cover and rivers of that
+   stretch, the Inca road between (then E follows it to Cusco too), and a look at the frame's x scale that far east.
+   With it, leave the parameters of sites outside a region out of its hash (`regionFiles` in `tools/bake/cache.mjs`): a new Cusco parameter now
+   rebakes the corridor (two minutes, the same bytes).
+   The owner's next theme goes with it: **common people** (villages, farmsteads, country roads, bridges); a research run was started on
+   24 December, to be merged as `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md`.
+6. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
 
 People and daily life at Machu Picchu wait until the structures are done (owner).

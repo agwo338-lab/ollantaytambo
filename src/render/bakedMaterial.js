@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17, river: 18, polished: 19, metal: 20 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17, river: 18, polished: 19, metal: 20, coursed: 21 };
 
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
@@ -568,6 +568,50 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         tilt = faceTilt((gs + r * toward) * (1.0 - smoothstep(0.04, 0.12, px)), T, B);
         return mix(c, albedo, smoothstep(0.04, 0.12, px));
       }
+      #if SURFACE == 1 || SURFACE == 5 // (the terrain takes the helpers round it, and has no vIrradiance)
+      // The coursed andesite of Cusco's streets (pattern coursed; Calle Loreto):
+      // courses that follow the wall's foot, tall below and lower towards the
+      // head, their beds wandering a little; stones of uneven length, each
+      // dressed on its own plane and rounded over towards tight, dark joints;
+      // grey, green-grey and red-brown stones mixed. q: along the wall, and
+      // up from its foot (metres), as the part gives them.
+      vec3 coursed(vec3 albedo, vec2 q, vec3 T, vec3 B, out float tilt) {
+        // Seen along the street the upright joints run together long before the courses do: each fades by its own.
+        vec2 d = fwidth(q);
+        float px = length(d);
+        tilt = 0.0;
+        if (d.y >= 0.2) return albedo;
+        // Heads of the courses: v = 12.5 (1 - exp(-0.0367 n)), 0.46 m tall at the foot and 0.24 m six metres up.
+        float v = q.y + 0.045 * (vnoise(vec2(q.x * 0.55, q.y * 0.8)) - 0.5) + 0.02 * (vnoise(vec2(q.x * 2.3, q.y * 0.8 + 40.0)) - 0.5);
+        float n = -log(max(0.05, 1.0 - v * 0.08)) * 27.25, row = floor(n), fy = n - row;
+        float tall = 0.459 * exp(-0.0367 * (row + 0.5)); // (one to a course, or its joints would lean)
+        // Jittered cells along the course.
+        float mean = tall * (1.25 + 0.5 * hash2(vec2(row, 3.0)).x), c = q.x / mean + 7.0 * hash2(vec2(row, 5.0)).y;
+        float i = floor(c), a = i + 0.55 * hash2(vec2(i, row + 77.0)).x;
+        if (c < a) { i -= 1.0; a = i + 0.55 * hash2(vec2(i, row + 77.0)).x; }
+        float b = i + 1.0 + 0.55 * hash2(vec2(i + 1.0, row + 77.0)).x;
+        vec2 h = hash2(vec2(i, row + 131.0)), k = hash2(vec2(i, row + 211.0));
+        // The joint leans a little off plumb.
+        float lean = (hash2(vec2(i, row + 77.0)).y - 0.5) * 0.10 * (fy - 0.5);
+        float ex = min(c - a + lean, b - c - lean) * mean, ey = min(fy, 1.0 - fy) * tall;
+        // Corners rounded: the distance to the nearer edge, blunted where two meet.
+        float e = ex + ey - sqrt(ex * ex + ey * ey) * 0.42; e = min(min(ex, ey), e);
+        float near = 1.0 - smoothstep(0.05, 0.2, d.y), apart = 1.0 - smoothstep(0.12, 0.6, d.x);
+        float joint = max(1.0 - smoothstep(0.003, 0.006 + d.y, ey), apart * (1.0 - smoothstep(0.003, 0.006 + d.x, ex)));
+        float round_ = 1.0 - smoothstep(0.0, 0.055, e);
+        float warm = smoothstep(0.62, 0.8, k.x) - 0.35 * smoothstep(0.45, 0.2, k.x);
+        vec3 stone = albedo * (0.8 + 0.38 * h.x) * (1.0 + vec3(0.17, -0.02, -0.13) * warm);
+        stone *= 1.0 + 0.16 * (vnoise(q * 7.0 + h * 31.0) - 0.5) + (px < 0.01 ? 0.26 * (vnoise(q * 95.0) - 0.5) * (1.0 - smoothstep(0.004, 0.01, px)) : 0.0);
+        stone *= 1.04 - 0.24 * round_ * round_;
+        vec2 gs = (k - 0.5) * vec2(0.10, 0.12);
+        vec2 toward = ex < ey ? vec2(c - a < b - c ? 1.0 : -1.0, 0.0) : vec2(0.0, fy < 0.5 ? 1.0 : -1.0);
+        vec2 g = (gs + 0.42 * round_ * round_ * toward) * (1.0 - smoothstep(0.03, 0.12, px));
+        tilt = max(faceTilt(g, T, B), -0.75 * max(vIrradiance.a, 0.0));
+        skyTilt = clamp(-0.55 * (g.x * T.y + g.y * B.y), -0.3, 0.3);
+        stone = mix(albedo * (1.04 - 0.24 * (1.0 - smoothstep(0.0, 0.055, ey))), stone, apart);
+        return mix(albedo, mix(stone, albedo * vec3(0.30, 0.28, 0.26), joint), near);
+      }
+      #endif
       // Dressed pink rhyolite (the Temple of the Sun): a coarse-grained stone
       // with pale feldspar and dark grains of a few millimetres, weathered in
       // broad patches; the faces were pecked with hammerstones and ground,
@@ -1424,8 +1468,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // Masonry walls carry their own coordinates there.
           vec2 hf = vFacing * 2.0 - 1.0;
           bool wall = pattern == 6 || pattern == 10 || pattern == 11;
+          bool rows = pattern == 21;
           bool rocky = pattern == 9 || pattern == 14 || pattern == 17 || pattern == 19; // the whole normal is stored there, as the body's own curve turns
-          if (!wall && !rocky && pattern != 13 && dot(hf, hf) > 0.25) h = normalize(hf);
+          if (!wall && !rows && !rocky && pattern != 13 && dot(hf, hf) > 0.25) h = normalize(hf);
           #endif
           // Pattern coordinates about a nearby origin, for the same reason.
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
@@ -1438,14 +1483,14 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           vec3 T = level ? vec3(1.0, 0.0, 0.0) : vec3(-h.y, 0.0, h.x);
           vec3 B = level ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
           if (level) q = P.xz;
-          else if (wall) q = vWall.xy;
+          else if (wall || rows) q = vWall.xy;
           float stoneLayer = pattern == 6 ? 0.0 : pattern == 10 ? 1.0 : 2.0;
           if (pattern == 10 && !level && vWall.y < vFit) stoneLayer = 2.0;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : rocky ? outcropTri(albedo, P, vec3(hf.x, sqrt(max(0.0, 1.0 - dot(hf, hf))) * (n.y < 0.0 ? -1.0 : 1.0), hf.y), pattern == 9 ? 0 : pattern == 14 ? 1 : pattern == 19 ? 3 : 2, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pattern == 13 ? stairSteps(albedo, vWall.x, vNose, vWall.z - 1.0, level, T, B, tilt) : pattern == 8 || pattern == 15 ? road(albedo, vec2(vWall.x, vNose), vWall.z, pattern == 8, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = rows ? (level ? dressed(albedo, q, T, B, tilt) : coursed(albedo, q, T, B, tilt)) : pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : rocky ? outcropTri(albedo, P, vec3(hf.x, sqrt(max(0.0, 1.0 - dot(hf, hf))) * (n.y < 0.0 ? -1.0 : 1.0), hf.y), pattern == 9 ? 0 : pattern == 14 ? 1 : pattern == 19 ? 3 : 2, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pattern == 13 ? stairSteps(albedo, vWall.x, vNose, vWall.z - 1.0, level, T, B, tilt) : pattern == 8 || pattern == 15 ? road(albedo, vec2(vWall.x, vNose), vWall.z, pattern == 8, tilt) : pecked(albedo, q, T, B, tilt);
           if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #else
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
+          albedo = rows ? (level ? dressed(albedo, q, T, B, tilt) : coursed(albedo, q, T, B, tilt)) : pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
           if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #endif
           #else

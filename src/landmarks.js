@@ -43,6 +43,10 @@ const LANDMARKS = {
     { name: 'Qocha', lat: -13.50600, lon: -71.98133, rank: 1, near: 50, lift: 10 },
     { name: 'Qolqampata', lat: -13.5132, lon: -71.9796, rank: 1, near: 50, lift: 14 },
     { name: 'Qorikancha', lat: -13.52025, lon: -71.97538, rank: 0, near: 45, lift: 14 },
+    { name: 'Hatunkancha', lat: -13.51738, lon: -71.97680, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
+    { name: 'Kusikancha', lat: -13.51924, lon: -71.97601, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
+    { name: 'Amarukancha', lat: -13.51818, lon: -71.97765, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
+    { name: 'Intik\'ijllu (Loreto)', lat: -13.51808, lon: -71.97747, rank: 2, near: 60, lift: 10 },
   ],
   'machu-picchu': [
     { name: 'Huayna Picchu', guide: true, lat: -13.15666, lon: -72.54599, rank: 0, near: 60, lift: 25 }, // OSM node 1696000048, WD Q845427
@@ -216,6 +220,8 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
   return {
     /** The place whose name is nearest the crosshair, if one is looked at: { name, x, z }. */
     get aimed() { return enabled && aimed ? { name: aimed.name, x: aimed.x ?? aimed.pos.x, z: aimed.z ?? aimed.pos.z } : null; },
+    /** A place by its name: { x, z }, or null (tools/review/glide.mjs). */
+    find(name) { const it = guides.find((g) => g.name === name) ?? items.find((i) => i.name === name); return it ? { x: it.x ?? it.pos.x, z: it.z ?? it.pos.z } : null; },
     toggle() { enabled = !enabled; container.style.display = enabled ? '' : 'none'; return enabled; },
     update(camera, width, height) {
       if (!enabled) return;

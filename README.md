@@ -61,7 +61,7 @@ A still view is not redrawn unless a river runs in it (`?idle=0` draws every fra
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |
 | L | Show or hide the floating names over the places near by, and the guides on the horizon: the nearest places in each direction with their distance in kilometres |
-| E | Fly to the place whose name you look at, on the horizon or over the land: an arc over the mountains between that ends hovering before it. Any movement key takes over; the mouse looks about on the way |
+| E | Fly to the place whose name you look at, on the horizon or over the land: along the Inca roads that lead there, bends and passes included, about 100 m above them, and to a stop before it (an arc over the mountains where no road goes, or it is near). The wheel makes the flight faster or slower, any movement key takes over, and the mouse looks about on the way |
 | M | Map of the Andes: the Inca roads, the model's sites (Ollantaytambo, Machu Picchu, Cusco) and where you stand; drag to pan, wheel to zoom, M or Esc to close. Travel to a site in the same valley puts you at its start without a reload |
 | G | Graphics: auto (fits the picture to what the machine manages and remembers it), low, high; edge smoothing follows at the next visit |
 | Esc | Release the mouse (to scroll and follow links in the panel); again to close the panel |

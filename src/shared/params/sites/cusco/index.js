@@ -3,9 +3,11 @@ export { CU_COVER } from './landcover.js';
 export { CU_SAQSAYWAMAN } from './saqsaywaman.js';
 export { CU_QORIKANCHA } from './qorikancha.js';
 export { CU_CITY } from './city.js';
+export { CU_STREETS } from './streets.js';
 import { CU_COVER } from './landcover.js';
 import { CU_SAQSAYWAMAN } from './saqsaywaman.js';
 import { CU_QORIKANCHA } from './qorikancha.js';
 import { CU_CITY } from './city.js';
+import { CU_STREETS } from './streets.js';
 
-export const CU_GROUPS = [CU_COVER, CU_SAQSAYWAMAN, CU_QORIKANCHA, CU_CITY];
+export const CU_GROUPS = [CU_COVER, CU_SAQSAYWAMAN, CU_QORIKANCHA, CU_CITY, CU_STREETS];

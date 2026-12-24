@@ -61,6 +61,8 @@ const FOOTING = 30;
 // carries the woods' colour there. A road beyond 2.5 km is half a pixel wide:
 // the ground's own colour carries it, or the strip draped on it.
 const CULL_DISTANCE = { life: 90, vegetation: 4000, roads: 2500 };
+// The same for single parts: poles under a closed roof, thinner than a pixel from there (and seen through its simplified levels' seams).
+const CULL_PART = { 'streets-timber': 70 };
 // Terrain v2's forest (src/terrain2/vegetation/); ?t2veg=0 leaves it out, ground included.
 const T2_VEGETATION = typeof location === 'undefined' || new URLSearchParams(location.search).get('t2veg') !== '0';
 function releaseArray() { this.array = null; }
@@ -247,7 +249,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
         const centre = s.center.clone().applyMatrix4(o.matrixWorld);
         o.geometry.computeBoundingBox();
         bounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-        tiles.set(id, (t = { levels: [], water: part === 'river-water', bytes: 0, centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity,
+        tiles.set(id, (t = { levels: [], water: part === 'river-water', bytes: 0, centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_PART[part] ?? CULL_DISTANCE[group] ?? Infinity,
           box: { x0: bounds.min.x, x1: bounds.max.x, z0: bounds.min.z, z1: bounds.max.z, top: bounds.max.y, foot: bounds.min.y } }));
         entry.tiles.push(id);
         const { cell, stands } = o.userData;

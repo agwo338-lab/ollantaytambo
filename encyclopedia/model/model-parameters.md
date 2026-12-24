@@ -963,6 +963,36 @@ surface reflectances in red, green and blue.
 | Steepest ground with a block on it | 0.42 | Modelling choice |  |
 | Albedo of the walls | (0.27, 0.22, 0.165) | Modelling choice | Between dressed stone and clay plaster. |
 
+## Streets and walled blocks: Cusco
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Flags along the foot of the walls: width, length | (0.6, 0.95) m | Inferred[^betanzos1551] | Flat flags set close together where the eaves drip (ch. XXI); their size is a choice. |
+| Channel down the middle of a street: width | 0.17 m | Documented[^betanzos1551] | A "jeme", the span from thumb to forefinger. Sancho saw the stone-lined channel in 1534. |
+| Channel down the middle of a street: depth, depth of the water | (0.13, 0.035) m | Modelling choice |  |
+| Stones that line the channel: width | 0.16 m | Modelling choice |  |
+| Albedo of the flags | (0.15, 0.142, 0.13) | Modelling choice |  |
+| Albedo of the small stones and grit between flags and channel | (0.165, 0.145, 0.118) | Modelling choice | Sancho calls the streets paved; Betanzos has small stone, gravel and sandy earth between flags and channel. Both are drawn: small stones set in earth. |
+| Thickness of the blocks' street walls | 0.95 m | Modelling choice |  |
+| Lean of the street walls' outer face (m inwards a metre of height) | 0.06 | Inferred[^mar2021] | Judged from openly licensed photographs of Calle Loreto; no measurement was found. |
+| Albedo of the coursed andesite | (0.15, 0.136, 0.12) | Modelling choice | Grey to brown-grey, some stones red-brown, in photographs of Calle Loreto; not measured. |
+| Niches inside the street wall of Hatunkancha: greatest width, height | (0.4, 0.55) m | Documented[^mar2021] | 55 like niches along the front on the plaza, in a series that runs round the whole wall (pp. 110–111). |
+| Niches inside the street wall: distance from middle to middle | 1 m | Inferred[^mar2021] | 55 of them in some 55 m of the front. |
+| Niches inside the street wall: sill over the floor inside, depth | (1.3, 0.32) m | Modelling choice |  |
+| Gates of the blocks: width at the sill and at the lintel, height | (1.7, 1.4, 2.9) m | Modelling choice | No Inca doorway of these streets is published with its size. |
+| Doorways of the kanchas: width at the sill and at the lintel, height | (1.25, 1.05, 2.1) m | Modelling choice |  |
+| Walls between kanchas: thickness, height over the higher floor | (0.8, 2.85) m | Modelling choice |  |
+| Depth of a house | 5.8 m | Modelling choice |  |
+| Thickness of the houses' walls | 0.75 m | Modelling choice | No measurement of the Kusikancha's walls was found. |
+| Dressed stone in the houses' walls, to a height of | 2.45 m | Inferred[^gasparini1980] | Stone below and adobe above, as at Qorikancha. |
+| Eaves of the houses | 3.45 m | Modelling choice |  |
+| House doors: width at the sill and at the lintel, height | (1, 0.86, 1.95) m | Modelling choice |  |
+| Passage into a court between two houses | 2.4 m | Modelling choice |  |
+| Niches in the houses: width at the sill and at the lintel, height, sill, depth, distance apart | (0.42, 0.34, 0.56, 1.25, 0.28, 1.7) m | Modelling choice |  |
+| Pitch of the thatched roofs | 48° | Modelling choice |  |
+| Halls: door width at the sill and at the lintel, height; pitch of the roof (°) | (1.5, 1.3, 2.7, 46) m | Modelling choice |  |
+| Albedo of the clay plaster on the adobe | (0.36, 0.28, 0.19) | Modelling choice |  |
+
 ## Inca roads
 
 | Parameter | Value | Basis | Notes |

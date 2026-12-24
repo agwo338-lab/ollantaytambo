@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlayer, flightBoost, PLAYER, pressJump, stepPlayer } from '../src/player/physics.js';
 import { planGlide } from '../src/player/glide.js';
+import { planRoute, roadGraph } from '../src/player/route.js';
 
 const flat = (h) => () => h;
 const bounds = { minX: -1e4, maxX: 1e4, minZ: -1e4, maxZ: 1e4, maxY: 1e4 };
@@ -128,4 +129,25 @@ test('a flight to a place clears the mountains between and ends before it', () =
   }
   const e = g.at(g.duration);
   assert.ok(Math.abs(e.x - 29600) < 1 && e.pitch < 0 && Math.abs(Math.sin(e.yaw) + 1) < 1e-6);
+});
+
+test('a flight along the roads keeps to them across a gap, over the ground, and turns gently', () => {
+  // Two roads round a mountain, their ends 100 m apart; the straight way leads over its summit.
+  const arc = (a, b) => Array.from({ length: 200 }, (_, i) => { const t = a + ((b - a) * i) / 199; return { x: -6000 * Math.cos(t), z: 6000 * Math.sin(t) }; });
+  const graph = roadGraph([arc(0, Math.PI / 2 - 0.008), arc(Math.PI, Math.PI / 2 + 0.008)]);
+  const ground = (x, z) => 3000 + 1500 * Math.exp(-((Math.hypot(x, z) / 2500) ** 2)) + 60 * Math.sin(x / 300);
+  const from = { x: -6050, z: 0, y: ground(-6050, 0), yaw: 1, pitch: 0 }, place = { x: 6000, z: 0 };
+  const g = planRoute(graph, from, place, ground);
+  assert.ok(g && g.road > 18000);
+  let last = g.at(0);
+  assert.ok(Math.hypot(last.x - from.x, last.y - from.y, last.z - from.z) < 1 && Math.abs(last.yaw - 1) < 0.05);
+  for (let t = 1 / 30; t < g.duration; t += 1 / 30) {
+    const p = g.at(t), over = p.y - ground(p.x, p.z);
+    assert.ok(over > (t < 8 ? -1e-6 : 50) && (t < 12 || over < 260), `${over.toFixed(0)} m over the ground at ${t.toFixed(1)} s`);
+    if (t > 8 && t < g.duration - 4) assert.ok(Math.abs(Math.hypot(p.x, p.z) - 6000) < 40, 'off the road');
+    assert.ok(Math.abs(p.yaw - last.yaw) * 30 < 0.5, 'jerks');
+    last = p;
+  }
+  assert.ok(Math.hypot(last.x - 6000, last.z) < 340);
+  assert.equal(planRoute(graph, from, { x: -9000, z: -3000 }, ground), null, 'no road leads there');
 });

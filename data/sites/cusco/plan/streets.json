@@ -1,0 +1,104 @@
+{
+  "about": "The streets from Qorikancha to Haukaypata and the walled blocks along them. Street lines and corners: OpenStreetMap (ODbL), measured to 1-2 m. What stands in the blocks: research/cusco/2026-12-24-streets-and-blocks-to-the-plaza.md; the arrangement of the single kanchas is a choice except the grid of nine at Kusikancha. Frames: s metres along the azimuth from the origin (scene x, z), t metres to its left (north-east at Loreto) unless `right`.",
+  "frames": {
+    "loreto": { "origin": [83.8, 48.8], "azimuth": 148.6 },
+    "romeritos": { "origin": [321.4, 183.9], "azimuth": 152.4, "right": true }
+  },
+  "nodes": {
+    "G": ["loreto", 0, 0, 3402.0], "A": ["loreto", -8.4, 50, 3404.2], "B": ["loreto", -14.1, 192.4, 3413.0], "C": ["loreto", 69.8, 188.8, 3407.0],
+    "D": ["loreto", 242.3, 180.4, 3400.0], "F": ["loreto", 230.7, 0, 3398.2], "J": ["romeritos", 0.3, 0, 3398.9], "K": ["romeritos", 143.5, 0, 3396.0],
+    "L": ["romeritos", 146, 107.4, 3396.0], "M": ["romeritos", 145, -49.0, 3396.0]
+  },
+  "streets": [
+    { "id": "loreto", "label": "Intik'ijllu, the street of the Sun (Calle Loreto)", "nodes": ["G", "F", "L"], "width": 3.5, "source": "osm", "evidence": "measured" },
+    { "id": "san-agustin", "label": "Street to the Sun (Herrajes and San Agustín)", "nodes": ["B", "C", "D", "M"], "width": 3.5, "source": "osm", "evidence": "measured" },
+    { "id": "triunfo", "label": "Street along the north side of Hatunkancha (Triunfo)", "nodes": ["A", "B"], "width": 3.5, "source": "osm", "evidence": "measured", "into": [null, "san-agustin"] },
+    { "id": "maruri", "label": "Street below Hatunkancha (Maruri)", "nodes": ["D", "F"], "width": 3.5, "source": "osm", "evidence": "measured", "into": ["san-agustin", "loreto"] },
+    { "id": "romeritos", "label": "Street between the kanchas (Romeritos)", "nodes": ["J", "K"], "width": 2.3, "source": "osm", "evidence": "measured", "into": ["maruri", null] }
+  ],
+  "blocks": [
+    {
+      "id": "hatunkancha", "label": "Hatunkancha", "frame": "loreto",
+      "ring": [[-0.2, 1.75, 3402.0], [-6.5, 52.8, 3404.2], [-12.3, 190.6, 3413.0], [69.8, 187.05, 3407.0], [240.6, 178.65, 3400.0], [228.95, 1.75, 3398.2]],
+      "walls": [
+        { "key": "front", "top": [6.0, 5.4], "openings": [{ "at": 26, "kind": "service" }], "ref": "The front on the plaza, coursed andesite; 55 like niches on its inner face (Mar et al. 2021, p. 110)" },
+        { "key": "triunfo", "top": [5.4, 5.0], "openings": [{ "at": 3.2, "kind": "gate" }], "ref": "The north side, of which stretches stand; the only gate of Hatunkancha (Pizarro) is put at the plaza's east corner after Mar et al. 2021, p. 110" },
+        { "key": "herrajes", "top": [5.0, 5.2], "ref": "The east side; niches run on inside it" },
+        { "key": "san-agustin", "top": [5.2, 5.4], "ref": "The east side along San Agustín, over 244 m of it seen by Squier" },
+        { "key": "maruri", "top": [5.4, 5.8], "ref": "\"Pampa Maroni\": 116 m of it 5.5 m high (Squier 1877)" },
+        { "key": "loreto", "top": [6.2, 7.2], "ref": "The wall of the Aqllawasi on Loreto, 6 to 7.6 m high, without a door (Squier 1877); it reaches 8 m (Mar et al. 2021)" }
+      ],
+      "kanchas": [
+        { "id": "aqlla-1w", "use": "aqlla", "rect": [5, 2.6, 41, 26.6], "door": "e", "y": 3404.4 }, { "id": "aqlla-1e", "use": "aqlla", "rect": [5, 28.6, 41, 53.6], "door": "w", "y": 3404.4 },
+        { "id": "aqlla-2w", "use": "aqlla", "rect": [41, 2.6, 78, 26.6], "door": "e", "y": 3403.8 }, { "id": "aqlla-2e", "use": "aqlla", "rect": [41, 28.6, 78, 53.6], "door": "w", "y": 3403.8 },
+        { "id": "aqlla-3w", "use": "aqlla", "rect": [78, 2.6, 115, 26.6], "door": "e", "y": 3402.9 }, { "id": "aqlla-3e", "use": "aqlla", "rect": [78, 28.6, 115, 53.6], "door": "w", "y": 3402.9 },
+        { "id": "aqlla-4w", "use": "aqlla", "rect": [115, 2.6, 152, 26.6], "door": "e", "y": 3401.8 }, { "id": "aqlla-4e", "use": "aqlla", "rect": [115, 28.6, 152, 53.6], "door": "w", "y": 3401.8 },
+        { "id": "aqlla-5w", "use": "aqlla", "rect": [152, 2.6, 189, 26.6], "door": "e", "y": 3400.7 }, { "id": "aqlla-5e", "use": "aqlla", "rect": [152, 28.6, 189, 53.6], "door": "w", "y": 3400.7 },
+        { "id": "aqlla-6w", "use": "aqlla", "rect": [189, 2.6, 225, 26.6], "door": "e", "y": 3399.8 }, { "id": "aqlla-6e", "use": "aqlla", "rect": [189, 28.6, 225, 53.6], "door": "w", "y": 3399.8 },
+        { "id": "north-1", "use": "hatun", "rect": [-6, 141, 29, 185], "door": "w" }, { "id": "north-2", "use": "hatun", "rect": [31, 141, 68, 185], "door": "w" },
+        { "id": "puca-1w", "use": "puca", "rect": [71.5, 57.8, 121, 97.4], "door": "w" }, { "id": "puca-1m", "use": "puca", "rect": [71.5, 99.2, 121, 138.6], "door": "n" }, { "id": "puca-1e", "use": "puca", "rect": [71.5, 140.4, 121, 183.0], "door": "n" },
+        { "id": "puca-2w", "use": "puca", "rect": [122.8, 57.8, 172, 97.4], "door": "w" }, { "id": "puca-2m", "use": "puca", "rect": [122.8, 99.2, 172, 138.6], "door": "w" }, { "id": "puca-2e", "use": "puca", "rect": [122.8, 140.4, 172, 180.6], "door": "w" },
+        { "id": "puca-3w", "use": "puca", "rect": [173.8, 57.8, 230, 97.4], "door": "w" }, { "id": "puca-3m", "use": "puca", "rect": [173.8, 99.2, 232.4, 138.6], "door": "w" }, { "id": "puca-3e", "use": "puca", "rect": [173.8, 140.4, 235, 178.2], "door": "w" }
+      ],
+      "ways": [
+        { "rect": [5, 26.6, 16, 28.6], "y": [3403.1, 3404.2] }, { "rect": [16, 26.6, 225, 28.6], "y": [3404.2, 3399.8] }
+      ],
+      "halls": [
+        { "id": "hall-west", "label": "Great hall in Hatunkancha", "rect": [14, 60.5, 56, 73.5], "front": "e", "doors": 7, "eave": 4.8, "ref": "A long wall with several doors and niches inside stands on Santa Catalina Angosta (Mar et al. 2021, p. 111)" },
+        { "id": "hall-east", "label": "Great hall in Hatunkancha", "rect": [14, 123.5, 56, 136.5], "front": "w", "doors": 7, "eave": 4.8, "ref": "The façade in Casa Concha faces the other across some 50 m (Mar et al. 2021, pp. 111-113)" }
+      ]
+    },
+    {
+      "id": "kusikancha", "label": "Kusikancha", "frame": "romeritos",
+      "ring": [[2.05, 1.15, 3398.9], [141.5, 1.15, 3396.0], [141.5, 106.2, 3396.0], [2.05, 130.7, 3398.3]],
+      "walls": [
+        { "key": "romeritos", "top": [3.3, 3.3], "doors": true, "ref": "The east side on Romeritos" },
+        { "key": "intipampa", "top": [3.3, 3.3], "doors": true, "ref": "The south side; a doorway with double jambs opens from the corner house to Intipampa (Mar et al. 2021, p. 105)" },
+        { "key": "pampa-del-castillo", "top": [3.3, 3.3], "openings": [{ "at": 12, "kind": "door" }, { "at": 60, "kind": "door" }, { "at": 104, "kind": "door" }], "ref": "The west side, where the street cuts the grid obliquely" },
+        { "key": "maruri-south", "top": [3.3, 3.3], "doors": true, "ref": "The north side on Maruri" }
+      ],
+      "kanchas": [
+        { "id": "kusi-11", "use": "kusi", "rect": [2.05, 1.15, 47.4, 44.2], "door": "n" }, { "id": "kusi-12", "use": "kusi", "rect": [2.05, 45.9, 47.4, 88.8], "door": "n" }, { "id": "kusi-13", "use": "kusi", "rect": [2.05, 90.5, 47.4, 121.6], "door": "n" },
+        { "id": "kusi-21", "use": "kusi", "rect": [49.1, 1.15, 94.6, 44.2], "door": "e" }, { "id": "kusi-22", "use": "kusi", "rect": [49.1, 45.9, 94.6, 88.8], "door": "e" }, { "id": "kusi-23", "use": "kusi", "rect": [49.1, 90.5, 94.6, 113.3], "door": "w" },
+        { "id": "kusi-31", "use": "kusi", "rect": [96.3, 1.15, 141.5, 44.2], "door": "s", "jamb": true }, { "id": "kusi-32", "use": "kusi", "rect": [96.3, 45.9, 141.5, 88.8], "door": "s" }, { "id": "kusi-33", "use": "kusi", "rect": [96.3, 90.5, 141.5, 105.0], "door": "s" }
+      ],
+      "halls": []
+    },
+    {
+      "id": "cabracancha", "label": "Kanchas between Romeritos and San Agustín", "frame": "romeritos",
+      "ring": [[2.05, -1.15, 3398.9], [2.05, -46.5, 3400.0], [141.5, -47.2, 3396.0], [141.5, -1.15, 3396.0]],
+      "walls": [
+        { "key": "maruri-east", "top": [3.6, 3.6], "ref": "Inca walls on another alignment stand under the hotel in this block (Mar et al. 2021, p. 108); the wall on the street is inferred" },
+        { "key": "san-agustin-south", "top": [3.8, 3.8], "ref": "The street's west side, of which patches stand" },
+        { "key": "intipampa-east", "top": [3.6, 3.6], "ref": "The side to Intipampa; an Inca wall lies buried here (Mar et al. 2021, p. 105)" },
+        { "key": "romeritos-east", "top": [3.4, 3.4], "doors": true, "ref": "The east side of Romeritos" }
+      ],
+      "kanchas": [
+        { "id": "cabra-1", "use": "town", "rect": [2.05, -46.5, 47.4, -1.15], "door": "w" }, { "id": "cabra-2", "use": "town", "rect": [48.6, -46.8, 94.6, -1.15], "door": "w" }, { "id": "cabra-3", "use": "town", "rect": [95.8, -47.2, 141.5, -1.15], "door": "w" }
+      ],
+      "halls": []
+    },
+    {
+      "id": "amarukancha", "label": "Amarukancha", "frame": "loreto",
+      "ring": [[-0.2, -1.75, 3402.0], [228.8, -1.75, 3398.2], [228.8, -40, 3398.2], [0.6, -47, 3402.0]],
+      "walls": [
+        { "key": "loreto-west", "top": [4.6, 4.6], "doors": true, "openings": [], "ref": "The west side of Loreto, smaller stones with bulging faces and \"numerous entrances\" (Squier 1877)" },
+        { "key": "amaru-south", "top": [3.6, 3.6], "ref": "The south end, inferred" },
+        { "key": "amaru-west", "top": [3.6, 3.6], "ref": "The side above the Saphi's terraces, inferred" },
+        { "key": "amaru-front", "top": [3.8, 3.8], "openings": [{ "at": 41, "kind": "gate" }], "ref": "The side to the plaza, inferred" }
+      ],
+      "kanchas": [
+        { "id": "amaru-1", "use": "amaru", "rect": [31, -46, 78.5, -1.75], "door": "e" }, { "id": "amaru-2", "use": "amaru", "rect": [80.3, -44.4, 128, -1.75], "door": "e" },
+        { "id": "amaru-3", "use": "amaru", "rect": [129.8, -42.9, 178, -1.75], "door": "e" }, { "id": "amaru-4", "use": "amaru", "rect": [179.8, -41.4, 228.8, -1.75], "door": "e" }
+      ],
+      "halls": [
+        { "id": "amaru-hall", "label": "Great hall of Amarukancha", "rect": [8, -44, 24.5, -9], "front": "n", "doors": 6, "eave": 5.2, "ref": "A great hall on the plaza, smaller than the Casana's (Garcilaso VII, 10); its size is inferred" }
+      ]
+    }
+  ],
+  "sides": [
+    { "key": "triunfo-north", "street": "triunfo", "side": 1, "from": 6, "to": 3, "top": 3.8, "thick": 0.9, "ref": "The north side of the street, where walls of six compounds stood (Mar et al. 2021, p. 121)" },
+    { "key": "herrajes-east", "street": "san-agustin", "side": 1, "from": 4, "to": 0, "top": 3.8, "thick": 0.9, "ref": "The east side, of which patches stand; its height is a choice" },
+    { "key": "pampa-parapet", "street": "loreto", "side": -1, "from": 234, "to": 0, "top": 0.9, "thick": 0.9, "ref": "The street ran along the edge of the terraces over the Saphi (Mar et al. 2021, p. 99); the parapet is a choice" }
+  ]
+}

@@ -74,8 +74,10 @@ layout.
   readout. The baked material lowers every vertex by the Earth's curvature
   (with refraction, `src/shared/params/earth.js`) relative to the camera;
   physics and raycasts stay flat. Flight goes up to 12× faster high and far
-  from the sites (`flightBoost`); E flies to the place looked at
-  (`src/player/glide.js`, pure; `tools/review/glide.mjs`). A site outside any region loads as before.
+  from the sites (`flightBoost`); E flies to the place looked at,
+  about 100 m above the Inca roads that lead there (`src/player/route.js`; the roads with their ground's heights from
+  `virtual:inca-roads`, `tools/map/roads-plugin.mjs`), or in an arc where none does (`src/player/glide.js`; both pure;
+  `tools/review/glide.mjs`). A site outside any region loads as before.
 - Far shapes (`tools/bake/far.mjs`): simplifying tile by tile stalls at the
   seams of the shadow atlases, so what is built also comes as one coarse
   shape per 250 m cell (`far.glb` a target, no texture, the sunlight in its
@@ -216,8 +218,9 @@ layout.
   (`plan/hilltop.json`, `parts/saqsaywaman-hilltop.mjs`), Qolqampata and the way up are drawn by plan
   (`plan/qolqampata.json`, `parts/qolqampata.mjs`; stones, niches and steps by `tools/bake/dry-stone.mjs`),
   Qorikancha from its published measurements (`plan/qorikancha.json`, `parts/qorikancha.mjs`; dressed stones by
-  `llaqta/ashlar.mjs`, its gold the surface pattern `metal`), and the city below is a stand-in to be replaced
-  (`parts/cusco-distant.mjs`). Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
+  `llaqta/ashlar.mjs`, its gold the surface pattern `metal`), the streets and
+  blocks from Intipampa to the plaza from traced lines (`plan/streets.json`, `parts/cusco-streets.mjs`: houses round courts by rule, coursed
+  walls by the surface pattern `coursed`), and the rest of the city is a stand-in to be replaced (`parts/cusco-distant.mjs`). Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
 - `TERRAIN_DEFAULT` (`src/shared/config.js`) is the terrain the viewer, the
   bake and CI use where a site has v2: one line switches all three;
   `?terrain=v1|v2` overrides it in the viewer.

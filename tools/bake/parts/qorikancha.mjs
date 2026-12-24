@@ -76,6 +76,7 @@ function curve(pts, step) {
 }
 const WEST = [N.west[0], ...curve(N.west.slice(1, -1), 1.9), N.west.at(-1)];
 const OUTLINE = [[0, 0], ...WEST, [0, N.east]];
+const MARGIN = 5; // m of ground round the plan's ring
 const LAND = 0.7; // m behind a wall's face where the ground steps down to its foot, hidden in the wall (two steps of the ground's grid thick)
 const RING = ringOf(OUTLINE), inOutline = (u, v) => inRing(RING, u, v) && ringDistance(RING, u, v) > LAND;
 
@@ -115,11 +116,11 @@ function design(natural) {
     }
     const far = river(u, v);
     if (far.d < HALF + 0.85 && !far.end) return { y: far.y - P.saphi.depth, use: 'river' };
-    if (v < 1 && v > -33 && u > -6 && u < 84) return { y: H - 0.04, use: 'pampa' };
+    if (v < 1 && v > -42 && u > -6 && u < 84) return { y: H - 0.04, use: 'pampa' };
     const first = beyond(LINES[0], u, v);
     if (first.out < 0) {
-      if (v < 1 && u >= 84) return { y: lerp(H - 0.04, first.top, smooth((u - 84) / Math.max(1, u - 84 - first.out - 0.6))), use: v > -33 ? 'pampa' : null };
-      if (u > 41 && v < N.east) return { y: first.top, use: 'yard' };
+      if (v < 1 && u >= 84) return { y: lerp(H - 0.04, first.top, smooth((u - 84) / Math.max(1, u - 84 - first.out - 0.6))), use: v > -42 ? 'pampa' : null };
+      if (u > 41 && v > 0 && v < N.east) return { y: first.top, use: 'yard' };
       return v >= N.east && first.out > -4 ? { y: first.top, use: 'field' } : null;
     }
     let n = 1, last = first;
@@ -195,7 +196,8 @@ function faces(list) {
 /** Turns every face whose corners run the wrong way for the outward direction `out(p)`. */
 const facing = (q, out) => { const [a, b, c] = q.map((p) => new THREE.Vector3(...p)), n = b.clone().sub(a).cross(c.clone().sub(a)); return n.dot(new THREE.Vector3(...out)) < 0 ? [...q].reverse() : q; };
 
-export function qorikanchaParts() {
+/** `rim(x, z)`: what its ground meets at its border where another patch begins (./cusco-streets.mjs, seam). */
+export function qorikanchaParts({ rim = null } = {}) {
   const terrain = loadTerrain(), g = terrain.ground, memo = new Map();
   const natural = (u, v) => { // the hillside over some 16 m
     const a = Math.round(u / 2), b = Math.round(v / 2), k = `${a},${b}`;
@@ -330,7 +332,7 @@ export function qorikanchaParts() {
 
   // --- The ground ---
   const keys = [null, K.court, K.yard, K.pampa, K.field, K.bed, K.grass], ID = { court: 1, yard: 2, pampa: 3, field: 4, bed: 5, river: 6 };
-  const patch = groundPatch({ terrain, rings: [ringOf(N.ring.map(([u, v]) => at(u, v)))], margin: 5, step: 0.625, edge: 5, designed: (x, z) => { const q = plan(...local(x, z)); return q ? { y: q.y } : null; },
+  const patch = groundPatch({ terrain, rings: [ringOf(N.ring.map(([u, v]) => at(u, v)))], margin: MARGIN, step: 0.625, edge: 5, rim, designed: (x, z) => { const q = plan(...local(x, z)); return q ? { y: q.y } : null; },
     colour: (x, z) => {
       const base = terrain.albedoAt(x, z, 7.5, true), n = noise(x / 9, z / 9, 3) * 0.6 + noise(x / 2.3, z / 2.3, 4) * 0.4, fine = noise(x * 0.8, z * 0.8, 8), use = plan(...local(x, z))?.use;
       if (use === 'court') return { albedo: scale3(P.paving, 0.92 + 0.16 * n), id: ID.court };
@@ -364,6 +366,8 @@ export function qorikanchaParts() {
   return { holes: patch.holes, parts, flights };
 }
 
+/** Whether a cell of the near terrain, by its middle, belongs to the temple's ground. */
+export const qorikanchaCell = (x, z) => { const r = ringOf(N.ring.map(([u, v]) => at(u, v))); return inRing(r, x, z) || ringDistance(r, x, z) < MARGIN; };
 /** The temple's ground, on which nothing else stands. */
 export const aroundQorikancha = (x, z) => { const [u, v] = local(x, z); return inRing(ringOf(N.ring), u, v) || (u > -10 && u < 48 && v > -38 && v < 80); };
 export const courtOfQorikancha = () => at((N.court[0] + N.court[2]) / 2, N.court[3] - 4);

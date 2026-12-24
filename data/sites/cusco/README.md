@@ -1,8 +1,8 @@
 # Cusco
 
 The scene's origin is Haukaypata, the main plaza. Built so far: Saqsaywaman
-with Suchuna and the round basin, the slope down to Qolqampata, Qorikancha with its terraces, and a stand-in
-for the city as it shows from there.
+with Suchuna and the round basin, the slope down to Qolqampata, Qorikancha with its terraces, the streets and
+blocks from there to the plaza, and a stand-in for the rest of the city.
 
 | File | Holds | Made by |
 |---|---|---|
@@ -13,6 +13,7 @@ for the city as it shows from there.
 | `plan/hilltop.json` | Towers and halls on the surveyed foundations | by hand, in the survey's metres |
 | `plan/qolqampata.json` | Qolqampata's terraces, halls and niched wall, the way up, the carved seats of Suchuna | by hand, in its own frame (along the front, into the hill) |
 | `plan/qorikancha.json` | Qorikancha: outline, rooms, terraces, the Saphi's channel, in its own frame (u metres west along the north wall, v south) | by hand, from the published measurements of Ziółkowski and Kościuk 2018 |
+| `plan/streets.json` | The streets from Intipampa to the plaza and the blocks between them: corners in metres of two frames, wall heights, gates, kanchas and halls with their reasons (`ref`) | by hand, on OpenStreetMap's lines |
 | `landcover/`, `osm/` | As at the other sites | `tools/fetch-*.mjs` |
 
 The survey is N. Abate's elevation model (Zenodo, doi:10.5281/zenodo.18920925,

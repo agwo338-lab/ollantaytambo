@@ -5,6 +5,8 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITES } from './shared/config.js';
 import { GLIDE, planGlide } from './player/glide.js';
+import { planRoute, roadGraph, ROUTE } from './player/route.js';
+import INCA_ROADS, { heights as ROAD_HEIGHTS } from 'virtual:inca-roads';
 import { createPlayer, flightBoost, PLAYER, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
 import { createSky } from './render/sky.js';
@@ -579,7 +581,9 @@ function toggleMap() {
   }
 }
 
-// E flies to the place whose name is looked at (src/player/glide.js). A
+// E flies to the place whose name is looked at: along the Inca roads, about a
+// hundred metres above them (src/player/route.js), or where none leads there in
+// an arc over the land (src/player/glide.js). The wheel sets its pace. A
 // movement key takes over again; the mouse looks about on the way.
 let glide = null;
 // The ground's height, or that beside it where a town's ground has not been loaded.
@@ -590,27 +594,42 @@ function groundNear(x, z) {
   }
   return null;
 }
+// The roads the viewer's own places stand on, in the drawn frame; made at the first flight.
+let roads = null;
+function inFrame([lon, lat]) {
+  const id = [...world.records.keys()].filter((k) => SITES[k]).reduce((a, b) => (Math.abs(SITES[b].origin.lon - lon) < Math.abs(SITES[a].origin.lon - lon) ? b : a)), p = lonLatToFrame(SITES[id].origin, lon, lat);
+  return world.toFrame(world.records.get(id), p.x, p.z);
+}
+const roadsHere = () => (roads ??= roadGraph(INCA_ROADS.map((l, k) => Array.from({ length: l.length / 2 }, (_, i) => ({ ...inFrame([l[2 * i], l[2 * i + 1]]), y: ROAD_HEIGHTS[k][i] })))));
 function startGlide() {
   const place = landmarks.aimed;
   if (!place || !controls.active || arrival) return;
   const p = player.position, v = { x: p.x, y: p.y, z: p.z, yaw: player.yaw, pitch: player.pitch };
-  glide = { ...planGlide(v, place, groundNear), t: 0, name: place.name, look: v, free: false };
+  const route = planRoute(roadsHere(), v, place, groundNear);
+  glide = { ...(route ?? planGlide(v, place, groundNear)), t: 0, name: place.name, look: v, free: false };
   player.flying = true;
   player.flyScale = 1;
-  showNotice(`To ${place.name}`, 2500);
+  showNotice(route ? `To ${place.name}, along the Inca road` : `To ${place.name}`, 3000);
 }
 function stepGlide(dt) {
   const i = controls.input, p = player.position, v = player.velocity;
   if (i.forward || i.back || i.left || i.right || i.up || i.down || !player.flying) { glide = null; return; }
-  glide.t += dt;
+  glide.t += dt * THREE.MathUtils.clamp(player.flyScale, 0.25, 4);
   const to = glide.at(glide.t);
+  // Ground that has loaded since the flight was planned may stand higher than was known: over it in time.
+  if (glide.road) {
+    let need = 0;
+    for (const s of [0, 0.5, 1]) { const q = glide.at(glide.t + s * ROUTE.ahead), g = groundAt(q.x, q.z, 10000); if (g !== null) need = Math.max(need, g + ROUTE.least * Math.min(1, glide.t / 8, (glide.duration - glide.t) / 8 + 0.5) - q.y); }
+    glide.lift = THREE.MathUtils.damp(glide.lift ?? 0, need, 1.2, dt);
+    to.y += glide.lift;
+  }
   // Once the player has turned the view, it is theirs.
   if (player.yaw !== glide.look.yaw || player.pitch !== glide.look.pitch) glide.free = true;
   if (!glide.free) { player.yaw = to.yaw; player.pitch = to.pitch; }
   glide.look = { yaw: player.yaw, pitch: player.pitch };
   const done = glide.t >= glide.duration;
   for (const k of ['x', 'y', 'z']) { v[k] = done ? 0 : (to[k] - p[k]) / Math.max(dt, 1e-3); p[k] = to[k]; }
-  if (done) glide = null;
+  if (done) { glide = null; player.flyScale = 1; }
 }
 
 // Twice a second: which site the camera is at, and what to load or let go.
@@ -622,8 +641,8 @@ function updateTravel(now) {
   const p = camera.position;
   if (now - lastTravel > 500) {
     lastTravel = now;
-    // On a flight by E the places passed over stay as they are; the one it ends at is loaded in time.
-    if (glide) world.update(p, 0, glide.duration - glide.t < GLIDE.ahead ? glide.end : null);
+    // On a flight by E what lies some seconds ahead loads in time: along a road each place it passes, in an arc only the one it ends at.
+    if (glide) { const t = glide.t + GLIDE.ahead * Math.max(1, player.flyScale); world.update(p, 0, t >= glide.duration ? glide.end : glide.road ? glide.at(t) : null); }
     else world.update(p, Math.hypot(player.velocity.x, player.velocity.y, player.velocity.z));
     showSite(world.active);
   }
