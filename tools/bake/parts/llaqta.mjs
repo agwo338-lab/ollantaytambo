@@ -19,6 +19,7 @@ import { MP_TRAPPINGS } from '../../../src/shared/params/sites/machu-picchu/trap
 import { inRing, loadFeatures, ringDistance } from '../features.mjs';
 import { loadMeasured } from '../measured.mjs';
 import { buildLlaqta } from '../llaqta/build.mjs';
+import { closeEdges } from '../llaqta/close.mjs';
 import { loadEdits } from '../llaqta/edits.mjs';
 import { flyingStones } from '../llaqta/links.mjs';
 import { loadPlans, boulderGeometry, rockGeometry } from '../llaqta/plan.mjs';
@@ -286,7 +287,7 @@ export function llaqtaParts({ area }) {
       stairs: { riser: P.stairs.riser, gradient: P.stairs.gradient, width: P.stairs.width },
       split: { area: PL.split[0], minN: PL.split[1], spread: PL.split[2], step: PL.split[3], explain: PL.split[4], share: 0.15, least: 2, rounds: 2 },
       ground: { step: P.ground.step, patch: [28, 3], edge: 6, rockBlend: P.ground.rock, heap: P.hill.heap,
-        hill: { weight: P.hill.weight, bounds: P.hill.bounds, slopes: P.hill.slopes, minRock: P.hill.minRock, unseen: P.hill.unseen, iterations: 600,
+        hill: { weight: P.hill.weight, bounds: P.hill.bounds, slopes: P.hill.slopes, minRock: P.hill.minRock, unseen: P.hill.unseen, foot: P.hill.foot, hold: P.hill.hold, iterations: 600,
           outcrop: { cell: P.hill.outcrop.slice(0, 2), keep: P.hill.outcrop[2], riser: P.hill.outcrop[3], fallen: P.hill.fallen } } },
     },
   });
@@ -368,6 +369,7 @@ export function llaqtaParts({ area }) {
     worked: wild.worked,
     worksDist: T.worksDist,
     crops, wayAt, groundAt: T.levelAt,
+    close: (others) => closing({ parts: [...others], stone, outcropColour }),
     // Each building claim's floor: claim key -> { y (m a.s.l.), pad (key of
     // the pad or face it shares), on ('tread', 'plaza', 'measured' or 'fitted'), claims (on it) }.
     floors: T.floors,
@@ -389,6 +391,25 @@ export function llaqtaParts({ area }) {
         footprint: 0.2, bias: 0.02, sky: 0.4, atlas: { texel: 0.15, k: 2 }, smooth: { radius: 3, vertical: 0.4 } },
     ],
   };
+}
+
+/**
+ * The faces that close what the works, houses, monuments and channels leave
+ * open to the air between them (../llaqta/close.mjs): the side of a flight
+ * over lower ground, the foot of a platform's edge, a gap over a wall's head.
+ */
+function closing({ parts, stone, outcropColour }) {
+  const seen = parts.filter((p) => !/fringe|timber|thatch|roofs|kantu|maize|wood|straw|cloth|yard|trapp|cords|poles|stubble|harvest|-water$/.test(p.name))
+    .map((p) => ({ geometry: p.geometry, features: p.features, open: /^(llaqta-(ground|hillside|walls)|water-masonry)$/.test(p.name) }));
+  const { geometry, rock, quads } = closeEdges(seen), n = rock.length, pos = geometry.getAttribute('position').array;
+  const albedo = new Float32Array(n * 3), ids = new Uint16Array(n);
+  for (let i = 0; i < n; i++) { const p = pos.subarray(i * 3, i * 3 + 3); albedo.set(rock[i] ? outcropColour(p[0], p[1], p[2]) : stone(p[0], p[1], p[2], -Infinity), i * 3); ids[i] = rock[i] ? 2 : 1; }
+  const area = quads.reduce((s, q) => s + (q.end ? q.drop * Math.abs(q.b[1] - q.a[1]) : (q.a[1] - q.d[1]) * Math.hypot(q.b[0] - q.a[0], q.b[2] - q.a[2])), 0);
+  console.log(`llaqta: closed ${quads.length} open edges, ${area.toFixed(0)} m² of masonry and rock`);
+  const why = 'The scan and the plans give the levels on both sides of an edge; the face between them is drawn down from the edge to the ground or wall below, for nothing at the site stands on air';
+  return { name: 'llaqta-closing', label: 'Faces between the works', article: ARTICLE, evidence: 'inferred', geometry, albedo,
+    features: { keys: [null, entry('closing-walls', 'Side of a stair, platform or terrace', 'inferred', 'cast2005', why, { pattern: 'terrace' }), entry('closing-rock', 'Side of an outcrop', 'inferred', 'cast2005', why, { pattern: 'outcrop' })], ids },
+    surface: 'stone', collide: false, footprint: 0.2, bias: 0.02, sky: 0.4, smooth: { radius: 1.5, vertical: 0.4 } };
 }
 
 // Terrain v2's ground, seen from afar, is a coarse ring's: on a steep slope metres below or above the works' own, so that

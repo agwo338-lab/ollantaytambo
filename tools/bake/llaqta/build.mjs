@@ -684,6 +684,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       if (bounds.lo[k] > bounds.hi[k]) bounds.lo[k] = bounds.hi[k];
     }
   }
+  // (A level this far over ground the scan sees is held by a wall: no bank leads up to it.)
+  const held = (level, k) => level - natural[k] > HP.hold && dSeen[k] < 2;
   const natural = new Float32Array(nx * nz), bankW = new Float32Array(nx * nz), dataW = new Float32Array(nx * nz), init = new Float32Array(nx * nz), seenNode = new Uint8Array(nx * nz);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i;
@@ -701,6 +703,7 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
       b = 1 - smooth(bankD[k] / reach);
       // No bank before a wall's face: the ground there is the hillside's.
       if (bounds.front[k] < Infinity) b *= smooth((bounds.front[k] - 0.3) / 1.2);
+      if (held(t, k)) b = 0;
       init[k] = lerp(h, t, b);
       // Where the scan sees ground that meets the face no steeper than a
       // fill bank, the ground is the bank: the measured surface keeps its
@@ -718,12 +721,32 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const crossesBuilt = (a, b) => { for (const s of built.query(Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z))) { const h = intersect(a, b, s.a, s.b); if (h && h.t >= 0 && h.t <= 1) return true; } return false; };
   const link = (k, q) => {
     if (onHill(q)) return HP.weight[3];
-    if (Number.isNaN(seed[q]) || bounds.front[k] < 1.5) return 0;
+    if (Number.isNaN(seed[q]) || bounds.front[k] < 1.5 || held(seed[q], k)) return 0;
     const ik = k % nx, iq = q % nx;
     return crossesBuilt({ x: X(ik), z: Z((k - ik) / nx) }, { x: X(iq), z: Z((q - iq) / nx) }) ? 0 : HP.weight[3];
   };
   const fit = solveMembrane({ nx, nz, free: onHill, data: natural, weight: dataW, link, fixed: (q) => seed[q], lo: bounds.lo, hi: bounds.hi, init, iterations: HP.iterations });
   const Hn = fit.H;
+  // Before a wall's face the ground climbs no steeper than a bank stands: from the outside in, each node against its neighbours farther out.
+  {
+    const [climb, out] = HP.foot, front = bounds.front, list = [];
+    for (let k = 0; k < front.length; k++) if (front[k] < out && onHill(k) && rockW[k] < 0.3) list.push(k);
+    list.sort((a, b) => front[b] - front[a] || a - b);
+    let m3 = 0;
+    for (const k of list) {
+      const i = k % nx, j = (k - i) / nx;
+      let top = Infinity;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if ((!di && !dj) || i + di < 0 || i + di >= nx || j + dj < 0 || j + dj >= nz) continue;
+        const q = k + dj * nx + di;
+        // (The one straight out: its distance to the wall grows by most of the step.)
+        const d = S * Math.hypot(di, dj);
+        if (onHill(q) && (front[q] === Infinity ? out : front[q]) - front[k] > 0.7 * d) top = Math.min(top, Hn[q] + climb * d);
+      }
+      if (Hn[k] > top) { m3 += (Hn[k] - top) * S * S; Hn[k] = top; }
+    }
+    console.log(`llaqta: ${m3.toFixed(0)} m³ of ground heaped against wall faces taken down`);
+  }
   // Nodes off the hillside: the seeds at their face's level; the rest carry
   // the nearest hillside node, so the hillside's vertices on a face's edge
   // (bilinear between nodes on both sides) keep its surface up to the wall.
@@ -731,7 +754,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
     const near = new Float32Array(nx * nz).fill(NaN);
     for (let k = 0; k < near.length; k++) if (onHill(k)) near[k] = Hn[k];
     chamfer((k) => onHill(k), near);
-    for (let k = 0; k < near.length; k++) if (!onHill(k)) Hn[k] = !Number.isNaN(seed[k]) ? seed[k] : Number.isFinite(near[k]) ? near[k] : natural[k];
+    const beside = (k) => { const i = k % nx, j = (k - i) / nx; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const q = k + dj * nx + di; if (i + di >= 0 && i + di < nx && j + dj >= 0 && j + dj < nz && onHill(q) && bounds.front[q] >= 1.5 && held(seed[k], q)) return true; } return false; };
+    for (let k = 0; k < near.length; k++) if (!onHill(k)) Hn[k] = !Number.isNaN(seed[k]) && !beside(k) ? seed[k] : Number.isFinite(near[k]) ? near[k] : natural[k];
   }
   // Surface classes (hillside.mjs, classify), as shares blurred over a node for the colours.
   const nearMasonry = new Float32Array(nx * nz).fill(2);
@@ -1028,7 +1052,8 @@ export function buildLlaqta({ terrain, area, walls, stairs: stairIn = [], plazas
   const free = [];
   for (const p of plans) for (const w of p.free) {
     const L = new Line(w.points), [o0, o1] = [Math.min(...w.offsets), Math.max(...w.offsets)], frame = (s, o, y) => { const q = L.at(s, o); return [q.x, y, q.z]; };
-    const foot = (s) => w.foot ?? Math.min(...[o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(s, o); return groundAt(q.x, q.z); })) - 0.5;
+    // (Where its end runs into higher ground, the wall goes on inside it: a foot over its top would turn it inside out.)
+    const foot = (s) => w.foot ?? Math.min(w.top - 0.3, ...[o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(s, o); return groundAt(q.x, q.z) - 0.5; }));
     // Both faces lean in from the higher ground beside it, as the houses' walls do that stand in line with it.
     const stand = w.foot ?? quant([0.1, 0.5, 0.9].flatMap((t) => [o0 - 0.3, o1 + 0.3].map((o) => { const q = L.at(t * L.length, o); return groundAt(q.x, q.z); })), 0.75);
     const lean = (y) => Math.min((o1 - o0) / 2 - 0.15, Math.max(0, y - stand) * TAN_B);

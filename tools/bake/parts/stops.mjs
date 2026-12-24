@@ -300,10 +300,10 @@ function buildStop(stop, M) {
 
   // --- Rocks: a slab laid flat, or a mass of granite standing up out of the ground, `r` its half axes at the foot ---
   for (const [n, q] of (stop.rocks ?? []).filter((r) => r.r).entries()) {
-    const K = of(q, q.slab ? 'slab' : q.cuts ? 'carved boulder' : 'outcrop', { pattern: q.cuts ? 'pecked' : 'boulder' }), o = P(q.at), t = ((stop.origin.bearing + q.turn) * Math.PI) / 180, [a, b] = q.r, top = Y + q.top, foot = Y + q.foot;
+    const K = of(q, q.slab ? 'slab' : q.cuts ? 'carved boulder' : 'outcrop', { pattern: q.cuts ? 'carved' : 'boulder' }), o = P(q.at), t = ((stop.origin.bearing + q.turn) * Math.PI) / 180, [a, b] = q.r, top = Y + q.top, foot = Y + q.foot;
     const uv = (x, z) => { const dx = x - o.x, dz = z - o.z; return [dx * Math.cos(t) + dz * Math.sin(t), dx * Math.sin(t) - dz * Math.cos(t)]; };
     const reach = Math.hypot(a, b) + 0.5, big = Math.max(a, b) > 4, grain = weathered(q.low || q.slab ? 0.05 : 0.13, 51 + n), tall = top - foot;
-    const joints = q.low || q.slab ? () => 0 : jointed({ dir: 0.4 + n * 0.7, size: big ? [4.2, 3.3, 2.7] : [2.3, 1.9, 1.7], tilt: [0.35, -0.25], step: big ? 0.42 : 0.2, open: [0.1, 0.2], arris: 0.3, seed: 90 + n });
+    const joints = q.low || q.slab ? () => 0 : jointed({ dir: 0.4 + n * 0.7, size: big ? [4.2, 3.3, 2.7] : [2.3, 1.9, 1.7], tilt: [0.35, -0.25], step: big ? 0.42 : 0.22, open: [0.16, 0.35], arris: 0.2, seed: 90 + n });
     const field = (x, y, z) => {
       if (q.cuts) {
         // One smooth mass, its sides nearly upright, its top rising to the back (`lean`); steps and seats cut out of it, level and upright.
@@ -321,7 +321,7 @@ function buildStop(stop, M) {
       if (q.seats) f = Math.max(f, -smax(smax(a * 0.62 - Math.abs(u), Math.abs(v + 0.4) - 0.75, 0.03), foot + 0.8 + q.seats - y, 0.03));
       return f + joints(x, y, z) + grain(x, y, z);
     };
-    const g = rockMesh({ box: { x0: o.x - reach, x1: o.x + reach, z0: o.z - reach, z1: o.z + reach, y0: foot, y1: top + (q.lean ?? 0) * b + 1 }, cell: q.slab || q.cuts ? 0.14 : big ? 0.45 : 0.26, field });
+    const g = rockMesh({ box: { x0: o.x - reach, x1: o.x + reach, z0: o.z - reach, z1: o.z + reach, y0: foot, y1: top + (q.lean ?? 0) * b + 1 }, cell: q.slab || q.cuts ? 0.14 : big ? 0.3 : 0.2, field });
     if (g) M.stones.add(g, q.cuts ? smoothed : bare, K);
   }
 

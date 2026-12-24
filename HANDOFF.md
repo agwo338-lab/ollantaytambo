@@ -1,7 +1,7 @@
 # Handoff
 
-State of the work on 23 December 2026, for whoever picks it up next. Details
-are in `log/2026-12-22.md` and `log/2026-12-23.md`; how to work here is in `CLAUDE.md`.
+State of the work on 24 December 2026, for whoever picks it up next. Details
+are in `log/2026-12-22.md` to `log/2026-12-24.md`; how to work here is in `CLAUDE.md`.
 
 ## What went live with this push
 
@@ -50,12 +50,14 @@ Plaza, and the table from `#bench`.
 
 - Far shapes (`tools/bake/far.mjs`): on arriving at Ollantaytambo a few bright dots show on
   Pinkuylluna until its tiles are in; the valley from 5 km still draws 621k triangles.
-- Machu Picchu: a mound in the trees at (-67, -128); a saw-toothed edge below
-  the Condor group near (150, 45); a smooth 4 m wall just inside the main gate
+- Machu Picchu: a mound in the trees at (-67, -128); a smooth 4 m wall just inside the main gate
   where the scan shows a low wall with rock above; terraces on the west flank
   mostly inferred; about 1,040 m² of small treads not reached on foot;
-  1,750 m of upright breaks and 94 m² of stretched stone left in the masonry
-  (`seams.mjs` lists the worst places).
+  1,970 m of upright breaks and 122 m² of stretched stone left in the masonry
+  (`seams.mjs` lists the worst places); 9 m² of slivers one sees through, the largest
+  at (59, 83), (151, 46) and (-32, -67) (`holes.mjs`; the pass that closes such edges
+  is `tools/bake/llaqta/close.mjs`).
+- Boulders seen at a grazing angle show stretched lichen.
 - Water: the moat's spills hardly show, the bare earth uphill of the canal ends
   in a jagged edge, and the fountains' levels are estimates (MP340 to MP347).
 - Close up, leaf clumps look solid and tree ferns crude; a dither shows where

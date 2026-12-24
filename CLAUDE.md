@@ -156,7 +156,9 @@ layout.
   levels, the ground triangulated to the faces; the hillside between them is
   one membrane fitted to the scan (`llaqta/hillside.mjs`), bounded by the
   walls' heads and feet and classed grass, bank, rock (with jointed blocks,
-  `llaqta/outcrop.mjs`) or lane; the bake prints a lint of the network,
+  `llaqta/outcrop.mjs`) or lane; what still hangs open
+  once all of it stands (edges over lower ground, wall ends) is closed with masonry or rock
+  by `llaqta/close.mjs` (part `llaqta-closing`; check with `tools/review/holes.mjs`); the bake prints a lint of the network,
   walls and hillside (ground over heads, heaped at feet, unclassified) and
   writes `baked/machu-picchu/llaqta-plan.svg`, and `llaqta-sources.svg`, the
   plan coloured by what decided each wall and level
@@ -325,7 +327,9 @@ layout.
   `tools/bake/masonry.mjs`, areas in `data/sites/<site>/masonry.json`) in
   place of the facing. Stair steps (pattern `steps`) carry their own frame
   there (`stepCoords`: along the step, from the nosing, to the inner corner).
-  The other surface patterns are computed in the shader.
+  The other surface patterns are computed in the shader. A pattern finer than
+  about 10 cm takes its coordinates from `fineAt` (kilometres from the origin 32 bits do not
+  carry them), and its fading size from `groundPixel` on level ground.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
   Code reads values from there rather than hard-coding them; after changing

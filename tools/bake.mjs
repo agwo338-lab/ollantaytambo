@@ -264,6 +264,9 @@ for (const p of parts) {
   }
 }
 
+// Patterns projected along the body's own normal, not along a wall's direction.
+const ROCK_PATTERNS = new Set(['outcrop', 'boulder', 'carved']);
+
 /** Per vertex, the normal's horizontal direction as two u16 (x, z mapped from -1..1); (0.5, 0.5) where it has none. */
 function facingOf(geometry) {
   const nor = geometry.attributes.normal.array, n = nor.length / 3;
@@ -281,6 +284,9 @@ function facingOf(geometry) {
 function facingAttribute(p, features) {
   if (p.facing) return p.facing; // its own (the roads, ./bake/road.mjs, RoadMesh)
   const facing = facingOf(p.geometry);
+  // Bare rock keeps its whole normal (x and z of it), smooth over the body, for the pattern's projections.
+  const nor = p.geometry.attributes.normal.array;
+  for (let v = 0; v < features.length; v++) if (ROCK_PATTERNS.has(featureTable[features[v]]?.pattern)) for (const k of [0, 1]) facing[v * 2 + k] = Math.round((nor[v * 3 + k * 2] * 0.5 + 0.5) * 65535);
   const drawn = (v) => MASONRY_PATTERNS.includes(featureTable[features[v]]?.pattern);
   const step = (v) => featureTable[features[v]]?.pattern === 'steps';
   if (!features.some((_, v) => drawn(v) || step(v))) return facing;

@@ -266,6 +266,8 @@ export function siteParts({ LOD, only = null }) {
     const works = outworks({ road: roads.plan.roads.find((r) => r.gap), nat: roads.nat });
     const approaches = [...approachParts({ works, roads }), ...stopParts(stops)];
     if (only === 'roads') return { roads, llaqta, water, approaches };
+    const stands = [...llaqta.parts, ...houses.parts, ...monuments];
+    monuments.push(llaqta.close([...stands, ...water.parts, ...roads.parts]));
     const t2 = T2.terrain2Parts({ llaqta, roads: { ...withOutworks(withCanal(roads, water.terrace), works, stopTop(stops)), open: [...openGround(), ...stopOpen(stops)], crags }, detail, forest, keys: { half, estate: estate.ring }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
       ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, lod: LOD.town, ...p, group: 'town' })),
@@ -278,6 +280,7 @@ export function siteParts({ LOD, only = null }) {
   }
   const roads = incaRoadParts({ holes: llaqta.holes, LOD });
   const water = llaqtaWater({ llaqta, LOD });
+  monuments.push(llaqta.close([...llaqta.parts, ...houses.parts, ...monuments, ...water.parts, ...roads.parts]));
   const parts = [
     ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
       .map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),

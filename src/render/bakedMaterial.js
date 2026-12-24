@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17 };
 
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
@@ -297,6 +297,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
         return fract(sin(p) * 43758.5453);
       }
+      // A noise's corner: the lattice repeats every 256 cells, as the texture's does. The sine of a hundred million, which a
+      // fine pattern kilometres from the origin would ask for, is not random any more: its cells weave.
+      vec2 cell2(vec2 i) { return hash2(mod(i, 256.0)); }
       #else
       vec2 hash2(vec2 p) { return texture2D(noiseMap, (floor(p) + 0.5) / 256.0).rg; }
       #endif
@@ -326,7 +329,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec2 i = floor(p), f = fract(p);
         vec2 u = f * f * (3.0 - 2.0 * f);
         #ifdef NOISE_HASH
-        float a = hash2(i).x, b = hash2(i + vec2(1.0, 0.0)).x, c = hash2(i + vec2(0.0, 1.0)).x, d = hash2(i + vec2(1.0, 1.0)).x;
+        float a = cell2(i).x, b = cell2(i + vec2(1.0, 0.0)).x, c = cell2(i + vec2(0.0, 1.0)).x, d = cell2(i + vec2(1.0, 1.0)).x;
         return mix(mix(a, b, u.x), mix(c, d, u.x), u.y); // 0..1, mean 0.5
         #else
         return texture2D(noiseMap, (i + u + 0.5) / 256.0).r; // the same interpolation, by the filter
@@ -339,7 +342,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         vec2 i = floor(p), f = fract(p);
         vec2 u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
         #ifdef NOISE_HASH
-        float a = hash2(i).x, b = hash2(i + vec2(1.0, 0.0)).x, c = hash2(i + vec2(0.0, 1.0)).x, d = hash2(i + vec2(1.0, 1.0)).x;
+        float a = cell2(i).x, b = cell2(i + vec2(1.0, 0.0)).x, c = cell2(i + vec2(0.0, 1.0)).x, d = cell2(i + vec2(1.0, 1.0)).x;
         #else
         vec2 q = (i + 0.5) / 256.0, e = vec2(1.0 / 256.0, 0.0);
         float a = texture2D(noiseMap, q).r, b = texture2D(noiseMap, q + e).r, c = texture2D(noiseMap, q + e.yx).r, d = texture2D(noiseMap, q + e.xx).r;
@@ -355,13 +358,21 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // (along the face and up it; east and south on level faces).
       float faceTilt(vec2 g, vec3 T, vec3 B) { return -g.x * dot(T, sunDir) - g.y * dot(B, sunDir); }
       vec2 noiseGrad(vec2 p) { return vnoiseD(p).yz; }
+      // Coordinates of a fine pattern, M xz. Kilometres from the scene's origin M xz itself is worth no more than a
+      // thirtieth of a cell, and the pattern smears and weaves; so it is reckoned from the corner of a 16 m square,
+      // whose own share is taken modulo the noise's period (256 cells: nothing changes but the precision).
+      vec2 fineAt(mat2 M, vec2 xz) {
+        vec2 o = floor(xz / 16.0) * 16.0;
+        return mod(M * o, 256.0) + M * (xz - o);
+      }
+      mat2 stretch(mat2 R, vec2 k) { return mat2(R[0] * k, R[1] * k); }
       // Two independent value noises for the price of one: the texture's
       // red and green channels, or the two halves of the hash.
       vec2 vnoise2(vec2 p) {
         vec2 i = floor(p), f = fract(p);
         vec2 u = f * f * (3.0 - 2.0 * f);
         #ifdef NOISE_HASH
-        vec2 a = hash2(i), b = hash2(i + vec2(1.0, 0.0)), c = hash2(i + vec2(0.0, 1.0)), d = hash2(i + vec2(1.0, 1.0));
+        vec2 a = cell2(i), b = cell2(i + vec2(1.0, 0.0)), c = cell2(i + vec2(0.0, 1.0)), d = cell2(i + vec2(1.0, 1.0));
         return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
         #else
         return texture2D(noiseMap, (i + u + 0.5) / 256.0).rg;
@@ -796,11 +807,12 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // skin has spalled, and dark streaks run down from the ledges. The
       // mean stays the stored albedo (the measured rock is crusted and
       // jointed), so the bare grain is lighter than it. (s, y) metres along
-      // the face and up. A loose block (pattern boulder) is one stone of that
-      // rock: grain, crusts and fissures, no sheets or joints.
-      // Cost: 13 value-noise lookups and 4 cell hashes.
-      vec3 outcrop(vec3 albedo, vec2 q, vec3 T, vec3 B, bool block, out float tilt) {
-        float px = length(fwidth(q));
+      // the face and up. A loose block (kind 1, pattern boulder) is one stone of that
+      // rock: grain, crusts and fissures, no sheets or joints; one dressed and
+      // used (kind 2, pattern carved) has lost its crusts but for the hollows.
+      // Cost: 17 (19 within arm's reach) value-noise lookups and 4 cell hashes.
+      vec3 outcrop(vec3 albedo, vec2 q, vec3 T, vec3 B, int kind, float px, out float tilt) {
+        bool block = kind > 0;
         // Sheets, bent over several metres.
         vec2 bend = vnoise2(q * vec2(0.09, 0.06) + 3.0);
         float wy = q.y + 0.22 * q.x + 5.0 * (bend.x - 0.5) + 0.8 * (vnoise(vec2(q.x * 0.55, 8.1)) - 0.5);
@@ -820,36 +832,53 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float dj = min(min(dLow, dHigh), min(dL, dR));
         float jw = 0.006 + 0.018 * hb.x * hb.x;
         float inRock = smoothstep(jw - px * 0.5, jw + px * 0.5 + 0.004, dj);
-        // Fissures: the half-level line of a value noise, where a second channel allows.
-        vec2 fn = vnoise2(q * vec2(1.1, 1.7) + 7.0);
-        float fissure = (1.0 - smoothstep(0.0, 0.01 + px * 0.6, abs(fn.x - 0.5))) * smoothstep(0.5, 0.65, fn.y) * (1.0 - smoothstep(0.02, 0.08, px));
-        // Tone: broad weathering; dark crusts over about half, pale spalls
-        // over a few hundredths, the bare grain between lighter.
-        vec2 b2 = vnoise2(q * 0.3 + 4.0);
-        float broad = 1.0 + 0.24 * (b2.x - 0.5);
-        vec2 l = 0.45 * vnoise2(q * vec2(0.8, 0.45) + 11.0) + 0.33 * vnoise2(q * vec2(2.3, 1.3) + 5.0) + 0.22 * vnoise2(q * vec2(6.5, 4.2) + 17.0);
+        // The octaves below lie at angles to each other, and the coarse ones
+        // are bent by the finer, so that no lattice shows in the patches.
+        const mat2 R1 = mat2(0.8, 0.6, -0.6, 0.8), R2 = mat2(0.45, -0.89, 0.89, 0.45);
         float lf = 1.0 - smoothstep(0.3, 1.0, px * 1.3);
-        // Rough skin: hollows and knobs of a few decimetres, of a hand, and
-        // the coarse grain; the crusts' edges break on it.
-        vec2 g1 = vnoise2(q * 2.9 + 23.0) - 0.5, g2 = vnoise2(q * 9.7 + 41.0) - 0.5, g3 = vnoise2(q * 37.0 + 3.0) - 0.5;
         float f2 = 1.0 - smoothstep(0.02, 0.06, px), f3 = 1.0 - smoothstep(0.006, 0.018, px);
-        float edge = 0.16 * g2.x * f2 + 0.12 * g3.x * f3;
-        float dark = 0.8 * smoothstep(0.44, 0.6, l.x + 0.4 * (b2.y - 0.5) + edge), pale = 0.6 * smoothstep(0.63, 0.69, l.y + edge);
+        vec2 g1 = vnoise2(R1 * q * 2.9 + 23.0) - 0.5, g2 = vnoise2(fineAt(R2 * 9.7, q) + 41.0) - 0.5, g3 = vnoise2(fineAt(R1 * 37.0, q) + 3.0) - 0.5;
+        vec2 qb = q + 0.1 * g1 + 0.03 * g2 * f2;
+        // (A hand's breadth down to two centimetres: what breaks the patches' rims up at a few metres.)
+        vec2 g4 = (vnoise2(fineAt(R1 * 21.0, q) + 77.0) - 0.5) * (1.0 - smoothstep(0.012, 0.04, px));
+        // Within arm's reach: the rough skin between two centimetres and a crystal.
+        vec2 g5 = vec2(0.0); float f5 = 1.0 - smoothstep(0.0025, 0.006, px);
+        if (f5 > 0.0) g5 = (0.55 * vnoise2(fineAt(R2 * 83.0, q) + 13.0) + 0.45 * vnoise2(fineAt(R1 * 190.0, q) + 29.0) - 0.5) * f5;
+        // Fissures: the half-level line of a value noise, where a second
+        // channel allows; and finer cracks that branch from them.
+        vec2 fn = vnoise2(R2 * qb * vec2(1.1, 1.5) + 7.0), fm = vnoise2(R1 * qb * vec2(2.6, 3.4) + 63.0);
+        float fine = 1.0 - smoothstep(0.02, 0.08, px);
+        float fissure = (1.0 - smoothstep(0.0, 0.012 + px * 0.7, abs(fn.x - 0.5))) * smoothstep(0.46, 0.6, fn.y) * fine;
+        fissure = max(fissure, 0.7 * (1.0 - smoothstep(0.0, 0.016 + px * 1.6, abs(fm.x - 0.5))) * smoothstep(0.52, 0.66, fm.y) * fine);
+        // Tone: broad weathering; dark crusts over about half, their rims
+        // ragged to the centimetre; pale rosettes of lichen a few
+        // centimetres across, in colonies, and spalls down to the bare grain.
+        vec2 b2 = vnoise2(R1 * q * 0.3 + 4.0);
+        float broad = 1.0 + 0.24 * (b2.x - 0.5);
+        vec2 l = 0.42 * vnoise2(R1 * qb * vec2(0.8, 0.6) + 11.0) + 0.33 * vnoise2(R2 * qb * vec2(2.1, 1.7) + 5.0) + 0.25 * vnoise2(R1 * qb * vec2(5.9, 4.7) + 17.0);
+        float edge = 0.34 * g2.x * f2 + 0.42 * g4.x + 0.26 * g3.x * f3 + 0.4 * g5.x;
+        float worn = kind == 2 ? 0.2 : 0.0;
+        float rim = mix(0.08, 0.035, f2) + 0.04 * f5;
+        float dark = 0.8 * smoothstep(0.5 + worn - rim, 0.5 + worn + rim, l.x + 0.3 * (b2.y - 0.5) + edge);
+        float pale = 0.45 * smoothstep(0.6 + 0.5 * worn, 0.68 + 0.5 * worn, l.y + edge);
+        float spot = 0.0;
+        if (f2 > 0.0) { vec2 s = vnoise2(fineAt(R2 * 15.0, qb) + 9.0); spot = smoothstep(0.66 + worn, 0.72 + worn, s.x + 0.35 * (l.y - 0.5) + 0.4 * g4.y + 0.2 * g3.y * f3) * f2; }
         // The grain is the fresh granite's grey, the crusts warm and dark
         // (a dark Lecidea crust against a light grey granite, USGS and
         // ECOSTRESS spectra: 0.35, 0.30 and 0.23 of it in red, green and blue).
-        vec3 rock = albedo * (0.96 + 0.08 * hb.y) * broad * vec3(1.3, 1.35, 1.45);
-        rock = mix(rock, albedo * vec3(0.72, 0.63, 0.52) * broad, dark * lf);
-        rock = mix(rock, albedo * vec3(1.6, 1.62, 1.7), pale * (1.0 - dark) * lf);
+        vec3 rock = albedo * (0.96 + 0.08 * hb.y) * broad * (kind == 2 ? vec3(1.08, 1.1, 1.14) : vec3(1.12, 1.17, 1.24));
+        rock = mix(rock, albedo * vec3(0.6, 0.55, 0.49) * broad, dark * lf);
+        rock = mix(rock, albedo * vec3(1.45, 1.47, 1.5), pale * (1.0 - dark) * lf);
+        rock = mix(rock, albedo * mix(vec3(1.3, 1.36, 1.28), vec3(1.05, 0.95, 0.62), smoothstep(0.55, 0.62, l.y)), 0.65 * spot);
         // Streaks below the ledges: narrow, long down the face, fading down from the sheet's head.
         float st = smoothstep(0.55, 0.75, vnoise(vec2(q.x * 2.2 + ry * 5.0, q.y * 0.12))) * (0.4 + 0.6 * fy);
         rock *= 1.0 - 0.35 * st * (1.0 - smoothstep(0.1, 0.5, px * 2.2));
         // Crystals of a few millimetres: pale feldspar, dark mica.
         if (px * 140.0 < 0.6) {
-          float g = vnoise(q * 140.0 + hb * 3.0);
+          float g = vnoise(fineAt(mat2(140.0), q) + hb * 3.0);
           rock *= fade(1.0 + 0.16 * (smoothstep(0.72, 0.82, g) - 1.4 * smoothstep(0.3, 0.18, g)), px * 140.0);
         }
-        rock *= (1.0 - 0.55 * fissure) * (1.0 + 0.25 * g1.x + 0.3 * g2.y * f2 + 0.35 * g3.y * f3);
+        rock *= (1.0 - 0.7 * fissure) * (1.0 + 0.22 * g1.x + 0.36 * g2.y * f2 + 0.6 * g4.y + 0.5 * g3.y * f3 + 0.6 * g5.y);
         // The joints: dark, some open to soil and grass.
         vec3 joint = mix(albedo * 0.22, albedo * vec3(0.45, 0.55, 0.32), step(0.75, hb.x));
         vec3 col = mix(joint, rock, inRock);
@@ -857,8 +886,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // decimetres, and leaning its own way.
         float rr = 0.3 + 0.3 * hb.y;
         vec2 roll = vec2(smoothstep(rr, 0.0, dL) - smoothstep(rr, 0.0, dR), smoothstep(rr, 0.0, dLow) - smoothstep(rr, 0.0, dHigh));
-        vec2 gr = 0.9 * roll + (hc - 0.5) * 0.3 + (fn.y - 0.5) * 0.2 * vec2(1.0, -1.0) + 0.6 * g1 + 0.7 * g2 * f2 + 0.8 * g3 * f3;
-        tilt = faceTilt(gr * inRock * (1.0 - smoothstep(0.1, 0.3, px)), T, B);
+        vec2 gr = 0.9 * roll + (hc - 0.5) * 0.3 + (fn.y - 0.5) * 0.2 * vec2(1.0, -1.0) + 0.7 * g1 + 0.95 * g2 * f2 + 1.1 * g4 + 1.0 * g3 * f3 + 1.5 * g5;
+        gr *= inRock * (1.0 - smoothstep(0.1, 0.3, px)) * (kind == 2 ? 0.55 : 1.0);
+        tilt = faceTilt(gr, T, B);
         // Far off, the slabs' tones, the broad weathering and the crusts' large patches only.
         float far = (0.96 + 0.08 * hb.y) * broad * (1.0 + 0.3 * (0.5 - smoothstep(0.35, 0.65, b2.y)));
         return mix(col, albedo * far, smoothstep(0.1, 0.3, px));
@@ -866,14 +896,15 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // The outcrop pattern on a heightfield (the ground's steep rock): three
       // projections blended by the face's normal, so a face curving round
       // does not shear the pattern.
-      vec3 outcropTri(vec3 albedo, vec3 P, vec3 n, bool block, out float tilt) {
+      vec3 outcropTri(vec3 albedo, vec3 P, vec3 n, int kind, out float tilt) {
+        float px = max(length(dFdx(P)), length(dFdy(P)));
         vec3 w = pow(abs(n), vec3(4.0));
         w /= w.x + w.y + w.z;
         float tx, ty, tz;
         vec3 c = vec3(0.0);
-        if (w.x > 0.01) c += w.x * outcrop(albedo, vec2(P.z, P.y), vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 0.0), block, tx); else tx = 0.0;
-        if (w.z > 0.01) c += w.z * outcrop(albedo, vec2(P.x, P.y) + 31.0, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), block, tz); else tz = 0.0;
-        if (w.y > 0.01) c += w.y * outcrop(albedo, P.xz + 57.0, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), block, ty); else ty = 0.0;
+        if (w.x > 0.01) c += w.x * outcrop(albedo, vec2(P.z, P.y), vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 0.0), kind, px, tx); else tx = 0.0;
+        if (w.z > 0.01) c += w.z * outcrop(albedo, vec2(P.x, P.y) + 31.0, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), kind, px, tz); else tz = 0.0;
+        if (w.y > 0.01) c += w.y * outcrop(albedo, P.xz + 57.0, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), kind, px, ty); else ty = 0.0;
         tilt = w.x * tx + w.y * ty + w.z * tz;
         return c / max(1e-4, (w.x > 0.01 ? w.x : 0.0) + (w.y > 0.01 ? w.y : 0.0) + (w.z > 0.01 ? w.z : 0.0));
       }
@@ -916,17 +947,52 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       // Short grass (pattern sward), grazed and mown by llamas: clumps of a
       // few decimetres, greener and drier, tufts of a hand's width that stand
       // over the ground between them, blades. Each fades to its mean.
+      // A pixel's short side on the ground, three times over: what a grass pattern is judged by. Seen along the ground a
+      // tuft is flattened, not gone, where the pixel's long side would have faded it into streaks.
+      float groundPixel(vec2 xz, float px) {
+        vec2 dx = dFdx(xz), dy = dFdy(xz);
+        return min(px, 3.0 * abs(dx.x * dy.y - dx.y * dy.x) / max(1e-6, max(length(dx), length(dy))));
+      }
       vec3 turf(vec3 albedo, vec2 xz, float px, out float tilt) {
         vec2 a = vnoise2(xz * 0.31 + 8.0) - 0.5, b = vnoise2(xz * 1.9 + 3.0) - 0.5;
-        float f1 = 1.0 - smoothstep(0.1, 0.35, px), f2 = 1.0 - smoothstep(0.01, 0.045, px), f3 = 1.0 - smoothstep(0.0012, 0.0045, px);
+        float f1 = 1.0 - smoothstep(0.1, 0.35, px), f2 = 1.0 - smoothstep(0.022, 0.07, px), f3 = 1.0 - smoothstep(0.0012, 0.0045, px);
         // Tufts (two sizes), and blades lying two ways.
         vec2 t = vec2(0.0), l = vec2(0.0);
-        if (f2 > 0.0) t = (0.6 * vnoise2(xz * 11.0 + 1.5 * b) + 0.4 * vnoise2(mat2(0.8, -0.6, 0.6, 0.8) * xz * 29.0) - 0.5) * f2;
-        if (f3 > 0.0) l = (0.5 * vnoise2(mat2(0.94, 0.34, -0.34, 0.94) * xz * vec2(210.0, 48.0)) + 0.5 * vnoise2(mat2(0.42, -0.91, 0.91, 0.42) * xz * vec2(190.0, 44.0)) - 0.5) * f3;
-        float dry = 0.5 * a.x + 0.7 * b.x * f1 + 0.6 * t.y;
-        vec3 hue = 1.0 + vec3(0.42, 0.1, -0.22) * dry;
-        tilt = 0.5 * dot(b * f1 * 0.4 + t * 1.1 + l * 1.3, sunDir.xz);
-        return albedo * hue * max(0.35, 1.0 + 0.25 * b.y * f1 + 0.8 * t.x + 1.1 * l.x);
+        if (f2 > 0.0) t = (0.6 * vnoise2(fineAt(mat2(11.0), xz) + 1.5 * b) + 0.4 * vnoise2(fineAt(mat2(0.8, -0.6, 0.6, 0.8) * 29.0, xz)) - 0.5) * f2;
+        if (f3 > 0.0) { vec2 w = 2.6 * t; l = (0.5 * vnoise2(fineAt(stretch(mat2(0.94, 0.34, -0.34, 0.94), vec2(210.0, 48.0)), xz) + w) + 0.5 * vnoise2(fineAt(stretch(mat2(0.42, -0.91, 0.91, 0.42), vec2(190.0, 44.0)), xz) + w) - 0.5) * f3; }
+        // Leaves in bunches, two centimetres by ten, lying three ways: from a few metres to where the blades take over.
+        float f5 = 1.0 - smoothstep(0.013, 0.036, px);
+        if (f5 > 0.0) {
+          vec2 w = 1.6 * t + 0.8 * b;
+          t += (0.4 * vnoise2(fineAt(stretch(mat2(0.98, 0.2, -0.2, 0.98), vec2(74.0, 15.0)), xz) + w) + 0.35 * vnoise2(fineAt(stretch(mat2(0.5, -0.87, 0.87, 0.5), vec2(66.0, 14.0)), xz) + w) + 0.25 * vnoise2(fineAt(stretch(mat2(-0.6, -0.8, 0.8, -0.6), vec2(70.0, 17.0)), xz) + w) - 0.5) * 1.5 * f5;
+        }
+        // Clumps a hand to a foot across, which still show some metres off.
+        vec2 m = vec2(0.0); float f4 = 1.0 - smoothstep(0.05, 0.16, px);
+        if (f4 > 0.0) m = (vnoise2(mat2(0.6, 0.8, -0.8, 0.6) * xz * 4.7 + 1.2 * b + 19.0) - 0.5) * f4;
+        float dry = 0.5 * a.x + 0.7 * b.x * f1 + 0.6 * t.y + 0.55 * m.y;
+        vec3 hue = 1.0 + vec3(0.32, 0.1, -0.2) * dry;
+        tilt = 0.5 * dot(b * f1 * 0.4 + m * 0.7 + t * 1.1 + l * 1.3, sunDir.xz);
+        return albedo * hue * max(0.35, 1.0 + 0.25 * b.y * f1 + 0.4 * m.x + 0.8 * t.x + 1.1 * l.x);
+      }
+      // Bunch grass on open ground: one tussock at most to a cell of size metres (cells hold them whole), its blades
+      // out from the middle, straw-coloured, a shade on the ground away from the sun. Multiplies the colour; adds to tilt.
+      vec3 tussocks(vec3 c, vec2 xz, float size, float share, float px, inout float tilt) {
+        float seen = 1.0 - smoothstep(0.05, 0.16, px / size);
+        if (seen <= 0.0) return c;
+        vec2 p = xz / size, i = floor(p), f = p - i, h = hash2(i + 61.0), h2 = hash2(i + 83.0);
+        if (h2.x > share) return c;
+        float r = 0.17 + 0.13 * h2.y;
+        vec2 d = (f - 0.32 - 0.36 * h) / r;
+        float l = length(d), a = atan(d.y, d.x) + 0.5 * l * (h.x - 0.5), e = px / (size * r);
+        // Blades: a noise round the middle (both ends of the turn alike), long ones past the rim.
+        vec2 u = vec2(cos(a), sin(a));
+        float blade = vnoise(u * 5.5 + h * 40.0 + 0.35 * d), fine = vnoise(u * 13.0 + h * 70.0 + 0.5 * d);
+        float cover = (1.0 - smoothstep(0.86 - e, 1.0 + e, l * (1.35 - 0.7 * blade))) * seen;
+        vec2 s = d + sunDir.xz / max(0.3, sunDir.y) * 0.45;
+        c *= 1.0 - 0.38 * seen * (1.0 - cover) * (1.0 - smoothstep(0.6, 1.1, length(s)));
+        float tone = (0.62 + 0.5 * fine + 0.35 * blade) * mix(0.72, 1.12, smoothstep(0.0, 0.8, l));
+        tilt = mix(tilt, dot(u, sunDir.xz) * 0.45 * min(1.0, l) + 0.25 * (fine - 0.5), cover);
+        return mix(c, c * vec3(1.2, 1.08, 0.78) * tone, cover);
       }
       // Straw lying on a cut field (pattern stubble): bits of leaf and stalk a hand to a forearm long, one to a cell,
       // each its own way; w the share of cells that hold one. Returns their cover, and in tone how pale each is.
@@ -969,11 +1035,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       }
       // Trodden, stony earth (stony 1) or short grass (0), and one worn into the other.
       vec3 earth(vec3 albedo, vec2 xz, float px, float stony, out float tilt) {
-        if (stony <= 0.0) return turf(albedo, xz, px, tilt);
+        if (stony <= 0.0) return turf(albedo, xz, groundPixel(xz, px), tilt);
         vec3 c = stonyEarth(albedo, xz, px, 1.0, tilt);
         if (stony >= 1.0) return c;
         float t;
-        vec3 g = turf(albedo, xz, px, t);
+        vec3 g = turf(albedo, xz, groundPixel(xz, px), t);
         tilt = mix(t, tilt, stony);
         return mix(g, c, stony);
       }
@@ -1007,6 +1073,16 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // Mottling below the data's 10 m, from the relief's own broad noise.
         float mf = 1.0 - smoothstep(0.15, 0.4, px * 0.9);
         vec3 c = albedo * (1.0 + mix(0.18, 0.35, steep) * broad * mix(1.0, mf, 0.6));
+        // Grass, from where a pixel is a few centimetres: short between, tussocks over it, more of them where the ground is dry and steep.
+        float grassTilt = 0.0;
+        float pg = groundPixel(xz, px);
+        c *= 1.0 + 0.34 * (vnoise(mat2(0.8, -0.6, 0.6, 0.8) * xz * 1.3 + 47.0) - 0.5) * (1.0 - smoothstep(0.15, 0.5, pg));
+        if (pg < 0.11 && rockShare < 0.9) {
+          c = turf(c, xz, pg, grassTilt);
+          float share = mix(0.3, 0.75, smoothstep(0.95, 1.2, albedo.r / max(0.01, albedo.g))) * (1.0 - 0.6 * wet);
+          c = tussocks(c, xz + 0.3 * (g.yx), 0.62, share, pg, grassTilt);
+          c = tussocks(c, mat2(0.8, 0.6, -0.6, 0.8) * xz + 5.0, 0.37, 0.8 * share, pg, grassTilt);
+        }
         // Gully floors: shrubs and moister soil, darker and greener; hollows
         // a little darker.
         c *= mix(vec3(1.0), vec3(0.78, 0.88, 0.74), wet) * (1.0 - 0.25 * max(0.0, hollow - 0.5));
@@ -1061,9 +1137,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
             // Outcrops are broken by soil, grass and lichen in their joints: the
             // slope's own tone keeps a share of every rock pixel.
             c = mix(c, stone, 0.8 * rock);
+            grassTilt *= 1.0 - rock;
           }
         }
-        tilt = -(g.x * sunDir.x + g.y * sunDir.z) * up;
+        tilt = -(g.x * sunDir.x + g.y * sunDir.z) * up + grassTilt;
         return c;
       }
       // The texture holds the signed distance to the nearest shadow edge
@@ -1147,7 +1224,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // Rock on the ground: the outcrop pattern projected three ways
           // (face normal from the derivatives of camera-relative positions).
           vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel)));
-          albedo = outcropTri(albedo, vWorld - vec3(0.0, 2850.0, 0.0), nr, false, tilt);
+          albedo = outcropTri(albedo, vWorld - vec3(0.0, 2850.0, 0.0), nr, 0, tilt);
         } else if (pattern != 1) {
           // On steep ground (banks) the earth is drawn on the vertical
           // planes too, so it does not smear down the fall line.
@@ -1244,7 +1321,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // Masonry walls carry their own coordinates there.
           vec2 hf = vFacing * 2.0 - 1.0;
           bool wall = pattern == 6 || pattern == 10 || pattern == 11;
-          if (!wall && pattern != 13 && dot(hf, hf) > 0.25) h = normalize(hf);
+          bool rocky = pattern == 9 || pattern == 14 || pattern == 17; // the whole normal is stored there, as the body's own curve turns
+          if (!wall && !rocky && pattern != 13 && dot(hf, hf) > 0.25) h = normalize(hf);
           #endif
           // Pattern coordinates about a nearby origin, for the same reason.
           vec3 P = vWorld - vec3(0.0, 2850.0, 0.0);
@@ -1261,7 +1339,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           float stoneLayer = pattern == 6 ? 0.0 : pattern == 10 ? 1.0 : 2.0;
           if (pattern == 10 && !level && vWall.y < vFit) stoneLayer = 2.0;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 9 || pattern == 14 ? outcropTri(albedo, P, n, pattern == 14, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pattern == 13 ? stairSteps(albedo, vWall.x, vNose, vWall.z - 1.0, level, T, B, tilt) : pattern == 8 || pattern == 15 ? road(albedo, vec2(vWall.x, vNose), vWall.z, pattern == 8, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : rocky ? outcropTri(albedo, P, vec3(hf.x, sqrt(max(0.0, 1.0 - dot(hf, hf))) * (n.y < 0.0 ? -1.0 : 1.0), hf.y), pattern == 9 ? 0 : pattern == 14 ? 1 : 2, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pattern == 13 ? stairSteps(albedo, vWall.x, vNose, vWall.z - 1.0, level, T, B, tilt) : pattern == 8 || pattern == 15 ? road(albedo, vec2(vWall.x, vNose), vWall.z, pattern == 8, tilt) : pecked(albedo, q, T, B, tilt);
           if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #else
           albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
@@ -1293,9 +1371,17 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         E += sunRadiance * max(0.0, vIrradiance.a + tilt); // its shadows are the vertices'
         #else
         if (vIrradiance.a > 0.0) E += sunRadiance * max(0.0, vIrradiance.a + tilt) * sunVisibility(vSunUv) * crowns;
+        #if SURFACE == 5
+        else {
+          // Rock's sun is traced per vertex: its relief turns that share of the light too.
+          const vec3 lum = vec3(0.2126, 0.7152, 0.0722);
+          float lit = pattern == 9 || pattern == 14 || pattern == 17 ? smoothstep(0.15, 0.5, dot(E, lum) / dot(sunRadiance, lum)) : 0.0;
+          E *= 1.0 + clamp(1.2 * tilt, -0.6, 0.5) * lit;
+        }
+        #endif
         #endif
         #ifdef CROWNS
-        else if (crowns < 1.0) {
+        if (vIrradiance.a <= 0.0 && crowns < 1.0) {
           vec3 Es = sunRadiance * max(0.0, dot(nr, sunDir));
           vec3 lum = vec3(0.2126, 0.7152, 0.0722);
           vec3 ground = texture(crownLight, vec3((crownAt + 0.5) / crownWin.x, 0.0)).rgb * irradianceScale;

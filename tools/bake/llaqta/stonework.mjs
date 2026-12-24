@@ -112,7 +112,7 @@ export function covers({ line, s0, s1, groundAt, bed = () => -Infinity, width = 
     const y = (a, o) => (g[0] + g[1] + g[2] + g[3]) / 4 + ((g[1] + g[2] - g[0] - g[3]) / (4 * l)) * a + ((g[2] + g[3] - g[0] - g[1]) / (4 * w)) * o + up + 0.008 * rand();
     const hi = c.map(([a, o]) => P(a, o, y(a, o))), lo = hi.map((p) => [p[0], Math.min(p[1] - up - 0.14, groundAt(p[0], p[2]) - 0.1), p[2]]);
     const t = 0.85 + 0.3 * rand();
-    into.add(faces([hi, ...[0, 1, 2, 3].map((i) => [hi[i], hi[(i + 1) % 4], lo[(i + 1) % 4], lo[i]])], P(0, 0, g[0] - 0.1)), colour.map((k) => k * t), entry);
+    into.add(faces([hi, ...[0, 1, 2, 3].map((i) => [hi[i], hi[(i + 1) % 4], lo[(i + 1) % 4], lo[i]])], P(0, 0, (g[0] + g[1] + g[2] + g[3]) / 4 - 0.05)), colour.map((k) => k * t), entry);
     s = e;
   }
 }
