@@ -32,14 +32,14 @@
     "article": "inca-trail",
     "label": "Inca bridge at Km 104",
     "evidence": "inferred",
-    "source": "bastanteFernandez2020",
-    "ref": "p. 289 and Tomo II pp. 254–264: a bridge at Km 104 joined Chachabamba to the road of the right bank; nothing of it remains, and it probably stood where the footbridge is now (OpenStreetMap way 768776919). Cables of plaited fibre, their height and the abutments inferred",
+    "source": "outworks2020",
+    "ref": "Pp. 289 and 254–264: a bridge at Km 104 joined Chachabamba to the road of the right bank; nothing of it remains, and it probably stood where the footbridge is now (OpenStreetMap way 768776919). Cables of plaited fibre, their height and the abutments inferred",
     "attributes": {
      "structure": "bridge",
      "bridge": "suspension",
      "rise": [
-      3.4,
-      3.4
+      1,
+      1
      ]
     }
    }
@@ -71,8 +71,8 @@
      "structure": "bridge",
      "bridge": "suspension",
      "rise": [
-      3.6,
-      3.6
+      4.4,
+      2
      ]
     }
    }

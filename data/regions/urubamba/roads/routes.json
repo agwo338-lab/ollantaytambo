@@ -2381,8 +2381,8 @@
    "properties": {
     "label": "Inca road from Chachabamba to the bridge at Km 104",
     "evidence": "inferred",
-    "source": "bastanteFernandez2020",
-    "ref": "p. 289: the road of the right bank reached Chachabamba over a bridge at Km 104 of the railway; no line of its approach is published",
+    "source": "outworks2020",
+    "ref": "Report on Chachabamba (Bastante, Sieczkowska and Deza), p. 289: the road of the right bank reached Chachabamba over a bridge at Km 104 of the railway; no line of its approach is published",
     "attributes": {
      "surface": "earth"
     }
@@ -2850,8 +2850,8 @@
    "properties": {
     "label": "Inca road down the right bank of the Urubamba",
     "evidence": "inferred",
-    "source": "bastanteFernandez2020",
-    "ref": "p. 297: the Inca road of the right bank was made a mule track, and the railway was laid on it; p. 289: the floods have taken much of what was left. The railway of OpenStreetMap (ways 77731507 to 135783445) is the guide",
+    "source": "outworks2020",
+    "ref": "Report on Chachabamba (Bastante, Sieczkowska and Deza), p. 297: the Inca road of the right bank was made a mule track, and the railway was laid on it; p. 289: the floods have taken much of what was left. The railway of OpenStreetMap (ways 77731507 to 135783445) is the guide",
     "attributes": {
      "surface": "earth"
     }
