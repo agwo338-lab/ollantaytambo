@@ -505,6 +505,21 @@ history), **dropped**.
 | CU32 | Qocha: number of niches, paving, outlet, original floor | qolqampata-suchuna-qocha 5 | modelled | 22 niches; count and water level are choices |
 | CU33 | How much of Qolqampata's niched wall and doorway is restored | qolqampata-suchuna-qocha 6 | open |  |
 | CU34 | Molina: the month of the Sausero harvest, and whether he mentions Qolqampata in May | qolqampata-suchuna-qocha 7 | open |  |
+| CU35 | Batter, course heights, door and niche sizes of the walls on Loreto, San Agustín and Maruri | streets-and-blocks-to-the-plaza 1 | open | From licensed photographs, or Gasparini & Margolies and Agurto in a library |
+| CU36 | A measured excavation plan of Kusikancha: wall thickness, heights, doors (Vargas Paliza 2007; INC 2002) | streets-and-blocks-to-the-plaza 2 | open |  |
+| CU37 | Farrington 2013 ch. 8: courses of the Hatunkancha wall, the enclosures along San Agustín | streets-and-blocks-to-the-plaza 3 | open | See CU12 |
+| CU38 | Where the lane and the doors of the Aqllawasi lay; its size (Agurto 8,000 m², Squier 244 × 61 m) | streets-and-blocks-to-the-plaza 4 | open |  |
+| CU39 | Fall of Loreto from the plaza to Maruri: 3.8 m (municipality) or 8 m (Mar et al.); any surveyed street profile | streets-and-blocks-to-the-plaza 5 | open | Decides the ground of the whole centre |
+| CU40 | Diameter and height of the Sunturwasi | streets-and-blocks-to-the-plaza 6 | open |  |
+| CU41 | Licences of the Commons photographs listed for the streets | streets-and-blocks-to-the-plaza 7 | open |  |
+| CU42 | Santa Catalina Angosta: only the gate of Hatunkancha, or a lane inside it | streets-and-blocks-to-the-plaza 8 | open |  |
+| CU43 | Bearing of Loreto in the stand-in city | streets-and-blocks-to-the-plaza 9 | answered | Azimuth 148.6° (OSM); corrected in `city.js` |
+| CU44 | Qorikancha: measured heights, courses, batter and ordinary niche sizes of the two rooms that keep their layout | qorikancha-building-facts 1 | open | Rowe 1944; Béjar; the Wrocław scan |
+| CU45 | Height and true radius of the curved wall; how much was reset after 1950 and 1956 | qorikancha-building-facts 2 | open |  |
+| CU46 | Heights, widths and dates of the five terrace walls; where the excavated fountains, channels and ramp lie | qorikancha-building-facts 3 | open |  |
+| CU47 | Where the main door was: under the convent door (Rowe), the church nave (Béjar) or the Colegio de Abogados wall | qorikancha-building-facts 4 | open |  |
+| CU48 | Which chamber was the Sun's, and so where the garden of maize lay | qorikancha-building-facts 5 | open | Garcilaso: the church; the scan's authors: the rooms west of the court |
+| CU49 | Whether the court was paved; whether the octagonal basin stands in its Inca place | qorikancha-building-facts 6 | open |  |
 
 ## Roads
 

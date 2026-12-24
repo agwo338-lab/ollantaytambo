@@ -909,7 +909,7 @@ surface reflectances in red, green and blue.
 | Parameter | Value | Basis | Notes |
 |---|---|---|---|
 | Outline of the built-up core, scene coordinates | (-330, -330); (-60, -430); (180, -300); (420, 20); (560, 250); (660, 700); (650, 850); (520, 640); (330, 400); (100, 170); (-60, 210); (-240, 100); (-360, -80) m | Modelling choice | Between the Saphi and the Tullumayu, from the foot of Saqsaywaman to their confluence at Pumaqchupan, and the houses west of Kusipata. |
-| Bearing of the streets, clockwise from east | 45.6° | Inferred[^osm] | Calle Loreto (Inti K'ijllu), whose two walls are Inca, runs from the plaza towards Qorikancha. |
+| Bearing of the streets, clockwise from east | 58.6° | Inferred[^osm] | Calle Loreto (Inti K'ijllu), whose two walls are Inca, runs from the plaza towards Qorikancha at an azimuth of 148.6°. The long streets lie between 142° and 152°. |
 | The double plaza: its middle (Plaza de Armas), scene coordinates | (-16, 0) m | Inferred[^osm] |  |
 | The double plaza: open ground from its middle, along the streets' axis and across | (-95, 95, -85, 215) m | Modelling choice | Haukaypata and, over the Saphi, Kusipata. |
 | Blocks: along and across the streets' axis, lane included | (48, 40) m | Modelling choice |  |
