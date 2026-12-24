@@ -71,8 +71,8 @@ Plaza, and the table from `#bench`.
   stair falls and climbs on the model's coarse face (R21).
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
-- Saqsaywaman: the city below is a stand-in without outskirts, on a plain that reads as bare; the towers' walls look
-  smooth from afar; the stones carry no drains or bosses; Suchuna's grooves and seats are finer than its ground grid;
+- Saqsaywaman: the city below is a stand-in without outskirts, on a plain that reads as bare; the round tower's wall
+  shows no stones (the ashlar pattern lies on flat faces only); the zigzag stones carry no drains or bosses; Suchuna's grooves and seats are finer than its ground grid;
   Qocha is ground only (CU18 to CU27).
 
 ## Ready to build
