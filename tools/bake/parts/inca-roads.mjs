@@ -216,7 +216,7 @@ export function benchRoads({ ground, LOD, name, tiles = [], gates = [], ways = [
   for (const w of ways) specs.push({ name: w.name, points: densify(w.points.map((p) => ({ ...p, key: w.key }))), hw: w.hw, gmax: RD.gradient.trail, passes: 4, bench: true, dip: RD.causeway.dip, streams: [], paved: () => true, y0: w.y0, y1: w.y1 });
   const plan = planRoads({ roads: specs, nat: ground });
   const parts = planOnly ? [] : builtParts(plan, { ground, nat: ground, entry, LOD, name, bridges: spans.map((f) => ({ f, deck: decks.get(f.key) })) });
-  return { plan, nat: ground, parts, lines: lines.map((f) => ({ points: f.points, key: f.key, tread: paving(byKey)(f.key) ? GRANITE : EARTH })) };
+  return { plan, nat: ground, parts, spans, lines: lines.map((f) => ({ points: f.points, key: f.key, tread: paving(byKey)(f.key) ? GRANITE : EARTH })) };
 }
 
 /**

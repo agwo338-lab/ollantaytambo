@@ -17,12 +17,12 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.4250566,
-      -13.2331111
+      -72.4250582,
+      -13.2331079
      ],
      [
-      -72.42502,
-      -13.2331841
+      -72.4250216,
+      -13.2331809
      ]
     ]
    },
@@ -36,7 +36,11 @@
     "ref": "No Inca bridge is recorded at the place; a short span of logs, a choice, where the line meets the river of OpenStreetMap",
     "attributes": {
      "structure": "bridge",
-     "bridge": "logs"
+     "bridge": "logs",
+     "rise": [
+      2.6,
+      2.6
+     ]
     }
    }
   },
@@ -46,12 +50,12 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.442085,
-      -13.2558105
+      -72.4420867,
+      -13.2558097
      ],
      [
-      -72.4421597,
-      -13.2557748
+      -72.4421614,
+      -13.255774
      ]
     ]
    },
@@ -65,7 +69,11 @@
     "ref": "No Inca bridge is recorded at the place; a short span of logs, a choice, where the line meets the river of OpenStreetMap",
     "attributes": {
      "structure": "bridge",
-     "bridge": "logs"
+     "bridge": "logs",
+     "rise": [
+      2,
+      2
+     ]
     }
    }
   },
@@ -75,12 +83,12 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.4364102,
-      -13.2256421
+      -72.4364475,
+      -13.2255818
      ],
      [
-      -72.4365947,
-      -13.2253437
+      -72.436632,
+      -13.2252834
      ]
     ]
    },

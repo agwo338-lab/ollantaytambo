@@ -32,7 +32,7 @@ import { approachParts, gateOf } from '../parts/approaches.mjs';
 import { incaRoadParts } from '../parts/inca-roads.mjs';
 import { stopParts } from '../parts/stops.mjs';
 import { cliff, ledgeBox, loadApproaches, openGround, outworks, pass } from '../approaches.mjs';
-import { river, riverClear, riverParts } from '../river.mjs';
+import { raised, river, riverClear, riverParts } from '../river.mjs';
 import { loadStops, stopEnds, stopGround, stopOpen, stopTop, stopWays } from '../stops.mjs';
 import { configureTerrain, loadTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 
@@ -195,21 +195,6 @@ function scanPeaks(heights, meta, outside) {
   return { heights: out, detail, box: { x0: bx0, x1: bx1, z0: bz0, z1: bz1 } };
 }
 
-/** The ground `g` with lifts ({ box, lift }) added to it. */
-function raised(g, lifts) {
-  const within = ({ box: b }, x, z) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
-  const inside = (x, z) => lifts.some((l) => within(l, x, z));
-  const heightAt = (x, z) => { let h = g.heightAt(x, z); for (const l of lifts) if (within(l, x, z)) h += l.lift(x, z); return h; };
-  const normalAt = (x, z) => {
-    if (!inside(x, z)) return g.normalAt(x, z);
-    const e = 1.5;
-    const dx = (heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), dz = (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
-    const l = Math.hypot(dx, 1, dz);
-    return [-dx / l, 1 / l, -dz / l];
-  };
-  return { ...g, heightAt, normalAt, touches: (x, z) => g.touches(x, z) || inside(x, z) };
-}
-
 /**
  * { parts, spawn, llaqta }: the site's parts with their groups and levels of
  * detail; `llaqta` is the terrace builder's result (../parts/llaqta.mjs),
@@ -243,8 +228,9 @@ export function siteParts({ LOD, only = null }) {
     },
     // The peaks' surface finer than the 30 m grid carries, and the cliff at the Inca Bridge and the pass of Intipunku, which it smooths away; the ground of the trail's stops.
     shape: (g) => {
+      if (only === 'base') return g;
       // The Urubamba's channel first (../river.mjs): the rest stands on the ground beside it.
-      if (T2) { urubamba = river(g.heightAt, half + 30); g = raised(g, [urubamba]); }
+      if (T2) { urubamba = river(g.heightAt); g = raised(g, [urubamba]); }
       if (T2) crags = [cliff(loadApproaches().bridge.cliff, g.heightAt), pass(loadApproaches().intipunku, g.heightAt), ...stops.map((s) => stopGround(s, g.heightAt))];
       const lifts = [...(peaks ? [{ box: peaks.box, lift: peaks.detail }] : []), ...crags];
       return lifts.length ? raised(g, lifts) : g;
@@ -253,9 +239,10 @@ export function siteParts({ LOD, only = null }) {
     // The llaqta keeps the measured surface, free of sub-grid relief, for
     // the terraces and platforms to come; so does the ground 20 m round it,
     // and the peaks' surface where the scan sees it.
-    keep: () => [{ out: outside }, ...(peaks ? [peaks.box] : []), ...(T2 ? [ledgeBox(loadApproaches().bridge.cliff), ...crags.slice(1).map((c) => c.box), { out: (x, z) => urubamba.at(x, z).d - 20 }] : [])],
+    keep: () => [{ out: outside }, ...(peaks ? [peaks.box] : []), ...(T2 ? [ledgeBox(loadApproaches().bridge.cliff), ...crags.slice(1).map((c) => c.box), { out: (x, z) => (urubamba ? urubamba.clear(x, z) : Infinity) - 3 }] : [])],
     estate: (x, z) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && inRing(estate.ring, x, z),
   });
+  if (only === 'base') return { nat: (x, z) => loadTerrain().hf.heightAt(x, z) }; // (tools/river-levels.mjs)
   if (only === 'ground') return { nat: loadTerrain().ground.heightAt, urubamba };
   const llaqta = llaqtaParts({ area: estate.ring });
   const houses = llaqtaHouses({ floors: llaqta.floors, designed: llaqta.debug.designed, groundAt: llaqta.groundAt, plans: llaqta.plans });
@@ -281,7 +268,7 @@ export function siteParts({ LOD, only = null }) {
       ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
       ...approaches.map((p) => ({ tile: 50, group: 'roads', lod: LOD.town, ...p })),
       ...roads.parts,
-      ...riverParts(urubamba, { groundAt: roads.nat, keepOut: (x, z, r) => roads.spans.some((f) => f.points.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + r)) }).map((p) => ({ tile: 100, group: 'roads', lod: LOD.town, ...p })),
+      ...riverParts(urubamba, { groundAt: roads.nat, albedoAt: (x, z) => loadTerrain().albedoAt(x, z, 4), keepOut: (x, z, r) => roads.spans.some((f) => f.points.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + r)) }).map((p) => ({ tile: 100, group: 'roads', lod: LOD.town, ...p })),
       ...t2.parts,
     ];
     return { parts, spawn: spawnPoint(), llaqta, houses, roads, water, afterLight: t2.afterLight, t2 };

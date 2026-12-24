@@ -106,8 +106,8 @@ a wall is recorded on this road,[^sector] but not where along it.
 
 The bridge at Ollantaytambo is a suspension bridge of two spans over a stone
 pier, after Squier's description: a floor 1.2 m wide on cables of braided
-withes, with two side cables laced to it. The two spans are about 28 m each,
-as the banks of the elevation model give them; Protzen puts the pier 20 to
+withes, with two side cables laced to it. The pier stands in the middle of the mapped river, beside today's
+footbridge, and the two spans are about 28 m each; Protzen puts the pier 20 to
 30 m from each bank, Squier's spans measured about 12 m.[^protzen][^squier]
 The Kusichaka is crossed on logs at two places. Near Km 88, where the
 abutments of an Inca bridge are reported beneath the modern one, the
@@ -220,8 +220,11 @@ inference: the excavators suppose plain bridges of timbers and ropes. The gatewa
 On the left bank Fejos saw the road go on past Choqesuysuy towards Machu Picchu.[^fejoscq] It is drawn for half a
 kilometre, to the last terraces recorded on that bank.
 
-The river itself is drawn at a level that only falls, fitted to the low points of the elevation model, which
-shows no channel in the narrowest parts of the gorge. Its width follows the banks on the same survey map.
+The Urubamba is drawn along its whole course from above Ollantaytambo to below Machu Picchu, on
+OpenStreetMap's line, and the Kusichaka from above Patallaqta to its mouth. The level of the water only falls and is fitted to the low points
+of the elevation model, which shows no channel in the narrowest parts of the gorge. In the gorge the width follows the banks on the same
+survey map; on the valley floor it follows the water in the modern land-cover map, about 40 m across at Ollantaytambo. The course on
+the open valley floor in 1520 is not known. The Kusichaka's width is a choice.
 
 The tunnel below Phuyupatamarka passes through a buttress of granite with
 the slopes Fejos measured: a stair of 37.5° in its western half and a

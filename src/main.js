@@ -1,3 +1,4 @@
+import { WATER_ROUND, waterTime } from './render/bakedMaterial.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -654,9 +655,29 @@ function resting(dt, now) {
   const same = lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix) && exposure === lastExposure;
   rested = same && !world.changed && !mapDirty && !minimap.drawing && !world.busy() ? rested + dt : 0;
   lastView.copy(camera.matrixWorld); lastProjection.copy(camera.projectionMatrix); lastExposure = exposure;
-  if (rested > 1 && now - lastDrawn < 500) return true;
+  // (Where running water is in view it goes on, at 30 pictures a second.)
+  if (rested > 1 && now - lastDrawn < (flowing ? 32 : 500)) return true;
   lastDrawn = now;
   return false;
+}
+
+// The rivers run while one is near enough in view for its current to be seen
+// (src/render/bakedMaterial.js, river). ?water=<seconds> holds them at a moment.
+const FLOW_RANGE = 450, HELD_WATER = new URLSearchParams(location.search).get('water');
+const view = new THREE.Frustum(), viewMatrix = new THREE.Matrix4(), ball = new THREE.Sphere();
+let flowing = false, flowChecked = 0;
+if (HELD_WATER !== null) waterTime.value = Number(HELD_WATER) || 0;
+function runWater(dt, now) {
+  if (HELD_WATER !== null || FIXED_RES) return;
+  if (now - flowChecked > 200) {
+    flowChecked = now;
+    flowing = false;
+    if (!quality.still) {
+      view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+      for (const t of tiles.values()) if (t.water && t.levels.some((l) => l?.o.visible) && away(t.box) < FLOW_RANGE && view.intersectsSphere(ball.set(t.centre, t.radius))) { flowing = true; break; }
+    }
+  }
+  if (flowing) waterTime.value = (waterTime.value + dt) % WATER_ROUND;
 }
 
 // Motion is stepped by the animation frame's own timestamp (when the frame
@@ -700,6 +721,7 @@ function frame(time) {
   updateTiles(performance.now());
   camera.updateMatrixWorld(); // the labels are placed by it
   landmarks.update(camera, window.innerWidth, window.innerHeight);
+  runWater(Math.min(raw, 0.25), frameStart);
   if (REST && resting(raw, frameStart)) return;
   programs.flush();
   stats?.begin();

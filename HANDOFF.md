@@ -58,8 +58,9 @@ Plaza, and the table from `#bench`.
   at (59, 83), (151, 46) and (-32, -67) (`holes.mjs`; the pass that closes such edges
   is `tools/bake/llaqta/close.mjs`).
 - Boulders seen at a grazing angle show stretched lichen.
-- River (`tools/bake/river.mjs`): the water stands still; its edge is scalloped where the ground's mesh meets it;
-  `roads.glb` grew by 10 MB with the river roads, water and boulders.
+- Rivers: the streams that run into the Urubamba are not cut (the Patakancha at Ollantaytambo and the
+  Kusichaka above Patallaqta's upper bridge are colour on the ground); widths and levels are inferred from 10 m
+  land cover and a 30 m elevation model; the banks are plain slopes, without cut terraces or trees leaning over.
 - Water: the moat's spills hardly show, the bare earth uphill of the canal ends
   in a jagged edge, and the fountains' levels are estimates (MP340 to MP347).
 - Close up, leaf clumps look solid and tree ferns crude; a dither shows where
@@ -67,8 +68,7 @@ Plaza, and the table from `#bench`.
 - The valley between the sites has no individual trees (old terrain there).
 - Sunlit walls are paler than in photographs (MP230).
 - Roads: 247 m below Intipunku lie on a face of up to 65°; the Huayna Picchu
-  stair falls and climbs on the model's coarse face (R21). The river lies wide of the bridge at Km 88: the elevation model
-  shows no channel there.
+  stair falls and climbs on the model's coarse face (R21).
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
 ## Ready to build
@@ -90,9 +90,8 @@ Plaza, and the table from `#bench`.
    (`tools/bake/stops.mjs`, `tools/bake/parts/stops.mjs`; a plan is built once it has a `model`
    block, see the README in `data/regions/urubamba/stops/`). The list of
    `research/empire/2026-12-23-trail-stops.md` is finished. The river roads are built too: both banks, the bridges at
-   Km 104 and Km 111.5 and the climb from there to the llaqta (TS12), and the river itself in Machu Picchu's tile
-   (`tools/bake/river.mjs`). Left: the gateway above Km 111.5 (no plan published), the way up the quebrada at Choqesuysuy,
-   and the river in the corridor, which has no bed or water yet. Where a road crosses a stop, end it at the site (`model.ends`) and re-lay that route alone with
+   Km 104 and Km 111.5 and the climb from there to the llaqta (TS12), and the rivers themselves, the Urubamba through the whole region and the
+   lower Kusichaka (`tools/river-levels.mjs`, `tools/bake/river.mjs`). Left: the gateway above Km 111.5 (no plan published), the way up the quebrada at Choqesuysuy. Where a road crosses a stop, end it at the site (`model.ends`) and re-lay that route alone with
    `tools/road-route.mjs <tile> --only <routes>`: a full run also moves the Inca Bridge's road by metres. A terraced stop is best laid out by a script, as the eight terraced ones are (`tools/stops/layout.py`:
    faces at one level each, a wall on every edge between two levels). The builder does not yet make the
    shapes `rect` and `round`. It builds on terrain v2 (Machu Picchu's tile) and on the corridor (Patallaqta, Willkaraqay: finer cells about

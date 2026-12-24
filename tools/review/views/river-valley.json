@@ -1,0 +1,162 @@
+{
+ "note": "The Urubamba and the Kusichaka between the sites (tools/bake/river.mjs): bridges, the seams between the corridor and the sites' tiles, from the shore and from the air; places in Ollantaytambo's frame, which is the region's",
+ "site": "ollantaytambo",
+ "views": [
+  {
+   "name": "bridge-ollantaytambo",
+   "x": 390.9,
+   "z": 522.9,
+   "y": 2799.8,
+   "fov": 65,
+   "look": [
+    306.4,
+    578.7,
+    2799.2
+   ]
+  },
+  {
+   "name": "bridge-ollantaytambo-air",
+   "x": 494.0,
+   "z": 469.7,
+   "y": 2867.2,
+   "fov": 65,
+   "look": [
+    232.8,
+    619.2,
+    2795.8
+   ]
+  },
+  {
+   "name": "seam-west",
+   "x": -4929.6,
+   "z": -3230.9,
+   "y": 2771.8,
+   "fov": 65,
+   "look": [
+    -5078.4,
+    -3285.3,
+    2768.7
+   ]
+  },
+  {
+   "name": "seam-west-air",
+   "x": -4841.1,
+   "z": -3205.8,
+   "y": 2829.1,
+   "fov": 65,
+   "look": [
+    -5101.1,
+    -3292.2,
+    2768.7
+   ]
+  },
+  {
+   "name": "km88",
+   "x": -18709.1,
+   "z": -3651.6,
+   "y": 2476.7,
+   "fov": 65,
+   "look": [
+    -18784.6,
+    -3603.8,
+    2475.0
+   ]
+  },
+  {
+   "name": "km88-air",
+   "x": -18603.9,
+   "z": -3659.8,
+   "y": 2535.5,
+   "fov": 65,
+   "look": [
+    -18861.9,
+    -3574.2,
+    2470.3
+   ]
+  },
+  {
+   "name": "seam-mp",
+   "x": -22516.3,
+   "z": -6270.9,
+   "y": 2341.5,
+   "fov": 65,
+   "look": [
+    -22647.7,
+    -6211.6,
+    2338.2
+   ]
+  },
+  {
+   "name": "seam-mp-air",
+   "x": -22430.5,
+   "z": -6320.4,
+   "y": 2399.1,
+   "fov": 65,
+   "look": [
+    -22671.2,
+    -6206.5,
+    2338.1
+   ]
+  },
+  {
+   "name": "kusichaka",
+   "x": -17492.8,
+   "z": -2768.9,
+   "y": 2589.5,
+   "fov": 70,
+   "look": [
+    -17539.0,
+    -2754.8,
+    2595.5
+   ]
+  },
+  {
+   "name": "kusichaka-upper",
+   "x": -19354.8,
+   "z": -291.0,
+   "y": 2815.7,
+   "fov": 70,
+   "look": [
+    -19379.6,
+    -249.5,
+    2820.9
+   ]
+  },
+  {
+   "name": "valley-wide",
+   "x": 139.9,
+   "z": 498.9,
+   "y": 3215.7,
+   "fov": 60,
+   "look": [
+    -2183.0,
+    -564.0,
+    2779.1
+   ]
+  },
+  {
+   "name": "patallaqta-air",
+   "x": -17150,
+   "z": -3250,
+   "y": 2790,
+   "fov": 60,
+   "look": [
+    -17700,
+    -2900,
+    2560
+   ]
+  },
+  {
+   "name": "fields",
+   "x": 4006.2,
+   "z": 1144.7,
+   "y": 2815.2,
+   "fov": 65,
+   "look": [
+    3887.9,
+    1153.7,
+    2811.7
+   ]
+  }
+ ]
+}

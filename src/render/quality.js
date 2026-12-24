@@ -39,6 +39,8 @@ export function createQuality() {
     smooth: mode === 'high' || (mode === 'auto' && !saved.rough),
     get step() { return LADDER[at]; },
     get mode() { return mode; },
+    /** On Low, chosen or come down to, rivers stand still, and with them the picture while nobody moves. */
+    get still() { return at >= LOW; },
     onChange: () => {},
     /** Auto, Low, High in turn; returns what to tell the player. */
     next() {

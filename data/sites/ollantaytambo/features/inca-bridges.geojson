@@ -17,16 +17,16 @@
     "type": "LineString",
     "coordinates": [
      [
-      -72.2603744,
-      -13.2631916
+      -72.2604536,
+      -13.2630202
      ],
      [
-      -72.2602636,
-      -13.2634267
+      -72.2603428,
+      -13.2632553
      ],
      [
-      -72.2601529,
-      -13.2636709
+      -72.2602321,
+      -13.2634995
      ]
     ]
    },
@@ -37,10 +37,14 @@
     "label": "Inca bridge of Ollantaytambo",
     "evidence": "inferred",
     "source": "protzen2014",
-    "ref": "ch. 1: a bridge on a pier in the river, whose footing stands beside today's; Squier (1877, pp. 505-508) crossed a rope bridge there in 1865. Its spans and level here from the banks of the elevation model; Protzen gives 20-30 m from each bank to the pier, Squier about 12 m",
+    "ref": "ch. 1: a bridge on a pier in the river, whose footing stands beside today's; Squier (1877, pp. 505-508) crossed a rope bridge there in 1865. Its pier stands here in the middle of the river as mapped, beside today's footbridge; its spans and level from the banks of the elevation model; Protzen gives 20-30 m from each bank to the pier, Squier about 12 m",
     "attributes": {
      "structure": "bridge",
-     "bridge": "suspension"
+     "bridge": "suspension",
+     "rise": [
+      0.3,
+      4
+     ]
     }
    }
   }

@@ -873,6 +873,7 @@ surface reflectances in red, green and blue.
 | Laying out a road: cost of its gradient (weight of its square; gradient from which it grows faster, and that weight) | (6, 0.45, 30) | Modelling choice | tools/road-route.mjs, the cost of a metre of road over a level one. The road keeps to the contour with moderate gradients and takes a climb it must make in one steep flight, steps rather than loops (Fejos 1944, pp. 54–57): with these weights a climb is cheapest at about 0.4. |
 | Laying out a road: slope of the hillside across it from which it costs more, and the weight | (0.7, 1.5) | Modelling choice | The outer wall grows with the slope. |
 | Laying out a road: slope of a face the road keeps off, and the weight | (1.2, 12) | Modelling choice | Above about 50° a road stands on a ledge or a high wall. Such stretches exist (walls of 8 m and more on the steepest ground, "along steep cliffs", Fejos 1944, pp. 54–57), but only where no gentler way leads on. |
+| Laying out a road: how near it comes to the edge of a river's channel | 5 m | Modelling choice | Its own half width and wall, over the reach of the floods. |
 | Laying out a road: half the width of a river it does not enter | 25 m | Modelling choice | Crossed at a bridge only. |
 | Worn verge of the trail on the coarse ground | 1.2 m | Modelling choice | Where the ground is drawn at 30 or 45 m (tools/bake/drape.mjs), the trail is a strip of its tread with a verge each side fading into the ground: trodden earth and cleared scrub. |
 
@@ -1017,24 +1018,29 @@ surface reflectances in red, green and blue.
 | Splash at the foot of a jet | (0.42, 0.44, 0.45) | Modelling choice |  |
 | Mouth of a drain | (0.012, 0.011, 0.01) | Modelling choice | The dark of a hole some decimetres deep, drawn on the wall's face. |
 
-## The Urubamba: Machu Picchu
+## The Urubamba and the Kusichaka
 
 | Parameter | Value | Basis | Notes |
 |---|---|---|---|
-| Course | the centreline of Río Urubamba in OpenStreetMap | Measured[^osm] | The survey map of the gorge printed in Machupicchu. Investigaciones interdisciplinarias, vol. II (Fig. 36) draws the river on the same line, to within its width. |
-| Level of the water: weight of the ground above the line against the ground below it | 0.1 | Inferred[^copernicusDem] | The 30 m elevation model cannot see the floor of a gorge narrower than two of its cells: along the river it rises by up to 45 m where the walls close in and falls again behind. A river only falls. Its level is the falling line that runs through the low points of the model, the ground under the line weighing nine times that above it. |
-| Level of the water: least fall | 0.004 | Modelling choice | In metres a metre; the model's mean along the tile is 0.027. |
-| Level of the water: length over which it is evened | 420 m | Modelling choice | Pools and drops shorter than this are not in the model. |
-| Channel between the feet of its banks | 34 m | Inferred[^outworks2020] | The two bank lines of the survey map (vol. II, Fig. 36) stand 36 to 40 m apart below the llaqta. |
-| Width of the water in May | 25 m | Modelling choice | Falling water at the start of the dry season; the rest of the channel is boulders and gravel. The elevation and land-cover data do not give it. |
-| Depth of the bed under the water in the middle | 1.4 m | Modelling choice | Never seen; keeps the bed clear of the water on the coarser rings of ground. |
-| Height of the gravel at the foot of the banks over the water | 1 m | Modelling choice | Below the reach of the floods that carry the boulders. |
+| Course | the centrelines of Río Urubamba and of the river of the Kusichaka valley in OpenStreetMap | Measured[^osm] | The survey map of the gorge printed in Machupicchu. Investigaciones interdisciplinarias, vol. II (Fig. 36) draws the Urubamba below Machu Picchu on the same line, to within its width. Whether the river ran in the same bed on the open valley floor at Ollantaytambo in 1520 is not known. |
+| Level of the water: weight of the ground above the line against the ground below it, for the great river and the side river | (0.1, 0.02) | Inferred[^copernicusDem] | The 30 m elevation model cannot see the floor of a gorge narrower than two of its cells: along the river it rises by up to 45 m where the walls close in and falls again behind. A river only falls. Its level is the falling line that runs through the low points of the model, the ground under the line weighing nine times that above it (fifty times for the narrower Kusichaka). |
+| Level of the water: least fall, as a share of the fall over the 3 km about the point; and at most | (0.15, 0.004) | Modelling choice | In metres a metre. The river falls 0.004 at Ollantaytambo and 0.027 below Machu Picchu. |
+| Level of the water: length over which it is evened, for the great river and the side river | (420, 150) m | Modelling choice | Pools and drops shorter than this are not in the model. |
+| Fall of the river at which the gorge's width takes over from the valley's | (0.007, 0.018) | Modelling choice | In metres a metre, over 3 km. |
+| Channel between the feet of its banks, in the gorge | 34 m | Inferred[^outworks2020] | The two bank lines of the survey map (vol. II, Fig. 36) stand 36 to 40 m apart below the llaqta. |
+| Width of the water in May, in the gorge | 25 m | Modelling choice | Falling water at the start of the dry season; the rest of the channel is boulders and gravel. The elevation and land-cover data do not give it. |
+| Channel, and water in May, on the open valley floor | (46, 32) m | Inferred[^worldcover] | The 10 m land cover shows water over a median 40 m across the river's line in Ollantaytambo's tile (a quarter of it under 30 m); part of that is wet gravel. |
+| Channel, and water in May, of the Kusichaka | (11, 7) m | Modelling choice | A steep mountain river; no survey of it was found. The trail's log bridges stand at its narrows, their abutments on the gravel. |
+| Depth of the bed under the water in the middle, as a share of the water's width | 0.055 | Modelling choice | Never seen; keeps the bed clear of the water on the coarser rings of ground. |
+| Height of the gravel at the foot of the banks over the water, on the great river and on the side river | (1, 0.6) m | Modelling choice | Below the reach of the floods that carry the boulders. |
 | Steepest bank cut into the model's hillside, rise over run | 1.15 | Modelling choice | Where the model fills the gorge. About 49°: broken granite. |
 | Slope of the ground built up where the model lies under the river, fall over run | 0.3 | Modelling choice | The line runs a little over the lowest cells of the model. |
+| Wander of the water's edge either way | 1.7 m | Modelling choice | Bars and bays of a gravel shore. |
 | Trees keep off the channel by | 2 m | Modelling choice | Floods strip the banks. |
 | Boulders in the channel: least, median and greatest length | (1.1, 2.2, 7) m | Modelling choice | Unsourced recollection: below Machu Picchu the bed is crowded with granite boulders from a metre to the size of a small house. |
 | Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches | (7, 4) m | Modelling choice | Densest where the river falls fastest. |
 | Boulders in the channel: stretch they are placed on in full (x, z of the scene); elsewhere one in five | (-1200, 4900); (-1700, 2900) m | Modelling choice | The gorge round Machu Picchu, along which the river roads run. |
+| Boulders in the channel: share of them left where the river falls less than 0.006 (all from 0.016) | 0.12 | Modelling choice | On the valley floor the bed is gravel. |
 | Boulders in the channel: relief of their faces | 0.16 | Modelling choice | Worn round by the river. |
 | River water | (0.028, 0.034, 0.022) | Measured[^sentinel2] | What comes up out of clear, shallow water of the Urubamba on the valley floor at Ollantaytambo, in the satellite's bands; the sky it reflects is added by the angle of view (src/render/bakedMaterial.js, pattern river). |
 | White water | (0.52, 0.55, 0.55) | Modelling choice | Air in water scatters like snow with less of it; a diffuse stand-in. |
@@ -1239,6 +1245,7 @@ surface reflectances in red, green and blue.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
 [^fernandez2020]: Fernández Flórez, Alicia (2020). "Materialización del culto al agua a través de la arquitectura hidráulica en la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura, pp. 321–336.
 [^outworks2020]: Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura (sector list of the 2017 season, p. 238; the road and its posts, pp. 164 and 261); and openly licensed photographs of Intipunku and the Inca Bridge by Mx. Granger (CC0), Steve Fung (CC BY-SA 4.0), bobistraveling, Pavel Špindler (CC BY 3.0), MacJewell, beggs, kanjiroushi, pellaea (CC BY 2.0) and Bruno Girin (CC BY-SA 2.0).
+[^worldcover]: Zanaga, D. et al. (2022). ESA WorldCover 10 m 2021 v200. doi:10.5281/zenodo.7254221.
 [^bastanteFernandez2020]: Bastante, José M.; Fernández Flórez, Alicia (2020). "Avances de las investigaciones interdisciplinarias en Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 269–288.
 [^bingham1948]: Bingham, Hiram (1948). *Lost City of the Incas: The Story of Machu Picchu and its Builders*. New York: Duell, Sloan and Pearce. Pages after the 2002 reprint (London: Weidenfeld & Nicolson).
 [^bastante2020]: Bastante, José M.; Astete, Fernando; Fernández, Alicia; Usca, Alex I. (2020). "Estado de la cuestión: historia y arqueología de la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura. The PIAISHM plans of the llaqta by sector and zone (DDC-Cusco, 2018) are its Figs. 63–71, pp. 222–230.

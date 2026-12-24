@@ -42,6 +42,8 @@ const OUT = `${SITE_DATA}/features/inca-roads.geojson`, before = existsSync(OUT)
 rmSync(OUT, { force: true });
 process.on('exit', () => { if (before && !existsSync(OUT)) writeFileSync(OUT, before); });
 const { nat } = (await import(TILE === 'urubamba' ? './bake/corridor.mjs' : `./bake/sites/${TILE}.mjs`)).siteParts({ LOD, only: 'ground' });
+const { river } = await import('./bake/river.mjs'), { regionBox, REGIONS } = await import('../src/shared/config.js');
+const channel = TILE === 'urubamba' ? river(() => 0, regionBox(REGIONS.urubamba)) : river(() => 0); // the rivers' beds, which no road enters
 const rivers = JSON.parse(readFileSync(`${SITE_DATA}/osm/waterways.json`, 'utf8')).ways.filter((w) => w.tags.waterway === 'river')
   .map((w) => w.coords.map(([lat, lon]) => lonLatToScene(lon, lat)));
 
@@ -93,7 +95,7 @@ function route(a, b, guide, { reach, hold, step = TILE === 'urubamba' ? 12 : 6, 
   }
   const y = new Float64Array(W * H).fill(NaN), cost = new Float32Array(W * H).fill(NaN);
   const h = (k) => { if (Number.isNaN(y[k])) y[k] = nat(x0 + (k % W) * step, z0 + Math.floor(k / W) * step); return y[k]; };
-  const wet = (x, z) => rivers.some((line) => line.some((p, i) => i > 0 && Math.abs(p.x - x) < 400 && Math.abs(p.z - z) < 400 && segDist({ x, z }, line[i - 1], p) < C.river));
+  const wet = (x, z) => channel.clear(x, z) < C.bank || rivers.some((line) => line.some((p, i) => i > 0 && Math.abs(p.x - x) < 400 && Math.abs(p.z - z) < 400 && segDist({ x, z }, line[i - 1], p) < C.river));
   // The ground's own share of the cost at a node: slope across, water, distance from the guide.
   const at = (k) => {
     if (Number.isNaN(cost[k])) {

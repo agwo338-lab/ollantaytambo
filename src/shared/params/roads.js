@@ -101,6 +101,7 @@ export const ROADS = {
     slope: p('Laying out a road: slope of the hillside across it from which it costs more, and the weight', [0.7, 1.5], '', 'choice', null, 'The outer wall grows with the slope.'),
     sheer: p('Laying out a road: slope of a face the road keeps off, and the weight', [1.2, 12], '', 'choice', null,
       'Above about 50° a road stands on a ledge or a high wall. Such stretches exist (walls of 8 m and more on the steepest ground, "along steep cliffs", Fejos 1944, pp. 54–57), but only where no gentler way leads on.'),
+    bank: p('Laying out a road: how near it comes to the edge of a river\'s channel', 5, 'm', 'choice', null, 'Its own half width and wall, over the reach of the floods.'),
     river: p('Laying out a road: half the width of a river it does not enter', 25, 'm', 'choice', null, 'Crossed at a bridge only.'),
   },
   verge: p('Worn verge of the trail on the coarse ground', 1.2, 'm', 'choice', null,

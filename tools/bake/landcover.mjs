@@ -360,9 +360,14 @@ const loaded = new Map();
  * `width` by `height` cells). `other`, where given, reads another site's
  * data instead: { dir, toScene (lon, lat) => { x, z } in the frame of its
  * grid, rules } (a region's corridor, matching a member's ground at a seam).
+ * `built`, where given, is the river the ground is cut for (./river.mjs) in
+ * the frame of the grid: water lies in its channel only, and its cells and
+ * what the satellite sees of the wider modern river beside it take the
+ * colour of the bank (the bed and the water are drawn over them, and a grid
+ * of 10 m or more would carry their colour far up the bank).
  * One result per data folder, computed once.
  */
-export function loadLandcover(hf, estate = () => false, rulesAt = null, other = null) {
+export function loadLandcover(hf, estate = () => false, rulesAt = null, other = null, built = null) {
   const dir = other?.dir ?? SITE_DATA, base = other?.rules ?? RULES;
   if (loaded.has(dir)) return loaded.get(dir);
   const { meta, wc } = loadWorldCover(dir);
@@ -399,6 +404,25 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
     }
   }
   const waterDist = distanceField(Uint8Array.from(channel, (v, i) => (v > 0.3 || nearWay[i] ? 1 : 0)), n, sp, rows);
+  // 1 in the built river's channel, 2 water of today beside it.
+  const river = new Uint8Array(cells), land = Uint8Array.from(wc);
+  if (built) {
+    for (let i = 0; i < cells; i++) {
+      const e = built.clear(xOf(i % n), zOf(Math.floor(i / n)));
+      if (e === Infinity) continue;
+      river[i] = e < 0 ? 1 : wc[i] === 80 ? 2 : 0;
+      channel[i] = e < 0 ? 1 : 0;
+    }
+    const REACH = Math.ceil(150 / sp);
+    for (let i = 0; i < cells; i++) if (river[i] === 2) {
+      const c = i % n, r = Math.floor(i / n);
+      let best = Infinity;
+      for (let q = Math.max(0, r - REACH); q <= Math.min(rows - 1, r + REACH); q++) for (let p = Math.max(0, c - REACH); p <= Math.min(n - 1, c + REACH); p++) {
+        const d = (p - c) ** 2 + (q - r) ** 2;
+        if (d < best && wc[q * n + p] !== 80) { best = d; land[i] = wc[q * n + p]; }
+      }
+    }
+  }
 
   const cls = new Uint8Array(cells);
   const owned = new Uint8Array(cells);
@@ -413,12 +437,12 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
       if (k < 0) k = rulesList.push(R) - 1;
       ruleOf[i] = k;
     }
-    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classifyInca(wc[i], height[i], slope[i], waterDist[i], owned[i] === 1, rulesList[ruleOf[i]]);
+    cls[i] = channel[i] >= 0.5 ? COVER.WATER : classifyInca(land[i], height[i], slope[i], waterDist[i], owned[i] === 1, rulesList[ruleOf[i]]);
   }
 
   // Imagery: per-class median colour, then each pixel's tint relative to it.
   const obs = new Float32Array(cells * 3);
-  const hasObs = (i) => rgb8[i * 3] > 0;
+  const hasObs = (i) => rgb8[i * 3] > 0 && !river[i];
   for (let i = 0; i < cells; i++) for (let k = 0; k < 3; k++) obs[i * 3 + k] = fromSrgbByte(rgb8[i * 3 + k]);
   const medians = {};
   for (const c of TINTED) {
@@ -471,12 +495,12 @@ export function loadLandcover(hf, estate = () => false, rulesAt = null, other = 
   const albedo = new Float32Array(cells * 3);
   for (let i = 0; i < cells; i++) {
     const ndvi = ndvi8[i] === 255 ? NaN : ndvi8[i] / 127 - 1;
-    let a = classAlbedo(cls[i], height[i], ndvi, rulesList[ruleOf[i]]);
+    let a = classAlbedo(river[i] ? classifyInca(land[i], height[i], slope[i], waterDist[i], owned[i] === 1, rulesList[ruleOf[i]]) : cls[i], height[i], river[i] ? NaN : ndvi, rulesList[ruleOf[i]]);
     // Imagery tint on everything but fields, water and snow (the composite
     // keeps few snow observations: its glacier cells read as rock). Classes
     // the imagery does not represent (WOOD) carry the filled tint of their
     // surroundings.
-    if (cls[i] !== COVER.FIELD && cls[i] !== COVER.WATER && cls[i] !== COVER.SNOW) a = a.map((v, k) => v * tint[i * 3 + k]);
+    if (cls[i] !== COVER.FIELD && (cls[i] !== COVER.WATER || river[i]) && cls[i] !== COVER.SNOW) a = a.map((v, k) => v * tint[i * 3 + k]);
     // Steep ground shows more bare rock than its class suggests (but the
     // forest's canopy covers it: its imagery shows where rock breaks through;
     // and where the rules measure the classes themselves, their medians hold

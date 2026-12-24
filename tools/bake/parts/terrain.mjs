@@ -16,6 +16,7 @@ import { removeCrowns } from '../crowns.mjs';
 import { relief } from '../relief.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, loadWorldCover, RULES, tentFilter } from '../landcover.mjs';
 import { groundImages } from '../groundImages.mjs';
+import { refinement } from '../refine.mjs';
 import { placeVegetation } from '../vegetation/place.mjs';
 
 // The near region, in scene metres, with its mesh spacing (the site's
@@ -35,10 +36,12 @@ let cached = null;
 //   rules may read differently (../landcover.mjs)
 // - reliefRegion: where the sub-grid relief and gullies go (default: the near
 //   region; terrain v2 takes the whole tile, ../terrain2/)
+// - river(): a river's channel in the ground (../river.mjs, river(); its lift is
+//   part of `shape`): beyond the near region the cells it reaches are drawn finer
 // Whether tree crowns on the valley floor are lowered (../crowns.mjs) and
 // plants placed at all (../vegetation/place.mjs) are parameters of the site's
 // land-cover rules (lowerCrowns, plants).
-let site = { heights: (h) => h, shape: (g) => g, keep: () => [], clear: () => false, estate: () => false, reliefRegion: null };
+let site = { heights: (h) => h, shape: (g) => g, keep: () => [], clear: () => false, estate: () => false, reliefRegion: null, river: () => null };
 export function configureTerrain(options) {
   if (cached) throw new Error('configureTerrain: the terrain is already loaded');
   site = { ...site, ...options };
@@ -113,7 +116,7 @@ export function loadTerrain() {
   };
 
   // --- Albedo ------------------------------------------------------------
-  const lc = loadLandcover(hf, site.estate);
+  const lc = loadLandcover(hf, site.estate, null, null, site.river());
   const sun = sunAtApparentSolarTime({
     jd0: jdFromJulianCalendar(MOMENT.year, MOMENT.month, MOMENT.day), solarHours: MOMENT.solarHours, ...SITE.origin,
   }).direction;
@@ -148,10 +151,13 @@ export function loadTerrain() {
     const lum = Math.exp(amp * fbm(x, z, { minWave: 3, maxWave: 400, scale, seed: 11 }));
     const hue = 0.05 * fbm(x, z, { minWave: 25, maxWave: 800, scale, seed: 23 });
     a[0] *= lum * (1 + hue); a[1] *= lum; a[2] *= lum * (1 - hue);
+    // The bed of a river the ground is cut for, where the sample is fine enough to show it.
+    const R = site.river(), g = R && scale <= lsp ? (traced ? R.coarseBed(x, z) : R.bed(x, z)) : 0, bed = R?.bed;
+    if (g > 0) for (let k = 0; k < 3; k++) a[k] += (bed.albedo[k] - a[k]) * g;
     // River channels narrower than the raster, drawn at the sample's scale.
     const riv = lc.ways.nearest(x, z, true);
     const w = coverage(riv.dist, riv.width, scale);
-    for (let k = 0; k < 3; k++) a[k] += (ALBEDO.water[k] - a[k]) * w;
+    if (!R || R.clear(x, z) === Infinity) for (let k = 0; k < 3; k++) a[k] += (ALBEDO.water[k] - a[k]) * w;
     // Ground under tree crowns: shade the mesh cannot resolve.
     const f = traced ? 0 : canopy(x, z, scale);
     if (f > 0) for (let k = 0; k < 3; k++) a[k] *= 1 - 0.5 * f;
@@ -257,7 +263,8 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
   coarse.setAttribute('position', new THREE.BufferAttribute(t.positions, 3));
   // Normals from the full grid, so the rim of a hole matches the patch in it.
   coarse.setAttribute('normal', new THREE.BufferAttribute(t.normals, 3));
-  coarse.setIndex(new THREE.BufferAttribute(cellIndices(t.n, t.n, inRange(near)), 1));
+  const channel = channelPart(t, inRange(near), label, article);
+  coarse.setIndex(new THREE.BufferAttribute(cellIndices(t.n, t.n, (c, r) => inRange(near)(c, r) || channel?.taken(c, r)), 1));
 
   // Near mesh: the same surface (heights on the 30 m triangles, normals
   // interpolated as the coarse mesh shades them), sampled every NEAR.step,
@@ -294,7 +301,39 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
     { name: 'terrain', label: 'Valley terrain', article: 'terrain-model', evidence: 'measured', geometry: coarse, albedo: t.albedo, collide: 'ground', footprint: sp * 0.4, surface: 'land' },
     { name: 'terrain-near', label, article, evidence: 'measured', geometry: fine, albedo: alb, collide: 'ground', footprint: st * 0.4,
       bias: 0.2, sunTexture: { texel: 2, k: 2 }, surface: 'soil', cover },
+    ...(channel ? [channel.part] : []),
   ];
+}
+
+export const CUT = 4; // parts of a 30 m cell's side where a river's channel is (7.5 m; the corridor cuts the tile's edge alike, ../corridor.mjs)
+
+/** The cells of the coarse mesh a river's channel reaches, drawn finer: { taken(c, r), part }, or null without a river. */
+function channelPart(t, skip, label, article) {
+  const R = site.river();
+  if (!R) return null;
+  const { originX: X0, originZ: Z0, spacing: s } = t.meta, n = t.n, level = new Uint8Array(n * n).fill(1);
+  for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) if (skip(c, r)) level[r * n + c] = 0;
+  for (const b of R.boxes) for (let r = Math.max(0, Math.floor((b.z0 - Z0) / s)); r <= Math.min(n - 2, (b.z1 - Z0) / s); r++) for (let c = Math.max(0, Math.floor((b.x0 - X0) / s)); c <= Math.min(n - 2, (b.x1 - X0) / s); c++) {
+    if (level[r * n + c] !== 1) continue;
+    for (let q = 0; q < (CUT + 1) ** 2; q++) if (R.lift(X0 + (c + (q % (CUT + 1)) / CUT) * s, Z0 + (r + Math.floor(q / (CUT + 1)) / CUT) * s) !== 0) { level[r * n + c] = CUT; break; }
+  }
+  const cells = refinement({ nx: n, nz: n, sub: CUT, level: (c, r) => level[r * n + c] });
+  const id = new Map(), P = [], N = [], A = [], C = [], I = [], ground = { heightAt: (x, z) => t.hf.heightAt(x, z) + R.lift(x, z) };
+  const vertex = (i, j) => {
+    const k = j * n * CUT + i;
+    if (!id.has(k)) {
+      const x = X0 + (i * s) / CUT, z = Z0 + (j * s) / CUT, m = t.normalAt(x, z), gx = (R.lift(x + 1, z) - R.lift(x - 1, z)) / 2, gz = (R.lift(x, z + 1) - R.lift(x, z - 1)) / 2;
+      const q = [m[0] / m[1] - gx, 1, m[2] / m[1] - gz], l = Math.hypot(...q);
+      id.set(k, P.length / 3); P.push(x, ground.heightAt(x, z), z); N.push(q[0] / l, 1 / l, q[2] / l); A.push(...t.albedoAt(x, z, s / CUT, true)); C.push(...groundCover(ground, x, z, 1 / l, t.classAt));
+    }
+    return id.get(k);
+  };
+  for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) if (cells.taken(c, r)) cells.cell(c, r, vertex, I);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3));
+  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
+  return { taken: cells.taken, part: { name: 'terrain-river', label, article, evidence: 'inferred', geometry, albedo: new Float32Array(A), collide: 'ground', footprint: 3, bias: 0.2, sky: 0.5, surface: 'soil', cover: new Float32Array(C) } };
 }
 
 /**

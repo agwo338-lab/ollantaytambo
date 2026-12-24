@@ -3,10 +3,11 @@
 // ground (data/sites/ollantaytambo/features/README.md); the surveyed
 // structures and the claims-aware typology stand on it.
 
-import { configureTerrain, loadTerrain, NEAR, nearHeightAt, terrainImages, terrainParts } from '../parts/terrain.mjs';
+import { CUT, configureTerrain, loadTerrain, NEAR, nearHeightAt, terrainImages, terrainParts } from '../parts/terrain.mjs';
 import { loadFeatures } from '../features.mjs';
 import { benchRoads, ROAD_LAYER } from '../parts/inca-roads.mjs';
 import { ROADS, values } from '../../../src/shared/params/index.js';
+import { meshed, raised, river, riverClear, riverParts } from '../river.mjs';
 import { drape, gridLocator } from '../drape.mjs';
 import { esplanade } from '../esplanade.mjs';
 import { loadGrid } from '../town/grid.mjs';
@@ -56,11 +57,11 @@ function onRoad(m = 2.6) {
 }
 
 /** Beyond the near terrain, a strip draped on the 30 m ground under the road, for the eye far off (../drape.mjs). */
-function roadStrip(lines) {
+function roadStrip(lines, urubamba) {
   const t = loadTerrain(), n = t.n, R = values(ROADS), M = 30;
   const strip = drape({
     lines: lines.map((l) => ({ points: l.points, hw: R.bench.width / 2, verge: R.verge, entry: { key: l.key }, tread: l.tread })),
-    grid: { x0: t.meta.originX, z0: t.meta.originZ, s: t.meta.spacing, heightAt: (x, z) => t.hf.heightAt(x, z),
+    grid: { x0: t.meta.originX, z0: t.meta.originZ, s: t.meta.spacing, heightAt: (x, z) => t.hf.heightAt(x, z) + urubamba.lift(x, z),
       locate: ((at) => (x, z) => (x > NEAR.x0 - M && x < NEAR.x1 + M && z > NEAR.z0 - M && z < NEAR.z1 + M ? null : at(x, z)))(gridLocator(t.hf, (c, r) => (c >= 0 && r >= 0 && c < n && r < n ? r * n + c : -1))) },
     vertexAlbedo: t.albedo, vertexNormal: t.normals, lift: 0.03, step: 4,
   });
@@ -73,11 +74,16 @@ function roadStrip(lines) {
 export function siteParts({ LOD, only = null }) {
   // The ground: the esplanade's levels and terraces, no sub-grid relief
   // within 30 m of the street grid, no plants in the town.
-  configureTerrain({ shape: esplanade, keep: () => [townBounds(30)], clear: ((town, road) => (x, z) => town(x, z) || road(x, z))(inTown(), onRoad()) });
+  // The Urubamba's channel is cut first (../river.mjs).
+  let urubamba = null;
+  configureTerrain({ shape: (g) => { if (only === 'base') return g; urubamba = river(g.heightAt); return esplanade(raised(g, [urubamba])); }, river: () => urubamba,
+    keep: () => [townBounds(30), { out: (x, z) => (urubamba ? urubamba.clear(x, z) : Infinity) - 3 }],
+    clear: ((town, road) => (x, z) => town(x, z) || road(x, z) || riverClear(urubamba)(x, z) < 0)(inTown(), onRoad()) });
+  if (only === 'base') return { nat: (x, z) => loadTerrain().hf.heightAt(x, z) }; // (tools/river-levels.mjs)
   if (only === 'ground') return { nat: loadTerrain().ground.heightAt };
   // The road over the bridge and down the left bank, on the ground as it is drawn.
   const t = loadTerrain(), span = (t.meta.size - 1) * t.meta.spacing;
-  const drawn = (x, z) => (x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1 ? nearHeightAt(x, z) : t.hf.heightAt(x, z));
+  const drawn = (x, z) => (x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1 ? nearHeightAt(x, z) : t.hf.heightAt(x, z) + urubamba.lift(x, z));
   const roads = benchRoads({ ground: drawn, LOD, name: 'road', planOnly: only === 'plan',
     tiles: [{ x0: t.meta.originX, x1: t.meta.originX + span, z0: t.meta.originZ, z1: t.meta.originZ + span }] });
   if (only) return { roads };
@@ -112,7 +118,8 @@ export function siteParts({ LOD, only = null }) {
     ...pumatallis.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...roads.parts,
-    ...roadStrip(roads.lines),
+    ...riverParts(urubamba, { groundAt: ((far) => (x, z) => (x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1 ? drawn(x, z) : far(x, z)))(meshed(drawn, t.meta.originX, t.meta.originZ, t.meta.spacing / CUT)), albedoAt: (x, z) => t.albedoAt(x, z, t.meta.spacing / CUT, true), keepOut: (x, z, r) => roads.spans.some((f) => f.points.some((p) => Math.hypot(p.x - x, p.z - z) < 5 + r)) }).map((p) => ({ tile: 200, group: 'roads', lod: LOD.town, ...p })),
+    ...roadStrip(roads.lines, urubamba),
     { ...vegetationPart(), group: 'vegetation', block: { size: 2000, far: 2000, error: 1.5 }, lod: LOD.vegetation },
     ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
   ];

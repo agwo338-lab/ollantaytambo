@@ -21,9 +21,11 @@
 //   is the region): the cells their ground reaches are drawn finer, as a part
 //   of their own that meets the grid along whole cells, and what stands on
 //   them is the group `town`, streamed by the distance from it.
+// - The rivers (./river.mjs): their channel cut into cells drawn finer, their
+//   water, shores and boulders with the roads.
 
 import * as THREE from 'three';
-import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITE_DATA, SITES } from '../../src/shared/config.js';
+import { frameToLonLat, lonLatToFrame, regionBox, SITE, SITE_DATA, siteFrame, SITES } from '../../src/shared/config.js';
 import { HeightField } from '../../src/shared/heightfield.js';
 import { COVER_RULES, ROADS, values } from '../../src/shared/params/index.js';
 import { groundImages } from './groundImages.mjs';
@@ -33,10 +35,14 @@ import { stopParts } from './parts/stops.mjs';
 import { groundCover } from './parts/terrain.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
 import { border, memberEdge, readHeights, zip } from './region.mjs';
+import { refinement } from './refine.mjs';
+import { gravelled, meshed, river, riverParts } from './river.mjs';
 import { loadStops, stopEnds, stopGround, stopWays } from './stops.mjs';
 
 const SKIRT = 20; // m below the seam
 const FINE = 20; // parts of a cell's side where a stop's ground is drawn (2.25 m)
+const RIVER = [5, 10]; // … where a great river's channel is (9 m), a side river's (4.5 m)
+const EDGE = 4; // … of a member's own cells there, 30 m wide (./parts/terrain.mjs)
 // The members' rules the region's transition chooses between: the dry
 // valley's east of it, the cloud forest's west of it.
 const DRY = values(COVER_RULES.ollantaytambo), FOREST = values(COVER_RULES['machu-picchu']);
@@ -48,9 +54,11 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   const box = regionBox(SITE);
   if (X0 !== box.x0 || Z0 !== box.z0 || X0 + (nx - 1) * s !== box.x1) throw new Error(`${SITE.id}: heightmap does not match the region's box; run fetch-dem`);
   const hf = new HeightField(heights, meta);
-  // The ground with the stops' on it.
-  const stops = loadStops(), beds = stops.map((q) => stopGround(q, (x, z) => hf.heightAt(x, z)));
-  const lift = (x, z) => { let y = 0; for (const b of beds) y += b.lift(x, z); return y; }, groundAt = (x, z) => hf.heightAt(x, z) + lift(x, z);
+  // The ground with the rivers' channel in it, then the stops' on it.
+  const rivers = river((x, z) => hf.heightAt(x, z), box), cut = (x, z) => hf.heightAt(x, z) + rivers.lift(x, z);
+  const stops = loadStops(), beds = stops.map((q) => stopGround(q, cut));
+  /** A stop's ground stops at a channel's edge. */
+  const stopLift = (x, z) => { let y = 0; for (const b of beds) y += b.lift(x, z); return y ? y * Math.min(1, Math.max(0, rivers.clear(x, z) / 2)) : 0; }, lift = (x, z) => rivers.lift(x, z) + stopLift(x, z), groundAt = (x, z) => hf.heightAt(x, z) + lift(x, z);
   if (only === 'ground') return { nat: groundAt };
   const vid = (c, r) => r * nx + c;
 
@@ -83,7 +91,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
     const t = Math.min(1, Math.max(0, (lon - lonDry) / (lonForest - lonDry)));
     return t + 0.3 * fbm(x, z, { minWave: 200, maxWave: 3000, seed: 41 }) > 0.5 ? FOREST : DRY;
   };
-  const lc = loadLandcover(hf, () => false, rulesAt);
+  const lc = loadLandcover(hf, () => false, rulesAt, null, rivers);
   if (lc.n !== nx || lc.rows !== nz || lc.meta.originX !== X0) throw new Error(`${SITE.id}: land cover grid does not match the terrain's; run fetch-landcover`);
   const sample = (raster, x, z) => {
     const fx = Math.min(nx - 1.001, Math.max(0, (x - X0) / s)), fz = Math.min(nz - 1.001, Math.max(0, (z - Z0) / s));
@@ -93,12 +101,16 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       return (at(r0, c0) * (1 - tx) + at(r0, c0 + 1) * tx) * (1 - tz) + (at(r0 + 1, c0) * (1 - tx) + at(r0 + 1, c0 + 1) * tx) * tz;
     });
   };
-  // The members' ground colour at their tiles' edges, for the blend.
-  const edges = SITE.members.map((id) => memberEdge(id, SITE));
+  // The members' ground colour at their tiles' edges, for the blend, and what the river does to their ground there.
+  const memberLift = (id) => {
+    const { meta: m, heights: h } = readHeights(`data/sites/${id}`), f = siteFrame(id, SITE), own = new HeightField(h, m);
+    return river((x, z) => own.heightAt((x - f.x) / f.scaleX, z - f.z), box).lift;
+  };
+  const edges = SITE.members.map((id) => memberEdge(id, SITE, { n: EDGE, lift: memberLift(id) }));
   const members = edges.map(({ id, tile, frame: f }) => {
     const { meta: m, heights: h } = readHeights(`data/sites/${id}`);
     const own = loadLandcover(new HeightField(h, m), () => false, null,
-      { dir: `data/sites/${id}`, toScene: (lon, lat) => lonLatToFrame(SITES[id].origin, lon, lat), rules: values(COVER_RULES[id]) });
+      { dir: `data/sites/${id}`, toScene: (lon, lat) => lonLatToFrame(SITES[id].origin, lon, lat), rules: values(COVER_RULES[id]) }, { clear: (x, z) => rivers.clear(f.x + f.scaleX * x, f.z + z) });
     // As the member's coarse terrain samples it (tools/bake/parts/terrain.mjs).
     const blurred = tentFilter(own.albedo, own.n, 2);
     const at = (x, z) => {
@@ -124,14 +136,14 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       const t = d / RULES.seamBlend, w = 1 - t * t * (3 - 2 * t), b = m.at(x, z);
       a = a.map((v, k) => v + (b[k] - v) * w);
     }
-    const cls = lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
+    const cls = classAt(x, z);
     const amp = cls === COVER.FIELD ? 0.22 : cls === COVER.WATER ? 0.05 : 0.15;
     const lum = Math.exp(amp * fbm(x, z, { minWave: 3, maxWave: 400, scale: s, seed: 11 }));
     const hue = 0.05 * fbm(x, z, { minWave: 25, maxWave: 800, scale: s, seed: 23 });
     a[0] *= lum * (1 + hue); a[1] *= lum; a[2] *= lum * (1 - hue);
     const riv = lc.ways.nearest(x, z, true);
     const w = coverage(riv.dist, riv.width, s);
-    for (let k = 0; k < 3; k++) a[k] += (ALBEDO.water[k] - a[k]) * w;
+    if (rivers.clear(x, z) === Infinity) for (let k = 0; k < 3; k++) a[k] += (ALBEDO.water[k] - a[k]) * w;
     return a;
   };
 
@@ -148,12 +160,22 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   }
   const inHole = (c, r) => holes.findIndex((h) => c >= h.c0 && c < h.c1 && r >= h.r0 && r < h.r1);
 
-  // The cells a stop's ground reaches (2), and those beside them (1), which join the fine to the coarse.
-  const fine = new Uint8Array(nx * nz);
-  for (const b of beds) for (let r = Math.floor((b.box.z0 - Z0) / s); r <= (b.box.z1 - Z0) / s; r++) for (let c = Math.floor((b.box.x0 - X0) / s); c <= (b.box.x1 - X0) / s; c++) {
-    for (let j = 0; j <= FINE && fine[vid(c, r)] < 2; j++) for (let i = 0; i <= FINE; i++) if (Math.abs(lift(X0 + (c + i / FINE) * s, Z0 + (r + j / FINE) * s)) > 1e-3) { fine[vid(c, r)] = 2; break; }
-  }
-  for (let r = 1; r < nz - 1; r++) for (let c = 1; c < nx - 1; c++) if (!fine[vid(c, r)] && [vid(c - 1, r), vid(c + 1, r), vid(c, r - 1), vid(c, r + 1)].some((i) => fine[i] === 2)) fine[vid(c, r)] = 1;
+  // How finely each cell is drawn: where a stop's ground reaches it, where a river's does.
+  const fine = new Uint8Array(nx * nz).fill(1), stopCell = new Uint8Array(nx * nz);
+  const reach = (b, n, test, mark) => { for (let r = Math.max(0, Math.floor((b.z0 - Z0) / s)); r <= Math.min(nz - 2, (b.z1 - Z0) / s); r++) for (let c = Math.max(0, Math.floor((b.x0 - X0) / s)); c <= Math.min(nx - 2, (b.x1 - X0) / s); c++) {
+    if (fine[vid(c, r)] >= n) continue;
+    search: for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) if (test(X0 + (c + i / n) * s, Z0 + (r + j / n) * s)) { fine[vid(c, r)] = n; if (mark) stopCell[vid(c, r)] = 1; break search; }
+  } };
+  for (const side of [false, true]) for (const b of rivers.boxes.filter((q) => q.side === side)) reach(b, RIVER[side ? 1 : 0], (x, z) => rivers.lift(x, z) !== 0, false);
+  for (const b of beds) reach(b.box, FINE, (x, z) => Math.abs(stopLift(x, z)) > 1e-3, true);
+  for (const h of holes) for (let r = h.r0; r < h.r1; r++) for (let c = h.c0; c < h.c1; c++) { if (stopCell[vid(c, r)]) throw new Error(`${SITE.id}: a stop's ground reaches a member's tile`); fine[vid(c, r)] = 0; }
+  const cells = refinement({ nx, nz, sub: FINE, level: (c, r) => fine[vid(c, r)] });
+
+  /** The ground as the cells' triangles draw it. */
+  const drawnAt = (x, z) => {
+    const c = Math.floor((x - X0) / s), r = Math.floor((z - Z0) / s), n = c >= 0 && r >= 0 && c < nx - 1 && r < nz - 1 ? fine[vid(c, r)] : 0;
+    return n ? meshed(groundAt, X0, Z0, s / n)(x, z) : groundAt(x, z);
+  };
 
   // Main part: the grid outside the holes, then the rings' inner vertices.
   const keep = new Int32Array(nx * nz).fill(-1);
@@ -169,53 +191,87 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   };
   for (let r = 0; r < nz - 1; r++) {
     for (let c = 0; c < nx - 1; c++) {
-      if (inHole(c, r) >= 0) { if (fine[vid(c, r)]) throw new Error(`${SITE.id}: a stop's ground reaches a member's tile`); continue; }
-      if (fine[vid(c, r)]) continue;
+      if (!fine[vid(c, r)] || cells.taken(c, r)) continue;
       const a = gridVertex(c, r), b = gridVertex(c, r + 1), d = gridVertex(c + 1, r), e = gridVertex(c + 1, r + 1);
       index.push(a, b, d, d, b, e);
     }
   }
+  const ringVertex = (x, z) => addVertex(x, groundAt(x, z), z, normalAt(x, z), albedoAt(x, z));
   // Rings: the hole's grid border (outer) to the tile's edge (inner).
   const gridTriangles = index.length;
   const seams = [];
   edges.forEach(({ loop, tile }, k) => {
     const h = holes[k];
-    const outer = border(h, gridVertex);
+    // (The grid's vertices round the hole, and between them those of the finer cells beside it.)
+    const corners = border(h, (c, r) => [c, r]), outer = corners.flatMap(([c, r], i) => {
+      const [c2, r2] = corners[(i + 1) % corners.length], n = fine[c2 === c ? vid(c === h.c0 ? c - 1 : c, Math.min(r, r2)) : vid(Math.min(c, c2), r === h.r1 ? r : r - 1)];
+      return [n > 1 ? ringVertex(X0 + c * s, Z0 + r * s) : gridVertex(c, r), ...Array.from({ length: Math.max(0, n - 1) }, (_, k) => ringVertex(X0 + (c + ((c2 - c) * (k + 1)) / n) * s, Z0 + (r + ((r2 - r) * (k + 1)) / n) * s))];
+    });
     // The tile's edge vertices, with the normals the member's terrain gives them.
     const inner = loop.map((p) => addVertex(p.x, p.y, p.z, p.n, albedoAt(p.x, p.z)));
     seams.push(inner);
     zip(outer, inner, pos, (tile.x0 + tile.x1) / 2, (tile.z0 + tile.z1) / 2, index);
   });
+  // Where a river crosses a ring, the ring's triangles, as long as it is wide, would lie across the channel: they are
+  // halved edge by edge (whichever triangle asks, an edge gives the same answer; the ring's own borders stay) and drawn with the channel's cells.
+  const crossing = [];
+  {
+    const at = (v) => [pos[v * 3], pos[v * 3 + 2]], id = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`), uses = new Map(), middle = new Map();
+    const lifted = (a, b) => { const [ax, az] = at(a), [bx, bz] = at(b), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 5) + 1; for (let k = 0; k <= n; k++) if (rivers.lift(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n) !== 0) return true; return false; };
+    let list = [];
+    for (let i = gridTriangles; i < index.length; i += 3) { const t = [index[i], index[i + 1], index[i + 2]]; list.push(t); t.forEach((a, k) => { const e = id(a, t[(k + 1) % 3]); uses.set(e, (uses.get(e) ?? 0) + 1); }); }
+    const touched = new Set(list.filter((t) => t.some((a, k) => lifted(a, t[(k + 1) % 3]))));
+    index.length = gridTriangles;
+    for (const t of list) if (!touched.has(t)) index.push(...t);
+    list = [...touched];
+    // (An edge shared with a triangle left whole stays whole; so do the borders.)
+    const shared = new Map();
+    for (const t of list) t.forEach((a, k) => { const e = id(a, t[(k + 1) % 3]); shared.set(e, (shared.get(e) ?? 0) + 1); });
+    const whole = new Set([...shared].filter(([, n]) => n < 2).map(([e]) => e));
+    const half = (a, b) => {
+      const e = id(a, b);
+      if (whole.has(e)) return -1;
+      if (!middle.has(e)) { const [ax, az] = at(a), [bx, bz] = at(b); middle.set(e, Math.hypot(bx - ax, bz - az) > s / RIVER[0] ? ringVertex((ax + bx) / 2, (az + bz) / 2) : -1); }
+      return middle.get(e);
+    };
+    for (let round = 0, more = true; more && round < 8; round++) {
+      more = false;
+      list = list.flatMap((t) => {
+        const m = t.map((a, k) => half(a, t[(k + 1) % 3])), n = m.filter((v) => v >= 0).length;
+        if (!n) return [t];
+        more = true;
+        if (n === 3) return [[t[0], m[0], m[2]], [m[0], t[1], m[1]], [m[2], m[1], t[2]], [m[0], m[1], m[2]]];
+        const k = n === 1 ? m.findIndex((v) => v >= 0) : (m.findIndex((v) => v < 0) + 1) % 3; // turned so that the first edge is halved, and the second if two are
+        const [a, b, c] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]], p = m[k], q = m[(k + 1) % 3];
+        return n === 1 ? [[a, p, c], [p, b, c]] : [[p, b, q], [a, p, q], [a, q, c]];
+      });
+    }
+    crossing.push(...list);
+  }
   const main = new THREE.BufferGeometry();
   main.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
   main.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3));
   main.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
   const mainAlbedo = new Float32Array(alb);
 
-  const patch = beds.length ? finePatch() : null;
-  /** The cells about the stops: { geometry, albedo }. */
-  function finePatch() {
+  // The cells about the stops, and those along the rivers.
+  const patch = beds.length ? finePatch((c, r) => cells.finest(c, r) === FINE) : null;
+  const channel = finePatch((c, r) => cells.finest(c, r) !== FINE, crossing);
+  /** The finer cells that `which` holds for, and triangles between corners of the main part: { geometry, albedo, cover }. */
+  function finePatch(which, more = []) {
     const id = new Map(), P = [], N = [], A = [], C = [], I = [], step = s / FINE, ground = { heightAt: groundAt };
-    // On the grid of the parts; the normal the coarse surface's, tilted by what the stop does to it.
-    const vertex = (i, j) => {
-      const k = j * nx * FINE + i;
+    // On the grid of the parts; the normal the coarse surface's, tilted by what is done to it.
+    const vertex = (i, j) => corner(j * nx * FINE + i, X0 + i * step, Z0 + j * step);
+    const corner = (k, x, z, y = groundAt(x, z)) => {
       if (!id.has(k)) {
-        const x = X0 + i * step, z = Z0 + j * step, n = normalAt(x, z), e = 1, gx = (lift(x + e, z) - lift(x - e, z)) / (2 * e), gz = (lift(x, z + e) - lift(x, z - e)) / (2 * e);
+        const n = normalAt(x, z), e = 1, gx = (lift(x + e, z) - lift(x - e, z)) / (2 * e), gz = (lift(x, z + e) - lift(x, z - e)) / (2 * e);
         const q = [n[0] / n[1] - gx, 1, n[2] / n[1] - gz], l = Math.hypot(...q);
-        id.set(k, P.length / 3); P.push(x, groundAt(x, z), z); N.push(q[0] / l, 1 / l, q[2] / l); A.push(...albedoAt(x, z)); C.push(...groundCover(ground, x, z, 1 / l, classAt));
+        id.set(k, P.length / 3); P.push(x, y, z); N.push(q[0] / l, 1 / l, q[2] / l); A.push(...gravelled(rivers, albedoAt(x, z), x, z)); C.push(...groundCover(ground, x, z, 1 / l, classAt));
       }
       return id.get(k);
     };
-    for (let r = 0; r < nz - 1; r++) for (let c = 0; c < nx - 1; c++) {
-      const kind = fine[vid(c, r)], i0 = c * FINE, j0 = r * FINE;
-      if (kind === 2) for (let j = j0; j < j0 + FINE; j++) for (let i = i0; i < i0 + FINE; i++) { const a = vertex(i, j), b = vertex(i, j + 1), d = vertex(i + 1, j); I.push(a, b, d, d, b, vertex(i + 1, j + 1)); }
-      if (kind !== 1) continue;
-      // A fan from the middle, which lies on the cell's diagonal and so on both its triangles; its sides cut as the neighbour is.
-      const cut = (q) => (fine[q] === 2 ? 1 : FINE), rim = [], R = (n, at) => { for (let t = 0; t < FINE; t += n) rim.push(vertex(...at(t))); };
-      R(cut(vid(c - 1, r)), (t) => [i0, j0 + t]); R(cut(vid(c, r + 1)), (t) => [i0 + t, j0 + FINE]); R(cut(vid(c + 1, r)), (t) => [i0 + FINE, j0 + FINE - t]); R(cut(vid(c, r - 1)), (t) => [i0 + FINE - t, j0]);
-      const m = vertex(i0 + FINE / 2, j0 + FINE / 2);
-      rim.forEach((v, k) => I.push(m, v, rim[(k + 1) % rim.length]));
-    }
+    for (let r = 0; r < nz - 1; r++) for (let c = 0; c < nx - 1; c++) if (cells.taken(c, r) && which(c, r)) cells.cell(c, r, vertex, I);
+    for (const t of more) I.push(...t.map((v) => corner(`v${v}`, pos[v * 3], pos[v * 3 + 2], pos[v * 3 + 1])));
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3));
@@ -283,12 +339,13 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   // with a strip draped on them under the road for the eye far off, lit by
   // them (./drape.mjs).
   const R = values(ROADS);
-  let trailPart = null, roadParts = [];
+  let trailPart = null, roadParts = [], bridgeEnds = [];
   {
     // The rings' triangles, bucketed by grid cell, for points between a hole's border and its tile.
     const ringTris = new Map();
-    for (let t = gridTriangles; t < index.length; t += 3) {
-      const v = [index[t], index[t + 1], index[t + 2]];
+    const ring = [...crossing];
+    for (let t = gridTriangles; t < index.length; t += 3) ring.push([index[t], index[t + 1], index[t + 2]]);
+    for (const v of ring) {
       const xs = v.map((i) => pos[i * 3]), zs = v.map((i) => pos[i * 3 + 2]);
       for (let c = Math.floor((Math.min(...xs) - X0) / s); c <= Math.floor((Math.max(...xs) - X0) / s); c++) {
         for (let r = Math.floor((Math.min(...zs) - Z0) / s); r <= Math.floor((Math.max(...zs) - Z0) / s); r++) {
@@ -301,7 +358,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
     const onGrid = gridLocator(hf, (c, r) => (c >= 0 && r >= 0 && c < nx && r < nz ? keep[vid(c, r)] : -1));
     const locate = (x, z) => {
       const { col, row } = hf.cell(x, z);
-      if (inHole(col, row) < 0) return onGrid(x, z);
+      if (inHole(col, row) < 0) { const L = onGrid(x, z); return L && cells.taken(col, row) ? { ...L, y: groundAt(x, z) } : L; }
       for (const [a, b, c] of ringTris.get(row * nx + col) ?? []) {
         const ax = pos[a * 3], az = pos[a * 3 + 2], bx = pos[b * 3] - ax, bz = pos[b * 3 + 2] - az, cx = pos[c * 3] - ax, cz = pos[c * 3 + 2] - az;
         const det = bx * cz - bz * cx;
@@ -316,7 +373,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
     const clsAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
     const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? groundAt(x, z); }, LOD, name: 'corridor-road', tiles: edges.map((e) => e.tile), gates: stopEnds(stops), ways: stopWays(stops), planOnly: only === 'plan' });
     if (only === 'plan' || only === 'roads') return { roads };
-    roadParts = roads.parts;
+    roadParts = roads.parts; bridgeEnds = roads.spans.flatMap((f) => f.points);
     const D = drape({
       lines: roads.lines.map((l) => ({ points: l.points, hw: R.width.trail / 2, verge: R.verge, entry: { key: l.key }, tread: l.tread })),
       grid: { x0: X0, z0: Z0, s, heightAt: (x, z) => hf.heightAt(x, z), locate },
@@ -345,6 +402,10 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       collide: false, footprint: 0, occluder: true },
     patch && { name: 'corridor-stops', label: SITE.name, article: SITE.article, evidence: 'measured', ...patch,
       collide: 'ground', surface: 'soil', footprint: 1, bias: 0.2, sky: 0.5, sunTexture: { texel: 0.5, k: 2 }, tile: 250, step, group: 'terrain', lod: LOD.ground },
+    { name: 'corridor-river', label: SITE.name, article: SITE.article, evidence: 'inferred', ...channel,
+      collide: 'ground', surface: 'soil', footprint: 3, bias: 0.2, sky: 0.4, tile: 1000, step, group: 'terrain', lod: LOD.ground },
+    ...riverParts(rivers, { groundAt: drawnAt, albedoAt, keepOut: (x, z, r) => bridgeEnds.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + r), mine: (x, z) => x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1 && !edges.some(({ tile: t }) => x > t.x0 && x < t.x1 && z > t.z0 && z < t.z1) })
+      .map((p) => ({ tile: 200, group: 'roads', lod: LOD.town, ...p })),
     trailPart, ...roadParts, ...stopParts(stops).map((p) => ({ tile: 60, group: 'town', lod: LOD.town, ...p })),
   ].filter(Boolean);
   const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: !!patch };

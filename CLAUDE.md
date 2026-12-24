@@ -313,8 +313,12 @@ layout.
   corridor's and Ollantaytambo's coarse triangles, as a bed built up on them
   (`benchRoads`), with a strip draped under it for the eye far off
   (`drape.mjs`; it sinks into the ground near by). Bridges are features of
-  layer `inca-bridges` (`road-bridges.mjs`). In Machu Picchu's tile the Urubamba has a bed cut to a falling level, water and boulders
-  (`tools/bake/river.mjs`, `MP_RIVER`; pattern `river`). They are the part group `roads`
+  layer `inca-bridges` (`road-bridges.mjs`). The Urubamba and the lower
+  Kusichaka are one falling line each for the whole region (`data/regions/urubamba/river.json`, written by
+  `node tools/river-levels.mjs`, not by hand; run it after changing a DEM or `src/shared/params/river.js`), which all three
+  grounds read (`tools/bake/river.mjs`): the bed cut into the ground (finer cells by `tools/bake/refine.mjs`, or terrain v2),
+  with gravel shores, water and boulders laid over it (parts `river-*`). The water runs near by (`waterTime`, pattern `river`),
+  30 pictures a second while nobody moves, and stands still on Low. The roads, with their rivers, are the part group `roads`
   (`wide`: streamed by the distance from the tile, the corridor's while the
   camera is near the land between the tiles). `node tools/review/roads.mjs`
   measures them without a bake (`--build` makes the geometry too); the views

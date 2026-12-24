@@ -479,6 +479,15 @@ history), **dropped**.
 | CU6 | Julian date of Aymoray; who presided at Inti Raymi with the Inca away in the 1520s | cusco-1525 6 | open | |
 | CU7 | Sacsayhuaman's building stages (Kosiba, Hyslop) | cusco-1525 7 | open | |
 | CU8 | Any source dating the plague at Cusco to a month or year | cusco-1525 8 | open | |
+| CU9 | What the open Saqsaywaman LiDAR (Abate, Zenodo 23139323; point cloud, terrain model and orthophoto in a linked shared folder) holds: classes, density on the wall faces, vertical datum, and whether CC BY 4.0 covers every file | archaeological-evidence 1 | open | |
+| CU10 | Whether the Wrocław team (Ziółkowski, Kościuk) will release its Qorikancha scan or plans; the rooms' dimensions and wall heights | archaeological-evidence 2 | open | |
+| CU11 | Agurto 1980: the plan of surviving walls, its scale, totals; who holds Paredes's digitisation of 1999 and the GIS of 2014, on what terms | archaeological-evidence 3 | open | |
+| CU12 | Farrington 2013, chs. 6 and 8: his plan and block sizes, and how far they differ from Mar, Matos and Beltrán-Caballero 2021 | archaeological-evidence 4 | open | |
+| CU13 | The municipality's catalogue of walls (Catalogación): what it covers, terms of reuse; whether 80 % of the 108 blocks of the centre really keep Inca walls | archaeological-evidence 5, 10 | open | |
+| CU14 | The Chunchulmayo and the districts west of Kusipata: any plan or excavation | archaeological-evidence 6 | open | |
+| CU15 | Whether the aerial photographs of Cusco of 1931 and 1956 can be had openly | archaeological-evidence 7 | open | |
+| CU16 | Saqsaywaman: Suchuna, the storehouses, the results of Vranich (2024) and Kosiba; Muyuqmarka's level | archaeological-evidence 8 | open | |
+| CU17 | Measured plans of Q'enqo, Puka Pukara and Tambomachay | archaeological-evidence 9 | open | |
 
 ## Roads
 

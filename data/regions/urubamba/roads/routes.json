@@ -1127,8 +1127,8 @@
    "line": "fitted",
    "why": "The traced line laid on the corridor's ground (45 m), from the abutment of the bridge to the north end of Patallaqta's river terrace, which carries it from there",
    "first": [
-    -72.4364054,
-    -13.2256498
+    -72.4364427,
+    -13.2255895
    ],
    "last": [
     -72.42487049,
@@ -1152,12 +1152,12 @@
    ],
    "via": [
     [
-     -72.4250566,
-     -13.2331111
+     -72.4250582,
+     -13.2331079
     ],
     [
-     -72.42502,
-     -13.2331841
+     -72.4250216,
+     -13.2331809
     ],
     [
      -72.4249614,
@@ -1170,8 +1170,8 @@
    "tile": "urubamba",
    "points": [
     [
-     -72.4365994,
-     -13.2253355
+     -72.4366367,
+     -13.2252752
     ],
     [
      -72.436604,
@@ -1217,6 +1217,20 @@
      "surface": "unknown"
     }
    },
+   "keep": true
+  },
+  {
+   "id": "trail-1c",
+   "tile": "urubamba",
+   "from": [
+    "trail-1c"
+   ],
+   "line": "traced",
+   "why": "Its first metres, on the landing of the modern footbridge at Km 82, left out: they lie in the river's channel",
+   "first": [
+    -72.3841645,
+    -13.2162033
+   ],
    "keep": true
   },
   {
@@ -1332,8 +1346,8 @@
      -13.2159563
     ],
     [
-     -72.3841643,
-     -13.2160311
+     -72.3841645,
+     -13.2162033
     ]
    ],
    "reach": 300,
@@ -1354,8 +1368,8 @@
    "tile": "ollantaytambo",
    "points": [
     [
-     -72.2601363,
-     -13.2637071
+     -72.2602155,
+     -13.2635357
     ],
     [
      -72.2604298,
@@ -1528,8 +1542,8 @@
      -13.2585341
     ],
     [
-     -72.260391,
-     -13.2631554
+     -72.2604702,
+     -13.2629840
     ]
    ],
    "reach": 120,

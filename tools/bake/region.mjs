@@ -18,8 +18,10 @@ export function readHeights(dir) {
  * own frame (local). Each point carries the normal the site's terrain grid
  * has there (n: from its own triangles, as tools/bake/parts/terrain.mjs
  * computes them), so the seam is shaded alike from both sides.
+ * `cut` { n, lift(x, z) in the region's frame }: what the member's ground does
+ * beyond its grid (a river's channel); a side of a cell it changes is cut in n.
  */
-export function memberEdge(id, region) {
+export function memberEdge(id, region, cut = null) {
   const site = SITES[id];
   const { meta, heights } = readHeights(`data/sites/${id}`);
   const n = meta.size, f = siteFrame(id, region);
@@ -45,6 +47,17 @@ export function memberEdge(id, region) {
   for (let r = n - 1; r > 0; r--) walk.push([n - 1, r]);
   for (let c = n - 1; c > 0; c--) walk.push([c, 0]);
   for (const [c, r] of walk) { loop.push(at(c, r)); own.push(local(c, r)); }
+  if (cut) {
+    const all = loop.splice(0);
+    all.forEach((a, i) => {
+      const b = all[(i + 1) % all.length], side = Array.from({ length: cut.n }, (_, k) => {
+        const t = k / cut.n, m = (u, v) => u + (v - u) * t, p = { x: m(a.x, b.x), z: m(a.z, b.z), n: a.n.map((v, q) => m(v, b.n[q])) }, l = cut.lift(p.x, p.z);
+        return { ...p, y: m(a.y, b.y) + l, l };
+      });
+      const changed = side.some((p) => p.l !== 0) || cut.lift(b.x, b.z) !== 0;
+      for (const { l, ...p } of changed ? side : side.slice(0, 1)) loop.push(p);
+    });
+  }
   return { id, loop, local: own, frame: f, tile: { x0: at(0, 0).x, x1: at(n - 1, 0).x, z0: at(0, 0).z, z1: at(0, n - 1).z } };
 }
 

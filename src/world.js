@@ -247,7 +247,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
         const centre = s.center.clone().applyMatrix4(o.matrixWorld);
         o.geometry.computeBoundingBox();
         bounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-        tiles.set(id, (t = { levels: [], bytes: 0, centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity,
+        tiles.set(id, (t = { levels: [], water: part === 'river-water', bytes: 0, centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_DISTANCE[group] ?? Infinity,
           box: { x0: bounds.min.x, x1: bounds.max.x, z0: bounds.min.z, z1: bounds.max.z, top: bounds.max.y, foot: bounds.min.y } }));
         entry.tiles.push(id);
         const { cell, stands } = o.userData;

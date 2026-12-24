@@ -50,6 +50,11 @@ const f3 = (v) => v.toFixed(4);
 // The level a value noise exceeds over `share` of a face (a fit to its distribution).
 const above = (share) => 0.5 + 0.5 * (1 - (2 * share) ** 0.6);
 
+/** How long the rivers have run, s; 0: they stand still (src/main.js). One value for every material. */
+export const waterTime = { value: 0 };
+/** The current's pattern repeats after this many seconds: 140 of its spells (river(), CARRY). */
+export const WATER_ROUND = 2.6 * 140;
+
 const NO_SUN_MAP = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 NO_SUN_MAP.needsUpdate = true;
 
@@ -139,6 +144,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       noiseMap: { value: NOISE_MAP },
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
       sunTexel: { value: sunMap?.texel ?? 0.1 }, // atlas texel size, m
+      ...(surface === 'stone' ? { waterTime } : {}),
       ...airUniforms,
       siteFrame: { value: new THREE.Vector4(frame.x, frame.z, 1 / frame.scaleX, 0) }, // x, z offset, 1 / x stretch
       curvature: { value: curvature }, // m of drop per m² of horizontal distance
@@ -1059,14 +1065,14 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         for (int k = 0; k < 2; k++) {
           float size = k == 0 ? 0.55 : 0.16, w = 1.0 - smoothstep(0.25, 0.7, px / size);
           if (w <= 0.0) continue;
-          vec2 q = xz / size + float(k) * 13.0, ci = floor(q), id = ci;
+          vec2 q = fineAt(mat2(1.0 / size), xz) + float(k) * 13.0, ci = floor(q), id = ci;
           float d1 = 9.0, d2 = 9.0;
           for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
-            vec2 o = ci + vec2(float(i), float(j)), e = o + 0.15 + 0.7 * hash2(o) - q;
+            vec2 o = ci + vec2(float(i), float(j)), e = o + 0.15 + 0.7 * hash2(mod(o, 256.0)) - q;
             float d = dot(e, e);
             if (d < d1) { d2 = d1; d1 = d; id = o; } else d2 = min(d2, d);
           }
-          vec2 h = hash2(id + 5.0);
+          vec2 h = hash2(mod(id, 256.0) + 5.0);
           float gap = sqrt(d2) - sqrt(d1), stone = step(k == 0 ? 0.62 : 0.15, h.y);
           // Round: a stone ends at its own radius, short of its neighbours; darker towards its foot, sand between.
           float edge = min(gap * 1.4, (0.36 + 0.14 * h.x) - sqrt(d1) + 0.12 * (vnoise(xz / size * 2.3) - 0.5)), aa = 0.04 + px / size;
@@ -1237,26 +1243,44 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #if SURFACE == 5
       // Running water: white where it breaks (turb, 0..1), in streaks drawn out along the flow (dir): noise averaged
       // over a stretch of it, so that the streaks follow the river's bends without a frame of their own. Far off its mean.
-      vec3 river(vec3 body, vec2 p, vec2 dir, float turb, out float foam, out float ripple) {
-        float px = length(fwidth(p)), near = 1.0 - smoothstep(0.25, 0.9, px), fine = 1.0 - smoothstep(0.06, 0.25, px);
+      uniform float waterTime; // s; 0: the water stands still
+      const float CARRY = 2.6; // s: how long the current carries the pattern before it is laid afresh
+      /** The streaks and ripples at p: (streaks, 0 .. 1; ripples, about 0). */
+      vec2 current(vec2 p, vec2 dir, float near, float fine, float close) {
         vec2 warp = 1.6 * vec2(vnoise(p * 0.23 + 3.0), vnoise(p * 0.23 + 19.0));
         float n = 0.0, m = 0.0;
-        if (near > 0.0) for (int i = -2; i <= 2; i++) {
+        for (int i = -2; i <= 2; i++) {
           vec2 q = p + warp + dir * float(i) * 0.9;
           n += vnoise(q * 0.9);
           if (fine > 0.0) m += vnoise((p + dir * float(i) * 0.28) * 4.1 + warp);
         }
         n = n / 5.0 + (m / 5.0 - 0.5) * 0.45 * fine;
-        float mean = turb * turb * 0.75, edge = mix(0.67, 0.32, turb);
-        foam = mix(mean, smoothstep(edge, edge + 0.16, n) * min(1.0, 0.35 + turb), near);
         // Ripples stand across the current; what they mirror of the sky changes with their tilt (mean 1).
         // Two trains cross at an angle, over patches of smoother and rougher water.
         // (In the scene's axes: turned with the current, whose direction bends, coordinates kilometres long would shear into stripes.)
         vec2 a = p + warp * 1.4;
         vec2 u = mat2(0.88, 0.47, -0.47, 0.88) * a, v = mat2(0.82, -0.57, 0.57, 0.82) * a;
-        float rough = smoothstep(0.3, 0.7, vnoise(p * 0.17 + 31.0)), close = 1.0 - smoothstep(0.03, 0.14, px);
-        ripple = 1.0 + near * (0.5 + 0.6 * rough) * (vnoise(u * vec2(0.8, 0.5)) + vnoise(v * vec2(1.3, 0.8) + 5.0) - 1.0);
-        ripple += close * (0.4 + 0.9 * rough) * (vnoise(u * vec2(3.1, 2.1) + 7.0) + vnoise(v * vec2(4.7, 3.1) + 3.0) - 1.0);
+        float rough = smoothstep(0.3, 0.7, vnoise(p * 0.17 + 31.0));
+        float r = near * (0.5 + 0.6 * rough) * (vnoise(u * vec2(0.8, 0.5)) + vnoise(v * vec2(1.3, 0.8) + 5.0) - 1.0);
+        if (close > 0.0) r += close * (0.4 + 0.9 * rough) * (vnoise(u * vec2(3.1, 2.1) + 7.0) + vnoise(v * vec2(4.7, 3.1) + 3.0) - 1.0);
+        return vec2(n, r);
+      }
+      vec3 river(vec3 body, vec2 p, vec2 dir, float turb, out float foam, out float ripple) {
+        float px = length(fwidth(p)), near = 1.0 - smoothstep(0.25, 0.9, px), fine = 1.0 - smoothstep(0.06, 0.25, px), close = 1.0 - smoothstep(0.03, 0.14, px);
+        float n = 0.5;
+        ripple = 1.0;
+        if (near > 0.0) {
+          // The current carries the pattern along: two of them, half a turn apart, each laid afresh while the other is seen.
+          vec2 f = fract(waterTime / CARRY + vec2(0.0, 0.5)), k = floor(waterTime / CARRY + vec2(0.0, 0.5)), run = dir * (0.9 + 1.9 * turb) * CARRY;
+          float w = abs(1.0 - 2.0 * f.x); // of the second
+          vec2 s = vec2(0.0);
+          if (w < 0.999) s += (current(p - run * (f.x - 0.5) + mod(k.x, 7.0) * vec2(5.3, 9.1), dir, near, fine, close) - vec2(0.5, 0.0)) * (1.0 - w);
+          if (w > 0.001) s += (current(p - run * (f.y - 0.5) + mod(k.y, 7.0) * vec2(5.3, 9.1) + vec2(23.7, 14.9), dir, near, fine, close) - vec2(0.5, 0.0)) * w;
+          s /= sqrt(w * w + (1.0 - w) * (1.0 - w)); // (two noises laid over one another are flatter than one)
+          n += s.x; ripple += s.y;
+        }
+        float mean = turb * turb * 0.45, edge = mix(0.67, 0.44, turb);
+        foam = mix(mean, smoothstep(edge, edge + 0.16, n) * min(1.0, 0.35 + turb) * clamp(0.3 + 0.55 * ripple, 0.35, 1.0), near); // (thinner in the troughs of the ripples)
         return mix(body * (0.65 + 0.7 * mix(0.5, n, near)), vec3(0.52, 0.55, 0.55), foam);
       }
       #endif
