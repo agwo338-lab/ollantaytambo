@@ -1017,6 +1017,29 @@ surface reflectances in red, green and blue.
 | Splash at the foot of a jet | (0.42, 0.44, 0.45) | Modelling choice |  |
 | Mouth of a drain | (0.012, 0.011, 0.01) | Modelling choice | The dark of a hole some decimetres deep, drawn on the wall's face. |
 
+## The Urubamba: Machu Picchu
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Course | the centreline of Río Urubamba in OpenStreetMap | Measured[^osm] | The survey map of the gorge printed in Machupicchu. Investigaciones interdisciplinarias, vol. II (Fig. 36) draws the river on the same line, to within its width. |
+| Level of the water: weight of the ground above the line against the ground below it | 0.1 | Inferred[^copernicusDem] | The 30 m elevation model cannot see the floor of a gorge narrower than two of its cells: along the river it rises by up to 45 m where the walls close in and falls again behind. A river only falls. Its level is the falling line that runs through the low points of the model, the ground under the line weighing nine times that above it. |
+| Level of the water: least fall | 0.004 | Modelling choice | In metres a metre; the model's mean along the tile is 0.027. |
+| Level of the water: length over which it is evened | 420 m | Modelling choice | Pools and drops shorter than this are not in the model. |
+| Channel between the feet of its banks | 34 m | Inferred[^outworks2020] | The two bank lines of the survey map (vol. II, Fig. 36) stand 36 to 40 m apart below the llaqta. |
+| Width of the water in May | 25 m | Modelling choice | Falling water at the start of the dry season; the rest of the channel is boulders and gravel. The elevation and land-cover data do not give it. |
+| Depth of the bed under the water in the middle | 1.4 m | Modelling choice | Never seen; keeps the bed clear of the water on the coarser rings of ground. |
+| Height of the gravel at the foot of the banks over the water | 1 m | Modelling choice | Below the reach of the floods that carry the boulders. |
+| Steepest bank cut into the model's hillside, rise over run | 1.15 | Modelling choice | Where the model fills the gorge. About 49°: broken granite. |
+| Slope of the ground built up where the model lies under the river, fall over run | 0.3 | Modelling choice | The line runs a little over the lowest cells of the model. |
+| Trees keep off the channel by | 2 m | Modelling choice | Floods strip the banks. |
+| Boulders in the channel: least, median and greatest length | (1.1, 2.2, 7) m | Modelling choice | Unsourced recollection: below Machu Picchu the bed is crowded with granite boulders from a metre to the size of a small house. |
+| Boulders in the channel: one to every so many metres of river, on gentle and on steep stretches | (10, 5) m | Modelling choice | Densest where the river falls fastest. |
+| Boulders in the channel: stretch they are placed on in full (x, z of the scene); elsewhere one in five | (-1200, 4900); (-1700, 2900) m | Modelling choice | The gorge round Machu Picchu, along which the river roads run. |
+| Boulders in the channel: relief of their faces | 0.16 | Modelling choice | Worn round by the river. |
+| River water | (0.028, 0.034, 0.022) | Measured[^sentinel2] | What comes up out of clear, shallow water of the Urubamba on the valley floor at Ollantaytambo, in the satellite's bands; the sky it reflects is added by the angle of view (src/render/bakedMaterial.js, pattern river). |
+| White water | (0.52, 0.55, 0.55) | Modelling choice | Air in water scatters like snow with less of it; a diffuse stand-in. |
+| River boulders | (0.27, 0.255, 0.23) | Modelling choice | Granite scoured clean by the floods, paler than the lichened rock of the slopes. |
+
 ## Things out of doors: Machu Picchu
 
 | Parameter | Value | Basis | Notes |
@@ -1214,10 +1237,10 @@ surface reflectances in red, green and blue.
 [^moritz2000]: Moritz, H. (2000). "Geodetic Reference System 1980". *Journal of Geodesy* 74 (1): 128–133. doi:10.1007/s001900050278.
 [^hirt2010]: Hirt, C.; Guillaume, S.; Wisbar, A.; Bürki, B.; Sternberg, H. (2010). "Monitoring of the refraction coefficient in the lower atmosphere using a controlled setup of simultaneous reciprocal vertical angle measurements". *Journal of Geophysical Research* 115: D21102. doi:10.1029/2010JD014067.
 [^fernandez2020]: Fernández Flórez, Alicia (2020). "Materialización del culto al agua a través de la arquitectura hidráulica en la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura, pp. 321–336.
+[^outworks2020]: Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura (sector list of the 2017 season, p. 238; the road and its posts, pp. 164 and 261); and openly licensed photographs of Intipunku and the Inca Bridge by Mx. Granger (CC0), Steve Fung (CC BY-SA 4.0), bobistraveling, Pavel Špindler (CC BY 3.0), MacJewell, beggs, kanjiroushi, pellaea (CC BY 2.0) and Bruno Girin (CC BY-SA 2.0).
 [^bastanteFernandez2020]: Bastante, José M.; Fernández Flórez, Alicia (2020). "Avances de las investigaciones interdisciplinarias en Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 269–288.
 [^bingham1948]: Bingham, Hiram (1948). *Lost City of the Incas: The Story of Machu Picchu and its Builders*. New York: Duell, Sloan and Pearce. Pages after the 2002 reprint (London: Weidenfeld & Nicolson).
 [^bastante2020]: Bastante, José M.; Astete, Fernando; Fernández, Alicia; Usca, Alex I. (2020). "Estado de la cuestión: historia y arqueología de la llaqta de Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura. The PIAISHM plans of the llaqta by sector and zone (DDC-Cusco, 2018) are its Figs. 63–71, pp. 222–230.
-[^outworks2020]: Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura (sector list of the 2017 season, p. 238; the road and its posts, pp. 164 and 261); and openly licensed photographs of Intipunku and the Inca Bridge by Mx. Granger (CC0), Steve Fung (CC BY-SA 4.0), bobistraveling, Pavel Špindler (CC BY 3.0), MacJewell, beggs, kanjiroushi, pellaea (CC BY 2.0) and Bruno Girin (CC BY-SA 2.0).
 [^planMaestroShm]: SERNANP; Ministerio de Cultura (2024). *Plan Maestro del Santuario Histórico de Machupicchu*, diagnóstico y anexos: sistemas ecológicos del Santuario (Cuadro 2). Cusco. https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-11-DIAGNOSTICO-Y-ANEXOS-PLAN-MAESTRO-DEL-SHM.pdf
 [^monteagudo2021]: Monteagudo, A. et al. (2021). "Diversidad, estructura y dinámica de dos parcelas permanentes en el Santuario Histórico de Machupicchu". *Q'EUÑA* 12(1): 21–43. https://eprints.whiterose.ac.uk/179695/
 [^breon2002]: Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.

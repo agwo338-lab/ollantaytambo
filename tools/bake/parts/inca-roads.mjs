@@ -141,6 +141,34 @@ function edgeLevel(nat, p, tile, hw) {
 }
 
 /**
+ * The bridges ("spans", features of structure `bridge`) over a ground (x, z) → y.
+ * @returns { onSpan(p): the bridge p lies on, over its abutments' faces, or null;
+ *   decks: Map(key → [level at its first end, at its last]); deckAt(p): the level at which a road meets the bridge that ends at p, or null }
+ */
+function bridgesOver(spans, ground) {
+  /** Where p lies along a bridge (m from its first abutment; null clear of it), over the abutments' faces. */
+  const onSpan = (p) => {
+    for (const b of spans) {
+      const a = b.points[0], e = b.points.at(-1), l = Math.hypot(e.x - a.x, e.z - a.z), dx = (e.x - a.x) / l, dz = (e.z - a.z) / l;
+      const s = (p.x - a.x) * dx + (p.z - a.z) * dz;
+      if (s > 0 && s < l && Math.abs((p.x - a.x) * -dz + (p.z - a.z) * dx) < 4) return b;
+    }
+    return null;
+  };
+  const highest = (p) => Math.max(...[[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].map(([a, b]) => ground(p.x + a, p.z + b)));
+  const decks = new Map(spans.map((f) => {
+    const rise = f.attr('rise') ?? (f.attr('bridge') === 'suspension' ? [0.6, 0.6] : [0.5, 0.5]), y = [f.points[0], f.points.at(-1)].map((p, i) => highest(p) + rise[i]);
+    // A log bridge lies level, on the higher bank's level.
+    return [f.key, f.attr('bridge') === 'suspension' ? y : [Math.max(...y), Math.max(...y)]];
+  }));
+  const deckAt = (p) => {
+    for (const b of spans) for (const e of [0, 1]) { const q = e ? b.points.at(-1) : b.points[0]; if (Math.hypot(p.x - q.x, p.z - q.z) < 6) return decks.get(b.key)[e] - 0.02; }
+    return null;
+  };
+  return { onSpan, decks, deckAt };
+}
+
+/**
  * The roads of a scene whose ground is a mesh too coarse to cut them into (the
  * corridor, Ollantaytambo): each a bed on the ground as it is drawn, with
  * its bridges.
@@ -159,24 +187,10 @@ export function benchRoads({ ground, LOD, name, tiles = [], gates = [], ways = [
     const last = chains.at(-1)?.at(-1)?.points.at(-1), a = f.points[0];
     if (last && Math.hypot(last.x - a.x, last.z - a.z) < 3) chains.at(-1).push(f); else chains.push([f]);
   }
-  /** Where p lies along a bridge (m from its first abutment; null clear of it), over the abutments' faces. */
-  const onSpan = (p) => {
-    for (const b of spans) {
-      const a = b.points[0], e = b.points.at(-1), l = Math.hypot(e.x - a.x, e.z - a.z), dx = (e.x - a.x) / l, dz = (e.z - a.z) / l;
-      const s = (p.x - a.x) * dx + (p.z - a.z) * dz;
-      if (s > 0 && s < l && Math.abs((p.x - a.x) * -dz + (p.z - a.z) * dx) < 4) return b;
-    }
-    return null;
-  };
-  const highest = (p) => Math.max(...[[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].map(([a, b]) => ground(p.x + a, p.z + b)));
-  const decks = new Map(spans.map((f) => {
-    const rise = f.attr('rise') ?? (f.attr('bridge') === 'suspension' ? [0.6, 0.6] : [0.5, 0.5]), y = [f.points[0], f.points.at(-1)].map((p, i) => highest(p) + rise[i]);
-    // A log bridge lies level, on the higher bank's level.
-    return [f.key, f.attr('bridge') === 'suspension' ? y : [Math.max(...y), Math.max(...y)]];
-  }));
+  const { onSpan, decks, deckAt } = bridgesOver(spans, ground);
   const endLevel = (p) => {
     for (const g of gates) for (const e of g.ends) if (Math.hypot(p.x - e.x, p.z - e.z) < 0.1) return e.y;
-    for (const b of spans) for (const e of [0, 1]) { const q = e ? b.points.at(-1) : b.points[0]; if (Math.hypot(p.x - q.x, p.z - q.z) < 6) return decks.get(b.key)[e] - 0.02; }
+    { const y = deckAt(p); if (y !== null) return y; }
     for (const t of tiles) if (Math.min(Math.abs(p.x - t.x0), Math.abs(p.x - t.x1), Math.abs(p.z - t.z0), Math.abs(p.z - t.z1)) < 3) return edgeLevel(ground, p, t, RD.width.trail / 2);
     return null;
   };
@@ -218,9 +232,10 @@ export function benchRoads({ ground, LOD, name, tiles = [], gates = [], ways = [
 export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = false }) {
   const t = loadTerrain();
   const F = loadFeatures();
-  const mine = F.features.filter((f) => f.layer === ROAD_LAYER);
-  const byKey = new Map(mine.map((f) => [f.key, f]));
+  const mine = F.features.filter((f) => f.layer === ROAD_LAYER), spans = v2 ? F.features.filter((f) => f.attr('structure') === 'bridge') : [];
+  const byKey = new Map([...mine, ...spans].map((f) => [f.key, f]));
   const nat = (x, z) => t.ground.heightAt(x, z);
+  const { onSpan, decks, deckAt } = bridgesOver(spans, nat);
   const cover = nearCover();
   const inLlaqta = (x, z, m = 0) => llaqtaHoles.some((h) => inBox(h, x, z, m));
 
@@ -248,7 +263,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   function endLevel(p) {
     for (const g of v2?.gates ?? []) for (const e of g.ends) if (Math.hypot(p.x - e.x, p.z - e.z) < 0.1) return e.y;
     if (Math.min(p.x - tile.x0, tile.x1 - p.x, p.z - tile.z0, tile.z1 - p.z) < 1) return edgeLevel(nat, p, tile, RD.width.trail / 2);
-    return inLlaqta(p.x, p.z, 6) ? nat(p.x, p.z) + 0.02 : null;
+    return deckAt(p) ?? (inLlaqta(p.x, p.z, 6) ? nat(p.x, p.z) + 0.02 : null);
   }
   const trailSpec = { hw: RD.width.trail / 2, gmax: RD.gradient.trail, shift: SHIFT, span: 400, crossings: true, ...trailCrossing, ...common0 };
   // At a gate (`v2.gates`: { x, z, r, ends: [{ x, z, y }, …] }) the trail breaks off, to run through it on the gate's own floor and steps.
@@ -264,6 +279,8 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   for (const f of mine.filter((g) => ['trail-upper', 'winay-wayna', 'sayacmarca-stair', 'chachabamba'].includes(g.id))) runs(dense(f), keepNear).forEach((pts, i) => specs.push({ name: `${f.id}${i}`, points: pts, ...trailSpec }));
   // The ways of the stops beside the trail (`v2.ways`, ../stops.mjs), as laid.
   for (const w of v2?.ways ?? []) specs.push({ name: w.name, points: densify(w.points.map((p) => ({ ...p, key: w.key }))), hw: w.hw, gmax: RD.gradient.trail, passes: 4, paved: () => true, y0: w.y0, y1: w.y1 });
+  // The roads of the river: down both banks, over its bridges, and up to the llaqta.
+  if (v2) for (const f of mine.filter((g) => ['chachabamba-bridge', 'right-bank', 'andenes-orientales', 'choqesuysuy-west'].includes(g.id))) runs(dense(f), (p) => keepNear(p) && !onSpan(p), 5).forEach((pts, i) => specs.push({ name: `${f.id}${i}`, points: pts, ...trailSpec }));
   const bridge = mine.find((f) => f.id === 'inca-bridge');
   // The bridge road's facing and gap stand on a cliff of the fault face,
   // which the 7.5 m terrain does not resolve: round the gap the ground is
@@ -285,7 +302,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
   const groundAt = (x, z) => { const L = plan.designed(x, z); return L ? L.y : nat(x, z); };
   // Terrain v2: the roads' ground is the height images' (the designed levels written into them).
   if (v2) return { holes: [], plan, nat, groundKeys, cliff,
-    masses: plan.roads.filter((r) => r.spec.tunnel).map((r) => ({ ...r.xz(r.L / 2), r: r.L / 2 + 4 })), parts: planOnly ? [] : builtParts(plan, { ground: groundAt, nat, entry, LOD }) };
+    masses: plan.roads.filter((r) => r.spec.tunnel).map((r) => ({ ...r.xz(r.L / 2), r: r.L / 2 + 4 })), spans, parts: planOnly ? [] : builtParts(plan, { ground: groundAt, nat, entry, LOD, bridges: spans.map((f) => ({ f, deck: decks.get(f.key) })) }) };
   const skipBox = box(7.5);
   const G = roadGround(plan, { terrain: t, nat, entries: groundKeys, skip: (x, z) => inLlaqta(x, z) || !inBox(skipBox, x, z) });
   // The soil pattern's cover: the near mesh's on the hillside, none on the

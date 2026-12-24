@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17, river: 18 };
 
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
@@ -1208,6 +1208,24 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         return smoothstep(-w, w, c);
       }
+      #if SURFACE == 5
+      // Running water: white where it breaks (turb, 0..1), in streaks drawn out along the flow (dir): noise averaged
+      // over a stretch of it, so that the streaks follow the river's bends without a frame of their own. Far off its mean.
+      vec3 river(vec3 body, vec2 p, vec2 dir, float turb, out float foam) {
+        float px = length(fwidth(p)), near = 1.0 - smoothstep(0.25, 0.9, px), fine = 1.0 - smoothstep(0.06, 0.25, px);
+        vec2 warp = 1.6 * vec2(vnoise(p * 0.23 + 3.0), vnoise(p * 0.23 + 19.0));
+        float n = 0.0, m = 0.0;
+        if (near > 0.0) for (int i = -2; i <= 2; i++) {
+          vec2 q = p + warp + dir * float(i) * 0.9;
+          n += vnoise(q * 0.9);
+          if (fine > 0.0) m += vnoise((p + dir * float(i) * 0.28) * 4.1 + warp);
+        }
+        n = n / 5.0 + (m / 5.0 - 0.5) * 0.45 * fine;
+        float mean = turb * turb * 0.75, edge = mix(0.78, 0.34, turb);
+        foam = mix(mean, smoothstep(edge, edge + 0.16, n) * min(1.0, 0.35 + turb), near);
+        return mix(body * (0.8 + 0.4 * mix(0.5, n, near)), vec3(0.52, 0.55, 0.55), foam);
+      }
+      #endif
       void main() {
         int w = textureSize(featureColors, 0).x;
         vec4 entry = texelFetch(featureColors, ivec2(vFeature % w, vFeature / w), 0);
@@ -1215,6 +1233,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         int pattern = int(entry.a * 255.0 + 0.5);
         if (pattern == 1) albedo = paving(albedo, vWorldXZ, pavingSize);
         float tilt = 0.0; // added to n·S by relief finer than the mesh
+        float skyMirror = 0.0; // of the sky's light, mirrored by water
         float landSkyShare = 1.0; // of the sky's light, left by the landscape's crowns and hollows
         #if SURFACE == 3
         // Ragged where one kind of ground meets another: tufts reach into the earth, soil lies up against the rock.
@@ -1309,6 +1328,13 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         #endif
         #elif SURFACE > 0
+        #if SURFACE == 5
+        if (pattern == 18) {
+          albedo = river(albedo, vWorldXZ, normalize(vFacing * 2.0 - 1.0), vWall.z * 0.0038148, skyMirror);
+          // The sky's light mirrored by the face of the water, more the lower the line of sight; ripples keep it from closing to a mirror.
+          skyMirror = (1.0 - skyMirror) * (0.02 + 0.6 * pow(1.0 - min(1.0, abs(vRel.y) / length(vRel)), 4.0));
+        } else
+        #endif
         if (pattern != 1) {
           // The face's normal from the screen derivatives (faces are flat),
           // taken on camera-relative positions: at 2,850 m the absolute ones
@@ -1363,6 +1389,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         #endif
         vec3 E = vIrradiance.rgb * irradianceScale * (1.0 + skyTilt) * landSkyShare;
+        vec3 mirrored = E * skyMirror;
         float crowns = crownShade();
         #ifdef CROWNS
         vec3 nr = normalize(cross(dFdx(vRel), dFdy(vRel))); // outside the branch: derivatives need uniform control flow
@@ -1393,7 +1420,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           E -= (1.0 - crowns) * lit * Es;
         }
         #endif
-        vec3 radiance = haze(albedo * E, vRel);
+        vec3 radiance = haze(albedo * E + mirrored, vRel);
         vec3 color = tonemap(radiance, exposure, toe);
         // Evidence overlay: the feature's class colour, shaded by the scene's brightness.
         if (evidenceMix > 0.0) {

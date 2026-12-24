@@ -208,6 +208,21 @@ east, where its contours agree best with the elevation model. The levels between
 thatched gables and the shapes of the outcrops are inferred, and so is the line of the road from
 Chachabamba. The use of the pits is not known.
 
+Two roads followed the river below Chachabamba, one on either bank.[^river] The excavators
+found the left one partly collapsed. The right one was made a mule track, and the railway was later laid on it.
+A bridge at kilometre 104 of the railway joined it to Chachabamba; nothing of the bridge is left, and it probably
+stood where the footbridge stands now. Some 1.2 km below the present town of Aguas Calientes, at kilometre 111.5,
+an abutment of a second bridge survives with its ramp. From there a road climbed through the eastern terraces
+and a gateway into Machu Picchu.[^river4] In the model the right-bank road runs 8.5 km between these two bridges, near
+the line of the railway but without its tunnels, and the climb of about 400 m from the second bridge is a stair
+for most of its length, on the line of the published survey map. Both bridges are drawn as suspension bridges of 39 m, an
+inference: the excavators suppose plain bridges of timbers and ropes. The gateway is left out, since no plan of it has been published.
+On the left bank Fejos saw the road go on past Choqesuysuy towards Machu Picchu.[^fejoscq] It is drawn for half a
+kilometre, to the last terraces recorded on that bank.
+
+The river itself is drawn at a level that only falls, fitted to the low points of the elevation model, which
+shows no channel in the narrowest parts of the gorge. Its width follows the banks on the same survey map.
+
 The tunnel below Phuyupatamarka passes through a buttress of granite with
 the slopes Fejos measured: a stair of 37.5° in its western half and a
 ramp of 8.5° in its eastern. Its height, 2.6 m, and the shape of the
@@ -241,6 +256,8 @@ Values and their sources are listed in the
 [^chacha]: Bastante, José M.; Sieczkowska, Dominika; Deza, Alexander (2020). "Investigaciones en el monumento arqueológico Chachabamba". In Astete and Bastante (eds.), vol. II, pp. 289–304, Fig. 2.
 [^choq]: Bastante, José M. et al. (2020), on Choquesuysuy. In Astete and Bastante (eds.), vol. II, pp. 269–287, Fig. 2.
 [^fejoscq]: Fejos (1944), pp. 41–49.
+[^river]: Bastante, Sieczkowska and Deza (2020), pp. 289, 297.
+[^river4]: Bastante, José M.; Fernández, Alicia; Astete, Fernando (2020), on the outlying structures. In Astete and Bastante (eds.), vol. II, pp. 254–264, Figs. 29, 30, 36.
 [^fejosr]: Fejos (1944), pp. 53–55, Fig. 15.
 [^fejoss]: Fejos (1944), pp. 29–33, Fig. 9, Pls. 15–20.
 [^fejosw]: Fejos (1944), pp. 49–51, Fig. 13.

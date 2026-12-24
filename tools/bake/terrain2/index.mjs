@@ -309,7 +309,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   });
   for (const o of open) for (let a = -o.r; a <= o.r; a += 8) for (let b = -o.r; b <= o.r; b += 8) idx.add(o.x + a, o.z + b, [o.x, o.z, o.r, ...(o.key ?? [])]);
   // (The cliff is part of the ground, whose own key is the 30 m grid's: its lift and faces every 2 m.)
-  for (const c of roads.crags ?? []) for (let { x0, x1, z0, z1 } = c.box, x = Math.floor(x0 / 8) * 8; x < x1; x += 8) for (let z = Math.floor(z0 / 8) * 8; z < z1; z += 8) {
+  for (const c of roads.crags ?? []) for (const box of c.boxes ?? [c.box]) for (let { x0, x1, z0, z1 } = box, x = Math.floor(x0 / 8) * 8; x < x1; x += 8) for (let z = Math.floor(z0 / 8) * 8; z < z1; z += 8) {
     const at = [1, 3, 5, 7].flatMap((a) => [1, 3, 5, 7].flatMap((b) => [Math.round(100 * c.lift(x + a, z + b)), Math.round(100 * c.face(x + a, z + b)), Math.round(100 * (c.green?.(x + a, z + b) ?? 0))]));
     if (at.some(Boolean)) idx.add(x + 4, z + 4, at);
   }
@@ -399,7 +399,7 @@ export function terrain2Parts({ llaqta, roads, detail: D, forest, keys = {}, cac
   ], F);
   // Vegetation: cleared along the roads' tread and verge.
   const roadReach = Math.max(...plan.roads.map((r) => r.hw)) + values(ROADS).verge;
-  const roadClear = (x, z) => Math.min(roadDist(x, z) - roadReach, ...(roads.masses ?? []).map((m) => Math.hypot(x - m.x, z - m.z) - m.r));
+  const roadClear = (x, z) => Math.min(roadDist(x, z) - roadReach, roads.river ? roads.river.clear(x, z) : Infinity, ...(roads.masses ?? []).map((m) => Math.hypot(x - m.x, z - m.z) - m.r));
   const vTiles = vegetationLayer({ t, TB, inHole, HB, worksDist: llaqta.worksDist, roadClear, distanceGrid, store, buildLayer, tilesOf,
     regions: { near2: inDetailOrRoad, all }, local: (r, margin) => idx.local(r.x0 - margin, r.x1 + margin, r.z0 - margin, r.z1 + margin), cacheDir });
   const count = (tl) => Object.values(tl).reduce((s, l) => s + l.length, 0);

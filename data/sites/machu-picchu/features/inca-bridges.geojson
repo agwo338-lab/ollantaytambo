@@ -1,0 +1,81 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Bridges of the river roads below Machu Picchu",
+  "source": "outworks2020",
+  "ref": "See each feature",
+  "method": "Ends set across the channel of the model's river (tools/bake/river.mjs) by hand",
+  "georeference": {
+   "transform": "none",
+   "note": "Lines run from abutment to abutment."
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5084947,
+      -13.1864222
+     ],
+     [
+      -72.5085906,
+      -13.1860822
+     ]
+    ]
+   },
+   "properties": {
+    "id": "bridge-km-104",
+    "kind": "path",
+    "article": "inca-trail",
+    "label": "Inca bridge at Km 104",
+    "evidence": "inferred",
+    "source": "bastanteFernandez2020",
+    "ref": "p. 289 and Tomo II pp. 254–264: a bridge at Km 104 joined Chachabamba to the road of the right bank; nothing of it remains, and it probably stood where the footbridge is now (OpenStreetMap way 768776919). Cables of plaited fibre, their height and the abutments inferred",
+    "attributes": {
+     "structure": "bridge",
+     "bridge": "suspension",
+     "rise": [
+      3.4,
+      3.4
+     ]
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -72.5357025,
+      -13.1623849
+     ],
+     [
+      -72.5359369,
+      -13.1626526
+     ]
+    ]
+   },
+   "properties": {
+    "id": "bridge-km-111",
+    "kind": "path",
+    "article": "inca-trail",
+    "label": "Inca bridge below the eastern terraces (Km 111.5)",
+    "evidence": "sourced",
+    "source": "outworks2020",
+    "ref": "pp. 254–264, Fig. 29: \"Aguas Calientes I\", about 1.2 km below Aguas Calientes; an abutment of worked blocks and its ramp remain. The bridges here were rather plain, of timbers and ropes; the span's form is inferred, its place from the survey map",
+    "attributes": {
+     "structure": "bridge",
+     "bridge": "suspension",
+     "rise": [
+      3.6,
+      3.6
+     ]
+    }
+   }
+  }
+ ]
+}

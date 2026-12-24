@@ -69,6 +69,8 @@ const list = lines.map(({ p, n }) => {
   for (let t = 0; t < 12; t++) q = q.map((v, i) => (i && i < q.length - 1 ? [0, 1].map((c) => (q[i - 1][c] + 2 * v[c] + q[i + 1][c]) / 4) : v));
   return { use: Math.round(n), points: thin(q, 0.12).map((v) => v.map((c) => +c.toFixed(2))) };
 }).sort((a, c) => c.use - a.use);
+// From the head of the road of the river (road andenes-orientales, tools/bake/parts/inca-roads.mjs) over the open hillside to the lanes: outside the walk.
+list.push({ use: 40, points: [[182.1, 24.6], [176, 27.5], [168, 34], [160, 40.5], [152, 44.5], [145.2, 44]] });
 const len = (l) => l.points.slice(1).reduce((s, v, i) => s + Math.hypot(v[0] - l.points[i][0], v[1] - l.points[i][1]), 0);
 const m = (f) => Math.round(list.filter(f).reduce((s, l) => s + len(l), 0));
 console.log(`${doors.length} doorways; ${list.length} lines, ${m(() => true)} m: ${m((l) => l.use >= 60)} m of main ways (60 and more), ${m((l) => l.use >= 15 && l.use < 60)} m of lanes, ${m((l) => l.use < 15)} m of paths`);

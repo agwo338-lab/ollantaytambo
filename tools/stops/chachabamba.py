@@ -205,5 +205,5 @@ rocks = [
 site.write(OUT, dict(id='chachabamba', name='Chachabamba', frame='machu-picchu', origin=dict(lat=-13.186398, lon=-72.510323, bearing=0, datum=DATUM),
     about='Shrine and station on the valley floor, on the left bank of the Urubamba: a carved granite boulder with a small building on it, two plazas with a double gabled building between them, and fourteen baths at the four corners, fed from a round cistern. Written by tools/stops/chachabamba.py.',
     inUse='May 1520: in use (Late Horizon; two building phases; Bastante et al.).'), water=water, rocks=rocks,
-    ends=[dict(road='chachabamba', at=list(L(R[0])[0]), y=ROAD)],
+    ends=[dict(road='chachabamba', at=list(L(R[0])[0]), y=ROAD), dict(road='chachabamba-bridge', at=[38, -33.4], y=ROAD)],
     open_too=[[-23, -60, 10], [-22, -46, 8], [-9, -47, 11], [6, -47, 11], [20, -44, 9], [-36, -30, 7], [-35, -8, 8], [40, -20, 7]])

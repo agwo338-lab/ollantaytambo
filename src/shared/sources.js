@@ -287,6 +287,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Reinhard, Johan (2020). "Machu Picchu: el centro sagrado". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 289–311 (from Reinhard 1991, *Machu Picchu: The Sacred Center*).',
   },
+  outworks2020: {
+    kind: 'work',
+    cite: 'Astete, Fernando; Bastante, José M. (eds.) (2020). *Machupicchu. Investigaciones interdisciplinarias*, vol. II. Lima: Ministerio de Cultura (sector list of the 2017 season, p. 238; the road and its posts, pp. 164 and 261); and openly licensed photographs of Intipunku and the Inca Bridge by Mx. Granger (CC0), Steve Fung (CC BY-SA 4.0), bobistraveling, Pavel Špindler (CC BY 3.0), MacJewell, beggs, kanjiroushi, pellaea (CC BY 2.0) and Bruno Girin (CC BY-SA 2.0).',
+  },
+  bastanteFernandez2020: {
+    kind: 'work',
+    cite: 'Bastante, José M.; Fernández Flórez, Alicia (2020). "Avances de las investigaciones interdisciplinarias en Machupicchu". In Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I. Lima: Ministerio de Cultura, pp. 269–288.',
+  },
   osmWikiRetainingWall: {
     kind: 'work',
     cite: 'OpenStreetMap Wiki, "Tag:barrier=retaining_wall", read 2026-12-10: "Lower side is right (direction of OSM way)". https://wiki.openstreetmap.org/wiki/Tag:barrier%3Dretaining_wall',
