@@ -128,8 +128,9 @@ Plaza, and the table from `#bench`.
    stretch, the Inca road between (then E follows it to Cusco too), and a look at the frame's x scale that far east.
    With it, leave the parameters of sites outside a region out of its hash (`regionFiles` in `tools/bake/cache.mjs`): a new Cusco parameter now
    rebakes the corridor (two minutes, the same bytes).
-   The owner's next theme goes with it: **common people** (villages, farmsteads, country roads, bridges); a research run was started on
-   24 December, to be merged as `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md`.
+   The owner's next theme goes with it: **common people** (villages, farmsteads, country roads, bridges); the research is
+   `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md` (rules for a patchwork in its section 9, open questions RU1 to RU10). First
+   patch proposed: Simapuqio-Muyupata, Markaqocha and Pumamarka round Ollantaytambo, where their ground is already in the model.
 6. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
 

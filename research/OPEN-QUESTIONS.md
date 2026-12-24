@@ -225,6 +225,21 @@ history), **dropped**.
 | M68 | Whether Ollantaytambo households held painted ware (Llanos 1936; Bray 2003a, Latin American Antiquity 14, counts) | painted-wares 1 | open | Model: share by rank, 0.5 / 0.25 / 0.05 (choice) |
 | M69 | Hung seed maize (*huayunca*): González Holguín 1608 and Santo Tomás 1560 entries need a clean transcription; no Inca-period testimony found | painted-wares 3 | open | Not modelled |
 
+## Common people of the country
+
+| ID | Question | Raised in | State | Notes |
+|---|---|---|---|---|
+| RU1 | Inca-period village positions and sizes in the Yucay, Maras and Chinchero country, from the survey volumes (Bauer 2004; Covey 2014; Kosiba 2010), none obtained | common-people-of-the-valley-and-cusco | open |  |
+| RU2 | Qhataqasapatallaqta: house plans, sizes, floors and finds (Arnold and Gonzales Corrales 2025) | common-people-of-the-valley-and-cusco | open | Open access, but its repository closed in June 2026 |
+| RU3 | Raqaraqayniyoq: use of the long buildings; whether the 47 visible enclosures and the 39 buildings of another account are one village | common-people-of-the-valley-and-cusco | open |  |
+| RU4 | Round or rectangular houses for the retainers round Ollantaytambo: date of Simapuqio's round ones | common-people-of-the-valley-and-cusco | open | See M64 |
+| RU5 | Positions of the fourteen workers' villages round Cusco (Farrington 2013, ch. 10) | common-people-of-the-valley-and-cusco | open |  |
+| RU6 | Where the resettled Chachapoya, Cañari and Colla of Yucay lived, village by village (Villanueva 1970; Covey and Amado 2008) | common-people-of-the-valley-and-cusco | open |  |
+| RU7 | The line of the road from Cusco by Chinchero and Urquillos to the valley, and its descent | common-people-of-the-valley-and-cusco | open | No surveyed line found; needed for the valley on to Cusco |
+| RU8 | Commoners' yards, corrals, middens, threshing floors and herders' houses, with measurements | common-people-of-the-valley-and-cusco | open | No measured example found |
+| RU9 | Licence of the Ministry of Culture's road layer (`PQN_CAM_2022v2`) | common-people-of-the-valley-and-cusco | open | None stated: cited, geometry not committed |
+| RU10 | Inca bridges at Pachar, Urubamba, Yucay, Calca, Huayllabamba and Pisac | common-people-of-the-valley-and-cusco | open | No evidence found in this run |
+
 ## Sun and sky
 
 | ID | Question | Raised in | State | Notes |

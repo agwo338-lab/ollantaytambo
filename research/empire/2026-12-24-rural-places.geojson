@@ -1,0 +1,526 @@
+{
+ "type": "FeatureCollection",
+ "note": "Coordinates: OpenStreetMap contributors (ODbL 1.0) and Wikidata (CC0); elevations SRTM.",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.9893,
+     -13.5343
+    ]
+   },
+   "properties": {
+    "name": "Qhataqasapatallaqta",
+    "kind": "planned village with storehouses (Cusco suburbs)",
+    "size": "65 structures, about 20 ha (second-hand)",
+    "elevation": 3572,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca (Late Horizon) to Conquest",
+    "source": "Arnold and Gonzales Corrales 2025 (summaries only); Farrington 2013, Cusco: Urbanism and Archaeology, ch. 10 (abstract and contents only); OpenStreetMap w430265535",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.9441,
+     -13.5443
+    ]
+   },
+   "properties": {
+    "name": "Qotakalli",
+    "kind": "planned village (workers or mitmaq)",
+    "size": "about 82 rectangular enclosures, 110 structures, one main and four side streets",
+    "elevation": 3338,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca; earlier occupation",
+    "source": "Mincetur inventory 12766; Farrington 2013, Cusco: Urbanism and Archaeology, ch. 10 (abstract and contents only); OpenStreetMap n1728424737",
+    "coordinate_quality": "OSM node of the named site (import of a site list; medium, unchecked)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.8779,
+     -13.5295
+    ]
+   },
+   "properties": {
+    "name": "Raqaraqayniyoq",
+    "kind": "planned village, farm workers",
+    "size": "47 enclosures visible (2019 thesis); 39 buildings (other account)",
+    "elevation": 3492,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca, over Killke and Lucre",
+    "source": "UNSAAC thesis on Chimaraqay and Raqaraqayniyoq; OpenStreetMap w585566208",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.8754,
+     -13.533
+    ]
+   },
+   "properties": {
+    "name": "Chimaraqay",
+    "kind": "small village",
+    "size": "17 enclosures visible",
+    "elevation": 3413,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca, over Killke and Lucre",
+    "source": "UNSAAC thesis; OpenStreetMap w585570521",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.9525,
+     -13.5402
+    ]
+   },
+   "properties": {
+    "name": "Wimpillay",
+    "kind": "valley-floor village",
+    "size": null,
+    "elevation": 3350,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "long occupation including Inca (not verified this run)",
+    "source": "OpenStreetMap w447913434",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.9852,
+     -13.5151
+    ]
+   },
+   "properties": {
+    "name": "Carmenca (Santa Ana)",
+    "kind": "suburb village on the Chinchaysuyu road",
+    "size": null,
+    "elevation": 3474,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca and colonial",
+    "source": "Garcilaso, Comentarios reales VII.8; Rowe 1946 p.229",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.9742,
+     -13.5152
+    ]
+   },
+   "properties": {
+    "name": "Tococachi (San Blas)",
+    "kind": "suburb village",
+    "size": "\"very large\" quarter",
+    "elevation": 3429,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca and colonial",
+    "source": "Garcilaso, Comentarios reales VII.8; Rowe 1946 p.229",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.98,
+     -13.5131
+    ]
+   },
+   "properties": {
+    "name": "Collcampata (San Cristobal)",
+    "kind": "suburb village",
+    "size": null,
+    "elevation": 3476,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca and colonial",
+    "source": "Garcilaso, Comentarios reales VII.8; Rowe 1946 p.229",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.991,
+     -13.5137
+    ]
+   },
+   "properties": {
+    "name": "Pichu",
+    "kind": "outlying village",
+    "size": null,
+    "elevation": 3571,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "reported for 1560",
+    "source": "Garcilaso, Comentarios reales VII.8",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.206,
+     -13.2219
+    ]
+   },
+   "properties": {
+    "name": "Markaqocha",
+    "kind": "ridge-top village of local herder-farmers",
+    "size": "LIP round and D-shaped house groups, three Inca buildings",
+    "elevation": 3377,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "LIP through Inca; radiocarbon and excavation",
+    "source": "Hunter 2021 ch. 4; OpenStreetMap n1728416164",
+    "coordinate_quality": "OSM node of the named site (import of a site list; medium, unchecked)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2831,
+     -13.2592
+    ]
+   },
+   "properties": {
+    "name": "Simapuqio-Muyupata",
+    "kind": "yanakuna hamlet with terraces (LIP or Inca round houses above)",
+    "size": "over 70 round houses 3-3.5 m (sector A); a few Inca buildings (sector B)",
+    "elevation": 3016,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca, excavated, radiocarbon",
+    "source": "Hunter 2021 ch. 3; OpenStreetMap n1728416262 (identity of Muyopata node is an inference)",
+    "coordinate_quality": "OSM node of like name (low-medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.3008,
+     -13.2653
+    ]
+   },
+   "properties": {
+    "name": "Llactallactayoc",
+    "kind": "village of small unshaped-stone buildings",
+    "size": "40-60 structures (Protzen)",
+    "elevation": 3502,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "LIP, Inca use uncertain",
+    "source": "Hunter 2021 p.111 citing Protzen; OpenStreetMap n1728416116",
+    "coordinate_quality": "OSM node of the named site (import of a site list; medium, unchecked)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2492,
+     -13.3487
+    ]
+   },
+   "properties": {
+    "name": "Wat'a",
+    "kind": "large hill town, later Inca shrine precinct",
+    "size": null,
+    "elevation": 3829,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "pre-Inca, rebuilt under Inca",
+    "source": "Kosiba 2010 (second-hand); Covey et al. 2025; OpenStreetMap w1181162810",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2287,
+     -13.2307
+    ]
+   },
+   "properties": {
+    "name": "Pumamarka",
+    "kind": "walled village and storehouses, Patacancha valley",
+    "size": null,
+    "elevation": 3407,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "LIP and Inca",
+    "source": "Protzen (second-hand); OpenStreetMap w382872978",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2226,
+     -13.2765
+    ]
+   },
+   "properties": {
+    "name": "Pachar",
+    "kind": "tampu and village at the river junction",
+    "size": "hall about 25 x 25 m",
+    "elevation": 2908,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca",
+    "source": "Protzen ch.1 (earlier run); OpenStreetMap n1728416304",
+    "coordinate_quality": "OSM node of the named site (import of a site list; medium, unchecked)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.1504,
+     -13.3462
+    ]
+   },
+   "properties": {
+    "name": "Cheqoq",
+    "kind": "estate settlement of yanakuna: storehouses and potters",
+    "size": null,
+    "elevation": 3456,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca, excavated",
+    "source": "Quave et al. 2013, 2019 (second-hand); OpenStreetMap w1021655101",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.0636,
+     -13.364
+    ]
+   },
+   "properties": {
+    "name": "Machuqolqa",
+    "kind": "small dispersed village turned storage centre",
+    "size": null,
+    "elevation": 3841,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "1300-1400 seasonal, houses and storehouses 15th c. on",
+    "source": "Delgado et al. 2024, Bol. Arqueologia PUCP 202401.003 (abstract); OpenStreetMap w770641293",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.0082,
+     -13.4217
+    ]
+   },
+   "properties": {
+    "name": "Umasbamba",
+    "kind": "ayllu village on the Chinchero-Cusco road",
+    "size": null,
+    "elevation": 3734,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "colonial ayllu; Inca sites near",
+    "source": "Alcina Franch 1970 p.114",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.0848,
+     -13.3211
+    ]
+   },
+   "properties": {
+    "name": "Yucay",
+    "kind": "royal estate core with retainer villages",
+    "size": "about 2000 permanent yanakuna on the estate",
+    "elevation": 2859,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca (Huayna Capac) documents",
+    "source": "Villanueva 1970 via Protzen; Covey 2009 via Hunter",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.0651,
+     -13.3383
+    ]
+   },
+   "properties": {
+    "name": "Huayllabamba",
+    "kind": "estate village",
+    "size": null,
+    "elevation": 2868,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "colonial documents, Inca estate",
+    "source": "Yucay valley documents (second-hand)",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.0475,
+     -13.3372
+    ]
+   },
+   "properties": {
+    "name": "Urquillos",
+    "kind": "estate village, road down from Chinchero",
+    "size": null,
+    "elevation": 2904,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "colonial documents, Inca estate",
+    "source": "Heffernan 1989 citing Villanueva 1970; Squier",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.1863,
+     -13.2763
+    ]
+   },
+   "properties": {
+    "name": "Yanahuara",
+    "kind": "estate village; tombs at local villages near",
+    "size": null,
+    "elevation": 2905,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca and colonial",
+    "source": "Earle 2025 (San Isidro tombs)",
+    "coordinate_quality": "OSM node of the modern village or quarter; stands for a colonial or reported settlement, Inca position within a few hundred metres at best (low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.9068,
+     -13.2366
+    ]
+   },
+   "properties": {
+    "name": "Ankasmarka",
+    "kind": "highland village of round houses and storehouses above Calca",
+    "size": "hundreds of circular structures (popular account)",
+    "elevation": 4006,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "LIP with early Inca pottery (AD 1256-1417 uncalibrated)",
+    "source": "Kendall 1985 via Covey et al. 2025; Earle 2025; OpenStreetMap w1073061515",
+    "coordinate_quality": "OSM feature on the named site (volunteer mapped; medium)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.9176,
+     -13.4057
+    ]
+   },
+   "properties": {
+    "name": "Qhapaqkancha",
+    "kind": "ridge-top village at about 4000 m",
+    "size": "over 4 ha of semicircular houses; about 20 small sites below",
+    "elevation": 4025,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "LIP; early Inca buildings beside",
+    "source": "Bauer and Covey 2002 p.856; Wikidata Q21044307",
+    "coordinate_quality": "Wikidata point (medium-low)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.8106,
+     -13.3981
+    ]
+   },
+   "properties": {
+    "name": "Pukara Pantillijlla",
+    "kind": "ridge-top town of the Cuyo, mostly left",
+    "size": "over 10 ha",
+    "elevation": 3920,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "LIP; main occupation over before imperial times",
+    "source": "Bauer and Covey 2002 p.857; OpenStreetMap n1728424722",
+    "coordinate_quality": "OSM node of the named site (import of a site list; medium, unchecked)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.2568,
+     -13.4641
+    ]
+   },
+   "properties": {
+    "name": "Tambokancha (Tumibamba)",
+    "kind": "royal country house by the royal road (not a village)",
+    "size": "part of about 20 ha with the Xaquixaguana tampu",
+    "elevation": 3374,
+    "elevation_from": "SRTM 30 m at the point",
+    "dating": "Inca (Topa Inca)",
+    "source": "Covey et al. 2025; Farrington and Zapata 2003 (cited there); Wikidata Q7129078",
+    "coordinate_quality": "Wikidata point (medium)"
+   }
+  }
+ ]
+}

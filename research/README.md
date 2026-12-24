@@ -41,6 +41,7 @@ corrects or replaces in part.
 | 2026-12-23 | [choqesuysuy](empire/2026-12-23-choqesuysuy.md) | Choqesuysuy: the published survey traced, Fejos's description, fit to the ground, what the model infers | current | |
 | 2026-12-23 | [trail-stops](empire/2026-12-23-trail-stops.md) | The Inca sites along the roads from Ollantaytambo to Machu Picchu: positions, what stood at each, plans for a builder (`data/regions/urubamba/stops/`), build order, photographs | current | |
 | 2026-12-24 | [river-roads-and-bridges](empire/2026-12-24-river-roads-and-bridges.md) | The river roads below Machu Picchu for building: right bank from the bridge at Km 104 to that at Km 111.5, road 4 up to Andenes Orientales I, left bank past Choqesuysuy; the river's level in the elevation model | current | extends urubamba-inca-roads, trail-stops |
+| 2026-12-24 | [common-people-of-the-valley-and-cusco](empire/2026-12-24-common-people-of-the-valley-and-cusco.md) | Commoners between Machu Picchu and Cusco: villages, hamlets and planned villages, 26 places with a position ([geojson](empire/2026-12-24-rural-places.geojson), OSM and Wikidata, quality graded), measured houses, roads, bridges, rules for a patchwork | current | extends yanakuna-quarters, urubamba-inca-roads |
 
 ### Ollantaytambo
 
