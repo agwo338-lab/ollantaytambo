@@ -21,6 +21,44 @@ export const CU_SAQSAYWAMAN = {
     thick: p('Terrace walls of the hill: thickness at the head', 1.0, 'm', 'choice', null, ''),
     lean: p('Terrace walls of the hill: lean of the faces', 0.08, '', 'choice', null, ''),
     stone: p('Terrace walls of the hill: height of a course', 0.55, 'm', 'inferred', 'marBeltran2014', 'Polygonal limestone, smaller than the zigzag walls\'.'),
+    outer: p('Terrace walls of Suchuna, the basin and the spurs: height of a course', 0.95, 'm', 'choice', null, 'Larger than on the hill, to keep the many walls light.'),
+    far: p('Terrace walls on the slope below the hill: height of a course', 1.0, 'm', 'choice', null, 'Drawn by rule; larger stones than on the hill keep the many walls light.'),
+  },
+  qolqampata: {
+    stone: p('Qolqampata: albedo of the terrace walls', [0.19, 0.158, 0.132], '', 'choice', null, 'Grey to reddish-brown blocks in photographs, redder than the limestone of the hill; no measurement was found.'),
+    niche: {
+      width: p('Qolqampata: niches: width at the sill, at the lintel', [0.92, 0.76], 'm', 'inferred', 'commonsColcampata', 'By eye from photographs, against the 4.9 m of the wall.'),
+      height: p('Qolqampata: height of the niches', 2.05, 'm', 'inferred', 'commonsColcampata', 'By eye from photographs.'),
+      sill: p('Qolqampata: height of the niches\' sill over the ledge', 0.45, 'm', 'inferred', 'commonsColcampata', ''),
+      depth: p('Qolqampata: depth of the niches', 0.55, 'm', 'choice', null, 'Markham gives two and a half inches; the photographs show a deeper recess.'),
+      frame: p('Qolqampata: width of the dressed blocks beside each niche', 0.45, 'm', 'inferred', 'commonsColcampata', ''),
+    },
+    door: {
+      width: p('Qolqampata: doorway in the niched wall: width at the sill, at the lintel', [1.0, 0.84], 'm', 'inferred', 'commonsColcampata', 'The third opening from the west leads to a steep narrow stair (Markham 1912).'),
+      height: p('Qolqampata: height of the doorway', 2.35, 'm', 'inferred', 'commonsColcampata', ''),
+    },
+    way: {
+      steps: p('Way up from Qolqampata: width of its flights of steps', 1.4, 'm', 'choice', null, ''),
+      stair: p('Way up from Qolqampata: tread and riser', [0.34, 0.24], 'm', 'choice', null, ''),
+    },
+    stook: {
+      apart: p('Terraces: distance between stooks of maize stalks', 6.5, 'm', 'choice', null, ''),
+      share: p('Terraces: share of the places for a stook that hold one', 0.62, '', 'choice', null, 'Part of the harvest is already carried off.'),
+      height: p('Terraces: height of a stook', 1.7, 'm', 'choice', null, ''),
+      foot: p('Terraces: width of a stook at the foot', 1.35, 'm', 'choice', null, ''),
+    },
+  },
+  basin: {
+    water: p('Round basin behind Suchuna: level of the water', 3589.98, 'm', 'choice', null, 'Most writers read it as a reservoir; no level is recorded. The floor lies at 3,590.05 m in the survey, silted.'),
+    depth: p('Round basin behind Suchuna: depth of the water', 0.5, 'm', 'choice', null, 'Cut below the surveyed floor.'),
+    shore: p('Round basin behind Suchuna: width of the dry strip along the wall', 1.6, 'm', 'choice', null, ''),
+    colour: p('Round basin behind Suchuna: albedo of the water and the silt under it', [0.038, 0.044, 0.036], '', 'choice', null, ''),
+    niche: p('Round basin behind Suchuna: niches: width at the sill, at the lintel, height, sill over the floor, depth', [0.8, 0.66, 1.25, 0.4, 0.45], 'm', 'choice', null, 'Niches are reported mainly on the south side; neither their number nor their size.'),
+    apart: p('Round basin behind Suchuna: distance between niches', 5.2, 'm', 'choice', null, ''),
+  },
+  seat: {
+    wide: p('Carved seats of Suchuna: width of the seat', 1.7, 'm', 'choice', null, '"Broad seats, rising one above the other in front and laterally, like a stairway" (Squier 1877), without measures.'),
+    step: p('Carved seats of Suchuna: tread and rise of the steps round it', [0.55, 0.36], 'm', 'choice', null, ''),
   },
   gate: {
     height: p('Gates: clear height', 2.5, 'm', 'inferred', 'garcilaso1609', 'Three gates are named; one stone closed each. The one rebuilt gate at the second wall stands about this high.'),
@@ -33,6 +71,7 @@ export const CU_SAQSAYWAMAN = {
     tower: {
       thick: p('Towers: thickness of the outer walls', 1.4, 'm', 'inferred', 'marBeltran2014', 'Structural walls about 1.5 m.'),
       lean: p('Towers: lean of the walls\' faces', 0.04, '', 'choice', null, ''),
+      course: p('Round tower: height of a course', 0.42, 'm', 'choice', null, ''),
       parapet: p('Towers: parapet round each step', 0.7, 'm', 'choice', null, ''),
       pitch: p('Towers: pitch of the uppermost roof', 52, '°', 'choice', null, ''),
       windowsBelow: p('Towers: windows in the lowest body', false, '', 'choice', null, 'Stores with one door (Mar and Beltrán-Caballero); the windows above it.'),
@@ -51,6 +90,6 @@ export const CU_SAQSAYWAMAN = {
   stone: p('Albedo of the limestone, dry and weathered', [0.205, 0.198, 0.178], '', 'choice', null, 'Local limestone, "blue" to Squier, dark grey to the site\'s conservators, paler where fresh; no measurement was found. In 1520 the walls were a few decades old, without the crusts of today.'),
   tone: p('Range of brightness from stone to stone', [0.8, 1.14], '', 'choice', null, ''),
   plaza: p('Packed earth of the ceremonial plaza and the courts: share of bare soil', 0.75, '', 'choice', null, ''),
-  rock: p('Albedo of Suchuna\'s bare rock', [0.2, 0.192, 0.172], '', 'choice', null, 'Diorite (the site\'s master plan); no measurement was found.'),
+  rock: p('Albedo of Suchuna\'s bare rock', [0.125, 0.117, 0.102], '', 'choice', null, 'Diorite (the site\'s master plan), dark and weathered brown-grey in photographs; no measurement was found.'),
   worn: p('Trodden ground on the esplanade and the terraces: share of bare soil', [0.35, 0.2], '', 'choice', null, 'The esplanade held assemblies and the works; grass between.'),
 };

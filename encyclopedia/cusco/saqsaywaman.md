@@ -52,9 +52,33 @@ report stores of weapons, clothing and valuables on the hill.[^mar]
 
 The esplanade before the walls, Chuquipampa, is level ground about 90 m
 wide. Beyond it rises Suchuna, or the Rodadero, a dome of diorite with smooth parallel
-grooves, carved seats and terraces of fitted masonry.[^plan] North of
-it lies a round walled basin, which the management plan of the park
-interprets as a reservoir.[^plan]
+grooves, carved seats and terraces of fitted masonry.[^plan] Squier described
+"a series of broad seats, rising one above the other in front and laterally,
+like a stairway" on its summit.[^squier] The terraces on the side towards the
+fortress were faced with large cut stones, many of which had been rolled down to the city by
+his time.[^squier]
+
+North of the rock lies a round walled basin. In the laser survey its floor is flat and
+90 to 95 m across, and its wall stands 1.6 to 2.5 m above the
+floor.[^abate] The management plan of the park interprets it as a
+reservoir.[^plan] No measured account of its niches, outlets or water
+level has been found.
+
+## The slope and Qolqampata
+
+Terraces surrounded the hill and descended to Qolqampata, the uppermost
+quarter of the city; most of them are now under soil, trees and the
+road.[^mar] Squier followed a zigzag road up the front of the hill from
+Qolqampata, in places by stone steps.[^squier]
+
+Qolqampata was the first field dedicated to the Sun, worked only by Incas of royal
+blood, who sang as they broke the ground.[^garcilasofield] Its front wall was
+67.7 m long and 4.9 m high, with eight openings at equal distances, seven
+of them blind niches and the third from the west a doorway to a
+stair.[^markham] Behind it stood a building of fine coursed ashlar, of which Clements
+Markham saw a wall 12.2 m long with one window, and behind that three more
+terraces.[^markham] Garcilaso saw a great hall here, the smallest of the
+four that he knew in Cusco.[^garcilaso]
 
 ## In the model
 
@@ -68,8 +92,22 @@ blocks. The parapets, 1.4 to 2 m, lie between the figures of Garcilaso and Squie
 The buildings on the summit stand on foundations read from the survey. The use of each follows
 Mar and Beltrán-Caballero; their heights, thatched roofs, doors and windows
 are inferred or chosen. Muyuqmarka is shown in four stepped bodies, after
-Sancho. The city below is a stand-in: its plaza, its rivers and the bearing of its
-streets are the real ones, and the single halls are not.
+Sancho.
+
+Suchuna and its terrace walls follow the survey. The size of the seats is
+a choice, and grooves finer than the half-metre grid of the ground are not
+shown. The basin has the surveyed outline; its niches and its shallow water
+are inferred or chosen. The terraces between the summit and Qolqampata are drawn along the contours of the slope,
+as an inference from the reports of terraces there. Qolqampata's niched wall has Markham's
+measurements; the heights of the other walls, the extent of the palace and
+the place of the hall are inferred or chosen. The maize is shown cut and
+standing in stooks. Garcilaso places the harvest of this field in March, Bernabé Cobo the
+gathering of the maize in May.[^garcilasofield][^cobo]
+
+The city below is a stand-in: its plaza, its rivers and the bearing of its
+streets are the real ones, and the single halls are not. The outlying
+districts stand roughly where Garcilaso's list and today's street names
+put them.
 
 ## References
 
@@ -77,6 +115,9 @@ streets are the real ones, and the single halls are not.
 [^cieza]: Cieza de León, Pedro (1553). *Crónica del Perú*, second part, on the building of the fortress.
 [^squier]: Squier, Ephraim George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper, pp. 468–477. https://archive.org/details/peruincidentsoft00squ
 [^garcilaso]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon, book VII, chapters 27–29.
+[^garcilasofield]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon, book II, chapter 22, and book V, chapter 2.
+[^markham]: Markham, Clements R. (1912). *The Incas of Peru*. London: Smith, Elder & Co., chapter 18. https://en.wikisource.org/wiki/The_Incas_of_Peru/Chapter_18
+[^cobo]: Cobo, Bernabé (1653). *Historia del Nuevo Mundo*, book 13, chapter 27.
 [^sancho]: Sancho de la Hoz, Pedro (1534). *Relación*. Madrid 1962, pp. 89–91, quoted in Mar and Beltrán-Caballero 2014.
 [^plan]: Ministerio de Cultura, Dirección Desconcentrada de Cultura Cusco. *Plan Maestro del Parque Arqueológico Nacional de Saqsaywaman*.
 [^abate]: Abate, Nicodemo (2026). *NCN OPUS 24 project, no. 577798. The Origins of the Inca Capital: LiDAR derivates*. Zenodo, CC BY 4.0. https://doi.org/10.5281/zenodo.18920925

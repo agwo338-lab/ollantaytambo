@@ -213,7 +213,8 @@ layout.
   committed as ground grids (`tools/saqsaywaman/`, `tools/bake/survey.mjs`; data and recipe in
   `data/sites/cusco/README.md`). Its zigzag walls are laid stone by stone along the surveyed lines
   (`tools/bake/megalith.mjs`, `parts/saqsaywaman.mjs`), its towers and halls stand on the surveyed foundations
-  (`plan/hilltop.json`, `parts/saqsaywaman-hilltop.mjs`), and the city below is a stand-in to be replaced
+  (`plan/hilltop.json`, `parts/saqsaywaman-hilltop.mjs`), Qolqampata and the way up are drawn by plan
+  (`plan/qolqampata.json`, `parts/qolqampata.mjs`; stones, niches and steps by `tools/bake/dry-stone.mjs`), and the city below is a stand-in to be replaced
   (`parts/cusco-distant.mjs`). Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
 - `TERRAIN_DEFAULT` (`src/shared/config.js`) is the terrain the viewer, the
   bake and CI use where a site has v2: one line switches all three;

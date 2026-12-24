@@ -18,12 +18,13 @@ import sys
 import zlib
 
 import numpy as np
+import shapely
 from scipy import ndimage as nd
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 from shapely.geometry import LineString
 
-from sketch import GATES, LINES, MODERN, WORKS
+from sketch import GATES, LINES, MODERN, NORTH, QOCHA, QOCHA_NE, QOCHA_NW, QOCHA_REST, ROCK, SLOPE, TREES, WORKS
 from survey import R, load, scan, scene
 
 OUT = 'data/sites/cusco/'
@@ -84,6 +85,11 @@ def store(name, h, step, x0, y0, note):
     print(name, h.shape, f'{len(zlib.compress(planes, 9)) / 1e6:.2f} MB')
 
 
+def within(ring, X, Y):
+    from matplotlib.path import Path
+    return Path(ring).contains_points(np.c_[X.ravel(), Y.ravel()]).reshape(X.shape)
+
+
 # --- The whole scan as ground, 1 m --------------------------------------------
 K = 6
 CACHE = 'data/raw/cusco/lidar/metres.npy'  # 1 m percentiles of the scan, the slow step
@@ -101,8 +107,16 @@ rough = nd.uniform_filter(np.minimum(np.maximum(spread - slope * S * 1.3, 0), 1.
 j, i = np.mgrid[0:mid.shape[0], 0:mid.shape[1]]
 X, Y = (i + .5) * S, (j + .5) * S
 # (the walls themselves differ as much: there only the trees behind the third wall's east end)
-works = (X > WORKS[0]) & (Y > WORKS[1]) & (((X < 638) & (Y < 724) & (Y < 648 + 0.6 * np.maximum(X - 376, 0))) | ((X < 724) & (Y < 618)) | ((X < 798) & (Y < 605)))
-rough = nd.binary_dilation(rough, iterations=2) & ~works & seen
+works = (X > 372) & (Y > 536) & (((X < 638) & (Y < 724) & (Y < 648 + 0.6 * np.maximum(X - 376, 0))) | ((X < 724) & (Y < 618)) | ((X < 798) & (Y < 605)))
+rocks = np.zeros(X.shape, bool)
+for q in ROCK:
+    rocks |= within(q, X, Y)
+beside = np.zeros(X.shape, bool)  # within 3 m of a wall the survey's own heights stand
+for l in LINES:
+    if l.get('clean'):
+        beside |= shapely.distance(LineString(l['points']), shapely.points(X, Y)) < 3
+beside &= high - low < 6
+rough = nd.binary_dilation(rough, iterations=2) & ~works & ~rocks & ~beside & seen
 # Under them the lowest metre within 6 m, against the lie of the land.
 lay = nd.gaussian_filter(np.where(seen, low, np.nanmedian(low)), 6)
 rel = np.where(seen, low - lay, 99)
@@ -162,12 +176,15 @@ def cut(P):
             if 0 <= jj < ny - 1: cut_y[jj, ii] = True
 
 
-def level(P, d):
+def level(P, d, src=None):
     """Median height of the ground d metres inside (outside if negative) each side of the line."""
     out = []
     for a, b in zip(np.array(P[:-1], float), np.array(P[1:], float)):
         u = (b - a) / np.hypot(*(b - a)); n = np.array([-u[1], u[0]])
         t = np.linspace(.15, .85, 15)[:, None]; q = a + (b - a) * t + n * d
+        if src is not None:
+            out.append(float(np.nanmedian(nd.map_coordinates(src, [(q[:, 1] - gy[0]) / H, (q[:, 0] - gx[0]) / H], order=1, mode='nearest'))))
+            continue
         out.append(float(np.nanmedian(raw[np.clip((q[:, 1] / R).astype(int), 0, raw.shape[0] - 1), np.clip((q[:, 0] / R).astype(int), 0, raw.shape[1] - 1)])))
     return np.array(out)
 
@@ -177,22 +194,27 @@ for l in LINES:
     P, T = l['points'], l['thick']
     hole |= near(P, 1.3, T + 1.6)
     cut(inward(P, T * 0.45))
-    foot, held = level(P, -1.2), level(P, T + 1.4)
+    foot, held = (level(P, -1.2, w), level(P, T + 1.4, w)) if l.get('clean') else (level(P, -1.2), level(P, T + 1.4))
     L = np.hypot(*np.diff(np.array(P), axis=0).T)
     # The ground held reads high or low where rubble or a fallen side lies on it: the middle of three.
     m = np.median(np.stack([np.r_[held[:1], held[:-1]], held, np.r_[held[1:], held[-1:]]]), 0)
     corner = lambda v: np.r_[v[0], (v[:-1] * L[1:] + v[1:] * L[:-1]) / (L[:-1] + L[1:]), v[-1]]
     xs, zs = scene(*np.array(P).T)
-    walls.append({'id': l['id'], **({'tier': l['tier']} if 'tier' in l else {}), 'thick': T,
+    walls.append({'id': l['id'], **{k: l[k] for k in ('tier', 'niches') if l.get(k)}, 'thick': T,
                   'points': [[round(float(a), 2), round(float(b), 2)] for a, b in zip(xs, zs)],
                   'foot': [round(float(v), 2) for v in np.r_[foot[0], np.minimum(foot[:-1], foot[1:]), foot[-1]]],
                   'held': [round(float(v), 2) for v in corner(m)]})
 for bx0, by0, bx1, by1 in MODERN:
     hole |= (GX > bx0) & (GX < bx1) & (GY > by0) & (GY < by1)
+for tx, ty, tr in TREES:
+    hole |= np.hypot(GX - tx, GY - ty) < tr
 # Loose stones and hollows a few metres wide on open ground.
 flat = np.where(hole, np.nan, w)
 med = nd.median_filter(np.where(np.isfinite(flat), flat, w), 15)
-hole |= nd.binary_dilation((np.abs(w - med) > 0.18) & ~hole, iterations=2) & (nd.gaussian_gradient_magnitude(med, 3) / H < 0.35)
+bare = np.zeros(w.shape, bool)
+for q in ROCK:
+    bare |= within(q, GX, GY)
+hole |= ~bare & nd.binary_dilation((np.abs(w - med) > 0.18) & ~hole, iterations=2) & (nd.gaussian_gradient_magnitude(med, 3) / H < 0.35)
 print('works: refilled', round(hole.mean(), 2))
 g2 = fill(w, hole, cut_x, cut_y)
 # Evenness of worked ground: the scan's and the turf's grain off, not across a wall.
@@ -204,14 +226,65 @@ for _ in range(6):
         b = np.s_[:, 1:] if ax else np.s_[1:, :]
         f = (~cc).astype(float)
         s[a] += g2[b] * f; n[a] += f; s[b] += g2[a] * f; n[b] += f
-    g2 = s / n
+    g2 = np.where(bare, g2, s / n)  # (the rock keeps its grooves)
+# Under the trees the lowest points still differ by a bush: evened over some metres, off the walls.
+line = np.zeros(w.shape, bool)
+for l in LINES:
+    for (ax, ay), (bx, by) in zip(l['points'][:-1], l['points'][1:]):
+        t = np.linspace(0, 1, int(np.hypot(bx - ax, by - ay) / H) + 2)
+        i, j = np.searchsorted(gx, ax + (bx - ax) * t), np.searchsorted(gy, ay + (by - ay) * t)
+        ok = (i < nx) & (j < ny); line[j[ok], i[ok]] = True
+off = np.clip((nd.distance_transform_edt(~line) * H - 2.5) / 6, 0, 1)
+soft = nd.gaussian_filter(nd.binary_dilation(tree, iterations=8).astype(float), 6) * off
+g2 = g2 + (nd.gaussian_filter(g2, 14) - g2) * soft
+
+# On the spur bushes stand at the walls' ends: nothing narrower than 5 m keeps its height there.
+flat = nd.grey_opening(g2, size=(11, 11)); spur = np.clip((GY - 760) / 20, 0, 1) * np.clip((GX - 640) / 15, 0, 1)
+g2 = g2 + (np.minimum(g2, flat + 0.2) - g2) * spur
+
+# --- The foot of the spur: level fields on walls along the slope's contours -----
+import contourpy
+RISE = 3.2
+smooth = nd.gaussian_filter(nd.map_coordinates(nd.gaussian_filter(np.where(np.isfinite(g1), g1, np.nanmedian(g1)), 3), [(GY / S) - .5, (GX / S) - .5], order=1, mode='nearest'), 18)
+zone = within(SLOPE, GX, GY)
+k = np.floor(smooth / RISE)
+rest = smooth / RISE - k
+inner = np.clip(nd.distance_transform_edt(zone) * H / 5, 0, 1)
+g2 = np.where(zone, g2 + (k * RISE + 0.14 * RISE * rest + 0.3 * RISE - g2) * inner, g2)
+ring = shapely.Polygon(SLOPE).buffer(-3)
+for lv in np.arange(np.ceil(smooth[zone].min() / RISE) * RISE, smooth[zone].max(), RISE):
+    for c in contourpy.contour_generator(gx, gy, smooth).lines(float(lv)):
+        for part in shapely.get_parts(LineString(c).intersection(ring)):
+            P = np.array(part.simplify(0.35).coords)
+            if part.length < 12:
+                continue
+            q = (P[0] + P[1]) / 2; u = (P[1] - P[0]) / np.hypot(*(P[1] - P[0])); n = np.array([-u[1], u[0]])
+            val = lambda t: nd.map_coordinates(smooth, [[(t[1] - gy[0]) / H], [(t[0] - gx[0]) / H]], order=1)[0]
+            if val(q + n) < val(q - n):
+                P = P[::-1]
+            xs, zs = scene(*P.T)
+            walls.append({'id': f"slope-{round(lv)}-{len(walls)}", 'thick': 1.2, 'inferred': True, 'points': [[round(float(a), 2), round(float(b), 2)] for a, b in zip(xs, zs)],
+                          'foot': [round(float(lv - 0.56 * RISE), 2)] * len(P), 'held': [round(float(lv + 0.3 * RISE), 2)] * len(P)})
+# The round basin closed where its wall is lost: from its floor to the ground 3 m behind.
+mid = np.mean(QOCHA + QOCHA_NW, axis=0)
+for i, P in enumerate(QOCHA_REST):
+    P = np.array(P); out = P + (P - mid) / np.hypot(*(P - mid).T)[:, None] * 3
+    behind = nd.map_coordinates(g2, [(out[:, 1] - gy[0]) / H, (out[:, 0] - gx[0]) / H], order=1)
+    xs, zs = scene(*P.T); floor = min(q for w in walls if w['id'] == 'qocha-1' for q in w['foot'])
+    walls.append({'id': f'qocha-rest-{i + 1}', 'thick': 1.2, 'inferred': True, 'points': [[round(float(a), 2), round(float(b), 2)] for a, b in zip(xs, zs)],
+                  'foot': [round(float(floor), 2)] * len(P), 'held': [round(float(max(b, floor + 0.9)), 2) for b in behind]})
+    print(walls[-1]['id'], walls[-1]['held'])
+print('walls', len(walls), 'm', round(sum(np.hypot(*np.diff(np.array(q['points']), axis=0).T).sum() for q in walls)))
 store('survey', np.where(seen, g1, np.nan), S, S / 2, S / 2, 'Bare ground of the whole scan')
 store('works', g2, H, float(gx[0]), float(gy[0]), 'Ground of the walls and the hilltop, stepping inside each wall')
 gates = []
 for t, a, b, wd in GATES:
     x, z = scene(a, b)
     gates.append({'wall': f'zigzag-{t}', 'at': [round(float(x), 2), round(float(z), 2)], 'width': wd})
-json.dump({'id': 'saqsaywaman', 'source': 'abate2026', 'credit': CREDIT, 'walls': walls, 'gates': gates}, open(f'{OUT}plan/saqsaywaman.json', 'w'), indent=0)
+ringed = lambda q: [[round(float(a), 1), round(float(b), 1)] for a, b in zip(*scene(*np.array(q).T))]
+areas = {'rock': [ringed(q) for q in ROCK], 'basin': ringed(QOCHA + QOCHA_REST[0][1:2] + QOCHA_NE + QOCHA_REST[1][1:-1] + QOCHA_NW + QOCHA_REST[2][1:2]),
+         'fields': [ringed(SLOPE), ringed(NORTH['spur-2'] + NORTH['spur-3'][::-1]), ringed(NORTH['spur-1'] + NORTH['spur-2'][8:1:-1]), ringed(NORTH['south-6'][:3] + NORTH['south-5'][1::-1])]}
+json.dump({'id': 'saqsaywaman', 'source': 'abate2026', 'credit': CREDIT, 'walls': walls, 'gates': gates, 'areas': areas}, open(f'{OUT}plan/saqsaywaman.json', 'w'), indent=0)
 if len(sys.argv) > 1:
     from PIL import Image
     def shade(h, s):

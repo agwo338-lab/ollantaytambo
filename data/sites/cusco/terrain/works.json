@@ -1,12 +1,12 @@
 {
- "width": 906,
- "height": 392,
+ "width": 1031,
+ "height": 1474,
  "step": 0.47915942999999994,
  "origin": [
   372.06729739499997,
-  535.9398224549999
+  261.86062849499996
  ],
- "base": 3532.0,
+ "base": 3460.0,
  "datum": "EGM2008",
  "frame": "the scan's own metres (tools/saqsaywaman/survey.py: scene())",
  "note": "Ground of the walls and the hilltop, stepping inside each wall",

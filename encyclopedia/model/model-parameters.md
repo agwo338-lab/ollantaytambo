@@ -857,6 +857,30 @@ surface reflectances in red, green and blue.
 | Terrace walls of the hill: thickness at the head | 1 m | Modelling choice |  |
 | Terrace walls of the hill: lean of the faces | 0.08 | Modelling choice |  |
 | Terrace walls of the hill: height of a course | 0.55 m | Inferred[^marBeltran2014] | Polygonal limestone, smaller than the zigzag walls'. |
+| Terrace walls of Suchuna, the basin and the spurs: height of a course | 0.95 m | Modelling choice | Larger than on the hill, to keep the many walls light. |
+| Terrace walls on the slope below the hill: height of a course | 1 m | Modelling choice | Drawn by rule; larger stones than on the hill keep the many walls light. |
+| Qolqampata: albedo of the terrace walls | (0.19, 0.158, 0.132) | Modelling choice | Grey to reddish-brown blocks in photographs, redder than the limestone of the hill; no measurement was found. |
+| Qolqampata: niches: width at the sill, at the lintel | (0.92, 0.76) m | Inferred[^commonsColcampata] | By eye from photographs, against the 4.9 m of the wall. |
+| Qolqampata: height of the niches | 2.05 m | Inferred[^commonsColcampata] | By eye from photographs. |
+| Qolqampata: height of the niches' sill over the ledge | 0.45 m | Inferred[^commonsColcampata] |  |
+| Qolqampata: depth of the niches | 0.55 m | Modelling choice | Markham gives two and a half inches; the photographs show a deeper recess. |
+| Qolqampata: width of the dressed blocks beside each niche | 0.45 m | Inferred[^commonsColcampata] |  |
+| Qolqampata: doorway in the niched wall: width at the sill, at the lintel | (1, 0.84) m | Inferred[^commonsColcampata] | The third opening from the west leads to a steep narrow stair (Markham 1912). |
+| Qolqampata: height of the doorway | 2.35 m | Inferred[^commonsColcampata] |  |
+| Way up from Qolqampata: width of its flights of steps | 1.4 m | Modelling choice |  |
+| Way up from Qolqampata: tread and riser | (0.34, 0.24) m | Modelling choice |  |
+| Terraces: distance between stooks of maize stalks | 6.5 m | Modelling choice |  |
+| Terraces: share of the places for a stook that hold one | 0.62 | Modelling choice | Part of the harvest is already carried off. |
+| Terraces: height of a stook | 1.7 m | Modelling choice |  |
+| Terraces: width of a stook at the foot | 1.35 m | Modelling choice |  |
+| Round basin behind Suchuna: level of the water | 3589.98 m | Modelling choice | Most writers read it as a reservoir; no level is recorded. The floor lies at 3,590.05 m in the survey, silted. |
+| Round basin behind Suchuna: depth of the water | 0.5 m | Modelling choice | Cut below the surveyed floor. |
+| Round basin behind Suchuna: width of the dry strip along the wall | 1.6 m | Modelling choice |  |
+| Round basin behind Suchuna: albedo of the water and the silt under it | (0.038, 0.044, 0.036) | Modelling choice |  |
+| Round basin behind Suchuna: niches: width at the sill, at the lintel, height, sill over the floor, depth | (0.8, 0.66, 1.25, 0.4, 0.45) m | Modelling choice | Niches are reported mainly on the south side; neither their number nor their size. |
+| Round basin behind Suchuna: distance between niches | 5.2 m | Modelling choice |  |
+| Carved seats of Suchuna: width of the seat | 1.7 m | Modelling choice | "Broad seats, rising one above the other in front and laterally, like a stairway" (Squier 1877), without measures. |
+| Carved seats of Suchuna: tread and rise of the steps round it | (0.55, 0.36) m | Modelling choice |  |
 | Gates: clear height | 2.5 m | Inferred[^garcilaso1609] | Three gates are named; one stone closed each. The one rebuilt gate at the second wall stands about this high. |
 | Gates: height of the lintel stone, its bearing on each side | (0.75, 0.5) m | Inferred[^marBeltran2014] | Single stones; where a gate had none in place, inferred from the others. |
 | Gates: tread and riser of the stair behind | (0.42, 0.26) m | Modelling choice | The way behind each gate is a sunken ramp in the survey. |
@@ -864,6 +888,7 @@ surface reflectances in red, green and blue.
 | Hilltop buildings: albedo of the clay plaster inside | (0.42, 0.33, 0.21) | Modelling choice | As at Machu Picchu. |
 | Towers: thickness of the outer walls | 1.4 m | Inferred[^marBeltran2014] | Structural walls about 1.5 m. |
 | Towers: lean of the walls' faces | 0.04 | Modelling choice |  |
+| Round tower: height of a course | 0.42 m | Modelling choice |  |
 | Towers: parapet round each step | 0.7 m | Modelling choice |  |
 | Towers: pitch of the uppermost roof | 52° | Modelling choice |  |
 | Towers: windows in the lowest body | false | Modelling choice | Stores with one door (Mar and Beltrán-Caballero); the windows above it. |
@@ -876,20 +901,23 @@ surface reflectances in red, green and blue.
 | Albedo of the limestone, dry and weathered | (0.205, 0.198, 0.178) | Modelling choice | Local limestone, "blue" to Squier, dark grey to the site's conservators, paler where fresh; no measurement was found. In 1520 the walls were a few decades old, without the crusts of today. |
 | Range of brightness from stone to stone | (0.8, 1.14) | Modelling choice |  |
 | Packed earth of the ceremonial plaza and the courts: share of bare soil | 0.75 | Modelling choice |  |
-| Albedo of Suchuna's bare rock | (0.2, 0.192, 0.172) | Modelling choice | Diorite (the site's master plan); no measurement was found. |
+| Albedo of Suchuna's bare rock | (0.125, 0.117, 0.102) | Modelling choice | Diorite (the site's master plan), dark and weathered brown-grey in photographs; no measurement was found. |
 | Trodden ground on the esplanade and the terraces: share of bare soil | (0.35, 0.2) | Modelling choice | The esplanade held assemblies and the works; grass between. |
 
 ## The city of Cusco from afar
 
 | Parameter | Value | Basis | Notes |
 |---|---|---|---|
-| Outline of the built-up core, scene coordinates | (-330, -330); (-60, -430); (180, -300); (420, 20); (560, 250); (660, 700); (650, 850); (520, 640); (330, 400); (100, 170); (-60, 210); (-240, 100); (-360, -80) m | Modelling choice | Between the Saphi and the Tullumayu, from the foot of Saqsaywaman to their confluence at Pumaqchupan, and the houses west of Kusipata. The districts round it, which chroniclers describe apart from the city, are left out. |
+| Outline of the built-up core, scene coordinates | (-330, -330); (-60, -430); (180, -300); (420, 20); (560, 250); (660, 700); (650, 850); (520, 640); (330, 400); (100, 170); (-60, 210); (-240, 100); (-360, -80) m | Modelling choice | Between the Saphi and the Tullumayu, from the foot of Saqsaywaman to their confluence at Pumaqchupan, and the houses west of Kusipata. |
 | Bearing of the streets, clockwise from east | 45.6° | Inferred[^osm] | Calle Loreto (Inti K'ijllu), whose two walls are Inca, runs from the plaza towards Qorikancha. |
 | The double plaza: its middle (Plaza de Armas), scene coordinates | (-16, 0) m | Inferred[^osm] |  |
 | The double plaza: open ground from its middle, along the streets' axis and across | (-95, 95, -85, 215) m | Modelling choice | Haukaypata and, over the Saphi, Kusipata. |
 | Blocks: along and across the streets' axis, lane included | (48, 40) m | Modelling choice |  |
 | Width of the lanes between blocks | 4.5 m | Modelling choice |  |
 | Pitch of the thatched roofs | 46° | Modelling choice |  |
+| Greatest fall of the ground under one hall | 5 m | Modelling choice |  |
+| Districts round the city: name, centre in scene coordinates, reach | (Kantutpata, 150, -480, 90); (Toqokachi, 390, -205, 120); (Munaysenqa, 640, -40, 100); (Rimaqpampa, 590, 440, 70); (Pumaqchupan, 760, 960, 110); (Qayaukachi, -290, 730, 150); (Chakillchaka, -600, 560, 130); (Pikchu, -860, 250, 140); (Killipata, -650, -20, 120); (Karmenka, -725, -470, 140); (Wakapunku, -450, -310, 70) m | Inferred[^garcilaso1609] | Garcilaso (VII, 8) lists the districts round the city in this order, beginning at Qolqampata; their places here follow today's names (San Blas, Limacpampa, Belén, Santa Ana) and are good to some hundreds of metres. Their reach is a choice. |
+| Districts: distance between households | 33 m | Modelling choice |  |
 | Steepest ground with a block on it | 0.42 | Modelling choice |  |
 | Albedo of the walls | (0.27, 0.22, 0.165) | Modelling choice | Between dressed stone and clay plaster. |
 
@@ -1307,6 +1335,7 @@ surface reflectances in red, green and blue.
 [^commonsMasonry]: Openly licensed photographs of the masonry of Machu Picchu on Wikimedia Commons (research/machu-picchu/2026-12-16-photo-sources.md, ids UT2, ET2, GH2, SR3, IH2, TS1, TW2, MG1–MG3): terraces (bobistraveling, 2014, CC BY 2.0), Guardhouse and its terraces (RG72, 2014, CC BY-SA 4.0), Intihuatana hill (pululante, 2013, CC BY 2.0), Torreón and Royal Residence (Laslovarga, 2017, CC BY-SA 4.0), main gate (Codas, 2025, CC BY-SA 4.0; McKay Savage, 2012, CC BY 2.0). Looked at, not reproduced: the stone maps are drawn by the project's own code. Sizes were read by eye against people in the pictures, and the photographs show the restored ruin.
 [^abate2026]: Abate, Nicodemo (2026). *NCN OPUS 24 project, no. 577798. The Origins of the Inca Capital: LiDAR derivates*. Zenodo, doi:10.5281/zenodo.18920925. CC BY 4.0. Elevation model of Saqsaywaman at 16 cm; trees, houses and shelters taken out for the model.
 [^marBeltran2014]: Mar, Ricardo and J. Alejandro Beltrán-Caballero (2014). El conjunto arquitectónico de Saqsaywaman (Cusco, Perú): una aproximación a su arquitectura. *Revista Española de Antropología Americana* 44(1), 9–38, doi:10.5209/rev_REAA.2014.v44.n1.47633.
+[^commonsColcampata]: Photographs "Qolqampata 01" to "04" and "N° 346. Cúzco. Palacio de Manco Cápac", Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:Colcampata. Used as visual reference only.
 [^sancho1534]: Sancho de la Hoz, Pedro (1534). *Relación para S. M. de lo sucedido en la conquista y pacificación de estas provincias de la Nueva Castilla*. Madrid 1962, pp. 89–91; quoted from Mar and Beltrán-Caballero 2014.
 [^fejos1944]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund. The roads of the Machu Picchu estate, pp. 54–57.
 [^quispecusi2025]: Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura (excavated sections of the Vitkus to Machupicchu road).

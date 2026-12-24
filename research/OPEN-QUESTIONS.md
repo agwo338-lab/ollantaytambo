@@ -495,9 +495,16 @@ history), **dropped**.
 | CU22 | Reflectance of Ayabacas limestone and Rumiqolqa andesite | saqsaywaman-building-facts 5 | modelled | Choices: 0.20 and 0.186 |
 | CU23 | Pizarro's Spanish on the towers; the sense of *cubo* | saqsaywaman-building-facts 6 | open |  |
 | CU24 | Sizes of the gates and lintels of the zigzag walls; fifteen doorways or eleven | saqsaywaman-building-facts 7 | modelled | Eleven openings read in the survey, 2.5 m high; Mar and Beltrán-Caballero count fifteen |
-| CU25 | Qocha: diameter, date, outlet, excavation | saqsaywaman-building-facts 8 | modelled | Shown as ground only, as surveyed |
+| CU25 | Qocha: diameter, date, outlet, excavation | saqsaywaman-building-facts 8 | modelled | Outline and floor from the survey (90 to 95 m across); date, outlet and excavation unknown, see CU32 |
 | CU26 | Where the water of the summit came from | saqsaywaman-building-facts 9 | open |  |
 | CU27 | Storehouses on the hill: number and place | saqsaywaman-building-facts 10 | open |  |
+| CU28 | Do the eight openings cover the whole of Qolqampata's niched wall, and what are their sizes | qolqampata-suchuna-qocha 1 | modelled | Eight, after Markham 1912 and a photograph; a tour operator says eleven |
+| CU29 | Heights of Qolqampata's two front walls and its rear terraces (Valencia Zegarra 1984) | qolqampata-suchuna-qocha 2 | modelled | Niched wall 4.9 m; the others inferred |
+| CU30 | Place and bearing of the palace fragment at Qolqampata | qolqampata-suchuna-qocha 3 | modelled | Its place on the terrace is a choice |
+| CU31 | Number and size of the steps of the seats on Suchuna | qolqampata-suchuna-qocha 4 | modelled | Five tiers, a choice |
+| CU32 | Qocha: number of niches, paving, outlet, original floor | qolqampata-suchuna-qocha 5 | modelled | 22 niches; count and water level are choices |
+| CU33 | How much of Qolqampata's niched wall and doorway is restored | qolqampata-suchuna-qocha 6 | open |  |
+| CU34 | Molina: the month of the Sausero harvest, and whether he mentions Qolqampata in May | qolqampata-suchuna-qocha 7 | open |  |
 
 ## Roads
 

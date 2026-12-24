@@ -71,15 +71,16 @@ Plaza, and the table from `#bench`.
   stair falls and climbs on the model's coarse face (R21).
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
-- Saqsaywaman: the city below is a stand-in without outskirts, on a plain that reads as bare; the round tower's wall
-  shows no stones (the ashlar pattern lies on flat faces only); the zigzag stones carry no drains or bosses; Suchuna's grooves and seats are finer than its ground grid;
-  Qocha is ground only (CU18 to CU27).
+- Cusco: the city below is a stand-in (735 plain halls, 452 houses in the outlying districts) without fields between them;
+  the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
+  water level and outlet are guesses by rule (CU32); two banks between the terraces of the slope are bare earth; Qolqampata's front
+  looks south and is in shade at nine (CU18 to CU34).
 
 ## Ready to build
 
-0. **Cusco** (24 December): Saqsaywaman is built (`data/sites/cusco/README.md`; bake one minute). Next, in this order: Suchuna's
-   carvings and terraces and the Qocha (from the survey), the terraces from the hill down to Qolqampata, then Qorikancha and the
-   streets to the plaza, after better sources (CU9 to CU17). The plans of Mar, Matos and Beltrán-Caballero are not openly
+0. **Cusco** (24 December): Saqsaywaman, Suchuna, the round basin, the slope and Qolqampata are built (`data/sites/cusco/README.md`;
+   bake three minutes). Next: Qorikancha and the streets to the plaza, after better sources (CU9 to CU17).
+   Single stones are laid by `tools/bake/dry-stone.mjs` (walls, niches, flights of steps). The plans of Mar, Matos and Beltrán-Caballero are not openly
    licensed: cite their reading, do not trace them; for the city centre, ask them for permission.
 
 1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):

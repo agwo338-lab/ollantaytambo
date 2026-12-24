@@ -193,7 +193,13 @@ export function wallTop({ id, points, foot, head, lean = 0.12, thick }) {
       const e = 0.04 * rnd(`${id}|${i}|${a}|${b}`), q = [P(a / n, b / across), P((a + 1) / n, b / across), P((a + 1) / n, (b + 1) / across), P(a / n, (b + 1) / across)];
       const m = [0, 1, 2].map((k) => (q[0][k] + q[1][k] + q[2][k] + q[3][k]) / 4), pos = [...q.flat(), ...q.flatMap((p) => [lerp(p[0], m[0], 0.12), p[1] + e, lerp(p[2], m[2], 0.12)])];
       const idx = [4, 7, 6, 4, 6, 5]; for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; idx.push(k, 4 + k, 4 + j, k, 4 + j, j); }
-      out.push({ pos, nor: Array.from({ length: 8 }, () => [0, 1, 0]).flat(), idx, tone: rnd(`${id}|t|${i}|${a}|${b}`), size: 1 });
+      const nor = Array.from({ length: 8 }, () => [0, 1, 0]).flat();
+      if (!b) { // its front edge, so that nobody looks through under it from below
+        const o = pos.length / 3, [p0, p1] = [q[0], q[1]], l = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) || 1, f = [(p1[2] - p0[2]) / l, 0, -(p1[0] - p0[0]) / l];
+        for (const [p, d] of [[p0, 0], [p1, 0], [p1, 0.35], [p0, 0.35]]) { pos.push(p[0], p[1] - d, p[2]); nor.push(...f); }
+        idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      }
+      out.push({ pos, nor, idx, tone: rnd(`${id}|t|${i}|${a}|${b}`), size: 1 });
     }
   }
   return out;

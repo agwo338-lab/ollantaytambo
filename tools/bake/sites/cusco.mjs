@@ -4,12 +4,13 @@
 
 import { configureTerrain, terrainImages, terrainParts } from '../parts/terrain.mjs';
 import { outside, PLAN, saqsaywamanParts, surveyedGround, surveyedHeights, toScene } from '../parts/saqsaywaman.mjs';
+import { aroundQolqampata } from '../parts/qolqampata.mjs';
 import { distantCity } from '../parts/cusco-distant.mjs';
 import { vegetationPart } from '../parts/vegetation.mjs';
 
 /** Where no tree or shrub stands: the esplanade, the walls and the hill behind them, Suchuna's works. */
 function kept() {
-  const boxes = [[372, 440, 806, 712], [400, 262, 700, 520]].map(([a, b, c, d]) => { const p = toScene(a, b), q = toScene(c, d); return { x0: p[0], x1: q[0], z0: p[1], z1: q[1] }; });
+  const boxes = [[372, 440, 806, 712], [400, 262, 815, 540], [660, 700, 870, 965], [690, 950, 960, 1190]].map(([a, b, c, d]) => { const p = toScene(a, b), q = toScene(c, d); return { x0: p[0], x1: q[0], z0: p[1], z1: q[1] }; });
   return (x, z) => boxes.some((b) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1);
 }
 
@@ -24,8 +25,8 @@ export function siteParts({ LOD }) {
     parts: [
       ...terrain.map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, group: 'terrain', lod: p.name === 'terrain-near' ? LOD.ground : LOD.ground,
         block: p.name === 'terrain-near' ? { size: 1000, far: 1500, error: 1, lod: [{ far: 4000, error: 3 }] } : { size: 4000, far: 3000, error: 2.5, lod: [{ far: 7000, error: 5 }] } })),
-      ...saqsa.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-      ...distantCity().map((p) => ({ ...p, group: 'town', lod: LOD.town })),
+      ...saqsa.parts.map((p) => ({ tile: 50, lod: LOD.town, ...p, group: 'town' })),
+      ...distantCity(aroundQolqampata).map((p) => ({ ...p, group: 'town', lod: LOD.town })),
       { ...vegetationPart(), group: 'vegetation', block: { size: 2000, far: 2000, error: 1.5 }, lod: LOD.vegetation },
     ],
     spawn: { x, z, yaw: Math.atan2(-(ax - x), -(az - z)) },

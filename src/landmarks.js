@@ -40,6 +40,8 @@ const LANDMARKS = {
     { name: 'Zigzag walls', lat: -13.50835, lon: -71.98224, rank: 0, near: 60, lift: 14 },
     { name: 'Muyuqmarka', lat: -13.50905, lon: -71.98283, rank: 1, near: 30, lift: 12 },
     { name: 'Suchuna', lat: -13.50707, lon: -71.98231, rank: 1, near: 60, lift: 14 },
+    { name: 'Qocha', lat: -13.50600, lon: -71.98133, rank: 1, near: 50, lift: 10 },
+    { name: 'Qolqampata', lat: -13.5132, lon: -71.9796, rank: 1, near: 50, lift: 14 },
   ],
   'machu-picchu': [
     { name: 'Huayna Picchu', guide: true, lat: -13.15666, lon: -72.54599, rank: 0, near: 60, lift: 25 }, // OSM node 1696000048, WD Q845427

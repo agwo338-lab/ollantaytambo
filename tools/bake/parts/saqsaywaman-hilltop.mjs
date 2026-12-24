@@ -10,6 +10,7 @@ import { CU_SAQSAYWAMAN, TOWN, values } from '../../../src/shared/params/index.j
 import { hipRoof } from '../town/thatch.mjs';
 import { addBuilding, Collector, roofLook, SCENE_FRAME } from './town.mjs';
 import { collector } from './temple.mjs';
+import { mason } from '../dry-stone.mjs';
 
 const P = values(CU_SAQSAYWAMAN).hilltop, { thatch: [CORD, THATCH] } = values(TOWN).albedo, ROOF = values(TOWN).roof;
 const RAD = Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t;
@@ -37,7 +38,7 @@ function panel(out, { at, y0, y1, win = null, inside }) {
 
 /** A tower of stepped bodies: `ring(d, y)`: the outer line `d` m inside the first body's as [{ p, n }], per corner segment pairs. */
 function tower(t, C, X, turn) {
-  const { stones, roofs } = C, key = E(t.id, t.label, 'inferred', t.ref, { pattern: 'ashlar' }), floorKey = E(`${t.id}-terrace`, 'Flat roof of the tower\'s step', 'choice', 'Flat roofs as terraces, after the second of Mar and Beltrán-Caballero\'s alternatives', { pattern: 'pecked' });
+  const { stones, roofs } = C, key = E(t.id, t.label, 'inferred', t.ref, { pattern: 'ashlar' }), stone = { ...key, key: `${key.key}-stone`, pattern: 'pecked' }, floorKey = E(`${t.id}-terrace`, 'Flat roof of the tower\'s step', 'choice', 'Flat roofs as terraces, after the second of Mar and Beltrán-Caballero\'s alternatives', { pattern: 'pecked' });
   const thick = P.tower.thick, lean = P.tower.lean, colour = P.andesite, round = !!t.round;
   const centre = round ? X(...t.round) : null, base = 3500 + t.floor;
   const [cu, su] = [Math.cos(turn), Math.sin(turn)];
@@ -58,25 +59,32 @@ function tower(t, C, X, turn) {
     const doorAt = S.map((s, i) => [(s.na[0] + s.nb[0]) * doorDir[0] + (s.na[1] + s.nb[1]) * doorDir[1], i, s]);
     const best = Math.max(...doorAt.map((q) => q[0])), same = doorAt.filter((q) => q[0] > best - 1e-3), door = same[same.length >> 1][1];
     const face = { pos: [], nor: [], idx: [] }, inner = { pos: [], nor: [], idx: [] }, trim = { pos: [], nor: [], idx: [] };
+    const holes = [];
     S.forEach((s, i) => {
       const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), isDoor = i === door;
       const win = isDoor ? { sill: y + 0.02, height: Math.min(2.2, height - 0.7), half: 0.55 / L } : (i - door + 400) % 2 === 0 && !(b === 0 && !P.tower.windowsBelow) ? { sill: y + P.window.sill, height: Math.min(P.window.height, height - P.window.sill - 0.6), half: P.window.width / 2 / L } : null;
       const outer = (f, yy) => { const n = [lerp(s.na[0], s.nb[0], f), lerp(s.na[1], s.nb[1], f)], o = off(s, f), l = Math.hypot(...n) || 1, d = lean * (yy - y0); return { p: [lerp(s.a[0], s.b[0], f) - o[0] * d, yy, lerp(s.a[1], s.b[1], f) - o[1] * d], n: [n[0] / l, 0, n[1] / l] }; };
       const back = (f, yy) => { const n = [lerp(s.na[0], s.nb[0], f), lerp(s.na[1], s.nb[1], f)], o = off(s, f), l = Math.hypot(...n) || 1; return { p: [lerp(s.a[0], s.b[0], f) - o[0] * thick, yy, lerp(s.a[1], s.b[1], f) - o[1] * thick], n: [n[0] / l, 0, n[1] / l] }; };
-      panel(face, { at: outer, y0, y1: head, win, inside: false });
+      if (!round) panel(face, { at: outer, y0, y1: head, win, inside: false });
       panel(inner, { at: back, y0, y1: head, win, inside: true });
-      if (win) { // the reveals: sill, jambs, lintel
+      if (win && round) holes.push({ s: (i + 0.5) * L, width: [win.half * 2 * L, win.half * 1.6 * L], height: win.height, sill: win.sill - y0, frame: isDoor ? 0.3 : 0.34, door: true });
+      if (win && !round) { // the reveals: sill, jambs, lintel
         const { sill, height: h, half } = win, q = [[0.5 - half, sill], [0.5 + half, sill], [0.5 + half * 0.8, sill + h], [0.5 - half * 0.8, sill + h]], mid = [0.5, sill + h / 2];
         for (let k = 0; k < 4; k++) { const [c, d] = [q[k], q[(k + 1) % 4]], v = [outer(...c).p, outer(...d).p, back(...d).p, back(...c).p], m = outer(...mid).p, o = trim.pos.length / 3;
           const u = [0, 1, 2].map((e) => v[1][e] - v[0][e]), w = [0, 1, 2].map((e) => v[3][e] - v[0][e]); let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...n); n = n.map((e) => e / l);
           const flip = n.reduce((a, e, i2) => a + e * (m[i2] - v[0][i2]), 0) < 0; if (flip) n = n.map((e) => -e);
           for (const p of v) { trim.pos.push(...p); trim.nor.push(...n); } trim.idx.push(...(flip ? [o, o + 2, o + 1, o, o + 3, o + 2] : [o, o + 1, o + 2, o, o + 2, o + 3])); } }
       // The head of the wall.
+      if (round) return;
       const o = trim.pos.length / 3, v = [outer(0, head).p, outer(1, head).p, back(1, head).p, back(0, head).p];
       for (const p of v) { trim.pos.push(...p); trim.nor.push(0, 1, 0); }
       trim.idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
     });
-    put(face, colour, key); put(inner, colour.map((v) => v * 0.95), key); put(trim, colour, key);
+    if (round) { // the curved face stone by stone, its courses level
+      const ring = [...S, S[0]].map((q) => ({ p: q.a, foot: y0, held: head }));
+      const m = mason(stones, { colour, tone: [0.9, 1.08], joint: 0.02, swell: 0.02 });
+      m.pierced(`${t.id}|${b}`, ring, { thick, lean, courses: Math.round((head - y0) / P.tower.course), grade: 0.985, breast: 0, bury: 0, back: false, key: stone, even: 1, great: 0.04, aspect: [1.3, 2.2], plain: true, colour }, holes, { colour, key: stone });
+    } else put(face, colour, key); put(inner, colour.map((v) => v * 0.95), key); put(trim, colour, key);
     y += height;
     if (!last) { // the terrace on its walls, seen from above and, through the windows, from below
       const slab = { pos: [], nor: [], idx: [] }, c = round ? centre : X(t.at[0] + (cu * t.size[0] - su * t.size[1]) / 2, t.at[1] + (su * t.size[0] + cu * t.size[1]) / 2), R = outline(size, thick * 0.8), steps = 7;
@@ -100,25 +108,25 @@ function tower(t, C, X, turn) {
   });
 }
 
-/** The hilltop's parts; X: scan metres to scene. */
-export function hilltopParts(X, common) {
+/** The hilltop's parts; X: scan metres to scene. `more`: halls in other frames, [{ X, turn (°), halls }]. */
+export function hilltopParts(X, common, more = []) {
   const turn = HILLTOP.turn * RAD, stones = collector(), roofs = new Collector({ heightAt: () => roofs.level ?? 0 }, () => false, () => Infinity);
-  const C = { stones, roofs }, [cu, su] = [Math.cos(turn), Math.sin(turn)];
+  const C = { stones, roofs };
   for (const t of HILLTOP.towers) tower(t, C, X, turn);
-  for (const h of HILLTOP.halls) {
-    const [lu, lv] = h.size, corner = (u, v) => X(h.at[0] + cu * u - su * v, h.at[1] + su * u + cu * v);
+  for (const { h, X: Xh, a } of [{ X, turn: HILLTOP.turn, halls: HILLTOP.halls }, ...more].flatMap((m) => m.halls.map((h) => ({ h, X: m.X, a: m.turn * RAD })))) {
+    const cu = Math.cos(a), su = Math.sin(a), [lu, lv] = h.size, corner = (u, v) => Xh(h.at[0] + cu * u - su * v, h.at[1] + su * u + cu * v);
     // The building's frame: from o along e, the front `depth` to its right.
     const [o, q, L, depth] = { s: [corner(0, 0), corner(lu, 0), lu, lv], n: [corner(lu, lv), corner(0, lv), lu, lv], w: [corner(lu, 0), corner(lu, lv), lv, lu], e: [corner(0, lv), corner(0, 0), lv, lu] }[h.front];
     const l = Math.hypot(q[0] - o[0], q[1] - o[1]), e = { x: (q[0] - o[0]) / l, z: (q[1] - o[1]) / l }, t = P.hall.thick, run = L - 2 * t, D = P.hall.door;
     const front = Array.from({ length: h.doors }, (_, i) => ({ at: (run * (i + 0.5)) / h.doors, width: D[0], topWidth: D[1], height: D[2], doubleJamb: true }));
     const level = 3500 + h.floor, storey = 4.1;
-    const windows = { front: Array.from({ length: h.windows ?? 0 }, (_, i) => ({ at: (run * (i + 0.5)) / h.windows, bottom: storey + 0.7, width: 0.7, topWidth: 0.56, height: 1.1 })), back: [], ends: [[], []] };
+    const windows = { front: Array.from({ length: h.windows ?? 0 }, (_, i) => ({ at: (run * (i + 0.5)) / h.windows, bottom: h.sill ?? storey + 0.7, width: h.window?.[0] ?? 0.7, topWidth: h.window?.[1] ?? 0.56, height: h.window?.[2] ?? 1.1 })), back: [], ends: [[], []] };
     const walls = E(h.id, h.label, 'inferred', h.ref, { pattern: 'ashlar' }), plaster = E('plaster', 'Clay plaster inside', 'choice', 'As in the houses of Ollantaytambo and Machu Picchu; none is reported here', { source: null });
     const room = (c, n) => { if (Math.abs(n.y) > 0.7 || c.y > h.eave) return null; const x = c.x, z = c.z; return x > t * 0.6 && x < L - t * 0.6 && z > t * 0.6 && z < depth - t * 0.6 && !(x < t + 0.02 && n.x < -0.5) && !(z > depth - t - 0.02 && n.z > 0.5) && !(z < t + 0.02 && n.z < -0.5) && !(x > L - t - 0.02 && n.x > 0.5) ? { entry: plaster, colour: P.plaster } : null; };
     roofs.level = level;
     addBuilding(roofs, SCENE_FRAME, { theta: Math.atan2(-e.z, e.x), x: o[0], z: o[1] }, { L, depth, thickness: t, eave: h.eave, roof: 'hip', pitch: P.hall.pitch * RAD, front, back: { doors: [] },
       fit: { backNiches: h.windows ? 0 : Math.max(1, Math.floor(run / 1.9)), endNiches: [1, 1], windows, legs: false }, use: 'hall', entries: { walls }, zones: { slices: [], classify: room } }, P.andesite, walls, level);
-    for (const [k, p] of (h.piers ?? []).entries()) { const [x, z] = X(...p), g = new THREE.BoxGeometry(1.5, h.eave + 0.6, 3.6, 2, 5, 3); g.rotateY(-turn); g.translate(x, level + (h.eave + 0.6) / 2 - 0.3, z); stones.add(g, P.andesite, { ...walls, key: `${walls.key}-pier${k}` }); }
+    for (const [k, p] of (h.piers ?? []).entries()) { const [x, z] = Xh(...p), g = new THREE.BoxGeometry(1.5, h.eave + 0.6, 3.6, 2, 5, 3); g.rotateY(-turn); g.translate(x, level + (h.eave + 0.6) / 2 - 0.3, z); stones.add(g, P.andesite, { ...walls, key: `${walls.key}-pier${k}` }); }
   }
   const col = (k) => roofs.build(k), parts = [
     { name: 'hilltop-towers', label: 'Towers of Saqsaywaman', ...common, ...stones.build(), surface: 'stone', collide: 'solid', footprint: 0.4, bias: 0.02, sky: 0.5, atlas: { texel: 0.12, k: 2, central: true }, smooth: { radius: 1.6, vertical: 0.4 } },

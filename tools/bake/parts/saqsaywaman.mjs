@@ -1,28 +1,30 @@
 // Saqsaywaman, the hill above Cusco: the ground of its open laser survey, the
 // three zigzag walls and the hill's terrace walls laid stone by stone on the
-// surveyed lines (../megalith.mjs), the gates and their stairs.
+// surveyed lines (../megalith.mjs), the gates and their stairs, the carved rock
+// of Suchuna, the round basin, and the way down to Qolqampata (./qolqampata.mjs).
 // Data: data/sites/cusco/plan/saqsaywaman.json and terrain/{survey,works}.*
 // (tools/saqsaywaman/plan.py); parameters: params/sites/cusco/saqsaywaman.js.
 
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { SITE_DATA } from '../../../src/shared/config.js';
-import { CU_SAQSAYWAMAN, LANDCOVER, values } from '../../../src/shared/params/index.js';
-import { inward, megaliths, wallTop } from '../megalith.mjs';
+import { CU_SAQSAYWAMAN, LANDCOVER, TOWN, values } from '../../../src/shared/params/index.js';
+import { block, mason, placed } from '../dry-stone.mjs';
+import { inRing, ringDistance } from '../features.mjs';
+import { megaliths, wallTop } from '../megalith.mjs';
 import { groundPatch } from '../patch.mjs';
 import { surveyGrid } from '../survey.mjs';
 import { collector } from './temple.mjs';
 import { HILLTOP, hilltopLevel, hilltopParts } from './saqsaywaman-hilltop.mjs';
+import { QOLQAMPATA, qolqampataGround, qolqampataHalls, qolqampataWalls, stooks, wayAt, wayFlights } from './qolqampata.mjs';
 import { loadTerrain } from './terrain.mjs';
-import { roundedBox } from '../temple/stone.mjs';
-
-/** A stone with worn edges about its own middle. */
-function block(w, h, d, r) { const g = roundedBox(w, h, d, r, { step: 0.6 }); g.translate(-w / 2, -h / 2, -d / 2); g.computeVertexNormals(); return g; }
 
 const P = values(CU_SAQSAYWAMAN), Z = P.zigzag, T = P.terrace, G = P.gate, SOIL = values(LANDCOVER).albedo.bareSoil;
 const ARTICLE = 'saqsaywaman';
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+const scale3 = (a, k) => a.map((v) => v * k);
+const nearLine = (a, b, x, z) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (l * l))); return Math.hypot(x - lerp(a[0], b[0], t), z - lerp(a[1], b[1], t)); };
 const mix3 = (a, b, t) => [0, 1, 2].map((k) => lerp(a[k], b[k], t));
 function noise(a, b, seed = 0) {
   const h = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453; return s - Math.floor(s); };
@@ -93,9 +95,19 @@ const E = {
   terrace: entry('terrace-wall', 'Terrace walls of Saqsaywaman', 'measured', 'Lines and levels from the 2024 laser survey; stones drawn by rule', { pattern: 'carved' }),
   top: entry('wall-top', 'Top of the wall', 'inferred', 'Breastwork over the terrace after Garcilaso VII, 28; the survey has its worn remains', { pattern: 'carved' }),
   gate: entry('gate', 'Gate through the zigzag walls', 'inferred', 'The opening is in the survey; lintel, jambs and the stair behind are drawn after Mar and Beltrán-Caballero 2014 and Garcilaso', { kind: 'gate', source: 'marBeltran2014', pattern: 'carved' }),
-  rock: entry('suchuna', 'Suchuna, the grooved rock', 'measured', 'The 2024 laser survey; its slides and carved seats are finer than the grid', { kind: 'rock', pattern: 'outcrop' }),
+  rock: entry('suchuna', 'Suchuna, the grooved rock', 'measured', 'The 2024 laser survey', { kind: 'rock', pattern: 'polished' }),
   ground: entry('ground', 'Ground of Saqsaywaman', 'measured', 'The 2024 laser survey, without trees, roads, stands and shelters', { kind: 'ground', pattern: 'sward' }),
+  slope: entry('slope-wall', 'Terraces on the slope below Saqsaywaman', 'inferred', 'Terraces covered the hill down to Qolqampata (Mar and Beltrán-Caballero 2014); lines drawn by rule along the surveyed slope', { source: 'marBeltran2014', pattern: 'carved' }),
+  basin: entry('basin-wall', 'Wall of the round basin', 'measured', 'Line and level from the 2024 laser survey; niches are reported on the south side, their number and size are a choice', { pattern: 'carved' }),
+  basinRest: entry('basin-wall-rest', 'Wall of the round basin', 'inferred', 'Here the survey shows only a bank of earth; the round is closed with a wall like the one that stands elsewhere', { pattern: 'carved' }),
+  water: entry('basin-water', 'Water in the round basin', 'choice', 'Read as a reservoir by most writers; how high the water stood is not known', { kind: 'water', pattern: 'river', source: null }),
+  silt: entry('basin-floor', 'Floor of the round basin', 'measured', 'About 94 m across in the 2024 laser survey, level to a decimetre', { kind: 'ground', pattern: 'trodden' }),
+  field: entry('fields', 'Terraced fields after the harvest', 'inferred', 'The terraces of Qolqampata bore the Sun\'s maize (Garcilaso V, 2)', { kind: 'field', source: 'garcilaso1609', pattern: 'stubble' }),
+  court: entry('court', 'Courts of Qolqampata', 'choice', 'Packed earth', { kind: 'ground', source: null, pattern: 'trodden' }),
+  way: entry('way', 'Way from Qolqampata up to Saqsaywaman', 'inferred', 'A zigzag road from the terraces of Qolqampata to the headland (Squier 1877); its line is a choice', { kind: 'road', source: 'squier1877', pattern: 'trodden' }),
 };
+const ringOf = (r) => r.map(([x, z]) => ({ x, z }));
+const AREAS = { rock: PLAN.areas.rock.map(ringOf), basin: ringOf(PLAN.areas.basin), fields: PLAN.areas.fields.map(ringOf) };
 
 /** A wall's chains between its gates, with each gate's opening. */
 function chainsOf(w, gates) {
@@ -139,29 +151,13 @@ function turned(d, from, half, len) {
   return best[1];
 }
 
+// The survey's ground and the many plain stones are trimmed a little closer than the town's walls.
+const GROUND_LOD = [{ far: 0, error: 0.04, light: 0.08 }, { far: 90, error: 0.08 }, { far: 180, error: 0.14 }, { far: 650, error: 0.5 }];
+const WALL_LOD = [{ far: 0, error: 0.006, light: 0.03 }, { far: 20, error: 0.016, light: 0.05 }, { far: 50, error: 0.04 }, { far: 180, error: 0.14 }, { far: 650, error: 0.5 }];
+
 export function saqsaywamanParts() {
-  const terrain = loadTerrain(), stones = collector(), col = P.stone;
-  let count = 0;
-  const lay = (list, key) => { for (const s of list) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(s.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(s.nor, 3));
-    g.setIndex(s.idx);
-    const t = lerp(P.tone[0], P.tone[1], s.tone), warm = ((s.tone * 7.3) % 1) - 0.5;
-    stones.add(g, [col[0] * t * (1 + 0.05 * warm), col[1] * t, col[2] * t * (1 - 0.07 * warm)], key); count++;
-  } };
-  /** A free-standing length: its two faces and its top. */
-  const wall = (id, all, { thick, lean, courses, grade, breast, bury, back, key, ...rest }) => {
-    const C = all.filter((c, i) => !i || Math.hypot(c.p[0] - all[i - 1].p[0], c.p[1] - all[i - 1].p[1]) > 0.15);
-    if (C.length < 2) return;
-    const points = C.map((c) => c.p), foot = C.map((c) => c.foot - bury), head = C.map((c) => c.head ?? c.held + breast);
-    lay(megaliths({ id, points, foot, head, lean, courses, grade, joint: Z.joint, swell: Z.swell, ...rest }), key);
-    // Top and back run from jamb to jamb, square to the wall.
-    const B = C.filter((c) => !c.jamb), bp = B.map((c) => c.p), top = B.map((c) => c.head ?? c.held + breast);
-    if (B.length < 2) return;
-    lay(wallTop({ id, points: bp, foot: B.map((c) => c.foot - bury), head: top, lean, thick }), E.top);
-    if (back) lay(megaliths({ id: `${id}|back`, points: inward(bp, thick).reverse(), foot: B.map((c) => c.held - 0.4).reverse(), head: top.reverse(), lean: 0.02, courses: 3, grade: 0.85, joint: 0.06, swell: 0.04, great: 0.15, plain: true }), key);
-  };
+  const terrain = loadTerrain(), stones = collector(), col = P.stone, M = mason(stones, { colour: col, tone: P.tone, joint: Z.joint, swell: Z.swell }), { lay } = M;
+  const wall = (id, all, opts) => M.wall(id, all, { topKey: E.top, ...opts });
   const corridors = [];
   for (const w of PLAN.walls) {
     if (w.tier) {
@@ -207,16 +203,50 @@ export function saqsaywamanParts() {
       });
     } else {
       const C = w.points.map((p, i) => ({ p, foot: w.foot[i], held: w.held[i] })), h = C.reduce((s, c) => s + Math.max(0.3, c.held - c.foot), 0) / C.length + T.breast + 0.35;
-      wall(w.id, C, { thick: T.thick, lean: T.lean, courses: Math.max(2, Math.round(h / T.stone)), grade: 0.9, breast: T.breast, bury: 0.35, back: false, key: E.terrace, great: 0.2, plain: true });
+      const key = w.id.startsWith('qocha-rest') ? E.basinRest : w.inferred ? E.slope : w.id.startsWith('qocha') ? E.basin : E.terrace;
+      const run = { thick: T.thick, lean: T.lean, courses: Math.max(2, Math.round(h / (w.inferred ? T.far : w.thick === 1.4 && !/^(south|hill|top|west)/.test(w.id) ? T.outer : T.stone))), grade: 0.9, breast: T.breast, bury: 0.35, back: false, key, topKey: key, great: 0.2, plain: true };
+      if (!w.niches) { wall(w.id, C, run); continue; }
+      // Niches where the wall stands high enough for them.
+      const [w0, w1, height, sill, depth] = P.basin.niche, openings = [];
+      let from = 0;
+      for (let i = 0; i + 1 < C.length; i++) {
+        const L = Math.hypot(C[i + 1].p[0] - C[i].p[0], C[i + 1].p[1] - C[i].p[1]), n = Math.floor(L / P.basin.apart);
+        if (Math.min(C[i].held - C[i].foot, C[i + 1].held - C[i + 1].foot) > sill + height + 0.3) for (let k = 0; k < n; k++) openings.push({ s: from + ((k + 0.5) * L) / n, width: [w0, w1], height, sill, depth, frame: 0.34 });
+        from += L;
+      }
+      M.pierced(w.id, C, run, openings, { colour: col.map((v) => v * 1.03), key });
+      console.log(`Round basin: ${openings.length} niches`);
     }
   }
-  console.log(`Saqsaywaman: ${count} stones, ${corridors.length / 2} gates`);
+  const gates = corridors.length / 2, laid = M.count, works = terrain.ground;
+  const lower = qolqampataGround((x, z) => works.exact(x, z), (x, z) => inRing(AREAS.fields[0], x, z));
+  const city = qolqampataWalls(M, lower);
+  corridors.push(...city.corridors);
 
-  // The ground: the survey's, stepping inside the walls, sunk in the gates' ways.
-  const g = terrain.ground, X0 = 376, X1 = 802, Y0 = 541, Y1 = 720;
-  const ring = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].map(([a, b]) => { const [x, z] = toScene(a, b); return { x, z }; });
+  // The ground: the survey's, stepping inside the walls, sunk in the gates' ways, and below the survey Qolqampata's terraces.
+  const g = terrain.ground;
+  const ring = [[442, 266], [812, 266], [812, 700], [832, 720], [862, 880], [900, 960], [950, 1010], [935, 1160], [780, 1185], [730, 1080], [690, 960], [660, 960], [660, 770], [575, 770], [575, 722], [376, 720], [376, 541], [442, 541]]
+    .map(([a, b]) => { const [x, z] = toScene(a, b); return { x, z }; });
+  const { water, depth, shore } = P.basin;
+  // Along the terrace walls the ground stands clear of the stones: at the foot before them, at the head behind.
+  const near = new Map(), CELL = 8;
+  for (const w of [...PLAN.walls.filter((q) => !q.tier), ...city.lines]) for (let i = 0; i + 1 < w.points.length; i++) {
+    const [a, b] = [w.points[i], w.points[i + 1]], q = { a, b, f0: w.foot[i], f1: w.foot[i + 1], h0: w.held[i], h1: w.held[i + 1], drawn: !!w.inferred || w.id.startsWith('qolq'), l: Math.hypot(b[0] - a[0], b[1] - a[1]) };
+    for (let X = Math.floor((Math.min(a[0], b[0]) - 3) / CELL); X <= Math.floor((Math.max(a[0], b[0]) + 3) / CELL); X++) for (let Y = Math.floor((Math.min(a[1], b[1]) - 3) / CELL); Y <= Math.floor((Math.max(a[1], b[1]) + 3) / CELL); Y++) { const k = `${X},${Y}`; if (!near.has(k)) near.set(k, []); near.get(k).push(q); }
+  }
+  const beside = (x, z, y) => {
+    let low = Infinity, high = -Infinity;
+    for (const q of near.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []) {
+      const u = [(q.b[0] - q.a[0]) / q.l, (q.b[1] - q.a[1]) / q.l], t = (x - q.a[0]) * u[0] + (z - q.a[1]) * u[1], k = -(x - q.a[0]) * u[1] + (z - q.a[1]) * u[0], f = t / q.l;
+      if (t < -0.4 || t > q.l + 0.4) continue;
+      if (k > -2.6 && k < 0.8) low = Math.min(low, lerp(q.f0, q.f1, f) + Math.max(0, -k - 0.5) * 0.7);
+      else if (q.drawn && k >= 0.8 && k < 2.4) high = Math.max(high, lerp(q.h0, q.h1, f) - 0.05);
+    }
+    return Math.min(low, Math.max(high, y));
+  };
   const level = (x, z) => {
-    let y = hilltopLevel(...toScan(x, z)) ?? g.exact(x, z);
+    let y = hilltopLevel(...toScan(x, z)) ?? beside(x, z, lower.levelOf(x, z)?.y ?? g.exact(x, z));
+    if (inRing(AREAS.basin, x, z)) y = Math.min(y, lerp(water + 0.12, water - depth, smooth((ringDistance(AREAS.basin, x, z) - 0.8) / (shore * 2))));
     for (const c of corridors) {
       const a = (x - c.mid[0]) * c.u[0] + (z - c.mid[1]) * c.u[1], b = (x - c.mid[0]) * c.n[0] + (z - c.mid[1]) * c.n[1];
       if (Math.abs(a) > c.half || b < -0.5 || b > c.d0 + c.len + 0.2) continue;
@@ -224,28 +254,69 @@ export function saqsaywamanParts() {
     }
     return y;
   };
+  const keys = [null, E.ground, E.rock, E.field, E.silt, E.court, E.way], ID = { ground: 1, rock: 2, field: 3, silt: 4, court: 5, way: 6 };
+  const LC = values(LANDCOVER).albedo, STRAW = values(TOWN).albedo.thatch[1];
+  const steep = (x, z) => Math.hypot(g.exact(x + 0.7, z) - g.exact(x - 0.7, z), g.exact(x, z + 0.7) - g.exact(x, z - 0.7)) / 1.4;
+  const bare = (x, z) => AREAS.rock.some((r) => inRing(r, x, z));
+  const wallLines = [...PLAN.walls.filter((w) => !w.tier), ...city.lines, ...city.strips];
+  const isField = (x, z) => (lower.levelOf(x, z)?.use === 'field' || AREAS.fields.some((r) => inRing(r, x, z))) && wayAt(x, z) > 0.4;
   const patch = groundPatch({ terrain, rings: [ring], margin: 6, step: 0.625, edge: 6, designed: (x, z) => ({ y: level(x, z) }),
     colour: (x, z) => {
-      const base = terrain.albedoAt(x, z, 7.5, true), n = noise(x / 9, z / 9, 3) * 0.6 + noise(x / 2.3, z / 2.3, 4) * 0.4;
-      const [, Yy] = [0, (z - FRAME.az[2]) / FRAME.az[1]], w = lerp(P.worn[0], P.worn[1], smooth((Yy - 575) / 25)) * smooth((Yy - 541) / 14);
-      if (HILLTOP.levels.some((l) => inside(l.ring, ...toScan(x, z)))) return { albedo: mix3(base, SOIL, P.plaza * (0.7 + 0.5 * n)), id: 1 };
-      return { albedo: mix3(base, SOIL, Math.min(0.9, w * 2 * n * n)), id: 1 };
+      const base = terrain.albedoAt(x, z, 7.5, true), n = noise(x / 9, z / 9, 3) * 0.6 + noise(x / 2.3, z / 2.3, 4) * 0.4, fine = noise(x * 0.8, z * 0.8, 8), [Xs, Ys] = toScan(x, z);
+      const way = 1 - smooth((wayAt(x, z) + 0.3) / 0.7);
+      let albedo, id = ID.ground;
+      if (inRing(AREAS.basin, x, z)) { albedo = scale3(mix3(SOIL, base, 0.25 * n), lerp(0.55, 0.95, smooth((level(x, z) - water + 0.1) / 0.25))); id = ID.silt; }
+      else if (bare(x, z)) {
+        // Bare rock, with soil and grass in its hollows.
+        const s = steep(x, z), rocky = smooth((s + 0.55 * noise(x / 3.1, z / 3.1, 9) + 0.25 * fine - 0.42) / 0.16);
+        albedo = mix3(base, scale3(P.rock, 0.86 + 0.28 * n), rocky); if (rocky > 0.5) id = ID.rock;
+      } else if (isField(x, z)) { albedo = mix3(scale3(mix3(LC.bareSoil, STRAW, 0.18 + 0.12 * fine), 0.72 * (0.9 + 0.2 * n)), base, 0.45 * smooth((n - 0.5) / 0.2)); id = ID.field; }
+      else if (lower.levelOf(x, z)?.use === 'court') { albedo = mix3(base, SOIL, 0.6 + 0.35 * n); id = ID.court; }
+      else if (HILLTOP.levels.some((l) => inside(l.ring, Xs, Ys))) albedo = mix3(base, SOIL, P.plaza * (0.7 + 0.5 * n));
+      else { // trodden on the esplanade and between the walls
+        const w = Ys > 541 && Ys < 725 ? lerp(P.worn[0], P.worn[1], smooth((Ys - 575) / 25)) * smooth((Ys - 541) / 14) : P.worn[1] * 0.5;
+        albedo = mix3(base, SOIL, Math.min(0.9, w * 2 * n * n));
+      }
+      if (way > 0) { albedo = mix3(albedo, scale3(SOIL, 0.94 + 0.12 * fine), way); if (way > 0.5) id = ID.way; }
+      return { albedo, id };
     } });
-  // Suchuna, the rock across the esplanade, and the round basin behind it, as surveyed.
-  const all = survey().all, box = [[400, 262], [712, 262], [712, 522], [400, 522]].map(([a, b]) => { const [x, z] = toScene(a, b); return { x, z }; });
-  const steep = (x, z) => { const h = (a, b) => all.at(x + a, z + b) ?? g.heightAt(x + a, z + b); return Math.hypot(h(1.2, 0) - h(-1.2, 0), h(0, 1.2) - h(0, -1.2)) / 2.4; };
-  const suchuna = groundPatch({ terrain, rings: [box], margin: 8, step: 1.25, edge: 8, designed: (x, z) => ({ y: all.at(x, z) ?? g.heightAt(x, z) }),
-    colour: (x, z) => { const s = steep(x, z), n = noise(x / 6, z / 6, 9), rocky = smooth((s - 0.42 + 0.25 * (n - 0.5)) / 0.12); return { albedo: mix3(terrain.albedoAt(x, z, 7.5, true), P.rock.map((v) => v * (0.85 + 0.3 * n)), rocky), id: rocky > 0.5 ? 2 : 1 }; } });
+  // The ways' steps, the stooks on the fields, the seats cut into the rock.
+  const flights = wayFlights(M, wallLines, level), extras = collector();
+  const set = [[-262, -690, -60, -540], [-200, -580, -50, -340]].reduce((n, box) => n + stooks(box, (x, z) => isField(x, z) && !wallLines.some((w) => w.points.some((p, i) => i && nearLine(w.points[i - 1], p, x, z) < 1.8)) && !(box[1] > -600 && inRing(AREAS.fields[0], x, z)), level, extras), 0);
+  for (const s of QOLQAMPATA.seats) {
+    const [cx, cz] = toScene(...s.at), a = (s.facing * Math.PI) / 180, f = [Math.cos(a), Math.sin(a)], u = [f[1], -f[0]], [tread, rise] = P.seat.step, high = level(cx, cz) + s.tiers * 0.26; // facing out of the rock, the steps going down before it and to both sides
+    for (let k = 0; k < s.tiers; k++) {
+      const w = P.seat.wide + 2 * k * tread, d = 0.75 + k * tread, y = high - k * rise, low = Math.min(...[-1, 0, 1].map((m) => level(cx + f[0] * d + (u[0] * m * w) / 2, cz + f[1] * d + (u[1] * m * w) / 2)), y - rise) - 0.4;
+      stones.add(placed(block(w, y - low, d + 0.6, 0.05), [cx + f[0] * (d / 2 - 0.3), cz + f[1] * (d / 2 - 0.3)], u, [-f[0], -f[1]], (y + low) / 2), P.rock.map((v) => v * (1.02 - 0.03 * k)), { key: `saqsaywaman:${s.id}`, label: s.label, kind: 'rock', evidence: 'inferred', source: 'squier1877', ref: 'Broad seats rising one above the other in front and to the sides, like a stairway (Squier 1877); place from OpenStreetMap, sizes a choice', pattern: 'polished' });
+    }
+    if (s.tiers > 3) { const back = 0.45; stones.add(placed(block(P.seat.wide + 0.5, 2.2, 0.9, 0.12), [cx - f[0] * back, cz - f[1] * back], u, [-f[0], -f[1]], high - 0.6), P.rock.slice(), { key: `saqsaywaman:${s.id}-back`, label: s.label, kind: 'rock', evidence: 'choice', source: null, ref: 'A low back to the seat', pattern: 'polished' }); }
+  }
+  // The bare rock is a part of its own, with the stone's surface.
+  const split = (rocky) => {
+    const src = patch.geometry, I = src.index.array, map = new Map(), idx = [], pos = [], nor = [], alb = [], ids = [];
+    const take = (v) => { if (!map.has(v)) { map.set(v, map.size); for (let k = 0; k < 3; k++) { pos.push(src.attributes.position.array[v * 3 + k]); nor.push(src.attributes.normal.array[v * 3 + k]); alb.push(patch.albedo[v * 3 + k]); } ids.push(rocky ? ID.rock : patch.ids[v] === ID.rock ? ID.ground : patch.ids[v]); } return map.get(v); };
+    for (let t = 0; t < I.length; t += 3) if (((patch.ids[I[t]] === ID.rock) + (patch.ids[I[t + 1]] === ID.rock) + (patch.ids[I[t + 2]] === ID.rock) >= 2) === rocky) idx.push(take(I[t]), take(I[t + 1]), take(I[t + 2]));
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); q.setIndex(idx);
+    return { geometry: q, albedo: new Float32Array(alb), features: { keys, ids: Uint16Array.from(ids) } };
+  };
+  const rock = split(true), soil = split(false);
+  // The basin's water.
+  const rim = AREAS.basin.map((p) => new THREE.Vector2(p.x, p.z)), tris = THREE.ShapeUtils.triangulateShape(rim, []), pool = new THREE.BufferGeometry();
+  pool.setAttribute('position', new THREE.Float32BufferAttribute(rim.flatMap((p) => [p.x, water, p.y]), 3)); pool.setAttribute('normal', new THREE.Float32BufferAttribute(rim.flatMap(() => [0, 1, 0]), 3));
+  pool.setIndex(tris.flatMap(([a, b, c]) => { const [A, B, C] = [a, b, c].map((i) => rim[i]); return (B.y - A.y) * (C.x - A.x) - (B.x - A.x) * (C.y - A.y) > 0 ? [a, b, c] : [a, c, b]; }));
+  console.log(`Saqsaywaman: ${laid} stones, ${gates} gates; Qolqampata ${M.count - laid}, ${city.lines.length} walls on the slope, ${flights} flights of steps, ${set} stooks`);
   const common = { article: ARTICLE, evidence: 'measured' };
   return {
-    holes: [...patch.holes, ...suchuna.holes],
+    holes: patch.holes,
     parts: [
-      { name: 'saqsaywaman-ground', label: 'Saqsaywaman', ...common, geometry: patch.geometry, albedo: patch.albedo, features: { keys: [null, E.ground], ids: patch.ids },
+      { name: 'suchuna-rock', label: 'Suchuna', ...common, ...rock, collide: 'ground', footprint: 0.3, bias: 0.05, surface: 'stone', sky: 0.5, sunTexture: { texel: 0.25, k: 2, up: 0.6 }, lod: GROUND_LOD },
+      { name: 'saqsaywaman-ground', label: 'Saqsaywaman', ...common, ...soil, lod: GROUND_LOD,
         collide: 'ground', footprint: 0.3, bias: 0.05, surface: 'earth', sky: 0.5, sunTexture: { texel: 0.25, k: 2, up: 0.6 } },
-      { name: 'suchuna-ground', label: 'Suchuna', ...common, geometry: suchuna.geometry, albedo: suchuna.albedo, features: { keys: [null, E.ground, E.rock], ids: suchuna.ids },
-        collide: 'ground', footprint: 0.6, bias: 0.06, surface: 'earth', sky: 0.5, sunTexture: { texel: 0.4, k: 2, up: 0.6 } },
-      { name: 'saqsaywaman-walls', label: 'Walls of Saqsaywaman', ...common, ...stones.build(), surface: 'stone', collide: 'solid', footprint: 0.12, bias: 0.015, sky: 0.4 },
-      ...hilltopParts(toScene, { ...common, evidence: 'inferred' }),
+      { name: 'qocha-water', label: 'Water in the round basin', ...common, evidence: 'choice', geometry: pool, albedo: new Float32Array(rim.flatMap(() => P.basin.colour)), facing: Uint16Array.from(rim.flatMap(() => [65535, 32768, 0, 65535])), features: { keys: [null, E.water], ids: new Uint16Array(rim.length).fill(1) },
+        surface: 'stone', collide: false, footprint: 0.5, sky: 0.5 },
+      { name: 'terrace-stooks', label: 'Stalks of maize set up to dry', ...common, evidence: 'choice', ...extras.build(), collide: false, footprint: 0.05, bias: 0.02, sky: 0.3, minor: true },
+      { name: 'saqsaywaman-walls', label: 'Walls of Saqsaywaman', ...common, ...stones.build(), surface: 'stone', collide: 'solid', footprint: 0.12, bias: 0.015, sky: 0.4, lod: WALL_LOD },
+      ...hilltopParts(toScene, { ...common, evidence: 'inferred' }, [qolqampataHalls]),
     ],
   };
 }

@@ -1,0 +1,27 @@
+{
+ "id": "qolqampata", "credit": "Position: the church of San Cristóbal and the road round the terraces, © OpenStreetMap contributors, ODbL 1.0; measures: Markham 1912, Squier 1877; order of the terraces: photographs on Wikimedia Commons",
+ "note": "Local frame: a metres east along the niched wall's face from its west end, b metres into the hill. Levels in m a.s.l. on the 30 m model's ground; none is measured. ways, seats: scene and scan metres. Edited by hand.",
+ "origin": [-121, -385], "east": [-58, -410],
+ "strips": [
+  { "id": "lower", "label": "Terrace below Qolqampata", "a": [0, 67.7], "b": [-46, -36], "y": 3470.6, "use": "field" },
+  { "id": "court", "label": "Court before Qolqampata", "a": [0, 67.7], "b": [-36, -2.6], "y": 3474.4, "use": "court" },
+  { "id": "ledge", "label": "Lower front wall of Qolqampata", "a": [0, 67.7], "b": [-2.6, 0], "y": 3477.1, "use": "grass", "stone": 0.5 },
+  { "id": "garden", "label": "Niched wall of Qolqampata", "a": [0, 67.7], "b": [0, 24], "y": 3482.0, "use": "field", "stone": 0.52, "niches": { "count": 8, "door": 3 } },
+  { "id": "palace", "label": "Terrace of the palace at Qolqampata", "a": [0, 67.7], "b": [24, 41], "y": 3483.9, "use": "court" },
+  { "id": "back-1", "label": "Terraces behind Qolqampata", "a": [0, 67.7], "b": [41, 52], "y": 3485.8, "use": "field" },
+  { "id": "back-2", "label": "Terraces behind Qolqampata", "a": [0, 67.7], "b": [52, 62], "y": 3487.7, "use": "field" }
+ ],
+ "halls": [
+  { "id": "qolqampata-palace", "label": "Palace at Qolqampata", "at": [4, -37], "size": [20, 6.8], "front": "s", "doors": 3, "windows": 2, "sill": 1.8, "window": [0.69, 0.6, 0.81], "floor": -16.1, "eave": 3.6, "ref": "A wall of fine coursed ashlar, 12.2 by 3.2 m, with a window 0.69 by 0.81 m, and foundations on for 20 m (Markham 1912); depth, doors and roof inferred" },
+  { "id": "qolqampata-hall", "label": "Great hall at Qolqampata", "at": [32, -38], "size": [28, 9], "front": "s", "doors": 5, "floor": -16.1, "eave": 3.9, "ref": "The smallest of the four great halls Garcilaso saw in Cusco stood here; its size and place on the terrace are a choice" }
+ ],
+ "slope": { "ring": [[-152, -447], [-92, -471], [-64, -482], [-58, -520], [-66, -566], [-90, -580], [-130, -565], [-200, -560], [-196, -520], [-178, -484]], "rise": 3.2 },
+ "ways": [
+  { "id": "headland", "label": "Way from Qolqampata up to Saqsaywaman", "width": 1.7, "points": [[-123.3, -370], [-126.6, -385], [-138, -414], [-148, -441], [-128, -470], [-108, -500], [-126, -532], [-110, -552], [-136, -575], [-168, -592], [-150, -612], [-176, -632], [-196, -652], [-190, -676], [-215, -704], [-252, -726], [-292, -742], [-308, -762], [-330, -790], [-352, -812]] }
+ ],
+ "seats": [
+  { "id": "throne", "label": "Seat of the Inca, carved in Suchuna", "at": [585.4, 458.8], "facing": 45, "tiers": 5 },
+  { "id": "seat-2", "label": "Seats carved in Suchuna", "at": [578.5, 466.0], "facing": 45, "tiers": 2 },
+  { "id": "seat-3", "label": "Seats carved in Suchuna", "at": [592.5, 468.5], "facing": 45, "tiers": 2 }
+ ]
+}

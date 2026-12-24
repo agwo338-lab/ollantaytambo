@@ -29,7 +29,7 @@
 // and the faces' normals are taken.
 
 /** Surface patterns by name, as stored in the feature colour texture's alpha. */
-export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17, river: 18 };
+export const PATTERNS = { paving: 1, ashlar: 2, fieldstone: 3, pecked: 4, rubble: 5, terrace: 6, sward: 7, road: 8, outcrop: 9, house: 10, fitted: 11, dressed: 12, steps: 13, boulder: 14, trodden: 15, stubble: 16, carved: 17, river: 18, polished: 19 };
 
 import * as THREE from 'three';
 import { LANDSCAPE_GLSL, landUniforms } from './landscape.js';
@@ -863,7 +863,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float broad = 1.0 + 0.24 * (b2.x - 0.5);
         vec2 l = 0.42 * vnoise2(R1 * qb * vec2(0.8, 0.6) + 11.0) + 0.33 * vnoise2(R2 * qb * vec2(2.1, 1.7) + 5.0) + 0.25 * vnoise2(R1 * qb * vec2(5.9, 4.7) + 17.0);
         float edge = 0.34 * g2.x * f2 + 0.42 * g4.x + 0.26 * g3.x * f3 + 0.4 * g5.x;
-        float worn = kind == 2 ? 0.2 : 0.0;
+        float worn = kind == 3 ? 0.3 : kind == 2 ? 0.2 : 0.0, rough = kind == 3 ? 0.3 : 1.0; // (3: rubbed smooth)
         float rim = mix(0.08, 0.035, f2) + 0.04 * f5;
         float dark = 0.8 * smoothstep(0.5 + worn - rim, 0.5 + worn + rim, l.x + 0.3 * (b2.y - 0.5) + edge);
         float pale = 0.45 * smoothstep(0.6 + 0.5 * worn, 0.68 + 0.5 * worn, l.y + edge);
@@ -872,7 +872,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // The grain is the fresh granite's grey, the crusts warm and dark
         // (a dark Lecidea crust against a light grey granite, USGS and
         // ECOSTRESS spectra: 0.35, 0.30 and 0.23 of it in red, green and blue).
-        vec3 rock = albedo * (0.96 + 0.08 * hb.y) * broad * (kind == 2 ? vec3(1.08, 1.1, 1.14) : vec3(1.12, 1.17, 1.24));
+        vec3 rock = albedo * (0.96 + 0.08 * hb.y) * broad * (kind > 1 ? vec3(1.08, 1.1, 1.14) : vec3(1.12, 1.17, 1.24));
         rock = mix(rock, albedo * vec3(0.6, 0.55, 0.49) * broad, dark * lf);
         rock = mix(rock, albedo * vec3(1.45, 1.47, 1.5), pale * (1.0 - dark) * lf);
         rock = mix(rock, albedo * mix(vec3(1.3, 1.36, 1.28), vec3(1.05, 0.95, 0.62), smoothstep(0.55, 0.62, l.y)), 0.65 * spot);
@@ -884,7 +884,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           float g = vnoise(fineAt(mat2(140.0), q) + hb * 3.0);
           rock *= fade(1.0 + 0.16 * (smoothstep(0.72, 0.82, g) - 1.4 * smoothstep(0.3, 0.18, g)), px * 140.0);
         }
-        rock *= (1.0 - 0.7 * fissure) * (1.0 + 0.22 * g1.x + 0.36 * g2.y * f2 + 0.6 * g4.y + 0.5 * g3.y * f3 + 0.6 * g5.y);
+        rock *= (1.0 - 0.7 * rough * rough * fissure) * (1.0 + rough * (0.22 * g1.x + 0.36 * g2.y * f2 + 0.6 * g4.y + 0.5 * g3.y * f3 + 0.6 * g5.y));
         // The joints: dark, some open to soil and grass.
         vec3 joint = mix(albedo * 0.22, albedo * vec3(0.45, 0.55, 0.32), step(0.75, hb.x));
         vec3 col = mix(joint, rock, inRock);
@@ -893,7 +893,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         float rr = 0.3 + 0.3 * hb.y;
         vec2 roll = vec2(smoothstep(rr, 0.0, dL) - smoothstep(rr, 0.0, dR), smoothstep(rr, 0.0, dLow) - smoothstep(rr, 0.0, dHigh));
         vec2 gr = 0.9 * roll + (hc - 0.5) * 0.3 + (fn.y - 0.5) * 0.2 * vec2(1.0, -1.0) + 0.7 * g1 + 0.95 * g2 * f2 + 1.1 * g4 + 1.0 * g3 * f3 + 1.5 * g5;
-        gr *= inRock * (1.0 - smoothstep(0.1, 0.3, px)) * (kind == 2 ? 0.55 : 1.0);
+        gr *= inRock * (1.0 - smoothstep(0.1, 0.3, px)) * (kind == 3 ? 0.13 : kind == 2 ? 0.55 : 1.0);
         tilt = faceTilt(gr, T, B);
         // Far off, the slabs' tones, the broad weathering and the crusts' large patches only.
         float far = (0.96 + 0.08 * hb.y) * broad * (1.0 + 0.3 * (0.5 - smoothstep(0.35, 0.65, b2.y)));
@@ -1265,13 +1265,16 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         if (close > 0.0) r += close * (0.4 + 0.9 * rough) * (vnoise(u * vec2(3.1, 2.1) + 7.0) + vnoise(v * vec2(4.7, 3.1) + 3.0) - 1.0);
         return vec2(n, r);
       }
+      // turb < 0: standing water, without foam or current.
       vec3 river(vec3 body, vec2 p, vec2 dir, float turb, out float foam, out float ripple) {
+        bool still = turb < 0.0;
+        turb = max(turb, 0.0);
         float px = length(fwidth(p)), near = 1.0 - smoothstep(0.25, 0.9, px), fine = 1.0 - smoothstep(0.06, 0.25, px), close = 1.0 - smoothstep(0.03, 0.14, px);
         float n = 0.5;
         ripple = 1.0;
         if (near > 0.0) {
           // The current carries the pattern along: two of them, half a turn apart, each laid afresh while the other is seen.
-          vec2 f = fract(waterTime / CARRY + vec2(0.0, 0.5)), k = floor(waterTime / CARRY + vec2(0.0, 0.5)), run = dir * (0.9 + 1.9 * turb) * CARRY;
+          vec2 f = fract(waterTime / CARRY + vec2(0.0, 0.5)), k = floor(waterTime / CARRY + vec2(0.0, 0.5)), run = dir * (still ? 0.12 : 0.9 + 1.9 * turb) * CARRY;
           float w = abs(1.0 - 2.0 * f.x); // of the second
           vec2 s = vec2(0.0);
           if (w < 0.999) s += (current(p - run * (f.x - 0.5) + mod(k.x, 7.0) * vec2(5.3, 9.1), dir, near, fine, close) - vec2(0.5, 0.0)) * (1.0 - w);
@@ -1281,6 +1284,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         }
         float mean = turb * turb * 0.45, edge = mix(0.67, 0.44, turb);
         foam = mix(mean, smoothstep(edge, edge + 0.16, n) * min(1.0, 0.35 + turb) * clamp(0.3 + 0.55 * ripple, 0.35, 1.0), near); // (thinner in the troughs of the ripples)
+        if (still) foam = 0.0;
         return mix(body * (0.65 + 0.7 * mix(0.5, n, near)), vec3(0.52, 0.55, 0.55), foam);
       }
       #endif
@@ -1389,7 +1393,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #if SURFACE == 5
         if (pattern == 18) {
           float ripple;
-          albedo = river(albedo, vWorldXZ, normalize(vFacing * 2.0 - 1.0), vWall.z * 0.0038148, skyMirror, ripple);
+          albedo = river(albedo, vWorldXZ, normalize(vFacing * 2.0 - 1.0), vWall.w > 1.0 ? -1.0 : vWall.z * 0.0038148, skyMirror, ripple);
           // The sky's light mirrored by the face of the water, more the lower the line of sight; ripples keep it from closing to a mirror.
           skyMirror = (1.0 - skyMirror) * max(0.1, ripple) * (0.02 + 0.45 * pow(1.0 - min(1.0, abs(vRel.y) / length(vRel)), 4.0));
         } else
@@ -1406,7 +1410,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           // Masonry walls carry their own coordinates there.
           vec2 hf = vFacing * 2.0 - 1.0;
           bool wall = pattern == 6 || pattern == 10 || pattern == 11;
-          bool rocky = pattern == 9 || pattern == 14 || pattern == 17; // the whole normal is stored there, as the body's own curve turns
+          bool rocky = pattern == 9 || pattern == 14 || pattern == 17 || pattern == 19; // the whole normal is stored there, as the body's own curve turns
           if (!wall && !rocky && pattern != 13 && dot(hf, hf) > 0.25) h = normalize(hf);
           #endif
           // Pattern coordinates about a nearby origin, for the same reason.
@@ -1424,7 +1428,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           float stoneLayer = pattern == 6 ? 0.0 : pattern == 10 ? 1.0 : 2.0;
           if (pattern == 10 && !level && vWall.y < vFit) stoneLayer = 2.0;
           #if SURFACE == 5
-          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : rocky ? outcropTri(albedo, P, vec3(hf.x, sqrt(max(0.0, 1.0 - dot(hf, hf))) * (n.y < 0.0 ? -1.0 : 1.0), hf.y), pattern == 9 ? 0 : pattern == 14 ? 1 : 2, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pattern == 13 ? stairSteps(albedo, vWall.x, vNose, vWall.z - 1.0, level, T, B, tilt) : pattern == 8 || pattern == 15 ? road(albedo, vec2(vWall.x, vNose), vWall.z, pattern == 8, tilt) : pecked(albedo, q, T, B, tilt);
+          albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : rocky ? outcropTri(albedo, P, vec3(hf.x, sqrt(max(0.0, 1.0 - dot(hf, hf))) * (n.y < 0.0 ? -1.0 : 1.0), hf.y), pattern == 9 ? 0 : pattern == 14 ? 1 : pattern == 19 ? 3 : 2, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : pattern == 13 ? stairSteps(albedo, vWall.x, vNose, vWall.z - 1.0, level, T, B, tilt) : pattern == 8 || pattern == 15 ? road(albedo, vec2(vWall.x, vNose), vWall.z, pattern == 8, tilt) : pecked(albedo, q, T, B, tilt);
           if (wall && !level && stoneLayer < 1.5) albedo = quoins(albedo, vAlbedo, q, min(vWall.z, vWall.w), vWall.z < vWall.w ? 0.0 : 1.0, T, B, tilt);
           #else
           albedo = pattern == 2 ? ashlar(albedo, q, T, B, tilt) : pattern == 3 ? fieldstone(albedo, q, T, B, tilt) : pattern == 4 ? pecked(albedo, q, T, B, tilt) : pattern == 5 ? rubble(albedo, q, T, B, tilt) : wall ? masonry(albedo, q, T, B, stoneLayer, tilt) : pattern == 12 ? dressed(albedo, q, T, B, tilt) : plaster(albedo, q, T, B, tilt);
@@ -1462,7 +1466,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         else {
           // Rock's sun is traced per vertex: its relief turns that share of the light too.
           const vec3 lum = vec3(0.2126, 0.7152, 0.0722);
-          float lit = pattern == 9 || pattern == 14 || pattern == 17 ? smoothstep(0.15, 0.5, dot(E, lum) / dot(sunRadiance, lum)) : 0.0;
+          float lit = pattern == 9 || pattern == 14 || pattern == 17 || pattern == 19 ? smoothstep(0.15, 0.5, dot(E, lum) / dot(sunRadiance, lum)) : 0.0;
           E *= 1.0 + clamp(1.2 * tilt, -0.6, 0.5) * lit;
         }
         #endif

@@ -174,6 +174,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Mar, Ricardo and J. Alejandro Beltrán-Caballero (2014). El conjunto arquitectónico de Saqsaywaman (Cusco, Perú): una aproximación a su arquitectura. *Revista Española de Antropología Americana* 44(1), 9–38, doi:10.5209/rev_REAA.2014.v44.n1.47633.',
   },
+  markham1912: {
+    kind: 'work',
+    cite: 'Markham, Clements R. (1912). *The Incas of Peru*. London: Smith, Elder & Co. Ch. XVIII, the terraces and the palace of Colcampata. https://en.wikisource.org/wiki/The_Incas_of_Peru/Chapter_18',
+  },
+  commonsColcampata: {
+    kind: 'work',
+    cite: 'Photographs "Qolqampata 01" to "04" and "N° 346. Cúzco. Palacio de Manco Cápac", Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:Colcampata. Used as visual reference only.',
+  },
   garcilaso1609: {
     kind: 'work',
     cite: 'Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon. Cited from the Emecé edition (Buenos Aires), tomo II.',
