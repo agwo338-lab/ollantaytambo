@@ -3,7 +3,7 @@
 Browser reconstructions (three.js) of Inca sites, each its own baked scene,
 reached from one another through the map (M). The sites are shown at 09:00
 local apparent solar time on 20 May 1520 (Julian), in the maize harvest.
-Ollantaytambo is built; Machu Picchu is next. See README.md for commands and
+Ollantaytambo and Machu Picchu are built; Cusco is begun, with Saqsaywaman. See README.md for commands and
 layout.
 
 ## Sites
@@ -209,6 +209,12 @@ layout.
   their own class albedos (`albedo`, tint limits). The llaqta's patch keeps
   sward within a few metres of its works; beyond it is `llaqta-hillside`, a
   part with the near ground's soil and cover.
+- Cusco (`?site=cusco`, outside any region) stands on an open laser survey of Saqsaywaman, cleaned and
+  committed as ground grids (`tools/saqsaywaman/`, `tools/bake/survey.mjs`; data and recipe in
+  `data/sites/cusco/README.md`). Its zigzag walls are laid stone by stone along the surveyed lines
+  (`tools/bake/megalith.mjs`, `parts/saqsaywaman.mjs`), its towers and halls stand on the surveyed foundations
+  (`plan/hilltop.json`, `parts/saqsaywaman-hilltop.mjs`), and the city below is a stand-in to be replaced
+  (`parts/cusco-distant.mjs`). Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
 - `TERRAIN_DEFAULT` (`src/shared/config.js`) is the terrain the viewer, the
   bake and CI use where a site has v2: one line switches all three;
   `?terrain=v1|v2` overrides it in the viewer.

@@ -488,6 +488,16 @@ history), **dropped**.
 | CU15 | Whether the aerial photographs of Cusco of 1931 and 1956 can be had openly | archaeological-evidence 7 | open | |
 | CU16 | Saqsaywaman: Suchuna, the storehouses, the results of Vranich (2024) and Kosiba; Muyuqmarka's level | archaeological-evidence 8 | open | |
 | CU17 | Measured plans of Q'enqo, Puka Pukara and Tambomachay | archaeological-evidence 9 | open | |
+| CU18 | Protzen (1985, 1986/87, 1993) on Saqsaywaman: quarries, fitting, unfinished parts, ramps | saqsaywaman-building-facts 1 | open | Not read |
+| CU19 | Measured batter, depth of the faces' swelling, bosses and drains of the zigzag walls | saqsaywaman-building-facts 2 | open | Modelled: lean 0.1, swell 0.055 a metre, no drains or bosses. Photogrammetry or the 2024 point cloud (doi:10.5281/zenodo.23139323) |
+| CU20 | Which stones of the zigzag walls were reset in 1934–97 | saqsaywaman-building-facts 3 | open | INC restoration files |
+| CU21 | Elevation of Muyuqmarka and the square towers; reports of the 1934 and 2000–2008 excavations | saqsaywaman-building-facts 4 | modelled | Four stepped bodies with thatch on the uppermost, after Sancho; square towers of three. A cylinder under one cone is the other reading (Mar and Beltrán-Caballero 2014) |
+| CU22 | Reflectance of Ayabacas limestone and Rumiqolqa andesite | saqsaywaman-building-facts 5 | modelled | Choices: 0.20 and 0.186 |
+| CU23 | Pizarro's Spanish on the towers; the sense of *cubo* | saqsaywaman-building-facts 6 | open |  |
+| CU24 | Sizes of the gates and lintels of the zigzag walls; fifteen doorways or eleven | saqsaywaman-building-facts 7 | modelled | Eleven openings read in the survey, 2.5 m high; Mar and Beltrán-Caballero count fifteen |
+| CU25 | Qocha: diameter, date, outlet, excavation | saqsaywaman-building-facts 8 | modelled | Shown as ground only, as surveyed |
+| CU26 | Where the water of the summit came from | saqsaywaman-building-facts 9 | open |  |
+| CU27 | Storehouses on the hill: number and place | saqsaywaman-building-facts 10 | open |  |
 
 ## Roads
 

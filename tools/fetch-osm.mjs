@@ -15,6 +15,8 @@ const AREA = {
   ollantaytambo: { bbox: [-72.2730, -13.2660, -72.2560, -13.2520], file: 'town.json' },
   // The llaqta and its terraces, Huayna Picchu, the Sun Gate and the Inca bridge.
   'machu-picchu': { bbox: [-72.5500, -13.1720, -72.5320, -13.1540], file: 'llaqta.json' },
+  // Saqsaywaman, Suchuna and the slope down to San Cristóbal.
+  cusco: { bbox: [-71.9900, -13.5150, -71.9740, -13.5020], file: 'saqsaywaman.json' },
 }[SITE.id];
 if (!AREA) throw new Error(`No OSM area chosen for ${SITE.id}`);
 const BBOX = AREA.bbox;

@@ -152,6 +152,10 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Wright, Kenneth R. (2021). The Masterful Water Engineers of Machu Picchu. *Water* 13(21), 3049. https://doi.org/10.3390/w13213049',
   },
+  sancho1534: {
+    kind: 'work',
+    cite: 'Sancho de la Hoz, Pedro (1534). *Relación para S. M. de lo sucedido en la conquista y pacificación de estas provincias de la Nueva Castilla*. Madrid 1962, pp. 89–91; quoted from Mar and Beltrán-Caballero 2014.',
+  },
   squier1877: {
     kind: 'work',
     cite: 'Squier, E. George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper & Brothers. Pp. 392–395, the Sondor-huasi at Azángaro, with Garcilaso and Cieza on Inca roofs; pp. 505–508, the bridge of Ollantaytambo and the road down the left bank; p. 545, the bridge over the Apurímac.',
@@ -159,6 +163,16 @@ export const SOURCES = {
   commonsThatch2014: {
     kind: 'work',
     cite: 'RG72 (2014). Photographs on Wikimedia Commons, CC BY-SA 4.0: "Domo kun fragmittegmento en Maĉupikĉuo.jpg" (6 Aug 2014, a reconstructed thatched roof at Machu Picchu) and "Nacia Arkeologia Parko Ollantaytambo 23.jpg" (7 Aug 2014, an aged thatched roof in the Ollantaytambo park). Used as visual reference only.',
+  },
+  abate2026: {
+    kind: 'dataset',
+    cite: 'Abate, Nicodemo (2026). *NCN OPUS 24 project, no. 577798. The Origins of the Inca Capital: LiDAR derivates*. Zenodo, doi:10.5281/zenodo.18920925. CC BY 4.0. Elevation model of Saqsaywaman at 16 cm; trees, houses and shelters taken out for the model.',
+    licence: 'CC BY 4.0',
+    attribution: 'Elevation of Saqsaywaman: N. Abate, NCN OPUS 24 project no. 577798, CC BY 4.0 (doi:10.5281/zenodo.18920925), modified',
+  },
+  marBeltran2014: {
+    kind: 'work',
+    cite: 'Mar, Ricardo and J. Alejandro Beltrán-Caballero (2014). El conjunto arquitectónico de Saqsaywaman (Cusco, Perú): una aproximación a su arquitectura. *Revista Española de Antropología Americana* 44(1), 9–38, doi:10.5209/rev_REAA.2014.v44.n1.47633.',
   },
   garcilaso1609: {
     kind: 'work',
@@ -301,7 +315,7 @@ export const SOURCES = {
   },
   osm: {
     kind: 'dataset',
-    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, retaining walls, stairs and the site outline of Machu Picchu; the Inca Trail (route relation 15703494), the Inca bridge road and the Huayna Picchu stair; retrieved 2026.',
+    cite: 'OpenStreetMap contributors. Streets and waterways of Ollantaytambo and Cusco; waterways, ruins, retaining walls, stairs and the site outline of Machu Picchu; the Inca Trail (route relation 15703494), the Inca bridge road and the Huayna Picchu stair; retrieved 2026.',
     licence: 'ODbL 1.0',
     attribution: 'Streets, waterways, walls, stairs and the Inca Trail: © OpenStreetMap contributors (ODbL).',
   },

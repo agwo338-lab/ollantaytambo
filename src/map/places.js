@@ -13,13 +13,14 @@ export const SITES = [
     text: 'Royal estate of Pachacuti on the Urubamba: the town of kanchas, Temple Hill and the terraces.' },
   { id: 'machu-picchu', name: 'Machu Picchu', lat: -13.1633, lon: -72.5456,
     text: 'Royal estate of Pachacuti on a ridge above the Urubamba gorge, two days from Ollantaytambo by the Inca road. The model shows the city on its ridge, the farm terraces and the temples; part of the city is still being redrawn from a laser scan.' },
+  { id: 'cusco', name: 'Cusco', lat: -13.51675, lon: -71.9788,
+    text: 'Capital of the empire. The model begins on the hill above it: Saqsaywaman, whose three zigzag walls of great stones stand on the lines and levels of an open laser survey. The city itself is not built yet.' },
 ];
 
 // Orientation only, the most important first (a name gives way to those
 // before it). from, to: px per degree between which the name shows.
 const P = (name, lat, lon, from, extra = {}) => ({ name, lat, lon, from, ...extra });
 export const PLACES = [
-  P('Cusco', -13.5169, -71.9786, 0, { size: 17 }),
   P('Quito', -0.22, -78.5125, 0),
   P('Cajamarca', -7.1575, -78.5175, 0),
   P('Tumipampa', -2.9067, -78.9967, 0),

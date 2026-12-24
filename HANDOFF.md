@@ -71,7 +71,16 @@ Plaza, and the table from `#bench`.
   stair falls and climbs on the model's coarse face (R21).
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
+- Saqsaywaman: the city below is a stand-in without outskirts, on a plain that reads as bare; the towers' walls look
+  smooth from afar; the stones carry no drains or bosses; Suchuna's grooves and seats are finer than its ground grid;
+  Qocha is ground only (CU18 to CU27).
+
 ## Ready to build
+
+0. **Cusco** (24 December): Saqsaywaman is built (`data/sites/cusco/README.md`; bake one minute). Next, in this order: Suchuna's
+   carvings and terraces and the Qocha (from the survey), the terraces from the hill down to Qolqampata, then Qorikancha and the
+   streets to the plaza, after better sources (CU9 to CU17). The plans of Mar, Matos and Beltrán-Caballero are not openly
+   licensed: cite their reading, do not trace them; for the city centre, ask them for permission.
 
 1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):
    the standing stone, gate and roof ties, the unfinished works on the west side and
@@ -110,6 +119,7 @@ People and daily life at Machu Picchu wait until the structures are done (owner)
 
 ## Decisions for the owner
 
+- Whether to write to Ricardo Mar and Alejandro Beltrán-Caballero for permission to use their plans of Inca Cusco.
 - (Settled on 22 December, left to judgement: the upper road keeps Fejos's
   line; Km 88 has a rope bridge; the trail's tunnel is built.)
 - Whether to write to Ziółkowski and Kościuk for their section of the cave

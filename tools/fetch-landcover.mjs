@@ -49,7 +49,9 @@ const cellXZ = (i) => ({ x: grid.originX + (i % N) * grid.spacing, z: grid.origi
 const CELLS = N * M;
 
 // --- ESA WorldCover --------------------------------------------------------
-const WORLDCOVER = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S15W075_Map.tif';
+// Tiles are 3° squares named by their south-west corner; all sites so far lie in the row S15.
+const WC = (west) => `https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S15W${String(-west).padStart(3, '0')}_Map.tif`;
+const WORLDCOVER = WC(-75);
 
 // Corner coordinates of the grid, for sizing windows.
 const corners = [[0, 0], [N - 1, 0], [0, M - 1], [N - 1, M - 1]].map(([c, r]) =>
@@ -103,13 +105,16 @@ const geoPixel = (image, lon, lat) => {
 
 console.log('ESA WorldCover 2021');
 const wc = await readWindow(WORLDCOVER, 'worldcover-v200-2021', geoPixel);
+// East of 72° W the next tile (Cusco).
+const wcEast = Math.max(...corners.map((c) => c.lon)) >= -72 ? await readWindow(WC(-72), 'worldcover-v200-2021-w072', geoPixel) : null;
 const worldcover = new Uint8Array(CELLS);
 // Nearest pixel (pixel-is-area: centres at +0.5).
 const wcAt = (x, z) => {
   const { lon, lat } = sceneToLonLat(x, z);
-  const px = Math.floor((lon - wc.origin[0]) / wc.res[0]) - wc.x0;
-  const py = Math.floor((lat - wc.origin[1]) / wc.res[1]) - wc.y0;
-  return wc.data[py * wc.w + px];
+  const w = wcEast && lon >= -72 ? wcEast : wc;
+  const px = Math.floor((lon - w.origin[0]) / w.res[0]) - w.x0;
+  const py = Math.floor((lat - w.origin[1]) / w.res[1]) - w.y0;
+  return w.data[py * w.w + px];
 };
 // A region's coarse cells: the most frequent class of 5×5 samples (ties to the first found).
 const K = IS_REGION ? 5 : 1;
@@ -154,6 +159,16 @@ const SITE_SCENES = {
     'S2B_18LYL_20230711_0_L2A',
     'S2B_18LYL_20230721_0_L2A',
     'S2B_18LYL_20230731_0_L2A',
+  ],
+  // Tile 18LZL, scene cloud cover below 18%, nearly all of it over the
+  // forest north of the city's valley.
+  cusco: [
+    'S2A_18LZL_20230603_0_L2A',
+    'S2B_18LZL_20230618_0_L2A',
+    'S2A_18LZL_20230623_0_L2A',
+    'S2A_18LZL_20230703_0_L2A',
+    'S2A_18LZL_20230713_0_L2A',
+    'S2A_18LZL_20230723_0_L2A',
   ],
 };
 const SCENES = IS_REGION ? [...new Set(REGIONS[SITE.id].members.flatMap((id) => SITE_SCENES[id] ?? []))].sort() : SITE_SCENES[SITE.id];

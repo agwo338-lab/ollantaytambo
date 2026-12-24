@@ -35,6 +35,12 @@ const LANDMARKS = {
   // research/machu-picchu/2026-12-10-machu-picchu-sources.md §2.2: OpenStreetMap
   // nodes and ways, with Wikidata where it agrees (to 3–15 m). Names are the
   // modern ones.
+  // Saqsaywaman: positions off its laser survey (data/sites/cusco/README.md).
+  cusco: [
+    { name: 'Zigzag walls', lat: -13.50835, lon: -71.98224, rank: 0, near: 60, lift: 14 },
+    { name: 'Muyuqmarka', lat: -13.50905, lon: -71.98283, rank: 1, near: 30, lift: 12 },
+    { name: 'Suchuna', lat: -13.50707, lon: -71.98231, rank: 1, near: 60, lift: 14 },
+  ],
   'machu-picchu': [
     { name: 'Huayna Picchu', guide: true, lat: -13.15666, lon: -72.54599, rank: 0, near: 60, lift: 25 }, // OSM node 1696000048, WD Q845427
     { name: 'Main plaza', lat: -13.162872, lon: -72.545275, rank: 0, near: 40, lift: 10 }, // centre of the OSM lawn between the western and eastern groups (derived)
@@ -87,6 +93,12 @@ const GUIDES = {
     { name: 'Machu Picchu', lat: -13.16333, lon: -72.54556, site: true, near: 900 },
     { name: 'Salkantay', lat: -13.334, lon: -72.544, near: 3000 },
     { name: 'Pumasillo', lat: -13.2456, lon: -72.8211, near: 3000 },
+  ],
+  cusco: [
+    { name: 'Saqsaywaman', lat: -13.5089, lon: -71.9817, site: true, near: 700 },
+    { name: 'Cusco', lat: -13.51675, lon: -71.9788, site: true, near: 700 },
+    { name: 'Ausangate', lat: -13.7887, lon: -71.2309, near: 3000 },
+    { name: 'Salkantay', lat: -13.334, lon: -72.544, near: 3000 },
   ],
 };
 const FAR = 3500; // labels fade out towards this distance (m)
@@ -208,6 +220,7 @@ export function createLandmarks(container, groundAt, colliders, siteIds = [SITE.
       // once the ground they stand on has loaded.
       for (let k = 0; k < 3; k++) {
         const it = items[next++ % items.length];
+        if (!it) break;
         if (Number.isNaN(it.pos.y)) place(it);
         else if (occluded(it, eye)) HIDE.add(it); else HIDE.delete(it);
       }

@@ -1,0 +1,15 @@
+{
+ "width": 906,
+ "height": 392,
+ "step": 0.47915942999999994,
+ "origin": [
+  372.06729739499997,
+  535.9398224549999
+ ],
+ "base": 3532.0,
+ "datum": "EGM2008",
+ "frame": "the scan's own metres (tools/saqsaywaman/survey.py: scene())",
+ "note": "Ground of the walls and the hilltop, stepping inside each wall",
+ "source": "abate2026",
+ "credit": "Abate, N.: NCN OPUS 24 project, no. 577798. The Origins of the Inca Capital: LiDAR derivates (2026), Zenodo, doi:10.5281/zenodo.18920925, CC BY 4.0; trees, houses and shelters taken out"
+}

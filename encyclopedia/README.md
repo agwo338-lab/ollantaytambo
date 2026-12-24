@@ -22,6 +22,9 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 - [Water works of Machu Picchu](machu-picchu/water-works-of-machu-picchu.md)
 - [Reconstructing Machu Picchu](machu-picchu/reconstructing-machu-picchu.md)
 
+### Cusco
+- [Saqsaywaman](cusco/saqsaywaman.md)
+
 ### Inca towns and building
 - [Inca town planning](inca/inca-town-planning.md)
 - [Inca architecture](inca/inca-architecture.md)

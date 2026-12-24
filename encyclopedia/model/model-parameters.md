@@ -826,6 +826,73 @@ surface reflectances in red, green and blue.
 | Doorways: stand of the dressed stones before the wall face | 0.022 m | Modelling choice | Separate slabs on the wall, the joints between them narrow. |
 | Doorways: half the joint between the dressed stones | 0.008 m | Modelling choice |  |
 
+## Ground cover rules: Cusco
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Reading of modern land cover | dry valley | Modelling choice | The modern city on level ground becomes fields, steeper built-up ground slope grass; plantations become native scrub. The Inca city itself is not drawn yet, so its place shows as fields. |
+| Steepest ground counted as valley floor | 10° | Modelling choice |  |
+| Steepest modern built-up ground that becomes fields | 12° | Modelling choice | Steeper built-up ground becomes slope grass. |
+| Steepest open grass that becomes fields | 4° | Modelling choice | Less than Ollantaytambo's 6°: the plateau north of the city is pasture and rock as much as fields. |
+| Highest valley floor taken as fields | 3500 m | Modelling choice | The floor of the valley lies at 3,200 to 3,450 m; Saqsaywaman's esplanade at 3,577 m and the plateau round it stay grass. |
+| Reach of woody riparian growth from a watercourse: on the valley floor, elsewhere | (20, 12) m | Modelling choice | Streams here are small. |
+| Height band over which slope grass turns to puna grassland | (3750, 4150) m | Modelling choice |  |
+| River widths by OpenStreetMap name; other rivers | (Río Huatanay, 6); (other, 3) m | Modelling choice |  |
+| Tree crowns on the valley floor lowered to the ground | false | Modelling choice | The floor is a city: its houses, not trees, stand in the elevation model. On the surveyed hill trees and houses are taken out of the survey itself (tools/saqsaywaman/plan.py). |
+| Trees, shrubs and cacti placed | true | Modelling choice | The species of the dry valley (Trees and shrubs). |
+
+## Saqsaywaman: Cusco
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Zigzag walls: height of the breastwork over the terrace behind, first to third wall | (2, 1.7, 1.4) m | Inferred[^squier1877] | Each terrace was filled level behind its wall, which rose over it as a breastwork: "more than a vara" (Garcilaso VII, 28), 1.8 to 2.4 m (Squier 1877). The surveyed remains stand up to 1.2 m over the terraces. Squier measured the walls at 8.2, 5.5 and 4.3 m; the lines of the survey, with this breastwork, give 6 to 8, 4 to 6 and 4 to 6 m. |
+| Zigzag walls: thickness of the part that stands free | 2.2 m | Inferred[^abate2026] | The strip of wall between its outer face and the terrace is 1.5 to 2.5 m wide in the survey. |
+| Zigzag walls: lean of the faces (m inwards a metre of height) | 0.1 | Inferred[^abate2026] | Faces 4 to 5 m high cover 0.4 to 0.6 m in the survey's plan. |
+| Zigzag walls: depth of the lowest stones below the ground | 0.5 m | Modelling choice |  |
+| Zigzag walls: stones one over the other, from foot to head | 5 | Inferred[^marBeltran2014] | Three to seven in photographs, largest at the foot and at the corners that stand out. |
+| Zigzag walls: height of a course as a share of the one under it | 0.74 | Modelling choice | Fitted by eye to photographs. |
+| Zigzag walls: depth of the sunken joints | 0.09 m | Inferred[^garcilaso1609] | The faces were left rough and dressed only for about four fingers along the joints (Garcilaso VII, 28), which are cut back. |
+| Zigzag walls: swelling of a stone's face (m a metre of its size) | 0.055 | Inferred[^marBeltran2014] |  |
+| Terrace walls of the hill: height of the head over the ground behind | 0.25 m | Modelling choice |  |
+| Terrace walls of the hill: thickness at the head | 1 m | Modelling choice |  |
+| Terrace walls of the hill: lean of the faces | 0.08 | Modelling choice |  |
+| Terrace walls of the hill: height of a course | 0.55 m | Inferred[^marBeltran2014] | Polygonal limestone, smaller than the zigzag walls'. |
+| Gates: clear height | 2.5 m | Inferred[^garcilaso1609] | Three gates are named; one stone closed each. The one rebuilt gate at the second wall stands about this high. |
+| Gates: height of the lintel stone, its bearing on each side | (0.75, 0.5) m | Inferred[^marBeltran2014] | Single stones; where a gate had none in place, inferred from the others. |
+| Gates: tread and riser of the stair behind | (0.42, 0.26) m | Modelling choice | The way behind each gate is a sunken ramp in the survey. |
+| Hilltop buildings: albedo of the dressed andesite | (0.186, 0.185, 0.178) | Modelling choice | Grey andesite of Rumiqolqa and Waqoto, its faces polished (Mar and Beltrán-Caballero); no measurement was found. |
+| Hilltop buildings: albedo of the clay plaster inside | (0.42, 0.33, 0.21) | Modelling choice | As at Machu Picchu. |
+| Towers: thickness of the outer walls | 1.4 m | Inferred[^marBeltran2014] | Structural walls about 1.5 m. |
+| Towers: lean of the walls' faces | 0.04 | Modelling choice |  |
+| Towers: parapet round each step | 0.7 m | Modelling choice |  |
+| Towers: pitch of the uppermost roof | 52° | Modelling choice |  |
+| Towers: windows in the lowest body | false | Modelling choice | Stores with one door (Mar and Beltrán-Caballero); the windows above it. |
+| Hilltop windows: width at the sill | 0.72 m | Inferred[^sancho1534] | "Large windows that look towards the city"; the size a choice. |
+| Hilltop windows: height | 1.25 m | Modelling choice |  |
+| Hilltop windows: height of the sill over the floor | 1.1 m | Modelling choice |  |
+| Halls: thickness of the walls | 0.85 m | Inferred[^marBeltran2014] | Secondary walls about 0.8 m. |
+| Halls: doorways: width at the sill, at the lintel, height | (1.15, 0.95, 2.2) m | Modelling choice | Double jambs, as on buildings of rank. |
+| Halls: pitch of the thatched roofs | 48° | Modelling choice | Between Ollantaytambo's and Machu Picchu's. |
+| Albedo of the limestone, dry and weathered | (0.205, 0.198, 0.178) | Modelling choice | Local limestone, "blue" to Squier, dark grey to the site's conservators, paler where fresh; no measurement was found. In 1520 the walls were a few decades old, without the crusts of today. |
+| Range of brightness from stone to stone | (0.8, 1.14) | Modelling choice |  |
+| Packed earth of the ceremonial plaza and the courts: share of bare soil | 0.75 | Modelling choice |  |
+| Albedo of Suchuna's bare rock | (0.2, 0.192, 0.172) | Modelling choice | Diorite (the site's master plan); no measurement was found. |
+| Trodden ground on the esplanade and the terraces: share of bare soil | (0.35, 0.2) | Modelling choice | The esplanade held assemblies and the works; grass between. |
+
+## The city of Cusco from afar
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Outline of the built-up core, scene coordinates | (-330, -330); (-60, -430); (180, -300); (420, 20); (560, 250); (660, 700); (650, 850); (520, 640); (330, 400); (100, 170); (-60, 210); (-240, 100); (-360, -80) m | Modelling choice | Between the Saphi and the Tullumayu, from the foot of Saqsaywaman to their confluence at Pumaqchupan, and the houses west of Kusipata. The districts round it, which chroniclers describe apart from the city, are left out. |
+| Bearing of the streets, clockwise from east | 45.6° | Inferred[^osm] | Calle Loreto (Inti K'ijllu), whose two walls are Inca, runs from the plaza towards Qorikancha. |
+| The double plaza: its middle (Plaza de Armas), scene coordinates | (-16, 0) m | Inferred[^osm] |  |
+| The double plaza: open ground from its middle, along the streets' axis and across | (-95, 95, -85, 215) m | Modelling choice | Haukaypata and, over the Saphi, Kusipata. |
+| Blocks: along and across the streets' axis, lane included | (48, 40) m | Modelling choice |  |
+| Width of the lanes between blocks | 4.5 m | Modelling choice |  |
+| Pitch of the thatched roofs | 46° | Modelling choice |  |
+| Steepest ground with a block on it | 0.42 | Modelling choice |  |
+| Albedo of the walls | (0.27, 0.22, 0.165) | Modelling choice | Between dressed stone and clay plaster. |
+
 ## Inca roads
 
 | Parameter | Value | Basis | Notes |
@@ -1200,7 +1267,7 @@ surface reflectances in red, green and blue.
 [^doranThesis]: Doran, B. *The Hydraulic Analysis and Simulation of the Inkamisana at Ollantaytambo, Peru*. MS thesis, University of Virginia (fieldwork 2011–2012). https://libraetd.lib.virginia.edu/public_view/4t64gn39h
 [^sollnerThesis]: Sollner, J. *Paleohydrology of the Incamisana Watershed and Mountain Canal System at Ollantaytambo, Peru*. MS thesis, University of Virginia. https://libraetd.lib.virginia.edu/public_view/9019s265v
 [^commonsStevage]: Stevage (2009). "Ollantaytambo bath of the princess Stevage.jpg", photograph, 12 January 2009. Wikimedia Commons, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Ollantaytambo_bath_of_the_princess_Stevage.jpg
-[^osm]: OpenStreetMap contributors. Streets and waterways of Ollantaytambo; waterways, ruins, retaining walls, stairs and the site outline of Machu Picchu; the Inca Trail (route relation 15703494), the Inca bridge road and the Huayna Picchu stair; retrieved 2026.
+[^osm]: OpenStreetMap contributors. Streets and waterways of Ollantaytambo and Cusco; waterways, ruins, retaining walls, stairs and the site outline of Machu Picchu; the Inca Trail (route relation 15703494), the Inca bridge road and the Huayna Picchu stair; retrieved 2026.
 [^copernicusDem]: Copernicus GLO-30 Digital Elevation Model, tile Copernicus_DSM_COG_10_S14_00_W073_00_DEM.
 [^guamanPoma1615]: Guaman Poma de Ayala, Felipe (c. 1615). *El primer nueva corónica y buen gobierno*. Royal Danish Library, GKS 2232 4to; digital edition at https://poma.kb.dk/.
 [^rowe1946]: Rowe, John H. (1946). "Inca culture at the time of the Spanish conquest". In Steward, J. H. (ed.), *Handbook of South American Indians*, vol. 2, Bureau of American Ethnology Bulletin 143. Washington: Smithsonian Institution, pp. 183–330.
@@ -1238,6 +1305,9 @@ surface reflectances in red, green and blue.
 [^wrightValencia2000]: Wright, Kenneth R.; Valencia Zegarra, Alfredo (2000). *Machu Picchu: A Civil Engineering Marvel*. Reston: ASCE Press. Chapters 2 and 5 in the Spanish edition (UNI, 2006), reprinted in Astete, F.; Bastante, J. M. (eds.), *Machupicchu. Investigaciones interdisciplinarias*, vol. I (Lima: Ministerio de Cultura, 2020), pp. 335–352.
 [^cast2009]: Center for Advanced Spatial Technologies (University of Arkansas) and Cotsen Institute of Archaeology (UCLA), with the Instituto Nacional de Cultura (2009). Machu Picchu: Optech ILRIS-3D scans as OBJ meshes at 50 % resolution of the Principal Temple, Intiwatana, Temple of the Sun (collected 2009), Temple of the Condor, Water Mirrors Room and Knob Room (year not stated). https://gmv.cast.uark.edu/scanning-2/data/machu-picchu-3d-data/. Placed in the 2005 cloud and used with it: data/sites/machu-picchu/levels/ (tools/cast). Credited in the overlay with cast2005.
 [^commonsMasonry]: Openly licensed photographs of the masonry of Machu Picchu on Wikimedia Commons (research/machu-picchu/2026-12-16-photo-sources.md, ids UT2, ET2, GH2, SR3, IH2, TS1, TW2, MG1–MG3): terraces (bobistraveling, 2014, CC BY 2.0), Guardhouse and its terraces (RG72, 2014, CC BY-SA 4.0), Intihuatana hill (pululante, 2013, CC BY 2.0), Torreón and Royal Residence (Laslovarga, 2017, CC BY-SA 4.0), main gate (Codas, 2025, CC BY-SA 4.0; McKay Savage, 2012, CC BY 2.0). Looked at, not reproduced: the stone maps are drawn by the project's own code. Sizes were read by eye against people in the pictures, and the photographs show the restored ruin.
+[^abate2026]: Abate, Nicodemo (2026). *NCN OPUS 24 project, no. 577798. The Origins of the Inca Capital: LiDAR derivates*. Zenodo, doi:10.5281/zenodo.18920925. CC BY 4.0. Elevation model of Saqsaywaman at 16 cm; trees, houses and shelters taken out for the model.
+[^marBeltran2014]: Mar, Ricardo and J. Alejandro Beltrán-Caballero (2014). El conjunto arquitectónico de Saqsaywaman (Cusco, Perú): una aproximación a su arquitectura. *Revista Española de Antropología Americana* 44(1), 9–38, doi:10.5209/rev_REAA.2014.v44.n1.47633.
+[^sancho1534]: Sancho de la Hoz, Pedro (1534). *Relación para S. M. de lo sucedido en la conquista y pacificación de estas provincias de la Nueva Castilla*. Madrid 1962, pp. 89–91; quoted from Mar and Beltrán-Caballero 2014.
 [^fejos1944]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund. The roads of the Machu Picchu estate, pp. 54–57.
 [^quispecusi2025]: Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura (excavated sections of the Vitkus to Machupicchu road).
 [^floraWiki]: Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).

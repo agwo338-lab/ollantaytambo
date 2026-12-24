@@ -1,0 +1,29 @@
+{
+ "note": "Buildings on the hilltop of Saqsaywaman, traced from the foundations in the 2024 laser survey (Abate 2026, CC BY 4.0). Points in the survey's metres (tools/saqsaywaman/survey.py), levels in m above 3,500 m a.s.l.; `at` the north-west corner, `size` [along, across] of the axis `turn` (degrees clockwise of east). What each was, and everything above the foundations, after Mar and Beltrán-Caballero 2014, Sancho 1534 and Garcilaso 1609, or a choice.",
+ "turn": 12.5,
+ "towers": [
+  { "id": "muyuqmarka", "label": "Muyuqmarka, the round tower", "round": [505.7, 660.2], "bodies": [[11.6, 5.0], [8.9, 4.4], [6.3, 3.9], [3.9, 3.2]], "floor": 100.1, "door": 95,
+    "ref": "Three concentric foundation walls round a chamber 9 m across, with the stumps of cross walls. Sancho 1534: a main tower in the middle, turret-like, of four or five bodies one on another, with small rooms; Garcilaso: Moyoc Marca, round. Mar and Beltrán-Caballero leave open whether it rose in steps or as one roofed hall; the steps and the levels are a choice" },
+  { "id": "torreon-1", "label": "Northern square tower", "at": [492.3, 627.6], "size": [20.0, 15.0], "bodies": [[0, 4.8], [2.9, 4.2], [5.2, 3.2]], "floor": 99.2, "door": 180,
+    "ref": "Foundations of a grid of small square rooms either side of a passage, read as the base of one of the two square towers Garcilaso names (Paucar Marca, Sallaq Marca). Its storeys and roof are a choice" },
+  { "id": "torreon-2", "label": "Western square tower", "at": [474.6, 649.8], "size": [13.6, 18.6], "bodies": [[0, 4.8], [2.6, 4.2], [4.6, 3.2]], "floor": 99.1, "door": 0,
+    "ref": "First courses of squared andesite with polished faces, two inner doorways and one outside, read as the second square tower. Its storeys and roof are a choice" },
+  { "id": "building-2", "label": "Tower on the central platform", "at": [564.2, 661.0], "size": [12.4, 10.2], "bodies": [[0, 4.6], [2.6, 3.6]], "floor": 100.2, "door": 90,
+    "ref": "A square base of nine cells, read as a tower's by Mar and Beltrán-Caballero. Its height and roof are a choice" }
+ ],
+ "halls": [
+  { "id": "east-range", "label": "Range on the ceremonial plaza", "at": [521.6, 650.6], "size": [9.6, 17.6], "front": "e", "doors": 3, "floor": 100.2, "eave": 4.4, "ref": "Parallel foundation walls between the round tower and the plaza, with the building's vestibule" },
+  { "id": "south-range", "label": "Range on the southern court", "at": [492.4, 670.6], "size": [16.8, 5.4], "front": "s", "doors": 3, "floor": 99.8, "eave": 3.6, "ref": "Foundations of a long room along the Cancha Sur" },
+  { "id": "south-room", "label": "Rooms by the southern court", "at": [511.6, 674.0], "size": [12.8, 7.6], "front": "s", "doors": 1, "floor": 99.8, "eave": 3.6, "ref": "Foundations of a block of rooms south-east of the round tower" },
+  { "id": "court-range", "label": "Range on the towers' court", "at": [475.4, 624.6], "size": [4.8, 15.0], "front": "e", "doors": 3, "floor": 98.4, "eave": 3.2, "ref": "Long rooms round the square court before the northern tower" },
+  { "id": "podium-hall", "label": "Hall on the central platform", "at": [537.6, 656.6], "size": [15.4, 7.8], "front": "s", "doors": 3, "floor": 100.7, "eave": 3.8, "ref": "Foundations at the platform's western end" },
+  { "id": "great-hall", "label": "Great hall on the ceremonial plaza", "at": [580.4, 678.5], "size": [12.6, 23.4], "front": "w", "doors": 5, "floor": 98.8, "eave": 4.6, "piers": [[585.0, 687.3], [583.2, 695.5]], "ref": "Foundations of a hall 23 by 13 m with two piers down its middle" },
+  { "id": "hall-north", "label": "Building beside the great hall", "at": [582.4, 673.3], "size": [7.4, 4.8], "front": "n", "doors": 1, "floor": 98.8, "eave": 3.2, "ref": "Foundations north of the great hall" },
+  { "id": "slope-east", "label": "Two-storey building below the plaza", "at": [534.6, 697.4], "size": [39.6, 6.6], "front": "s", "doors": 7, "windows": 8, "floor": 95.0, "eave": 7.0, "ref": "Its lower rooms, a double row, hold up the plaza; the upper floor rested on a ledge in the walls (Mar and Beltrán-Caballero). Windows towards the city: Sancho 1534" },
+  { "id": "slope-corner", "label": "Building at the plaza's south-east corner", "at": [574.6, 706.0], "size": [12.8, 6.8], "front": "s", "doors": 2, "windows": 2, "floor": 94.5, "eave": 5.4, "ref": "Foundations at the end of the two-storey building" },
+  { "id": "slope-west", "label": "Building below the southern court", "at": [497.9, 701.2], "size": [28.0, 4.5], "front": "s", "doors": 5, "floor": 93.2, "eave": 3.8, "ref": "Rooms on the terrace wall below the Cancha Sur" }
+ ],
+ "levels": [
+  { "ring": [[533.5, 667.5], [578.5, 677.5], [572.8, 705.8], [533.4, 697.2]], "y": 99.1, "ref": "The ceremonial plaza, level to the building that holds it up" }
+ ]
+}

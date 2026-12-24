@@ -55,6 +55,23 @@ export const SITES = {
     // near region and the trail south to Wiñay Wayna; on a 32 m grid).
     terrain2: { detail: { x0: -1824, x1: 2400, z0: -1504, z1: 3744 } },
   },
+  cusco: {
+    id: 'cusco',
+    name: 'Cusco',
+    // Limestones of the Yuncaypata group and the soils of the old lake floor.
+    rock: 'limestone',
+    // Haukaypata, the main plaza (Plaza de Armas; OpenStreetMap), so that the
+    // city can grow round it. The first area built is Saqsaywaman, the hill
+    // 0.7 to 1.2 km north-west of it (data/sites/cusco/README.md).
+    origin: { lat: -13.51675, lon: -71.9788 },
+    extent: 16000,
+    spacing: 30,
+    article: 'saqsaywaman',
+    // Saqsaywaman, Suchuna and the slopes down to the city's core.
+    near: { x0: -1500, x1: 1200, z0: -1800, z1: 1200, step: 7.5 },
+    trees: { x0: -1500, x1: 1200, z0: -1800, z1: 1200 },
+    minimap: 3072,
+  },
 };
 export const SITE_IDS = Object.keys(SITES);
 
