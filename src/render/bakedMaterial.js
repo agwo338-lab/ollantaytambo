@@ -1068,8 +1068,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           }
           vec2 h = hash2(id + 5.0);
           float gap = sqrt(d2) - sqrt(d1), stone = step(k == 0 ? 0.62 : 0.15, h.y);
-          float tone = mix(1.0, (0.72 + 0.66 * h.x) * (0.5 + 0.55 * smoothstep(0.02, 0.3, gap)) + 0.1, stone);
-          c *= mix(1.0, tone, w);
+          // Round: a stone ends at its own radius, short of its neighbours; darker towards its foot, sand between.
+          float edge = min(gap * 1.4, (0.36 + 0.14 * h.x) - sqrt(d1) + 0.12 * (vnoise(xz / size * 2.3) - 0.5)), aa = 0.04 + px / size;
+          float on = stone * smoothstep(-aa, aa, edge), round = smoothstep(0.0, 0.28, edge);
+          float shade = 1.0 - 0.3 * stone * (1.0 - on) * smoothstep(-0.16, 0.0, edge);
+          c *= mix(1.0, mix(shade, (0.75 + 0.6 * h.x) * (0.6 + 0.45 * round), on), w);
         }
         return c;
       }
@@ -1098,6 +1101,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         c *= 1.0 + 0.34 * (vnoise(mat2(0.8, -0.6, 0.6, 0.8) * xz * 1.3 + 47.0) - 0.5) * (1.0 - smoothstep(0.15, 0.5, pg));
         // (Grey ground, as little of the earth has: the gravel of the river's bars. No grass; stones by hand and by head, sand between.)
         float gravel = smoothstep(0.8, 0.85, albedo.b / max(0.01, albedo.g)) * (1.0 - smoothstep(0.1, 0.4, rockShare));
+        if (gravel > 0.0) gravel += 0.5 * (vnoise(xz * 1.7 + 11.0) - 0.5) * smoothstep(0.0, 0.2, gravel) * smoothstep(1.0, 0.8, gravel);
         if (gravel > 0.5) c = shingle(c, xz + 0.15 * g, pg);
         else if (pg < 0.11 && rockShare < 0.9) {
           c = turf(c, xz, pg, grassTilt);

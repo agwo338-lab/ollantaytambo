@@ -58,6 +58,8 @@ Plaza, and the table from `#bench`.
   at (59, 83), (151, 46) and (-32, -67) (`holes.mjs`; the pass that closes such edges
   is `tools/bake/llaqta/close.mjs`).
 - Boulders seen at a grazing angle show stretched lichen.
+- River (`tools/bake/river.mjs`): the water stands still; its edge is scalloped where the ground's mesh meets it;
+  `roads.glb` grew by 10 MB with the river roads, water and boulders.
 - Water: the moat's spills hardly show, the bare earth uphill of the canal ends
   in a jagged edge, and the fountains' levels are estimates (MP340 to MP347).
 - Close up, leaf clumps look solid and tree ferns crude; a dither shows where
