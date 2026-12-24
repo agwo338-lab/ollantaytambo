@@ -74,7 +74,7 @@ Plaza, and the table from `#bench`.
 - Cusco: the city below is a stand-in (735 plain halls, 452 houses in the outlying districts) without fields between them;
   the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
   water level and outlet are guesses by rule (CU32); two banks between the terraces of the slope are bare earth; Qolqampata's front
-  looks south and is in shade at nine (CU18 to CU34).
+  looks south and is in shade at nine; one side of the square towers draws no joints (CU18 to CU34).
 
 ## Ready to build
 
