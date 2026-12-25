@@ -91,6 +91,8 @@ class Tris {
   }
 }
 const rec = (p, f, c = 0, k = [1, 1, 1]) => ({ p, f, c, k });
+/** How the traced light of the eaves is smoothed (../smooth.mjs): along them, over the noise of its few rays. */
+export const EAVE_LIGHT = { radius: 0.7, cos: 0.75, offset: 0.2, vertical: 0.25 };
 /** The course of a cut edge: tells the shader's straw ends from the mat under the roof, which lies at 0. */
 export const CUT = 0.13;
 
@@ -219,11 +221,11 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
   for (let j = 0; j + 1 < rows.length; j++) top.zip(rows[j], rows[j + 1], S[j], S[j + 1], n0);
 
   // --- The cut eave: rounded over, its layers' edges, the hanging straws, the soffit ---
-  // Profile from the top's first row down: (d in from the eave line, height
+  // Profile from under the top's first row down: (d in from the eave line, height
   // below that row, tint). The straw bends over the edge, stands out furthest
   // a third of the way down and is cut back a little below; where one layer
   // ends over the next there is a dark crease.
-  const H = look.lip, prof = [{ d: dIn, y: 0, k: 1 }], out = (t) => dIn * (t < 0.35 ? (1 - Math.sin((t / 0.35) * (Math.PI / 2))) : 0) + 0.03 * Math.max(0, (t - 0.35) / 0.65) ** 1.5;
+  const H = look.lip, prof = [{ d: dIn + 0.03, y: 0.03 * kT - 0.012, k: 1 }], out = (t) => dIn * (t < 0.35 ? (1 - Math.sin((t / 0.35) * (Math.PI / 2))) : 0) + 0.03 * Math.max(0, (t - 0.35) / 0.65) ** 1.5;
   {
     const ts = [0.1, 0.35, 1], joints = Array.from({ length: L - 1 }, (_, i) => (i + 1) / L + 0.06 * (hash(seed, 97, i) - 0.5));
     for (const t of ts) prof.push({ d: out(t), y: -H * t, k: lerp(1, 0.72, t) });
@@ -242,7 +244,7 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
     const noise = r > 1 ? 0.012 * noise1(s / 0.35, seed + 10 + r) * endTaper(s, dIn) : 0;
     return base(ss, d, yT(dIn) + y + noise).add(shift[k]);
   });
-  const lipRows = prof.map((_, r) => (r === 0 ? rows[0].map((x) => x.p) : lipRow(r)));
+  const lipRows = prof.map((_, r) => lipRow(r));
   // The straw hangs below the cut, in tufts a hand wide.
   const [lo, hi] = look.fringe;
   const tuft = (s) => clamp(0.6 * (noise1(s / 0.12, seed + 20) * 0.5 + 0.5) + 0.5 * hash(Math.round(s * 100), seed + 21) - 0.1, 0, 1);

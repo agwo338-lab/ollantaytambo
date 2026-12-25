@@ -4,6 +4,7 @@
 // params/sites/cusco/qorikancha.js). The dressed walls are laid stone by stone
 // (../llaqta/ashlar.mjs), the terraces' by ../dry-stone.mjs.
 
+import { EAVE_LIGHT } from '../town/thatch.mjs';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
@@ -359,7 +360,7 @@ export function qorikanchaParts({ rim = null } = {}) {
     { name: 'qorikancha-stooks', label: 'Stalks of maize set up to dry', ...common, evidence: 'choice', ...extras.build(), collide: false, footprint: 0.05, bias: 0.02, sky: 0.3, minor: true },
     { name: 'qorikancha-water', label: 'Río Saphi', ...common, geometry: sheet, albedo: new Float32Array(water.alb), facing: Uint16Array.from(water.fac), features: { keys: [null, K.water, K.river], ids: Uint16Array.from(water.ids) }, surface: 'stone', collide: false, footprint: 0.5, sky: 0.5 },
     { name: 'qorikancha-roofs', label: 'Thatched roofs of Qorikancha', ...common, ...col('roofs'), surface: 'thatch', collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12, central: true }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
-    { name: 'qorikancha-fringe', label: 'Thatched roofs of Qorikancha', ...common, ...col('fringe'), surface: 'thatch', collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
+    { name: 'qorikancha-fringe', label: 'Thatched roofs of Qorikancha', ...common, ...col('fringe'), surface: 'thatch', collide: false, smooth: EAVE_LIGHT, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
     { name: 'qorikancha-timber', label: 'Roof frames of Qorikancha', ...common, ...col('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
   ].filter((p) => p.geometry);
   for (const { geometry } of parts) { const n = geometry.attributes.normal.array; for (let i = 0; i < n.length; i += 3) if (!Number.isFinite(n[i] + n[i + 1] + n[i + 2])) { n[i] = 0; n[i + 1] = 1; n[i + 2] = 0; } }

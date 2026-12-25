@@ -27,6 +27,7 @@
 // on the laser scan, none of them moved, and the eave no lower than the
 // walls the scan still finds standing.
 
+import { EAVE_LIGHT } from '../town/thatch.mjs';
 import { MP_BUILDINGS, MP_MASONRY, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { SITE_DATA } from '../../../src/shared/config.js';
@@ -543,7 +544,7 @@ export function llaqtaHouses({ floors, designed, groundAt, plans: areas = [] }) 
         footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       R && { name: 'llaqta-roofs', label: 'Thatched roofs of Machu Picchu', article: ARTICLE, evidence: 'inferred', ...R, surface: 'thatch', collide: 'solid', footprint: 1.25,
         bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
-      Fr && { name: 'llaqta-fringe', label: 'Thatched roofs of Machu Picchu', article: ARTICLE, evidence: 'inferred', ...Fr, surface: 'thatch', collide: false, footprint: 0.05,
+      Fr && { name: 'llaqta-fringe', label: 'Thatched roofs of Machu Picchu', article: ARTICLE, evidence: 'inferred', ...Fr, surface: 'thatch', collide: false, smooth: EAVE_LIGHT, footprint: 0.05,
         bias: 0.01, sky: 1 / 3 },
       Tm && { name: 'llaqta-timber', label: 'Roof frames of Machu Picchu', article: ARTICLE, evidence: 'sourced', ...Tm, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
     ].filter(Boolean),

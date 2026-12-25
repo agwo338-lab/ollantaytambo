@@ -185,7 +185,7 @@ const SEAMS = { far: 40, shadow: 0.15, frame: 0.05, feature: 0.5 };
  * run evenly and cost nothing; a corner that took another chart's place would
  * be metres off, and is refused.
  */
-function overSeams(t, attrs, stride, weights, error, lockBorder, lock, frame = SEAMS.frame) {
+function overSeams(t, attrs, stride, weights, error, lockBorder, lock) {
   const n = t.positions.length / 3, more = [];
   const uv = t.attributes._SUNUV, P = t.positions;
   if (uv) {
@@ -202,7 +202,7 @@ function overSeams(t, attrs, stride, weights, error, lockBorder, lock, frame = S
   }
   for (const name of ['_FACING', '_SLOPE', '_COVER']) {
     const a = t.attributes[name]?.array ?? t.attributes[name];
-    if (a) more.push({ a, c: a.length / n, k: a instanceof Uint8Array ? 1 / 255 : 1 / 65535, w: frame });
+    if (a) more.push({ a, c: a.length / n, k: a instanceof Uint8Array ? 1 / 255 : 1 / 65535, w: SEAMS.frame });
   }
   const id = t.attributes._FEATURE?.array ?? t.attributes._FEATURE;
   if (id) more.push({ a: Float32Array.from(id, (v) => (v * 0.618034) % 1), c: 1, k: 1, w: SEAMS.feature });
@@ -252,8 +252,8 @@ function lodLevels(t, levels, lockBorder, lock = null) {
     let index = level.light ? simplifyNear(t, level, lockBorder)
       : MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, stride, w, lock, 0, error, flags)[0];
     if (!level.light && !level.permissive && far >= SEAMS.far) {
-      const over = overSeams(t, attrs, stride, w, error, lockBorder, lock, level.frame);
-      if (level.frame || over.length < index.length) index = over;
+      const over = overSeams(t, attrs, stride, w, error, lockBorder, lock);
+      if (over.length < index.length) index = over;
     }
     if ((index.length > last * 0.7 && !level.any) || index.length === 0) continue;
     out.push({ far, index });
@@ -280,8 +280,7 @@ function lodLevels(t, levels, lockBorder, lock = null) {
  *   the tile's bounds; error is the simplifier's bound in metres. With
  *   `light`, a level for close views (simplifyNear); one at far 0 replaces
  *   the tile's own mesh, whose unused vertices go. With `permissive`, corners
- *   may close over a seam between two colours (tools/bake/far.mjs). With `frame`, that weight on
- *   the pattern's frame, always over seams (a draped road's offset across it, drape.mjs).
+ *   may close over a seam between two colours (tools/bake/far.mjs).
  *   block: { size, far, error, lod?, step?, own? } — besides its tiles, the part once more in
  *   blocks of `size` metres (a multiple of the tile), one mesh each, which the
  *   viewer draws in place of the block's tiles beyond `far`: fewer draws.

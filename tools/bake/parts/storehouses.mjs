@@ -33,7 +33,7 @@ import { loadFeatures } from '../features.mjs';
 import { groundPatch } from '../patch.mjs';
 import { planTrail, setTrailPlan, TRAIL_TOWN_RECT } from '../trail.mjs';
 import { fromTriangles, gableFrame, subdivide, wall as shapeWall } from '../town/shapes.mjs';
-import { gableRoof } from '../town/thatch.mjs';
+import { gableRoof, EAVE_LIGHT } from '../town/thatch.mjs';
 import { collector } from './temple.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
 import { Collector, roofLook } from './town.mjs';
@@ -311,7 +311,7 @@ export function storehouseParts({ townHole = null } = {}) {
         footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       { name: 'storehouse-roofs', label: 'Storehouse roofs', article: ARTICLE, evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid',
         footprint: 1.25, bias: 0.02, sky: 0.5, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
-      fringe && { name: 'storehouse-fringe', label: 'Storehouse roofs', article: ARTICLE, evidence: 'inferred', ...fringe, surface: 'thatch', collide: false,
+      fringe && { name: 'storehouse-fringe', label: 'Storehouse roofs', article: ARTICLE, evidence: 'inferred', ...fringe, surface: 'thatch', collide: false, smooth: EAVE_LIGHT,
         footprint: 0.05, bias: 0.01, sky: 1 / 4 },
       { name: 'storehouse-timber', label: 'Storehouse roof frames', article: ARTICLE, evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 4 },
       { name: 'storehouse-stone', label: 'Storehouse platforms', article: ARTICLE, evidence: 'inferred', ...St, surface: 'stone', collide: 'solid',

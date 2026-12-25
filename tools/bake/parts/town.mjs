@@ -24,7 +24,7 @@ import { levelGround } from '../town/platforms.mjs';
 import { buildStreets } from '../town/streets.mjs';
 import { eaveHead, eaveSection, gableFrame, hipFrame, place, pole, sliceY, subdivide, wall, wall as shapeWall } from '../town/shapes.mjs';
 import { roofLook, thatchColour } from '../town/roofLook.mjs';
-import { gableRoof, hipRoof } from '../town/thatch.mjs';
+import { gableRoof, hipRoof, EAVE_LIGHT } from '../town/thatch.mjs';
 import { joinedCaps } from '../town/coping.mjs';
 import { loadFeatures } from '../features.mjs';
 import { loadTerrain } from './terrain.mjs';
@@ -1111,7 +1111,7 @@ export function townParts({ anchors: surveyed = [] } = {}) {
       { name: 'town-roofs', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...roofs, surface: 'thatch', collide: 'solid', footprint: MAX_EDGE.roofs * 0.5,
         bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
       // The cut eaves, ridge and hip caps and loose straws: small, busy pieces with fewer sky rays.
-      fringe && { name: 'town-fringe', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...fringe, surface: 'thatch', collide: false, footprint: 0.05,
+      fringe && { name: 'town-fringe', label: 'Thatched roofs', article: 'inca-town-of-ollantaytambo', evidence: 'inferred', ...fringe, surface: 'thatch', collide: false, smooth: EAVE_LIGHT, footprint: 0.05,
         bias: 0.01, sky: 1 / 3 },
       // Rafters and ridge poles: Lee's reconstruction (via Protzen ch. 13); sizes and spacing are choices.
       { name: 'town-timber', label: 'Roof frames', article: 'inca-town-of-ollantaytambo', evidence: 'choice', ...timber, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },

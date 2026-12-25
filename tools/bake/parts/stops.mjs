@@ -10,7 +10,7 @@ import { faces, paved, stone } from '../llaqta/stonework.mjs';
 import { mix3, noise, scale3 } from '../terraces.mjs';
 import { jointed, rockMesh, smax, weathered } from '../rock.mjs';
 import { eaveHead, eaveSection, hipFrame, place, pole, wall as shapeWall } from '../town/shapes.mjs';
-import { hipRoof } from '../town/thatch.mjs';
+import { hipRoof, EAVE_LIGHT } from '../town/thatch.mjs';
 import { flag, flat, granite, random } from './approaches.mjs';
 import { landing, localFrame, sheet, splash } from '../water/shapes.mjs';
 import { DIMS, DOOR, DRESSED, dressedStones, ENTRIES, PLASTER } from './llaqta-houses.mjs';
@@ -434,7 +434,7 @@ export function stopParts(stops) {
       { name: name('stones'), label: `Stones of ${stop.name}`, ...common, ...M.stones.build(), surface: 'stone', collide: 'solid', footprint: 0.05, bias: 0.012, sky: 1 },
       { name: name('water'), label: `Water at ${stop.name}`, ...common, ...(stop.water.some((q) => q.spout || q.fall !== undefined) ? M.water.build() : {}), collide: false, footprint: 0.02, bias: 0.005, sky: 0.5 },
       { name: name('roof'), ...common, ...thatch, ...built('roofs'), collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: texel.roof, central: true }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
-      { name: name('fringe'), ...common, ...thatch, ...built('fringe'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
+      { name: name('fringe'), ...common, ...thatch, ...built('fringe'), collide: false, smooth: EAVE_LIGHT, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       { name: name('timber'), label: `Roof frames of ${stop.name}`, ...common, ...built('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
       { name: name('heads'), label: `Walls of ${stop.name}`, ...common, ...built('walls'), surface: gable ? 'plaster' : 'stone', collide: 'solid', footprint: gable ? 0.6 : 0.05, bias: gable ? 0.02 : 0.01, sky: 0.5, ...(gable ? { atlas: { texel: texel.heads, k: 2, adopt: 0.06, central: true }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 } : {}) },
     ].filter((p) => p.geometry);

@@ -18,6 +18,7 @@
 // the stone. Terrace walls show a stone head 0.6 m wide; the rest of their
 // thickness is buried under the tread.
 
+import { EAVE_LIGHT } from '../town/thatch.mjs';
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -867,7 +868,7 @@ export function pumatallisParts() {
         footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2, adopt: 0.06 }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
       { name: 'pumatallis-n-roof', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NR, surface: 'thatch', collide: 'solid',
         footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12 }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
-      NF && { name: 'pumatallis-n-fringe', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NF, surface: 'thatch', collide: false,
+      NF && { name: 'pumatallis-n-fringe', label: 'Building N', article: ARTICLE, evidence: 'inferred', ...NF, surface: 'thatch', collide: false, smooth: EAVE_LIGHT,
         footprint: 0.05, bias: 0.01, sky: 1 / 4 },
       { name: 'pumatallis-n-timber', label: 'Building N: roof frame', article: ARTICLE, evidence: 'choice', ...NT, collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 4 },
     ].filter(Boolean),

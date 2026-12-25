@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { SITE_DATA } from '../../../src/shared/config.js';
 import { CU_SAQSAYWAMAN, TOWN, values } from '../../../src/shared/params/index.js';
-import { hipRoof } from '../town/thatch.mjs';
+import { hipRoof, EAVE_LIGHT } from '../town/thatch.mjs';
 import { addBuilding, Collector, roofLook, SCENE_FRAME } from './town.mjs';
 import { collector } from './temple.mjs';
 import { mason } from '../dry-stone.mjs';
@@ -132,7 +132,7 @@ export function hilltopParts(X, common, more = []) {
     { name: 'hilltop-towers', label: 'Towers of Saqsaywaman', ...common, ...stones.build(), surface: 'stone', collide: 'solid', footprint: 0.4, bias: 0.02, sky: 0.5, atlas: { texel: 0.12, k: 2, central: true }, smooth: { radius: 1.6, vertical: 0.4 } },
     { name: 'hilltop-walls', label: 'Halls of Saqsaywaman', ...common, ...col('walls'), surface: 'plaster', collide: 'solid', footprint: 0.6, bias: 0.02, sky: 0.5, atlas: { texel: 0.1, k: 2, central: true }, smooth: { radius: 2.4, vertical: 0.4 }, skyFootprint: 0.5 },
     { name: 'hilltop-roofs', label: 'Thatched roofs of Saqsaywaman', ...common, ...col('roofs'), surface: 'thatch', collide: 'solid', footprint: 1.25, bias: 0.02, sunTexture: { texel: 0.25, k: 3 }, atlas: { texel: 0.12, central: true }, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 } },
-    { name: 'hilltop-fringe', label: 'Thatched roofs of Saqsaywaman', ...common, ...col('fringe'), surface: 'thatch', collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
+    { name: 'hilltop-fringe', label: 'Thatched roofs of Saqsaywaman', ...common, ...col('fringe'), surface: 'thatch', collide: false, smooth: EAVE_LIGHT, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
     { name: 'hilltop-timber', label: 'Roof frames of Saqsaywaman', ...common, ...col('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 1 / 3 },
   ];
   // (A sliver of the eave's stones has no direction of its own.)
