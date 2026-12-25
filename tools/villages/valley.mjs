@@ -20,7 +20,7 @@ import { inRing, walk } from '../bake/village/ground.mjs';
 import { padOf } from '../bake/village/houses.mjs';
 import { corners, toLine } from '../bake/village/plan.mjs';
 import { readHeights } from '../bake/region.mjs';
-import { bendRound, dist, lerp, random, round, strew } from './kit.mjs';
+import { bendRound, dist, gapped, leadRound, lerp, random, round, strew } from './kit.mjs';
 
 const REGION = REGIONS.chinchero, DIR = 'data/regions/chinchero', OUT = `${DIR}/villages`, R = values(RURAL), BOX = regionBox(REGION), ARTICLE = 'villages-of-common-people';
 const { meta, heights } = readHeights(DIR), hf = new HeightField(heights, meta), S = meta.spacing, X0 = meta.originX, Z0 = meta.originZ;
@@ -230,7 +230,7 @@ const KNOWN = [
 
 const plans = [], report = [];
 const score = (p, want) => { const s = [[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60], [45, 45], [-45, -45], [45, -45], [-45, 45]].map(([a, b]) => fall(p[0] + a, p[1] + b).s); return s.reduce((t, v) => t + Math.abs(v - want) + (v > 0.4 ? 1 : 0) + (v < 0.04 ? 0.2 : 0), 0) / s.length; };
-const finish = (V, share, rand) => { for (const w of V.ways) w.line = bendRound(w.line, w.width, V); doorsteps(V); trees(V, share, rand); };
+const finish = (V, share, rand) => { for (const w of V.ways) w.line = leadRound(bendRound(w.line, w.width, V), w.width, V); doorsteps(V); trees(V, share, rand); };
 
 for (const k of KNOWN) {
   const o = at(...k.p), sites = [];
@@ -320,7 +320,7 @@ for (const k of KNOWN) {
     // Within a village's own ground it is worn into that; outside, draped on the hillside.
     let run = [line[0]], where = patchAt(line[0]);
     const close = () => {
-      if (run.length > 1) { const L = run.map((q) => q.map(round)), o = ownerOf.get(where); if (where >= 0) { if (o) o.ways.push({ id: `road${o.ways.length + 1}`, width: 1.3, line: bendRound(L, 1.3, o) }); } else { v.paths.push({ width: 1.2, line: L.filter((_, n) => n % 2 === 0 || n === L.length - 1) }); for (let n = 1; n < L.length; n++) total += dist(L[n - 1], L[n]); } }
+      if (run.length > 1) { const L = run.map((q) => q.map(round)), o = ownerOf.get(where); if (where >= 0) { if (o) o.ways.push({ id: `road${o.ways.length + 1}`, width: 1.3, line: leadRound(bendRound(L, 1.3, o), 1.3, o) }); } else { v.paths.push({ width: 1.2, line: L.filter((_, n) => n % 2 === 0 || n === L.length - 1) }); for (let n = 1; n < L.length; n++) total += dist(L[n - 1], L[n]); } }
     };
     for (const q of line.slice(1)) { const w = patchAt(q); run.push(q); if (w !== where) { close(); run = [run.at(-2), q]; where = w; } }
     close();
@@ -331,6 +331,7 @@ for (const k of KNOWN) {
 mkdirSync(OUT, { recursive: true });
 for (const f of readdirSync(OUT)) if (f.endsWith('.json')) rmSync(`${OUT}/${f}`);
 for (const { middle, gates, ...v } of plans) {
+  v.walls = v.walls.flatMap((w) => (/(^|-)yard/.test(w.id) ? gapped([w], v.ways) : [w]));
   const plan = { id: v.id, name: v.name, article: v.article, source: v.source, evidence: v.evidence, frame: 'chinchero', light: true, area: v.id, at: middle.map(round), ground: v.ground, notes: v.notes };
   for (const k of ['houses', 'buildings', 'courts', 'walls', 'ways', 'paths', 'fields', 'trees']) plan[k] = v[k];
   writeFileSync(`${OUT}/${v.id}.json`, `{\n${Object.entries(plan).map(([k, x]) => `${JSON.stringify(k)}: ${Array.isArray(x) && typeof x[0] === 'object' ? `[\n${x.map((e) => ` ${JSON.stringify(e)}`).join(',\n')}\n]` : JSON.stringify(x)}`).join(',\n')}\n}\n`);

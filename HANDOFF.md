@@ -132,9 +132,9 @@ Plaza, and the table from `#bench`.
    from Machu Picchu to Cusco. Research: `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md` (rules in its section 9, open
    questions RU1 to RU10). Simapuqio-Muyupata, Markaqocha and Pumamarka are built (`data/regions/urubamba/villages/`, plans written by
    `tools/villages/layout.mjs`; built by `tools/bake/parts/villages.mjs` with `tools/bake/village/`: houses, terraces, ground, things; parameters
-   `src/shared/params/rural.js`; views `tools/review/views/villages.json`; RU11 to RU17). Ten more along the valley and on
+   `src/shared/params/rural.js`; views `tools/review/views/villages.json`; RU11 to RU19). Ten more along the valley and on
    the plateau and thirty invented hamlets, with fields, trees and 136 km of paths, are in `data/regions/chinchero/villages/` (`tools/villages/valley.mjs`,
-   views `villages-valley.json`). Next: villages inside Cusco's tile (Qhataqasapatallaqta, Qotakalli, Wimpillay), the country west of Ollantaytambo. A village builds in the
+   views `villages-valley.json`). Next, as the owner ordered: (1) thatched roofs rethought, finer and more like real thatch, in every builder that makes them; (2) a general optimization pass, starting with the view high over the upper valley (271 draws and 720,000 triangles from 2 km up, 326 and 814,000 from 5 km). Later: villages inside Cusco's tile (Qhataqasapatallaqta, Qotakalli, Wimpillay), the country west of Ollantaytambo. A village builds in the
    scene its plan names as `frame`; so far `ollantaytambo`, `urubamba` and `chinchero`: `tools/bake/corridor.mjs` settles those of its own region.
    The valley itself is done: region `chinchero` (CLAUDE.md, Regions), the Inca road Ollantaytambo to Cusco (53 km, `valley-1` to `valley-6`), E flies along it.
 6. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the

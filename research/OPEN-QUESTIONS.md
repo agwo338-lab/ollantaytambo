@@ -246,6 +246,8 @@ history), **dropped**.
 | RU15 | Extent and level of the lake of Markaqocha in the early 16th century | three-villages-by-ollantaytambo | open | Not built |
 | RU16 | Did the round houses of Simapuqio stand occupied in May 1520, or only during building campaigns? | three-villages-by-ollantaytambo | modelled | Built as lived in; see RU4 |
 | RU17 | Roofs of the ridge houses of Markaqocha and of the houses of Sector B at Muyupata | three-villages-by-ollantaytambo | modelled | Cones of thatch, gables on the rectangular ones |
+| RU18 | Where the estate villages of Yucay, Huayllabamba and Urquillos stood in 1520, and any house plan of theirs | common-people-of-the-valley-and-cusco | modelled | On the nearest suitable slope to the modern villages, in rows after Raqaraqayniyoq (`tools/villages/valley.mjs`) |
+| RU19 | How many hamlets, and how far apart, between Ollantaytambo and Cusco (site counts of the Hanan Cuzco survey) | common-people-of-the-valley-and-cusco | modelled | Thirty in ten neighbourhoods along the road, a choice |
 
 ## Sun and sky
 
