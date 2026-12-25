@@ -1329,6 +1329,30 @@ surface reflectances in red, green and blue.
 | Size of the sunflecks the crowns let through (the noise that turns their transmittance into lit and unlit ground) | 1.5 m | Modelling choice | A crown passes light through gaps between its leaves; on the ground the sun field is lit or not, so each half-metre sample of the floor is lit where a noise threshold lies below the transmittance of the crowns over it (Beer–Lambert on their envelopes' chords). The noise's grain sets the flecks' size: real sunflecks are images of the sun a few centimetres to decimetres across, far below the field's metre; 1.5 m gathers them into patches the 1 m field keeps. The lit share is the crowns' transmittance whatever the grain. |
 | Light on the ground under the canopy: sun and sky through gaps (a turbid medium) | P(θ) = exp(−τ·c / cos θ) | Inferred[^campbellNorman1998] | Where the crowns are drawn into the sun field the floor's sun is the field's; elsewhere it is the gap probability along the sun, exp(−τ·c / sin altitude), with c the canopy cover and τ the canopy's vertical optical depth at full cover, which the bake measures from the crowns it draws (the lit share under closed canopy: 38 % at this moment's sun, a vertical optical depth of 0.59, lower than a flat stand of these crowns would give because most of the forest stands on slopes facing the morning sun). The floor's sky and bounce are the ground images' times the hemispherical transmittance of the same medium for diffuse light, 2E₃(τ·c) (Campbell and Norman 1998, ch. 15: the gap probability weighted by cos θ over the hemisphere), so the floor is not lit as open ground; it is not traced tree by tree. Light the canopy intercepts is scattered once, half of it downwards, by the leaves' single-scattering albedo (twice their reflectance), as on the trees. |
 
+## Villages
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Round houses: diameter inside the walls' middle | (3, 5.6) m | Documented[^cobo1895] | Fourteen to twenty feet (Cobo Bk. 14 ch. 3); 3 to 3.5 m at Simapuqio, 4 to 6 m at Markaqocha (Hunter 2021 pp. 92–96, 108–111). |
+| Round houses: height of the wall | (1.35, 1.75) m | Documented[^cobo1895] | Not above a man's height, some much lower (Cobo Bk. 14 ch. 3). |
+| Round houses: thickness of the wall | 0.5 m | Inferred[^hunter2021] | Uncoursed fieldstone, one course wide or two; read from the drawings of the excavated houses (figs 3-12, 3-13). |
+| Round houses: width and height of the door | (0.78, 1.25) m | Inferred[^cobo1895] | Small and low, without a leaf (Cobo Bk. 14 ch. 3); the size is a choice. |
+| Yard before a house: length, and breadth as a share of the house's radius | (2, 0.85) m, ratio | Inferred[^hunter2021] | The houses of Simapuqio stand on platforms cut into the slope behind a wall (pp. 108–111); how far these reach before the door is a choice. |
+| Round houses: pitch of the thatch | (46, 54) degrees | Modelling choice | As steep as straw sheds rain on; no roof of a common house is measured. |
+| Round houses: how far the thatch hangs over the wall | 0.5 m | Modelling choice | The eaves come down over the door's head. |
+| Round houses: thickness of the thatch at its cut edge | (0.24, 0.45) m | Inferred[^cobo1895] | New straw was laid over old, until old houses carried more than two cubits of it (Cobo Bk. 14 ch. 3); trimmed thinner at the eave. |
+| Albedo of the houses' rough stones, in mud | (0.15, 0.125, 0.1) | Modelling choice | Grey and brown fieldstone in clay, as the photographs of Pumamarka show. |
+| Share of houses with something standing by the door | 0.75 | Modelling choice | Firewood, dung fuel, jars, a grinding slab, a broom and a basket. |
+| Batter of the terrace walls | 0.1 m a metre | Modelling choice | As the valley's rough terrace walls. |
+| Stooks: height, foot diameter, stalks drawn, field to a stook | (1.7, 1.1, 12, 80) m, m, , m² | Modelling choice[^guamanPoma1615] | May is the month of the maize harvest (manuscript p. 1153); the stalks set up to dry as in the valley today. |
+| Terraces: the steepest hillside they are laid on | 0.62 m a metre | Modelling choice | Beyond it the treads would be narrower than their walls are high. |
+| Terraces in the harvest: shares cut bare, cut with stooks, fallow under grass | (0.35, 0.4, 0.25) | Modelling choice | No source gives a village's fields in one week of May. |
+| Canal of Simapuqio: width, depth, thickness of its walls | (0.5, 0.2, 0.3) m | Measured[^hunter2021] | Two courses of large flat-faced stones, the bed paved with thin slabs (pp. 196–199). |
+| Reservoir of Simapuqio: area, depth, thickness of its walls | (220, 1.5, 1) m², m, m | Measured[^hunter2021] | Double-faced walls of rough stone, outlets to two sides (p. 196). |
+| Albedo of Pumamarka's mud plaster | (0.34, 0.215, 0.13) | Modelling choice[^pumamarkaPhotos] | Orange-tan clay, which still covers large parts of the walls in photographs; no colour was measured. |
+| Pumamarka: height of the walls of the tall houses, of the storehouses, of the rest | (4.8, 3.6, 3) m | Inferred[^pumamarkaPhotos] | Estimated from photographs against the doors, give or take a quarter. |
+| Pumamarka: enclosing wall, height and thickness | (2.2, 0.9) m | Inferred[^pumamarkaPhotos] | One to two metres stand; the rest and the thickness are a choice. No survey is published openly. |
+
 ## Air
 
 | Parameter | Value | Basis | Notes |
@@ -1442,6 +1466,8 @@ surface reflectances in red, green and blue.
 [^monteagudo2021]: Monteagudo, A. et al. (2021). "Diversidad, estructura y dinámica de dos parcelas permanentes en el Santuario Histórico de Machupicchu". *Q'EUÑA* 12(1): 21–43. https://eprints.whiterose.ac.uk/179695/
 [^breon2002]: Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.
 [^campbellNorman1998]: Campbell, G. S. and Norman, J. M. (1998). *An Introduction to Environmental Biophysics*, 2nd ed., ch. 15 "Radiation fluxes in vegetation". New York: Springer. doi:10.1007/978-1-4612-1626-1.
+[^hunter2021]: Hunter, Raymond Alexander Cameron (2021). *Colonial Agrarianism: A Historical Archaeology of Land and Labor in Cusco, Peru*. PhD dissertation, University of Chicago. https://knowledge.uchicago.edu/records/7gps5-yp552
+[^pumamarkaPhotos]: Justortitri, photographs of Pumamarka, Flickr 13386432613 and 13386318185 (CC BY-NC-SA 2.0); looked at, not reproduced.
 [^huancayoAod]: Estevan, R.; Martínez-Castro, D.; Suarez-Salas, L.; Moya, A.; Silva, Y. (2019). "First two and a half years of aerosol measurements with an AERONET sunphotometer at the Huancayo Observatory, Peru". *Atmospheric Environment: X* 3: 100037. doi:10.1016/j.aeaoa.2019.100037.
 [^ziemke2011]: Ziemke, J. R. et al. (2011). "A global climatology of tropospheric and stratospheric ozone derived from Aura OMI and MLS measurements". *Atmospheric Chemistry and Physics* 11: 9237–9251. doi:10.5194/acp-11-9237-2011.
 [^taggart2009]: Taggart, Jean R. (2009). *Developing a 'Little Ice Age' glacial chronology in the southern Peruvian Andes using lichenometry and cosmogenic beryllium-10 surface exposure dating*. MS thesis, University of New Hampshire. https://scholars.unh.edu/thesis/498

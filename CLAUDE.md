@@ -88,6 +88,10 @@ layout.
   the union of the boxes (`keepOn`). The far land (`tools/sky/`) leaves an L-shaped hole for the two boxes; run `land.py`, `clouds.py`,
   `land.py`, `mesh.mjs` in that order after changing a box. Lakes: `tools/bake/lakes.mjs`. A road over a site's own coarse
   terrain: `tools/bake/road-strip.mjs`. Views: `tools/review/views/valley-to-cusco.json`.
+- Villages of common people: a plan without heights (`data/regions/<region>/villages/<id>.json`, written by `tools/villages/layout.mjs`; its README has the fields) that the
+  bake of the scene in `frame` settles on its ground (`tools/bake/village/plan.mjs`): every house, yard and tread is a level polygon let into a patch of the
+  host's mesh that the village draws itself (`village/ground.mjs`), with a dry-stone wall on every step. A tread is a strip that reaches only a little way under the
+  next (outlines that coincide over a long edge leave slivers of the lowest). Rectangular buildings go through the stops' builder (`parts/stops.mjs`).
 - Far shapes (`tools/bake/far.mjs`): simplifying tile by tile stalls at the
   seams of the shadow atlases, so what is built also comes as one coarse
   shape per 250 m cell (`far.glb` a target, no texture, the sunlight in its

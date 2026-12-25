@@ -65,6 +65,7 @@ export function collector() {
     /** colour: RGB, or (x, y, z) => RGB per vertex. */
     add(g, colour, key) { items.push({ g, colour, id: id(key) }); },
     build() {
+      if (!items.length) return {};
       const geometry = mergeGeometries(items.map(({ g }) => {
         const c = new THREE.BufferGeometry();
         c.setAttribute('position', g.attributes.position);

@@ -56,7 +56,7 @@ A still view is not redrawn unless a river runs in it (`?idle=0` draws every fra
 | Space | Jump |
 | Double-tap Space | Toggle flight |
 | Space / Ctrl or Shift (flying) | Rise / sink; altitude holds when released |
-| Ctrl or Shift (walking) | Crouch: slower, eye 0.35 m lower |
+| Ctrl or Shift (walking) | Crouch: slower, eye 0.55 m lower, and low enough for a village door |
 | Mouse wheel | Flight speed (25% to 5000%, shown under the crosshair); back to 100% as soon as you let go of the movement keys. Away from the sites flight is up to 12× faster again, the higher above the ground the faster (shown in the readout) |
 | U | Tint the scene by evidence class (measured, documented, inferred, choice) |
 | Q | Show or hide the encyclopedia article for where you stand, in a panel on the left; it follows you as you move |

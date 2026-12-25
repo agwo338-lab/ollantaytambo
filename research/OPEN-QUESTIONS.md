@@ -239,6 +239,13 @@ history), **dropped**.
 | RU8 | Commoners' yards, corrals, middens, threshing floors and herders' houses, with measurements | common-people-of-the-valley-and-cusco | open | No measured example found |
 | RU9 | Licence of the Ministry of Culture's road layer (`PQN_CAM_2022v2`) | common-people-of-the-valley-and-cusco | open | None stated: cited, geometry not committed |
 | RU10 | Inca bridges at Pachar, Urubamba, Yucay, Calca, Huayllabamba and Pisac | common-people-of-the-valley-and-cusco | open | No evidence found in this run; the model has a rope bridge at Huayllabamba, where the road from Urquillos meets the river, inferred |
+| RU11 | Pumamarka: plan, wall heights and thickness, zigzag, gateways, niches, doors, storeys, original buildings (Niles 1980) | three-villages-by-ollantaytambo | open | Paywalled; the model has OSM's outlines, heights from photographs |
+| RU12 | Radiocarbon dates on the walls of Pumamarka and its rebuilding under the Inca (Kosiba 2010); which buildings are Late Horizon | three-villages-by-ollantaytambo | open |  |
+| RU13 | Storehouses of Pumamarka: plan types, vents, upper openings, roof (Huaycochea 1994) | three-villages-by-ollantaytambo | modelled | Hipped thatch over level walls, a choice |
+| RU14 | Does OpenStreetMap's zigzag match a surveyed line, and where were Pumamarka's gates? | three-villages-by-ollantaytambo | modelled | One gate at the south, by the path |
+| RU15 | Extent and level of the lake of Markaqocha in the early 16th century | three-villages-by-ollantaytambo | open | Not built |
+| RU16 | Did the round houses of Simapuqio stand occupied in May 1520, or only during building campaigns? | three-villages-by-ollantaytambo | modelled | Built as lived in; see RU4 |
+| RU17 | Roofs of the ridge houses of Markaqocha and of the houses of Sector B at Muyupata | three-villages-by-ollantaytambo | modelled | Cones of thatch, gables on the rectangular ones |
 
 ## Sun and sky
 

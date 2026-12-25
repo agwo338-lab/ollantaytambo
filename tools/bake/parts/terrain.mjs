@@ -243,9 +243,9 @@ function cellIndices(nx, nz, isHole) {
  * @param hole optional { col0, col1, row0, row1 }: 30 m cells (half-open
  *   ranges) that another part covers in more detail; must lie inside NEAR.
  * @param holes optional [{ x0, x1, z0, z1 }]: further areas, in scene metres
- *   on the near mesh's grid lines (NEAR.step), that other parts cover with
- *   their own ground; that ground must meet the near mesh's edges round them
- *   (nearHeightAt).
+ *   on the near mesh's grid lines (NEAR.step), beyond the near region on the
+ *   30 m grid's, that other parts cover with their own ground; that ground
+ *   must meet the mesh's edges round them (nearHeightAt).
  * @param label, article: the near terrain's name and encyclopedia article.
  * @returns [coarse terrain, near terrain]
  */
@@ -258,13 +258,16 @@ export function terrainParts({ hole = null, holes = [], label = 'Valley floor an
     row0: Math.round((NEAR.z0 - meta.originZ) / sp), row1: Math.round((NEAR.z1 - meta.originZ) / sp),
   };
   const inRange = (h) => (c, r) => c >= h.col0 && c < h.col1 && r >= h.row0 && r < h.row1;
+  // The coarse mesh's cells that the near mesh, or a hole that reaches beyond it, leaves out.
+  const beyond = holes.map((h) => ({ col0: (h.x0 - meta.originX) / sp, col1: (h.x1 - meta.originX) / sp, row0: (h.z0 - meta.originZ) / sp, row1: (h.z1 - meta.originZ) / sp })).filter((h) => h.col0 < near.col0 || h.col1 > near.col1 || h.row0 < near.row0 || h.row1 > near.row1).map(inRange);
+  const out = (c, r) => inRange(near)(c, r) || beyond.some((h) => h(c, r));
 
   const coarse = new THREE.BufferGeometry();
   coarse.setAttribute('position', new THREE.BufferAttribute(t.positions, 3));
   // Normals from the full grid, so the rim of a hole matches the patch in it.
   coarse.setAttribute('normal', new THREE.BufferAttribute(t.normals, 3));
-  const channel = channelPart(t, inRange(near), label, article);
-  coarse.setIndex(new THREE.BufferAttribute(cellIndices(t.n, t.n, (c, r) => inRange(near)(c, r) || channel?.taken(c, r)), 1));
+  const channel = channelPart(t, out, label, article);
+  coarse.setIndex(new THREE.BufferAttribute(cellIndices(t.n, t.n, (c, r) => out(c, r) || channel?.taken(c, r)), 1));
 
   // Near mesh: the same surface (heights on the 30 m triangles, normals
   // interpolated as the coarse mesh shades them), sampled every NEAR.step,

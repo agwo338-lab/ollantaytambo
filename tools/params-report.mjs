@@ -9,6 +9,7 @@ import { MP_VEGETATION } from '../src/shared/params/sites/machu-picchu/terrain2/
 import { MP_APPROACHES } from '../src/shared/params/sites/machu-picchu/approaches.js';
 import { MP_TRAPPINGS } from '../src/shared/params/sites/machu-picchu/trappings.js';
 import { RIVER } from '../src/shared/params/river.js';
+import { RURAL } from '../src/shared/params/rural.js';
 import { MP_WATER } from '../src/shared/params/sites/machu-picchu/water.js';
 import { AIR } from '../src/shared/params/air.js';
 import { CLOUDS } from '../src/shared/params/clouds.js';
@@ -21,7 +22,7 @@ import { SKY_SOURCES } from '../src/sky/sources.js';
 // sources.js until v2 becomes the default, so the v1 bakes' inputs do not
 // change (tools/bake/cache.mjs); so are Machu Picchu's water, river and outdoor trappings,
 // which its bake alone reads, and the sky, the far land and the clouds, which no bake reads. The list includes them.
-const GROUPS = [...BASE_GROUPS, MP_WATER, RIVER, MP_TRAPPINGS, MP_APPROACHES, MP_VEGETATION, AIR, FAR_LAND, CLOUDS];
+const GROUPS = [...BASE_GROUPS, MP_WATER, RIVER, MP_TRAPPINGS, MP_APPROACHES, MP_VEGETATION, RURAL, AIR, FAR_LAND, CLOUDS];
 const SOURCES = { ...BASE_SOURCES, ...T2_SOURCES, ...SKY_SOURCES };
 
 export const ARTICLE = 'encyclopedia/model/model-parameters.md';

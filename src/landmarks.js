@@ -31,6 +31,9 @@ const LANDMARKS = {
     { name: 'Inkawatana', lat: -13.2553, lon: -72.26705, rank: 2, near: 20, lift: 6 },
     { name: 'Pinkuylluna storehouses', lat: -13.25625, lon: -72.26107, rank: 1, near: 30, lift: 10 },
     { name: 'Kachiqhata quarries', guide: true, lat: -13.26603, lon: -72.29355, rank: 1, near: 80, lift: 30 },
+    { name: 'Simapuqio', guide: true, lat: -13.262619, lon: -72.281435, rank: 1, near: 60, lift: 14 }, // the middle of the houses, after Hunter 2021 Figs. 3-8 to 3-10
+    { name: 'Markaqocha', guide: true, lat: -13.222941, lon: -72.207464, rank: 1, near: 70, lift: 16 }, // the ridge town (Hunter 2021 Fig. 2-4)
+    { name: 'Pumamarka', guide: true, lat: -13.230895, lon: -72.228829, rank: 1, near: 60, lift: 16 }, // the middle of the buildings OpenStreetMap maps
   ],
   // research/machu-picchu/2026-12-10-machu-picchu-sources.md §2.2: OpenStreetMap
   // nodes and ways, with Wikidata where it agrees (to 3–15 m). Names are the

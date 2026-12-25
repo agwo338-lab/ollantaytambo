@@ -1,0 +1,53 @@
+{
+ "id": "pumamarka",
+ "name": "Pumamarka",
+ "article": "villages-of-common-people",
+ "source": "osm",
+ "frame": "ollantaytambo",
+ "at": [3735,-3000],
+ "plaster": true,
+ "ground": [
+  {"x0":3510,"x1":3870,"z0":-3240,"z1":-2850}
+ ],
+ "notes": {"buildings":"Outline: OpenStreetMap. Buildings of nearly square plan, of rough stone under orange mud plaster, some of two storeys (photographs); Niles read them as the houses of the local lords before the Inca. Which were the tall ones, and the hipped roofs over their level walls, are a choice","walls":"Line: OpenStreetMap, with the zigzag of the western side. One to two metres stand today; its height is inferred","terraces":"Broad flights of terraces lie below the walls (photographs), some older than the Inca (Kendall); drawn here along the contours of the elevation model","fields":"What grew here in May 1520 is a choice"},
+ "houses": [],
+ "courts": [
+  {"id":"town","sloping":true,"outline":[[3700,-2972],[3723,-2976],[3740,-2953],[3752,-2957],[3767,-2974],[3764,-3014],[3752,-3036],[3744,-3066],[3730,-3084],[3722,-3080],[3722,-3040],[3712,-3018],[3690,-3000]]}
+ ],
+ "buildings": [
+  {"id":"a","c":[3742.65,-2955.12],"l":7.45,"w":7.61,"turn":294.04,"height":4.8,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.5]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7],"windows":[["back",0.33,3.2,0.45,0.6],["back",0.67,3.2,0.45,0.6]]},
+  {"id":"b","c":[3727.75,-2964.87],"l":6.75,"w":6.55,"turn":324,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.51]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"c","c":[3726.05,-2977.82],"l":8.35,"w":5.74,"turn":52.43,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.57]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"d","c":[3737.98,-2985.9],"l":13.46,"w":8.99,"turn":236.58,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.49]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"e","c":[3763.43,-2983.57],"l":7.32,"w":7.22,"turn":63.26,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.41]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"f","c":[3751.28,-2993.65],"l":8.59,"w":7.41,"turn":61.36,"height":4.8,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.44]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7],"windows":[["back",0.33,3.2,0.45,0.6],["back",0.67,3.2,0.45,0.6]]},
+  {"id":"g","c":[3761.3,-2997.75],"l":7.78,"w":5.67,"turn":72.53,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.42]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"h","c":[3749.02,-3006.15],"l":6.45,"w":7.25,"turn":170.47,"height":4.8,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.51]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7],"windows":[["back",0.33,3.2,0.45,0.6],["back",0.67,3.2,0.45,0.6]]},
+  {"id":"i","c":[3740.8,-3011.95],"l":7.25,"w":6.26,"turn":257.07,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.4]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"j","c":[3735.52,-3024.85],"l":7.1,"w":6.44,"turn":66.63,"height":4.8,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.56]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7],"windows":[["back",0.33,3.2,0.45,0.6],["back",0.67,3.2,0.45,0.6]]},
+  {"id":"k","c":[3747.7,-3030.22],"l":6.41,"w":6.76,"turn":164.11,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.5]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"m","c":[3785.1,-2912.8],"l":8.38,"w":4.85,"turn":165.68,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.6]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"n","c":[3754.55,-2925.5],"l":9.14,"w":5.55,"turn":64.36,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.5]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"o","c":[3727.88,-3078.62],"l":5.45,"w":5.49,"turn":239.93,"height":3,"thick":0.75,"roof":"hip","pitch":48,"niches":true,"doors":[["front",0.5]],"evidence":"inferred","apron":0.8,"door":[0.95,1.7]},
+  {"id":"q1","c":[3796.3,-3141.6],"l":11.75,"w":4.89,"turn":329.24,"height":3.6,"thick":0.7,"roof":"hip","pitch":48,"niches":false,"doors":[["front",0.5]],"evidence":"inferred","apron":0.9,"door":[0.8,1.3],"windows":[["back",0.22,0.12,0.28,0.3],["back",0.5,0.12,0.28,0.3],["back",0.78,0.12,0.28,0.3]],"ref":"One of four long buildings in a row outside the wall (outline: OpenStreetMap), read as storehouses: photographs show small openings at the foot of the lower side and no door in it; the door above is supposed"},
+  {"id":"q2","c":[3805.65,-3124.75],"l":11.21,"w":4.27,"turn":327.43,"height":3.6,"thick":0.7,"roof":"hip","pitch":48,"niches":false,"doors":[["front",0.5]],"evidence":"inferred","apron":0.9,"door":[0.8,1.3],"windows":[["back",0.22,0.12,0.28,0.3],["back",0.5,0.12,0.28,0.3],["back",0.78,0.12,0.28,0.3]],"ref":"One of four long buildings in a row outside the wall (outline: OpenStreetMap), read as storehouses: photographs show small openings at the foot of the lower side and no door in it; the door above is supposed"},
+  {"id":"q3","c":[3812.08,-3114.45],"l":8.66,"w":4.84,"turn":324.67,"height":3.6,"thick":0.7,"roof":"hip","pitch":48,"niches":false,"doors":[["front",0.5]],"evidence":"inferred","apron":0.9,"door":[0.8,1.3],"windows":[["back",0.22,0.12,0.28,0.3],["back",0.5,0.12,0.28,0.3],["back",0.78,0.12,0.28,0.3]],"ref":"One of four long buildings in a row outside the wall (outline: OpenStreetMap), read as storehouses: photographs show small openings at the foot of the lower side and no door in it; the door above is supposed"},
+  {"id":"q4","c":[3829.95,-3082.05],"l":9.77,"w":3.99,"turn":337.93,"height":3.6,"thick":0.7,"roof":"hip","pitch":48,"niches":false,"doors":[["front",0.5]],"evidence":"inferred","apron":0.9,"door":[0.8,1.3],"windows":[["back",0.22,0.12,0.28,0.3],["back",0.5,0.12,0.28,0.3],["back",0.78,0.12,0.28,0.3]],"ref":"One of four long buildings in a row outside the wall (outline: OpenStreetMap), read as storehouses: photographs show small openings at the foot of the lower side and no door in it; the door above is supposed"}
+ ],
+ "walls": [
+  {"id":"round","line":[[3723,-2976.5],[3720.6,-2978],[3698.1,-2974],[3659.2,-3024.7],[3679.3,-3048],[3665.8,-3056.8],[3673.4,-3066.1],[3666.9,-3074.2],[3673.9,-3083.2],[3666.5,-3090.9],[3675.8,-3098.9],[3667.4,-3107.3],[3675.3,-3116.5],[3666.5,-3126.7],[3673.7,-3134.4],[3663.7,-3145],[3670.9,-3153.6],[3659.7,-3163.1],[3665.8,-3181.1],[3671.5,-3180.9],[3677.9,-3178.3],[3687.4,-3173.5],[3692.5,-3171.4],[3696.9,-3174.2],[3703.5,-3166.3],[3708.6,-3168.4],[3711.6,-3163.1],[3717,-3165.8],[3727.2,-3116.5],[3729.3,-3103.1],[3731.5,-3088.8],[3737.2,-3089.5],[3738.4,-3075.6],[3743.7,-3076.3],[3743.3,-3064.7],[3747.9,-3065.2],[3753.3,-3050.6],[3753.1,-3035.5],[3755.7,-3027.2],[3757.7,-3020.5],[3760.6,-3018.4]],"height":2.2,"thick":0.9,"source":"osm","evidence":"inferred"},
+  {"id":"east","line":[[3764.1,-3016],[3766.7,-3001.9],[3767.1,-2995.6],[3765.4,-2989.2]],"height":2.2,"thick":0.9,"source":"osm","evidence":"inferred"},
+  {"id":"south-east","line":[[3768,-2981.2],[3768.6,-2978.5],[3766,-2976.8],[3768.1,-2974.6],[3750.7,-2954.3]],"height":2.2,"thick":0.9,"source":"osm","evidence":"inferred"},
+  {"id":"south","line":[[3737.6,-2953.6],[3727.9,-2960.2]],"height":2.2,"thick":0.9,"source":"osm","evidence":"inferred"},
+  {"id":"south-west","line":[[3727.4,-2969.6],[3724.4,-2973.4]],"height":2.2,"thick":0.9,"source":"osm","evidence":"inferred"},
+  {"id":"field","line":[[3715.7,-3012.2],[3680.6,-3046.8]],"height":1.6,"thick":0.9,"source":"osm","evidence":"inferred"}
+ ],
+ "ways": [
+  {"id":"gate","width":1.6,"line":[[3780,-2852],[3764,-2856],[3759,-2893],[3757,-2906],[3743,-2927],[3743,-2940],[3748.4,-2947],[3748.6,-2958],[3752,-2972],[3752,-2981],[3743,-2997],[3730,-3003],[3724,-3032],[3728,-3067],[3714,-3094],[3699,-3122]]},
+  {"id":"stores","width":1.2,"line":[[3757,-2906],[3782,-2921.5],[3793,-2953],[3806,-3016],[3829,-3050],[3837,-3078],[3822,-3108],[3814,-3125],[3804,-3142]]},
+  {"id":"sendero","width":1.4,"line":[[3743,-2927],[3716,-2920],[3685,-2940],[3668,-2954],[3647,-2958],[3633,-2964],[3620,-2952],[3606,-2930],[3594,-2924],[3578,-2901],[3570,-2878],[3548,-2861]],"ref":"The path to Ollantaytambo, by OpenStreetMap"}
+ ],
+ "fields": [
+  {"id":"west","outline":[[3645,-3168],[3618,-3172],[3556,-3040],[3524,-2960],[3522,-2862],[3560,-2862],[3640,-2874],[3700,-2884],[3738,-2893],[3724,-2920],[3690,-2962],[3650,-3012]],"riser":1.7,"states":["stubble","fallow","stooked","fallow"],"ways":2}
+ ]
+}

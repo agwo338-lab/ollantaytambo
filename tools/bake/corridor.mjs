@@ -35,6 +35,8 @@ import { groundImages } from './groundImages.mjs';
 import { drape, gridLocator } from './drape.mjs';
 import { benchRoads } from './parts/inca-roads.mjs';
 import { stopParts } from './parts/stops.mjs';
+import { villageParts } from './parts/villages.mjs';
+import { loadVillages } from './village/plan.mjs';
 import { groundCover } from './parts/terrain.mjs';
 import { lakeParts } from './lakes.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
@@ -186,6 +188,12 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   for (const side of [false, true]) for (const b of rivers.boxes.filter((q) => q.side === side)) reach(b, RIVER[side ? 1 : 0], (x, z) => rivers.lift(x, z) !== 0, false);
   for (const b of beds) reach(b.box, FINE, (x, z) => Math.abs(stopLift(x, z)) > 1e-3, true);
   for (const h of holes) for (let r = h.r0; r < h.r1; r++) for (let c = h.c0; c < h.c1; c++) { if (stopCell[vid(c, r)]) throw new Error(`${SITE.id}: a stop's ground reaches a member's tile`); fine[vid(c, r)] = 0; }
+  // A village brings its own ground (./parts/villages.mjs), which meets the 45 m mesh's edges.
+  const villages = loadVillages();
+  for (const g of villages.flatMap((v) => v.ground)) for (let r = Math.round((g.z0 - Z0) / s) - 1; r <= Math.round((g.z1 - Z0) / s); r++) for (let c = Math.round((g.x0 - X0) / s) - 1; c <= Math.round((g.x1 - X0) / s); c++) {
+    if (fine[vid(c, r)] !== 1) throw new Error(`${SITE.id}: a village's ground meets a member's tile, a stop or a river`);
+    if (X0 + (c + 0.5) * s > g.x0 && X0 + (c + 0.5) * s < g.x1 && Z0 + (r + 0.5) * s > g.z0 && Z0 + (r + 0.5) * s < g.z1) fine[vid(c, r)] = 0;
+  }
   const cells = refinement({ nx, nz, sub: FINE, level: (c, r) => fine[vid(c, r)] });
 
   /** The ground as the cells' triangles draw it. */
@@ -423,6 +431,8 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   const step = [0.05, 0.05, 0.05];
   // The land once more in blocks, held where the tiles are not loaded: every piece of the ground, or the others show a hole where it lies.
   const block = { size: 8000, far: 7000, error: 6, lod: [{ far: 16000, error: 14 }], step: [0.25, 0.1, 0.25], own: true };
+  const meshAt = meshed(groundAt, X0, Z0, s), settled = villages.flatMap((v) => villageParts(v, { base: meshAt, normalAt, albedoAt, coverAt: (x, z) => groundCover({ heightAt: groundAt }, x, z, normalAt(x, z)[1], classAt), pitch: () => s, block }));
+  if (only === 'villages') return { parts: settled };
   const parts = [
     { name: 'corridor', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: main, albedo: mainAlbedo,
       collide: 'ground', surface: 'land', footprint: s * 0.4, sky: 0.25, tile: 2000, step, group: 'terrain', block,
@@ -439,6 +449,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       .map((p) => ({ tile: 200, group: 'roads', lod: LOD.town, ...p })),
     ...lakeParts({ dir: SITE_DATA, toScene: (lon, lat) => lonLatToFrame(SITE.origin, lon, lat), groundAt: (x, z) => hf.heightAt(x, z) }),
     trailPart, ...roadParts, ...stopParts(stops).map((p) => ({ tile: 60, group: 'town', lod: LOD.town, ...p })),
+    ...settled.map((p) => (p.group === 'terrain' ? { ...p, step, lod: LOD.ground } : { tile: 60, group: 'town', lod: LOD.town, ...p })),
   ].filter(Boolean);
   const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: true };
   return { parts, spawn: { x: 0, z: 0, yaw: 0 }, ground };

@@ -1,0 +1,23 @@
+{"site":"ollantaytambo","note":"The villages of common people round Ollantaytambo (Simapuqio, Markaqocha, Pumamarka).","views":[
+{"name":"sima-over","x":-1830,"z":330,"up":45,"look":[-1965,510,3079.2]},
+{"name":"sima-path","x":-1915,"z":398,"up":1.7,"look":[-1950,470,3060.2]},
+{"name":"sima-houses","x":-1972,"z":508,"up":1.7,"look":[-1990,540,3095.1]},
+{"name":"sima-canal","x":-1938,"z":384,"up":1.7,"look":[-1975,462,3057.3]},
+{"name":"sima-pool","x":-1915,"z":345,"up":2.2,"look":[-1930,362,3011.1]},
+{"name":"sima-road","x":-1475,"z":598,"up":1.7,"look":[-1540,575,2972.8]},
+{"name":"sima-fields","x":-1090,"z":560,"up":25,"look":[-1190,600,2858.2]},
+{"name":"sima-field-eye","x":-1190,"z":560,"up":1.7,"look":[-1220,610,2867.9]},
+{"name":"marka-over","x":5985,"z":-4060,"up":95,"look":[6030,-3880,3425.0]},
+{"name":"marka-ridge","x":6028,"z":-3888,"up":1.7,"look":[6018,-3862,3422.5]},
+{"name":"marka-patio","x":5998.6,"z":-3855.8,"up":1.7,"look":[6006.94,-3861.85,3414.8]},
+{"name":"marka-river","x":6085,"z":-4100,"up":2,"look":[6045,-4068,3358.6]},
+{"name":"marka-plaza","x":6150,"z":-4040,"up":3,"look":[6188,-4010,3374.7]},
+{"name":"marka-far","x":6300,"z":-4150,"up":40,"look":[6060,-3950,3389.8]},
+{"name":"puma-over","x":3640,"z":-2830,"up":60,"look":[3735,-3010,3413.2]},
+{"name":"puma-gate","x":3765,"z":-2890,"up":1.7,"look":[3746,-2958,3407.5]},
+{"name":"puma-inside","x":3750,"z":-2975,"up":1.7,"look":[3743,-3010,3414.5]},
+{"name":"puma-zigzag","x":3645,"z":-3110,"up":1.7,"look":[3672,-3080,3418.8]},
+{"name":"puma-stores","x":3835,"z":-3060,"up":2,"look":[3812,-3115,3374.5]},
+{"name":"puma-fields","x":3560,"z":-2850,"up":8,"look":[3680,-3000,3403.0]},
+{"name":"sima-close","x":-1948,"z":476,"up":1.7,"look":[-1962,489,3069.9]}
+]}

@@ -32,6 +32,7 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 - [Inca architecture](inca/inca-architecture.md)
 - [Road from Cusco to Ollantaytambo](inca/road-from-cusco-to-ollantaytambo.md)
 - [Daily life in the kanchas](ollantaytambo/daily-life-in-the-kanchas.md)
+- [Villages of common people](inca/villages-of-common-people.md)
 
 ### Ollantaytambo: places in the town
 - [Inca plaza of Ollantaytambo](ollantaytambo/main-plaza.md)

@@ -160,6 +160,7 @@ const dir = new THREE.Vector3();
 const sideRay = new THREE.Raycaster();
 sideRay.firstHitOnly = true;
 const HEIGHTS = [PLAYER.stepHeight + 0.05, 1.0, PLAYER.height - 0.05];
+const CROUCHED = [PLAYER.stepHeight + 0.05, PLAYER.crouchHeight - 0.05]; // passes a low door
 // Only buildings within reach of the player are tested; the list is renewed
 // with the culling, five times a second.
 let nearSolids = [];
@@ -170,7 +171,7 @@ function collide(x, y, z, dx, dz) {
   dir.set(dx / d, 0, dz / d);
   const r = PLAYER.radius;
   let allowed = d;
-  for (const h of HEIGHTS) {
+  for (const h of player.crouch > 0.5 ? CROUCHED : HEIGHTS) {
     for (const o of [-r, 0, r]) {
       // Offset perpendicular to the move.
       side.set(x - dir.z * o, y + h, z + dir.x * o);

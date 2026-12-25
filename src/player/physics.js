@@ -10,7 +10,8 @@
 // (main.js). The flight speed set with the wheel holds while a movement key
 // is held and returns to 1 as soon as they are all let go, or flight ends.
 //
-// Crouching (Ctrl or Shift on the ground) slows the walk and lowers the eye.
+// Crouching (Ctrl or Shift on the ground) slows the walk, lowers the eye and
+// passes low doors (the caller tests sideways moves at crouchHeight).
 //
 // Travel: away from the sites (in a region's corridor) flight speeds up with
 // the height above the ground (flightBoost), so that the 30 km between two
@@ -19,7 +20,8 @@
 
 export const PLAYER = {
   eyeHeight: 1.6,
-  crouchDrop: 0.35, // m the eye lowers when crouching
+  crouchDrop: 0.55, // m the eye lowers when crouching
+  crouchHeight: 1.2, // m: under the villages' doors, 1.25 m high
   crouchResponse: 12,
   walkSpeed: 4.3,
   sprintSpeed: 5.6,

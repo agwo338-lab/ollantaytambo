@@ -248,6 +248,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Cane, Rebecca M. (2011). *Changing Xauxa Foodways: A Paleoethnobotanical Study of Domestic Structures in the Mantaro Valley, Peru, Before and After the Inka Conquest*. PhD dissertation, University of California, Berkeley. https://escholarship.org/uc/item/44t6h1qd',
   },
+  cornejo2022: {
+    kind: 'work',
+    cite: 'Cornejo Sueros, L. P. and Umeres Macutela, J. N. (2022). Thesis on Jatun Poques and Juchuy Poques, Universidad Nacional de San Antonio Abad del Cusco. https://repositorio.unsaac.edu.pe/bitstream/handle/20.500.12918/6867/253T20220347_TC.pdf (quoting Niles 1980 and Kendall on Pumamarka).',
+  },
+  pumamarkaPhotos: {
+    kind: 'work',
+    cite: 'Justortitri, photographs of Pumamarka, Flickr 13386432613 and 13386318185 (CC BY-NC-SA 2.0); looked at, not reproduced.',
+  },
   hunter2021: {
     kind: 'work',
     cite: 'Hunter, Raymond Alexander Cameron (2021). *Colonial Agrarianism: A Historical Archaeology of Land and Labor in Cusco, Peru*. PhD dissertation, University of Chicago. https://knowledge.uchicago.edu/records/7gps5-yp552',
