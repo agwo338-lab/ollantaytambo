@@ -7,7 +7,7 @@ import { frameToLonLat, joinedMembers, lonLatToFrame, SITE, SITES } from './shar
 import { GLIDE, planGlide } from './player/glide.js';
 import { planRoute, roadGraph, ROUTE } from './player/route.js';
 import INCA_ROADS, { heights as ROAD_HEIGHTS } from 'virtual:inca-roads';
-import { createPlayer, flightBoost, PLAYER, stepPlayer } from './player/physics.js';
+import { createPlayer, flightBoost, PLAYER, slideMove, stepPlayer } from './player/physics.js';
 import { PlayerControls } from './player/PlayerControls.js';
 import { createSky } from './render/sky.js';
 import { setAir } from './render/air.js';
@@ -153,35 +153,51 @@ function groundAt(x, z, fromY) {
   return hit ? hit.point.y : null;
 }
 
-// Sideways collision: rays along the move at knee, waist and head height,
-// from the player's centre and both sides, clip it to stay `radius` clear.
-const side = new THREE.Vector3();
-const dir = new THREE.Vector3();
-const sideRay = new THREE.Raycaster();
-sideRay.firstHitOnly = true;
+// Sideways collision: the walls near the player are cut at knee, waist and
+// head height, and the body slides along the cuts (slideMove). Walls lean, so
+// the height that stands out furthest holds it.
 const HEIGHTS = [PLAYER.stepHeight + 0.05, 1.0, PLAYER.height - 0.05];
 const CROUCHED = [PLAYER.stepHeight + 0.05, PLAYER.crouchHeight - 0.05]; // passes a low door
 // Only buildings within reach of the player are tested; the list is renewed
 // with the culling, five times a second.
 let nearSolids = [];
 const REACH = 40; // m, beyond the fastest flight in a fifth of a second
-function collide(x, y, z, dx, dz) {
-  const d = Math.hypot(dx, dz);
-  if (d === 0 || nearSolids.length === 0) return [dx, dz];
-  dir.set(dx / d, 0, dz / d);
-  const r = PLAYER.radius;
-  let allowed = d;
-  for (const h of player.crouch > 0.5 ? CROUCHED : HEIGHTS) {
-    for (const o of [-r, 0, r]) {
-      // Offset perpendicular to the move.
-      side.set(x - dir.z * o, y + h, z + dir.x * o);
-      sideRay.set(side, dir);
-      sideRay.far = d + r;
-      const hit = castFirst(sideRay, nearSolids);
-      if (hit) allowed = Math.min(allowed, Math.max(0, hit.distance - r));
+const cuts = []; // slideMove's walls
+const reach = new THREE.Box3(), inTile = new THREE.Box3(), toTile = new THREE.Matrix4();
+const face = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function cutFace(t, matrix, y, heights) {
+  face[0].copy(t.a).applyMatrix4(matrix); face[1].copy(t.b).applyMatrix4(matrix); face[2].copy(t.c).applyMatrix4(matrix);
+  const [a, b, c] = face;
+  // The face's normal, level: (b - a) x (c - a) without its height.
+  const nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y), nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  if (Math.hypot(nx, nz) < 1e-9) return;
+  for (const h of heights) {
+    const at = y + h, from = cuts.length;
+    for (let k = 0; k < 3; k++) {
+      const p = face[k], q = face[(k + 1) % 3];
+      if ((p.y > at) === (q.y > at)) continue;
+      const f = (at - p.y) / (q.y - p.y);
+      cuts.push(p.x + (q.x - p.x) * f, p.z + (q.z - p.z) * f);
     }
+    if (cuts.length === from + 4) cuts.push(nx, nz); else cuts.length = from;
   }
-  return [dir.x * allowed, dir.z * allowed];
+}
+function collide(x, y, z, dx, dz) {
+  if ((dx === 0 && dz === 0) || nearSolids.length === 0) return [dx, dz];
+  const heights = player.crouch > 0.5 ? CROUCHED : HEIGHTS, r = PLAYER.radius + 0.01;
+  reach.min.set(x + Math.min(0, dx) - r, y + heights[0], z + Math.min(0, dz) - r);
+  reach.max.set(x + Math.max(0, dx) + r, y + heights.at(-1), z + Math.max(0, dz) + r);
+  cuts.length = 0;
+  for (const o of nearSolids) {
+    const tree = o.geometry.boundsTree;
+    if (!tree) continue;
+    inTile.copy(reach).applyMatrix4(toTile.copy(o.matrixWorld).invert());
+    tree.shapecast({
+      intersectsBounds: (box) => box.intersectsBox(inTile),
+      intersectsTriangle: (t) => { cutFace(t, o.matrixWorld, y, heights); return false; },
+    });
+  }
+  return cuts.length ? slideMove(x, z, dx, dz, cuts) : [dx, dz];
 }
 
 // Flight passes through walls; where it ends inside one, the player is put

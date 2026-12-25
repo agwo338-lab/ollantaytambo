@@ -33,7 +33,7 @@ export const PLAYER = {
   jumpHeight: 1.25,
   stepHeight: 0.6,
   radius: 0.25, // m: about half a shoulder breadth, so the 0.7 m gates of block 7 pass
-  height: 1.8,
+  height: 1.7, // m: a little over the eye, and under the lintels of doors about 1.7 m high
   doubleTapMs: 300,
   // Response rates (1/s) for velocity smoothing.
   groundResponse: 14,
@@ -98,13 +98,51 @@ export function pressJump(state, timeMs) {
 const approach = (v, target, rate, dt) => v + (target - v) * (1 - Math.exp(-rate * dt));
 
 /**
+ * A walker's move among walls: the body is a disc of radius `r` that is pushed
+ * out of every wall it touches, square to that wall. So it slides along walls
+ * at any bearing, and round the corner of a door it meets off centre.
+ * @param walls flat array, six numbers a wall piece: its ends (ax, az, bx, bz)
+ *   and the horizontal direction its open side faces (nx, nz). A piece holds
+ *   the body only from that side, so that nobody is locked inside a wall.
+ * @returns [dx, dz] the move that is possible
+ */
+export function slideMove(x, z, dx, dz, walls, r = PLAYER.radius) {
+  // The deepest the disc at (px, pz) reaches into a wall, and the way out.
+  const out = { depth: 0, x: 0, z: 0 };
+  const touch = (px, pz) => {
+    out.depth = 0;
+    for (let i = 0; i < walls.length; i += 6) {
+      const ax = walls[i], az = walls[i + 1], ex = walls[i + 2] - ax, ez = walls[i + 3] - az;
+      if ((px - ax) * walls[i + 4] + (pz - az) * walls[i + 5] <= 0) continue;
+      const t = Math.min(1, Math.max(0, ((px - ax) * ex + (pz - az) * ez) / (ex * ex + ez * ez || 1)));
+      const cx = px - ax - ex * t, cz = pz - az - ez * t, d = Math.hypot(cx, cz);
+      if (r - d <= out.depth || d < 1e-9) continue;
+      out.depth = r - d; out.x = cx / d; out.z = cz / d;
+    }
+    return out.depth;
+  };
+  const before = touch(x, z);
+  // Steps shorter than the body, so that no thin wall is passed over.
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (r * 0.4)));
+  let px = x, pz = z;
+  for (let s = 0; s < steps; s++) {
+    let qx = px + dx / steps, qz = pz + dz / steps;
+    for (let k = 0; k < 8 && touch(qx, qz) > 1e-5; k++) { qx += out.x * out.depth; qz += out.z * out.depth; }
+    // A gap narrower than the body: stay in front of it.
+    if (touch(qx, qz) > Math.max(1e-3, before)) break;
+    px = qx; pz = qz;
+  }
+  return [px - x, pz - z];
+}
+
+/**
  * Advance the player by dt seconds.
  * @param input {forward, back, left, right, up, down}
  * @param groundAt (x, z, fromY) => ground height below fromY, or null
  * @param bounds {minX, maxX, minZ, maxZ, maxY}
- * @param collide optional (x, y, z, dx, dz) => [dx, dz]: clips a horizontal
- *   move from feet position (x, y, z) against solid obstacles. Called once per
- *   axis, Minecraft-style, so the player slides along walls.
+ * @param collide optional (x, y, z, dx, dz) => [dx, dz]: what is possible of a
+ *   horizontal move from feet position (x, y, z) among solid obstacles, the
+ *   slide along them included (slideMove).
  * @param boost flight speed factor (flightBoost), horizontal and vertical
  */
 export function stepPlayer(state, input, dt, groundAt, bounds, collide = null, boost = 1) {
@@ -157,20 +195,13 @@ export function stepPlayer(state, input, dt, groundAt, bounds, collide = null, b
   let dx = v.x * dt, dz = v.z * dt;
   // Walls stop the walker only: flight passes through them.
   if (collide && !state.flying && (dx || dz)) {
-    // The whole move first, so that a narrow doorway at any bearing lets the
-    // player through; if it is blocked, slide along each axis in turn.
     const [mx, mz] = collide(p.x, p.y, p.z, dx, dz);
-    if (mx === dx && mz === dz) {
-      p.x += dx; p.z += dz;
-    } else {
-      const cx = collide(p.x, p.y, p.z, dx, 0)[0];
-      if (cx !== dx) v.x = 0;
-      p.x += cx;
-      const cz = collide(p.x, p.y, p.z, 0, dz)[1];
-      if (cz !== dz) v.z = 0;
-      p.z += cz;
+    // The speed into the wall is lost, the speed along it kept.
+    if (mx !== dx || mz !== dz) {
+      const k = dt > 0 ? Math.min(1, Math.hypot(dx, dz) / (Math.hypot(mx, mz) || 1)) / dt : 0;
+      v.x = mx * k; v.z = mz * k;
     }
-    dx = dz = 0;
+    dx = mx; dz = mz;
   }
   p.x = Math.min(bounds.maxX, Math.max(bounds.minX, p.x + dx));
   p.z = Math.min(bounds.maxZ, Math.max(bounds.minZ, p.z + dz));

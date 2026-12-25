@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlayer, flightBoost, PLAYER, pressJump, stepPlayer } from '../src/player/physics.js';
+import { createPlayer, flightBoost, PLAYER, pressJump, slideMove, stepPlayer } from '../src/player/physics.js';
 import { planGlide } from '../src/player/glide.js';
 import { planRoute, roadGraph } from '../src/player/route.js';
 
@@ -90,6 +90,31 @@ test('walls stop sideways movement and the player slides along them', () => {
   for (let t = 0; t < 3; t += 1 / 60) stepPlayer(p, { ...none, forward: true }, 1 / 60, flat(0), bounds, collide);
   assert.ok(Math.abs(p.position.x - 4.7) < 1e-9, 'stopped at the wall');
   assert.ok(p.position.z < -5, 'kept moving along it');
+});
+
+test('the player slides along walls at any bearing, round door jambs, and never through', () => {
+  const deg = Math.PI / 180;
+  for (let turn = 0; turn < 360; turn += 23) {
+    const c = Math.cos(turn * deg), s = Math.sin(turn * deg);
+    const at = (u, v) => [u * c - v * s, u * s + v * c]; // the wall lies along u, its open side towards +v
+    const piece = (a, b, n) => [...at(...a), ...at(...b), ...at(...n)];
+    // A wall 0.6 m thick with a door 0.7 m wide round u = 0.
+    const walls = [-1, 1].flatMap((k) => [
+      ...piece([k * 0.35, 0], [k * 9, 0], [0, 1]), ...piece([k * 0.35, -0.6], [k * 9, -0.6], [0, -1]), ...piece([k * 0.35, 0], [k * 0.35, -0.6], [-k, 0]),
+    ]);
+    const walk = (from, heading, seconds) => {
+      const [x, z] = at(...from), [hx, hz] = at(Math.sin(heading * deg), -Math.cos(heading * deg)); // 0: straight at the wall
+      const p = createPlayer({ x, z, yaw: Math.atan2(-hx, -hz) });
+      for (let t = 0; t < seconds; t += 1 / 60) stepPlayer(p, { ...none, forward: true }, 1 / 60, flat(0), bounds, (px, py, pz, dx, dz) => slideMove(px, pz, dx, dz, walls));
+      return [p.position.x * c + p.position.z * s, -p.position.x * s + p.position.z * c];
+    };
+    const [u, v] = walk([1.5, 1], 50, 2);
+    assert.ok(Math.abs(v - PLAYER.radius) < 0.01, `in the wall or off it: ${v}`);
+    assert.ok(u > 1.5 + 0.7 * 2 * PLAYER.walkSpeed * Math.sin(50 * deg), `stuck at ${u}`);
+    assert.ok(walk([0.25, 1], 0, 2)[1] < -2, 'caught on the jamb of a door met off centre');
+    assert.ok(walk([-1, 1.3], 40, 2)[1] < -1, 'caught in a door entered aslant');
+    assert.ok(Math.abs(walk([3, 1], 0, 2)[1] - PLAYER.radius) < 0.01, 'through the wall');
+  }
 });
 
 test('flight speed holds while a movement key is held and returns to 1 when they are let go', () => {
