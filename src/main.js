@@ -536,24 +536,25 @@ const adaptation = new URLSearchParams(location.search).get('adapt') === '0' ? n
     world.setExposure(e);
     sky.material.uniforms.exposure.value = e;
   });
+// A place of a site in the drawn frame.
+function placeInFrame(id, lon, lat) { const p = lonLatToFrame(SITES[id].origin, lon, lat); return world.toFrame(world.records.get(id), p.x, p.z); }
 // Labels of every site in view, placed in the drawn frame.
 // Each is hung over the ground it finds once, so not before all of that can be walked on.
 const landmarks = createLandmarks(document.getElementById('landmarks'), (x, z, y) => (world.trees ? null : groundAt(x, z, y)), colliders,
   REGION ? joinedMembers(REGION).filter((id) => world.records.has(id)) : [SITE.id],
-  (id, lon, lat) => { const p = lonLatToFrame(SITES[id].origin, lon, lat); return world.toFrame(world.records.get(id), p.x, p.z); });
+  placeInFrame);
 
 // The map (M) frees the mouse while it is open and takes it back on closing.
 // Sites in the same region are reached from the map without a reload: the
-// player is put down at the site's starting point.
+// player is put down at the site's starting point, or beside the smaller place picked.
 // While it hides the scene, the scene is not drawn.
 const andesMap = createMapDoor(document.getElementById('map'), {
   where: () => {
     const { lon, lat } = toLonLat(player.position.x, player.position.z);
     return { lon, lat, yaw: player.yaw };
   },
-  here: () => world.active.id,
   nearby: (id) => !!REGION && joinedMembers(REGION).includes(id) && world.records.has(id),
-  travel: (id) => { toggleMap(); travelTo(id); },
+  travel: (to) => { toggleMap(); travelTo(to); },
   onClose: () => toggleMap(),
   onError: () => { toggleMap(); showNotice('The map could not be loaded'); },
   covers: (all) => { lastFrame = null; renderer.setAnimationLoop(all ? null : frame); },
@@ -568,22 +569,28 @@ const mapAhead = setInterval(() => {
 // starting point (the ground under it may not be loaded yet), then put down
 // on the ground.
 let arrival = null;
-function travelTo(id) {
+function travelTo(to) {
   glide = null;
-  const s = world.spawnOf(id);
+  // A site (its id, or its entry on the map), or a place of src/landmarks.js, faced from where one stands.
+  const id = to.id ?? to, spot = to.spot ? to : null;
+  let s;
+  if (spot) {
+    const at = placeInFrame(id, spot.lon, spot.lat), [lat, lon, bearing] = spot.stand ?? [spot.lat, spot.lon], p = placeInFrame(id, lon, lat);
+    s = { ...p, yaw: bearing === undefined ? Math.atan2(p.x - at.x, p.z - at.z) : THREE.MathUtils.degToRad(-bearing) };
+  } else s = world.spawnOf(id);
   world.update(s);
   player.position.x = s.x; player.position.z = s.z;
   player.position.y = groundNear(s.x, s.z) ?? player.position.y;
   player.velocity.x = player.velocity.y = player.velocity.z = 0;
   player.yaw = s.yaw; player.pitch = 0;
   player.flying = false; player.flyScale = 1;
-  arrival = { id, x: s.x, z: s.z, since: performance.now() };
+  arrival = { id, spot, name: spot?.name ?? world.records.get(id).site.name, x: s.x, z: s.z, since: performance.now() };
   document.body.classList.add('arriving');
   lastCull = 0;
 }
 function holdArrival(now) {
   const rec = world.records.get(arrival.id);
-  const loaded = [...rec.groups.values()].every((e) => e.state === 'loaded');
+  const loaded = arrival.spot ? world.loadedHere() : [...rec.groups.values()].every((e) => e.state === 'loaded');
   const g = groundAt(arrival.x, arrival.z, 10000);
   player.position.x = arrival.x; player.position.z = arrival.z;
   player.velocity.x = player.velocity.y = player.velocity.z = 0;
@@ -593,7 +600,7 @@ function holdArrival(now) {
     flySpeed.classList.remove('shown');
     document.body.classList.remove('arriving');
   } else {
-    flySpeed.textContent = `Arriving at ${rec.site.name}…`;
+    flySpeed.textContent = `Arriving at ${arrival.name}…`;
     flySpeed.classList.add('shown');
   }
 }

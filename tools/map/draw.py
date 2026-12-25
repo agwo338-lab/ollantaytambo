@@ -23,10 +23,10 @@ from scipy import ndimage as ni
 from shapely.geometry import LineString, shape
 from sheets import SHEETS, OUT, PAD, grid, merc, raw, unmerc
 
-QUALITY = {'continent': 56, 'andes-north': 56, 'andes-centre': 56, 'andes-south': 56, 'cusco-titicaca': 54, 'cusco': 52, 'urubamba': 52}
+QUALITY = {'continent': 56, 'andes-north': 56, 'andes-centre': 56, 'andes-south': 56, 'cusco-titicaca': 54, 'cusco': 52, 'urubamba': 52, 'yucay-cusco': 52}
 # How much slopes are exaggerated, and the depth of shadow: a coarse sheet's averaged slopes are to read like a fine one's.
-RELIEF = {'continent': (13, .66), 'andes-north': (3.5, .66), 'andes-centre': (3.5, .66), 'andes-south': (3.5, .66), 'cusco-titicaca': (2.0, .64), 'cusco': (1.25, .60), 'urubamba': (0.95, .58)}
-UNDER = {'andes-north': 'continent', 'andes-centre': 'continent', 'andes-south': 'continent', 'cusco-titicaca': 'andes-centre', 'cusco': 'cusco-titicaca', 'urubamba': 'cusco'}
+RELIEF = {'continent': (13, .66), 'andes-north': (3.5, .66), 'andes-centre': (3.5, .66), 'andes-south': (3.5, .66), 'cusco-titicaca': (2.0, .64), 'cusco': (1.25, .60), 'urubamba': (0.95, .58), 'yucay-cusco': (0.95, .58)}
+UNDER = {'andes-north': 'continent', 'andes-centre': 'continent', 'andes-south': 'continent', 'cusco-titicaca': 'andes-centre', 'cusco': 'cusco-titicaca', 'urubamba': 'cusco', 'yucay-cusco': 'cusco'}
 
 # Tints as printed (sRGB).
 TINT = {

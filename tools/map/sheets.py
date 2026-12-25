@@ -23,6 +23,7 @@ SHEETS = {
     'cusco-titicaca': (-75.2, -11.7, -69.0, -16.7, 270, 'etopo15', 32),
     'cusco': (-73.35, -12.8, -71.45, -13.85, 1200, 'cop30', 8),
     'urubamba': (-72.74, -13.01, -72.06, -13.41, 3600, 'cop30', 4),
+    'yucay-cusco': (-72.14, -13.16, -71.80, -13.60, 3600, 'cop30', 4),
 }
 # Not drawn: the whole Andes on one grid, for the rivers and the roads (tools/map/lines.mjs).
 GRIDS = {**SHEETS, 'andes': (-82.4, 4.5, -60, -37, 120, 'etopo15', 64)}

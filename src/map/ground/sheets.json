@@ -54,5 +54,13 @@
   "east": -72.06,
   "south": -13.53413,
   "density": 3600
+ },
+ {
+  "id": "yucay-cusco",
+  "west": -72.14,
+  "north": -13.27726,
+  "east": -71.8,
+  "south": -13.72954,
+  "density": 3600
  }
 ]

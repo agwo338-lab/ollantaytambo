@@ -32,6 +32,7 @@ Run them from the repository root. Playwright and Chromium are global
 | `s2-lawns.mjs` | Machu Picchu's lawns (OpenStreetMap landuse=grass) in Sentinel-2 L2A scenes of chosen dates (`--set may` or `dry`, or `--scenes`): per scene and for their median, the lawns' B04/B03/B02, NDVI spread and mixing line against NDVI; windows cached in `data/raw/machu-picchu/s2-lawns/`. Numbers for the parameters' notes; the bake reads nothing from it. |
 | `hashes.mjs` | Every bake target's input hash and whether its bake is fresh; `--parts <site>` hashes a site's parts instead; `--save`/`--compare` (exit 1 on a difference). |
 | `ui.mjs` | The interface's states from one page load, at `--scale` device pixels: start card (loading, four window sizes), readout over bright and dark ground, flight speed, legend (U), article panel (Q), map (M) and its card, an article page. Prints how far the card scrolls. |
+| `stands.mjs` | Where travel by the map puts the player down at each small place: tries points on the roads, paths and open ground near by in the viewer, prints the best `stand` for `src/landmarks.js` and photographs the arrival (`--only "a,b"`; `--check` photographs the ones in use). |
 | `map.mjs` | The map (M) in use: opens it, zooms, drags, picks a site, closes; the main thread's time a frame and the frames' intervals in each; photographs it at several places and zooms (`--shots only`, `none`; `--scale`, `--size`). |
 | `lib.mjs` | Arguments, Chromium on SwiftShader, part hashes. |
 

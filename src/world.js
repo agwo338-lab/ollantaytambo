@@ -517,6 +517,13 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
       world.pending.push(...got.textures.map((texture) => ({ texture, bytes: texture.image.width * texture.image.height * 4 })), { shown: () => { got.show(); world.changed = true; }, bytes: 0 });
     },
 
+    /** Whether all that loads near the camera's last known place is there and can be walked on. */
+    loadedHere() {
+      if (world.trees) return false;
+      for (const rec of records.values()) for (const [name, entry] of rec.groups) if (entry.state !== 'loaded' && away(rec, name) < (name === 'terrain' ? TERRAIN.within : LOAD_WITHIN)) return false;
+      return true;
+    },
+
     /** Distance from (x, z) to the nearest site's near region, m (0 inside one). */
     nearestNear(x, z) {
       return Math.min(...sites.map((r) => distanceTo(r.near, x, z)));

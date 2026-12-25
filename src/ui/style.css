@@ -96,7 +96,7 @@ body.reading #overlay { left: var(--reader); }
    zoom keys, black as the start card is but for a hundredth: behind a box
    that is quite opaque Chromium left parts of the ground's canvas undrawn.
    It fades over the scene. */
-.map-panel, .map-tools { background: rgb(27 21 18 / .99); }
+.map-panel, .map-tools, .map-card { background: rgb(27 21 18 / .99); }
 #map { position: fixed; inset: 0; background: #3d5566; z-index: 20; opacity: 0; transition: opacity .22s; pointer-events: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
 #map.shown { opacity: 1; pointer-events: auto; }
 #map[hidden] { display: none; }
@@ -107,13 +107,23 @@ body.reading #overlay { left: var(--reader); }
 .map-panel { position: absolute; left: 0; top: 0; box-sizing: border-box; width: min(272px, 100%); padding: 14px 20px 14px; font-size: 15px; }
 .map-panel h2 { margin: 0 0 8px; font-size: 28px; line-height: 1.1; font-weight: 400; }
 .map-panel ul { margin: 0; padding: 0; list-style: none; }
+.map-panel { max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
 .map-panel li > button { display: flex; align-items: center; width: 100%; padding: 5px 0; font-size: 18px; text-align: left; }
-.map-panel li > button:hover, .map-panel li.open > button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.map-panel li > button:hover, .map-panel .picked { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .map-panel .mark { flex: none; width: 8px; height: 8px; margin-right: 12px; border: 2px solid var(--ivory); }
 .map-panel .mark.built { background: var(--cochineal); }
-.map-panel .about { padding: 0 0 8px 24px; }
-.map-panel .about p { margin: 0 0 .4em; color: var(--dim); }
-.map-panel .about a { color: var(--ivory); }
+.map-panel li ul { padding: 0 0 6px 24px; }
+.map-panel li li > button { padding: 3px 0; font-size: 15.5px; }
+.map-panel li li .mark { width: 5px; height: 5px; margin-right: 10px; border-width: 1.5px; }
+.map-card { position: absolute; left: 0; top: 0; box-sizing: border-box; width: min(250px, calc(100% - 16px)); padding: 11px 16px 13px; font-size: 15px; line-height: 1.35; }
+.map-card[hidden] { display: none; }
+.map-card h3 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 700; }
+.map-card p { margin: 0 0 .5em; }
+.map-card .far-off { color: var(--dim); font-size: 14px; }
+.map-card a { display: inline-block; color: var(--dim); }
+.map-card a[hidden] { display: none; }
+.map-card a.go { padding: 5px 14px 6px; background: var(--cochineal); color: var(--ivory); font-weight: 700; text-decoration: none; }
+.map-card a.go:hover { text-decoration: underline; text-underline-offset: .2em; }
 .map-panel dl { margin: 10px 0 0; font-size: 14px; color: var(--dim); }
 .map-panel dl div { display: flex; align-items: center; }
 .map-panel dt { width: 34px; height: 3px; margin-right: 10px; background: var(--ivory); position: relative; }

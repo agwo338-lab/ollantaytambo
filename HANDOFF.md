@@ -10,7 +10,7 @@ are in `log/2026-12-22.md` to `log/2026-12-25.md`; how to work here is in `CLAUD
 - **One walkable site**: every doorway, house and stair can be reached from the
   main gate (`tools/review/walk.mjs`), over 140 inferred steps and short flights;
   the ways people take are worn into the ground.
-- **The Andes map** (M) redrawn: shaded relief, roads, smooth zoom and travel.
+- **The Andes map** (M) redrawn: shaded relief, roads, smooth zoom and travel; it opens close about the player, and 27 villages and stops can be hovered, picked and travelled to.
 - **The long-distance roads** relaid and built, from Ollantaytambo to the main
   gate: 46 km and 9 km of branches.
 - The site opens at Machu Picchu (`src/start.js`).

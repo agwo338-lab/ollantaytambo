@@ -7,14 +7,16 @@
 // (research/machu-picchu/2026-12-10-machu-picchu-sources.md).
 
 // Sites in the model are those with an entry in SITES of src/shared/config.js;
-// the rest are drawn as planned.
+// the rest are drawn as planned. The smaller places one can travel to (the
+// stops of the Inca Trail, the villages) are the entries of src/landmarks.js
+// that say what they are.
 export const SITES = [
   { id: 'ollantaytambo', name: 'Ollantaytambo', lat: -13.2581, lon: -72.2633,
     text: 'Royal estate of Pachacuti on the Urubamba: the town of kanchas, Temple Hill and the terraces.' },
   { id: 'machu-picchu', name: 'Machu Picchu', lat: -13.1633, lon: -72.5456,
     text: 'Royal estate of Pachacuti on a ridge above the Urubamba gorge, two days from Ollantaytambo by the Inca road. The model shows the city on its ridge, the farm terraces and the temples; part of the city is still being redrawn from a laser scan.' },
   { id: 'cusco', name: 'Cusco', lat: -13.51675, lon: -71.9788,
-    text: 'Capital of the empire. The model begins on the hill above it: Saqsaywaman, whose three zigzag walls of great stones stand on the lines and levels of an open laser survey. The city itself is not built yet.' },
+    text: 'Capital of the empire: Saqsaywaman on its hill, the temple of the Sun and the streets between it and the plaza. The palaces round the plaza are not built yet.' },
 ];
 
 // Orientation only, the most important first (a name gives way to those
@@ -46,14 +48,6 @@ export const PLACES = [
   P('Choquequirao', -13.3928, -72.8739, 250),
   P('Pisac', -13.421, -71.8505, 250),
   P('Chinchero', -13.4098, -72.0439, 300),
-  P('Saqsaywaman', -13.5078, -71.9822, 900),
-  P('Patallaqta', -13.2314, -72.4252, 900),
-  P('Wiñay Wayna', -13.1928, -72.5364, 1800),
-  P('Phuyupatamarka', -13.2068, -72.5302, 1800),
-  P('Sayaqmarka', -13.228, -72.517, 1800),
-  P('Runkurakay', -13.2267, -72.5053, 1800),
-  P('Warmiwañusqa pass', -13.2428, -72.4842, 1500),
-  P('Intipunku', -13.1696, -72.5339, 2800),
 ];
 
 // Names laid on the land and the water, centred on their point.

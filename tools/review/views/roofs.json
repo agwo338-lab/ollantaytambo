@@ -1,0 +1,8 @@
+{"site": "ollantaytambo", "views": [
+{"name": "town-eave", "x": 22, "z": -30, "up": 4.5, "look": [30, -45, 2852], "fov": 55, "note": "the town's roofs from the height of an eave"},
+{"name": "town-over", "x": 9, "z": 8, "up": 14, "look": [45, -80, 2850], "fov": 50},
+{"name": "sima-eye", "x": -1948, "z": 476, "up": 1.7, "look": [-1962, 489, 3069.9], "note": "round houses of Simapuqio"},
+{"name": "puma-eye", "x": 3750, "z": -2975, "up": 1.7, "look": [3743, -3010, 3414.5]},
+{"name": "yucay-roof", "x": 19351.25, "z": 6528.19, "up": 7, "look": [19351.36, 6514.19, 2868.8], "fov": 50},
+{"name": "yucay-eye", "x": 19415, "z": 6480.71, "up": 1.65, "look": [19398.6, 6476.8, 2868.5]}
+]}

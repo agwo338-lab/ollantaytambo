@@ -104,15 +104,30 @@ if (await page.evaluate(() => typeof window.__app.andesMap.markOf === 'function'
   if (A.shots !== 'none') await shot('hover');
   await page.mouse.click(...await mark());
   if (A.shots !== 'none') { await page.waitForTimeout(1500); await shot('picked'); }
-  await measure('fly to', async () => { await page.click('#map [data-site]:not(.open) button'); await page.waitForTimeout(2000); });
-  await page.click(`#map [data-site="${other}"] button`);
+  await measure('fly to', async () => { await page.click(`#map [data-site="cusco"] > button`); await page.waitForTimeout(2000); });
+  await page.click(`#map [data-site="${other}"] > button`);
   await page.waitForTimeout(1500);
-  await page.click(`#map [data-site="${other}"] .go a`);
+  await page.click('#map .map-card .go');
   await page.waitForFunction((id) => window.__app.world.active.id === id && document.getElementById('map').hidden, other, { timeout: 60000 });
   console.log(`travelled to ${await active()}`);
   await again();
   await page.waitForTimeout(1500);
   if (A.shots !== 'none') await shot('arrived');
+  // A smaller place: hovered, picked, travelled to.
+  const place = () => page.evaluate(() => window.__app.andesMap.markOf('Yucay'));
+  await page.evaluate(() => window.__app.andesMap.look(-72.08, -13.33, 4000));
+  await page.waitForTimeout(1200);
+  await page.mouse.move(...await place());
+  if (A.shots !== 'none') await shot('place-hover');
+  await page.mouse.click(...await place());
+  await page.waitForTimeout(500);
+  if (A.shots !== 'none') await shot('place-card');
+  await page.click('#map .map-card .go');
+  await page.waitForFunction(() => !document.body.classList.contains('arriving'), null, { timeout: 120000 });
+  console.log(`at Yucay: ${await page.evaluate(() => JSON.stringify(window.__app.player.position))}`);
+  if (A.shots !== 'none') await shot('place');
+  await again();
+  await page.waitForTimeout(1500);
   await measure('close', async () => { await page.click('#map .map-close'); await page.waitForTimeout(800); });
   console.log(`closed: map ${await page.evaluate(() => (window.__app.andesMap.open || !document.getElementById('map').hidden ? 'STILL SHOWN' : 'away'))}`);
 }
