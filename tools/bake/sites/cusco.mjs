@@ -58,10 +58,11 @@ export function siteParts({ LOD, only = null }) {
       ...qori.parts.map((p) => ({ tile: 50, lod: LOD.town, ...p, group: 'town' })),
       ...streets.parts.map((p) => ({ tile: 50, lod: LOD.town, ...p, group: 'town' })),
       ...settled.map((p) => ({ tile: 100, ...p, lod: p.collide === 'ground' && p.join ? LOD.ground : p.thin ? null : p.trees ? LOD.vegetation : LOD.town })),
-      ...roads.parts,
+      // (Larger tiles than elsewhere: seen from over the city a hundred short ones cost a draw each and hold hardly a triangle.)
+      ...roads.parts.map((p) => ({ ...p, tile: 300 })),
       ...roadStrip(roads.lines, undefined, villages.flatMap((v) => (v.paths ?? []).map((w) => ({ points: w.line.map(([x, z]) => ({ x, z })), hw: w.width / 2, verge: 0.6, step: 12, entry: villagePaths(v), tread: values(TOWN).albedo.earth }))).concat(streams().map((s) => ({ points: s.line.map(([x, z]) => ({ x, z })), hw: s.width / 2, verge: 1.4, step: 16, tread: values(LANDCOVER).albedo.water, entry: { key: `stream:${s.name}`, label: s.name, kind: 'water', pattern: 'river', evidence: 'inferred', source: 'osm', article: 'districts-of-cusco', ref: 'The course is that of the stream on the map (© OpenStreetMap contributors, ODbL), joined by eye where it runs under the city today' } }))), 0),
       ...vegetationParts({ block: { size: 2000, far: 2000, error: 1.5 }, lod: LOD.vegetation, houses: (x, z) => Math.min(...homes.map((c) => Math.hypot(c[0] - x, c[1] - z)), ...WORKS.map((b) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1)))),
-        road: (x, z) => Math.min(...roads.lines.map((l) => toLine(l.points.map((p) => [p.x, p.z]), x, z))) }),
+        road: (x, z) => Math.min(...roads.lines.map((l) => toLine(l.points.map((p) => [p.x, p.z]), x, z))) }).map((p) => (p.name === 'vegetation-ways' ? { ...p, tile: 250 } : p)),
     ],
     spawn: { x, z, yaw: Math.atan2(-(ax - x), -(az - z)) },
     ground: terrainImages(),
