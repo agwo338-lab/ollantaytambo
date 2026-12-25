@@ -15,12 +15,22 @@ export const RURAL = {
     eave: p('Round houses: how far the thatch hangs over the wall', 0.5, 'm', 'choice', null, 'The eaves come down over the door\'s head.'),
     thatch: p('Round houses: thickness of the thatch at its cut edge', [0.24, 0.45], 'm', 'inferred', 'cobo1895', 'New straw was laid over old, until old houses carried more than two cubits of it (Cobo Bk. 14 ch. 3); trimmed thinner at the eave.'),
     stone: p('Albedo of the houses\' rough stones, in mud', [0.15, 0.125, 0.1], 'linear RGB', 'choice', null, 'Grey and brown fieldstone in clay, as the photographs of Pumamarka show.'),
+    long: {
+      size: p('Rectangular houses: length and width', [[9.9, 10.7], [5.0, 6.3]], 'm', 'measured', 'garciaLuna2020', 'Seven houses of the farm villages of Raqaraqayniyoq and Chimaraqay, San Jerónimo (pp. 66–134).'),
+      small: p('The smallest and the longest of them', [[4.2, 2.64], [19.5, 6.6]], 'm', 'measured', 'garciaLuna2020', 'Same villages.'),
+      thick: p('Rectangular houses: thickness of the walls', 0.7, 'm', 'measured', 'garciaLuna2020', 'Front and back; the ends 0.8 m.'),
+      wall: p('Rectangular houses: height of the walls', [2.2, 2.6], 'm', 'choice', null, 'No wall of a common house stands to its head.'),
+      door: p('Rectangular houses: width and height of the door', [1.03, 1.55], 'm', 'inferred', 'garciaLuna2020', 'Doors 1.0 to 1.07 m wide; the height is a choice.'),
+      eave: p('Rectangular houses: how far the thatch hangs over the wall', 0.4, 'm', 'choice', null, ''),
+    },
     kit: p('Share of houses with something standing by the door', 0.75, '', 'choice', null, 'Firewood, dung fuel, jars, a grinding slab, a broom and a basket.'),
   },
   field: {
     lean: p('Batter of the terrace walls', 0.1, 'm a metre', 'choice', null, 'As the valley\'s rough terrace walls.'),
     stook: p('Stooks: height, foot diameter, stalks drawn, field to a stook', [1.7, 1.1, 12, 80], 'm, m, , m²', 'choice', 'guamanPoma1615', 'May is the month of the maize harvest (manuscript p. 1153); the stalks set up to dry as in the valley today.'),
     steepest: p('Terraces: the steepest hillside they are laid on', 0.62, 'm a metre', 'choice', null, 'Beyond it the treads would be narrower than their walls are high.'),
+    maize: p('Fields: the height up to which maize grows', 3400, 'm', 'sourced', 'heffernan1989', 'Maize at 2,600 to 3,400 m; above it potatoes, oca, ulluco and quinoa, most ground cropped in turns and rested for years (Table 2:5, today).'),
+    dug: p('Albedo of ground where potatoes have been lifted', [0.066, 0.045, 0.03], 'linear RGB', 'choice', null, 'Dark, broken soil; May is the month tubers are dug at 3,000 to 4,200 m.'),
     states: p('Terraces in the harvest: shares cut bare, cut with stooks, fallow under grass', [0.35, 0.4, 0.25], '', 'choice', null, 'No source gives a village\'s fields in one week of May.'),
   },
   canal: {

@@ -256,6 +256,22 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Justortitri, photographs of Pumamarka, Flickr 13386432613 and 13386318185 (CC BY-NC-SA 2.0); looked at, not reproduced.',
   },
+  garciaLuna2020: {
+    kind: 'work',
+    cite: 'García Luna, and Romoacca Carlos (2020). Thesis on the Inca villages of Chimaraqay and Raqaraqayniyoq, San Jerónimo, Cusco. Universidad Nacional de San Antonio Abad del Cusco, pp. 66–134. https://repositorio.unsaac.edu.pe/handle/20.500.12918/5664',
+  },
+  heffernan1989: {
+    kind: 'work',
+    cite: 'Heffernan, Kenneth J. (1989). *Limatambo in Late Prehistory: Landscape Archaeology and Documentary Images of Inca Presence in the Periphery of Cusco*. PhD thesis, Australian National University. https://openresearch-repository.anu.edu.au/items/81e5e221-8544-4219-bc29-98faa3fd6dc8',
+  },
+  bauerCovey2002: {
+    kind: 'work',
+    cite: 'Bauer, Brian S.; Covey, R. Alan (2002). "Processes of State Formation in the Inca Heartland (Cuzco, Peru)". *American Anthropologist* 104 (3): 846–864.',
+  },
+  covey2025: {
+    kind: 'work',
+    cite: 'Covey, R. Alan, et al. (2025). *Antiquity* (settlement surveys of the Cusco region). https://doi.org/10.15184/aqy.2024.236',
+  },
   hunter2021: {
     kind: 'work',
     cite: 'Hunter, Raymond Alexander Cameron (2021). *Colonial Agrarianism: A Historical Archaeology of Land and Labor in Cusco, Peru*. PhD dissertation, University of Chicago. https://knowledge.uchicago.edu/records/7gps5-yp552',

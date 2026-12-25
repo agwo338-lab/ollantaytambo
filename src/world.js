@@ -282,7 +282,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
       if (lod > 0) continue;
       if (o.userData.stands) {
         // The land's blocks give its height, to a few metres, where its own ground is not loaded.
-        if (/(^|\/)terrain\//.test(o.userData.stands)) buildBVH(o.geometry, 1e6 + distanceTo(t.box, eye.x, eye.z)).then(() => { if (entry.root === root) coarse.push(o); });
+        if (/(^|\/)(terrain|town-[^/]*)\//.test(o.userData.stands)) buildBVH(o.geometry, 1e6 + distanceTo(t.box, eye.x, eye.z)).then(() => { if (entry.root === root) coarse.push(o); });
         continue;
       }
       const collide = o.userData.collide;

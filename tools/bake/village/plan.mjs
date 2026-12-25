@@ -62,6 +62,8 @@ export function settle(plan, { base, steepest, roads = () => Infinity }) {
   });
   for (const c of courts) levels.push({ outline: c.outline, y: c.y, kind: c.ground ?? (c.sloping ? 'open' : 'yard'), id: c.id, court: c });
   const treads = plan.fields.flatMap((f) => {
+    // (A plot lies on the slope as it is.)
+    if (f.plot) return [{ outline: f.outline, y: undefined, field: f, kind: f.states[0] }];
     const T = terraces({ field: f.outline, riser: f.riser, base, steepest, out: (x, z) => Math.min(roads(x, z) - 1.2, ...(f.keepOut ?? []).map((r) => -depthIn(r, x, z))) });
     return T.map((t, i) => ({ ...t, field: f, kind: f.states?.[i % f.states.length] ?? 'stubble' }));
   });

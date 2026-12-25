@@ -69,7 +69,7 @@ function crossings(a, b, grid) {
  * @param vertexAlbedo, vertexNormal (Float32Array, per vertex of the light's part)
  * @param canopy (x, z) -> 0..1, how far the ground there is the forest's canopy
  * @param lift m above the facets
- * @param step m between cross-sections (besides the grid crossings)
+ * @param step m between cross-sections (besides the grid crossings), a line's own  before it
  * @returns { geometry, albedo, features, copyLight: { index, weight } } or null if nothing lies on the grid
  */
 export function drape({ lines, grid, vertexAlbedo, vertexNormal, canopy = () => 0, lift = 0.05, step = 4 }) {
@@ -80,7 +80,7 @@ export function drape({ lines, grid, vertexAlbedo, vertexNormal, canopy = () => 
   let strips = 0;
   for (const line of lines) {
     const id = idOf(line.entry);
-    const base = resample(line.points, step);
+    const base = resample(line.points, line.step ?? step);
     // The centreline with every crossing of the grid's edges.
     const pts = [base[0]];
     for (let i = 1; i < base.length; i++) { pts.push(...crossings(base[i - 1], base[i], grid)); pts.push(base[i]); }

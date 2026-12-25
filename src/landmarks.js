@@ -34,6 +34,17 @@ const LANDMARKS = {
     { name: 'Simapuqio', guide: true, lat: -13.262619, lon: -72.281435, rank: 1, near: 60, lift: 14 }, // the middle of the houses, after Hunter 2021 Figs. 3-8 to 3-10
     { name: 'Markaqocha', guide: true, lat: -13.222941, lon: -72.207464, rank: 1, near: 70, lift: 16 }, // the ridge town (Hunter 2021 Fig. 2-4)
     { name: 'Pumamarka', guide: true, lat: -13.230895, lon: -72.228829, rank: 1, near: 60, lift: 16 }, // the middle of the buildings OpenStreetMap maps
+    // The villages between the valley and Cusco: the middle of the model's houses (tools/villages/valley.mjs).
+    { name: 'Yucay', guide: true, lat: -13.316713, lon: -72.084119, rank: 1, near: 70, lift: 16 },
+    { name: 'Huayllabamba', guide: true, lat: -13.340799, lon: -72.066169, rank: 1, near: 70, lift: 16 },
+    { name: 'Urquillos', guide: true, lat: -13.335447, lon: -72.047271, rank: 1, near: 70, lift: 16 },
+    { name: 'Cheqoq', guide: true, lat: -13.345115, lon: -72.152193, rank: 1, near: 70, lift: 16 },
+    { name: 'Machuqolqa', guide: true, lat: -13.366748, lon: -72.063411, rank: 1, near: 70, lift: 16 },
+    { name: 'Umasbamba', guide: true, lat: -13.424901, lon: -72.008201, rank: 1, near: 70, lift: 16 },
+    { name: 'Raqaraqayniyoq', guide: true, lat: -13.528988, lon: -71.877486, rank: 1, near: 70, lift: 16 },
+    { name: 'Chimaraqay', guide: true, lat: -13.534335, lon: -71.874381, rank: 1, near: 70, lift: 16 },
+    { name: 'Ankasmarka', guide: true, lat: -13.236063, lon: -71.904936, rank: 1, near: 70, lift: 16 },
+    { name: 'Qhapaqkancha', guide: true, lat: -13.407053, lon: -71.918979, rank: 1, near: 70, lift: 16 },
   ],
   // research/machu-picchu/2026-12-10-machu-picchu-sources.md §2.2: OpenStreetMap
   // nodes and ways, with Wikidata where it agrees (to 3–15 m). Names are the

@@ -1342,10 +1342,18 @@ surface reflectances in red, green and blue.
 | Round houses: how far the thatch hangs over the wall | 0.5 m | Modelling choice | The eaves come down over the door's head. |
 | Round houses: thickness of the thatch at its cut edge | (0.24, 0.45) m | Inferred[^cobo1895] | New straw was laid over old, until old houses carried more than two cubits of it (Cobo Bk. 14 ch. 3); trimmed thinner at the eave. |
 | Albedo of the houses' rough stones, in mud | (0.15, 0.125, 0.1) | Modelling choice | Grey and brown fieldstone in clay, as the photographs of Pumamarka show. |
+| Rectangular houses: length and width | (9.9, 10.7); (5, 6.3) m | Measured[^garciaLuna2020] | Seven houses of the farm villages of Raqaraqayniyoq and Chimaraqay, San Jerónimo (pp. 66–134). |
+| The smallest and the longest of them | (4.2, 2.64); (19.5, 6.6) m | Measured[^garciaLuna2020] | Same villages. |
+| Rectangular houses: thickness of the walls | 0.7 m | Measured[^garciaLuna2020] | Front and back; the ends 0.8 m. |
+| Rectangular houses: height of the walls | (2.2, 2.6) m | Modelling choice | No wall of a common house stands to its head. |
+| Rectangular houses: width and height of the door | (1.03, 1.55) m | Inferred[^garciaLuna2020] | Doors 1.0 to 1.07 m wide; the height is a choice. |
+| Rectangular houses: how far the thatch hangs over the wall | 0.4 m | Modelling choice |  |
 | Share of houses with something standing by the door | 0.75 | Modelling choice | Firewood, dung fuel, jars, a grinding slab, a broom and a basket. |
 | Batter of the terrace walls | 0.1 m a metre | Modelling choice | As the valley's rough terrace walls. |
 | Stooks: height, foot diameter, stalks drawn, field to a stook | (1.7, 1.1, 12, 80) m, m, , m² | Modelling choice[^guamanPoma1615] | May is the month of the maize harvest (manuscript p. 1153); the stalks set up to dry as in the valley today. |
 | Terraces: the steepest hillside they are laid on | 0.62 m a metre | Modelling choice | Beyond it the treads would be narrower than their walls are high. |
+| Fields: the height up to which maize grows | 3400 m | Documented[^heffernan1989] | Maize at 2,600 to 3,400 m; above it potatoes, oca, ulluco and quinoa, most ground cropped in turns and rested for years (Table 2:5, today). |
+| Albedo of ground where potatoes have been lifted | (0.066, 0.045, 0.03) | Modelling choice | Dark, broken soil; May is the month tubers are dug at 3,000 to 4,200 m. |
 | Terraces in the harvest: shares cut bare, cut with stooks, fallow under grass | (0.35, 0.4, 0.25) | Modelling choice | No source gives a village's fields in one week of May. |
 | Canal of Simapuqio: width, depth, thickness of its walls | (0.5, 0.2, 0.3) m | Measured[^hunter2021] | Two courses of large flat-faced stones, the bed paved with thin slabs (pp. 196–199). |
 | Reservoir of Simapuqio: area, depth, thickness of its walls | (220, 1.5, 1) m², m, m | Measured[^hunter2021] | Double-faced walls of rough stone, outlets to two sides (p. 196). |
@@ -1467,6 +1475,8 @@ surface reflectances in red, green and blue.
 [^breon2002]: Bréon, F.-M., Maignan, F., Leroy, M. and Grant, I. (2002). "Analysis of hot spot directional signatures measured from space". *Journal of Geophysical Research* 107(D16): 4282. doi:10.1029/2001JD001094.
 [^campbellNorman1998]: Campbell, G. S. and Norman, J. M. (1998). *An Introduction to Environmental Biophysics*, 2nd ed., ch. 15 "Radiation fluxes in vegetation". New York: Springer. doi:10.1007/978-1-4612-1626-1.
 [^hunter2021]: Hunter, Raymond Alexander Cameron (2021). *Colonial Agrarianism: A Historical Archaeology of Land and Labor in Cusco, Peru*. PhD dissertation, University of Chicago. https://knowledge.uchicago.edu/records/7gps5-yp552
+[^garciaLuna2020]: García Luna, and Romoacca Carlos (2020). Thesis on the Inca villages of Chimaraqay and Raqaraqayniyoq, San Jerónimo, Cusco. Universidad Nacional de San Antonio Abad del Cusco, pp. 66–134. https://repositorio.unsaac.edu.pe/handle/20.500.12918/5664
+[^heffernan1989]: Heffernan, Kenneth J. (1989). *Limatambo in Late Prehistory: Landscape Archaeology and Documentary Images of Inca Presence in the Periphery of Cusco*. PhD thesis, Australian National University. https://openresearch-repository.anu.edu.au/items/81e5e221-8544-4219-bc29-98faa3fd6dc8
 [^pumamarkaPhotos]: Justortitri, photographs of Pumamarka, Flickr 13386432613 and 13386318185 (CC BY-NC-SA 2.0); looked at, not reproduced.
 [^huancayoAod]: Estevan, R.; Martínez-Castro, D.; Suarez-Salas, L.; Moya, A.; Silva, Y. (2019). "First two and a half years of aerosol measurements with an AERONET sunphotometer at the Huancayo Observatory, Peru". *Atmospheric Environment: X* 3: 100037. doi:10.1016/j.aeaoa.2019.100037.
 [^ziemke2011]: Ziemke, J. R. et al. (2011). "A global climatology of tropospheric and stratospheric ozone derived from Aura OMI and MLS measurements". *Atmospheric Chemistry and Physics* 11: 9237–9251. doi:10.5194/acp-11-9237-2011.

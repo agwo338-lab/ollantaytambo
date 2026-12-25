@@ -100,6 +100,69 @@ function cone({ h, rho, top, at, rand, door }) {
   return { pos, slope, tint, dark, sheet, idx, tomb };
 }
 
+/**
+ * A rectangular house of common people (or a storehouse): four walls of rough
+ * stone, one or two low doors, a gabled roof of thatch in gores as the cones'.
+ * @param b { c, l, w, turn (./plan.mjs, corners), height, thick, doors: [['front', 0..1]], door?: [width, height], pitch? }
+ * @param floor its floor's level @param ground (x, z) → the ground outside
+ */
+export function longHouse(b, floor, ground, rand) {
+  const e = toward(b.turn), d = [-e[1], e[0]], L = b.l / 2, W = b.w / 2, t = b.thick, top = floor + b.height, [dw, dh] = b.door ?? R.long.door, tan = Math.tan(((b.pitch ?? lerp(...R.pitch, rand())) * Math.PI) / 180), quads = [];
+  const at = (u, v, y) => [b.c[0] + e[0] * u + d[0] * v, y, b.c[1] + e[1] * u + d[1] * v], way = (u, v) => [e[0] * u + d[0] * v, 0, e[1] * u + d[1] * v];
+  const lean = (y) => 1 - Math.max(0, y - floor) * 0.03 / W, foot = (u, v) => { const p = at(u * 1.03, v * 1.06, 0); return Math.min(floor, ground(p[0], p[2])) - 0.3; };
+  // One side: from (u0, v0) to (u1, v1) on the outer face, `n` the way it looks; openings as shares of its length.
+  const side = ([u0, v0], [u1, v1], n, doors) => {
+    const len = Math.hypot(u1 - u0, v1 - v0), N = way(...n), I = way(-n[0], -n[1]), q = (s) => [u0 + ((u1 - u0) * s) / len, v0 + ((v1 - v0) * s) / len];
+    const O = (s, y) => { const [u, v] = q(s), k = lean(y); return at(u - n[0] * (1 - k) * W, v - n[1] * (1 - k) * W, y); }, S = (s, y) => { const [u, v] = q(Math.min(len - t, Math.max(t, s))); return at(u - n[0] * t, v - n[1] * t, y); };
+    const cuts = [0, len, ...doors.flatMap((k) => [k * len - dw / 2, k * len + dw / 2])].sort((x, y) => x - y);
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const a = cuts[i], c = cuts[i + 1], open = doors.some((k) => Math.abs((a + c) / 2 - k * len) < 0.1), m = open ? 1 : Math.max(1, Math.round((c - a) / 1.3));
+      for (let j = 0; j < m; j++) {
+        const x = a + ((c - a) * j) / m, y = a + ((c - a) * (j + 1)) / m, head = floor + dh;
+        if (open) quads.push([[O(x, head), O(y, head), O(y, top), O(x, top)], N], [[S(x, head), S(y, head), S(y, top), S(x, top)], I], [[O(x, head), O(y, head), S(y, head), S(x, head)], [0, -1, 0]], ...[[x, 1], [y, -1]].map(([s, k]) => [[O(s, foot(...q(s))), S(s, floor - 0.1), S(s, head), O(s, head)], way(((u1 - u0) / len) * k, ((v1 - v0) / len) * k)]));
+        else quads.push([[O(x, foot(...q(x))), O(y, foot(...q(y))), O(y, top), O(x, top)], N], [[S(x, floor - 0.1), S(y, floor - 0.1), S(y, top), S(x, top)], I]);
+        quads.push([[O(x, top), O(y, top), S(y, top), S(x, top)], [0, 1, 0]]);
+      }
+    }
+  };
+  side([-L, W], [L, W], [0, 1], b.doors.filter(([s]) => s === 'front').map(([, k]) => k));
+  side([L, -W], [-L, -W], [0, -1], b.doors.filter(([s]) => s === 'back').map(([, k]) => 1 - k));
+  side([L, W], [L, -W], [1, 0], []); side([-L, -W], [-L, W], [-1, 0], []);
+  const k = lean(top), peak = top + W * k * tan;
+  for (const s of [1, -1]) { const u = s * (L - (1 - k) * W); quads.push([[at(u, -W * k, top), at(u, W * k, top), at(u, 0, peak)], way(s, 0)], [[at(u - s * t, -W * k, top), at(u - s * t, W * k, top), at(u - s * t, 0, peak)], way(-s, 0)]); }
+  return { stone: sheets(quads), top, roof: gabled({ b, L, W: W * k, top, tan, at, way, rand }) };
+}
+
+/** The gabled thatch of a long house: two slopes in gores, cut eaves and verges, a cap along the ridge (vertices as the cones'). */
+function gabled({ L, W, top, tan, at, way, rand }) {
+  const over = R.long.eave * lerp(0.85, 1.1, rand()), thick = lerp(...R.thatch, rand()), sin = tan / Math.hypot(1, tan), run = W + over, rise = run * tan, y0 = top - over * tan, X = L + 0.32, M = Math.max(12, Math.round((2 * X) / 0.42)), rows = Math.max(3, Math.ceil((run * Math.hypot(1, tan)) / 0.95));
+  const seed = rand() * 50, wear = lerp(0.15, 0.95, rand()), tone = lerp(1.12, 0.62, wear) * lerp(0.9, 1.08, rand()), grey = 0.25 * wear, pos = [], slope = [], tint = [], dark = [], sheet = [], idx = [];
+  const V = (u, v, y, f, c, s, kind) => { pos.push(...at(u, v, y)); slope.push(...f, wear, c); tint.push(tone * s * (1 - 0.5 * grey), tone * s * (1 - 0.15 * grey), tone * s * (1 + 0.55 * grey)); dark.push(kind === 2 ? 1 : 0); sheet.push(kind); return pos.length / 3 - 1; };
+  const quad = (a, b, c, d, turn) => (turn ? idx.push(a, c, b, a, d, c) : idx.push(a, b, c, a, c, d)), u = (i) => -X + (2 * X * i) / M;
+  const sag = (i) => -0.12 * Math.sin((Math.PI * i) / M) + 0.1 * (noise(i * 0.31 + seed, 3, 97) - 0.5);
+  for (const s of [1, -1]) {
+    const f = way(0, s * sin), F = [f[0], f[2]], turn = s < 0;
+    const bundle = (i, g) => 0.08 * (noise(i * 1.37 + seed + s, g * 3, 96) - 0.5), hang = (i) => 0.14 * (noise(i * 0.45 + seed, s * 2, 91) - 0.5);
+    // The slope ends at the cap's edge: a point hidden under the cap would carry its light down onto the straw in view.
+    const up = 1 - 0.4 / run, P = (i, k) => { const g = (up * k) / rows; return [u(i), s * (run * (1 - g) + (k ? 0 : 0.5 * hang(i))), y0 + thick + g * rise + 0.09 * Math.sin(Math.PI * g) + bundle(i, g) + sag(i) * g + (k ? 0 : hang(i))]; };
+    const low = (i) => [u(i), s * (run - 0.045), y0 + 0.5 * hang(i)], course = (k) => ((k / rows) * rise) / sin / 0.25 + 0.05;
+    for (let i = 0; i < M; i++) {
+      const shade = (k) => 0.78 + 0.44 * noise(i * 0.9 + seed, k * 1.1 + s, 95), G = Array.from({ length: rows + 1 }, (_, k) => [i, i + 1].map((j) => V(...P(j, k), F, course(k), shade(k), 0)));
+      for (let k = 0; k < rows; k++) quad(G[k][0], G[k][1], G[k + 1][1], G[k + 1][0], turn);
+      const E = [i, i + 1].map((j) => [V(...P(j, 0), F, 0, 0.95, 1), V(...low(j), F, 0, 0.6, 1)]), U = [i, i + 1].map((j) => [V(...low(j), F, 0, 0.5, 2), V(u(j), 0, y0 + rise, F, 4, 0.5, 2)]);
+      quad(E[0][1], E[1][1], E[1][0], E[0][0], turn); quad(U[0][0], U[0][1], U[1][1], U[1][0], turn);
+      // The cap: straw laid over the ridge.
+      const C = (j, v, y) => [u(j), s * v, y0 + thick + rise + sag(j) + y], K = [i, i + 1].map((j) => [V(...C(j, 0.42, -0.42 * tan + 0.02), F, 0, 0.6, 1), V(...C(j, 0.42, -0.42 * tan + 0.13 + bundle(j, 5)), F, 1, 0.85, 0), V(...C(j, 0, 0.13), F, 3, 0.95, 0)]);
+      quad(K[0][0], K[1][0], K[1][1], K[0][1], turn); quad(K[0][1], K[1][1], K[1][2], K[0][2], turn);
+    }
+    // The verges.
+    for (const i of [0, M]) for (let k = 0; k < rows; k++) { const a = P(i, k), c = P(i, k + 1), g = [k, k + 1].map((q) => [u(i), s * run * (1 - (up * q) / rows), y0 + ((up * q) / rows) * rise]); quad(V(...a, F, 0, 0.8, 1), V(...c, F, 0, 0.8, 1), V(...g[1], F, 0, 0.6, 1), V(...g[0], F, 0, 0.6, 1), turn !== (i > 0)); }
+    // The cap's ends, down to the underside.
+    for (const i of [0, M]) { const y = y0 + thick + rise + sag(i); quad(V(u(i), s * 0.42, y - 0.42 * tan + 0.13 + bundle(i, 5), F, 0, 0.8, 1), V(u(i), 0, y + 0.13, F, 0, 0.8, 1), V(u(i), 0, y0 + rise, F, 0, 0.6, 1), V(u(i), s * 0.42, y0 + rise - 0.42 * tan, F, 0, 0.6, 1), turn !== (i > 0)); }
+  }
+  return { pos, slope, tint, dark, sheet, idx };
+}
+
 /** Roofs gathered into one geometry, with the thatch pattern's frame. */
 export function roofs() {
   const pos = [], slope = [], alb = [], idx = [], ids = [], sheet = [], keys = [null], at = new Map();

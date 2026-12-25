@@ -92,6 +92,8 @@ layout.
   bake of the scene in `frame` settles on its ground (`tools/bake/village/plan.mjs`): every house, yard and tread is a level polygon let into a patch of the
   host's mesh that the village draws itself (`village/ground.mjs`), with a dry-stone wall on every step. A tread is a strip that reaches only a little way under the
   next (outlines that coincide over a long edge leave slivers of the lowest). Rectangular buildings go through the stops' builder (`parts/stops.mjs`).
+  Out in region `chinchero` the villages, invented hamlets, fields and paths are all written by `tools/villages/valley.mjs` (never by hand); a plan with `area`
+  bakes into a file of its own (`town-<area>.glb`, streamed by its own box), a plan with `light` uses the cheap house (`longHouse`).
 - Far shapes (`tools/bake/far.mjs`): simplifying tile by tile stalls at the
   seams of the shadow atlases, so what is built also comes as one coarse
   shape per 250 m cell (`far.glb` a target, no texture, the sunlight in its

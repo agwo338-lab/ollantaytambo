@@ -30,7 +30,7 @@ const LEFT_OUT = /-(fringe|timber|cords|poles|fixtures|kantu|water|logs)$|^canal
 const ROADS = /(^|-)road-(paving|walls|logs)$|^canal-/;
 
 /** The far shapes a part's tiles give way to (`town`, `town-ground`, …), or null. */
-export const farOf = (p) => ((p.group === 'town' || p.group === 'roads') && !ROADS.test(p.name) ? `${p.group}${p.collide === 'ground' ? '-ground' : ''}` : null);
+export const farOf = (p) => ((/^town/.test(p.group) || p.group === 'roads') && !ROADS.test(p.name) && !p.block ? `${p.group}${p.collide === 'ground' ? '-ground' : ''}` : null);
 
 /** The cell a tile belongs to: that of its middle. */
 export const cellOfTile = (key, tile, cell) => key.split(',').map((k) => Math.floor(((+k + 0.5) * tile) / cell)).join(',');

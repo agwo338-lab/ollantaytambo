@@ -10,11 +10,12 @@ import { LANDCOVER, PUMATALLIS, TOWN, values } from '../../../src/shared/params/
 import { RURAL } from '../../../src/shared/params/rural.js';
 import { mix3, noise, scale3 } from '../terraces.mjs';
 import { sheets, villageGround, walk } from '../village/ground.mjs';
-import { roofs, roundHouse, rubble, shapeOf, toward } from '../village/houses.mjs';
+import { longHouse, roofs, roundHouse, rubble, shapeOf, toward } from '../village/houses.mjs';
 import { corners, settle, wearOf } from '../village/plan.mjs';
 import { byTheDoor, canal, stook, flights } from '../village/things.mjs';
 import { random } from './approaches.mjs';
 import { stopParts } from './stops.mjs';
+import { buildPlants } from './vegetation.mjs';
 import { collector } from './temple.mjs';
 
 const R = values(RURAL), LC = values(LANDCOVER).albedo, EARTH = values(TOWN).albedo.earth, STALK = values(PUMATALLIS).cover.stalk, STRAW = [0.235, 0.185, 0.1], WATER = [0.03, 0.035, 0.03];
@@ -32,6 +33,9 @@ function bank(p) {
   return dy > 0.45 && run > 0.16 && dy / run > 1.3;
 }
 
+/** What the readout says of the paths from a village to its fields, its neighbours and the road (./plans' `paths`, draped on the hillside). */
+export const villagePaths = (plan) => ({ key: `village:${plan.id}:paths`, label: `Path of ${plan.name}`, kind: 'path', evidence: 'choice', source: null, article: plan.article, ref: plan.notes?.paths ?? 'Its line is a choice: the easiest way over the slope to the next village or road' });
+
 /**
  * One village.
  * @param plan its plan, in the frame of the parts
@@ -41,7 +45,7 @@ function bank(p) {
  */
 export function villageParts(plan, host) {
   const S = settle(plan, { ...host, steepest: R.field.steepest }), G = villageGround({ base: host.base, levels: S.levels, ways: plan.ways }), wear = wearOf(plan), rand = random(seedOf(plan.id));
-  const entry = (id, label, ref, extra = {}) => ({ key: `village:${plan.id}:${id}`, label: `${plan.name}: ${label}`, kind: 'part', evidence: 'inferred', source: plan.source, article: plan.article, ref, ...extra });
+  const entry = (id, label, ref, extra = {}) => ({ key: `village:${plan.id}:${id}`, label: `${plan.name}: ${label}`, kind: 'part', evidence: plan.evidence ?? 'inferred', source: plan.source ?? null, article: plan.article, ref, ...extra });
   const note = (k, d) => plan.notes?.[k] ?? d;
   const E = {
     yard: entry('yards', 'yard', note('yards', 'Trodden earth before the doors; its reach is a choice'), { pattern: 'trodden' }),
@@ -52,9 +56,13 @@ export function villageParts(plan, host) {
     coping: entry('coping', 'wall of the reservoir', note('pools', ''), { pattern: 'paving' }),
     stubble: entry('stubble', 'field of maize, cut', note('fields', 'What grew on each terrace is a choice'), { pattern: 'stubble' }),
     stooked: entry('stooked', 'field of maize, the stalks set up to dry', note('fields', 'What grew on each terrace is a choice'), { pattern: 'stubble' }),
+    dug: entry('dug', 'field, its potatoes lifted', note('fields', 'What grew on each plot is a choice'), { pattern: 'trodden' }),
+    quinoa: entry('quinoa', 'field of quinoa, cut', note('fields', 'What grew on each plot is a choice'), { pattern: 'stubble' }),
     fallow: entry('fallow', 'terrace lying fallow', note('fields', 'What grew on each terrace is a choice'), { pattern: 'sward' }),
     wall: entry('walls', 'retaining wall', note('terraces', 'Holds what is cut into the slope or built out from it'), { pattern: 'terrace' }),
     house: entry('houses', 'house of common people', note('houses', ''), { kind: 'building', pattern: 'house' }),
+    store: entry('stores', 'storehouse', note('stores', ''), { kind: 'building', pattern: 'house' }),
+    corral: entry('corrals', 'wall of a yard or corral', 'Rough stone, low, between the houses or round the llamas; none is recorded here, a choice', { evidence: 'choice', source: null, pattern: 'house' }),
     roof: entry('roofs', 'thatched roof', 'None survives; straw over poles, a cone on a round wall (Cobo Bk. 14 ch. 3)', { kind: 'roof', source: 'cobo1895' }),
     tomb: entry('tombs', 'tomb (chullpa)', note('tombs', ''), { kind: 'building', pattern: 'house' }),
     canal: entry('canal', 'canal', note('canals', ''), { pattern: 'terrace' }),
@@ -62,7 +70,7 @@ export function villageParts(plan, host) {
     kit: entry('kit', 'household things by the door', 'Firewood, dried dung, jars, a grinding slab, a broom and a basket: what a household of the valley keeps by its door; a choice', { evidence: 'choice', source: 'cobo1895' }),
     stook: entry('stooks', 'stalks of maize set up to dry', 'May is the month of the maize harvest (Guaman Poma, manuscript p. 1153); after the custom of the valley today', { evidence: 'choice', source: 'guamanPoma1615' }),
   };
-  const parts = [], common = { article: plan.article, evidence: 'inferred' };
+  const parts = [], common = { article: plan.article, evidence: plan.evidence ?? 'inferred' };
 
   // --- The ground ----------------------------------------------------------------------------------------------------
   const jit = (x, z) => 0.88 + 0.24 * noise(x * 0.9, z * 0.9, 51);
@@ -74,7 +82,8 @@ export function villageParts(plan, host) {
     stubble: (x, z) => mix3(scale3(mix3(LC.bareSoil, STALK, 0.2 + 0.14 * noise(x * 0.8, z * 0.8, 8)), 0.72 * jit(x, z)), host.albedoAt(x, z), 0.45 * smooth((noise(x * 0.22, z * 0.22, 28) * 0.65 + noise(x * 1.1, z * 1.1, 29) * 0.35 - 0.46) / 0.22)),
     fallow: (x, z) => scale3(host.albedoAt(x, z), jit(x, z)),
   };
-  COLOUR.stooked = COLOUR.stubble;
+  COLOUR.dug = (x, z) => mix3(scale3(R.field.dug, 0.75 + 0.5 * noise(x * 0.7, z * 0.7, 61)), host.albedoAt(x, z), 0.35 * smooth((noise(x * 0.2, z * 0.2, 62) - 0.5) / 0.25));
+  COLOUR.stooked = COLOUR.stubble; COLOUR.quinoa = (x, z) => mix3(COLOUR.stubble(x, z), scale3(STRAW, 0.8 * jit(x, z)), 0.3);
   const banks = []; // steep faces where steps meet, held by stones like the rest
   plan.ground.forEach((patch, n) => {
     const border = [], side = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]; for (let s = 0; s < len - 1e-6;) { const p = [a[0] + u[0] * s, a[1] + u[1] * s]; border.push([...p, host.base(...p)]); s += host.pitch(p[0] + u[0] * 0.5, p[1] + u[1] * 0.5); } };
@@ -110,6 +119,21 @@ export function villageParts(plan, host) {
     thatch.add(H.roof, h.tomb ? E.tomb : E.roof, h.tomb ? EARTH : undefined);
     if (!h.tomb && own() < R.house.kit) for (const q of byTheDoor(h, h.y, outer(h), own)) { const c = q.attributes.color; let i = 0; things.add(q, () => [c.getX(i), c.getY(i), c.getZ(i++)], E.kit); }
   }
+  // Plans of the valley's villages (`light`) build their rectangular houses here; the others as the Inca's own buildings, below.
+  if (plan.light) for (const b of S.buildings) {
+    const own = random(seedOf(`${plan.id}|${b.id}`)), H = longHouse(b, b.y, G.heightAt, own);
+    walls.add(parted(H.stone), rubble(scale3(R.house.stone, 0.85 + 0.35 * own()), 61 + Math.floor(own() * 9)), b.store ? E.store : E.house);
+    thatch.add(H.roof, E.roof);
+    if (!b.store && own() < R.house.kit) { const q = byTheDoor({ at: corners({ ...b, l: 0.01, w: 0 })[0], door: b.turn + 90 }, b.y, b.w / 2, own); for (const g of q) { const c = g.attributes.color; let i = 0; things.add(g, () => [c.getX(i), c.getY(i), c.getZ(i++)], E.kit); } }
+  }
+  // The walls of their yards and corrals: a rough wall, two faces and an uneven head.
+  if (plan.light) for (const w of plan.walls) {
+    const line = walk(w.line, 1.1), side = (o, y) => line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = p[0] - ((b[1] - a[1]) / d) * o, z = p[1] + ((b[0] - a[0]) / d) * o; return [x, y === null ? Math.min(G.heightAt(x, z), G.heightAt(...p)) - 0.25 : G.heightAt(...p) + w.height * (0.82 + 0.3 * noise(p[0] * 0.6, p[1] * 0.6, 88)), z]; });
+    const t = w.thick / 2, A = side(t, null), B = side(t * 0.72, 1), C = side(-t * 0.72, 1), D = side(-t, null), quads = [];
+    for (let i = 0; i + 1 < line.length; i++) { const u = [line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]], n = [-u[1], 0, u[0]]; quads.push([[A[i], A[i + 1], B[i + 1], B[i]], n], [[D[i], D[i + 1], C[i + 1], C[i]], n.map((v) => -v)], [[B[i], B[i + 1], C[i + 1], C[i]], [0, 1, 0]]); }
+    for (const [i, k] of [[0, -1], [line.length - 1, 1]]) { const j = i ? i - 1 : 1, u = [(line[i][0] - line[j][0]), 0, (line[i][1] - line[j][1])]; quads.push([[A[i], B[i], C[i], D[i]], u]); }
+    walls.add(parted(sheets(quads)), rubble(scale3(R.house.stone, 1.0), 79), E.corral);
+  }
   // The walls that hold the steps, but where a house's own wall does.
   const held = (l, x, z) => S.houses.some((h) => { const dx = x - h.at[0], dz = z - h.at[1], d = Math.hypot(dx, dz); if (d > h.r + 0.4) return false; const f = toward(h.door); return d < shapeOf(h)(Math.atan2(-dx * f[1] + dz * f[0], dx * f[0] + dz * f[1])) + 0.2; });
   const tone = rubble(scale3(R.house.stone, 0.95), 71);
@@ -130,8 +154,8 @@ export function villageParts(plan, host) {
     for (let x = Math.min(...xs); x < Math.max(...xs); x += step) for (let z = Math.min(...zs); z < Math.max(...zs); z += step) {
       const px = x + step * 0.7 * (rand() - 0.5), pz = z + step * 0.7 * (rand() - 0.5), l = G.levelAt(px, pz);
       if (l?.field !== f || l.kind !== 'stooked' || G.wayAt(px, pz).d < 0.9 || [0, 1, 2, 3, 4, 5].some((k) => G.levelAt(px + 1.15 * Math.cos(k * 1.047), pz + 1.15 * Math.sin(k * 1.047)) !== l)) continue;
-      const K = stook([px, pz], l.y, [height, foot, count], rand), k = 0.85 + 0.3 * rand();
-      things.add(K.core, (x1, y, z1) => scale3(STRAW, k * (0.32 + 0.3 * noise(x1 * 22, z1 * 22 + y * 3, 82)) * (0.7 + (0.3 * (y - l.y)) / K.tie)), E.stook);
+      const K = stook([px, pz], G.heightAt(px, pz), [height, foot, count], rand), y0 = G.heightAt(px, pz), k = 0.85 + 0.3 * rand();
+      things.add(K.core, (x1, y, z1) => scale3(STRAW, k * (0.32 + 0.3 * noise(x1 * 22, z1 * 22 + y * 3, 82)) * (0.7 + (0.3 * (y - y0)) / K.tie)), E.stook);
       things.add(K.stalks, (x1, y, z1) => scale3(STRAW, k * (0.7 + 0.45 * noise(x1 * 9, z1 * 9, 83))), E.stook);
       things.add(K.leaves, (x1, y, z1) => scale3(STRAW, k * (0.75 + 0.5 * noise(x1 * 7 + y * 2, z1 * 7, 84))), E.stook);
       drying++;
@@ -141,7 +165,7 @@ export function villageParts(plan, host) {
   // --- The rectangular buildings and the walls that stand alone --------------------------------------------------------
   const mean = S.buildings.length || plan.walls.length ? Math.round(host.base(...plan.at)) : 0;
   const stop = { id: plan.id, name: plan.name, origin: { bearing: 0 }, model: { floor: mean }, Y: mean, P: ([u, v]) => ({ x: plan.at[0] + u, z: plan.at[1] - v }), UV: (x, z) => [x - plan.at[0], plan.at[1] - z], stairs: [], floors: [], water: [], rocks: [],
-    buildings: S.buildings.map((b) => asBuilding(b, plan, mean)), walls: plan.walls.flatMap((w) => asWall(w, plan, G.heightAt, mean)) };
+    buildings: (plan.light ? [] : S.buildings).map((b) => asBuilding(b, plan, mean)), walls: (plan.light ? [] : plan.walls).flatMap((w) => asWall(w, plan, G.heightAt, mean)) };
   if (stop.buildings.length || stop.walls.length) for (const p of stopParts([stop])) {
     p.name = p.name.replace('stop-', 'village-').replace(/-walls$/, '-built').replace(/-roof$/, '-hall-roofs');
     p.article = plan.article;
@@ -150,6 +174,13 @@ export function villageParts(plan, host) {
       if (plan.plaster) plastered(p, S.buildings, R.pumamarka.plaster);
     }
     parts.push(p);
+  }
+
+  // --- Trees by the houses ---------------------------------------------------------------------------------------------
+  if (plan.trees?.length) {
+    const b = buildPlants(plan.trees.map((t) => ({ x: t.at[0], y: G.heightAt(...t.at) - 0.1, z: t.at[1], species: t.species, scale: t.scale, seed: seedOf(`${plan.id}|${t.at}`) })), () => 2), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.nor), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(b.idx), 1));
+    parts.push({ name: `village-${plan.id}-trees`, label: `Trees at ${plan.name}`, ...common, evidence: 'choice', article: 'ground-cover-model', geometry: g, albedo: new Float32Array(b.col), collide: false, footprint: 0.4, bias: 0.05, sky: 1 / 3, minor: true, trees: true });
   }
 
   const W = walls.build(), N = things.build(), Q = water.build(), T = thatch.build();
@@ -161,7 +192,8 @@ export function villageParts(plan, host) {
   ].filter((p) => p.geometry));
   const tris = (p) => (p.geometry.index ?? p.geometry.attributes.position).count / 3;
   console.log(`Village ${plan.name}: ${S.houses.length} round houses and tombs, ${S.buildings.length} rectangular buildings, ${S.treads.length} terraces, ${drying} stooks; ${parts.map((p) => `${p.name.slice(9 + plan.id.length)} ${tris(p)}`).join(', ')} triangles`);
-  return parts;
+  // A village out in the valley is a file of its own, streamed by the distance from it (../../bake.mjs, GROUPS).
+  return plan.area ? parts.map((p) => ({ ...p, group: `town-${plan.area}` })) : parts;
 }
 
 /** Vertices gathered under a name, for parts whose colours change at an edge. */

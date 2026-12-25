@@ -17,7 +17,13 @@ east and south of the town centre). The bake settles the plan on its ground
 | `courts` | level (or, `sloping`, only trodden) yards and plazas |
 | `walls` | free-standing walls that follow the ground |
 | `pools`, `canals`, `ways` | reservoirs, stone-lined canals, worn paths |
-| `fields` | outlines cut into terraces along the contours, each step `riser` m, with the `states` its treads take in turn (`stubble`, `stooked`, `fallow`) |
+| `fields` | outlines cut into terraces along the contours, each step `riser` m, with the `states` its treads take in turn (`stubble`, `stooked`, `fallow`, `dug`, `quinoa`) |
+| `fields[].plot` | the field lies on the slope as it is, without terraces |
+| `light` | rectangular buildings and walls by the light builder (`tools/bake/village/houses.mjs`, `longHouse`), for villages out in a region |
+| `area` | the village is a file of its own (`town-<area>.glb`), loaded within 2.2 km of it |
+| `paths` | country paths, draped on the ground beyond the patches |
+| `trees` | `{ at, species, scale }`, the species of `src/shared/params/vegetation.js` |
+| `evidence`, `source` | for the whole plan, where they differ from `inferred` |
 | `notes` | what is known and what is chosen, shown in the viewer's readout |
 
 Sources: `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md`

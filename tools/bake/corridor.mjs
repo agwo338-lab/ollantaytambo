@@ -30,13 +30,13 @@
 import * as THREE from 'three';
 import { frameToLonLat, lonLatToFrame, regionBox, REGIONS, SITE, SITE_DATA, siteFrame, SITES } from '../../src/shared/config.js';
 import { HeightField } from '../../src/shared/heightfield.js';
-import { COVER_RULES, ROADS, values } from '../../src/shared/params/index.js';
+import { COVER_RULES, ROADS, TOWN, values } from '../../src/shared/params/index.js';
 import { groundImages } from './groundImages.mjs';
 import { drape, gridLocator } from './drape.mjs';
 import { benchRoads } from './parts/inca-roads.mjs';
 import { stopParts } from './parts/stops.mjs';
-import { villageParts } from './parts/villages.mjs';
-import { loadVillages } from './village/plan.mjs';
+import { villageParts, villagePaths } from './parts/villages.mjs';
+import { loadVillages, toLine } from './village/plan.mjs';
 import { groundCover } from './parts/terrain.mjs';
 import { lakeParts } from './lakes.mjs';
 import { ALBEDO, COVER, coverage, fbm, loadLandcover, RULES, tentFilter } from './landcover.mjs';
@@ -45,6 +45,7 @@ import { refinement } from './refine.mjs';
 import { gravelled, meshed, river, riverParts } from './river.mjs';
 import { loadStops, stopEnds, stopGround, stopWays } from './stops.mjs';
 
+const EARTH = values(TOWN).albedo.earth;
 const SKIRT = 20; // m below the seam
 const FINE = 20; // parts of a cell's side where a stop's ground is drawn (2.25 m)
 const RIVER = [5, 10]; // … where a great river's channel is (9 m), a side river's (4.5 m)
@@ -376,7 +377,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   // with a strip draped on them under the road for the eye far off, lit by
   // them (./drape.mjs).
   const R = values(ROADS);
-  let trailPart = null, roadParts = [], bridgeEnds = [];
+  let trailPart = null, roadParts = [], bridgeEnds = [], roadLines = [];
   {
     // The rings' triangles, bucketed by grid cell, for points between a hole's border and its tile.
     const ringTris = new Map();
@@ -410,9 +411,12 @@ export function siteParts({ LOD = {}, only = null } = {}) {
     const clsAt = (x, z) => lc.cls[Math.min(nz - 1, Math.max(0, Math.round((z - Z0) / s))) * nx + Math.min(nx - 1, Math.max(0, Math.round((x - X0) / s)))];
     const roads = benchRoads({ ground: (x, z) => { const L = locate(x, z); return L?.y ?? groundAt(x, z); }, LOD, name: 'corridor-road', tiles: [...edges.map((e) => e.tile), ...(sides.length ? [box] : [])], gates: stopEnds(stops), ways: stopWays(stops), planOnly: only === 'plan' });
     if (only === 'plan' || only === 'roads') return { roads };
+    roadLines = roads.lines.map((l) => l.points.map((p) => [p.x, p.z]));
     roadParts = roads.parts; bridgeEnds = roads.spans.flatMap((f) => f.points);
     const D = drape({
-      lines: roads.lines.map((l) => ({ points: l.points, hw: R.width.trail / 2, verge: R.verge, entry: { key: l.key }, tread: l.tread })),
+      lines: [...roads.lines.map((l) => ({ points: l.points, hw: R.width.trail / 2, verge: R.verge, entry: { key: l.key }, tread: l.tread })),
+        // The paths of the common people between villages, fields and road.
+        ...villages.flatMap((v) => (v.paths ?? []).map((w) => ({ points: w.line.map(([x, z]) => ({ x, z })), hw: w.width / 2, verge: 0.6, step: 14, entry: villagePaths(v), tread: EARTH })))],
       grid: { x0: X0, z0: Z0, s, heightAt: (x, z) => hf.heightAt(x, z), locate },
       vertexAlbedo: mainAlbedo, vertexNormal: main.attributes.normal.array,
       canopy: (x, z) => (clsAt(x, z) === COVER.FOREST ? 1 : 0), lift: 0.03, step: 5,
@@ -420,7 +424,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
     if (D) {
       console.log(`Inca roads on the corridor: ${roads.lines.length} lines, ${D.geometry.attributes.position.count} vertices`);
       trailPart = { name: 'trail-drape', label: 'Inca Trail', article: 'inca-trail', evidence: 'inferred', geometry: D.geometry, albedo: D.albedo,
-        features: { keys: D.features.keys.map((k) => k.key), ids: D.features.ids }, collide: false, footprint: 0, decal: true, across: D.across,
+        features: { keys: D.features.keys.map((k) => (k.label ? k : k.key)), ids: D.features.ids }, collide: false, footprint: 0, decal: true, across: D.across,
         copyLight: { part: 'corridor', ...D.copyLight }, tile: 2000, step: [0.05, 0.05, 0.05], group: 'terrain' };
     }
   }
@@ -431,7 +435,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
   const step = [0.05, 0.05, 0.05];
   // The land once more in blocks, held where the tiles are not loaded: every piece of the ground, or the others show a hole where it lies.
   const block = { size: 8000, far: 7000, error: 6, lod: [{ far: 16000, error: 14 }], step: [0.25, 0.1, 0.25], own: true };
-  const meshAt = meshed(groundAt, X0, Z0, s), settled = villages.flatMap((v) => villageParts(v, { base: meshAt, normalAt, albedoAt, coverAt: (x, z) => groundCover({ heightAt: groundAt }, x, z, normalAt(x, z)[1], classAt), pitch: () => s, block }));
+  const meshAt = meshed(groundAt, X0, Z0, s), settled = villages.flatMap((v) => villageParts(v, { base: meshAt, normalAt, albedoAt, coverAt: (x, z) => groundCover({ heightAt: groundAt }, x, z, normalAt(x, z)[1], classAt), pitch: () => s, block: { ...block, error: 2 }, roads: (x, z) => Math.min(Infinity, ...roadLines.map((l) => toLine(l, x, z))) - 3.5 }));
   if (only === 'villages') return { parts: settled };
   const parts = [
     { name: 'corridor', label: SITE.name, article: SITE.article, evidence: 'measured', geometry: main, albedo: mainAlbedo,
@@ -449,7 +453,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       .map((p) => ({ tile: 200, group: 'roads', lod: LOD.town, ...p })),
     ...lakeParts({ dir: SITE_DATA, toScene: (lon, lat) => lonLatToFrame(SITE.origin, lon, lat), groundAt: (x, z) => hf.heightAt(x, z) }),
     trailPart, ...roadParts, ...stopParts(stops).map((p) => ({ tile: 60, group: 'town', lod: LOD.town, ...p })),
-    ...settled.map((p) => (p.group === 'terrain' ? { ...p, step, lod: LOD.ground } : { tile: 60, group: 'town', lod: LOD.town, ...p })),
+    ...settled.map((p) => (p.collide === 'ground' ? { ...p, step, lod: LOD.ground } : { tile: 60, group: 'town', lod: p.trees ? LOD.vegetation : LOD.town, ...p })),
   ].filter(Boolean);
   const ground = { ...groundImages({ albedoAt, classAt, grass: (x, z) => rulesAt(x, z).grassShrubs, grid: { x0: X0, z0: Z0, spacing: s, width: nx, height: nz } }), near: true };
   return { parts, spawn: { x: 0, z: 0, yaw: 0 }, ground };

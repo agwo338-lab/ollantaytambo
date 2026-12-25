@@ -1,7 +1,7 @@
 # Handoff
 
-State of the work on 24 December 2026, for whoever picks it up next. Details
-are in `log/2026-12-22.md` to `log/2026-12-24.md`; how to work here is in `CLAUDE.md`.
+State of the work on 25 December 2026, for whoever picks it up next. Details
+are in `log/2026-12-22.md` to `log/2026-12-25.md`; how to work here is in `CLAUDE.md`.
 
 ## What went live with this push
 
@@ -71,8 +71,10 @@ Plaza, and the table from `#bench`.
   stair falls and climbs on the model's coarse face (R21).
 - Map: closing it after travel holds the page 0.3 to 1.5 s once (UI1 to UI4).
 
-- The valley to Cusco: the road's line is inferred throughout (RU7), as is the bridge at Huayllabamba (RU10); the ground is empty of houses, fields and trees;
+- The valley to Cusco: the road's line is inferred throughout (RU7), as is the bridge at Huayllabamba (RU10); trees stand only by the villages;
   streams are colour on the ground; scrub seen from near by is a flat pattern; the corridor's 45 m grid shows as soft hills close up.
+- Villages between the valley and Cusco: every house is placed by rule, the hamlets are invented (`evidence: choice`); trees are coarse close up; villages under
+  a steep east side lie in shade at 09:00; paths are bare strips.
 - Villages: the round houses' places are by rule, not surveyed; Markaqocha's lake is not built (RU15); single wall faces that catch the low sun show as
   pale triangles; terraces end in small steps of raw bank at the edge of a field.
 - Qorikancha: which room was the Sun's, the place of the north door, the court's paving, heights and terraces are inferred (CU44 to CU49);
@@ -130,9 +132,10 @@ Plaza, and the table from `#bench`.
    from Machu Picchu to Cusco. Research: `research/empire/2026-12-24-common-people-of-the-valley-and-cusco.md` (rules in its section 9, open
    questions RU1 to RU10). Simapuqio-Muyupata, Markaqocha and Pumamarka are built (`data/regions/urubamba/villages/`, plans written by
    `tools/villages/layout.mjs`; built by `tools/bake/parts/villages.mjs` with `tools/bake/village/`: houses, terraces, ground, things; parameters
-   `src/shared/params/rural.js`; views `tools/review/views/villages.json`; RU11 to RU17). Next: the known villages along the valley and on
-   the plateau (Yucay, Urquillos, Umasbamba and others with a position), then hamlets by rule, marked as invented, with the same kit. A village builds in the
-   scene its plan names as `frame`; so far `ollantaytambo` and `urubamba`: `tools/bake/corridor.mjs` settles those of its own region.
+   `src/shared/params/rural.js`; views `tools/review/views/villages.json`; RU11 to RU17). Ten more along the valley and on
+   the plateau and thirty invented hamlets, with fields, trees and 136 km of paths, are in `data/regions/chinchero/villages/` (`tools/villages/valley.mjs`,
+   views `villages-valley.json`). Next: villages inside Cusco's tile (Qhataqasapatallaqta, Qotakalli, Wimpillay), the country west of Ollantaytambo. A village builds in the
+   scene its plan names as `frame`; so far `ollantaytambo`, `urubamba` and `chinchero`: `tools/bake/corridor.mjs` settles those of its own region.
    The valley itself is done: region `chinchero` (CLAUDE.md, Regions), the Inca road Ollantaytambo to Cusco (53 km, `valley-1` to `valley-6`), E flies along it.
 6. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the
    valley and Ollantaytambo.
