@@ -27,6 +27,10 @@
 
 import * as THREE from 'three';
 
+// Its simplified levels: about 0.4 of a pixel off the line and the ground (720 lines). `frame`: the
+// offset across is kept, by which the viewer widens it (tools/bake/export.mjs, overSeams).
+export const STRIP_LOD = [{ far: 500, error: 0.4, frame: 6 }, { far: 1300, error: 1, frame: 8 }, { far: 3500, error: 2.6, frame: 12 }, { far: 9000, error: 6, frame: 20 }];
+
 const lerp3 = (a, b, t) => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t);
 
 /** Resamples a polyline ({x, z}) about every `step` m, and smooths it (ends held). */

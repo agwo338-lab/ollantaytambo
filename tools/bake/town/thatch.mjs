@@ -225,9 +225,9 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
   // ends over the next there is a dark crease.
   const H = look.lip, prof = [{ d: dIn, y: 0, k: 1 }], out = (t) => dIn * (t < 0.35 ? (1 - Math.sin((t / 0.35) * (Math.PI / 2))) : 0) + 0.03 * Math.max(0, (t - 0.35) / 0.65) ** 1.5;
   {
-    const ts = [0.05, 0.16, 0.35, 0.68, 1], joints = Array.from({ length: L - 1 }, (_, i) => (i + 1) / L + 0.06 * (hash(seed, 97, i) - 0.5));
+    const ts = [0.1, 0.35, 1], joints = Array.from({ length: L - 1 }, (_, i) => (i + 1) / L + 0.06 * (hash(seed, 97, i) - 0.5));
     for (const t of ts) prof.push({ d: out(t), y: -H * t, k: lerp(1, 0.72, t) });
-    for (const t of joints) prof.push({ d: out(t), y: -H * (t - 0.03), k: 0.85, edge: 1 }, { d: out(t) + 0.02, y: -H * t, k: 0.5 }, { d: out(t + 0.03) + 0.006, y: -H * (t + 0.04), k: 0.85 });
+    for (const t of joints) prof.push({ d: out(t) - 0.004, y: -H * (t - 0.02), k: 0.85 }, { d: out(t) + 0.018, y: -H * (t + 0.02), k: 0.5 });
     prof.sort((a, b) => b.y - a.y);
   }
   const s0 = S[0];

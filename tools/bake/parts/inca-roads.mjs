@@ -17,7 +17,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { lonLatToScene, SITE_DATA } from '../../../src/shared/config.js';
 import { ROADS, MP_TERRACES, TOWN, values } from '../../../src/shared/params/index.js';
-import { drape, gridLocator } from '../drape.mjs';
+import { drape, gridLocator, STRIP_LOD } from '../drape.mjs';
 import { loadFeatures } from '../features.mjs';
 import { COVER } from '../landcover.mjs';
 import { buildRoads, gather, planRoads, roadGround } from '../road.mjs';
@@ -356,7 +356,7 @@ export function incaRoadParts({ holes: llaqtaHoles, LOD, v2 = null, planOnly = f
       collide: 'ground', footprint: 0.3, bias: 0.05, sky: 1 / 3, surface: 'soil', group: 'terrain', tile: 250, lod: [{ far: 45, error: 0.03 }, ...(LOD.ground ?? [])] },
     ...built,
     D && { name: 'trail-drape', label: 'Inca Trail', article: ARTICLE, evidence: 'inferred', geometry: D.geometry, albedo: D.albedo, features: D.features,
-      collide: false, footprint: 0, decal: true, across: D.across, copyLight: { part: 'terrain', ...D.copyLight }, group: 'terrain', tile: 1000 },
+      collide: false, footprint: 0, decal: true, across: D.across, copyLight: { part: 'terrain', ...D.copyLight }, group: 'terrain', tile: 1000, lod: STRIP_LOD },
   ].filter(Boolean);
   return { holes: G.holes, parts, plan };
 }

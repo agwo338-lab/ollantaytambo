@@ -1,7 +1,7 @@
 // A road over a v1 site's coarse terrain, seen from far off.
 
 import { ROADS, values } from '../../src/shared/params/index.js';
-import { drape, gridLocator } from './drape.mjs';
+import { drape, gridLocator, STRIP_LOD } from './drape.mjs';
 import { loadTerrain, NEAR } from './parts/terrain.mjs';
 
 /** Beyond the near terrain, a strip draped on the 30 m ground under the road, for the eye far off (./drape.mjs). */
@@ -15,5 +15,5 @@ export function roadStrip(lines, lift = () => 0) {
   });
   if (!strip) return [];
   return [{ name: 'road-drape', label: 'Inca roads', article: 'inca-trail', evidence: 'inferred', geometry: strip.geometry, albedo: strip.albedo, features: { keys: strip.features.keys.map((k) => k.key), ids: strip.features.ids },
-    collide: false, footprint: 0, decal: true, across: strip.across, copyLight: { part: 'terrain', ...strip.copyLight }, group: 'terrain', tile: 1000 }];
+    collide: false, footprint: 0, decal: true, across: strip.across, copyLight: { part: 'terrain', ...strip.copyLight }, group: 'terrain', tile: 1000, lod: STRIP_LOD }];
 }

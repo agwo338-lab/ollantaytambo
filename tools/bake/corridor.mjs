@@ -32,7 +32,7 @@ import { frameToLonLat, lonLatToFrame, regionBox, REGIONS, SITE, SITE_DATA, site
 import { HeightField } from '../../src/shared/heightfield.js';
 import { COVER_RULES, ROADS, TOWN, values } from '../../src/shared/params/index.js';
 import { groundImages } from './groundImages.mjs';
-import { drape, gridLocator } from './drape.mjs';
+import { drape, gridLocator, STRIP_LOD } from './drape.mjs';
 import { benchRoads } from './parts/inca-roads.mjs';
 import { stopParts } from './parts/stops.mjs';
 import { villageParts, villagePaths } from './parts/villages.mjs';
@@ -425,7 +425,7 @@ export function siteParts({ LOD = {}, only = null } = {}) {
       console.log(`Inca roads on the corridor: ${roads.lines.length} lines, ${D.geometry.attributes.position.count} vertices`);
       trailPart = { name: 'trail-drape', label: 'Inca Trail', article: 'inca-trail', evidence: 'inferred', geometry: D.geometry, albedo: D.albedo,
         features: { keys: D.features.keys.map((k) => (k.label ? k : k.key)), ids: D.features.ids }, collide: false, footprint: 0, decal: true, across: D.across,
-        copyLight: { part: 'corridor', ...D.copyLight }, tile: 2000, step: [0.05, 0.05, 0.05], group: 'terrain' };
+        copyLight: { part: 'corridor', ...D.copyLight }, tile: 4000, step: [0.1, 0.05, 0.1], group: 'terrain', lod: STRIP_LOD };
     }
   }
 

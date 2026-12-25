@@ -172,6 +172,50 @@ function simplifyNear(t, { error, light, albedo = light * 2 }, lockBorder) {
 /** A block's mesh (`block`, writeScene): simplified as a level is, its edge kept so that it meets the tiles beside it. */
 const blockMesh = (t, error) => (error ? lodLevels(t, [{ far: 1, error, any: true }], true)[0]?.index : null) ?? Uint32Array.from(t.index);
 
+// From this distance on (m) corners may close over a seam (overSeams).
+const SEAMS = { far: 40, shadow: 0.15, frame: 0.05, feature: 0.5 };
+
+/**
+ * A level whose corners may also close over the seams where vertices are
+ * doubled (every edge of a wall has two or three, a shadow chart each), at
+ * which the simplifier otherwise stops: a house stays at a thousand triangles
+ * however far off. What the seams part goes in as attributes to be kept: the
+ * place on the shadow texture (`shadow`: a metre off there counts as so many
+ * metres of error), the pattern's frame, and the feature. Within a plane those
+ * run evenly and cost nothing; a corner that took another chart's place would
+ * be metres off, and is refused.
+ */
+function overSeams(t, attrs, stride, weights, error, lockBorder, lock, frame = SEAMS.frame) {
+  const n = t.positions.length / 3, more = [];
+  const uv = t.attributes._SUNUV, P = t.positions;
+  if (uv) {
+    // Metres a unit of the texture: the middle over the faces that lie on it.
+    const r = [];
+    for (let i = 0; i < t.index.length; i += 3) {
+      const [a, b, c] = [t.index[i], t.index[i + 1], t.index[i + 2]], d = (p, q, k) => P[p * 3 + k] - P[q * 3 + k], u = (p, q, k) => (uv[p * 2 + k] - uv[q * 2 + k]) / 65535;
+      const x = d(b, a, 1) * d(c, a, 2) - d(b, a, 2) * d(c, a, 1), y = d(b, a, 2) * d(c, a, 0) - d(b, a, 0) * d(c, a, 2), z = d(b, a, 0) * d(c, a, 1) - d(b, a, 1) * d(c, a, 0);
+      const s = Math.abs(u(b, a, 0) * u(c, a, 1) - u(c, a, 0) * u(b, a, 1)), A = Math.hypot(x, y, z);
+      if (s > 1e-10 && A > 1e-3) r.push(A / s);
+    }
+    r.sort((a, b) => a - b);
+    more.push({ a: uv, c: 2, k: 1 / 65535, w: SEAMS.shadow * Math.sqrt(r[r.length >> 1] ?? 0) });
+  }
+  for (const name of ['_FACING', '_SLOPE', '_COVER']) {
+    const a = t.attributes[name]?.array ?? t.attributes[name];
+    if (a) more.push({ a, c: a.length / n, k: a instanceof Uint8Array ? 1 / 255 : 1 / 65535, w: frame });
+  }
+  const id = t.attributes._FEATURE?.array ?? t.attributes._FEATURE;
+  if (id) more.push({ a: Float32Array.from(id, (v) => (v * 0.618034) % 1), c: 1, k: 1, w: SEAMS.feature });
+  const width = stride + more.reduce((s, m) => s + m.c, 0), all = new Float32Array(n * width);
+  for (let v = 0; v < n; v++) {
+    let o = v * width;
+    for (let j = 0; j < stride; j++) all[o++] = attrs[v * stride + j];
+    for (const m of more) for (let j = 0; j < m.c; j++) all[o++] = m.a[v * m.c + j] * m.k;
+  }
+  return MeshoptSimplifier.simplifyWithAttributes(t.index, P, 3, all, width, [...weights, ...more.flatMap((m) => Array(m.c).fill(m.w))], lock, 0, error,
+    ['ErrorAbsolute', 'Prune', 'Permissive', ...(lockBorder ? ['LockBorder'] : [])])[0];
+}
+
 /**
  * Simplified index buffers for a tile: one per level { far, error } (error in
  * metres), skipped when a level saves less than three tenths of the triangles
@@ -205,8 +249,12 @@ function lodLevels(t, levels, lockBorder, lock = null) {
     const { far, error } = level;
     if (far === 0) continue; // the tile itself (writeScene)
     const flags = ['ErrorAbsolute', 'Prune', ...(lockBorder ? ['LockBorder'] : []), ...(level.permissive ? ['Permissive'] : [])];
-    const index = level.light ? simplifyNear(t, level, lockBorder)
+    let index = level.light ? simplifyNear(t, level, lockBorder)
       : MeshoptSimplifier.simplifyWithAttributes(t.index, t.positions, 3, attrs, stride, w, lock, 0, error, flags)[0];
+    if (!level.light && !level.permissive && far >= SEAMS.far) {
+      const over = overSeams(t, attrs, stride, w, error, lockBorder, lock, level.frame);
+      if (level.frame || over.length < index.length) index = over;
+    }
     if ((index.length > last * 0.7 && !level.any) || index.length === 0) continue;
     out.push({ far, index });
     last = index.length;
@@ -232,7 +280,8 @@ function lodLevels(t, levels, lockBorder, lock = null) {
  *   the tile's bounds; error is the simplifier's bound in metres. With
  *   `light`, a level for close views (simplifyNear); one at far 0 replaces
  *   the tile's own mesh, whose unused vertices go. With `permissive`, corners
- *   may close over a seam between two colours (tools/bake/far.mjs).
+ *   may close over a seam between two colours (tools/bake/far.mjs). With `frame`, that weight on
+ *   the pattern's frame, always over seams (a draped road's offset across it, drape.mjs).
  *   block: { size, far, error, lod?, step?, own? } — besides its tiles, the part once more in
  *   blocks of `size` metres (a multiple of the tile), one mesh each, which the
  *   viewer draws in place of the block's tiles beyond `far`: fewer draws.
