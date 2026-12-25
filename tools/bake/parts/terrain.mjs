@@ -38,10 +38,12 @@ let cached = null;
 //   region; terrain v2 takes the whole tile, ../terrain2/)
 // - river(): a river's channel in the ground (../river.mjs, river(); its lift is
 //   part of `shape`): beyond the near region the cells it reaches are drawn finer
+// - paint(x, z, albedo, scale, class): the land's colour where the site draws
+//   what lies on it (Cusco's plots, ../cusco-ground.mjs)
 // Whether tree crowns on the valley floor are lowered (../crowns.mjs) and
 // plants placed at all (../vegetation/place.mjs) are parameters of the site's
 // land-cover rules (lowerCrowns, plants).
-let site = { heights: (h) => h, shape: (g) => g, keep: () => [], clear: () => false, estate: () => false, reliefRegion: null, river: () => null };
+let site = { heights: (h) => h, shape: (g) => g, keep: () => [], clear: () => false, estate: () => false, reliefRegion: null, river: () => null, paint: null };
 export function configureTerrain(options) {
   if (cached) throw new Error('configureTerrain: the terrain is already loaded');
   site = { ...site, ...options };
@@ -143,8 +145,9 @@ export function loadTerrain() {
   };
 
   const albedoAt = (x, z, scale = lsp, traced = false) => {
-    const a = sampleRaster(scale > 1.5 * lsp ? blurred : lc.albedo, x, z);
+    let a = sampleRaster(scale > 1.5 * lsp ? blurred : lc.albedo, x, z);
     const cls = classAt(x, z);
+    if (site.paint) a = [...site.paint(x, z, a, scale, cls)];
     // Sub-grid variation: brightness over 3-400 m, hue over 25-800 m.
     // Fields vary most (plots in different states), water least.
     const amp = cls === COVER.FIELD ? 0.22 : cls === COVER.WATER ? 0.05 : 0.15;

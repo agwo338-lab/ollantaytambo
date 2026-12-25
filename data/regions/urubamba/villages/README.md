@@ -4,7 +4,9 @@ The villages of common people round Ollantaytambo, one JSON a village, written b
 
     node tools/villages/layout.mjs [id …]
 
-(change the script, not the JSON). `frame` names the bake that builds it
+(change the script, not the JSON). Those between the valley and Cusco are written by
+`tools/villages/valley.mjs`, those round Cusco (`cusco-*`) by `tools/cusco/outskirts.mjs`; the rules they share are in
+`tools/villages/rules.mjs` and `ways.mjs`. `frame` names the bake that builds it
 (`ollantaytambo` or `urubamba`; both use Ollantaytambo's coordinates, metres
 east and south of the town centre). The bake settles the plan on its ground
 (`tools/bake/village/plan.mjs`): the plan has no heights.
@@ -12,6 +14,9 @@ east and south of the town centre). The bake settles the plan on its ground
 | Field | |
 |---|---|
 | `ground` | patches `{ x0, x1, z0, z1 }` of whole cells of the host's mesh that the village draws itself (`tools/bake/village/ground.mjs`): near Ollantaytambo 7.5 m, beyond it 30 m, in the corridor 45 m |
+| `ground[].rects` | the patch is these boxes `[x0, z0, x1, z1]` of whole cells, not the whole rectangle |
+| `rivers` | rivers in walled channels `{ id, line, width, depth }`: `rise` m over which the bed comes up to the ground at the upper end, `taper` at the lower; `mouth` the upper end comes from under the ground, `from` the point it is led under slabs from. Ways that cross one get a bridge of slabs |
+| `places` | id of a building or house → the name of the place it belongs to |
 | `houses` | round houses `{ id, at, r, door }`: radius to the middle of the wall, compass bearing of the door; `back` a straight back (D-shaped) at that share of the radius, `high` another wall height, `tomb`, `on` a court |
 | `buildings` | rectangles `{ id, c, l, w, turn }`: centre, length, width, bearing of the long side, whose front lies to the right; `doors` `[side, 0..1]`, `windows` `[side, 0..1, sill, width, height]`, `roof` `gable` or `hip`, `apron` m of level ground round it, `on` a court |
 | `courts` | level (or, `sloping`, only trodden) yards and plazas |

@@ -199,8 +199,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       uniform vec4 siteFrame;
       uniform float curvature;
       flat varying int vFeature;
-      #if SURFACE == 3
+      #if SURFACE == 3 || defined(DECAL)
       uniform sampler2D featureColors;
+      #endif
+      #if SURFACE == 3
       varying vec2 vKind;        // the shares of sward and of rock: the ground goes over from one to the other, not a triangle at a time
       #endif
       varying vec3 vAlbedo;
@@ -251,7 +253,10 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         vWorldXZ = local.xz;
         vWorld = local;
-        vRel = world.xyz - cameraPosition; // small, so its screen derivatives are precise
+        // From the camera, by the matrix made in 64 bits: a place 30 km from the origin
+        // comes out 2 to 4 mm off in 32, differently in each tile, and hairline gaps open between them.
+        vRel = (modelViewMatrix * vec4(position, 1.0)).xyz * mat3(viewMatrix);
+        vec3 rel = vRel;
         #if defined(DECAL) && SURFACE == 0
         // Far off, a strip whose tread is narrower than a pixel breaks into
         // dashes: there it is widened about its centreline, tread and verges
@@ -259,15 +264,17 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         // pixel for a 720-pixel-high view). Not from the minimap's
         // orthographic camera (projectionMatrix[3][3] = 1).
         float mpp = (1.0 - projectionMatrix[3][3]) * length(vRel) * 2.0 / (projectionMatrix[1][1] * 720.0);
-        world.xz += (facing * 2.0 - 1.0) * ${(ROADS.width.trail.value / 2 + ROADS.verge.value).toFixed(3)} * max(0.0, 0.75 * mpp / ${(ROADS.width.trail.value / 2).toFixed(3)} - 1.0);
+        rel.xz += (facing * 2.0 - 1.0) * ${(ROADS.width.trail.value / 2 + ROADS.verge.value).toFixed(3)} * max(0.0, 0.75 * mpp / ${(ROADS.width.trail.value / 2).toFixed(3)} - 1.0);
         #endif
-        vec2 d = world.xz - cameraPosition.xz;
-        world.y -= dot(d, d) * curvature;
+        rel.y -= dot(rel.xz, rel.xz) * curvature;
         #ifdef DECAL
         // Near by the road itself is drawn (tools/bake/road.mjs), and the strip under it sinks into the ground.
-        world.y -= 3.0 * (1.0 - smoothstep(60.0, 150.0, length(vRel)));
+        // Water has nothing to show in its place, and stays.
+        int dw = textureSize(featureColors, 0).x;
+        bool wet = int(texelFetch(featureColors, ivec2(vFeature % dw, vFeature / dw), 0).a * 255.0 + 0.5) == 18;
+        if (!wet) rel.y -= 3.0 * (1.0 - smoothstep(60.0, 150.0, length(vRel)));
         #endif
-        vec4 mv = viewMatrix * world;
+        vec4 mv = vec4(mat3(viewMatrix) * rel, 1.0);
         #ifdef DECAL
         // A strip draped on the terrain (tools/bake/drape.mjs): far off drawn
         // 2 mm a metre of distance nearer the camera, along the line of sight

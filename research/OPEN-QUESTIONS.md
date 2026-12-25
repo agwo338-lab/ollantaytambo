@@ -549,6 +549,11 @@ history), **dropped**.
 | CU52 | Levels of the centre's blocks in 1520: how far the courts lay above the lanes, and where terraces were cut | centre build (log 2026-12-25) | modelled | From the elevation model along today's streets; one court stands 8 m over its lane |
 | CU53 | What stood on Kusipata's three open sides and how its edge was held | plaza build (log 2026-12-25) | modelled | A low coursed wall that follows the slope |
 | CU54 | Which lanes of the centre between the recorded Inca walls are of 1520 and which colonial | centre build (log 2026-12-25) | open | Today's street lines are taken throughout |
+| CU55 | Extent and number of houses of the districts round Cusco in 1520 (Garcilaso gives only Cayaucachi's households, over 300 in 1560) | outskirts build (log 2026-12-25) | modelled | 574 houses in eleven districts, by rule |
+| CU56 | Form of the districts' houses: walled courts in rows, or loose yards | outskirts build (log 2026-12-25) | modelled | Courts in the districts by the great roads and below the city, yards on the slopes; no plan of any is known here |
+| CU57 | How far down the valley the rivers were walled, and their width and depth there | outskirts build (log 2026-12-25) | modelled | To the meeting of the three rivers; 2 to 5.5 m wide |
+| CU58 | Size and shape of the plots of the valley floor, and what stood on them in May | outskirts build (log 2026-12-25) | modelled | Strips by rule; shares of stubble, fallow and dug ground are a choice |
+| CU59 | Wimpillay in the Inca period: extent, date, houses | common-people-of-the-valley-and-cusco | open | The site is only a name on the map here |
 
 ## Roads
 

@@ -839,7 +839,7 @@ surface reflectances in red, green and blue.
 | Highest valley floor taken as fields | 3500 m | Modelling choice | The floor of the valley lies at 3,200 to 3,450 m; Saqsaywaman's esplanade at 3,577 m and the plateau round it stay grass. |
 | Reach of woody riparian growth from a watercourse: on the valley floor, elsewhere | (20, 12) m | Modelling choice | Streams here are small. |
 | Height band over which slope grass turns to puna grassland | (3750, 4150) m | Modelling choice |  |
-| River widths by OpenStreetMap name; other rivers | (Río Huatanay, 6); (other, 3) m | Modelling choice |  |
+| River widths by OpenStreetMap name, with their gravel; other rivers | (Huatanay, 9); (Rio Saphi, 9); (other, 5) m | Modelling choice |  |
 | Tree crowns on the valley floor lowered to the ground | false | Modelling choice | The floor is a city: its houses, not trees, stand in the elevation model. On the surveyed hill trees and houses are taken out of the survey itself (tools/saqsaywaman/plan.py). |
 | Trees, shrubs and cacti placed | true | Modelling choice | The species of the dry valley (Trees and shrubs). |
 
@@ -948,22 +948,23 @@ surface reflectances in red, green and blue.
 | Bridges of slabs: length of the deck along the river, thickness | (4.2, 0.34) m | Modelling choice | "Bridges of stone at intervals" (Cieza XXXV); these two are placed at the ends of the reach built so far. |
 | Albedo of the court's small paving stones | (0.15, 0.138, 0.12) | Modelling choice | What covered the court is not reported; the city's streets and square were paved with small stones (Sancho 1534). |
 
-## The city of Cusco from afar
+## The districts and fields round Cusco
 
 | Parameter | Value | Basis | Notes |
 |---|---|---|---|
-| Outline of the built-up core, scene coordinates | (-330, -330); (-60, -430); (180, -300); (420, 20); (560, 250); (660, 700); (650, 850); (520, 640); (330, 400); (100, 170); (-60, 210); (-240, 100); (-360, -80) m | Modelling choice | Between the Saphi and the Tullumayu, from the foot of Saqsaywaman to their confluence at Pumaqchupan, and the houses west of Kusipata. |
-| Bearing of the streets, clockwise from east | 58.6° | Inferred[^osm] | Calle Loreto (Inti K'ijllu), whose two walls are Inca, runs from the plaza towards Qorikancha at an azimuth of 148.6°. The long streets lie between 142° and 152°. |
-| The double plaza: its middle (Plaza de Armas), scene coordinates | (-16, 0) m | Inferred[^osm] |  |
-| The double plaza: open ground from its middle, along the streets' axis and across | (-95, 95, -85, 215) m | Modelling choice | Haukaypata and, over the Saphi, Kusipata. |
-| Blocks: along and across the streets' axis, lane included | (48, 40) m | Modelling choice |  |
-| Width of the lanes between blocks | 4.5 m | Modelling choice |  |
-| Pitch of the thatched roofs | 46° | Modelling choice |  |
-| Greatest fall of the ground under one hall | 5 m | Modelling choice |  |
-| Districts round the city: name, centre in scene coordinates, reach | (Kantutpata, 150, -480, 90); (Toqokachi, 390, -205, 120); (Munaysenqa, 640, -40, 100); (Rimaqpampa, 590, 440, 70); (Pumaqchupan, 760, 960, 110); (Qayaukachi, -290, 730, 150); (Chakillchaka, -600, 560, 130); (Pikchu, -860, 250, 140); (Killipata, -650, -20, 120); (Karmenka, -725, -470, 140); (Wakapunku, -450, -310, 70) m | Inferred[^garcilaso1609] | Garcilaso (VII, 8) lists the districts round the city in this order, beginning at Qolqampata; their places here follow today's names (San Blas, Limacpampa, Belén, Santa Ana) and are good to some hundreds of metres. Their reach is a choice. |
-| Districts: distance between households | 33 m | Modelling choice |  |
-| Steepest ground with a block on it | 0.42 | Modelling choice |  |
-| Albedo of the walls | (0.27, 0.22, 0.165) | Modelling choice | Between dressed stone and clay plaster. |
+| Roofs of the modern city taken off the elevation model: spread of the mean, nodes of 30 m | 1.6 nodes | Modelling choice | Over built-up ground the model carries roofs and streets, ±2.4 m about the mean of its surroundings. |
+| Slope over which that evening fades out | (0.13, 0.24) m a metre | Modelling choice | On hillsides the shape of the ground itself is larger than the houses'. |
+| Districts round the city: name, middle in scene coordinates, reach (m), households' houses, how they stand | (Kantutpata, 170, -470, 80, 30, yards); (Toqokachi, 420, -210, 115, 62, courts); (Munaysenqa, 660, -45, 105, 52, courts); (Rimaqpampa, 660, 420, 95, 44, courts); (Pumaqchupan, 800, 860, 105, 40, yards); (Qayaukachi, -270, 660, 165, 120, courts); (Chakillchaka, -640, 500, 115, 54, yards); (Pikchu, -820, 200, 110, 46, yards); (Killipata, -540, 60, 100, 44, courts); (Karmenka, -800, -330, 130, 60, yards); (Wakapunku, -450, -290, 70, 22, yards) | Inferred[^garcilaso1609] | Garcilaso (VII, 8) lists the districts round the city in this order, beginning at Qolqampata; their places here follow today's names (San Blas, Limacpampa, Belén, Santa Ana) and are good to some hundreds of metres. He says the settlers of the provinces built each towards his own land; numbers, reach and layout are a choice. Cayaucachi alone had over 300 households, 1,000 paces from the last houses of the city. |
+| Compounds: length and depth of the court within its wall | (21, 27); (17, 22) m | Modelling choice | Smaller than the city's. |
+| Compounds: width of the lanes between them | 3.2 m | Modelling choice |  |
+| Compounds: height and thickness of the wall | (1.7, 0.5) m | Modelling choice | Rough stone in mud. |
+| Compounds: share of the places left as garden | 0.2 | Modelling choice |  |
+| Rivers below the city: width between the walls and depth, Saphi, Tullumayu, Chunchullmayo, Watanay | (4.5, 1.5); (2, 1.3); (3.4, 1.4); (5.5, 1.6) m | Inferred[^mar2021] | The Incas led the rivers in walled, paved channels through the city and some way beyond it (Garcilaso VII, 11; Cieza XXXV). Lines after the streets that cover them today (Avenida El Sol, Tullumayo, del Ejército, Pachacútec); widths below the city are inferred. |
+| Fields: length and width of a plot | (58, 31) m | Modelling choice | About a third of a tupu, the plot of a couple. |
+| Fields: bearing of the plots' long sides, clockwise from east | 20° | Modelling choice |  |
+| Fields: half the width of the grass between two plots | 0.7 m | Modelling choice |  |
+| Fields in the maize harvest: share of plots cut, cut with stalks drying, fallow, dug for potatoes | [object Object] | Modelling choice | No source gives a valley's fields in one week of May. |
+| Albedo of fallow plots and balks | (0.07, 0.062, 0.028) | Modelling choice | Between the land cover's slope grass and green plots. |
 
 ## Streets and walled blocks: Cusco
 
@@ -1415,6 +1416,7 @@ surface reflectances in red, green and blue.
 | Albedo of ground where potatoes have been lifted | (0.066, 0.045, 0.03) | Modelling choice | Dark, broken soil; May is the month tubers are dug at 3,000 to 4,200 m. |
 | Terraces in the harvest: shares cut bare, cut with stooks, fallow under grass | (0.35, 0.4, 0.25) | Modelling choice | No source gives a village's fields in one week of May. |
 | Canal of Simapuqio: width, depth, thickness of its walls | (0.5, 0.2, 0.3) m | Measured[^hunter2021] | Two courses of large flat-faced stones, the bed paved with thin slabs (pp. 196–199). |
+| Rivers in walled channels: depth of the water | 0.25 m | Modelling choice | The dry season. |
 | Reservoir of Simapuqio: area, depth, thickness of its walls | (220, 1.5, 1) m², m, m | Measured[^hunter2021] | Double-faced walls of rough stone, outlets to two sides (p. 196). |
 | Albedo of Pumamarka's mud plaster | (0.34, 0.215, 0.13) | Modelling choice[^pumamarkaPhotos] | Orange-tan clay, which still covers large parts of the walls in photographs; no colour was measured. |
 | Pumamarka: height of the walls of the tall houses, of the storehouses, of the rest | (4.8, 3.6, 3) m | Inferred[^pumamarkaPhotos] | Estimated from photographs against the doors, give or take a quarter. |

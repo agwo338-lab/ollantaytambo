@@ -5940,11 +5940,364 @@
    },
    "why": "Laid on the model's ground",
    "line": "routed"
+  },
+  {
+   "id": "chinchaysuyu",
+   "tile": "cusco",
+   "points": [
+    [
+     -71.9805275,
+     -13.5171929
+    ],
+    [
+     -71.9815714,
+     -13.5169488
+    ],
+    [
+     -71.9829663,
+     -13.5167048
+    ],
+    [
+     -71.9836776,
+     -13.5157016
+    ],
+    [
+     -71.9841118,
+     -13.5153219
+    ],
+    [
+     -71.985442,
+     -13.5144904
+    ],
+    [
+     -71.9859778,
+     -13.5140566
+    ],
+    [
+     -71.9870771,
+     -13.5131166
+    ],
+    [
+     -71.9881857,
+     -13.5122037
+    ],
+    [
+     -71.989248,
+     -13.5112276
+    ],
+    [
+     -71.9906245,
+     -13.510387
+    ],
+    [
+     -71.9949663,
+     -13.5086155
+    ],
+    [
+     -72.0028185,
+     -13.5054521
+    ]
+   ],
+   "reach": 220,
+   "hold": 90,
+   "properties": {
+    "article": "districts-of-cusco",
+    "label": "Road to Chinchaysuyu",
+    "evidence": "inferred",
+    "source": "osm",
+    "ref": "One of the four great roads that met in the city's square; it leaves the city by Carmenca, over the pass to the plain of Anta (Garcilaso VII, 8; Rowe 1946). Its line follows the streets Meloq, Cuesta de Santa Ana and De la Raza, beyond them the easiest way up (© OpenStreetMap contributors, ODbL). No survey of it here is published openly",
+    "attributes": {
+     "surface": "paved",
+     "width": 4
+    }
+   },
+   "why": "Laid on the model's ground",
+   "line": "routed"
+  },
+  {
+   "id": "antisuyu",
+   "tile": "cusco",
+   "points": [
+    [
+     -71.9755483,
+     -13.5156021
+    ],
+    [
+     -71.9753081,
+     -13.5154575
+    ],
+    [
+     -71.9747815,
+     -13.5150327
+    ],
+    [
+     -71.9739963,
+     -13.514626
+    ],
+    [
+     -71.9725737,
+     -13.5142193
+    ],
+    [
+     -71.9709109,
+     -13.5128545
+    ],
+    [
+     -71.970412,
+     -13.5115168
+    ],
+    [
+     -71.9695436,
+     -13.510613
+    ],
+    [
+     -71.9659039,
+     -13.5087149
+    ],
+    [
+     -71.9636776,
+     -13.506148
+    ],
+    [
+     -71.9603242,
+     -13.5031925
+    ]
+   ],
+   "reach": 160,
+   "hold": 60,
+   "properties": {
+    "article": "districts-of-cusco",
+    "label": "Road to Antisuyu",
+    "evidence": "inferred",
+    "source": "osm",
+    "ref": "One of the four great roads that met in the city's square; it climbs through Toqokachi to the north-east. Its line follows the Cuesta de San Blas and the path OpenStreetMap names Camino Qhapaq Ñan al Antisuyo (© OpenStreetMap contributors, ODbL). No survey of it here is published openly",
+    "attributes": {
+     "surface": "paved",
+     "width": 4
+    }
+   },
+   "why": "Laid on the model's ground",
+   "line": "routed"
+  },
+  {
+   "id": "qollasuyu",
+   "tile": "cusco",
+   "points": [
+    [
+     -71.9736637,
+     -13.5197598
+    ],
+    [
+     -71.9732388,
+     -13.5197869
+    ],
+    [
+     -71.9720564,
+     -13.5199857
+    ],
+    [
+     -71.9706152,
+     -13.520293
+    ],
+    [
+     -71.9691464,
+     -13.520528
+    ],
+    [
+     -71.9684998,
+     -13.5206455
+    ],
+    [
+     -71.9672157,
+     -13.5209528
+    ],
+    [
+     -71.9656176,
+     -13.5215132
+    ],
+    [
+     -71.9637423,
+     -13.5220916
+    ],
+    [
+     -71.9617654,
+     -13.5227063
+    ],
+    [
+     -71.9598531,
+     -13.5231491
+    ],
+    [
+     -71.9588277,
+     -13.523601
+    ],
+    [
+     -71.9569247,
+     -13.5241885
+    ],
+    [
+     -71.9553173,
+     -13.5246766
+    ],
+    [
+     -71.9539409,
+     -13.5251014
+    ],
+    [
+     -71.9526014,
+     -13.5255172
+    ],
+    [
+     -71.9512619,
+     -13.5257702
+    ],
+    [
+     -71.9498115,
+     -13.5263849
+    ],
+    [
+     -71.9485644,
+     -13.5266198
+    ],
+    [
+     -71.9475021,
+     -13.5269362
+    ],
+    [
+     -71.9464305,
+     -13.5273158
+    ],
+    [
+     -71.945285,
+     -13.5273429
+    ],
+    [
+     -71.9442319,
+     -13.527596
+    ],
+    [
+     -71.9431603,
+     -13.5277135
+    ],
+    [
+     -71.9415344,
+     -13.5278129
+    ]
+   ],
+   "reach": 90,
+   "hold": 40,
+   "properties": {
+    "article": "districts-of-cusco",
+    "label": "Road to Qollasuyu",
+    "evidence": "inferred",
+    "source": "osm",
+    "ref": "One of the four great roads that met in the city's square; it leaves by Rimaqpampa and runs down the valley (Garcilaso VII, 8). Its line follows the streets Arcopunco and Avenida de la Cultura (© OpenStreetMap contributors, ODbL). No survey of it here is published openly",
+    "attributes": {
+     "surface": "paved",
+     "width": 4
+    }
+   },
+   "why": "Laid on the model's ground",
+   "line": "routed"
+  },
+  {
+   "id": "kuntisuyu",
+   "tile": "cusco",
+   "points": [
+    [
+     -71.980121,
+     -13.5179159
+    ],
+    [
+     -71.9808046,
+     -13.5189192
+    ],
+    [
+     -71.9817376,
+     -13.5195157
+    ],
+    [
+     -71.9828092,
+     -13.5201936
+    ],
+    [
+     -71.9842319,
+     -13.5210342
+    ],
+    [
+     -71.9861441,
+     -13.5222091
+    ],
+    [
+     -71.9864305,
+     -13.5226249
+    ]
+   ],
+   "reach": 90,
+   "hold": 40,
+   "properties": {
+    "article": "districts-of-cusco",
+    "label": "Road to Kuntisuyu",
+    "evidence": "inferred",
+    "source": "osm",
+    "ref": "One of the four great roads that met in the city's square; it leaves by Chakillchaka to the south-west (Garcilaso VII, 8). Its line follows the streets Marqués, Santa Clara, Hospital (© OpenStreetMap contributors, ODbL). No survey of it here is published openly",
+    "attributes": {
+     "surface": "paved",
+     "width": 4
+    }
+   },
+   "why": "Laid on the model's ground",
+   "line": "routed"
+  },
+  {
+   "id": "kuntisuyu-2",
+   "tile": "cusco",
+   "points": [
+    [
+     -71.9864859,
+     -13.5227514
+    ],
+    [
+     -71.9869478,
+     -13.5242066
+    ],
+    [
+     -71.9875575,
+     -13.5258154
+    ],
+    [
+     -71.9903473,
+     -13.527596
+    ],
+    [
+     -71.9945044,
+     -13.5298556
+    ],
+    [
+     -71.9991233,
+     -13.5321151
+    ]
+   ],
+   "reach": 300,
+   "hold": 130,
+   "properties": {
+    "article": "districts-of-cusco",
+    "label": "Road to Kuntisuyu",
+    "evidence": "inferred",
+    "source": "osm",
+    "ref": "One of the four great roads that met in the city's square; it leaves by Chakillchaka to the south-west (Garcilaso VII, 8). Its line follows the street Almudena, beyond it the easiest way up (© OpenStreetMap contributors, ODbL). No survey of it here is published openly",
+    "attributes": {
+     "surface": "paved",
+     "width": 4
+    }
+   },
+   "why": "Laid on the model's ground",
+   "line": "routed"
   }
  ],
  "titles": {
   "chinchero": "The Inca road from the Urubamba valley over the plateau of Chinchero to Cusco",
-  "cusco": "The Inca road from Chinchero to Saqsaywaman",
+  "cusco": "The Inca roads of Cusco: from Chinchero to Saqsaywaman, and the four great roads out of the city",
   "machu-picchu": "The Inca Trail, the Inca bridge road and the Huayna Picchu stair in Machu Picchu's tile",
   "urubamba": "The Inca roads of the Urubamba corridor: the left-bank road and the Inca Trail",
   "ollantaytambo": "The road from Ollantaytambo over the Inca bridge and down the left bank"

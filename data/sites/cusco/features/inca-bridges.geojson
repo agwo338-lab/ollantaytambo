@@ -1,0 +1,44 @@
+{
+ "type": "FeatureCollection",
+ "layer": {
+  "title": "Bridges of the Inca roads at Cusco",
+  "source": "osm",
+  "ref": "By hand",
+  "method": "Set where the road's line meets the river's (data/regions/urubamba/roads/routes.json, tools/cusco/outskirts.mjs)"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -71.9864305,
+      -13.5226249
+     ],
+     [
+      -71.9864859,
+      -13.5227514
+     ]
+    ]
+   },
+   "properties": {
+    "id": "bridge-chunchullmayo",
+    "kind": "path",
+    "article": "districts-of-cusco",
+    "label": "Log bridge over the Chunchullmayo",
+    "evidence": "choice",
+    "source": "osm",
+    "ref": "The road to Kuntisuyu had to cross the river here; no bridge is recorded",
+    "attributes": {
+     "structure": "bridge",
+     "bridge": "logs",
+     "rise": [
+      0.35,
+      0.35
+     ]
+    }
+   }
+  }
+ ]
+}

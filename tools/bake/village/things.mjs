@@ -53,6 +53,43 @@ export function flights({ line, width }, heightAt, rise = 0.28) {
   return out;
 }
 
+/**
+ * A bridge of stone slabs where a path crosses a river's channel: the slabs side
+ * by side along the river, on corbels in its walls. Faces as ./ground.mjs `sheets` takes them.
+ * @param way { line, width } @param reaches ./plan.mjs, channelOf @param width the river's
+ */
+export function slabs(way, { reaches, width }) {
+  const out = [], cross = (a, b, c, d) => { const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], k = r[0] * s[1] - r[1] * s[0]; if (Math.abs(k) < 1e-9) return null; const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / k, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / k; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + r[0] * t, a[1] + r[1] * t] : null; };
+  for (let i = 0; i + 1 < way.line.length; i++) for (const q of reaches) {
+    const mid = (e) => [(e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2], A = mid(q.a), B = mid(q.b), o = cross(way.line[i], way.line[i + 1], A, B);
+    if (!o) continue;
+    const d = Math.hypot(B[0] - A[0], B[1] - A[1]), f = [(B[0] - A[0]) / d, (B[1] - A[1]) / d], n = [-f[1], f[0]], half = way.width / 2 + 0.5, many = Math.max(3, Math.round((2 * half) / 0.8)), reach = width / 2 + 0.75, top = q.bank + 0.16;
+    const at = (s, t, y) => [o[0] + f[0] * s + n[0] * t, y, o[1] + f[1] * s + n[1] * t], F = [f[0], 0, f[1]], N = [n[0], 0, n[1]], box = (s0, s1, t0, t1, y0, y1) => out.push(
+      [[at(s0, t0, y1), at(s1, t0, y1), at(s1, t1, y1), at(s0, t1, y1)], [0, 1, 0]], [[at(s0, t0, y0), at(s1, t0, y0), at(s1, t1, y0), at(s0, t1, y0)], [0, -1, 0]],
+      [[at(s0, t0, y0), at(s0, t1, y0), at(s0, t1, y1), at(s0, t0, y1)], F.map((v) => -v)], [[at(s1, t0, y0), at(s1, t1, y0), at(s1, t1, y1), at(s1, t0, y1)], F],
+      [[at(s0, t0, y0), at(s1, t0, y0), at(s1, t0, y1), at(s0, t0, y1)], N.map((v) => -v)], [[at(s0, t1, y0), at(s1, t1, y0), at(s1, t1, y1), at(s0, t1, y1)], N]);
+    for (let k = 0; k < many; k++) { const s0 = -half + (2 * half * k) / many, s1 = -half + (2 * half * (k + 1)) / many - 0.03, e = 0.12 * Math.sin(k * 2.4 + o[0]), y = top + 0.02 * Math.sin(k * 3.1); box(s0, s1, -reach + e, reach + 0.5 * e, y - 0.28, y); for (const t of [-1, 1]) box(s0 + 0.12, s1 - 0.12, t > 0 ? width / 2 - 0.5 : -width / 2 - 0.3, t > 0 ? width / 2 + 0.3 : -width / 2 + 0.5, y - 0.56, y - 0.28); }
+  }
+  return out;
+}
+
+/**
+ * Slabs over a stretch of a river that is led under the ground, from `from` to the mouth of its channel: side by side across it.
+ * @param r the plan's river @param reaches as for `slabs` @param base (x, z) → ground
+ */
+export function deck(r, reaches, base) {
+  const q = reaches[0], b = [(q.a[0][0] + q.a[1][0]) / 2, (q.a[0][1] + q.a[1][1]) / 2], a = r.from, l = Math.hypot(b[0] - a[0], b[1] - a[1]), f = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-f[1], f[0]], half = r.width / 2 + 0.7, many = Math.round(l / 0.85), out = [];
+  // The ground beside the far end, where the channel beyond may have cut into it.
+  const round = Array.from({ length: 16 }, (_, k) => base(a[0] + (half + 2.5) * Math.cos(k * 0.3927), a[1] + (half + 2.5) * Math.sin(k * 0.3927))).sort((p, q) => p - q), y0 = round[9];
+  const y1 = q.bank, P = (s, t, y) => [a[0] + f[0] * s + n[0] * t, y, a[1] + f[1] * s + n[1] * t], F = [f[0], 0, f[1]], N = [n[0], 0, n[1]], up = (v) => v.map((c) => -c);
+  for (let k = 0; k < many; k++) {
+    const s0 = (l * k) / many, s1 = (l * (k + 1)) / many - 0.03, e = 0.14 * Math.sin(k * 2.7 + a[0]), y = y0 + (y1 - y0) * ((k + 0.5) / many) + 0.12 + 0.02 * Math.sin(k * 3.7), t0 = -half + e, t1 = half + 0.6 * e, d = y - 1.3;
+    out.push([[P(s0, t0, y), P(s1, t0, y), P(s1, t1, y), P(s0, t1, y)], [0, 1, 0]], [[P(s0, t0, d), P(s0, t1, d), P(s0, t1, y), P(s0, t0, y)], up(F)], [[P(s1, t0, d), P(s1, t1, d), P(s1, t1, y), P(s1, t0, y)], F],
+      [[P(s0, t0, d), P(s1, t0, d), P(s1, t0, y), P(s0, t0, y)], up(N)], [[P(s0, t1, d), P(s1, t1, d), P(s1, t1, y), P(s0, t1, y)], N]);
+  }
+  return out;
+}
+
 const KITS = {
   wood: (r) => [...firewood(r).map((g) => g.rotateX(-0.24)), ...firewood(r).map((g) => g.rotateX(-0.26).rotateZ(0.07).translate(0.24, 0, 0.02))],
   dung: (r) => dungStack(r).map((g) => g.scale(0.75, 0.8, 0.7).translate(0, 0, 0.2)),

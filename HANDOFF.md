@@ -84,8 +84,9 @@ Plaza, and the table from `#bench`.
 - Cusco's plaza and centre (25 December): streets are today's lines, the houses, courts and lanes' levels are by rule (CU50 to CU54); the palaces round the plaza
   are ordinary courts and halls until their authors are asked; nothing stands in the streets; roofs look plain from the air;
   a smooth brown dome shows west of the slope's terraces, and earth patches with stepped edges lie below Qolqampata.
-- Cusco: 447 plain houses stand in for the outlying districts, without fields between them;
-  the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
+- Cusco's outskirts (25 December): the districts lie near the spots that keep their names (some hundreds of metres), and every house, court, path and plot is by rule
+  (CU55 to CU59); fewer houses than Garcilaso's households; the valley floor beyond the city carries plots as colour only; nothing moves or stands in the lanes.
+- Cusco: the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
   water level and outlet are guesses by rule (CU32); two banks between the terraces of the slope are bare earth; Qolqampata's front
   looks south and is in shade at nine; one side of the square towers draws no joints (CU18 to CU34).
 

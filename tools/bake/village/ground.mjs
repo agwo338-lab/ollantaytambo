@@ -31,6 +31,31 @@ export function walk(line, step, closed = false) {
   return out;
 }
 
+/**
+ * A patch made of several boxes (`rects`: [x0, z0, x1, z1] of whole cells of
+ * the host's mesh, `pitch` m wide): { border: its outer vertices [x, z] at the
+ * host's, holds(x, z), clear(x, z, m): inside, m from the rim and out of the way
+ * of its edges, onRim(x, z) }.
+ */
+export function pieced({ rects }, pitch) {
+  const id = (i, j) => (i + 32768) * 65536 + j + 32768, cells = new Set(), rim = new Map(), border = new Map();
+  for (const [x0, z0, x1, z1] of rects) for (let i = Math.round(x0 / pitch); i < Math.round(x1 / pitch); i++) for (let j = Math.round(z0 / pitch); j < Math.round(z1 / pitch); j++) cells.add(id(i, j));
+  for (const k of cells) {
+    const i = Math.floor(k / 65536) - 32768, j = (k % 65536) - 32768;
+    for (const [a, b, c, d, n] of [[i, j, i + 1, j, id(i, j - 1)], [i, j + 1, i + 1, j + 1, id(i, j + 1)], [i, j, i, j + 1, id(i - 1, j)], [i + 1, j, i + 1, j + 1, id(i + 1, j)]]) {
+      if (cells.has(n)) continue;
+      for (const q of [k, n]) { if (!rim.has(q)) rim.set(q, []); rim.get(q).push([a * pitch, b * pitch, c * pitch, d * pitch]); }
+      border.set(id(a, b), [a * pitch, b * pitch]); border.set(id(c, d), [c * pitch, d * pitch]);
+    }
+  }
+  const cell = (x, z) => [Math.floor(x / pitch), Math.floor(z / pitch)], holds = (x, z) => cells.has(id(...cell(x, z)));
+  const edges = (x, z) => { const [i, j] = cell(x, z), out = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) out.push(...(rim.get(id(i + a, j + b)) ?? [])); return out; };
+  // A point nearer to an edge of the rim than half a circle over it would break it up.
+  const clear = (x, z, m) => holds(x, z) && edges(x, z).every(([a, b, c, d]) => { const t = ((x - a) * (c - a) + (z - b) * (d - b)) / pitch, off = Math.abs(((x - a) * (d - b) - (z - b) * (c - a)) / pitch); return t < 0 || t > pitch ? true : off > m && off * off > t * (pitch - t) * 0.98; });
+  const onRim = (x, z) => edges(x, z).some(([a, b, c, d]) => x > a - 0.05 && x < c + 0.05 && z > b - 0.05 && z < d + 0.05);
+  return { border: [...border.values()], holds, clear, onRim };
+}
+
 /** The middle of the hillside's levels over an outline. */
 export function levelOf(outline, base) {
   const b = box(outline), hs = walk(outline, 2, true).map(([x, z]) => base(x, z)), s = Math.max(1.5, Math.min(b.x1 - b.x0, b.z1 - b.z0) / 5);
@@ -85,7 +110,7 @@ export function villageGround({ base, levels, ways }) {
 
   /** The mesh of one patch { x0, x1, z0, z1 }; border [[x, z, y], …]; pitch: the host's own spacing. { points [x, y, z], levels (or null) a point, tris } */
   function mesh(patch, border, pitch) {
-    const P = [], seen = new Map(), key = (x, z) => `${Math.floor(x / CLEAR)},${Math.floor(z / CLEAR)}`, inside = (x, z, m = 0.3) => x > patch.x0 + m && x < patch.x1 - m && z > patch.z0 + m && z < patch.z1 - m;
+    const P = [], seen = new Map(), key = (x, z) => `${Math.floor(x / CLEAR)},${Math.floor(z / CLEAR)}`, inside = (x, z, m = 0.3) => (patch.clear ? patch.clear(x, z, m) : x > patch.x0 + m && x < patch.x1 - m && z > patch.z0 + m && z < patch.z1 - m);
     const closest = (x, z) => { let d = Infinity; const i = Math.floor(x / CLEAR), j = Math.floor(z / CLEAR); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const q of seen.get(`${a},${b}`) ?? []) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z)); return d; };
     const add = (x, z, least, y) => { if (closest(x, z) < least) return; const l = y === undefined ? levelAt(x, z) : null, q = [x, z, y ?? l?.y ?? base(x, z), l], k = key(x, z); P.push(q); if (!seen.has(k)) seen.set(k, []); seen.get(k).push(q); };
     for (const [x, z, y] of border) add(x, z, 0.01, y);
@@ -109,10 +134,11 @@ export function villageGround({ base, levels, ways }) {
     const edges = buckets([...levels.map((l) => box(l.outline, 6)), ...segs.map(({ a, b }) => box([a, b], 4))], (b) => b), s = pitch / 4;
     for (let j = 1; patch.z0 + j * s < patch.z1 - 0.1; j++) for (let i = 1; patch.x0 + i * s < patch.x1 - 0.1; i++) {
       const x = patch.x0 + i * s, z = patch.z0 + j * s, whole = i % 4 === 0 && j % 4 === 0, half = i % 2 === 0 && j % 2 === 0;
+      if (patch.clear && !patch.clear(x, z, 0.3)) continue;
       if (whole || (half && edges(x, z).some((b) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1))) add(x, z, CLEAR);
     }
     const T = delaunay(P.map(([x, z]) => [x, z])), tris = [];
-    for (let i = 0; i < T.length; i += 3) tris.push([T[i], T[i + 2], T[i + 1]]); // (z runs south: turned to face up)
+    for (let i = 0; i < T.length; i += 3) if (!patch.holds || patch.holds(...[0, 1].map((k) => (P[T[i]][k] + P[T[i + 1]][k] + P[T[i + 2]][k]) / 3))) tris.push([T[i], T[i + 2], T[i + 1]]); // (z runs south: turned to face up)
     return { points: P.map(([x, z, y]) => [x, y, z]), levels: P.map((p) => p[3]), tris };
   }
 

@@ -243,8 +243,10 @@ layout.
   `llaqta/ashlar.mjs`, its gold the surface pattern `metal`), the streets and
   blocks from Intipampa to the plaza from traced lines (`plan/streets.json`, `parts/cusco-streets.mjs`: houses round courts by rule, coursed
   walls by `coursed-wall.mjs` with the surface pattern `coursed`), the rest of the centre with its walled rivers by the same builder from `plan/centre.json`
-  (written by `tools/cusco/centre.py`, not by hand; its blocks are `light`: cheaper houses), the double plaza by `parts/cusco-plaza.mjs`, and the outlying districts are
-  stand-ins to be replaced (`parts/cusco-distant.mjs`). Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
+  (written by `tools/cusco/centre.py`, not by hand; its blocks are `light`: cheaper houses), the double plaza by `parts/cusco-plaza.mjs`. The eleven districts round it, three villages at the edge and the
+  rivers below the city are village plans (`data/regions/chinchero/villages/cusco-*.json`, `frame: "cusco"`, each a file of its own `town-cusco-<name>.glb`), written by
+  `tools/cusco/outskirts.mjs` (never by hand; the rules it shares with `valley.mjs` are in `tools/villages/rules.mjs` and `ways.mjs`); the modern city's roofs are taken off the
+  elevation model and the plots painted into the land by `tools/bake/cusco-ground.mjs`. Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
 - `TERRAIN_DEFAULT` (`src/shared/config.js`) is the terrain the viewer, the
   bake and CI use where a site has v2: one line switches all three;
   `?terrain=v1|v2` overrides it in the viewer.
@@ -378,7 +380,7 @@ layout.
   `tools/review/trees.mjs` draws every species without a bake.
   The other surface patterns are computed in the shader. A pattern finer than
   about 10 cm takes its coordinates from `fineAt` (kilometres from the origin 32 bits do not
-  carry them), and its fading size from `groundPixel` on level ground.
+  carry them, nor whole vertices: place them by `modelViewMatrix`, never by `modelMatrix` less the camera, or hairline gaps open between tiles), and its fading size from `groundPixel` on level ground.
 - Parameters with evidence live in `src/shared/params/` (value, unit, status
   measured/sourced/inferred/choice, source key from `src/shared/sources.js`).
   Code reads values from there rather than hard-coding them; after changing

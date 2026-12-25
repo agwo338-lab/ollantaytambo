@@ -151,7 +151,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
       ground: info.terrain2 ? null : loadGroundImages(manifest.ground), // terrain v2 has its own
       places: placesOf(table),
       materials: new Map(),
-      groups: new Map(info.groups.map((g) => [g.name, { def: g, state: 'idle', root: null, meshes: [], tiles: [], own: [] }])),
+      groups: new Map(info.groups.map((g) => [g.name, { def: site && g.box ? { ...g, box: box(g.box) } : g, state: 'idle', root: null, meshes: [], tiles: [], own: [] }])),
       near: site ? box(site.near) : null,
       tile: site ? (REGION ? memberTile(id, REGION) : box({ x0: -site.extent / 2, x1: site.extent / 2, z0: -site.extent / 2, z1: site.extent / 2 })) : regionBox(joined.find((r) => r.id === id)), // (a corridor's box)
       distance: 0, reach: 0,

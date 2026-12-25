@@ -105,7 +105,7 @@ standing in stooks. Garcilaso places the harvest of this field in March, Bernab√
 gathering of the maize in May.[^garcilasofield][^cobo]
 
 In the city below, the centre between the two rivers is built street by street (see [Haukaypata](haukaypata.md)
-and [Streets of Cusco](streets-of-cusco.md)); plain houses stand for the outlying districts.
+and [Streets of Cusco](streets-of-cusco.md)); the outer settlements in [Districts of Cusco](districts-of-cusco.md).
 
 ## References
 

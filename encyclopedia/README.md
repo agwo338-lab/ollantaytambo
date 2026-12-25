@@ -27,6 +27,7 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 - [Qorikancha](cusco/qorikancha.md)
 - [Haukaypata](cusco/haukaypata.md)
 - [Streets of Cusco](cusco/streets-of-cusco.md)
+- [Districts of Cusco](cusco/districts-of-cusco.md)
 
 ### Inca towns and building
 - [Inca town planning](inca/inca-town-planning.md)

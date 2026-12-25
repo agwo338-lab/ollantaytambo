@@ -29,9 +29,30 @@ export function villageClear(plans) {
     ...v.houses.map((h) => boxed([h.at], h.r + 3, (x, z) => Math.hypot(x - h.at[0], z - h.at[1]) < h.r + 3)),
     ...v.buildings.map((b) => { const o = corners(b, 3); return boxed(o, 0, (x, z) => inRing(o, x, z)); }),
     ...[...v.fields, ...v.courts, ...(v.pools ?? [])].map((f) => boxed(f.outline, 2, (x, z) => depthIn(f.outline, x, z) > -2)),
-    ...[...v.ways, ...v.walls, ...(v.canals ?? [])].map((w) => boxed(w.line, 3, (x, z) => toLine(w.line, x, z) < (w.width ?? 1) / 2 + 1.5)),
+    ...[...v.ways, ...v.walls, ...(v.canals ?? []), ...(v.rivers ?? [])].map((w) => boxed(w.line, 3, (x, z) => toLine(w.line, x, z) < (w.width ?? 1) / 2 + 1.5)),
   ]);
   return (x, z) => tests.some((t) => t(x, z));
+}
+
+/**
+ * A river in its walled channel, cut into the ground in level reaches that step
+ * down with the valley: { line, width, depth, taper?, rise? (m at its end, at
+ * its head, over which it comes level with the ground), mouth? (it comes out
+ * from under a street) } → { …, reaches: [{ outline, y (its floor), bank (the lower side's
+ * ground), a, b: its two ends, each [left, right] }] }.
+ */
+export function channelOf(r, base) {
+  const L = walk(r.line, 5), h = r.width / 2, sides = L.map((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; return [1, -1].map((s) => [p[0] + n[0] * h * s, p[1] + n[1] * h * s]); });
+  const long = [0]; for (let i = 1; i < L.length; i++) long.push(long[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+  const deep = (s) => r.depth * Math.min(1, r.rise ? 0.12 + s / r.rise : 1, r.taper ? 0.12 + (long.at(-1) - s) / r.taper : 1);
+  let y = Infinity;
+  const reaches = L.slice(1).map((_, i) => {
+    const [a, b] = [sides[i], sides[i + 1]], over = (q, e) => { const m = L[i], d = Math.hypot(q[0] - m[0], q[1] - m[1]) || 1; return base(q[0] + ((q[0] - m[0]) / d) * e, q[1] + ((q[1] - m[1]) / d) * e); };
+    const bank = Math.min(...[a[0], a[1], b[0], b[1]].map((q) => over(q, 0.8)));
+    y = Math.min(y, bank - deep(long[i + 1]));
+    return { outline: [a[0], b[0], b[1], a[1]], y, bank, a, b };
+  });
+  return { ...r, reaches };
 }
 
 /**
@@ -61,6 +82,8 @@ export function settle(plan, { base, steepest, roads = () => Infinity }) {
     return { ...q, ring, top };
   });
   for (const c of courts) levels.push({ outline: c.outline, y: c.y, kind: c.ground ?? (c.sloping ? 'open' : 'yard'), id: c.id, court: c });
+  const rivers = (plan.rivers ?? []).map((r) => channelOf(r, base));
+  for (const r of rivers) for (const q of r.reaches) levels.push({ outline: q.outline, y: q.y, kind: 'river', bank: q.bank });
   const treads = plan.fields.flatMap((f) => {
     // (A plot lies on the slope as it is.)
     if (f.plot) return [{ outline: f.outline, y: undefined, field: f, kind: f.states[0] }];
@@ -68,7 +91,7 @@ export function settle(plan, { base, steepest, roads = () => Infinity }) {
     return T.map((t, i) => ({ ...t, field: f, kind: f.states?.[i % f.states.length] ?? 'stubble' }));
   });
   levels.push(...treads);
-  return { levels, houses, buildings, treads, pools, courts };
+  return { levels, houses, buildings, treads, pools, courts, rivers };
 }
 
 /** What a village wears bare: 0 (as the hillside) to 1, about its doors, yards and ways. */

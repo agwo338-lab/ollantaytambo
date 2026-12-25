@@ -1025,7 +1025,7 @@ async function bakeMoment(MOMENT) {
     console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles, ${stats.triangles} triangles`
       + (stats.lodTriangles ? ` (+${stats.lodTriangles} in simplified levels)` : '') + (stats.floatTiles ? ` (${stats.floatTiles} unquantized)` : ''));
     // What stands in a region between its sites loads by the distance from it.
-    const box = IS_REGION && /^town/.test(group.name) ? new THREE.Box3() : null;
+    const box = (IS_REGION ? /^town/ : /^town-/).test(group.name) ? new THREE.Box3() : null;
     for (const { p } of box ? members : []) box.union(new THREE.Box3().setFromBufferAttribute(p.geometry.attributes.position));
     // How high it reaches: from far over it, it need not be loaded (src/world.js).
     const top = group.name === 'terrain' ? null : Math.ceil(members.reduce((m, { p }) => { const a = p.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) if (a[i] > m) m = a[i]; return m; }, -Infinity));

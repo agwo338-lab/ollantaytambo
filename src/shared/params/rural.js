@@ -35,6 +35,7 @@ export const RURAL = {
   },
   canal: {
     section: p('Canal of Simapuqio: width, depth, thickness of its walls', [0.5, 0.2, 0.3], 'm', 'measured', 'hunter2021', 'Two courses of large flat-faced stones, the bed paved with thin slabs (pp. 196–199).'),
+    river: p('Rivers in walled channels: depth of the water', 0.25, 'm', 'choice', null, 'The dry season.'),
     pool: p('Reservoir of Simapuqio: area, depth, thickness of its walls', [220, 1.5, 1], 'm², m, m', 'measured', 'hunter2021', 'Double-faced walls of rough stone, outlets to two sides (p. 196).'),
   },
   pumamarka: {

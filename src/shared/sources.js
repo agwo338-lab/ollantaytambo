@@ -272,6 +272,14 @@ export const SOURCES = {
     kind: 'work',
     cite: 'Covey, R. Alan, et al. (2025). *Antiquity* (settlement surveys of the Cusco region). https://doi.org/10.15184/aqy.2024.236',
   },
+  minceturQotakalli: {
+    kind: 'work',
+    cite: 'Ministerio de Comercio Exterior y Turismo, Peru. Inventario Nacional de Recursos Turísticos, ficha 12766: Qotakalli.',
+  },
+  arnoldGonzales2025: {
+    kind: 'work',
+    cite: 'Arnold and Gonzales Corrales (2025), on the excavations at Qhataqasapatallaqta, Cusco (known here from summaries only).',
+  },
   hunter2021: {
     kind: 'work',
     cite: 'Hunter, Raymond Alexander Cameron (2021). *Colonial Agrarianism: A Historical Archaeology of Land and Labor in Cusco, Peru*. PhD dissertation, University of Chicago. https://knowledge.uchicago.edu/records/7gps5-yp552',

@@ -2,7 +2,8 @@
 
 The scene's origin is Haukaypata, the main plaza. Built so far: Saqsaywaman
 with Suchuna and the round basin, the slope down to Qolqampata, Qorikancha with its terraces, the streets and
-blocks from there to the plaza, the double plaza itself and the centre round it, and plain houses for the outlying districts.
+blocks from there to the plaza, the double plaza itself and the centre round it, and the districts, rivers and
+fields about the city.
 
 | File | Holds | Made by |
 |---|---|---|
@@ -15,6 +16,9 @@ blocks from there to the plaza, the double plaza itself and the centre round it,
 | `plan/qorikancha.json` | Qorikancha: outline, rooms, terraces, the Saphi's channel, in its own frame (u metres west along the north wall, v south) | by hand, from the published measurements of Ziółkowski and Kościuk 2018 |
 | `plan/streets.json` | The streets from Intipampa to the plaza and the blocks between them: corners in metres of two frames, wall heights, gates, kanchas and halls with their reasons (`ref`) | by hand, on OpenStreetMap's lines |
 | `plan/centre.json` | The double plaza (sand, stage, terraces) and the rest of the centre: street lines with their walled rivers, 15 blocks and their kanchas, levels | `tools/cusco/centre.py`, on OpenStreetMap's lines and the elevation model; houses are laid out by rule in the bake |
+| `../../regions/chinchero/villages/cusco-*.json` | The eleven districts, Qotakalli, Qhataqasapatallaqta, Wimpillay and the walled rivers below the city, as village plans (`../../regions/urubamba/villages/README.md`) | `BAKE_SITE=cusco node tools/cusco/outskirts.mjs` (`HOLES=<file>` keeps the cells the city draws between runs) |
+| `features/inca-roads.geojson` | The road from Chinchero and the four great roads out of the city | `node tools/road-route.mjs cusco` |
+| `features/inca-bridges.geojson` | The log bridge over the Chunchullmayo | by hand |
 | `landcover/`, `osm/` | As at the other sites | `tools/fetch-*.mjs` |
 
 The survey is N. Abate's elevation model (Zenodo, doi:10.5281/zenodo.18920925,

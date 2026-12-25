@@ -235,7 +235,7 @@ function keepSome(t, keep) {
  * apart, each would have to keep every point of the seam between them; and
  * the ground's steps, before which walls stand, would keep all their edges
  * too. Here corners at one place are one, and all may move but those on the
- * patch's sides (`patch`: a box) and between one block and the next.
+ * patch's sides (`patch`: a box, or `onRim(x, z)`) and between one block and the next.
  * @param parts writeScene's, with COLOR_0, _IRRADIANCE, _FEATURE and, on soil, _COVER
  */
 export function joinBlocks(parts) {
@@ -263,7 +263,7 @@ export function joinBlocks(parts) {
     const c = [0, 2].map((k) => Math.floor(t.reduce((s, v) => s + pos[v * 3 + k], 0) / 3 / size)).join();
     for (const v of t) if (cell[v] === undefined) cell[v] = c; else if (cell[v] !== c) lock[v] = 1;
   }
-  for (let i = 0; i < n; i++) { const x = pos[i * 3], z = pos[i * 3 + 2]; if (Math.min(Math.abs(x - patch.x0), Math.abs(x - patch.x1), Math.abs(z - patch.z0), Math.abs(z - patch.z1)) < 0.05) lock[i] = 1; }
+  for (let i = 0; i < n; i++) { const x = pos[i * 3], z = pos[i * 3 + 2]; if (patch.onRim ? patch.onRim(x, z) : Math.min(Math.abs(x - patch.x0), Math.abs(x - patch.x1), Math.abs(z - patch.z0), Math.abs(z - patch.z1)) < 0.05) lock[i] = 1; }
   const T = A.attributes.COLOR_0.constructor, geometry = { attributes: { position: { array: Float32Array.from(pos) } }, index: { array: Uint32Array.from(kept) } };
   return { ...A, name: A.join, surface: 'soil', geometry, lock, attributes: { COLOR_0: T.from(col, (v, i) => v / seen[i >> 2]), _IRRADIANCE: Uint8Array.from(irr), _FEATURE: { array: Uint16Array.from(id), normalized: false }, _COVER: Uint8Array.from(cover) } };
 }

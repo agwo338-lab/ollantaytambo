@@ -16,7 +16,7 @@ export const CU_COVER = {
   fieldCeiling: c('Highest valley floor taken as fields', 3500, 'm', 'The floor of the valley lies at 3,200 to 3,450 m; Saqsaywaman\'s esplanade at 3,577 m and the plateau round it stay grass.'),
   riparian: c('Reach of woody riparian growth from a watercourse: on the valley floor, elsewhere', [20, 12], 'm', 'Streams here are small.'),
   puna: c('Height band over which slope grass turns to puna grassland', [3750, 4150], 'm'),
-  rivers: c('River widths by OpenStreetMap name; other rivers', [['Río Huatanay', 6], ['other', 3]], 'm'),
+  rivers: c('River widths by OpenStreetMap name, with their gravel; other rivers', [['Huatanay', 9], ['Rio Saphi', 9], ['other', 5]], 'm'),
   lowerCrowns: c('Tree crowns on the valley floor lowered to the ground', false, '', 'The floor is a city: its houses, not trees, stand in the elevation model. On the surveyed hill trees and houses are taken out of the survey itself (tools/saqsaywaman/plan.py).'),
   plants: c('Trees, shrubs and cacti placed', true, '', 'The species of the dry valley (Trees and shrubs).'),
 };

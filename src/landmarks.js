@@ -86,6 +86,29 @@ export const LANDMARKS = {
     { name: 'Kusikancha', lat: -13.51924, lon: -71.97601, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
     { name: 'Amarukancha', lat: -13.51818, lon: -71.97765, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
     { name: 'Intik\'ijllu (Loreto)', lat: -13.51808, lon: -71.97747, rank: 2, near: 60, lift: 10 },
+    // The districts and villages round the city: the middles of their plans (data/regions/chinchero/villages/cusco-*.json).
+    { name: 'Karmenka', lat: -13.513709, lon: -71.986181, rank: 1, near: 70, lift: 14,
+      about: 'A district on the road to Chinchaysuyu, on the slope north-west of the city.', stand: [-13.51382, -71.986065] },
+    { name: 'Wakapunku', lat: -13.514084, lon: -71.982988, rank: 2, near: 70, lift: 14 },
+    { name: 'Killipata', lat: -13.517654, lon: -71.984012, rank: 2, near: 70, lift: 14 },
+    { name: 'Pikchu', lat: -13.518516, lon: -71.986357, rank: 2, near: 70, lift: 14 },
+    { name: 'Chakillchaka', lat: -13.521281, lon: -71.984654, rank: 1, near: 70, lift: 14,
+      about: 'A district by the road to Kuntisuyu, near its bridge.', stand: [-13.521265, -71.984839] },
+    { name: 'Qayaukachi', lat: -13.521958, lon: -71.980904, rank: 1, near: 70, lift: 14,
+      about: 'The largest of the districts round the city.', stand: [-13.522051, -71.980517] },
+    { name: 'Pumaqchupan', lat: -13.524545, lon: -71.971419, rank: 2, near: 70, lift: 14 },
+    { name: 'Rimaqpampa', lat: -13.520451, lon: -71.972623, rank: 1, near: 70, lift: 14,
+      about: 'A district at the head of the road to Qollasuyu.', stand: [-13.520344, -71.972649] },
+    { name: 'Munaysenqa', lat: -13.51591, lon: -71.972782, rank: 2, near: 70, lift: 14 },
+    { name: 'Toqokachi', lat: -13.514731, lon: -71.974793, rank: 1, near: 70, lift: 14,
+      about: 'A district on the road to Antisuyu, where San Blas stands today.', stand: [-13.51475, -71.974819] },
+    { name: 'Kantutpata', lat: -13.512556, lon: -71.977257, rank: 2, near: 70, lift: 14 },
+    { name: 'Qotakalli', guide: true, lat: -13.543369, lon: -71.946526, rank: 1, near: 70, lift: 14,
+      about: 'A planned village of workers, its houses in rows.', stand: [-13.543366, -71.946506] },
+    { name: 'Qhataqasapatallaqta', guide: true, lat: -13.535604, lon: -71.989641, rank: 1, near: 70, lift: 14,
+      about: 'A planned village with storehouses above the valley.', stand: [-13.535592, -71.989651] },
+    { name: 'Wimpillay', guide: true, lat: -13.540333, lon: -71.952279, rank: 1, near: 70, lift: 14,
+      about: 'A village on a low hill south-east of the city.', stand: [-13.540341, -71.952285] },
   ],
   'machu-picchu': [
     { name: 'Huayna Picchu', guide: true, lat: -13.15666, lon: -72.54599, rank: 0, near: 60, lift: 25 }, // OSM node 1696000048, WD Q845427
