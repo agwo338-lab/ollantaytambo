@@ -104,10 +104,8 @@ the place of the hall are inferred or chosen. The maize is shown cut and
 standing in stooks. Garcilaso places the harvest of this field in March, Bernabé Cobo the
 gathering of the maize in May.[^garcilasofield][^cobo]
 
-The city below is a stand-in: its plaza, its rivers and the bearing of its
-streets are the real ones, and the single halls are not. The outlying
-districts stand roughly where Garcilaso's list and today's street names
-put them.
+In the city below, the centre between the two rivers is built street by street (see [Haukaypata](haukaypata.md)
+and [Streets of Cusco](streets-of-cusco.md)); plain houses stand for the outlying districts.
 
 ## References
 

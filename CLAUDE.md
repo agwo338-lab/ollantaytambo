@@ -3,7 +3,7 @@
 Browser reconstructions (three.js) of Inca sites, each its own baked scene,
 reached from one another through the map (M). The sites are shown at 09:00
 local apparent solar time on 20 May 1520 (Julian), in the maize harvest.
-Ollantaytambo and Machu Picchu are built; Cusco is begun, with Saqsaywaman, Qorikancha and the streets between. See README.md for commands and
+Ollantaytambo and Machu Picchu are built; Cusco is begun, with Saqsaywaman, Qorikancha, the double plaza and the centre. See README.md for commands and
 layout.
 
 ## Sites
@@ -242,7 +242,9 @@ layout.
   Qorikancha from its published measurements (`plan/qorikancha.json`, `parts/qorikancha.mjs`; dressed stones by
   `llaqta/ashlar.mjs`, its gold the surface pattern `metal`), the streets and
   blocks from Intipampa to the plaza from traced lines (`plan/streets.json`, `parts/cusco-streets.mjs`: houses round courts by rule, coursed
-  walls by the surface pattern `coursed`), and the rest of the city is a stand-in to be replaced (`parts/cusco-distant.mjs`). Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
+  walls by `coursed-wall.mjs` with the surface pattern `coursed`), the rest of the centre with its walled rivers by the same builder from `plan/centre.json`
+  (written by `tools/cusco/centre.py`, not by hand; its blocks are `light`: cheaper houses), the double plaza by `parts/cusco-plaza.mjs`, and the outlying districts are
+  stand-ins to be replaced (`parts/cusco-distant.mjs`). Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
 - `TERRAIN_DEFAULT` (`src/shared/config.js`) is the terrain the viewer, the
   bake and CI use where a site has v2: one line switches all three;
   `?terrain=v1|v2` overrides it in the viewer.

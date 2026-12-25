@@ -79,6 +79,9 @@ export const LANDMARKS = {
       about: 'A terrace of maize and a long niched wall at the head of the city.', stand: [-13.513488, -71.979894] },
     { name: 'Qorikancha', lat: -13.52025, lon: -71.97538, rank: 0, near: 45, lift: 14,
       about: 'The temple of the Sun, its walls banded with gold.', stand: [-13.52025, -71.975094] },
+    { name: 'Haukaypata', lat: -13.51675, lon: -71.97875, rank: 0, near: 70, lift: 16,
+      about: 'The great square of Cusco, laid with sand from the coast.', stand: [-13.517293, -71.97843, 318] },
+    { name: 'Kusipata', lat: -13.51738, lon: -71.97982, rank: 1, near: 60, lift: 14 },
     { name: 'Hatunkancha', lat: -13.51738, lon: -71.97680, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
     { name: 'Kusikancha', lat: -13.51924, lon: -71.97601, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
     { name: 'Amarukancha', lat: -13.51818, lon: -71.97765, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)

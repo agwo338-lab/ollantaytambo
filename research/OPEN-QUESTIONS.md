@@ -544,6 +544,11 @@ history), **dropped**.
 | CU47 | Where the main door was: under the convent door (Rowe), the church nave (Béjar) or the Colegio de Abogados wall | qorikancha-building-facts 4 | open |  |
 | CU48 | Which chamber was the Sun's, and so where the garden of maize lay | qorikancha-building-facts 5 | open | Garcilaso: the church; the scan's authors: the rooms west of the court |
 | CU49 | Whether the court was paved; whether the octagonal basin stands in its Inca place | qorikancha-building-facts 6 | open |  |
+| CU50 | Place, size and number of tiers of Haukaypata's stepped platform (ushnu), and where the round golden stone and its basin stood to it | plaza build (log 2026-12-25) | modelled | Platform 15 m square in three tiers near the plaza's middle; no size is recorded |
+| CU51 | How the Saphi crossed the double plaza: covered throughout by beams and slabs, or open in part, and at what depth | plaza build (log 2026-12-25) | modelled | Covered for the plaza's whole length |
+| CU52 | Levels of the centre's blocks in 1520: how far the courts lay above the lanes, and where terraces were cut | centre build (log 2026-12-25) | modelled | From the elevation model along today's streets; one court stands 8 m over its lane |
+| CU53 | What stood on Kusipata's three open sides and how its edge was held | plaza build (log 2026-12-25) | modelled | A low coursed wall that follows the slope |
+| CU54 | Which lanes of the centre between the recorded Inca walls are of 1520 and which colonial | centre build (log 2026-12-25) | open | Today's street lines are taken throughout |
 
 ## Roads
 

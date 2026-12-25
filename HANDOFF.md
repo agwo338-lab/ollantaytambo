@@ -80,8 +80,11 @@ Plaza, and the table from `#bench`.
 - Qorikancha: which room was the Sun's, the place of the north door, the court's paving, heights and terraces are inferred (CU44 to CU49);
   the bank from Intipampa down to the foot of the curved wall and the ground east of the temple are plain earth.
 - Cusco's streets: only the lines, some heights and Kusikancha's grid are recorded; houses, courts, doors and roofs are by rule (CU35 to CU42).
-  Hatunkancha's lane is very dark, the plaza before the front is still the old open ground, serpents and the Sunturwasi are left out.
-- Cusco: the rest of the city is a stand-in (735 plain halls, 452 houses in the outlying districts) without fields between them;
+  Hatunkancha's lane is very dark, serpents and the Sunturwasi are left out.
+- Cusco's plaza and centre (25 December): streets are today's lines, the houses, courts and lanes' levels are by rule (CU50 to CU54); the palaces round the plaza
+  are ordinary courts and halls until their authors are asked; nothing stands in the streets; roofs look plain from the air;
+  a smooth brown dome shows west of the slope's terraces, and earth patches with stepped edges lie below Qolqampata.
+- Cusco: 447 plain houses stand in for the outlying districts, without fields between them;
   the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
   water level and outlet are guesses by rule (CU32); two banks between the terraces of the slope are bare earth; Qolqampata's front
   looks south and is in shade at nine; one side of the square towers draws no joints (CU18 to CU34).
@@ -92,9 +95,8 @@ Plaza, and the table from `#bench`.
    bake three and a half minutes). Qorikancha is built (`plan/qorikancha.json`, `parts/qorikancha.mjs`) with its terraces and a reach
    of the walled Saphi. The streets and blocks from Intipampa to the plaza are built (`plan/streets.json`, `parts/cusco-streets.mjs`,
    from `research/cusco/2026-12-24-streets-and-blocks-to-the-plaza.md`; the levels suggested
-   there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model). Next, in this order: Haukaypata
-   itself (sand, central channel, ushnu, the front walls round it, the Saphi's deck); the 735 plain halls of the centre replaced by the street-house builder by rule, with paved
-   lanes and the Saphi and Tullumayu carried through; the outlying districts with fields and paths; the palaces round the plaza, once their authors are asked. New parameters and sources of Cusco go in
+   there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model). The double plaza and the rest of the centre are built
+   (`tools/cusco/centre.py`, `plan/centre.json`, `parts/cusco-plaza.mjs`, views `cusco-centre.json`; a bake takes eight to nine minutes). Next, in this order: the outlying districts with fields and paths; the palaces round the plaza, once their authors are asked. New parameters and sources of Cusco go in
    `src/shared/params/sites/cusco/{index,sources}.js`, which rebakes no other site.
    Single stones are laid by `tools/bake/dry-stone.mjs` (walls, niches, flights of steps). The plans of Mar, Matos and Beltrán-Caballero are not openly
    licensed: cite their reading, do not trace them; for the city centre, ask them for permission.
