@@ -20,6 +20,8 @@ const VIEWS = {
   ridge: [[31, 8.4, 5.6], [33.5, 7.3, 2.5], 50],
   village: [[4, 1.65, 21.5], [6.4, 2.2, 14], 55],
   round: [[20.5, 1.65, 20], [18.5, 2.2, 14], 55],
+  city: [[48.5, 6.2, 32], [48.5, 3.6, 15], 55],
+  'city-eave': [[45.5, 2.2, 21.6], [43.5, 3.4, 17], 55],
   straw: [[4.5, 5.2, 5.4], [4.7, 4.5, 4.4], 45],
 };
 mkdirSync(dir, { recursive: true });
@@ -28,7 +30,7 @@ const page = await browser.newPage({ viewport: { width, height } });
 page.on('pageerror', (e) => console.log('page error:', e.message));
 page.on('console', (m) => { if (!/^\[vite\]/.test(m.text())) console.log(m.text().slice(0, 1500)); });
 await page.goto(new URL('/tools/review/roofs.html', opt('url', 'http://127.0.0.1:5173/')).href);
-await page.waitForFunction(() => window.ready, null, { timeout: 60000 });
+await page.waitForFunction(() => window.ready, null, { timeout: 25000 });
 for (const [name, v] of Object.entries(VIEWS)) {
   if (only && !only.includes(name)) continue;
   await page.evaluate((v) => window.view(...v), v);

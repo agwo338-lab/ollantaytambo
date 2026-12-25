@@ -115,6 +115,8 @@ body.reading #overlay { left: var(--reader); }
 .map-panel li ul { padding: 0 0 6px 24px; }
 .map-panel li li > button { padding: 3px 0; font-size: 15.5px; }
 .map-panel li li .mark { width: 5px; height: 5px; margin-right: 10px; border-width: 1.5px; }
+/* A narrow window keeps its map: the smaller places are marked there, and the list would cover them. */
+@media (max-width: 600px) { .map-panel { width: 190px; padding: 10px 14px; } .map-panel li ul, .map-panel dl { display: none; } }
 .map-card { position: absolute; left: 0; top: 0; box-sizing: border-box; width: min(250px, calc(100% - 16px)); padding: 11px 16px 13px; font-size: 15px; line-height: 1.35; }
 .map-card[hidden] { display: none; }
 .map-card h3 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 700; }

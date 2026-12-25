@@ -192,6 +192,9 @@ layout.
 - Export (`tools/bake/export.mjs`) cuts parts into tiles (frustum culling),
   quantizes positions to 16 bits on a global grid and compresses with meshopt.
   Parts that meet at a seam must share a quantization `step`.
+  Simplified levels from 40 m on may close over the doubled corners of a shadow atlas (`overSeams`): the
+  place on the texture, the pattern's frame and the feature go along as attributes, so no face takes
+  another chart's light. The draped roads have levels of their own (`STRIP_LOD`, `drape.mjs`).
 - The bake lights every moment in `MOMENTS` (`src/shared/config.js`) and
   writes `baked/<site>/<moment>/<group>.glb` per part group (terrain, town,
   vegetation, roads, life; set by `GROUPS` in `tools/bake.mjs`) plus
@@ -363,7 +366,7 @@ layout.
   there (`stepCoords`: along the step, from the nosing, to the inner corner).
   Thatch takes its straws the same way from two straw maps (`src/render/straws.js`: new and combed, old and
   tangled), over which the shader lays the courses, tufts and cords; roofs are built by `tools/bake/town/thatch.mjs`
-  (form by age: `town/roofLook.mjs`) and, cheaply, `tools/bake/village/houses.mjs`. `tools/review/roofs.mjs` draws every
+  (form by age: `town/roofLook.mjs`) and, cheaply, `tools/bake/village/houses.mjs` and `tools/bake/town/lightRoof.mjs` (Cusco's streets). `tools/review/roofs.mjs` draws every
   kind of roof with the viewer's material in seconds, without a bake: judge a change to thatch there first.
   The other surface patterns are computed in the shader. A pattern finer than
   about 10 cm takes its coordinates from `fineAt` (kilometres from the origin 32 bits do not

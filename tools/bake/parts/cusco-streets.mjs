@@ -20,6 +20,7 @@ import { block, placed } from '../dry-stone.mjs';
 import { inRing, ringDistance } from '../features.mjs';
 import { rnd } from '../llaqta/ashlar.mjs';
 import { groundPatch } from '../patch.mjs';
+import { lightRoof, noise } from '../town/lightRoof.mjs';
 import { place } from '../town/shapes.mjs';
 import { Collector, SCENE_FRAME } from './town.mjs';
 import { collector } from './temple.mjs';
@@ -29,11 +30,6 @@ export const STREETS = JSON.parse(readFileSync(`${SITE_DATA}/plan/streets.json`,
 const P = values(CU_STREETS), W = P.wall, KA = P.kancha, SOIL = values(LANDCOVER).albedo.bareSoil, { thatch: THATCH, timber: TIMBER } = values(TOWN).albedo;
 const RAD = Math.PI / 180, lerp = (a, b, t) => a + (b - a) * t, scale3 = (a, k) => a.map((v) => v * k), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (t) => { const c = clamp(t, 0, 1); return c * c * (3 - 2 * c); };
-function noise(a, b, seed = 0) {
-  const h = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453; return s - Math.floor(s); };
-  const i = Math.floor(a), j = Math.floor(b), u = smooth(a - i), v = smooth(b - j);
-  return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v);
-}
 const PAMPA = 3395.96; // Intipampa, level with Qorikancha's (./qorikancha.mjs)
 
 // --- Frames, nodes, streets --------------------------------------------------------------------------------------------
@@ -219,35 +215,6 @@ function wallRun(M, { a, b, prev = null, next = null, y0, foot, top, line, thick
   for (const k of [0, 1]) if (ends[k]) M.grid(1, 3, (u, v) => { const s = k * L, y = lerp(footAt(s), topAt(s), v), d = lerp(outer(y), inner(y), u); return { p: [a[0] + e[0] * s + I[0] * d, y, a[1] + e[1] * s + I[1] * d], n: scale3([e[0], 0, e[1]], k ? 1 : -1), f: f(d + 80, y, k * L) }; }, colour, key);
 }
 
-/**
- * A hipped roof of thatch of about a thousand triangles, for a city of them (../town/thatch.mjs's takes five times as
- * many): slopes of 1.1 m cells, lumpy but still along the hips, a cut eave, a rounded cap over ridge and hips; the
- * straw is the viewer's (attribute slope: fall, wear, course). In the building's frame, ridge along x.
- */
-function lightRoof({ length: L, span, eave, pitch, over = 0.5, thick = [0.32, 0.2], wear, seed }) {
-  const tan = Math.tan(pitch), a = L / 2 + over, b = span / 2 + over, run = Math.max(0, a - b), cx = L / 2, cz = span / 2, up = (d) => (thick[0] + (thick[1] - thick[0]) * (d / b)) / Math.cos(pitch), under = (d) => eave + (d - over) * tan, top = (d) => under(d) + up(d);
-  const rows = Math.max(3, Math.round(b / Math.cos(pitch) / 1.05)), out = { top: [], cut: [], cap: [] };
-  const push = (list, p, f, c) => list.push({ p, f, c }), quad = (list, A, B, C, D, want) => { for (const [q, r, t] of [[A, B, C], [A, C, D]]) { const u = [0, 1, 2].map((k) => r.p[k] - q.p[k]), v = [0, 1, 2].map((k) => t.p[k] - q.p[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...n) < 1e-5) continue; if (n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0) list.push(q, r, t); else list.push(q, t, r); } };
-  // Each slope: from its eave corner along e, o outwards.
-  for (const [k, [ex, ez, ox, oz, len]] of [[1, 0, 0, -1, 2 * a], [0, 1, 1, 0, 2 * b], [-1, 0, 0, 1, 2 * a], [0, -1, -1, 0, 2 * b]].entries()) {
-    const corner = [cx + (k === 0 || k === 3 ? -a : a), cz + (k < 2 ? -b : b)], cols = Math.max(2, Math.round(len / 1.15)), sin = Math.sin(pitch), f = [ox * sin, oz * sin];
-    const P = (u, d, y) => { const s = lerp(d, len - d, u); return [corner[0] + ex * s - ox * d, y, corner[1] + ez * s - oz * d]; };
-    const free = (u) => clamp(Math.min(u, 1 - u) * 8, 0, 1), lump = (u, d) => free(u) * (0.09 * (noise(u * len / 1.7 + 31 * k, d / 1.5, seed) - 0.5) - 0.06 * wear * Math.sin(Math.PI * u) * (1 - d / b));
-    const row = (j, y) => Array.from({ length: cols + 1 }, (_, i) => { const u = i / cols, d = (b * j) / rows; return { p: P(u, d, y ? y(d) + lump(u, d) : 0), f, c: 0.5 + (d / Math.cos(pitch)) / 0.95 }; });
-    let lo = row(0, top); const want = [ox * sin, Math.cos(pitch), oz * sin];
-    for (let j = 1; j <= rows; j++) { const hi = row(j, top); for (let i = 0; i < cols; i++) quad(out.top, lo[i], lo[i + 1], hi[i + 1], hi[i], want); lo = hi; }
-    const edge = row(0, top), foot = row(0, (d) => under(d) - 0.03);
-    for (let i = 0; i < cols; i++) quad(out.cut, edge[i], edge[i + 1], foot[i + 1], foot[i], [ox, 0, oz]);
-    const n = Math.max(1, Math.round(len / 4)), V = (u, d) => ({ p: P(u, d, under(d)), f, c: 0 });
-    for (let i = 0; i < n; i++) quad(out.cut, V(i / n, 0), V((i + 1) / n, 0), V((i + 1) / n, b), V(i / n, b), [ox * sin, -Math.cos(pitch), oz * sin]);
-  }
-  // The caps: half a roll of straw along each line.
-  const cap = (A, B, side, fall) => { const l = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), n = Math.max(1, Math.round(l / 1.1)), ring = (i) => { const q = [0, 1, 2].map((k) => lerp(A[k], B[k], i / n)), w = 0.03 * (noise(i * 0.9, l, seed + 5) - 0.5); return Array.from({ length: 5 }, (_, j) => { const g = Math.PI * (j / 4); return { p: [q[0] + side[0] * 0.27 * Math.cos(g), q[1] - 0.05 + w + 0.15 * Math.sin(g) - 0.27 * Math.abs(Math.cos(g)) * fall, q[2] + side[1] * 0.27 * Math.cos(g)], f: [side[0] * Math.cos(g) * 0.7, side[1] * Math.cos(g) * 0.7], c: 0.5 }; }); };
-    let r0 = ring(0); for (let i = 1; i <= n; i++) { const r1 = ring(i); for (let j = 0; j < 4; j++) { const g = Math.PI * ((j + 0.5) / 4); quad(out.cap, r0[j], r0[j + 1], r1[j + 1], r1[j], [side[0] * Math.cos(g), Math.sin(g), side[1] * Math.cos(g)]); } r0 = r1; } };
-  const R = [[cx - run, top(b), cz], [cx + run, top(b), cz]]; if (run > 0.1) cap(...R, [0, 1], tan);
-  for (const [r, sx, sz] of [[R[0], -1, -1], [R[1], 1, -1], [R[1], 1, 1], [R[0], -1, 1]]) cap([cx + sx * (a - 0.3), top(0.3), cz + sz * (b - 0.3)], r, [sz * Math.SQRT1_2, -sx * Math.SQRT1_2], tan * Math.SQRT1_2);
-  return Object.entries(out).map(([name, v]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(v.flatMap((q) => q.p)), 3)); g.setAttribute('slope', new THREE.BufferAttribute(Float32Array.from(v.flatMap((q) => [q.f[0], q.f[1], wear, q.c])), 4)); g.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(v.length * 3).fill(name === 'cut' ? 0.9 : 1), 3)); g.userData = { smooth: name !== 'cut' }; return g; });
-}
 /** 1 for the vertices of a mesh (tiles of `tile` m) that two tiles share: the simplified levels keep them, or slits open along the tiles' edges. */
 function sharedByTiles(g, tile) {
   const p = g.attributes.position.array, ix = g.index.array, at = new Map(), place = Array.from({ length: p.length / 3 }, (_, i) => { const k = `${p[3 * i].toFixed(3)}|${p[3 * i + 1].toFixed(3)}|${p[3 * i + 2].toFixed(3)}`; if (!at.has(k)) at.set(k, { tile: null, shared: false }); return at.get(k); });

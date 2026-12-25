@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { gableRoof, hipRoof } from '/tools/bake/town/thatch.mjs';
 import { longHouse, roundHouse, roofs } from '/tools/bake/village/houses.mjs';
+import { lightRoof } from '/tools/bake/town/lightRoof.mjs';
 import { roofLook } from '/tools/bake/town/roofLook.mjs';
 import { createBakedMaterial } from '/src/render/bakedMaterial.js';
 import { loadStraws, strawsPending } from '/src/render/strawMap.js';
@@ -63,6 +64,12 @@ fine('gable', 0.95, 12, [29, 0], [8, 5]);
 cheap(() => longHouse({ c: [6, 14], l: 9, w: 4.6, turn: 90, height: 2, thick: 0.6, doors: [['front', 0.5]] }, 0, () => 0, rand), [0, 0]);
 cheap(() => roundHouse({ at: [18, 14], r: 2.2, door: 180 }, 0, () => 0, rand), [0, 0]);
 cheap(() => roundHouse({ at: [25, 14], r: 2.6, door: 20 }, 0, () => 0, rand), [0, 0]);
+// Cusco's: a hip in about a thousand triangles, old and new.
+for (const [x, k, c] of [[36, 0.1, OLD], [50, 0.95, NEW]]) {
+  const n0 = triangles;
+  for (const g of lightRoof({ length: 11, span: 6, eave: 3, pitch: 0.79, wear: 1 - k, seed: 7 })) add(g, c, null, [x, H, 12], thatch);
+  console.log('light hip', k, 'triangles', triangles - n0); box(x, x + 11, 0, 3, 12, 18, [0, H, 0]);
+}
 { const g = new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2).toNonIndexed(); g.userData.smooth = false; add(g, [0.16, 0.12, 0.07], null, [0, H, 0]); }
 
 const camera = new THREE.PerspectiveCamera(50, size[0] / size[1], 0.05, 500);
