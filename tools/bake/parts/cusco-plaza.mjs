@@ -129,6 +129,8 @@ export function buildPlaza({ stone, floor, paved, water, steps, near, hill, thin
 
   // The wall round Kusipata, its head following the slope behind, with steps up where the ways go out.
   { const Q = [...Z.kusipata.slice(1), Z.kusipata[0]], gap = P.west[1], runs = [];
+    // Both ends stop at the deck's edge, short of the river's middle where the ring turns.
+    const short = (p, q) => mid(p, q, 3.9 / Math.hypot(q[0] - p[0], q[1] - p[1])); [Q[0], Q[Q.length - 1]] = [short(Q[0], Q[1]), short(Q.at(-1), Q.at(-2))];
     for (let i = 0; i + 1 < Q.length; i++) { const a = Q[i], b = Q[i + 1], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 9)); for (let k = 0; k < n; k++) runs.push([mid(a, b, k / n), mid(a, b, (k + 1) / n)]);
       if (P.ways.includes(i)) { const p = mid(a, b, 0.5), d = dirOf(a, b); flight([p[0], p[1]], d, scale3(left(d), -1), p[2], westTop(p[0], p[1], hill) - 0.05, gap, 0.36, K.stair, `west|${i}`); } }
     const D = runs.map(([a, b]) => dirOf(a, b)), top = (p) => westTop(p[0], p[1], hill);

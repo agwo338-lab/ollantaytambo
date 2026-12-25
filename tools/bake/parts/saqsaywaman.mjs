@@ -310,7 +310,7 @@ export function saqsaywamanParts() {
     holes: patch.holes,
     parts: [
       { name: 'suchuna-rock', label: 'Suchuna', ...common, ...rock, collide: 'ground', footprint: 0.3, bias: 0.05, surface: 'stone', sky: 0.5, sunTexture: { texel: 0.25, k: 2, up: 0.6 }, lod: GROUND_LOD },
-      { name: 'saqsaywaman-ground', label: 'Saqsaywaman', ...common, ...soil, lod: GROUND_LOD,
+      { name: 'saqsaywaman-ground', tile: 200, label: 'Saqsaywaman', ...common, ...soil, lod: GROUND_LOD,
         collide: 'ground', footprint: 0.3, bias: 0.05, surface: 'earth', sky: 0.5, sunTexture: { texel: 0.25, k: 2, up: 0.6 } },
       { name: 'qocha-water', label: 'Water in the round basin', ...common, evidence: 'choice', geometry: pool, albedo: new Float32Array(rim.flatMap(() => P.basin.colour)), facing: Uint16Array.from(rim.flatMap(() => [65535, 32768, 0, 65535])), features: { keys: [null, E.water], ids: new Uint16Array(rim.length).fill(1) },
         surface: 'stone', collide: false, footprint: 0.5, sky: 0.5 },
