@@ -361,6 +361,10 @@ layout.
   `tools/bake/masonry.mjs`, areas in `data/sites/<site>/masonry.json`) in
   place of the facing. Stair steps (pattern `steps`) carry their own frame
   there (`stepCoords`: along the step, from the nosing, to the inner corner).
+  Thatch takes its straws the same way from two straw maps (`src/render/straws.js`: new and combed, old and
+  tangled), over which the shader lays the courses, tufts and cords; roofs are built by `tools/bake/town/thatch.mjs`
+  (form by age: `town/roofLook.mjs`) and, cheaply, `tools/bake/village/houses.mjs`. `tools/review/roofs.mjs` draws every
+  kind of roof with the viewer's material in seconds, without a bake: judge a change to thatch there first.
   The other surface patterns are computed in the shader. A pattern finer than
   about 10 cm takes its coordinates from `fineAt` (kilometres from the origin 32 bits do not
   carry them), and its fading size from `groundPixel` on level ground.

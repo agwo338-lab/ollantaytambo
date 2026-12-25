@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><title>Roofs</title><style>body{margin:0;background:#456}canvas{display:block}</style>
+<script type="module">
+// Roofs alone, built by the bake's own builders and drawn with the viewer's
+// material, lit by sun and sky without shadows (tools/review/roofs.mjs).
+import * as THREE from 'three';
+import { gableRoof, hipRoof } from '/tools/bake/town/thatch.mjs';
+import { longHouse, roundHouse, roofs } from '/tools/bake/village/houses.mjs';
+import { roofLook } from '/tools/bake/town/roofLook.mjs';
+import { createBakedMaterial } from '/src/render/bakedMaterial.js';
+import { loadStraws, strawsPending } from '/src/render/strawMap.js';
+
+const Q = new URLSearchParams(location.search), size = [innerWidth, innerHeight];
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(...size); document.body.append(renderer.domElement);
+const sun = new THREE.Vector3(...(Q.get('sun') ?? '0.5,0.6,0.62').split(',').map(Number)).normalize(), SUN = [3.1, 2.75, 2.2], SKY = [0.42, 0.52, 0.72];
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0.35, 0.5, 0.75);
+const table = new THREE.DataTexture(new Uint8Array([200, 160, 60, 0]), 1, 1); table.needsUpdate = true;
+const material = (surface) => createBakedMaterial({ exposure: Number(Q.get('exposure') ?? 0.55), irradianceScale: 1, sunRadiance: SUN, sunDirection: sun.toArray() }, null, table, 0.2, surface);
+const thatch = material('thatch'), plain = material(null), OLD = [0.13, 0.117, 0.093], MID = [0.175, 0.138, 0.094], NEW = [0.225, 0.172, 0.112];
+const srgb = (v) => 255 * Math.min(1, Math.max(0, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
+let triangles = 0;
+
+/** A geometry with the viewer's attributes: `albedo` one colour or one a vertex. */
+function add(g, albedo, slope, at, mat = slope ? thatch : plain) {
+  if (g.index) { const G = g.toNonIndexed(); if (slope) { const o = slope; slope = new Float32Array(G.attributes.position.count * 4); g.index.array.forEach((i, k) => slope.set(o.subarray(i * 4, i * 4 + 4), k * 4)); } if (albedo.length > 3) { const o = albedo; albedo = new Float32Array(G.attributes.position.count * 3); g.index.array.forEach((i, k) => albedo.set(o.subarray(i * 3, i * 3 + 3), k * 3)); } g = G; }
+  const P = g.attributes.position, n = P.count, sum = new Map(), key = (i) => `${Math.round(P.getX(i) * 500)},${Math.round(P.getY(i) * 500)},${Math.round(P.getZ(i) * 500)}`;
+  triangles += n / 3;
+  if (!g.attributes.normal || g.userData.smooth) {
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); c.fromBufferAttribute(P, i + 2).sub(a); b.cross(c); for (let k = 0; k < 3; k++) { const q = g.userData.smooth || g.userData.smooth === undefined ? key(i + k) : i; const s = sum.get(q) ?? new THREE.Vector3(); s.add(b); sum.set(q, s); } }
+  }
+  const N = (i) => (sum.size ? sum.get(g.userData.smooth || g.userData.smooth === undefined ? key(i) : i - (i % 3)).clone().normalize() : new THREE.Vector3().fromBufferAttribute(g.attributes.normal, i));
+  const col = new Uint8Array(n * 4), irr = new Uint8Array(n * 4), tint = g.attributes.tint, sl = slope ?? g.attributes.slope?.array, out = new THREE.BufferGeometry();
+  for (let i = 0; i < n; i++) {
+    const m = N(i), s = Math.max(0, m.dot(sun)), up = 0.5 + 0.5 * m.y, e = [0, 1, 2].map((k) => SUN[k] * s + SKY[k] * up + 0.12 * SUN[k] * (1 - up)), x = Math.ceil(Math.log2(Math.max(...e))) , sc = 256 / 2 ** x;
+    for (let k = 0; k < 3; k++) { col[i * 4 + k] = srgb((albedo.length > 3 ? albedo[i * 3 + k] : albedo[k]) * (tint ? tint.getComponent(i, k) : 1)); irr[i * 4 + k] = Math.min(255, e[k] * sc); }
+    irr[i * 4 + 3] = x + 128;
+  }
+  out.setAttribute('position', P); out.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); out.setAttribute('irradiance', new THREE.BufferAttribute(irr, 4, true)); out.setAttribute('feature', new THREE.BufferAttribute(new Float32Array(n), 1));
+  if (sl) out.setAttribute('slope', new THREE.BufferAttribute(Uint16Array.from({ length: n * 4 }, (_, i) => 65535 * Math.min(1, i % 4 < 2 ? sl[i] * 0.5 + 0.5 : i % 4 === 3 ? sl[i] / 64 : sl[i])), 4, true));
+  const mesh = new THREE.Mesh(out, mat); mesh.position.set(...at); mesh.frustumCulled = false; scene.add(mesh);
+}
+const box = (x0, x1, y0, y1, z0, z1, at, c = [0.2, 0.16, 0.12]) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).toNonIndexed(); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.userData.smooth = false; add(g, c, null, at); };
+
+const H = 3000;
+function fine(kind, k, seed, at, [length, span], pitch = 57) {
+  const colour = k < 0.5 ? OLD.map((v, i) => v + (MID[i] - v) * k * 2) : MID.map((v, i) => v + (NEW[i] - v) * (k - 0.5) * 2), look = roofLook(seed, k, colour);
+  const n0 = triangles, r = (kind === 'gable' ? gableRoof : hipRoof)({ length, span, eave: 2.6, pitch: (pitch * Math.PI) / 180, overhang: 0.5, thickness: [0.3, 0.2], look, seed });
+  for (const g of [...r.thatch, ...r.detail]) add(g, colour, null, [at[0], H, at[1]], thatch);
+  for (const g of r.cords) add(g, [0.05, 0.045, 0.04], null, [at[0], H, at[1]], plain);
+  console.log(kind, k, 'triangles', triangles - n0);
+  box(0, length, 0, 2.6, 0, span, [at[0], H, at[1]]);
+}
+let s = 5; const rand = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+function cheap(make, at) {
+  const n0 = triangles, all = roofs(), h = make(); all.add(h.roof, { key: 'x' }); const b = all.build();
+  add(b.geometry, b.albedo, b.slope, [at[0], H, at[1]]); add(h.stone, [0.12, 0.1, 0.08], null, [at[0], H, at[1]]);
+  console.log('village house, roof triangles', b.geometry.index.count / 3, triangles - n0);
+}
+fine('gable', 0.05, 3, [0, 0], [10, 5]);
+fine('hip', 0.35, 8, [14, 0], [11, 6], 52);
+fine('gable', 0.95, 12, [29, 0], [8, 5]);
+cheap(() => longHouse({ c: [6, 14], l: 9, w: 4.6, turn: 90, height: 2, thick: 0.6, doors: [['front', 0.5]] }, 0, () => 0, rand), [0, 0]);
+cheap(() => roundHouse({ at: [18, 14], r: 2.2, door: 180 }, 0, () => 0, rand), [0, 0]);
+cheap(() => roundHouse({ at: [25, 14], r: 2.6, door: 20 }, 0, () => 0, rand), [0, 0]);
+{ const g = new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2).toNonIndexed(); g.userData.smooth = false; add(g, [0.16, 0.12, 0.07], null, [0, H, 0]); }
+
+const camera = new THREE.PerspectiveCamera(50, size[0] / size[1], 0.05, 500);
+window.view = (from, look, fov) => { camera.position.set(from[0], H + from[1], from[2]); camera.fov = fov ?? 50; camera.updateProjectionMatrix(); camera.lookAt(look[0], H + look[1], look[2]); renderer.render(scene, camera); };
+window.view([10, 6, 30], [15, 3, 0]);
+loadStraws(() => { window.ready = true; });
+</script>

@@ -21,6 +21,7 @@ import { bakeDir, joinedMembers, joinedRegions, memberTile, regionBox, regionOf,
 import { createHorizon } from './render/horizon.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { loadStones, stonesPending } from './render/stoneMap.js';
+import { loadStraws, strawsPending } from './render/strawMap.js';
 import { loadGroundImages } from './render/groundImages.js';
 import { landPending, loadLandscape } from './render/landscape.js';
 import { redTexture } from './render/redMaps.js';
@@ -139,6 +140,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
     const table = manifest.features ?? [];
     // Scenes with masonry need the stone maps.
     if (table.some((e) => ['terrace', 'house', 'fitted', 'road'].includes(e.pattern))) loadStones(() => { if (world) world.changed = true; });
+    loadStraws(() => { if (world) world.changed = true; });
     // The near region and the tile in the drawn frame (a site's), for streaming and the active site.
     const box = (b) => b && { x0: frame.x + frame.scaleX * b.x0, x1: frame.x + frame.scaleX * b.x1, z0: frame.z + b.z0, z1: frame.z + b.z1 };
     records.set(id, {
@@ -590,7 +592,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
      * seen its position).
      */
     busy() {
-      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (landPending() ? 1 : 0) + (beyond?.loading ? 1 : 0);
+      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (strawsPending() ? 1 : 0) + (landPending() ? 1 : 0) + (beyond?.loading ? 1 : 0);
       for (const rec of records.values()) {
         for (const e of rec.groups.values()) if (e.state === 'loading') n++;
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);

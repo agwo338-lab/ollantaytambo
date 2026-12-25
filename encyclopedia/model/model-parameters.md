@@ -98,6 +98,8 @@ surface reflectances in red, green and blue.
 | Thatch thickness at the eave and at the ridge | (0.3, 0.2) m | Modelling choice[^cobo1895] | Open (T6). Cobo's "more than two codos" (0.85–1.1 m) is for old ordinary highland houses, not Inca stone buildings (Bk. 14 ch. 3). Square to the slope over the wall; beyond it the thatch is cut back underneath, so the cut eave shows only `thatchLip`. |
 | Height of the cut eave | (0.25, 0.3) m | Inferred[^commonsThatch2014] | Estimated from a photograph of the reconstructed roof at Machu Picchu, scaled by the people in front: a dense, nearly flush lip 25–30 cm thick. A modern reconstruction, not Inca fabric. Drawn per roof within the range. |
 | Stepped layers visible in the cut eave ("overlapping tiles") | (2, 3) layers | Inferred[^squier1877] | At the Sondor-huasi (Azángaro) "the projecting ends of the ichu layers were cut off sharply and regularly, producing the effect of overlapping tiles" (Squier 1877: 395); a round hut of unknown date. Each layer about 0.1 m, set back 5 cm from the one below (a choice); half the roofs show two layers, half three. |
+| How far the straw is rounded over at the eave | 0.09 m | Modelling choice[^commonsThatch2014] | The reconstructed roof at Machu Picchu has a full, rounded lip, its cut ends dense and nearly flush; no edge stands out as a step. The layers show as creases in it (`eaveLayers`). |
+| Wisps of straw hanging from the cut eave: new and old roofs | (14, 24) 1/m | Modelling choice[^commonsThatch2014] | Seen against the shade below the eave in both photographs. |
 | Waviness of the cut eave: amplitude and wavelength | (0.04, 0.6) m | Modelling choice[^commonsThatch2014] | The Machu Picchu eave is cut nearly straight with a soft unevenness of 5–10 cm; drawn as ±4 cm in and out (a little less on new roofs) over 0.4–0.8 m, and a third of that up and down. |
 | Ichu hanging below the cut eave: least and most | (0.03, 0.15) m | Modelling choice[^squier1877] | Squier's "heavy fringe outside the walls" is the lower edge of the first ichu fleece, and the same passage has the layer ends "cut off sharply and regularly"; Garcilaso says the overhang "was clipped very evenly" (Squier 1877: 393–395). So most roofs hang only 3–8 cm, in tufts a hand wide (the Machu Picchu reconstruction shows almost none), and only neglected weathered roofs (`neglect`) up to 15 cm. The earlier reading, a ragged fringe of 3–16 cm on every roof after Squier's phrase alone, is replaced. |
 | Share of weathered roofs left untrimmed | 0.4 | Modelling choice[^commonsThatch2014] | A ragged, shaggy fringe and crest belong to old or neglected roofs (the aged roof photographed at Ollantaytambo). With the age shares this leaves about 70 % of roofs with a fringe under 8 cm. |
@@ -108,9 +110,9 @@ surface reflectances in red, green and blue.
 | Depth of slumps in old thatch: least and most | (0.1, 0.2) m | Modelling choice[^squier1877] | Old thatch settles in hollows of 10–20 cm over about a metre; wind-torn holes are recorded on mid-nineteenth-century Altiplano huts (Squier). Not measured. |
 | Share of weathered roofs with slumps | 0.35 | Modelling choice | One or two per slope where present. |
 | Unevenness of the ridge line: new and old roofs | (0.02, 0.05) m | Modelling choice[^commonsThatch2014] | The underlying ridge pole is round timber and the thatch on it varies by a few centimetres; ±2 cm along a 10 m ridge on new roofs, ±5 cm on old. |
-| Ridge cap of folded ichu: width and height above the apex | (0.3, 0.4); (0.1, 0.2) m | Modelling choice[^commonsThatch2014] | No Inca evidence: Lee's drawing labels a cap at the ridge (Protzen Fig. 13.16) without its form, and Cobo's "caballetes o coronas bien labradas" are for lowland houses. The Machu Picchu reconstruction has a narrow cap of the same ichu, the aged Ollantaytambo roof a rough crest. Replaces a round roll of 0.16 m radius; most roofs take the lower heights. |
+| Straw folded over the ridge: width and height above the apex | (0.6, 0.8); (0.02, 0.06) m | Modelling choice[^commonsThatch2014] | No Inca evidence: Lee's drawing labels a cap at the ridge (Protzen Fig. 13.16) without its form, and Cobo's "caballetes o coronas bien labradas" are for lowland houses. The Machu Picchu reconstruction has a narrow cap of the same ichu, the aged Ollantaytambo roof a rough crest. Replaces a round roll of 0.16 m radius; most roofs take the lower heights. |
 | Loose straws standing along the ridge and hips: height | (0.05, 0.15) m | Modelling choice[^commonsThatch2014] | Sparse on new roofs, dense and untidy on old (the Ollantaytambo photograph shows a crest 5–15 cm tall). |
-| Loose straws per metre of ridge: new and old roofs | (4, 14) 1/m | Modelling choice[^commonsThatch2014] | See ridgeStraws. |
+| Loose straws per metre of ridge: new and old roofs | (8, 26) 1/m | Modelling choice[^commonsThatch2014] | See ridgeStraws. |
 | Share of roofs with cords over the ridge cap | 0.3 | Modelling choice[^commonsThatch2014] | A minority of modern caps are tied; nothing Inca is recorded. |
 | Spacing of the cords over the ridge cap | (0.5, 0.8) m | Modelling choice[^commonsThatch2014] | See ridgeCords. |
 | Thatch beyond the gable face, and the radius of its rounded edge | (0.3, 0.1) m | Modelling choice[^commonsThatch2014] | The Machu Picchu reconstruction ends its thatch flush with or 0.15–0.3 m beyond the gable, as thick as the eave and rounded over (radius about 0.1 m), not square. Gable pegs and cords per Protzen (`cord`). |
@@ -143,7 +145,7 @@ surface reflectances in red, green and blue.
 | Plaster albedo (yellow ochre, pinkish red, dark yellow) | (0.21, 0.15, 0.085); (0.2, 0.115, 0.075); (0.17, 0.11, 0.05) | Modelling choice[^protzen2014] | The two clays of the town, "rojo rosado" and "ocre amarillento" (ch. 7), and the dark yellow of rougher work (Callejón, ch. 4). No Munsell values; earth plasters are low in chroma, so both sit close to the measured soil. One clay per block on the street faces; a quarter of the buildings inside take the other. |
 | Dressed welded tuff albedo | (0.19, 0.15, 0.125) | Modelling choice[^protzen2014] | Reddish to bluish welded tuff (ch. 7); no reflectance measured. |
 | Plaster albedo at the weathered foot of the walls | (0.14, 0.1, 0.07) | Modelling choice | Darkened by splash and dust, towards the trodden earth. |
-| Thatch albedo: old, one to three years, and new or patched ichu | (0.15, 0.135, 0.105); (0.22, 0.17, 0.11); (0.3, 0.225, 0.14) | Modelling choice[^commonsThatch2014] | Unmeasured; no reflectance of ichu was found. Levels kept within dry straw's usual visible albedo (recollection); chromaticity from two photographs: the new Machu Picchu thatch golden-grey (about 1 : 0.75 : 0.58), the aged Ollantaytambo roof nearly neutral (1 : 0.94 : 0.91), so old roofs are greyer than the earlier [0.15, 0.125, 0.09] and new ones less saturated than [0.3, 0.22, 0.1]. Each roof takes a mix by its age. |
+| Thatch albedo: old, one to three years, and new or patched ichu | (0.13, 0.117, 0.093); (0.175, 0.138, 0.094); (0.225, 0.172, 0.112) | Modelling choice[^commonsThatch2014] | Unmeasured; no reflectance of ichu was found. Levels kept within dry straw's usual visible albedo (recollection); chromaticity from two photographs: the new Machu Picchu thatch golden-grey (about 1 : 0.75 : 0.58), the aged Ollantaytambo roof nearly neutral (1 : 0.94 : 0.91), so old roofs are greyer than the earlier [0.15, 0.125, 0.09] and new ones less saturated than [0.3, 0.22, 0.1]. Each roof takes a mix by its age. Lowered by a sixth to a quarter in December 2026: a face of loose straw shades itself, and the reconstructed roof in full sun is darker than the stone wall under it. |
 | Albedo of roof timber and the underside of the mat, soot-darkened | (0.07, 0.05, 0.04); (0.05, 0.035, 0.025) | Modelling choice[^cobo1895] | Houses had no smoke outlet (Cobo Bk. 14 ch. 3), so the poles and mat over the hearth are blackened. |
 | Trodden earth albedo | (0.135, 0.1, 0.07) | Measured[^sentinel2] | Bare soil of the valley floor. |
 | Plaza earth albedo | (0.16, 0.125, 0.09) | Modelling choice |  |
@@ -1094,6 +1096,22 @@ surface reflectances in red, green and blue.
 | Width of a leaf relative to its length | 0.42 | Modelling choice |  |
 | Layers of leaves over each other in the pattern | 3.2 | Modelling choice |  |
 | How far the edges between covers wander from the images' cells, in cells | 0.9 | Modelling choice | The images are 10–45 m a node; the edge follows noise down to a crown's width. |
+
+## Straw of the thatched roofs
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Straw maps: side of the repeating tile | 1.2 m | Modelling choice | Each course takes another part of the map, and its straws lean their own way, so that the repeat does not show. |
+| Straw maps: pixels along a side | 1024 px | Modelling choice | A straw is then two to three pixels wide. |
+| Straw maps: steepest slope stored | 1.5 m/m | Modelling choice |  |
+| Visible length of a straw: shortest and longest | (0.05, 0.22); (0.1, 0.45) m | Modelling choice[^commonsThatch2014] | Estimated by eye: short ends all over the reconstructed roof at Machu Picchu, long loose stalks on the aged one at Ollantaytambo. |
+| Width of a straw | (0.0022, 0.0042) m | Modelling choice[^commonsThatch2014] | Stalks of ichu are one to three millimetres thick; drawn a little wider, so that a pixel of the map can hold them. |
+| How far single straws lie from the way of their bundle (standard deviation) | (8, 13) degrees | Modelling choice[^commonsThatch2014] | On the aged roof many straws cross at 20–40°. |
+| Share of loose straws lying at any angle up to 60° on top | (0.015, 0.05) | Modelling choice[^commonsThatch2014] |  |
+| Depth of the open straw at the surface | (0.014, 0.024) m | Modelling choice | Sets how dark the gaps between the straws are. |
+| Spread of brightness from straw to straw | (0.3, 0.26) | Modelling choice[^commonsThatch2014] | Bleached ends beside grey and rotten ones. |
+| How far the bundles fan out below the cord that holds them | (0.08, 0.42) m/m | Modelling choice[^commonsThatch2014] | On the aged roof the straw spreads in fans from under each cord, 10–25° either way. |
+| Tufts: width, and how far they stand proud | (0.34, 0.02); (0.46, 0.05) m | Modelling choice[^commonsThatch2014] | Mottling 0.3–0.5 m across on the reconstructed roof, mounds of 0.5–0.8 m on the aged one; the largest are in the roof's own shape (TOWN.roof.moundAmplitude). |
 
 ## Trees and shrubs
 

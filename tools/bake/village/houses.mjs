@@ -7,10 +7,11 @@ import * as THREE from 'three';
 import { TOWN, values } from '../../../src/shared/params/index.js';
 import { RURAL } from '../../../src/shared/params/rural.js';
 import { noise, scale3 } from '../terraces.mjs';
+import { CUT } from '../town/thatch.mjs';
 import { inRing, sheets } from './ground.mjs';
 
 const R = values(RURAL).house, { thatch: [, THATCH] } = values(TOWN).albedo, TAU = 2 * Math.PI;
-const SOOT = [0.028, 0.021, 0.015];
+const SOOT = [0.028, 0.021, 0.015], COURSE = 0.5; // m: straw laid in courses up the slope
 const lerp = (a, b, t) => a + (b - a) * t;
 /** Compass bearing → the way it points, [x, z]. */
 export const toward = (b) => [Math.sin((b * Math.PI) / 180), -Math.cos((b * Math.PI) / 180)];
@@ -84,18 +85,19 @@ function cone({ h, rho, top, at, rand, door }) {
   // How far over the door (1 there, 0 away from it), and the share of the slope cut away.
   const near = (p) => { if (!door) return 0; const t = Math.min(1, Math.max(0, (Math.min(p, TAU - p) - door.gap - 0.1) / 0.4)); return 1 - t * t * (3 - 2 * t); };
   const most = door ? Math.min(over / (rho(0) + over), Math.max(0, (door.head + 0.12 - y0) / rise)) : 0, cut = (p) => most * near(p), calm = (p) => 1 - 0.8 * near(p);
-  const row = (p, k) => { const g = cut(p) + (1 - cut(p)) * (k / rows); return [eave(p) * (1 - g) + 0.1 * g, y0 + thick + g * rise + rough * (0.16 * Math.sin(Math.PI * g) + 0.14 * nz(p, 3 + k, 2.6, 93)) + bundle(p, k) + (k ? 0 : hang(p) * calm(p))]; };
+  const row = (p, k) => { const g = cut(p) + (1 - cut(p)) * (k / rows); return [eave(p) * (1 - g) + 0.1 * g - (k ? 0 : 0.05 * rough), y0 + thick + g * rise + rough * (0.16 * Math.sin(Math.PI * g) + 0.14 * nz(p, 3 + k, 2.6, 93)) + bundle(p, k) + (k ? 0 : hang(p) * calm(p))]; };
   const tuft = tomb ? [] : [[0.1, 0.02], [0.17, 0.2], [0.02, 0.3]].map(([r, y]) => [r, y0 + thick + rise + y]);
   const quad = (a, b, c, d) => idx.push(a, b, c, a, c, d); // (a, b the lower, d, c the upper)
   for (let i = 0; i < M; i++) {
-    const p = (i / M) * TAU, q = ((i + 1) / M) * TAU, f = fall((p + q) / 2), c0 = cut((p + q) / 2), course = (k) => ((c0 + (1 - c0) * (k / rows)) * rise) / sin / 0.25 + 0.05, shade = (k) => 0.78 + 0.44 * noise(i * 0.9 + seed, k * 1.1, 95);
-    const G = Array.from({ length: rows }, (_, k) => [p, q].map((e) => V(e, ...row(e, k), f, course(k), shade(k), 0)));
+    const p = (i / M) * TAU, q = ((i + 1) / M) * TAU, f = fall((p + q) / 2), c0 = cut((p + q) / 2), course = (k) => ((c0 + (1 - c0) * (k / rows)) * rise) / sin / COURSE + 0.35, shade = (e, k) => 0.86 + 0.28 * noise(((e === p ? i : i + 1) % M) * 0.9 + seed, k * 1.1, 95);
+    const G = Array.from({ length: rows }, (_, k) => [p, q].map((e) => V(e, ...row(e, k), f, course(k), shade(e, k), 0)));
     if (tuft.length) for (const [r, y] of tuft) G.push([p, q].map((e) => V(e, r, y, f, course(rows), 0.8, 0)));
     else G.push([p, q].map((e) => V(e, 0.02, y0 + thick + rise, f, course(rows), 0.8, 0)));
     for (let k = 0; k + 1 < G.length; k++) quad(G[k][1], G[k][0], G[k + 1][0], G[k + 1][1]);
-    // The cut edge of the eave, drawn in below, and the underside, black with soot.
-    const low = (e) => [eave(e) * (1 - cut(e)) - 0.045 * rough, y0 + cut(e) * rise + (0.5 * hang(e) + 2.2 * bundle(e, 7)) * calm(e)] /* (nearly upright: the pattern of cut straw) */, L = [p, q].flatMap((e) => [V(e, ...row(e, 0), f, 0, 0.95, 1), V(e, ...low(e), f, 0, 0.6, 1)]), U = [p, q].flatMap((e) => [V(e, ...low(e), f, 0, 0.5, 2), V(e, rho(e) * 0.35, top + rho(e) * 0.65 * tan, f, 4, 0.5, 2)]), apex = V(p, 0, y0 + rise, f, 8, 0.5, 2);
-    quad(L[3], L[1], L[0], L[2]); quad(U[0], U[2], U[3], U[1]); idx.push(U[1], U[3], apex);
+    // The eave, rounded over and drawn in below, straws hanging from it, and the underside, black with soot.
+    const low = (e) => [eave(e) * (1 - cut(e)) - 0.045 * rough, y0 + cut(e) * rise + (0.5 * hang(e) + 2.2 * bundle(e, 7)) * calm(e)] /* (nearly upright: the pattern of cut straw) */, belly = (e) => { const [r, y] = row(e, 0), [s, b] = low(e); return [r + 0.045 * rough, lerp(y, b, 0.38)]; }, L = [p, q].flatMap((e) => [V(e, ...belly(e), f, CUT, 0.95, 0), V(e, ...low(e), f, CUT, 0.62, 1)]), U = [p, q].flatMap((e) => [V(e, ...low(e), f, 0, 0.5, 2), V(e, rho(e) * 0.35, top + rho(e) * 0.65 * tan, f, 4, 0.5, 2)]), apex = V(p, 0, y0 + rise, f, 8, 0.5, 2);
+    quad(G[0][1], L[2], L[0], G[0][0]); quad(L[2], L[3], L[1], L[0]); quad(U[0], U[2], U[3], U[1]); idx.push(U[1], U[3], apex);
+    if (!tomb) { const e = lerp(p, q, 0.2 + 0.6 * noise(i * 3.7 + seed, 5, 98)), [r, y] = low(p); idx.push(L[3], V(e, r + 0.01, y - 0.02 - 0.06 * noise(i * 5.3 + seed, 2, 98), f, CUT, 0.7, 1), L[1]); }
   }
   return { pos, slope, tint, dark, sheet, idx, tomb };
 }
@@ -144,21 +146,22 @@ function gabled({ L, W, top, tan, at, way, rand }) {
     const f = way(0, s * sin), F = [f[0], f[2]], turn = s < 0;
     const bundle = (i, g) => 0.08 * (noise(i * 1.37 + seed + s, g * 3, 96) - 0.5), hang = (i) => 0.14 * (noise(i * 0.45 + seed, s * 2, 91) - 0.5);
     // The slope ends at the cap's edge: a point hidden under the cap would carry its light down onto the straw in view.
-    const up = 1 - 0.4 / run, P = (i, k) => { const g = (up * k) / rows; return [u(i), s * (run * (1 - g) + (k ? 0 : 0.5 * hang(i))), y0 + thick + g * rise + 0.09 * Math.sin(Math.PI * g) + bundle(i, g) + sag(i) * g + (k ? 0 : hang(i))]; };
-    const low = (i) => [u(i), s * (run - 0.045), y0 + 0.5 * hang(i)], course = (k) => ((k / rows) * rise) / sin / 0.25 + 0.05;
+    const up = 1 - 0.4 / run, P = (i, k) => { const g = (up * k) / rows; return [u(i), s * (run * (1 - g) + (k ? 0 : 0.5 * hang(i) - 0.05)), y0 + thick + g * rise + 0.09 * Math.sin(Math.PI * g) + bundle(i, g) + sag(i) * g + (k ? 0 : hang(i))]; };
+    const low = (i) => [u(i), s * (run - 0.045), y0 + 0.5 * hang(i)], course = (k) => ((up * k) / rows) * rise / sin / COURSE + 0.35;
     for (let i = 0; i < M; i++) {
-      const shade = (k) => 0.78 + 0.44 * noise(i * 0.9 + seed, k * 1.1 + s, 95), G = Array.from({ length: rows + 1 }, (_, k) => [i, i + 1].map((j) => V(...P(j, k), F, course(k), shade(k), 0)));
+      const shade = (j, k) => 0.86 + 0.28 * noise(j * 0.9 + seed, k * 1.1 + s, 95), G = Array.from({ length: rows + 1 }, (_, k) => [i, i + 1].map((j) => V(...P(j, k), F, course(k), shade(j, k), 0)));
       for (let k = 0; k < rows; k++) quad(G[k][0], G[k][1], G[k + 1][1], G[k + 1][0], turn);
-      const E = [i, i + 1].map((j) => [V(...P(j, 0), F, 0, 0.95, 1), V(...low(j), F, 0, 0.6, 1)]), U = [i, i + 1].map((j) => [V(...low(j), F, 0, 0.5, 2), V(u(j), 0, y0 + rise, F, 4, 0.5, 2)]);
-      quad(E[0][1], E[1][1], E[1][0], E[0][0], turn); quad(U[0][0], U[0][1], U[1][1], U[1][0], turn);
-      // The cap: straw laid over the ridge.
-      const C = (j, v, y) => [u(j), s * v, y0 + thick + rise + sag(j) + y], K = [i, i + 1].map((j) => [V(...C(j, 0.42, -0.42 * tan + 0.02), F, 0, 0.6, 1), V(...C(j, 0.42, -0.42 * tan + 0.13 + bundle(j, 5)), F, 1, 0.85, 0), V(...C(j, 0, 0.13), F, 3, 0.95, 0)]);
+      const E = [i, i + 1].map((j) => { const [, v, y] = P(j, 0), [, , b] = low(j); return [V(u(j), v + s * 0.045, lerp(y, b, 0.38), F, CUT, 0.95, 0), V(...low(j), F, CUT, 0.62, 1)]; }), U = [i, i + 1].map((j) => [V(...low(j), F, 0, 0.5, 2), V(u(j), 0, y0 + rise, F, 4, 0.5, 2)]);
+      quad(E[0][1], E[1][1], E[1][0], E[0][0], turn); quad(E[0][0], E[1][0], G[0][1], G[0][0], turn); quad(U[0][0], U[0][1], U[1][1], U[1][0], turn);
+      { const [, v, y] = low(i), a = noise(i * 3.7 + seed, 5 + s, 98), t = V(u(i + 0.2 + 0.6 * a), v + s * 0.01, y - 0.02 - 0.06 * noise(i * 5.3 + seed, 2 + s, 98), F, CUT, 0.7, 1); if (turn) idx.push(E[0][1], E[1][1], t); else idx.push(E[0][1], t, E[1][1]); }
+      // Straw folded over the ridge, its edge sinking into the slope.
+      const C = (j, v, y) => [u(j), s * v, y0 + thick + rise + sag(j) - v * tan + y], K = [i, i + 1].map((j) => [V(...C(j, 0.46, -0.03), F, 0.5, 0.85, 0), V(...C(j, 0.2, 0.05 + 0.5 * bundle(j, 5)), F, 0.5, 1, 0), V(...C(j, 0, 0.0), F, 0.5, 1, 0)]);
       quad(K[0][0], K[1][0], K[1][1], K[0][1], turn); quad(K[0][1], K[1][1], K[1][2], K[0][2], turn);
     }
     // The verges.
     for (const i of [0, M]) for (let k = 0; k < rows; k++) { const a = P(i, k), c = P(i, k + 1), g = [k, k + 1].map((q) => [u(i), s * run * (1 - (up * q) / rows), y0 + ((up * q) / rows) * rise]); quad(V(...a, F, 0, 0.8, 1), V(...c, F, 0, 0.8, 1), V(...g[1], F, 0, 0.6, 1), V(...g[0], F, 0, 0.6, 1), turn !== (i > 0)); }
     // The cap's ends, down to the underside.
-    for (const i of [0, M]) { const y = y0 + thick + rise + sag(i); quad(V(u(i), s * 0.42, y - 0.42 * tan + 0.13 + bundle(i, 5), F, 0, 0.8, 1), V(u(i), 0, y + 0.13, F, 0, 0.8, 1), V(u(i), 0, y0 + rise, F, 0, 0.6, 1), V(u(i), s * 0.42, y0 + rise - 0.42 * tan, F, 0, 0.6, 1), turn !== (i > 0)); }
+    for (const i of [0, M]) { const y = y0 + thick + rise + sag(i); const a = V(u(i), s * 0.2, y - 0.2 * tan + 0.05 + 0.5 * bundle(i, 5), F, 0, 0.8, 1), b = V(u(i), s * 0.42, y0 + rise - 0.42 * tan, F, 0, 0.6, 1), c = V(u(i), s * 0.46, y - 0.46 * tan - 0.03, F, 0, 0.8, 1); quad(a, V(u(i), 0, y, F, 0, 0.8, 1), V(u(i), 0, y0 + rise, F, 0, 0.6, 1), b, turn !== (i > 0)); if (turn !== (i > 0)) idx.push(c, b, a); else idx.push(c, a, b); }
   }
   return { pos, slope, tint, dark, sheet, idx };
 }

@@ -23,6 +23,7 @@ import { insetQuad, loadGrid, STREET_WIDTH } from '../town/grid.mjs';
 import { levelGround } from '../town/platforms.mjs';
 import { buildStreets } from '../town/streets.mjs';
 import { eaveHead, eaveSection, gableFrame, hipFrame, place, pole, sliceY, subdivide, wall, wall as shapeWall } from '../town/shapes.mjs';
+import { roofLook, thatchColour } from '../town/roofLook.mjs';
 import { gableRoof, hipRoof } from '../town/thatch.mjs';
 import { joinedCaps } from '../town/coping.mjs';
 import { loadFeatures } from '../features.mjs';
@@ -33,6 +34,7 @@ import { fieldPathDistance, TRAIL_TOWN_RECT } from '../trail.mjs';
 const T = values(TOWN);
 const PITCH = (T.roofPitch * Math.PI) / 180;
 
+export { roofLook };
 const DIM = {
   ...T,
   gate: { ...T.gate, doubleJamb: true },
@@ -66,48 +68,6 @@ function roofAge(p) {
   const r = rand(Math.round(p.x * 7.3) * 7919 + Math.round(p.z * 3.1));
   const [w, m] = DIM.roof.ages;
   return r < w ? 0.12 * r / w : r < w + m ? 0.4 + 0.2 * rand(Math.round(p.z * 5.7)) : 0.8 + 0.2 * rand(Math.round(p.x * 3.3));
-}
-// The thatch's albedo by newness, through the three registry colours.
-function thatchColour(k) {
-  const [a, b, t] = k < 0.5 ? [THATCH[0], THATCH[1], k / 0.5] : [THATCH[1], THATCH[2], (k - 0.5) / 0.5];
-  return a.map((v, i) => v + (b[i] - v) * t);
-}
-// The form of a roof's thatch (./town/thatch.mjs), drawn from the registry
-// by its age; `colour` is its albedo, for the tint of patches of new straw.
-export function roofLook(seed, k, colour = thatchColour(k)) {
-  const R = DIM.roof;
-  const r = (i) => rand(seed * 131 + i * 7919 + 17);
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const wear = 1 - k;
-  const weathered = k < 0.2;
-  // Most roofs are trimmed; some weathered ones are left ragged (roof.neglect).
-  const neglected = weathered && r(1) < R.neglect;
-  const [fLo, fHi] = R.fringe;
-  return {
-    wear,
-    lip: lerp(R.thatchLip[0], R.thatchLip[1], r(2)),
-    layers: r(3) < 0.5 ? R.eaveLayers[0] : R.eaveLayers[1],
-    tread: 0.05, treadAngle: 40 * Math.PI / 180, // choice: each layer set back 5 cm, its top at 40°
-    wobble: R.eaveWave[0] * (0.6 + 0.4 * wear),
-    waveLength: R.eaveWave[1] * (0.7 + 0.6 * r(4)),
-    fringe: neglected ? [0.04, lerp(0.08, fHi, r(5))] : [0.015, lerp(fLo, 0.08, r(5) * (0.4 + 0.6 * wear))],
-    bulge: lerp(R.slopeBulge[0], R.slopeBulge[1], r(6)),
-    course: lerp(R.cordRowSpacing[0], R.cordRowSpacing[1], r(7)),
-    mound: lerp(R.moundAmplitude[0], R.moundAmplitude[1], wear) * (0.85 + 0.3 * r(8)),
-    lump: 0.7, // m: noise lattice of the bundles' lumps along a course, about 0.5-0.8 m from crest to crest
-    lowFreq: 0.01 + 0.025 * wear,
-    slumps: weathered && r(9) < R.slumpShare ? (r(10) < 0.3 ? 2 : 1) : 0,
-    slumpDepth: R.slump,
-    sag: lerp(R.sag[0], R.sag[1], 0.3 * r(11) + 0.7 * wear),
-    ridgeWave: lerp(R.ridgeWave[0], R.ridgeWave[1], wear),
-    cap: { width: lerp(R.ridgeCap[0][0], R.ridgeCap[0][1], r(12)), height: lerp(R.ridgeCap[1][0], R.ridgeCap[1][1], r(13) ** 2) },
-    straws: { height: R.ridgeStraws, perMetre: lerp(R.ridgeStrawDensity[0], R.ridgeStrawDensity[1], wear) * (neglected ? 1.3 : 1) },
-    capCords: r(14) < R.ridgeCords ? lerp(R.ridgeCordSpacing[0], R.ridgeCordSpacing[1], r(15)) : 0,
-    cordRadius: R.fieldCord * 1.5,
-    verge: R.verge,
-    stain: lerp(0.93, R.stain, wear),
-    patch: weathered && r(16) < R.patches ? THATCH[2].map((v, i) => (v / colour[i]) * 0.95) : null,
-  };
 }
 // Smoke from the stove leaves through the upper thatch (Cobo: no smoke
 // holes), so the roofs of dwellings darken toward the ridge. Halls (over
@@ -347,6 +307,17 @@ export class Collector {
         sub.setAttribute('slope', new THREE.BufferAttribute(f, 4));
       }
       if (thatched && !sub.attributes.tint) sub.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(sub.attributes.position.count * 3).fill(1), 3));
+      // Straw scatters its light through its depth: a curled edge or a cap takes the
+      // light of the slope it lies on by half, not of its own turn alone.
+      if (g.userData.fringe && g.userData.smooth) {
+        const nn = sub.attributes.normal.array, f = sub.attributes.slope.array;
+        for (let i = 0, j = 0; i < nn.length; i += 3, j += 4) {
+          const up = 0.6 * Math.sqrt(Math.max(0, 1 - f[j] ** 2 - f[j + 1] ** 2)), l = Math.hypot(f[j], up, f[j + 1]) || 1;
+          const w = Math.min(1, Math.max(0, (nn[i] * f[j] + nn[i + 1] * up + nn[i + 2] * f[j + 1]) / l + 0.3));
+          const x = nn[i] + (w * f[j]) / l, y = nn[i + 1] + (w * up) / l, z = nn[i + 2] + (w * f[j + 1]) / l, m = Math.hypot(x, y, z);
+          nn[i] = x / m; nn[i + 1] = y / m; nn[i + 2] = z / m;
+        }
+      }
       // Faces of another material keep their own vertices.
       const zoneOf = [null];
       if (zones) {

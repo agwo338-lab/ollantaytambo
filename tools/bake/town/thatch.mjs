@@ -91,6 +91,8 @@ class Tris {
   }
 }
 const rec = (p, f, c = 0, k = [1, 1, 1]) => ({ p, f, c, k });
+/** The course of a cut edge: tells the shader's straw ends from the mat under the roof, which lies at 0. */
+export const CUT = 0.13;
 
 /**
  * Thatch thickness at height y on a roof from eave level `ye` to ridge `yr`:
@@ -116,9 +118,7 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
   const n0 = o.clone().multiplyScalar(kT).add(UP).normalize();
   const fall = [n0.x, n0.z];
   const cosT = 1 / Math.sqrt(1 + kT * kT);
-  const L = look.layers, e1 = look.tread, tanPhi = Math.tan(look.treadAngle);
-  const dIn = (L - 1) * e1;
-  const h = (look.lip - (L - 1) * e1 * tanPhi) / L;
+  const L = look.layers, dIn = look.round;
   const Ls = (depth - dIn) / cosT;
   // Courses: a row of vertices on every crest and every hollow between cords.
   const hs = look.course / 2;
@@ -218,16 +218,17 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
   const top = new Tris(wear);
   for (let j = 0; j + 1 < rows.length; j++) top.zip(rows[j], rows[j + 1], S[j], S[j + 1], n0);
 
-  // --- The cut eave: stepped layers, the hanging butts, the soffit -----------
-  // Profile from the top of the uppermost layer down: (d in from the eave
-  // line, height below the top's first row).
-  const prof = [{ d: dIn, y: 0 }];
+  // --- The cut eave: rounded over, its layers' edges, the hanging straws, the soffit ---
+  // Profile from the top's first row down: (d in from the eave line, height
+  // below that row, tint). The straw bends over the edge, stands out furthest
+  // a third of the way down and is cut back a little below; where one layer
+  // ends over the next there is a dark crease.
+  const H = look.lip, prof = [{ d: dIn, y: 0, k: 1 }], out = (t) => dIn * (t < 0.35 ? (1 - Math.sin((t / 0.35) * (Math.PI / 2))) : 0) + 0.03 * Math.max(0, (t - 0.35) / 0.65) ** 1.5;
   {
-    let y = 0, d = dIn;
-    for (let i = L - 1; i >= 0; i--) {
-      y -= h; prof.push({ d, y, edge: i });
-      if (i > 0) { d -= e1; y -= e1 * tanPhi; prof.push({ d, y }); }
-    }
+    const ts = [0.05, 0.16, 0.35, 0.68, 1], joints = Array.from({ length: L - 1 }, (_, i) => (i + 1) / L + 0.06 * (hash(seed, 97, i) - 0.5));
+    for (const t of ts) prof.push({ d: out(t), y: -H * t, k: lerp(1, 0.72, t) });
+    for (const t of joints) prof.push({ d: out(t), y: -H * (t - 0.03), k: 0.85, edge: 1 }, { d: out(t) + 0.02, y: -H * t, k: 0.5 }, { d: out(t + 0.03) + 0.006, y: -H * (t + 0.04), k: 0.85 });
+    prof.sort((a, b) => b.y - a.y);
   }
   const s0 = S[0];
   const lipF = [o.x * Math.hypot(...fall), o.z * Math.hypot(...fall)];
@@ -236,13 +237,13 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
   const shift = s0.map((s, k) => rows[0][k].p.clone().sub(base(s, dIn, yT(dIn))));
   const mapS = (s, d) => (hip ? d + ((s - dIn) * (len - 2 * d)) / (len - 2 * dIn) : s);
   const lipRow = (r) => s0.map((s, k) => {
-    const { d, y, edge } = prof[r];
+    const { d, y } = prof[r];
     const ss = mapS(s, d);
-    const noise = edge !== undefined ? 0.01 * noise1(s / 0.35, seed + 10 + edge) * endTaper(s, dIn) : 0;
+    const noise = r > 1 ? 0.012 * noise1(s / 0.35, seed + 10 + r) * endTaper(s, dIn) : 0;
     return base(ss, d, yT(dIn) + y + noise).add(shift[k]);
   });
   const lipRows = prof.map((_, r) => (r === 0 ? rows[0].map((x) => x.p) : lipRow(r)));
-  // The lowest layer's butts hang below the cut, in tufts a hand wide.
+  // The straw hangs below the cut, in tufts a hand wide.
   const [lo, hi] = look.fringe;
   const tuft = (s) => clamp(0.6 * (noise1(s / 0.12, seed + 20) * 0.5 + 0.5) + 0.5 * hash(Math.round(s * 100), seed + 21) - 0.1, 0, 1);
   const dropAt = (s) => (hip ? lo + (hi - lo) * tuft(s) * endTaper(s, dIn) : lo + (hi - lo) * tuft(s) * smoothstep(0, 0.15, Math.min(s, len - s)));
@@ -256,15 +257,27 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
       bottom.push(q.setY(q.y - dropAt(sm))); bottomS.push(sm);
     }
   });
-  const lipRec = (p) => rec(p, lipF, 0, beltTint);
-  const lip = [];
+  const lipRec = (p, r = last) => rec(p, lipF, CUT, beltTint.map((x) => x * prof[Math.min(r, last)].k));
+  const strip = new Tris(wear), lip = [strip];
   for (let r = 0; r < last; r++) {
-    const strip = new Tris(wear);
-    const riser = prof[r].d === prof[r + 1].d;
-    const B = r + 1 === last ? bottom.map(lipRec) : lipRows[r + 1].map(lipRec);
-    strip.zip(lipRows[r].map(lipRec), B, s0, r + 1 === last ? bottomS : s0, riser ? o : o.clone().add(UP));
-    lip.push(strip.geometry({ smooth: true, fringe: true }));
+    const B = r + 1 === last ? bottom.map((p) => lipRec(p)) : lipRows[r + 1].map((p) => lipRec(p, r + 1));
+    strip.zip(lipRows[r].map((p) => lipRec(p, r)), B, s0, r + 1 === last ? bottomS : s0, o.clone().addScaledVector(UP, 0.3));
   }
+  // Straws in wisps hanging from the cut, and standing out along the verges.
+  const wisps = new Tris(wear), wisp = (p, dir, across, w, k) => {
+    const a = rec(p.clone().addScaledVector(across, -w), lipF, 0, k), b = rec(p.clone().addScaledVector(across, w), lipF, 0, k), t = rec(p.clone().add(dir), lipF, 0, k);
+    wisps.tri(a, b, t, o);
+  };
+  for (let i = 0, n = Math.round(len * look.wisps); i < n; i++) {
+    const h = (q) => hash(seed + 31, i, q), s = lerp(hip ? dIn + 0.05 : 0.02, len - (hip ? dIn + 0.05 : 0.02), (i + h(1)) / n);
+    let j = 0; while (j + 2 < bottom.length && bottomS[j + 1] < s) j++;
+    const p = bottom[j].clone().lerp(bottom[j + 1], clamp((s - bottomS[j]) / Math.max(1e-6, bottomS[j + 1] - bottomS[j]), 0, 1));
+    p.y += 0.03 + 0.04 * h(2); p.addScaledVector(o, 0.006 + 0.01 * h(3));
+    const drop = 0.05 + lerp(lo, hi, h(4) ** 1.5) * 0.9;
+    wisp(p, V3(0, -drop, 0).addScaledVector(e, (h(5) - 0.5) * 0.5 * drop).addScaledVector(o, 0.25 * h(6) * drop), e, 0.006 + 0.012 * h(7), beltTint.map((x) => x * lerp(0.65, 1.1, h(8))));
+  }
+  lip.push(wisps);
+  for (let i = 0; i < lip.length; i++) lip[i] = lip[i].geometry({ smooth: i === 0, fringe: true });
   // Soffit: under the lowest layer, in to where the underside meets it.
   const soffitD = lipRows[last].map((p, k) => {
     let d = (p.y - yU(0)) / tanU;
@@ -276,7 +289,7 @@ function buildSlope({ Ea, e, o, len, depth, hip, yU, yT, tanU, overhang, look, s
     return base(ss, d, yU(d) - sag(ss, d));
   });
   const soffit = new Tris(wear);
-  soffit.zip(bottom.map(lipRec), inner.map(lipRec), bottomS, s0, UP.clone().negate());
+  soffit.zip(bottom.map((p) => lipRec(p)), inner.map((p) => lipRec(p)), bottomS, s0, UP.clone().negate());
 
   // --- Underside: the mat, from the soffit up to the ridge ---------------------
   // Vertices of the underside carry the baked light, and it is coarse: extra
@@ -337,14 +350,13 @@ function buildCap(line, nA, nB, look, seed, { taper = [true, true] } = {}) {
   const up = nA.clone().add(nB); up.addScaledVector(t, -up.dot(t)).addScaledVector(side, -up.dot(side)).normalize();
   const dirOn = (n, sign) => { const d = new THREE.Vector3().crossVectors(t, n).normalize(); if (d.dot(side) * sign < 0) d.negate(); return d; };
   const dA = dirOn(nA, 1), dB = dirOn(nB, -1);
-  // Pattern frame: stalks run across the cap, folded over it.
-  const flen = Math.hypot(side.x, side.z) || 1;
-  const f = [side.x / flen, side.z / flen];
-  const M = 8;
+  // Pattern frame: each half in that of the slope it lies on, so that the straw goes over into it.
+  const fA = [nA.x, nA.z], fB = [nB.x, nB.z];
+  const M = 10;
   const rings = line.map((apex, i) => {
     const sNoise = (k) => noise1(i * CAP_STEP / 0.9 + 3.1 * k, seed + k);
     const w = look.cap.width * (1 + 0.1 * sNoise(1)) / 2;
-    const top = (look.cap.height + 0.02) * (1 + 0.15 * sNoise(2));
+    const top = look.cap.height * (1 + 0.3 * sNoise(2)) + 0.02;
     const sway = 0.015 * sNoise(3);
     const end = (i === 0 && taper[0]) || (i === line.length - 1 && taper[1]) ? 0.7 : 1;
     const pts = [];
@@ -354,25 +366,26 @@ function buildCap(line, nA, nB, look, seed, { taper = [true, true] } = {}) {
       const a = Math.abs(sigma);
       const xf = w * dd.dot(side), yf = w * dd.dot(up);
       const X = 1.05 * xf * a + sway;
-      const Y = top - (top - yf) * a ** 1.6 - (a > 0.99 ? 0.03 : 0);
+      // Round over the apex, then down along the slope, sinking into it at its frayed edge.
+      const Y = yf * a + top * (1 - a ** 3) - 0.09 * (1 - Math.min(1, a / 0.35)) ** 2 * (1 - look.cap.height) - (a > 0.99 ? 0.04 : 0);
       pts.push(apex.clone().addScaledVector(side, X * end).addScaledVector(up, Y * end));
     }
     return pts;
   });
   const below = (i) => line[i].clone().addScaledVector(up, -0.25);
   const cap = new Tris(wear);
-  const r = (p) => rec(p, f, 0, [1, 1, 1]);
+  const r = (p, m = 0, k = 1) => rec(p, m < M / 2 ? fA : fB, 0.5, [k, k, k]);
   for (let i = 0; i + 1 < rings.length; i++) {
     const q = below(i);
     for (let m = 0; m < M; m++) {
-      const a = r(rings[i][m]), b = r(rings[i][m + 1]), c = r(rings[i + 1][m + 1]), d = r(rings[i + 1][m]);
+      const [a, b, c, d] = [[i, m], [i, m + 1], [i + 1, m + 1], [i + 1, m]].map(([p, q]) => r(rings[p][q], m, q === 0 || q === M ? 0.85 : 1));
       const out = (p0, p1, p2) => p0.clone().add(p1).add(p2).divideScalar(3).sub(q);
       cap.tri(a, b, c, out); cap.tri(a, c, d, out);
     }
   }
   for (const [i, sign] of [[0, -1], [rings.length - 1, 1]]) {
     const tipP = line[i].clone().addScaledVector(t, sign * 0.05).addScaledVector(up, look.cap.height * 0.3);
-    for (let m = 0; m < M; m++) cap.tri(r(rings[i][m]), r(rings[i][m + 1]), r(tipP), t.clone().multiplyScalar(sign));
+    for (let m = 0; m < M; m++) cap.tri(r(rings[i][m], m), r(rings[i][m + 1], m), r(tipP, m), t.clone().multiplyScalar(sign));
   }
   // Straws standing out of the crest: sparse and short on new roofs.
   const straws = new Tris(wear);

@@ -38,10 +38,13 @@ import { AIR_GLSL, airUniforms } from './air.js';
 import { ROADS } from '../shared/params/roads.js';
 import { TOWN } from '../shared/params/town.js';
 import { STONE_SIZE, STONE_SLOPE, WARMTH } from './stones.js';
+import { STRAW } from '../shared/params/straw.js';
 import { FIT, S_UNIT } from '../shared/masonry.js';
 import { MP_MASONRY } from '../shared/params/sites/machu-picchu/masonry.js';
 import { values } from '../shared/params/schema.js';
 import { stoneMap } from './stoneMap.js';
+import { strawMap } from './strawMap.js';
+import { STRAW_SIZE, STRAW_SLOPE } from './straws.js';
 
 const { quoin: QUOIN, step: STEP } = values(MP_MASONRY);
 // The face of the plaster (src/shared/params/town.js, wall.finish).
@@ -141,6 +144,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       rockAlbedo: { value: new THREE.Vector3(...rock) }, // the site's bare rock, linear (params/terrain.js, cover)
       sunMap: { value: sunMap?.texture ?? NO_SUN_MAP },
       stoneMap: { value: stoneMap },
+      ...(surface === 'thatch' ? { strawMap: { value: strawMap } } : {}),
       noiseMap: { value: NOISE_MAP },
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
       sunTexel: { value: sunMap?.texel ?? 0.1 }, // atlas texel size, m
@@ -474,61 +478,90 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         skyTilt = -(g.x * T.y + g.y * B.y) * ${f3(FINISH.skyTilt)};
         return albedo * v;
       }
-      // Ichu thatch (research/empire/2026-12-08-thatch-appearance.md): stalks
-      // running down the slope with dark gaps between bunches, combed on new
-      // roofs and wandering on old ones; run-off streaks a hand to a forearm
-      // wide and a metre or two long; greyer patches where the straw has
-      // weathered longest; and on old roofs the cords across the courses,
-      // thin and dark, wavering a few centimetres where they dip between
-      // the mounds (the courses themselves are in the geometry). (u, v):
-      // across the slope and up it, metres; wear 0 new to 1 old; course:
-      // cord rows at whole numbers. Mean close to 1 at every scale.
-      vec3 thatch(vec3 albedo, vec2 q, float wear, float course) {
-        // Stalks wander by about ±8° on new roofs, ±30° on old.
-        vec2 qw = q + vec2(mix(0.03, 0.1, wear) * (vnoise(q * vec2(1.4, 0.8) + 31.0) - 0.5) * 2.0, 0.0);
-        vec2 qs = qw * vec2(55.0, 2.0);
-        float pxS = length(fwidth(qs));
-        float stalk = 1.0;
-        if (pxS < 0.6) stalk = mix(0.62, 1.12, smoothstep(0.18, 0.62, vnoise(qs) * 0.65 + vnoise(qw * vec2(130.0, 3.5) + 3.0) * 0.35));
-        // Bunches a few centimetres wide.
-        vec2 qt = qw * vec2(14.0, 1.1) + 5.0;
-        float pxT = length(fwidth(qt));
-        float tuft = pxT < 0.6 ? 1.0 + mix(0.16, 0.26, wear) * (vnoise(qt) - 0.5) : 1.0;
-        // Run-off streaks: 0.2-0.5 m wide, 1-2 m long down the slope.
-        vec2 qr = q * vec2(3.0, 0.7) + 17.0;
-        float pxR = length(fwidth(qr));
-        float run = pxR < 0.6 ? 1.0 + mix(0.1, 0.26, wear) * (vnoise(qr) + 0.5 * vnoise(qr * 2.3 + 4.0) - 0.75) : 1.0;
-        // Weathered patches: greyer and a little darker.
-        float age = wear * smoothstep(0.55, 0.8, vnoise(q * 0.45 + 11.0) + 0.35 * vnoise(q * 1.7 + 2.0) - 0.15);
-        vec3 c = albedo * fade(stalk, pxS) * fade(tuft, pxT) * fade(run, pxR);
+      #if SURFACE == 2
+      // Ichu thatch (research/empire/2026-12-08-thatch-appearance.md). Its
+      // straws are generated maps (straws.js: layer 0 new and combed, 1 old
+      // and tangled), taken to their mean by the mip levels. Over them the
+      // roof's own order: it is laid in courses, each held by a cord (at the
+      // whole numbers of course) and spreading below it in fans over the
+      // one beneath, so that every course takes its own part of the map and
+      // leans its own way; tufts a forearm wide stand proud, and it is dark
+      // under them and where the cord draws the straw in. (u, v): along the
+      // eave and up the slope, metres, along the axes T and B; wear 0 new to 1
+      // old. Mean close to 1 at every scale.
+      uniform mediump sampler2DArray strawMap;
+      const float STRAW = ${f3(1 / STRAW_SIZE)};
+      vec4 straws(vec2 uv, vec2 q, float old) {
+        vec2 dx = dFdx(q) * STRAW, dy = dFdy(q) * STRAW; // (before the courses part it)
+        vec4 a = textureGrad(strawMap, vec3(uv * STRAW, step(0.5, old)), dx, dy);
+        float k = 1.0 - 2.0 * abs(old - step(0.5, old)); // both where one goes over into the other
+        return k > 0.99 ? a : mix(textureGrad(strawMap, vec3(uv * STRAW, 1.0 - step(0.5, old)), dx, dy), a, 0.5 + 0.5 * k);
+      }
+      vec3 straw(vec3 albedo, vec4 t, float gain, inout vec2 g) {
+        g += (t.ba * 255.0 - 128.0) * ${(STRAW_SLOPE * 2 / 255).toFixed(6)} * gain;
+        return albedo * t.r * 2.0 * (1.0 + vec3(0.10, 0.0, -0.22) * (t.g - 0.5));
+      }
+      // (What is wider than a hand goes by the ground plan, xz: it runs on
+      // round a cone and over a hip, and is drawn out down the slope.)
+      vec3 thatch(vec3 albedo, vec2 q, vec2 xz, float wear, float course, vec3 T, vec3 B, out float tilt) {
+        float px = length(fwidth(q)), near = 1.0 - smoothstep(0.1, 0.3, px);
+        // The courses' edges waver by a hand and are frayed by the straws' ends.
+        float m = course + (0.18 + 0.14 * wear) * (vnoise(xz * 1.6 + 3.0) - 0.5) * 2.0, k = m;
+        if (px < 0.05) k += (vnoise(vec2(q.x * 9.0, q.y * 0.7)) * 0.10 + vnoise(vec2(q.x * 34.0, q.y * 1.3)) * 0.09 + vnoise(vec2(q.x * 120.0, q.y * 2.0)) * 0.10 - 0.145) * (1.0 - smoothstep(0.015, 0.05, px));
+        float row = floor(k), f = k - row;
+        // A new roof is dressed to one even face: its courses hardly show.
+        float laid = smoothstep(0.1, 0.6, wear);
+        vec2 h = laid > 0.3 ? hash2(vec2(row, 7.0)) : vec2(0.0);
+        vec3 fan = vnoiseD(xz * mix(1.7, 1.2, wear) + h * 97.0);
+        float lean = (fan.x - 0.5) * 2.0 * mix(${f3(STRAW.lean.value[0])}, ${f3(STRAW.lean.value[1])}, wear);
+        vec2 qs = vec2(q.x + lean * (1.0 - m + row) * 0.6, q.y);
+        float old = smoothstep(0.3, 0.7, wear + 0.5 * (vnoise(xz * 0.9 + 11.0) - 0.5));
+        vec2 g = vec2(0.0);
+        vec3 c = albedo;
+        if (px < 0.25) c = straw(albedo, straws(qs + h * 5.0, q, old), 1.0, g);
+        if (near > 0.0) {
+          // Tufts, and wisps in them; their relief along the slope's own axes.
+          float size = 1.0 / mix(${f3(STRAW.tuft.value[0][0])}, ${f3(STRAW.tuft.value[1][0])}, wear), proud = mix(${f3(STRAW.tuft.value[0][1])}, ${f3(STRAW.tuft.value[1][1])}, wear) * near;
+          const mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+          vec2 at = turn * xz;
+          vec3 a = vnoiseD(at * size), b = vnoiseD(turn * at * size * 2.6 + h * 57.0), w = vnoiseD(vec2(q.x * 13.0, q.y * 6.0) + h * 19.0);
+          float fine = 1.0 - smoothstep(0.03, 0.09, px);
+          vec2 d = (a.yz * turn + 0.8 * (b.yz * turn) * turn) * size * proud;
+          g += vec2(dot(d, T.xz), dot(d, B.xz)) + fine * 0.02 * w.yz * vec2(13.0, 6.0);
+          c *= 1.0 + near * (mix(0.2, 0.42, laid) * (a.x - 0.5) + 0.36 * (b.x - 0.5)) + fine * 0.5 * (w.x - 0.5);
+          // Drawn in under the cord, more here than there: the straw below comes out from under the course above.
+          float held = step(0.55, course) * smoothstep(0.25, 0.75, vnoise(xz * 0.8 + row * 5.3)) * near * mix(0.15, 1.0, laid);
+          float under = smoothstep(0.72, 1.0, f), over = 1.0 - smoothstep(0.0, 0.22, f);
+          c *= 1.0 - held * mix(0.2, 0.42, wear) * (under - 0.14) + held * 0.08 * over;
+          g.y += held * mix(0.12, 0.45, wear) * (under - 0.6 * over);
+        }
+        // Run-off: a hand to a forearm wide, a metre or two long. Patches weathered longest are greyer.
+        c *= 1.0 + mix(0.06, 0.16, wear) * (vnoise(q * vec2(2.6, 0.5) + 17.0) - 0.5) * (1.0 - smoothstep(0.15, 0.4, px));
+        float age = wear * smoothstep(0.55, 0.8, vnoise(xz * 0.6 + 11.0) + 0.35 * vnoise(xz * 2.3 + 2.0) - 0.15);
         float l = dot(c, vec3(0.3, 0.5, 0.2));
         c = mix(c, vec3(l) * vec3(0.95, 0.97, 1.0) * 0.88, 0.45 * age) * (1.0 + 0.04 * age);
-        // Cords along the hollows, 6-10 mm wide on a 0.4-0.6 m course.
-        if (course > 0.6) {
-          float k = course + 0.08 * (vnoise(vec2(q.x * 1.7, floor(course + 0.5) * 3.1)) - 0.5) * 2.0;
-          float d = abs(k - floor(k + 0.5));
-          float pxK = fwidth(k);
-          float hw = 0.009;
-          float cord = (1.0 - smoothstep(hw - pxK, hw + pxK, d)) * smoothstep(0.55, 0.85, wear);
-          cord *= 0.4 + 0.6 * smoothstep(0.2, 0.6, vnoise(vec2(q.x * 0.9, course * 2.0) + 41.0)); // pressed under straw here and there
-          c = mix(c, albedo * vec3(0.42, 0.4, 0.38), cord * (1.0 - smoothstep(0.02, 0.06, pxK)));
+        // The cords themselves, bare on old roofs only, and pressed under straw here and there.
+        if (course > 0.6 && px < 0.03 && wear > 0.6) {
+          float w = abs(m - floor(m + 0.5)) * 0.5;
+          float bare = smoothstep(0.6, 0.85, wear) * smoothstep(0.4, 0.62, vnoise(xz * 1.3 + floor(m + 0.5) * 2.7 + 41.0));
+          c = mix(c, albedo * vec3(0.3, 0.28, 0.26), (1.0 - smoothstep(0.003 - 0.5 * px, 0.003 + px, w)) * bare * (1.0 - smoothstep(0.012, 0.03, px)));
         }
+        tilt = faceTilt(g, T, B);
+        skyTilt = clamp(-0.45 * (g.x * T.y + g.y * B.y), -0.35, 0.35);
         return c;
       }
-      // The cut butts of the stalks at the eave and the fringe below it:
-      // bunches hanging straight down, the hollow ends and the gaps between
-      // them dark. (s, y) metres.
-      vec3 stalkEnds(vec3 albedo, vec2 q) {
-        vec2 qb = q * vec2(45.0, 4.0);
-        float pxB = length(fwidth(qb));
-        float bunch = mix(0.6, 1.15, smoothstep(0.2, 0.7, vnoise(qb) * 0.7 + vnoise(q * vec2(110.0, 9.0)) * 0.3));
-        vec2 qe = q * 160.0;
-        float pxE = length(fwidth(qe));
-        float ends = mix(0.7, 1.08, smoothstep(0.25, 0.55, vnoise(qe)));
-        // Faded sooner than the other patterns: the cut faces are narrow
-        // strips seen edge-on, where dashes of a few pixels shimmer.
-        return albedo * fade(bunch, pxB * 1.6) * fade(ends, pxE * 1.6);
+      // The cut eave, the verge and the straws that hang from them: the same
+      // straw seen towards its ends, close set, darker between.
+      vec3 stalkEnds(vec3 albedo, vec2 q, float wear, vec3 T, vec3 B, out float tilt) {
+        float px = length(fwidth(q));
+        vec2 g = vec2(0.0);
+        vec4 t = straws(vec2(q.x + 0.12 * (vnoise(q * vec2(5.0, 2.0)) - 0.5), q.y * 0.8), q, wear * 0.4);
+        vec3 c = straw(albedo, t, 0.8, g) * mix(1.0, t.r * 2.0, 0.6);
+        c *= 1.0 + 0.5 * (vnoise(q * vec2(16.0, 2.5) + 5.0) - 0.5) * (1.0 - smoothstep(0.02, 0.05, px));
+        tilt = faceTilt(g, T, B);
+        return mix(c, albedo, smoothstep(0.03, 0.12, px));
       }
+      #endif
       // The underside of the roof: a mat of canes woven across the rafters
       // in bands a lath apart, blackened by smoke.
       vec3 mat(vec3 albedo, vec2 q) {
@@ -1506,17 +1539,24 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           #else
           // Thatch takes its pattern frame from the slope's unbent fall line,
           // so that mounds and bends in the surface do not break it per facet.
-          vec2 fall = vSlope.xy * 2.0 - 1.0;
+          // (Its steps undone, so that the axes are the same to the last bit
+          // over a whole slope; and reckoned from the corner of a 16 m square:
+          // kilometres from the origin 32 bits do not hold a straw's width.)
+          vec2 fall = floor(vSlope.xy * 65535.0 + 0.5) / 65535.0 * 2.0 - 1.0;
           float fl = length(fall);
           vec2 g = fl > 1e-3 ? fall / fl : h;
-          float sl = fl > 1e-3 ? fl : length(n.xz);
-          vec2 qt = vec2(dot(P.xz, vec2(-g.y, g.x)), P.y);
+          float sl = max(0.3, fl > 1e-3 ? fl : length(n.xz));
+          vec2 along = vec2(-g.y, g.x), square = floor(vWorldXZ / 16.0) * 16.0;
+          vec2 local = vRel.xz + (cameraPosition.xz - square);
+          float flat_ = sqrt(max(0.0, 1.0 - sl * sl)), u = dot(local, along) + mod(dot(square, along), 307.2);
+          vec3 T = vec3(along.x, 0.0, along.y), B = vec3(-g.x * flat_, sl, -g.y * flat_);
+          float up = (P.y * sl - dot(local, g) * flat_) - mod(dot(square, g) * flat_, 307.2);
           // The slope's top (course > 0, ../../tools/bake/town/thatch.mjs) is
           // straw lying down the slope wherever its mounds tilt; elsewhere
-          // (cut eave, caps, underside) the face's own normal decides.
-          if (vSlope.w > 0.004 || n.y > 0.25) albedo = thatch(albedo, vec2(qt.x, P.y / max(0.3, sl)), vSlope.z, vSlope.w * 64.0);
-          else if (n.y < -0.25) albedo = mat(albedo, vec2(qt.x, P.y / max(0.3, sl)));
-          else albedo = stalkEnds(albedo, qt);
+          // (cut eave, verge, underside) the face's own normal decides.
+          if (vSlope.w > 0.004 || n.y > 0.25) albedo = thatch(albedo, vec2(u, up), local + mod(square, 256.0), vSlope.z, vSlope.w * 64.0, T, B, tilt);
+          else if (n.y < -0.25 && vSlope.w < 0.001) albedo = mat(albedo, vec2(u, P.y / sl));
+          else albedo = stalkEnds(albedo, vec2(u, P.y), vSlope.z, T, vec3(0.0, 1.0, 0.0), tilt);
           #endif
         }
         #endif
@@ -1531,6 +1571,13 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         E += sunRadiance * max(0.0, vIrradiance.a + tilt); // its shadows are the vertices'
         #else
         if (vIrradiance.a > 0.0) E += sunRadiance * max(0.0, vIrradiance.a + tilt) * sunVisibility(vSunUv) * crowns;
+        #if SURFACE == 2
+        else {
+          // (Its sun is traced per vertex: the straws' relief turns that share of the light.)
+          const vec3 lum = vec3(0.2126, 0.7152, 0.0722);
+          E *= 1.0 + clamp(1.5 * tilt, -0.7, 0.7) * smoothstep(0.12, 0.45, dot(E, lum) / dot(sunRadiance, lum));
+        }
+        #endif
         #if SURFACE == 5
         else {
           // Rock's sun is traced per vertex: its relief turns that share of the light too.
