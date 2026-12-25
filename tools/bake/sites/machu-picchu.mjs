@@ -264,7 +264,7 @@ export function siteParts({ LOD, only = null }) {
     monuments.push(llaqta.close([...stands, ...water.parts, ...roads.parts]));
     const t2 = T2.terrain2Parts({ llaqta, roads: { ...withOutworks(withCanal(roads, water.terrace), works, stopTop(stops)), open: [...openGround(), ...stopOpen(stops)], crags: [...crags, urubamba], river: { clear: riverClear(urubamba) } }, detail, forest, keys: { half, estate: estate.ring, river: urubamba.key }, cacheDir: `baked/${bakeDir(SITE.id, true)}/cache` });
     const parts = [
-      ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, lod: LOD.town, ...p, group: 'town' })),
+      ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { lod: LOD.life, ...p } : { tile: 50, lod: LOD.town, ...p, group: 'town' })),
       ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
       ...approaches.map((p) => ({ tile: 50, group: 'roads', lod: LOD.town, ...p })),
       ...roads.parts,
@@ -279,7 +279,7 @@ export function siteParts({ LOD, only = null }) {
   const parts = [
     ...terrainParts({ holes: [...llaqta.holes, ...roads.holes], label: 'Ridge and gorge of Machu Picchu', article: 'machu-picchu' })
       .map((p) => ({ ...p, tile: p.name === 'terrain-near' ? 250 : 1000, lod: LOD.ground, group: 'terrain' })),
-    ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, lod: LOD.town, ...p, group: 'town' })),
+    ...[...llaqta.parts, ...houses.parts, ...monuments].map((p) => (p.group === 'life' ? { lod: LOD.life, ...p } : { tile: 50, lod: LOD.town, ...p, group: 'town' })),
     ...water.parts.map((p) => ({ tile: 50, group: 'town', lod: LOD.town, ...p })),
     ...roads.parts,
   ];

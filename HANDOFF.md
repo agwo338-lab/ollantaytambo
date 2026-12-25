@@ -73,7 +73,7 @@ Plaza, and the table from `#bench`.
 
 - The valley to Cusco: the road's line is inferred throughout (RU7), as is the bridge at Huayllabamba (RU10); trees stand only by the villages;
   streams are colour on the ground; scrub seen from near by is a flat pattern; the corridor's 45 m grid shows as soft hills close up.
-- Villages between the valley and Cusco: every house is placed by rule, the hamlets are invented (`evidence: choice`); trees are coarse close up; villages under
+- Villages between the valley and Cusco: every house is placed by rule, the hamlets are invented (`evidence: choice`); villages under
   a steep east side lie in shade at 09:00; paths are bare strips.
 - Villages: the round houses' places are by rule, not surveyed; Markaqocha's lake is not built (RU15); single wall faces that catch the low sun show as
   pale triangles; terraces end in small steps of raw bank at the edge of a field.
@@ -92,8 +92,9 @@ Plaza, and the table from `#bench`.
    bake three and a half minutes). Qorikancha is built (`plan/qorikancha.json`, `parts/qorikancha.mjs`) with its terraces and a reach
    of the walled Saphi. The streets and blocks from Intipampa to the plaza are built (`plan/streets.json`, `parts/cusco-streets.mjs`,
    from `research/cusco/2026-12-24-streets-and-blocks-to-the-plaza.md`; the levels suggested
-   there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model). Next: Haukaypata itself (sand, ushnu, basin,
-   the Saphi's deck) and the Saphi carried on. New parameters and sources of Cusco go in
+   there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model). Next, in this order: Haukaypata
+   itself (sand, central channel, ushnu, the front walls round it, the Saphi's deck); the 735 plain halls of the centre replaced by the street-house builder by rule, with paved
+   lanes and the Saphi and Tullumayu carried through; the outlying districts with fields and paths; the palaces round the plaza, once their authors are asked. New parameters and sources of Cusco go in
    `src/shared/params/sites/cusco/{index,sources}.js`, which rebakes no other site.
    Single stones are laid by `tools/bake/dry-stone.mjs` (walls, niches, flights of steps). The plans of Mar, Matos and Beltrán-Caballero are not openly
    licensed: cite their reading, do not trace them; for the city centre, ask them for permission.
@@ -134,7 +135,7 @@ Plaza, and the table from `#bench`.
    `tools/villages/layout.mjs`; built by `tools/bake/parts/villages.mjs` with `tools/bake/village/`: houses, terraces, ground, things; parameters
    `src/shared/params/rural.js`; views `tools/review/views/villages.json`; RU11 to RU19). Ten more along the valley and on
    the plateau and thirty invented hamlets, with fields, trees and 136 km of paths, are in `data/regions/chinchero/villages/` (`tools/villages/valley.mjs`,
-   views `villages-valley.json`). The roofs are rethought (straw maps, `town/thatch.mjs`, `town/lightRoof.mjs`, `village/houses.mjs`; bench `tools/review/roofs.mjs`) and the optimization pass is done (log 25 December). Left from it: the villages' ground has no simplified levels far off (about 120,000 triangles and 48 draws from 5 km up). Later: villages inside Cusco's tile (Qhataqasapatallaqta, Qotakalli, Wimpillay), the country west of Ollantaytambo. A village builds in the
+   views `villages-valley.json`). The roofs are rethought (straw maps, `town/thatch.mjs`, `town/lightRoof.mjs`, `village/houses.mjs`; bench `tools/review/roofs.mjs`) and the optimization pass is done (log 25 December). The trees and cactuses near by are redone (`tools/bake/vegetation/trees.mjs`, bench `tools/review/trees.mjs`), and the villages' ground and the maize stubble have levels. Later: villages inside Cusco's tile (Qhataqasapatallaqta, Qotakalli, Wimpillay), the country west of Ollantaytambo. A village builds in the
    scene its plan names as `frame`; so far `ollantaytambo`, `urubamba` and `chinchero`: `tools/bake/corridor.mjs` settles those of its own region.
    The valley itself is done: region `chinchero` (CLAUDE.md, Regions), the Inca road Ollantaytambo to Cusco (53 km, `valley-1` to `valley-6`), E flies along it.
 6. Cheaper forest edge; Ollantaytambo's town file in two; terrain v2 for the

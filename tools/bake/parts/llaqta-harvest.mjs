@@ -180,7 +180,9 @@ export function llaqtaHarvest({ llaqta }) {
   console.log(`llaqta-harvest: ${count.stubble} hills of stubble, ${count.stooks} stooks, ${count.plants} hills standing`);
   const common = { article: 'machu-picchu', evidence: 'choice', collide: false, bias: 0.01 };
   return [
-    { name: 'llaqta-stubble', label: 'Maize stubble', ...common, ...near.build(), footprint: 0.03, sky: 1 / 6, group: 'life', tile: 25, step: [0.002, 0.002, 0.002], minor: true },
+    { name: 'llaqta-stubble', label: 'Maize stubble', ...common, ...near.build(), footprint: 0.03, sky: 1 / 6, group: 'life', tile: 25, step: [0.002, 0.002, 0.002], minor: true,
+      // A stub is a few triangles and cannot be made simpler: with distance fewer of them stand.
+      lod: [{ far: 22, keep: 0.6 }, { far: 42, keep: 0.33 }, { far: 65, keep: 0.16 }] },
     { name: 'llaqta-maize', label: 'Maize in stooks and standing', ...common, ...tall.build(), footprint: 0.04, sky: 1 / 6, step: [0.002, 0.002, 0.002],
       // Stems and leaves are thinner than a wall's stones: they may go sooner.
       tile: 20, lod: [{ far: 0, error: 0.002, light: 0.01 }, { far: 18, error: 0.03 }, { far: 70, error: 0.08 }, { far: 180, error: 0.2 }, { far: 650, error: 0.5 }] },

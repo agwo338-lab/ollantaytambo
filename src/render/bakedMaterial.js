@@ -39,11 +39,14 @@ import { ROADS } from '../shared/params/roads.js';
 import { TOWN } from '../shared/params/town.js';
 import { STONE_SIZE, STONE_SLOPE, WARMTH } from './stones.js';
 import { STRAW } from '../shared/params/straw.js';
+import { VEGETATION } from '../shared/params/vegetation.js';
 import { FIT, S_UNIT } from '../shared/masonry.js';
 import { MP_MASONRY } from '../shared/params/sites/machu-picchu/masonry.js';
 import { values } from '../shared/params/schema.js';
 import { stoneMap } from './stoneMap.js';
 import { strawMap } from './strawMap.js';
+import { leafMap } from './leafMap.js';
+import { CROWN_LAYER, CROWN_TILE, LEAF_LAYERS, LEAF_N } from './leaves.js';
 import { STRAW_SIZE, STRAW_SLOPE } from './straws.js';
 
 const { quoin: QUOIN, step: STEP } = values(MP_MASONRY);
@@ -131,7 +134,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
   const b = sunMap?.bounds ?? [0, 0, 1, 1];
   return new THREE.ShaderMaterial({
     // SUN_UV: the part's shadow texture is an atlas addressed per vertex.
-    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5, land: 6 }[surface] ?? 0, ...(ground && (surface === 'land' || ((surface === 'soil' || surface === 'earth') && ground.near)) ? { GROUND: 1 } : {}), ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}), ...(decal ? { DECAL: 1 } : {}) },
+    defines: { SURFACE: { plaster: 1, thatch: 2, earth: 3, soil: 4, stone: 5, land: 6, foliage: 7 }[surface] ?? 0, ...(ground && (surface === 'land' || ((surface === 'soil' || surface === 'earth') && ground.near)) ? { GROUND: 1 } : {}), ...(sunMap && !sunMap.bounds ? { SUN_UV: 1 } : {}), ...(NOISE_HASH ? { NOISE_HASH: 1 } : {}), ...(decal ? { DECAL: 1 } : {}) },
+    // Leaves are seen from both sides, and through the gaps the far side of a crown.
+    side: surface === 'foliage' ? THREE.DoubleSide : THREE.FrontSide,
     uniforms: {
       exposure: { value: exposure },
       toe: { value: toe },
@@ -145,6 +150,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       sunMap: { value: sunMap?.texture ?? NO_SUN_MAP },
       stoneMap: { value: stoneMap },
       ...(surface === 'thatch' ? { strawMap: { value: strawMap } } : {}),
+      ...(surface === 'foliage' ? { leafMap: { value: leafMap } } : {}),
       noiseMap: { value: NOISE_MAP },
       sunBounds: { value: new THREE.Vector4(b[0], b[1], 1 / b[2], 1 / b[3]) },
       sunTexel: { value: sunMap?.texel ?? 0.1 }, // atlas texel size, m
@@ -183,6 +189,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       varying vec4 vWall;        // along the wall, above its foot, to the corners at its start and end (m)
       varying float vFit;        // height of the fitted blocks above the foot (m)
       varying float vNose;       // on stair steps: from the nosing, back or down (m)
+      #elif SURFACE == 7
+      attribute vec4 facing;     // what is drawn here: FRAME in tools/bake/vegetation/trees.mjs
+      varying vec4 vFrame;
       #elif defined(DECAL)
       attribute vec2 facing;     // a draped strip's offset across it over its half width (xz, 0..1; tools/bake/drape.mjs)
       #endif
@@ -215,6 +224,9 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         #endif
         #if SURFACE == 2
         vSlope = slope;
+        #endif
+        #if SURFACE == 7
+        vFrame = facing;
         #endif
         #if SURFACE == 1 || SURFACE == 5
         vFacing = facing.xy;
@@ -279,6 +291,11 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       #endif
       #if SURFACE == 4
       varying vec4 vCover;
+      #endif
+      #if SURFACE == 7
+      uniform vec4 siteFrame;
+      varying vec4 vFrame;
+      uniform highp sampler2DArray leafMap;
       #endif
       #if SURFACE == 2
       varying vec4 vSlope;
@@ -1365,6 +1382,56 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
         return mix(body * (0.65 + 0.7 * mix(0.5, n, near)), vec3(0.52, 0.55, 0.55), foam);
       }
       #endif
+      #if SURFACE == 7
+      // Trees, shrubs and cacti (tools/bake/vegetation/trees.mjs; the maps ./leaves.js).
+      vec3 dried(vec3 c, float dry) { return c * mix(vec3(1.0), vec3(1.55, 1.2, 0.66), min(1.0, 2.0 * dry)); }
+      vec3 foliage(vec3 albedo) {
+        int kind = int(vFrame.w * 3.0 + 0.5);
+        float dist = length(vRel);
+        vec3 p = vRel + (cameraPosition - floor(vWorld / 14.4) * 14.4 - vec3(siteFrame.x, 0.0, siteFrame.y)); // (14.4 m: whole tiles of the crown's picture)
+        // Read ahead of every branch: the derivatives need uniform control flow.
+        vec2 uv = clamp(vFrame.xy, 0.002, 0.998), dx = dFdx(vFrame.xy), dy = dFdy(vFrame.xy);
+        vec3 gx = dFdx(vRel), gy = dFdy(vRel);
+        float px = max(length(gx), length(gy));
+        if (kind == 3) {
+          float layer = floor(vFrame.z * ${LEAF_LAYERS}.0);
+          vec4 t = textureGrad(leafMap, vec3(uv, layer), dx, dy);
+          // Smaller pictures cover less: their edge is taken lower. Towards the end of their reach the sprays thin out.
+          float lod = 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)) * ${(LEAF_N * LEAF_N).toFixed(1)}, 1.0));
+          float cut = mix(mix(0.5, 0.2, clamp(lod / 4.0, 0.0, 1.0)), 1.0, smoothstep(${(VEGETATION.leaf.seen.value * 0.6).toFixed(1)}, ${VEGETATION.leaf.seen.value.toFixed(1)}, dist));
+          if (t.a <= cut) discard;
+          vec3 c = albedo * 2.0 * t.r * (0.62 + 0.5 * t.b);
+          if (layer > 5.5) return c;
+          return t.g > 0.8 ? vec3(0.2, 0.062, 0.05) * 2.0 * t.r : dried(c, t.g);
+        }
+        vec3 n = normalize(vFrame.xyz * 2.0 - 1.0), a = abs(n);
+        vec2 q = a.y > a.x && a.y > a.z ? p.xz : a.x > a.z ? p.zy : p.xy, qx = a.y > a.x && a.y > a.z ? gx.xz : a.x > a.z ? gx.zy : gx.xy, qy = a.y > a.x && a.y > a.z ? gy.xz : a.x > a.z ? gy.zy : gy.xy;
+        if (kind == 1) {
+          const float K = ${(1 / CROWN_TILE).toFixed(5)};
+          vec4 t = textureGrad(leafMap, vec3(q * K, ${CROWN_LAYER}.0), qx * K, qy * K);
+          // The clump's edge, seen side on, is cut out where its leaves lie deepest.
+          float facing = abs(dot(n, vRel / dist)), near = 1.0 - smoothstep(0.03, 0.12, px);
+          if (near > 0.0 && t.b < near * (0.42 + 0.55 * smoothstep(0.75, 0.15, facing))) discard;
+          // Within the sprays it stands in their shade.
+          return dried(albedo * 2.0 * t.r * mix(1.0, 0.62, 1.0 - smoothstep(${(VEGETATION.leaf.seen.value * 0.6).toFixed(1)}, ${VEGETATION.leaf.seen.value.toFixed(1)}, dist)), t.g);
+        }
+        if (kind == 2) {
+          // The skin: waxy, scarred, paler on the ribs' crests, where the cushions sit.
+          float fine = 1.0 - smoothstep(0.003, 0.015, px), y = vFrame.y * 8.0, m = vnoise(vec2(vFrame.x * 2.0 + p.x * 3.0, y * 7.0));
+          vec3 c = albedo * mix(1.0, 0.82 + 0.36 * m, 1.0 - smoothstep(0.05, 0.2, px));
+          vec2 d = vec2((1.0 - vFrame.x) * 0.07, (fract(y / 0.029) - 0.5) * 0.029);
+          return mix(c, vec3(0.2, 0.17, 0.12), 0.8 * fine * (1.0 - smoothstep(0.004, 0.008, length(d))));
+        }
+        // Bark: long ridges up the stem, cracked across, lichen in patches.
+        float fine = 1.0 - smoothstep(0.004, 0.02, px), mid = 1.0 - smoothstep(0.02, 0.09, px);
+        vec2 s = q * vec2(34.0, 5.0);
+        s.x += 1.6 * vnoise(q * vec2(6.0, 4.0));
+        float ridge = abs(2.0 * vnoise(s) - 1.0), crack = vnoise(q * vec2(20.0, 31.0) + 7.0);
+        float k = 1.0 + mid * (0.75 * (ridge - 0.42)) - fine * 0.35 * smoothstep(0.62, 0.8, crack) * (1.0 - ridge);
+        vec3 c = albedo * max(0.25, k);
+        return mix(c, vec3(0.16, 0.17, 0.13), 0.55 * mid * smoothstep(0.62, 0.78, vnoise(q * 3.1 + 11.0)) * smoothstep(0.35, 0.6, vnoise(q * 23.0)));
+      }
+      #endif
       void main() {
         int w = textureSize(featureColors, 0).x;
         vec4 entry = texelFetch(featureColors, ivec2(vFeature % w, vFeature / w), 0);
@@ -1477,6 +1544,8 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           if (k > 0.45) tilt += (vIrradiance.a + tilt) * (landSeen(vRel) - 1.0) * smoothstep(0.45, 0.72, k);
         }
         #endif
+        #elif SURFACE == 7
+        albedo = foliage(albedo);
         #elif SURFACE > 0
         #if SURFACE == 5
         if (pattern == 18) {

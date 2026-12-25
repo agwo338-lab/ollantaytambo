@@ -1124,6 +1124,8 @@ surface reflectances in red, green and blue.
 | Polylepis foliage albedo | (0.04, 0.048, 0.032) | Modelling choice | Dark, small leaves. |
 | Scrub foliage albedo | (0.046, 0.054, 0.032) | Modelling choice | Olive; near the Sentinel-2 shrub-class median (0.045, 0.044, 0.032). |
 | Columnar cactus albedo | (0.058, 0.076, 0.058) | Modelling choice | Glaucous green. |
+| Columnar cactus, corky foot | (0.105, 0.088, 0.066) | Modelling choice | The oldest part of the stem turns woody and grey-brown (recollection). |
+| Columnar cactus spines | (0.2, 0.155, 0.1) | Modelling choice | Straw-coloured to brown, paler when dry (recollection). |
 | Bark albedo (willow, molle, kiswar, chachacomo) | (0.07, 0.056, 0.045) | Modelling choice | Grey-brown, fissured. |
 | Alder bark albedo | (0.105, 0.098, 0.088) | Modelling choice | Alder bark is smooth and grey (recollection); lighter than the fissured barks. |
 | Polylepis bark albedo | (0.12, 0.06, 0.042) | Modelling choice | Dark red bark (floraWiki: Polylepis). |
@@ -1154,8 +1156,25 @@ surface reflectances in red, green and blue.
 | Polylepis stems from the base | (2, 4) count | Modelling choice | Twisted, leaning stems with dark red peeling bark; the small leaves cluster at the twig tips (floraWiki), so the crown is tufted and open, with the stems showing between the tufts. |
 | Scrub height | 1.3 m | Modelling choice | Low thorn and olive scrub on the slopes (research notes, recollection). |
 | Scrub width | 2.2 m | Modelling choice | Two to four low, uneven mounds rather than one dome. |
-| Columnar cactus height | (1.5, 3.5) m | Modelling choice | Columnar cacti of the dry valley sides (genus not identified in the sources read); a ribbed stem with up to three arms that leave it low and curve upwards (recollection). |
+| Columnar cactus height | (1.6, 4.2) m | Modelling choice | Columnar cacti of the dry valley sides, drawn after the tree-like Trichocereus cuzcoensis of the Cusco valleys, which grows to 5 or 6 m (recollection; the sources read do not name the genus). |
+| Columnar cactus stem thickness | 0.26 m | Modelling choice | Recollection. |
+| Columnar cactus ribs | (7, 8) count | Modelling choice | Recollection of Trichocereus cuzcoensis: seven or eight low, rounded ribs. |
+| Depth of the grooves between the ribs, of the stem's radius | 0.3 | Modelling choice |  |
+| Columnar cactus arms | (1, 5) count | Modelling choice | They leave the stem low, curve out and stand up beside it like a candelabrum (recollection). |
+| Reach of the spines about a rib | 0.11 m | Modelling choice | Cushions of about a dozen spines, the longest 5 to 8 cm (recollection). |
+| Share of a spray's light that comes through its leaves from behind | 0.28 | Modelling choice | A green leaf passes on about as much as it reflects, a tenth to a fifth of the light, more in the yellow-green (general botanical recollection); the share also stands for light scattered between the leaves. |
+| Distance within which sprays of leaves stand on the crowns' clumps | 72 m | Modelling choice | A leaf of 8 cm is about a pixel there; over the last third the sprays thin out, so that none is seen to go. |
+| Willow sprays: map, size, number a clump, droop | (0, 0.72, 7, 0.6) | Modelling choice | Narrow leaves 6 to 13 cm long along slender twigs (recollection of Salix humboldtiana). |
+| Alder sprays: map, size, number a clump, droop | (1, 0.62, 6, 0.1) | Modelling choice | Ovate, toothed leaves 8 to 15 cm long (recollection of Alnus acuminata). |
+| Molle sprays: map, size, number a clump, droop | (2, 0.72, 7, 0.75) | Modelling choice | Pinnate leaves 10 to 25 cm long of many linear leaflets, hanging; clusters of pink fruit (recollection of Schinus molle). |
+| Kiswar sprays: map, size, number a clump, droop | (3, 0.44, 7, 0) | Modelling choice | Small, stiff lance-shaped leaves in opposite pairs, dark above and felted below (recollection of Buddleja). |
+| Chachacomo sprays: map, size, number a clump, droop | (3, 0.5, 6, 0) | Modelling choice | Leaves of much the same size and stance as the kiswar's: one map serves both. |
+| Polylepis sprays: map, size, number a clump, droop | (4, 0.44, 7, 0) | Modelling choice | Leaves of three small leaflets crowded at the twig ends (floraWiki: Polylepis; sizes from recollection). |
+| Scrub sprays: map, size, number a clump, droop | (5, 0.42, 6, -0.3) | Modelling choice | Fine upright twigs with small leaves, as of tola and muña (recollection). |
+| Cactus spines: map, size, number, droop | (6, 0.5, 0, 0) | Modelling choice | Strips along the ribs; see the reach of the spines. |
 | Distance from the town centre within which trees take their full form | 350 m | Modelling choice | Most views are from the town. At 350 m a pixel spans about 0.7 m (1280×720, 70° field of view), so the small clumps that break a near crown's outline no longer show; beyond, each clump is drawn whole and secondary limbs are left out. |
+| Distance from a village's house or a walked work within which plants take their full form | 60 m | Modelling choice | Where people walk; beyond the leaves' own distance the full form adds nothing. |
+| Distance from an Inca road within which plants take their full form | 25 m | Modelling choice | As by the houses, but the plants beside a road are seen in passing. |
 | Distance beyond which trees are drawn as silhouettes only | 900 m | Modelling choice | A 10 m tree is under 6 pixels tall there; a few large clumps on the trunk keep its proportions. |
 
 ## Sky

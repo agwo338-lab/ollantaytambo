@@ -17,7 +17,7 @@ import { waterParts } from '../parts/water.mjs';
 import { pumatallisParts } from '../parts/pumatallis.mjs';
 import { storehouseParts } from '../parts/storehouses.mjs';
 import { lifePart } from '../parts/life.mjs';
-import { vegetationPart } from '../parts/vegetation.mjs';
+import { vegetationParts } from '../parts/vegetation.mjs';
 import { villageParts } from '../parts/villages.mjs';
 import { loadVillages, toLine, villageClear } from '../village/plan.mjs';
 
@@ -96,11 +96,12 @@ export function siteParts({ LOD, only = null }) {
     // The stubble is near detail, with the life layer.
     ...pumatallis.parts.map((p) => (p.group === 'life' ? { ...p, lod: LOD.life } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
     ...storehouses.parts.map((p) => ({ tile: 50, ...p, group: 'town', lod: LOD.town })),
-    ...settled.flatMap((s) => s.parts).map((p) => (p.group === 'terrain' ? { ...p, lod: LOD.ground } : { tile: 50, ...p, group: 'town', lod: LOD.town })),
+    ...settled.flatMap((s) => s.parts).map((p) => (p.group === 'terrain' ? { ...p, lod: LOD.ground } : { tile: 50, ...p, group: 'town', lod: p.thin ? null : p.trees ? LOD.vegetation : LOD.town })),
     ...roads.parts,
     ...riverParts(urubamba, { groundAt: ((far) => (x, z) => (x > NEAR.x0 && x < NEAR.x1 && z > NEAR.z0 && z < NEAR.z1 ? drawn(x, z) : far(x, z)))(meshed(drawn, t.meta.originX, t.meta.originZ, t.meta.spacing / CUT)), albedoAt: (x, z) => t.albedoAt(x, z, t.meta.spacing / CUT, true), keepOut: (x, z, r) => roads.spans.some((f) => f.points.some((p) => Math.hypot(p.x - x, p.z - z) < 5 + r)) }).map((p) => ({ tile: 200, group: 'roads', lod: LOD.town, ...p })),
     ...roadStrip(roads.lines, urubamba.lift),
-    { ...vegetationPart(), group: 'vegetation', block: { size: 2000, far: 2000, error: 1.5 }, lod: LOD.vegetation },
+    ...vegetationParts({ block: { size: 2000, far: 2000, error: 1.5 }, lod: LOD.vegetation, road: (x, z) => Math.min(...roadLines.map((l) => toLine(l, x, z))),
+      houses: (x, z) => Math.min(...villages.flatMap((v) => [...(v.houses ?? []), ...(v.buildings ?? [])]).map((h) => { const c = h.at ?? h.c; return Math.hypot(c[0] - x, c[1] - z); })) }),
     ...(life ? [{ ...life, group: 'life', lod: LOD.life }] : []),
   ];
   return { parts, spawn: town.spawn, ground: terrainImages() };

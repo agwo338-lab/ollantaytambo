@@ -34,7 +34,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import { bakeDir, IS_REGION, MOMENTS, regionBox, SITE, SITE_IDS, TERRAIN_V2 } from '../src/shared/config.js';
 import { jdFromJulianCalendar, sunAtApparentSolarTime } from '../src/shared/sun.js';
 import { inputHash } from './bake/cache.mjs';
-import { linearToSrgb, packRGBE, writeScene } from './bake/export.mjs';
+import { linearToSrgb, packRGBE, writeScene, joinBlocks } from './bake/export.mjs';
 import { farOf, farParts } from './bake/far.mjs';
 import { encodeGreyPng } from './bake/png.mjs';
 import { EMPTY, shadowField } from './bake/shadowfield.mjs';
@@ -159,6 +159,10 @@ const t0 = Date.now();
 //   of vertex index[i] of the named part (the corridor's skirts), or with
 //   `weight` the sum of three vertices' light, index[3i..3i+2] weighted by
 //   weight[3i..3i+2] (a strip draped on that part's triangles, bake/drape.mjs).
+// - join, patch: export (joinBlocks, bake/export.mjs).
+// - thin: drawn but never traced against nor in the cells (the sprays of
+//   leaves near by, whose light is copied from the clumps beneath: copyLight).
+// - frame: Float32 × 4 per vertex, 0..1, for surface `foliage` (vegetation/trees.mjs).
 // - points: vertices without triangles (the light images of terrain v2,
 //   tools/bake/terrain2/): traced for sky and bounce only (their sun comes
 //   from a shadow texture), never traced against, not in the cells; their
@@ -488,7 +492,7 @@ async function bakeMoment(MOMENT) {
   };
   const albedoKey = digest((h) => { for (const p of parts) h.update(bytes(p.albedo)); });
   const cacheStart = Date.now();
-  const cells = cellTable(parts.filter((p) => !p.decal && !p.points));
+  const cells = cellTable(parts.filter((p) => !p.decal && !p.points && !p.thin));
   const texOf = parts.map((_, pi) => textures.findIndex((t) => t.pi === pi));
   const rawSize = (t) => t.width * t.height * t.k * t.k;
 
@@ -742,7 +746,7 @@ async function bakeMoment(MOMENT) {
 
   let tracedSamples = samples;
   if (work.v > 0 || work.t > 0 || texJobs.some((t) => !t.atlasTodo || t.atlasTodo.length)) {
-    const solid = parts.filter((p) => !p.decal && !p.points);
+    const solid = parts.filter((p) => !p.decal && !p.points && !p.thin);
     const merged = mergeGeometries(solid.map((p) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', p.geometry.attributes.position);
@@ -986,6 +990,8 @@ async function bakeMoment(MOMENT) {
         // away, would jump by metres from one triangle to the next.
         ...(p.surface === 'stone' || p.surface === 'plaster' ? { _FACING: facingAttribute(p, vertexFeatures[pi]) } : {}),
         // A draped strip: each vertex's offset across it (drape.mjs), for widening far off.
+        // Plants: what the shader draws at each vertex (vegetation/trees.mjs, FRAME).
+        ...(p.frame ? { _FACING: Uint8Array.from(p.frame, (v) => Math.round(255 * Math.min(1, Math.max(0, v)))) } : {}),
         ...(p.decal && p.across ? { _FACING: Uint16Array.from(p.across, (v) => u16(v * 0.5 + 0.5)) } : {}),
         // Soil: steepness, gully floors, hollows and bare rock (terrain.mjs,
         // groundCover), which the pattern's cover follows.
@@ -1012,7 +1018,8 @@ async function bakeMoment(MOMENT) {
       const { _SUNUV, ...attributes } = w.attributes;
       return [{ ...w, only: group.name, sunMap: null, attributes: { ...attributes, COLOR_0: packAlbedo(p.albedo, { a: new Float32Array(irradiance[pi].a.length) }), _IRRADIANCE: packIrradiance({ rgb }) } }];
     });
-    lone.push(...alone);
+    const joins = Map.groupBy(alone, (w) => w.join ?? w);
+    lone.push(...[...joins].map(([key, list]) => (typeof key === 'string' ? joinBlocks(list) : key)));
     const stats = await writeScene(`baked/${file}`, written, { moment: MOMENT.id, group: group.name });
     const size = statSync(`baked/${file}`).size;
     console.log(`Wrote baked/${file}: ${(size / 1e6).toFixed(1)} MB, ${stats.tiles} tiles, ${stats.triangles} triangles`

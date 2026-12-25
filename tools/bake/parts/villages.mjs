@@ -15,9 +15,11 @@ import { corners, settle, wearOf } from '../village/plan.mjs';
 import { byTheDoor, canal, stook, flights } from '../village/things.mjs';
 import { random } from './approaches.mjs';
 import { stopParts } from './stops.mjs';
-import { buildPlants } from './vegetation.mjs';
+import { buildPlants, plantParts } from './vegetation.mjs';
 import { collector } from './temple.mjs';
 
+// The levels a village's ground is drawn at from afar, its open and its worked part in one (bake/export.mjs, joinBlocks): from 1.5 km a pixel is 3 m.
+const FAR_GROUND = { far: 1500, error: 0.8, lod: [{ far: 3500, error: 2 }, { far: 7000, error: 4.5 }, { far: 14000, error: 10 }] };
 const R = values(RURAL), LC = values(LANDCOVER).albedo, EARTH = values(TOWN).albedo.earth, STALK = values(PUMATALLIS).cover.stalk, STRAW = [0.235, 0.185, 0.1], WATER = [0.03, 0.035, 0.03];
 const seedOf = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h | 0; };
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -105,7 +107,7 @@ export function villageParts(plan, host) {
         });
       }));
     }
-    const ground = { ...common, collide: 'ground', footprint: 0.5, bias: 0.05, sky: 0.5, smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, group: 'terrain', tile: 250, block: host.block };
+    const ground = { ...common, collide: 'ground', footprint: 0.5, bias: 0.05, sky: 0.5, smooth: { radius: 1.2, cos: 0.97, offset: 0.12 }, group: 'terrain', tile: 250, block: { ...host.block, ...FAR_GROUND }, join: `village-${plan.id}-ground${n || ''}`, patch };
     const name = `village-${plan.id}-ground${n || ''}`, D = soil.build(), W = works.build();
     parts.push({ name, label: plan.name, ...ground, evidence: 'measured', geometry: D.geometry, albedo: D.albedo, cover: D.cover, surface: 'soil', sunTexture: { texel: 0.4, k: 2 } });
     if (W.geometry) parts.push({ name: `${name}-worked`, label: `Yards, paths and fields of ${plan.name}`, ...ground, geometry: W.geometry, albedo: W.albedo, features: { keys, ids: W.ids }, surface: 'earth', sunTexture: { texel: 0.4, k: 2, up: 0.75 } });
@@ -178,9 +180,8 @@ export function villageParts(plan, host) {
 
   // --- Trees by the houses ---------------------------------------------------------------------------------------------
   if (plan.trees?.length) {
-    const b = buildPlants(plan.trees.map((t) => ({ x: t.at[0], y: G.heightAt(...t.at) - 0.1, z: t.at[1], species: t.species, scale: t.scale, seed: seedOf(`${plan.id}|${t.at}`) })), () => 2), g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.nor), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(b.idx), 1));
-    parts.push({ name: `village-${plan.id}-trees`, label: `Trees at ${plan.name}`, ...common, evidence: 'choice', article: 'ground-cover-model', geometry: g, albedo: new Float32Array(b.col), collide: false, footprint: 0.4, bias: 0.05, sky: 1 / 3, minor: true, trees: true });
+    const b = buildPlants(plan.trees.map((t) => ({ x: t.at[0], y: G.heightAt(...t.at) - 0.1, z: t.at[1], species: t.species, scale: t.scale, seed: seedOf(`${plan.id}|${t.at}`) })), () => 2);
+    for (const p of plantParts(b, `village-${plan.id}-trees`, { label: `Trees at ${plan.name}`, ...common, evidence: 'choice', article: 'ground-cover-model' })) parts.push(p.thin ? p : { ...p, minor: true, trees: true });
   }
 
   const W = walls.build(), N = things.build(), Q = water.build(), T = thatch.build();

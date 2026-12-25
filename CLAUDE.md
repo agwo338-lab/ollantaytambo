@@ -102,7 +102,9 @@ layout.
   (`town-ground`, …, drawn later: from 3 km). The viewer (`placeTiles`) draws it in place of the cell's tiles from
   its distance on, and while they are not loaded. Cells share their border
   vertices, which no level moves. Terrain tiles join into blocks far off by the
-  same mechanism (`block` on a part, `tools/bake/export.mjs`). Judge both by
+  same mechanism (`block` on a part, `tools/bake/export.mjs`); parts that make one surface between them (a village's open
+  and worked ground: `join`, `patch`) have one block together, so that only the patch's sides are held (`joinBlocks`). A level
+  with `keep` leaves out things whole (stubble, whose stalks cannot be made simpler). Judge both by
   `tools/review/views/altitude.json`.
 
 ## Architecture
@@ -368,6 +370,10 @@ layout.
   tangled), over which the shader lays the courses, tufts and cords; roofs are built by `tools/bake/town/thatch.mjs`
   (form by age: `town/roofLook.mjs`) and, cheaply, `tools/bake/village/houses.mjs` and `tools/bake/town/lightRoof.mjs` (Cusco's streets). `tools/review/roofs.mjs` draws every
   kind of roof with the viewer's material in seconds, without a bake: judge a change to thatch there first.
+  Trees, scrub and cactuses outside terrain v2 (`tools/bake/vegetation/trees.mjs`, surface `foliage`) are clumps that carry the traced light, and,
+  within 72 m, sprays of leaves standing on them: cards of a part of their own (`thin`: neither traced nor casting shade, lit by `copyLight` from
+  the clump), cut by eight leaf maps (`src/render/leaves.js`, one array texture drawn in a worker at start) and thinned out before they are dropped.
+  `tools/review/trees.mjs` draws every species without a bake.
   The other surface patterns are computed in the shader. A pattern finer than
   about 10 cm takes its coordinates from `fineAt` (kilometres from the origin 32 bits do not
   carry them), and its fading size from `groundPixel` on level ground.

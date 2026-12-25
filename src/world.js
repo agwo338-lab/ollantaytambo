@@ -22,6 +22,7 @@ import { createHorizon } from './render/horizon.js';
 import { createBakedMaterial, featureColorTexture, PATTERNS } from './render/bakedMaterial.js';
 import { loadStones, stonesPending } from './render/stoneMap.js';
 import { loadStraws, strawsPending } from './render/strawMap.js';
+import { leavesPending, loadLeaves } from './render/leafMap.js';
 import { loadGroundImages } from './render/groundImages.js';
 import { landPending, loadLandscape } from './render/landscape.js';
 import { redTexture } from './render/redMaps.js';
@@ -80,7 +81,7 @@ function releaseArray() { this.array = null; }
 // site's shader programs exist before it is reached (src/render/programs.js).
 // One missing here is compiled when its group arrives.
 const VARIANTS = [['land', null, false, true], ['earth', 'top'], ['earth', 'top', false, true], ['soil', 'top'], ['soil'], ['soil', 'top', false, true], ['soil', null, false, true], [null, 'top'], [null], [null, null, true],
-  ['stone', 'uv'], ['stone'], ['plaster', 'uv'], ['thatch', 'uv'], ['thatch']];
+  ['stone', 'uv'], ['stone'], ['plaster', 'uv'], ['thatch', 'uv'], ['thatch'], ['foliage']];
 /** Lets go of the main thread when a slice of `ms` is over: `const p = pause(); if (p) await p`. */
 function slices(ms) {
   let from = performance.now();
@@ -141,6 +142,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
     // Scenes with masonry need the stone maps.
     if (table.some((e) => ['terrace', 'house', 'fitted', 'road'].includes(e.pattern))) loadStones(() => { if (world) world.changed = true; });
     loadStraws(() => { if (world) world.changed = true; });
+    loadLeaves(() => { if (world) world.changed = true; });
     // The near region and the tile in the drawn frame (a site's), for streaming and the active site.
     const box = (b) => b && { x0: frame.x + frame.scaleX * b.x0, x1: frame.x + frame.scaleX * b.x1, z0: frame.z + b.z0, z1: frame.z + b.z1 };
     records.set(id, {
@@ -262,7 +264,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
         const centre = s.center.clone().applyMatrix4(o.matrixWorld);
         o.geometry.computeBoundingBox();
         bounds.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-        tiles.set(id, (t = { levels: [], water: part === 'river-water', bytes: 0, centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: CULL_PART[part] ?? CULL_DISTANCE[group] ?? Infinity,
+        tiles.set(id, (t = { levels: [], water: part === 'river-water', bytes: 0, centre, radius: s.radius * o.matrixWorld.getMaxScaleOnAxis(), cull: o.userData.until ?? CULL_PART[part] ?? CULL_DISTANCE[group] ?? Infinity,
           box: { x0: bounds.min.x, x1: bounds.max.x, z0: bounds.min.z, z1: bounds.max.z, top: bounds.max.y, foot: bounds.min.y } }));
         entry.tiles.push(id);
         const { cell, stands } = o.userData;
@@ -592,7 +594,7 @@ export async function createWorld({ scene, loader, buildBVH, wanted, prepare = n
      * seen its position).
      */
     busy() {
-      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (strawsPending() ? 1 : 0) + (landPending() ? 1 : 0) + (beyond?.loading ? 1 : 0);
+      let n = queue.length + world.pending.length + world.trees + (stonesPending() ? 1 : 0) + (strawsPending() ? 1 : 0) + (leavesPending() ? 1 : 0) + (landPending() ? 1 : 0) + (beyond?.loading ? 1 : 0);
       for (const rec of records.values()) {
         for (const e of rec.groups.values()) if (e.state === 'loading') n++;
         n += (rec.terrain2?.stats().pending ?? 0) + (rec.vegetation?.stats().pending ?? 0);

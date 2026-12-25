@@ -20,6 +20,8 @@ export const VEGETATION = {
     polylepis: rgb('Polylepis foliage albedo', [0.040, 0.048, 0.032], 'Dark, small leaves.'),
     shrub: rgb('Scrub foliage albedo', [0.046, 0.054, 0.032], 'Olive; near the Sentinel-2 shrub-class median (0.045, 0.044, 0.032).'),
     cactus: rgb('Columnar cactus albedo', [0.058, 0.076, 0.058], 'Glaucous green.'),
+    cactusFoot: rgb('Columnar cactus, corky foot', [0.105, 0.088, 0.066], 'The oldest part of the stem turns woody and grey-brown (recollection).'),
+    spine: rgb('Columnar cactus spines', [0.2, 0.155, 0.1], 'Straw-coloured to brown, paler when dry (recollection).'),
   },
   bark: {
     default: rgb('Bark albedo (willow, molle, kiswar, chachacomo)', [0.070, 0.056, 0.045], 'Grey-brown, fissured.'),
@@ -69,11 +71,33 @@ export const VEGETATION = {
       width: c('Scrub width', 2.2, 'm', 'Two to four low, uneven mounds rather than one dome.'),
     },
     cactus: {
-      height: c('Columnar cactus height', [1.5, 3.5], 'm', 'Columnar cacti of the dry valley sides (genus not identified in the sources read); a ribbed stem with up to three arms that leave it low and curve upwards (recollection).'),
+      height: c('Columnar cactus height', [1.6, 4.2], 'm', 'Columnar cacti of the dry valley sides, drawn after the tree-like Trichocereus cuzcoensis of the Cusco valleys, which grows to 5 or 6 m (recollection; the sources read do not name the genus).'),
+      girth: c('Columnar cactus stem thickness', 0.26, 'm', 'Recollection.'),
+      ribs: c('Columnar cactus ribs', [7, 8], 'count', 'Recollection of Trichocereus cuzcoensis: seven or eight low, rounded ribs.'),
+      groove: c('Depth of the grooves between the ribs, of the stem\'s radius', 0.3, '', ''),
+      arms: c('Columnar cactus arms', [1, 5], 'count', 'They leave the stem low, curve out and stand up beside it like a candelabrum (recollection).'),
+      spine: c('Reach of the spines about a rib', 0.11, 'm', 'Cushions of about a dozen spines, the longest 5 to 8 cm (recollection).'),
+    },
+  },
+  leaf: {
+    through: c('Share of a spray\'s light that comes through its leaves from behind', 0.28, '', 'A green leaf passes on about as much as it reflects, a tenth to a fifth of the light, more in the yellow-green (general botanical recollection); the share also stands for light scattered between the leaves.'),
+    seen: c('Distance within which sprays of leaves stand on the crowns\' clumps', 72, 'm', 'A leaf of 8 cm is about a pixel there; over the last third the sprays thin out, so that none is seen to go.'),
+    // Each spray: [layer of the leaf maps, size (m), sprays a clump, droop].
+    spray: {
+      willow: c('Willow sprays: map, size, number a clump, droop', [0, 0.72, 7, 0.6], '', 'Narrow leaves 6 to 13 cm long along slender twigs (recollection of Salix humboldtiana).'),
+      alder: c('Alder sprays: map, size, number a clump, droop', [1, 0.62, 6, 0.1], '', 'Ovate, toothed leaves 8 to 15 cm long (recollection of Alnus acuminata).'),
+      molle: c('Molle sprays: map, size, number a clump, droop', [2, 0.72, 7, 0.75], '', 'Pinnate leaves 10 to 25 cm long of many linear leaflets, hanging; clusters of pink fruit (recollection of Schinus molle).'),
+      kiswar: c('Kiswar sprays: map, size, number a clump, droop', [3, 0.44, 7, 0], '', 'Small, stiff lance-shaped leaves in opposite pairs, dark above and felted below (recollection of Buddleja).'),
+      chachacomo: c('Chachacomo sprays: map, size, number a clump, droop', [3, 0.5, 6, 0], '', 'Leaves of much the same size and stance as the kiswar\'s: one map serves both.'),
+      polylepis: c('Polylepis sprays: map, size, number a clump, droop', [4, 0.44, 7, 0], '', 'Leaves of three small leaflets crowded at the twig ends (floraWiki: Polylepis; sizes from recollection).'),
+      shrub: c('Scrub sprays: map, size, number a clump, droop', [5, 0.42, 6, -0.3], '', 'Fine upright twigs with small leaves, as of tola and muña (recollection).'),
+      cactus: c('Cactus spines: map, size, number, droop', [6, 0.5, 0, 0], '', 'Strips along the ribs; see the reach of the spines.'),
     },
   },
   detail: {
     near: c('Distance from the town centre within which trees take their full form', 350, 'm', 'Most views are from the town. At 350 m a pixel spans about 0.7 m (1280×720, 70° field of view), so the small clumps that break a near crown\'s outline no longer show; beyond, each clump is drawn whole and secondary limbs are left out.'),
+    house: c('Distance from a village\'s house or a walked work within which plants take their full form', 60, 'm', 'Where people walk; beyond the leaves\' own distance the full form adds nothing.'),
+    road: c('Distance from an Inca road within which plants take their full form', 25, 'm', 'As by the houses, but the plants beside a road are seen in passing.'),
     far: c('Distance beyond which trees are drawn as silhouettes only', 900, 'm', 'A 10 m tree is under 6 pixels tall there; a few large clumps on the trunk keep its proportions.'),
   },
 };
