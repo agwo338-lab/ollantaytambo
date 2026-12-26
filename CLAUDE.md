@@ -54,7 +54,8 @@ layout.
   receiver's sun ray against the changed occluders, so a change to the
   corridor's heightmap retraces only the few thousand points it shades (an
   occluder with at most 20,000 changed cells, such as terrain v2's ground
-  after a local edit, is swept cell by cell like any part). The viewer
+  after a local edit, is swept cell by cell like any part;
+  changes wider than 500 m are tested one by one). The viewer
   (`src/world.js`) loads the corridor, every member's terrain and its far
   shapes (below) at the start, streams a member's other groups within 2.2 km
   of what they hold, height over it counted (one

@@ -19,6 +19,10 @@
 export const CELL = 4; // m
 export const CELLS_VERSION = 2; // bump when the cell table's layout or hashing changes
 const REACH_MAX = 30; // m
+// Changes over more ground than this (triangles kilometres long: the plain
+// ground under a region's members) are tested one by one, not indexed by cell:
+// a few dozen of them filled 4 GB and stopped a bake.
+const WIDE = 500; // m
 
 const mix = (h, v) => {
   h = Math.imul(h ^ v, 0x9e3779b1);
@@ -95,7 +99,8 @@ export function unpackCells(buf) {
  * Cells whose geometry (and, with `albedo`, whose albedo) differs between two
  * tables, each with its part's id and the union of its old and new height
  * range and extent: [{ part, cx, cz, y0, y1, ext, cell }]; `sizes` maps the
- * ids of parts with coarser cells to their size (m). A change marked
+ * ids of parts with coarser cells to their size (m). A change of albedo alone
+ * is marked `skyOnly`. A change marked
  * `sunOnly` (by the caller) alters only the sun of what it shades; one
  * marked `skyOnly` only the sky and bounce within its reach (the caller
  * tests its shadows another way).
@@ -103,20 +108,21 @@ export function unpackCells(buf) {
 export function diffCells(old, cur, { albedo = false, sizes = new Map() } = {}) {
   const out = [];
   let i = 0, j = 0;
-  const push = (k, ra, rb) => {
+  const push = (k, ra, rb, tint = false) => {
     const cell = k % PART, part = Math.floor(k / PART);
     const cx = Math.floor(cell / 65536) - 32768, cz = (cell % 65536) - 32768;
     const y0 = Math.min(ra?.[0] ?? Infinity, rb?.[0] ?? Infinity), y1 = Math.max(ra?.[1] ?? -Infinity, rb?.[1] ?? -Infinity);
-    out.push({ part, cx, cz, y0, y1, ext: Math.max(ra?.[2] ?? 0, rb?.[2] ?? 0), cell: sizes.get(part) ?? CELL });
+    out.push({ part, cx, cz, y0, y1, ext: Math.max(ra?.[2] ?? 0, rb?.[2] ?? 0), cell: sizes.get(part) ?? CELL, ...(tint ? { skyOnly: true } : {}) });
   };
   const r = (t, n) => t.ranges.subarray(n * 3, n * 3 + 3);
   while (i < old.keys.length || j < cur.keys.length) {
     const a = i < old.keys.length ? old.keys[i] : Infinity, b = j < cur.keys.length ? cur.keys[j] : Infinity;
     if (a < b) { push(a, r(old, i), null); i++; continue; }
     if (b < a) { push(b, null, r(cur, j)); j++; continue; }
-    const same = old.hashes[i * 3] === cur.hashes[j * 3] && old.hashes[i * 3 + 1] === cur.hashes[j * 3 + 1]
-      && (!albedo || old.hashes[i * 3 + 2] === cur.hashes[j * 3 + 2]);
+    const same = old.hashes[i * 3] === cur.hashes[j * 3] && old.hashes[i * 3 + 1] === cur.hashes[j * 3 + 1];
     if (!same) push(a, r(old, i), r(cur, j));
+    // A new colour alone changes the light it throws back, never a shadow.
+    else if (albedo && old.hashes[i * 3 + 2] !== cur.hashes[j * 3 + 2]) push(a, r(old, i), r(cur, j), true);
     i++; j++;
   }
   return out;
@@ -178,8 +184,9 @@ export function dirtyTester(dirty, S, { floor = 0, rMax = 2, lowest = null } = {
   const add = (index, i, x0, x1, z0, z1) => {
     for (let cz = Math.floor(z0 / CELL); cz <= Math.floor(z1 / CELL); cz++) for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) put(index, i, cx, cz);
   };
-  const near = new Map(), shade = new Map();
+  const near = new Map(), shade = new Map(), wide = [], NONE = [];
   boxes.forEach((b, i) => {
+    if (Math.max(b.x1 - b.x0, b.z1 - b.z0) > WIDE) { wide.push(i); return; }
     const g = Math.max(0, b.reach) + rMax;
     add(near, i, b.x0 - g, b.x1 + g, b.z0 - g, b.z1 + g);
     if (rise <= 0 || b.skyOnly) return;
@@ -213,13 +220,13 @@ export function dirtyTester(dirty, S, { floor = 0, rMax = 2, lowest = null } = {
     if (!boxes.length) return false;
     const k = keyOf(Math.floor(x / CELL), Math.floor(z / CELL));
     // Sky and bounce: within a change's reach.
-    for (const i of near.get(k) ?? []) {
+    for (const list of [near.get(k) ?? NONE, wide]) for (const i of list) {
       if (gap(boxes[i], x, z, y0, y1) <= boxes[i].reach + r) return true;
     }
     if (rise <= 0) return false;
     // Sun: the ray towards the sun passes a change.
-    for (const i of shade.get(k) ?? []) {
-      if (sunHits(boxes[i], x, z, y0, y1, r)) return true;
+    for (const list of [shade.get(k) ?? NONE, wide]) for (const i of list) {
+      if (!boxes[i].skyOnly && sunHits(boxes[i], x, z, y0, y1, r)) return true;
     }
     return false;
   }

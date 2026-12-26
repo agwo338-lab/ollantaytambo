@@ -8,6 +8,7 @@
 // only the sites that have it).
 
 import { spawnSync } from 'node:child_process';
+import { totalmem } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { bakesV2, REGION_IDS, SITE_IDS, SITES } from '../src/shared/config.js';
 
@@ -18,7 +19,9 @@ const targets = ids.filter((id) => terrain !== 'v2' || SITES[id]?.terrain2).map(
 const bake = fileURLToPath(new URL('./bake.mjs', import.meta.url));
 for (const { id, v2 } of targets) {
   if (targets.length > 1) console.log(`\n== ${id}${v2 ? ' (terrain v2)' : ''} ==`);
-  const r = spawnSync(process.execPath, [bake, ...process.argv.slice(2)], {
+  // Node stops at about 4 GB by default, which the valley's bake (chinchero) reaches; three quarters of the machine's memory, 12 GB at most.
+  const heap = Math.min(12288, Math.round((totalmem() / 2 ** 20) * 0.75));
+  const r = spawnSync(process.execPath, [`--max-old-space-size=${heap}`, bake, ...process.argv.slice(2)], {
     stdio: 'inherit', env: { ...process.env, BAKE_SITE: id, BAKE_TERRAIN: v2 ? 'v2' : '' },
   });
   if (r.status !== 0) process.exit(r.status ?? 1);
