@@ -25,6 +25,7 @@ import { place } from '../town/shapes.mjs';
 import { Collector, SCENE_FRAME } from './town.mjs';
 import { collector } from './temple.mjs';
 import { buildPlaza, thingsPart, CENTRE, inCentre, PLAZA, plazaGround } from './cusco-plaza.mjs';
+import { cuscoLife } from './cusco-life.mjs';
 import { loadTerrain, NEAR } from './terrain.mjs';
 
 /** The streets to Qorikancha (plan/streets.json) and the rest of the centre (plan/centre.json) as one plan. */
@@ -386,6 +387,7 @@ export function streetParts({ other = () => false } = {}) {
   }
 
   buildPlaza({ stone, floor, paved, water, steps, near: (x, z) => street(x, z).y, hill, things });
+  const life = cuscoLife({ blocks: BLOCKS, street }); things.push(...life.plaza);
 
   // --- The ground round the works ---
   const design = (x, z) => {
@@ -427,6 +429,7 @@ export function streetParts({ other = () => false } = {}) {
     { name: 'centre-roofs', label: 'Thatched roofs of Cusco', ...common, ...thatch2, lock: sharedByTiles(thatch2.geometry, 100), ...ROOF, tile: 100, sky: 0.35, sunTexture: { texel: 0.35, k: 3 }, atlas: { texel: 0.25, central: true } },
     { name: 'plaza-things', label: 'For the harvest feast on the plaza', ...common, ...thingsPart(things), collide: 'solid', footprint: 0.05, bias: 0.01, surface: 'plain', sky: 0.4, lod: [{ far: 30, error: 0.008 }, { far: 90, error: 0.03 }, { far: 260, error: 0.08 }] },
     { name: 'streets-timber', label: 'Roof frames of Cusco', ...common, ...col('timber'), collide: false, footprint: 0.05, bias: 0.01, sky: 0.25 },
+    ...life.parts,
   ].filter((p) => p.geometry);
   for (const { geometry } of parts) { const nn = geometry.attributes.normal.array; for (let i = 0; i < nn.length; i += 3) if (!Number.isFinite(nn[i] + nn[i + 1] + nn[i + 2])) { nn[i] = 0; nn[i + 1] = 1; nn[i + 2] = 0; } }
   return { holes, parts };

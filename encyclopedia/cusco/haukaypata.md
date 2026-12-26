@@ -28,6 +28,20 @@ be an idol. A small basin had been made round it, drained by pipes underground. 
 round hut of woven mats was put over it.[^pizarro] A stepped platform with a stair, an *ushnu*, also stood in the square. Its exact
 place and its size are unknown.[^mar]
 
+## The dead kings
+
+The bodies of the dead kings were brought out to the square every day in 1533, by Pedro Pizarro's account, and seated in a row
+in order of age. A fire of dry wood, cut to one length, burned before each of them, and the food set before them was burned in it. Large
+jars of gold, silver or clay were filled with maize beer for them.[^pizarro]
+
+## The market
+
+According to Juan de Betanzos, Pachacuti set up a market in the city's square, *Cuxipata Cato*, and anyone who took goods by
+force was flogged on the spot.[^betanzos] Garcilaso speaks of three fairs a month, and later of a daily market.[^garcilaso-market]
+In Cobo's time, in the seventeenth century, women laid out fruit, maize, salt, coca and peppers in small heaps in a row on the ground, and were
+paid in maize.[^cobo-market] Darrell La Lone has described the Inca economy as one without markets, in which
+the state supplied goods on command.[^lalone]
+
 ## Buildings
 
 - **Qasana**, on the north-west side, had the largest hall in the city. Garcilaso, who saw it, writes that
@@ -51,7 +65,8 @@ harvest.[^cobo]
 The outline of the plaza follows the streets and squares of today, and its levels come from a 30 m elevation model. The ground is shown
 as sand with two rows of flags along the buildings. A deck of slabs covers the Saphi between the two halves.
 The place, size and tiers of the ushnu, the place and form of the round stone, and the jars and baskets set out for the harvest feast are
-conjecture. The halls of Qasana and Kiswarkancha have the estimated sizes; their doors and roofs are inferred.
+conjecture. So are the size and place of the market in Kusipata and the cloths under its goods. Ten places of dead kings stand in a row before the great
+hall, each with a mat, a fire, cut wood and jars; the bodies are not shown. The halls of Qasana and Kiswarkancha have the estimated sizes; their doors and roofs are inferred.
 
 North and east of the plaza the blocks follow today's street lines, many of which run along Inca walls. The
 houses in them are laid out round courts by rule. They stand for the houses of the royal kin groups, of which no plan
@@ -66,3 +81,7 @@ survives.
 [^cieza]: Cieza de León, Pedro de (1553). *Crónica del Perú*, part 1. Seville.
 [^pizarro]: Pizarro, Pedro (1571). *Relación del descubrimiento y conquista de los reinos del Perú*, quoted in Mar et al. 2021, p. 98.
 [^cobo]: Cobo, Bernabé (1653). *Historia del Nuevo Mundo*, book XIII, chapter 27.
+[^betanzos]: Betanzos, Juan de (1551). *Suma y narración de los Incas*, part 1, chapter 21.
+[^garcilaso-market]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon, book VI, chapter 35.
+[^cobo-market]: Cobo, Bernabé (1653). *Historia del Nuevo Mundo*, on trade among the Indians.
+[^lalone]: La Lone, Darrell E. (1982). "The Inca as a Nonmarket Economy: Supply on Command versus Supply and Demand". In J. E. Ericson and T. K. Earle (eds.), *Contexts for Prehistoric Exchange*. New York: Academic Press, pp. 291–316.

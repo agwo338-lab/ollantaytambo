@@ -49,6 +49,20 @@ smaller stones with bulging faces, numerous entrances, and serpents in relief on
 door.[^squier] A great hall stood on the square, on the site of the Jesuit church.[^mar] Garcilaso gives the palace to Huayna Capac;
 Pedro Sarmiento de Gamboa says that Huascar built it after his accession in the 1520s.[^mar][^garcilaso]
 
+## Work and stores
+
+The streets were kept clean. Cieza de León writes that at certain times of the year people from the provinces cleaned the streets
+and districts of the city.[^cieza] Tribute came in by the load, and Pedro Pizarro lists what filled the storehouses:
+cloth, food, coca, feathers, metal bars, sacks and rope.[^pizarro]
+
+May was the month of the maize harvest. The maize was carried from the fields to the houses,[^cobo] and there it was heaped,
+cleaned and shelled, and the seed was set apart. Greens and herbs were dried in the same month.[^poma]
+
+The women of the Aqllawasi spun, wove and made maize beer.[^garcilaso] Fine cloth was woven on upright frames of
+four poles leant against a wall, plain cloth on a loom staked to the ground.[^cobo] Houses had no hinged doors. A hurdle of
+canes was set in the opening, with stones against it when nobody was at home.[^cobo] No plan of the city's workshops is known, and the places
+where its dyers, metalworkers and feather workers sat have not been identified.
+
 ## In the model
 
 The lines of the streets and the corners of the blocks follow OpenStreetMap, which records the walls standing today to one or
@@ -59,6 +73,9 @@ The nine kanchas of Kusikancha follow the excavated grid. The arrangement of kan
 of the halls are inferred. Amarukancha is shown with its hall and without the round
 tower that stood before it, whose size is not recorded. The serpents are not shown.
 
+The things in the courts are placed by rule: looms, yarn and brewing jars in the Aqllawasi, loads and jars in the rulers' enclosures, and maize,
+firewood and household goods elsewhere. Which court holds what is conjecture.
+
 ## References
 
 [^mar]: Mar, Ricardo, Ramiro Matos and J. Alejandro Beltrán-Caballero (2021). *Arquitectura y urbanismo del Cusco inka*. Braga: UMinho Editora, pp. 99–121. https://doi.org/10.21814/uminho.ed.41
@@ -66,3 +83,7 @@ tower that stood before it, whose size is not recorded. The serpents are not sho
 [^betanzos]: Betanzos, Juan de (1551). *Suma y narración de los Incas*, part 1, chapter 21.
 [^garcilaso]: Garcilaso de la Vega, Inca (1609). *Comentarios reales de los Incas*. Lisbon, book IV, chapter 1, and book VII, chapters 9–10.
 [^squier]: Squier, Ephraim George (1877). *Peru: Incidents of Travel and Exploration in the Land of the Incas*. New York: Harper, pp. 444–448. https://archive.org/details/peruincidentsoft00squi
+[^cieza]: Cieza de León, Pedro de (1553). *Crónica del Perú*, part 1. Seville, chapter 93.
+[^pizarro]: Pizarro, Pedro (1571). *Relación del descubrimiento y conquista de los reinos del Perú*.
+[^cobo]: Cobo, Bernabé (1653). *Historia del Nuevo Mundo*, book XIII, chapter 27 (harvest), and book XIV, chapters 3 (doors) and 11 (looms).
+[^poma]: Guaman Poma de Ayala, Felipe (1615). *El primer nueva corónica y buen gobierno*, p. 1143.

@@ -56,7 +56,7 @@ export function siteParts({ LOD, only = null }) {
         block: p.name === 'terrain-near' ? LAND : { size: 4000, far: 3000, error: 2.5, lod: [{ far: 7000, error: 5 }, { far: 16000, error: 12 }], own: true } })),
       ...saqsa.parts.map((p) => ({ tile: 50, lod: LOD.town, ...p, group: 'town' })),
       ...qori.parts.map((p) => ({ tile: 50, lod: LOD.town, ...p, group: 'town' })),
-      ...streets.parts.map((p) => ({ tile: 50, lod: LOD.town, ...p, group: 'town' })),
+      ...streets.parts.map((p) => ({ tile: 50, lod: p.group === 'life' ? LOD.life : p.trees ? LOD.vegetation : LOD.town, group: 'town', ...p })),
       ...settled.map((p) => ({ tile: 100, ...p, lod: p.collide === 'ground' && p.join ? LOD.ground : p.thin ? null : p.trees ? LOD.vegetation : LOD.town })),
       // (Larger tiles than elsewhere: seen from over the city a hundred short ones cost a draw each and hold hardly a triangle.)
       ...roads.parts.map((p) => ({ ...p, tile: 300 })),

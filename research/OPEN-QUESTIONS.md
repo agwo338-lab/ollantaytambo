@@ -554,6 +554,16 @@ history), **dropped**.
 | CU57 | How far down the valley the rivers were walled, and their width and depth there | outskirts build (log 2026-12-25) | modelled | To the meeting of the three rivers; 2 to 5.5 m wide |
 | CU58 | Size and shape of the plots of the valley floor, and what stood on them in May | outskirts build (log 2026-12-25) | modelled | Strips by rule; shares of stubble, fallow and dug ground are a choice |
 | CU59 | Wimpillay in the Inca period: extent, date, houses | common-people-of-the-valley-and-cusco | open | The site is only a name on the map here |
+| CU60 | Where in Kusipata the market stood, how large it was, and whether daily or every ninth day in 1520 | daily-life-in-the-streets | modelled | 114 pitches in eight rows in the square; size and place are a choice |
+| CU61 | Were goods laid on cloths or on the bare ground before 1532? | daily-life-in-the-streets | modelled | On cloths; no Inca-period statement found |
+| CU62 | Haukaypata's surface: Sancho's small stones against Polo's sand | daily-life-in-the-streets | modelled | Sand, with flags along the buildings (Mar et al.) |
+| CU63 | Which festival things (white llama, sunturpaucar) stood in the plaza on 20 May 1520? | daily-life-in-the-streets | open | None shown |
+| CU64 | Were the dead kings brought out daily in 1520 as in 1533, and where did their row stand? | daily-life-in-the-streets | modelled | Ten places with mat, fire, cut wood and jars before the great hall; the bodies are left out |
+| CU65 | Finds from Kusikancha, Limaqpampa and the centre that show workshops or activity areas | daily-life-in-the-streets | open | The excavation reports were not found |
+| CU66 | Where in the city feathers, metal and dyes were worked | daily-life-in-the-streets | open | Not shown; dyed yarn hangs in the Aqllawasi's courts as a choice |
+| CU67 | Form of the mat hut put over the plaza's stone at night, and of the stone | daily-life-in-the-streets | open | The hut is off by day and not shown |
+| CU68 | Sancho's count of dried birds in a store (100 or 100,000) | daily-life-in-the-streets | open | Check the Italian text |
+| CU69 | Qotakalli's workshops: publication with plans and dates | daily-life-in-the-streets | open | Known from a news report only |
 
 ## Roads
 

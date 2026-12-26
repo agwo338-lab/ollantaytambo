@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Kits</title><style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+// Things of daily life alone, as the bake's builders make them, lit by sun and sky without shadows (tools/review/kits.mjs).
+import * as THREE from 'three';
+import * as trade from '/tools/bake/life/trade.mjs';
+import * as tasks from '/tools/bake/life/tasks.mjs';
+import * as objects from '/tools/bake/life/objects.mjs';
+const all = { ...objects, ...tasks, ...trade };
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.shadowMap.enabled = true; document.body.append(renderer.domElement);
+const random = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/** list: [[name, ...arguments after the generator], …], drawn in `cols` columns of cells `cell` metres wide. */
+window.draw = (list, cols = 4, cell = 3.2, seed = 3) => {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0.45, 0.58, 0.78); scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x8a7350, 1.6));
+  const sun = new THREE.DirectionalLight(0xfff0d8, 4.2); sun.position.set(12, 14, 13); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, far: 60 }); scene.add(sun);
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }), rows = Math.ceil(list.length / cols), out = [];
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: new THREE.Color(0.24, 0.17, 0.11) })); ground.receiveShadow = true; scene.add(ground);
+  list.forEach(([name, ...a], i) => { const made = all[name](random(seed + i * 17), ...a), g = made.parts ?? made; let n = 0; for (const q of g) { n += (q.index?.count ?? q.attributes.position.count) / 3; const o = new THREE.Mesh(q, m); o.position.set((i % cols - (cols - 1) / 2) * cell, 0, (Math.floor(i / cols) - (rows - 1) / 2) * cell); o.castShadow = o.receiveShadow = true; scene.add(o); } out.push(`${name} ${n}`); });
+  const w = (cols * cell) / 2, cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100), d = Math.max(w / Math.tan((19 * Math.PI) / 180) / (innerWidth / innerHeight), (rows * cell * 0.42) / Math.tan((19 * Math.PI) / 180)); cam.position.set(0, d * 0.55, d * 0.95); cam.lookAt(0, 0.4, 0); renderer.render(scene, cam); return out;
+};
+window.ready = true;
+</script>

@@ -1018,6 +1018,23 @@ surface reflectances in red, green and blue.
 | Baskets of maize beside the platform | 26 | Modelling choice |  |
 | Albedo of the terraces' cut maize fields over the Saphi | (0.2, 0.155, 0.1) | Modelling choice |  |
 
+## Signs of daily life: Cusco
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Share of house doors with something set down beside them | 0.55 | Modelling choice | Firewood, dried dung, jars, a broom, a grinding stone, sacks, or the cane hurdle that closed the house at night (Cobo, Bk. 14 ch. 3). |
+| Way kept free from a court's gate to each of its doors: half its width | 0.85 m | Modelling choice |  |
+| Ground of a court to each piece of work set out in it | 34 m² | Modelling choice | At least three pieces, at most eleven. |
+| Share of household courts with maize heaped, shelled or drying | 0.7 | Inferred[^guamanPoma1615] | In May the maize was heaped, cleaned and shelled, and the seed set apart (p. 1143); brought from the fields to the houses (Cobo, Bk. 13). The share is a choice. |
+| Share of courts with a shrub or small tree | 0.22 | Modelling choice |  |
+| Tufts of grass at the foot of a court's walls | (2, 7) count | Modelling choice |  |
+| Market in Kusipata: rows, pitches in a row | (8, 19) count | Modelling choice | Pachacuti set up a market in the square, "Cuxipata Cato" (Betanzos, Pt. 1 ch. XXI); its size is not known, and modern scholars doubt that markets mattered much in the Inca heartland. |
+| Market in Kusipata: from pitch to pitch, from row to row | (2.5, 4.3) m | Modelling choice |  |
+| Share of pitches in use | 0.82 | Modelling choice |  |
+| Places of the dead kings in Haukaypata | 10 count | Inferred[^pizarro1571] | The dead were brought out each day and seated in a row by age, before each a fire of dry wood cut to one length and large jars of maize beer (ch. 15, seen in 1533). Ten rulers were counted before Huayna Capac, who was alive in 1520. |
+| Places of the dead kings: from one to the next | 4.2 m | Modelling choice |  |
+| Loads or jars set down by a gate: share of the gates | 0.45 | Modelling choice | The streets were kept clean by labourers from the provinces (Cieza, ch. XCIII), so nothing else lies in them. |
+
 ## Inca roads
 
 | Parameter | Value | Basis | Notes |

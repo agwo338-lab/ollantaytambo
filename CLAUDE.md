@@ -243,7 +243,7 @@ layout.
   `llaqta/ashlar.mjs`, its gold the surface pattern `metal`), the streets and
   blocks from Intipampa to the plaza from traced lines (`plan/streets.json`, `parts/cusco-streets.mjs`: houses round courts by rule, coursed
   walls by `coursed-wall.mjs` with the surface pattern `coursed`), the rest of the centre with its walled rivers by the same builder from `plan/centre.json`
-  (written by `tools/cusco/centre.py`, not by hand; its blocks are `light`: cheaper houses), the double plaza by `parts/cusco-plaza.mjs`. The eleven districts round it, three villages at the edge and the
+  (written by `tools/cusco/centre.py`, not by hand; its blocks are `light`: cheaper houses), the double plaza by `parts/cusco-plaza.mjs`. What stands in the courts, the market and before the great hall is `parts/cusco-life.mjs` (group `life`; kits `tools/bake/life/trade.mjs`, seen without a bake by `tools/review/kits.mjs`). The eleven districts round it, three villages at the edge and the
   rivers below the city are village plans (`data/regions/chinchero/villages/cusco-*.json`, `frame: "cusco"`, each a file of its own `town-cusco-<name>.glb`), written by
   `tools/cusco/outskirts.mjs` (never by hand; the rules it shares with `valley.mjs` are in `tools/villages/rules.mjs` and `ways.mjs`); the modern city's roofs are taken off the
   elevation model and the plots painted into the land by `tools/bake/cusco-ground.mjs`. Its modules must not import Machu Picchu's (`cache.mjs` leaves other sites' files out of the hash).
