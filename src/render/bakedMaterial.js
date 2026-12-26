@@ -530,7 +530,7 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
       vec3 thatch(vec3 albedo, vec2 q, vec2 xz, float wear, float course, vec3 T, vec3 B, out float tilt) {
         float px = length(fwidth(q)), near = 1.0 - smoothstep(0.1, 0.3, px);
         // The courses' edges waver by a hand and are frayed by the straws' ends.
-        float m = course + (0.18 + 0.14 * wear) * (vnoise(xz * 1.6 + 3.0) - 0.5) * 2.0, k = m;
+        float m = course + ((0.08 + 0.08 * wear) * (vnoise(xz * 1.6 + 3.0) - 0.5) + 0.26 * (vnoise(xz * 0.45 + 61.0) - 0.5)) * 2.0, k = m;
         if (px < 0.05) k += (vnoise(vec2(q.x * 9.0, q.y * 0.7)) * 0.10 + vnoise(vec2(q.x * 34.0, q.y * 1.3)) * 0.09 + vnoise(vec2(q.x * 120.0, q.y * 2.0)) * 0.10 - 0.145) * (1.0 - smoothstep(0.015, 0.05, px));
         float row = floor(k), f = k - row;
         // A new roof is dressed to one even face: its courses hardly show.
@@ -554,13 +554,31 @@ export function createBakedMaterial({ exposure, toe = 0.03, irradianceScale, sun
           g += vec2(dot(d, T.xz), dot(d, B.xz)) + fine * 0.02 * w.yz * vec2(13.0, 6.0);
           c *= 1.0 + near * (mix(0.2, 0.42, laid) * (a.x - 0.5) + 0.36 * (b.x - 0.5)) + fine * 0.5 * (w.x - 0.5);
           // Drawn in under the cord, more here than there: the straw below comes out from under the course above.
-          float held = step(0.55, course) * smoothstep(0.25, 0.75, vnoise(xz * 0.8 + row * 5.3)) * near * mix(0.15, 1.0, laid);
+          float held = step(0.55, course) * smoothstep(0.25, 0.75, vnoise(xz * 0.8 + row * 5.3)) * near * mix(0.15, 1.0, laid) * mix(1.0, 0.45, smoothstep(0.02, 0.14, px));
           float under = smoothstep(0.72, 1.0, f), over = 1.0 - smoothstep(0.0, 0.22, f);
           c *= 1.0 - held * mix(0.2, 0.42, wear) * (under - 0.14) + held * 0.08 * over;
           g.y += held * mix(0.12, 0.45, wear) * (under - 0.6 * over);
         }
         // Run-off: a hand to a forearm wide, a metre or two long. Patches weathered longest are greyer.
         c *= 1.0 + mix(0.06, 0.16, wear) * (vnoise(q * vec2(2.6, 0.5) + 17.0) - 0.5) * (1.0 - smoothstep(0.15, 0.4, px));
+        // What still tells from the air (it fades where a pixel takes in a metre or two): rain has drawn the
+        // colour down in streaks, some straw lies bleached and some rotting, the eaves stay damp, moss holds on old slopes turned
+        // from the sun, and a course here and there has been mended with new straw.
+        float wide = 1.0 - smoothstep(0.7, 1.9, px);
+        if (wide > 0.0) {
+          float s1 = vnoise(vec2(q.x * 1.1, q.y * 0.14) + 31.0) - 0.5, s2 = (vnoise(vec2(q.x * 3.1, q.y * 0.32) + 7.0) - 0.5) * (1.0 - smoothstep(0.2, 0.6, px));
+          float p1 = vnoise(xz * 0.28 + 5.0) - 0.5, p2 = vnoise(xz * 0.83 + 43.0) - 0.5;
+          c *= 1.0 + wide * (mix(${f3(STRAW.weather.value[0][0])}, ${f3(STRAW.weather.value[1][0])}, wear) * (s1 + 0.7 * s2) + mix(${f3(STRAW.weather.value[0][1])}, ${f3(STRAW.weather.value[1][1])}, wear) * (p1 + 0.7 * p2)
+            - 0.16 * smoothstep(0.52, 0.6, course) * (1.0 - smoothstep(0.7, 2.4, course)));
+          if (wear > 0.35) {
+            float moss = wide * wear * smoothstep(0.14, 0.5, p1 * 0.6 + p2 - 0.22 * B.z / max(0.2, length(B.xz)));
+            c *= mix(vec3(1.0), vec3(${STRAW.moss.value.map(f3).join(', ')}), moss);
+            vec2 bay = vec2(q.x / 2.3, course * 0.5); bay.x += 0.5 * mod(floor(bay.y), 2.0);
+            vec2 lot = hash2(floor(bay) + 17.0), in_ = 0.5 - abs(fract(bay) - 0.5);
+            float mended = step(1.0 - ${f3(STRAW.mended.value)} * smoothstep(0.35, 0.8, wear), lot.x) * smoothstep(0.0, 0.12 + px * 0.4, in_.x + 0.1 * p2) * smoothstep(0.0, 0.1 + px * 0.4, in_.y);
+            c = mix(c, c * vec3(1.36, 1.22, 1.03), 0.8 * wide * mended * (1.0 - moss));
+          }
+        }
         float age = wear * smoothstep(0.55, 0.8, vnoise(xz * 0.6 + 11.0) + 0.35 * vnoise(xz * 2.3 + 2.0) - 0.15);
         float l = dot(c, vec3(0.3, 0.5, 0.2));
         c = mix(c, vec3(l) * vec3(0.95, 0.97, 1.0) * 0.88, 0.45 * age) * (1.0 + 0.04 * age);

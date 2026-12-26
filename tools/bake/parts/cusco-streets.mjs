@@ -230,9 +230,9 @@ export function streetParts({ other = () => false } = {}) {
     const flip = cross(e, f) < 0, o = flip ? F.at(long ? s0 : s1, long ? t1 : t0) : p0; // the frame's z to the right of its x, as rotateY turns it
     const pl = { theta: Math.atan2(-e[1], e[0]), x: o[0], z: o[1] }, seed = Math.floor(rnd(`${id}|roof`) * 1e6), age = rnd(`${id}|age`), new_ = age < 0.45 ? 0.12 * age : age < 0.8 ? 0.4 + 0.2 * rnd(`${id}|b`) : 0.8 + 0.2 * rnd(`${id}|b`);
     const hue = new_ < 0.5 ? THATCH[0].map((v, k) => lerp(v, THATCH[1][k], new_ * 2)) : THATCH[1].map((v, k) => lerp(v, THATCH[2][k], new_ * 2 - 1));
-    const shape = { length: len, span, eave, pitch: pitch * RAD };
+    const shape = { length: len, span, eave, pitch: pitch * RAD * (0.95 + 0.1 * rnd(`${id}|pitch`)) }; // no two were raised quite alike
     const own = E('roof', 'Thatched roof', 'inferred', 'sancho1534', 'The houses of the city were thatched; pitch and form are a choice', { kind: 'roof' });
-    roofs.add('roofs', SCENE_FRAME, lightRoof({ ...shape, wear: 1 - new_, seed: seed % 997, grain: light ? 1.8 : 1 }).map((q) => { const r = place(q, pl); if (light) r.userData = { ...r.userData, maxEdge: 9 }; return r; }), hue, y, own);
+    roofs.add('roofs', SCENE_FRAME, lightRoof({ ...shape, wear: 1 - new_, seed: seed % 997, grain: light ? 1.8 : 1 }).map((q) => { const r = place(q, pl); if (light) r.userData = { ...r.userData, maxEdge: 9 }; return r; }), scale3(hue, tone(`${id}|straw`, 0.09)), y, own);
     if (!light) roofs.add('timber', SCENE_FRAME, lightFrame(shape).map((q) => place(q, pl)), TIMBER[0], y, own);
     count.houses++;
   };
@@ -411,7 +411,8 @@ export function streetParts({ other = () => false } = {}) {
   const common = { article: 'streets-of-cusco', evidence: 'inferred' }, col = (k) => roofs.build(k), thatch = roofs.build('roofs'), C = SETS.centre, thatch2 = C.roofs.build('roofs'), mesh = (M) => { const { features, ...r } = M.part(); return { ...r, features }; };
   const stoneLod = [{ far: 0, error: 0.004, light: 0.04 }, { far: 60, error: 0.03 }, { far: 220, error: 0.12 }, { far: 700, error: 0.45 }];
   const WALL = { surface: 'stone', collide: 'solid', footprint: 0.5, bias: 0.02, sky: 0.5, smooth: { radius: 1.8, vertical: 0.4 }, skyFootprint: 0.4, lod: stoneLod }, CLAY = { surface: 'plaster', collide: 'solid', footprint: 0.5, bias: 0.02, sky: 0.5, smooth: { radius: 1.8, vertical: 0.4 }, lod: stoneLod };
-  const ROOF = { tile: 50, surface: 'thatch', collide: 'solid', footprint: 1.25, bias: 0.02, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 },
+  // (The rays start 9 cm off the straw: the caps' and lumps' own few centimetres would throw hairs of shadow where the sun grazes a slope.)
+  const ROOF = { tile: 50, surface: 'thatch', collide: 'solid', footprint: 1.25, bias: 0.09, smooth: { radius: 1.6, cos: 0.85, offset: 0.3 },
     lod: [{ far: 0, error: 0.002, light: 0.01 }, { far: 16, error: 0.012, light: 0.03 }, { far: 45, error: 0.03 }, { far: 180, error: 0.1 }, { far: 650, error: 0.2 }] };
   // Tiles: what is flat or has few triangles goes in larger ones, or a view over the city takes a thousand draws.
   const parts = [

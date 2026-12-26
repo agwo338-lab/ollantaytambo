@@ -70,9 +70,18 @@ for (const [x, k, c] of [[36, 0.1, OLD], [50, 0.95, NEW]]) {
   for (const g of lightRoof({ length: 11, span: 6, eave: 3, pitch: 0.79, wear: 1 - k, seed: 7 })) add(g, c, null, [x, H, 12], thatch);
   console.log('light hip', k, 'triangles', triangles - n0); box(x, x + 11, 0, 3, 12, 18, [0, H, 0]);
 }
-{ const g = new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2).toNonIndexed(); g.userData.smooth = false; add(g, [0.16, 0.12, 0.07], null, [0, H, 0]); }
+// A block of Cusco from the air: courts of four, every age.
+if (Q.get('block') !== '0') for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) for (const [dx, dz, L, W, t] of [[0, 0, 17, 6, 0], [0, 22, 17, 6, 0], [6, 7, 14, 5.5, 1], [23, 7, 14, 5.5, 1]]) {
+  const x = 100 + i * 32 + dx, z = -60 + j * 32 + dz, a = rand(), k = a < 0.45 ? 0.12 * a : a < 0.8 ? 0.4 + 0.2 * rand() : 0.8 + 0.2 * rand(), c = k < 0.5 ? OLD.map((v, q) => v + (MID[q] - v) * k * 2) : MID.map((v, q) => v + (NEW[q] - v) * (k - 0.5) * 2), turn = t ? new THREE.Matrix4().makeRotationY(-Math.PI / 2) : null;
+  for (const g of lightRoof({ length: L, span: W, eave: 3, pitch: 0.79, wear: 1 - k, seed: Math.floor(rand() * 997), grain: j === 2 ? 1.8 : 1 })) {
+    if (turn) { g.applyMatrix4(turn); const s = g.attributes.slope; for (let q = 0; q < s.count; q++) { const u = s.getX(q), v = s.getY(q); s.setXY(q, -v, u); } }
+    add(g, c, null, [x, H, z], thatch);
+  }
+  box(...(t ? [-W, 0, 0, 3, 0, L] : [0, L, 0, 3, 0, W]), [x, H, z]);
+}
+{ const g = new THREE.PlaneGeometry(700, 700).rotateX(-Math.PI / 2).toNonIndexed(); g.userData.smooth = false; add(g, [0.16, 0.12, 0.07], null, [0, H, 0]); }
 
-const camera = new THREE.PerspectiveCamera(50, size[0] / size[1], 0.05, 500);
+const camera = new THREE.PerspectiveCamera(50, size[0] / size[1], 0.1, 1500);
 window.view = (from, look, fov) => { camera.position.set(from[0], H + from[1], from[2]); camera.fov = fov ?? 50; camera.updateProjectionMatrix(); camera.lookAt(look[0], H + look[1], look[2]); renderer.render(scene, camera); };
 window.view([10, 6, 30], [15, 3, 0]);
 loadStraws(() => { window.ready = true; });

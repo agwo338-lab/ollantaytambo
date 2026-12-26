@@ -372,7 +372,7 @@ layout.
   place of the facing. Stair steps (pattern `steps`) carry their own frame
   there (`stepCoords`: along the step, from the nosing, to the inner corner).
   Thatch takes its straws the same way from two straw maps (`src/render/straws.js`: new and combed, old and
-  tangled), over which the shader lays the courses, tufts and cords; roofs are built by `tools/bake/town/thatch.mjs`
+  tangled), over which the shader lays the courses, tufts and cords, and from the air what the weather did (`straw.js`: `weather`, `moss`, `mended`); roofs are built by `tools/bake/town/thatch.mjs`
   (form by age: `town/roofLook.mjs`) and, cheaply, `tools/bake/village/houses.mjs` and `tools/bake/town/lightRoof.mjs` (Cusco's streets). `tools/review/roofs.mjs` draws every
   kind of roof with the viewer's material in seconds, without a bake: judge a change to thatch there first.
   Trees, scrub and cactuses outside terrain v2 (`tools/bake/vegetation/trees.mjs`, surface `foliage`) are clumps that carry the traced light, and,

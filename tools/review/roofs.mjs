@@ -23,6 +23,10 @@ const VIEWS = {
   city: [[48.5, 6.2, 32], [48.5, 3.6, 15], 55],
   'city-eave': [[45.5, 2.2, 21.6], [43.5, 3.4, 17], 55],
   straw: [[4.5, 5.2, 5.4], [4.7, 4.5, 4.4], 45],
+  'air-20': [[150, 22, 40], [142, 0, 4], 60],
+  'air-45': [[170, 45, 70], [146, 0, -10], 60],
+  'air-90': [[190, 90, 110], [150, 0, -20], 60],
+  'air-200': [[230, 200, 240], [150, 0, -20], 40],
 };
 mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

@@ -22,4 +22,8 @@ export const STRAW = {
   tone: p('Spread of brightness from straw to straw', [0.3, 0.26], '', 'choice', PHOTOS, 'Bleached ends beside grey and rotten ones.'),
   lean: p('How far the bundles fan out below the cord that holds them', [0.08, 0.42], 'm/m', 'choice', PHOTOS, 'On the aged roof the straw spreads in fans from under each cord, 10–25° either way.'),
   tuft: p('Tufts: width, and how far they stand proud', [[0.34, 0.02], [0.46, 0.05]], 'm', 'choice', PHOTOS, 'Mottling 0.3–0.5 m across on the reconstructed roof, mounds of 0.5–0.8 m on the aged one; the largest are in the roof\'s own shape (TOWN.roof.moundAmplitude).'),
+  // [new; old]: strength of the streaks down the slope, of the bleached and rotten patches
+  weather: p('Weathering seen from afar: strength of the streaks down the slope, of the bleached and dark patches', [[0.22, 0.2], [0.42, 0.4]], '', 'inferred', PHOTOS, 'The aged roof at Ollantaytambo is stained darker in its hollows; streaks and patches are drawn a metre to several across, so that a roof does not turn into one flat colour from the air.'),
+  moss: p('Mosses and lichens on old thatch turned from the sun: share of the straw\'s light left', [0.76, 0.755, 0.68], '', 'choice', null, 'Small plants grow on the aged roof at Ollantaytambo; kept faint and brownish, the valley being dry for half the year.'),
+  mended: p('Share of an old roof mended with newer straw, in strips two courses deep', 0.1, '', 'choice', null, 'Chapels in the region are rethatched every five to ten years, with patching between.'),
 };
