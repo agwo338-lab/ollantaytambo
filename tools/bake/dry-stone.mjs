@@ -20,7 +20,7 @@ export function placed(g, at, u, n, y) {
 
 /**
  * @param stones a collector (./parts/temple.mjs)
- * @param look { colour, tone: [darkest, brightest], joint, swell }
+ * @param look { colour, tone: [darkest, brightest], joint, swell, name: (a stone of ./megalith.mjs) => a key of its own, or null }
  */
 export function mason(stones, look) {
   let count = 0;
@@ -30,7 +30,7 @@ export function mason(stones, look) {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(s.nor, 3));
     g.setIndex(s.idx);
     const t = lerp(look.tone[0], look.tone[1], s.tone), warm = ((s.tone * 7.3) % 1) - 0.5;
-    stones.add(g, [col[0] * t * (1 + 0.05 * warm), col[1] * t, col[2] * t * (1 - 0.07 * warm)], key); count++;
+    stones.add(g, [col[0] * t * (1 + 0.05 * warm), col[1] * t, col[2] * t * (1 - 0.07 * warm)], look.name?.(s) ?? key); count++;
   } };
   /** A free-standing length: its two faces and its top. `all`: [{ p, foot, held, head?, jamb? }]. */
   const wall = (id, all, { thick, lean, courses, grade, breast, bury, back, key, topKey = key, colour, ...rest }) => {
@@ -47,7 +47,7 @@ export function mason(stones, look) {
     const B = C.filter((c) => !c.jamb), bp = B.map((c) => c.p), top = B.map((c) => c.head ?? c.held + breast);
     if (B.length < 2) return;
     lay(wallTop({ id, points: bp, foot: B.map((c) => c.foot - bury), head: top, lean, thick }), topKey, colour);
-    if (back) lay(megaliths({ id: `${id}|back`, points: inward(bp, thick).reverse(), foot: B.map((c) => c.held - 0.4).reverse(), head: top.reverse(), lean: 0.02, courses: 3, grade: 0.85, joint: 0.06, swell: 0.04, great: 0.15, plain: true }), key, colour);
+    if (back) lay(megaliths({ id: `${id}|back`, points: inward(bp, thick).reverse(), foot: B.map((c) => Math.max(c.held - 0.4, c.foot - bury)).reverse(), head: top.reverse(), lean: 0.02, courses: 3, grade: 0.85, joint: 0.06, swell: 0.04, great: 0.15, plain: true }), key, colour);
   };
   /**
    * A wall with niches or doorways let into it, each framed in dressed blocks.

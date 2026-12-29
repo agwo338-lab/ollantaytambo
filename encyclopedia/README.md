@@ -26,6 +26,7 @@ Reference articles on the Inca sites of this reconstruction, their history and t
 - [Saqsaywaman](cusco/saqsaywaman.md)
 - [Qorikancha](cusco/qorikancha.md)
 - [Haukaypata](cusco/haukaypata.md)
+- [Palaces of Cusco](cusco/palaces-of-cusco.md)
 - [Streets of Cusco](cusco/streets-of-cusco.md)
 - [Districts of Cusco](cusco/districts-of-cusco.md)
 

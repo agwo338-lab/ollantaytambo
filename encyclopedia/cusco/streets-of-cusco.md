@@ -70,8 +70,7 @@ two metres. The heights of the walls are those of Squier where he gives them. Th
 levels are inferred from a 30 m elevation model and the falls quoted above.
 
 The nine kanchas of Kusikancha follow the excavated grid. The arrangement of kanchas in the other blocks, all houses, doors and roofs, and the size
-of the halls are inferred. Amarukancha is shown with its hall and without the round
-tower that stood before it, whose size is not recorded. The serpents are not shown.
+of the halls are inferred. The enclosures of the rulers are described in [Palaces of Cusco](palaces-of-cusco.md).
 
 The things in the courts are placed by rule: looms, yarn and brewing jars in the Aqllawasi, loads and jars in the rulers' enclosures, and maize,
 firewood and household goods elsewhere. Which court holds what is conjecture.

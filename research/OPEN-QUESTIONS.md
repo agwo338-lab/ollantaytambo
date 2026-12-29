@@ -534,7 +534,7 @@ history), **dropped**.
 | CU37 | Farrington 2013 ch. 8: courses of the Hatunkancha wall, the enclosures along San Agustín | streets-and-blocks-to-the-plaza 3 | open | See CU12 |
 | CU38 | Where the lane and the doors of the Aqllawasi lay; its size (Agurto 8,000 m², Squier 244 × 61 m) | streets-and-blocks-to-the-plaza 4 | open |  |
 | CU39 | Fall of Loreto from the plaza to Maruri: 3.8 m (municipality) or 8 m (Mar et al.); any surveyed street profile | streets-and-blocks-to-the-plaza 5 | open | Decides the ground of the whole centre |
-| CU40 | Diameter and height of the Sunturwasi | streets-and-blocks-to-the-plaza 6 | open |  |
+| CU40 | Diameter and height of the Sunturwasi | streets-and-blocks-to-the-plaza 6 | partly answered | Garcilaso (2nd part, I, 32): walls four estados high, "more than sixty feet" clear "por derecho"; whether that is height or width is open (towers-and-palaces-from-the-eyewitnesses) |
 | CU41 | Licences of the Commons photographs listed for the streets | streets-and-blocks-to-the-plaza 7 | open |  |
 | CU42 | Santa Catalina Angosta: only the gate of Hatunkancha, or a lane inside it | streets-and-blocks-to-the-plaza 8 | open |  |
 | CU43 | Bearing of Loreto in the stand-in city | streets-and-blocks-to-the-plaza 9 | answered | Azimuth 148.6° (OSM); corrected in `city.js` |
@@ -564,6 +564,10 @@ history), **dropped**.
 | CU67 | Form of the mat hut put over the plaza's stone at night, and of the stone | daily-life-in-the-streets | open | The hut is off by day and not shown |
 | CU68 | Sancho's count of dried birds in a store (100 or 100,000) | daily-life-in-the-streets | open | Check the Italian text |
 | CU69 | Qotakalli's workshops: publication with plans and dates | daily-life-in-the-streets | open | Known from a news report only |
+| CU70 | Does Garcilaso's "de hueco por derecho más de sesenta pies" give the Sunturwasi's height or its width? | towers-and-palaces-from-the-eyewitnesses | open | A close reading by a specialist, or parallels in his text |
+| CU71 | Did Amarukancha stand in 1520? | towers-and-palaces-from-the-eyewitnesses | open | Sarmiento has Huascar build it in the 1520s; Garcilaso gives it to Huayna Capac |
+| CU72 | Size of Qasana's two towers, and of the pool Ticcicocha | towers-and-palaces-from-the-eyewitnesses | open | No writer read so far gives one |
+| CU73 | Measured drawing of the wall of Hatunrumiyoq (height, courses, sizes of stones) under an open licence | towers-and-palaces-from-the-eyewitnesses | open | Known photogrammetry is CC BY-NC-SA |
 
 ## Roads
 

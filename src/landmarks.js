@@ -82,6 +82,13 @@ export const LANDMARKS = {
     { name: 'Haukaypata', lat: -13.51675, lon: -71.97875, rank: 0, near: 70, lift: 16,
       about: 'The great square of Cusco, laid with sand from the coast.', stand: [-13.517293, -71.97843, 318] },
     { name: 'Kusipata', lat: -13.51738, lon: -71.97982, rank: 1, near: 60, lift: 14 },
+    { name: 'Sunturwasi', lat: -13.517154, lon: -71.978323, rank: 1, near: 40, lift: 27 },
+    { name: 'Qasana', lat: -13.516078, lon: -71.979531, rank: 1, near: 50, lift: 20,
+      about: 'The palace on the north-west side of the great square, with two round towers and the city\'s largest hall.', stand: [-13.51635, -71.97925, 318] },
+    { name: 'Kiswarkancha', lat: -13.516385, lon: -71.978230, rank: 1, near: 50, lift: 18 },
+    { name: 'Cora Cora', lat: -13.515644, lon: -71.979158, rank: 2, near: 50, lift: 14 },
+    { name: 'Hatunrumiyoq', lat: -13.516100, lon: -71.976330, rank: 1, near: 40, lift: 12,
+      about: 'A street along a wall of fitted green stones, one of them with twelve angles.', stand: [-13.516097, -71.976450, 76] },
     { name: 'Hatunkancha', lat: -13.51738, lon: -71.97680, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
     { name: 'Kusikancha', lat: -13.51924, lon: -71.97601, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)
     { name: 'Amarukancha', lat: -13.51818, lon: -71.97765, rank: 1, near: 60, lift: 14 }, // the middle of the plan's block (plan/streets.json)

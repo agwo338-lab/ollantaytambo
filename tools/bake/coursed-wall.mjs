@@ -40,21 +40,22 @@ export class Mesh {
  * One straight run of a wall from a to b (the outer face's foot at y0; the outside to the right walking along).
  * prev, next: the directions of the walls it joins at its ends, mitred. foot, top: levels at both ends; line: the
  * level the courses run along (default: 0.3 m under the foot given as `line`). doors [{ at, w: [sill, lintel], sill, h, jamb }]
- * go through; y0 may be a pair, the level each end leans from. niches [{ at, w, h, y, depth }] open to the inside. off: both faces set back.
+ * go through; along: where the stones' pattern starts on the outer and the inner face (m), centre: [x, z] a round wall turns about; y0 may be a pair, the level each end leans from. niches [{ at, w, h, y, depth }] open to the inside. off: both faces set back.
  */
-export function wallRun(M, { a, b, prev = null, next = null, y0, foot, top, line, thick, lo, li = 0.01, off = 0, doors = [], niches = [], out = true, inn = true, cap = true, ends = [false, false], key, colour, seed = 0, cell = 1.35 }) {
+export function wallRun(M, { a, b, prev = null, next = null, y0, foot, top, line, thick, lo, li = 0.01, off = 0, doors = [], niches = [], out = true, inn = true, cap = true, ends = [false, false], key, colour, seed = 0, cell = 1.35, along = null, centre = null }) {
   const e = dirOf(a, b), I = left(e), L = Math.hypot(b[0] - a[0], b[1] - a[1]), turn = (o) => (o ? cross(e, o) / (1 + e[0] * o[0] + e[1] * o[1]) : 0), t0 = turn(prev), t1 = turn(next);
   const lineAt = (s) => lerp(line[0], line[1], clamp(s / L, 0, 1)), footAt = (s) => lerp(foot[0], foot[1], clamp(s / L, 0, 1)), topAt = (s) => lerp(top[0], top[1], clamp(s / L, 0, 1));
   const base = Array.isArray(y0) ? (s) => lerp(y0[0], y0[1], clamp(s / L, 0, 1)) : () => y0, outer = (y, s = 0) => off + lo * (y - base(s)), inner = (y, s = 0) => thick - off - li * (y - base(s));
   const at = (s, y, d) => { const q = s <= 0 ? d * t0 : s >= L ? L + d * t1 : s; return [a[0] + e[0] * q + I[0] * d, y, a[1] + e[1] * q + I[1] * d]; };
   const no = [-I[0], lo, -I[1]].map((v) => v / Math.hypot(1, lo)), ni = [I[0], li, I[1]].map((v) => v / Math.hypot(1, li)), S = 3 + 9 * rnd(`wall|${seed}|${a[0].toFixed(1)}|${a[1].toFixed(1)}`);
   // The viewer's coordinates: along the face as it is looked at (u), above the wall's line at s.
-  const f = (u, y, s = u) => [u16(u + S), clamp(Math.round((y - lineAt(s) + 0.3) * 100), 0, 32000), FAR, FAR];
+  const f = (u, y, s = u, o = S) => [u16(u + o), clamp(Math.round((y - lineAt(s) + 0.3) * 100), 0, 32000), FAR, FAR];
+  const about = (p, k) => { if (!centre) return null; const q = [p[0] - centre[0], p[2] - centre[1]], l = Math.hypot(...q) / k; return [q[0] / l, 0, q[1] / l]; };
   /** A panel between two slanting edges, from lower(s) to upper(s). */
   const panel = (side, l0, l1, r0, r1, lower, upper) => {
     const w = Math.max(r0 - l0, r1 - l1), h = upper((l1 + r1) / 2) - lower((l0 + r0) / 2);
     if (w < 1e-3 || h < 1e-3) return;
-    M.grid(Math.max(1, Math.round(w / cell)), Math.max(1, Math.round(h / cell)), (u, v) => { const s = lerp(lerp(l0, l1, v), lerp(r0, r1, v), u), y = lerp(lower(s), upper(s), v); return side ? { p: at(s, y, inner(y, s)), n: ni, f: f(s, y) } : { p: at(s, y, outer(y, s)), n: no, f: f(L - s, y, s) }; }, colour, key);
+    M.grid(Math.max(1, Math.round(w / cell)), Math.max(1, Math.round(h / cell)), (u, v) => { const s = lerp(lerp(l0, l1, v), lerp(r0, r1, v), u), y = lerp(lower(s), upper(s), v); const p = at(s, y, side ? inner(y, s) : outer(y, s)); return side ? { p, n: about(p, -1) ?? ni, f: f(s, y, s, along?.[1]) } : { p, n: about(p, 1) ?? no, f: f(L - s, y, s, along?.[0]) }; }, colour, key);
   };
   const face = (side, holes) => {
     const H = [...holes].sort((p, q) => p.at - q.at), cut = [0, ...H.slice(1).map((q, i) => (H[i].at + q.at) / 2), L];

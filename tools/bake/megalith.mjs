@@ -11,6 +11,7 @@
 // inwards with height as the wall leans (mitred), y above sea level and a
 // depth into the wall; both sides of a corner so meet in one edge.
 
+import * as THREE from 'three';
 import { rnd } from './llaqta/ashlar.mjs';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -30,11 +31,11 @@ export const inward = (points, d) => { const m = mitres(points); return points.m
 
 /**
  * @param w { id, points: [[x, z]], foot: [y], head: [y], lean (m a m), courses, grade (how much smaller each course is than the one under it),
- *   great (share of stones standing through more courses), aspect (width to height), joint (m deep), swell (m a metre of stone), even (0..1: how level the beds are), plain (fewer triangles a stone) }
- * @returns [{ pos, nor, idx, tone, size }]
+ *   steps (share of joints at whose end the bed steps, so that a stone is cut round its neighbours' corners), great (share of stones standing through more courses), aspect (width to height), joint (m deep), swell (m a metre of stone), even (0..1: how level the beds are), plain (fewer triangles a stone), rim (m: a level face within a rounded edge so wide, for stones that need not be convex; 0: a swelling one) }
+ * @returns [{ pos, nor, idx, tone, size, corners, mid: [m from the side's start, y], side }]
  */
 export function megaliths(w) {
-  const { id, points: P, foot, head, lean = 0.12, courses: K, grade = 0.76, great = 0.3, aspect = [0.9, 1.7], joint = 0.07, swell = 0.05, even = 0, plain = false } = w;
+  const { id, points: P, foot, head, lean = 0.12, courses: K, grade = 0.76, great = 0.3, aspect = [0.9, 1.7], joint = 0.07, swell = 0.05, even = 0, steps = 0, plain = false, rim = 0 } = w;
   const M = mitres(P), out = [], R = (...k) => rnd(`${id}|${k.join('|')}`);
   // The beds' heights at every corner, as shares of the wall's height there.
   const part = Array.from({ length: K }, (_, k) => grade ** k), whole = part.reduce((a, b) => a + b, 0);
@@ -78,7 +79,7 @@ export function megaliths(w) {
           // Not over the joint below.
           for (const v of under) { const e = (u - v) * L, least = 0.16 * mean; if (Math.abs(e) < least) u = v + (Math.sign(e || 1) * least) / L; }
           u = clamp(u, cut.at(-1).b + (0.25 * mean) / L, b.b - (0.25 * mean) / L);
-          cut.push({ b: u, t: clamp(u + ((R('sl', i, k, g, j) - 0.5) * 0.5 * H) / L, cut.at(-1).t + (0.2 * mean) / L, b.t - (0.2 * mean) / L) });
+          cut.push({ b: u, t: clamp(u + ((R('sl', i, k, g, j) - 0.5) * (rim ? 0.2 : 0.5) * H) / L, cut.at(-1).t + (0.2 * mean) / L, b.t - (0.2 * mean) / L) });
         }
         cut.push(b);
         for (let j = 0; j < n; j++) {
@@ -102,7 +103,8 @@ export function megaliths(w) {
       if (!knots[k].has(key)) {
         const edge = s === 0 || s === 1, h = Math.min(k ? high(k - 1, s) : 9, k < K ? high(k, s) : 9);
         const j = edge || !k ? 0 : k === K ? 0.05 * (R('top', i, key) - 0.5) : (R('kn', i, k, key) - 0.5) * 0.42 * h * (1 - even);
-        knots[k].set(key, { s, y: bedAt(k, s) + j });
+        const y = bedAt(k, s) + j, d = !edge && k && k < K && steps && R('st', i, k, key) < steps ? (0.2 + 0.2 * R('sh', i, k, key)) * h * (R('sd', i, k, key) < 0.5 ? -1 : 1) : 0;
+        knots[k].set(key, { s, y, d }); // d: how much higher the bed lies on the joint's right than on its left
       }
       return knots[k].get(key);
     };
@@ -120,15 +122,41 @@ export function megaliths(w) {
       out.push({ pos: q.flat(), nor: [m, m, m, m].flat(), idx: [0, 2, 1, 0, 3, 2], tone: 0, size: L }); }
     for (const q of stones) {
       const along = (k, a, b) => sorted[k].filter((v) => v.s >= a - 1e-6 && v.s <= b + 1e-6);
-      const m = q.k1 - q.k0, ring = [...along(q.k0, q.l[0], q.r[0]), ...q.r.slice(1, m).map((s, c) => knot(q.k0 + 1 + c, s)), ...along(q.k1, q.l[m], q.r[m]).reverse(), ...q.l.slice(1, m).map((s, c) => knot(q.k0 + 1 + c, s)).reverse()];
-      const poly = ring.map((v) => [v.s * L, v.y]).filter((v, e, all) => { const u = all[(e + 1) % all.length]; return Math.hypot(v[0] - u[0], v[1] - u[1]) > 0.02; });
+      const m = q.k1 - q.k0;
+      // Where the bed steps at a joint, the stone that runs past has both its corners; one that ends there has its own, and the other's where that lies on its side.
+      const bed = (k, a, b, top) => along(k, a, b).flatMap((v) => { if (!v.d) return [v]; const L = { s: v.s, y: v.y - v.d / 2 }, H = { s: v.s, y: v.y + v.d / 2 }, first = Math.abs(v.s - a) < 1e-6, last = Math.abs(v.s - b) < 1e-6; if (!first && !last) return [L, H]; const own = first ? H : L, other = first ? L : H, more = top ? own.y > other.y : own.y < other.y; return !more ? [own] : first ? [other, own] : [own, other]; });
+      const ring = [...bed(q.k0, q.l[0], q.r[0], false), ...q.r.slice(1, m).map((s, c) => knot(q.k0 + 1 + c, s)), ...bed(q.k1, q.l[m], q.r[m], true).reverse(), ...q.l.slice(1, m).map((s, c) => knot(q.k0 + 1 + c, s)).reverse()];
+      const poly = ring.map((v) => [v.s * L, v.y]).filter((v, e, all) => { const u = all[(e + 1) % all.length]; return Math.hypot(v[0] - u[0], v[1] - u[1]) > (rim ? 0.05 : 0.02); });
       if (poly.length < 3) continue;
       const corner = q.l[0] === 0 ? [i, q.k0] : q.r[0] === 1 ? [i + 1, q.k0] : null;
-      const s = stoneFace(poly, (u, y, d) => at(u / L, y, d), { turn: (u) => (u < 0.01 && i > 0 ? (out_[i] ? 0.45 : 0.05) : u > L - 0.01 && i + 2 < P.length ? (out_[i + 1] ? 0.45 : 0.05) : 1), joint, swell, plain, key: corner ? `c${corner}` : `${i}|${q.n}`, R });
-      if (s) out.push({ ...s, tone: R('tone', corner ? `c${corner}` : `${i}|${q.n}`) });
+      const s = (rim ? levelFace : stoneFace)(poly, (u, y, d) => at(u / L, y, d), { rim, turn: (u) => (u < 0.01 && i > 0 ? (out_[i] ? 0.45 : 0.05) : u > L - 0.01 && i + 2 < P.length ? (out_[i + 1] ? 0.45 : 0.05) : 1), joint, swell, plain, key: corner ? `c${corner}` : `${i}|${q.n}`, R });
+      if (!s) continue;
+      const turns = poly.filter((v, e) => { const a = poly[(e + poly.length - 1) % poly.length], b = poly[(e + 1) % poly.length], u = [v[0] - a[0], v[1] - a[1]], w2 = [b[0] - v[0], b[1] - v[1]]; return Math.abs(u[0] * w2[1] - u[1] * w2[0]) > 0.1 * Math.hypot(...u) * Math.hypot(...w2); }).length;
+      out.push({ ...s, tone: R('tone', corner ? `c${corner}` : `${i}|${q.n}`), corners: turns, side: i, mid: [0, 1].map((e) => poly.reduce((t, v) => t + v[e], 0) / poly.length) });
     }
   }
   return out;
+}
+
+/** A stone's level face with a rounded edge, over any polygon (counter-clockwise in u, y). */
+function levelFace(poly, at, { turn, joint, rim, key, R }) {
+  const n = poly.length, area = poly.reduce((t, [a, b], i) => { const [c, d] = poly[(i + 1) % n]; return t + (a * d - b * c) / 2; }, 0);
+  if (Math.abs(area) < 0.004) return null;
+  const size = Math.sqrt(Math.abs(area)), c = [0, 1].map((k) => poly.reduce((t, p) => t + p[k], 0) / n), push = (R('push', key) - 0.5) * 0.15 * joint, tu = (R('tu', key) - 0.5) * 0.008, ty = (R('ty', key) - 0.5) * 0.01; // (barely tilted: a grazing sun would throw one stone's shade over its neighbour's corners)
+  const face = (u, y) => -push - tu * (u - c[0]) - ty * (y - c[1]), ways = poly.map((p, i) => {
+    const a = poly[(i + n - 1) % n], b = poly[(i + 1) % n], d1 = [p[0] - a[0], p[1] - a[1]], d2 = [b[0] - p[0], b[1] - p[1]], l1 = Math.hypot(...d1), l2 = Math.hypot(...d2), n1 = [-d1[1] / l1, d1[0] / l1], n2 = [-d2[1] / l2, d2[0] / l2], w = Math.max(0.35, 1 + n1[0] * n2[0] + n1[1] * n2[1]), most = Math.min(1, (0.45 * Math.min(l1, l2)) / rim);
+    return [((n1[0] + n2[0]) / w) * most, ((n1[1] + n2[1]) / w) * most]; });
+  const rings = [[0, 1], [0.35, 0.42], [1, 0]], pos = [], nor = [], idx = [], lay = [];
+  for (const [f, deep] of rings) poly.forEach((p, i) => { const u = p[0] + ways[i][0] * rim * f, y = p[1] + ways[i][1] * rim * f; if (f === 1) lay.push([u, y]); pos.push(...at(u, y, face(u, y) * (1 - deep) + joint * turn(p[0]) * deep)); });
+  const P = (i) => [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], across = (a, b, d) => { const e = [0, 1, 2].map((k) => P(b)[k] - P(a)[k]), f = [0, 1, 2].map((k) => P(d)[k] - P(a)[k]); return [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; };
+  // The way out of the wall: against growing depth.
+  const o = at(...c, 0), o1 = at(...c, 1), N = [o[0] - o1[0], 0, o[2] - o1[2]], sum = Array.from({ length: 3 * n }, () => [0, 0, 0]);
+  const tri = (a, b, d, own) => { const m = across(a, b, d), flip = m[0] * N[0] + m[1] * N[1] + m[2] * N[2] < 0; idx.push(...(flip ? [a, d, b] : [a, b, d])); if (own) for (const v of [a, b, d]) for (let k = 0; k < 3; k++) sum[v][k] += flip ? -m[k] : m[k]; };
+  for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const a = r * n + i, b = r * n + ((i + 1) % n); tri(a, b, b + n, true); tri(a, b + n, a + n, true); }
+  for (const t of THREE.ShapeUtils.triangulateShape(lay.map(([u, y]) => new THREE.Vector2(u, y)), [])) tri(...t.map((v) => 2 * n + v), false);
+  const f0 = at(c[0], c[1], face(...c)), fu = at(c[0] + 0.1, c[1], face(c[0] + 0.1, c[1])), fy = at(c[0], c[1] + 0.1, face(c[0], c[1] + 0.1)), e = fu.map((v, k) => v - f0[k]), g = fy.map((v, k) => v - f0[k]); let F = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]; if (F[0] * N[0] + F[2] * N[2] < 0) F = F.map((v) => -v);
+  for (let v = 0; v < 3 * n; v++) { const q = v >= 2 * n ? F : sum[v], l = Math.hypot(...q) || 1; nor.push(q[0] / l, q[1] / l, q[2] / l); }
+  return { pos, nor, idx, size };
 }
 
 /** A stone's face over the polygon [[u, y]] (counter-clockwise in u, y): sunken at its joints, swelling in rings to its middle. */

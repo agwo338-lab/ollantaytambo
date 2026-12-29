@@ -44,15 +44,22 @@ const inside = (ring, x, y) => { let r = false; for (let i = 0, j = ring.length 
 let grids = null;
 const survey = () => (grids ??= { all: surveyGrid('survey', FRAME), works: surveyGrid('works', FRAME) });
 
+/** The 30 m model as it was before the survey: { h, meta }. */
+let model = null;
+const modelAt = (x, z) => { const { h, meta: m } = model, u = Math.min(m.size - 1.001, Math.max(0, (x - m.originX) / m.spacing)), v = Math.min(m.size - 1.001, Math.max(0, (z - m.originZ) / m.spacing)), i = Math.floor(u), j = Math.floor(v), k = j * m.size + i; return lerp(lerp(h[k], h[k + 1], u - i), lerp(h[k + m.size], h[k + m.size + 1], u - i), v - j); };
+/** Clumps of trees the survey's cleaning left: the 30 m model lies on the tree tops, so ground hardly ever stands over it; what does is let down to it. */
+const bare = (y, top) => (y > top + 1 ? top + 1 + 2 * (1 - Math.exp(-(y - top - 1) / 2)) : y);
+
 /** The 30 m heights with the survey's ground in them. */
 export function surveyedHeights(h, meta) {
   const { all } = survey(), out = new Float32Array(h);
+  model = { h: new Float32Array(h), meta };
   for (let r = 0, k = 0; r < meta.size; r++) for (let c = 0; c < meta.size; c++, k++) {
     const x = meta.originX + c * meta.spacing, z = meta.originZ + r * meta.spacing, w = smooth(all.inside(x, z) / EDGE);
     if (!w) continue;
     let s = 0, n = 0;
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const y = all.at(x + a * 5, z + b * 5); if (y !== null) { s += y; n++; } }
-    if (n) out[k] = lerp(h[k], s / n, w);
+    if (n) out[k] = lerp(h[k], bare(s / n, h[k]), w);
   }
   return out;
 }
@@ -67,7 +74,8 @@ export function surveyedGround(g) {
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const y = all.at(x + a * 1.8, z + b * 1.8); if (y !== null) v.push(y); }
       v.sort((a, b) => a - b); // without the bushes the survey's cleaning left: the middle half
       const m = v.slice(v.length >> 2, Math.max(1, v.length - (v.length >> 2)));
-      memo.set(key, m.length ? m.reduce((a, b) => a + b, 0) / m.length : null);
+      const y = m.length ? m.reduce((a, b) => a + b, 0) / m.length : null;
+      memo.set(key, y !== null && model ? bare(y, modelAt(x, z)) : y);
     }
     return memo.get(key);
   };

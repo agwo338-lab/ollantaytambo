@@ -1,7 +1,7 @@
 # Handoff
 
-State of the work on 25 December 2026, for whoever picks it up next. Details
-are in `log/2026-12-22.md` to `log/2026-12-25.md`; how to work here is in `CLAUDE.md`.
+State of the work on 29 December 2026, for whoever picks it up next. Details
+are in `log/2026-12-22.md` to `log/2026-12-29.md`; how to work here is in `CLAUDE.md`.
 
 ## What went live with this push
 
@@ -80,10 +80,11 @@ Plaza, and the table from `#bench`.
 - Qorikancha: which room was the Sun's, the place of the north door, the court's paving, heights and terraces are inferred (CU44 to CU49);
   the bank from Intipampa down to the foot of the curved wall and the ground east of the temple are plain earth.
 - Cusco's streets: only the lines, some heights and Kusikancha's grid are recorded; houses, courts, doors and roofs are by rule (CU35 to CU42).
-  Hatunkancha's lane is very dark, serpents and the Sunturwasi are left out.
-- Cusco's plaza and centre (25 December): streets are today's lines, the houses, courts and lanes' levels are by rule (CU50 to CU54); the palaces round the plaza
-  are ordinary courts and halls until their authors are asked; the ground beside the Tullumayu's far bank ends in scallops (log 26 December);
-  a smooth brown dome shows west of the slope's terraces, and earth patches with stepped edges lie below Qolqampata.
+  Hatunkancha's lane is very dark.
+- Cusco's palaces and round towers (29 December): courts, towers' widths, door, pool and serpents are our own design after Garcilaso, Pizarro, Sancho and Cobo
+  (CU70 to CU73); the stones of Hatunrumiyoq are laid by rule, not drawn from the real wall.
+- Cusco's plaza and centre (25 December): streets are today's lines, the houses, courts and lanes' levels are by rule (CU50 to CU54); 
+  earth patches with stepped edges lie below Qolqampata.
 - Cusco's outskirts (25 December): the districts lie near the spots that keep their names (some hundreds of metres), and every house, court, path and plot is by rule
   (CU55 to CU59); fewer houses than Garcilaso's households; the valley floor beyond the city carries plots as colour only; nothing moves in the lanes.
 - Cusco: the zigzag stones carry no drains or bosses; Suchuna's grooves are finer than its ground grid (0.5 m); the basin's niches,
@@ -97,10 +98,10 @@ Plaza, and the table from `#bench`.
    of the walled Saphi. The streets and blocks from Intipampa to the plaza are built (`plan/streets.json`, `parts/cusco-streets.mjs`,
    from `research/cusco/2026-12-24-streets-and-blocks-to-the-plaza.md`; the levels suggested
    there put Intipampa at 3390 m, the model has it at 3396 m from the elevation model). The double plaza and the rest of the centre are built
-   (`tools/cusco/centre.py`, `plan/centre.json`, `parts/cusco-plaza.mjs`, views `cusco-centre.json`; a bake takes eight to nine minutes). The outskirts are built too: eleven districts, three villages, fields, rivers and the four great roads (`tools/cusco/outskirts.mjs`, views `cusco-outskirts.json`). Signs of daily life stand in the courts, the market of Kusipata and the plaza (`parts/cusco-life.mjs`, views `cusco-life.json`, bench `tools/review/kits.mjs`; places by rule, CU60 to CU69). Next: the palaces round the plaza, once their authors are asked; people. New parameters and sources of Cusco go in
+   (`tools/cusco/centre.py`, `plan/centre.json`, `parts/cusco-plaza.mjs`, views `cusco-centre.json`; a bake takes eight to nine minutes). The outskirts are built too: eleven districts, three villages, fields, rivers and the four great roads (`tools/cusco/outskirts.mjs`, views `cusco-outskirts.json`). Signs of daily life stand in the courts, the market of Kusipata and the plaza (`parts/cusco-life.mjs`, views `cusco-life.json`, bench `tools/review/kits.mjs`; places by rule, CU60 to CU69). The palaces round the plaza, the Sunturwasi, Qasana's towers and the wall of Hatunrumiyoq are built (`plan/streets.json`, `COURTS` in `tools/cusco/centre.py`, `round-tower.mjs`, views `cusco-landmarks.json`, bench `tools/review/roofs.mjs`). Next: state storehouses; then the shrines round the city (Q'enqo, Puka Pukara, Tambomachay), which need research first; the fountains below Qorikancha; people last. New parameters and sources of Cusco go in
    `src/shared/params/sites/cusco/{index,sources}.js`, which rebakes no other site.
    Single stones are laid by `tools/bake/dry-stone.mjs` (walls, niches, flights of steps). The plans of Mar, Matos and Beltrán-Caballero are not openly
-   licensed: cite their reading, do not trace them; for the city centre, ask them for permission.
+   licensed: cite their reading, do not trace them.
 
 1. **Outdoor trappings of 1520** (`research/machu-picchu/2026-12-22-lost-trappings.md`):
    the standing stone, gate and roof ties, the unfinished works on the west side and
@@ -148,7 +149,7 @@ People and daily life at Machu Picchu wait until the structures are done (owner)
 
 ## Decisions for the owner
 
-- Whether to write to Ricardo Mar and Alejandro Beltrán-Caballero for permission to use their plans of Inca Cusco.
+- Whether to write to Ricardo Mar and Alejandro Beltrán-Caballero for permission to use their plans of Inca Cusco (nothing waits for it: the palaces are our own design).
 - (Settled on 22 December, left to judgement: the upper road keeps Fejos's
   line; Km 88 has a rope bridge; the trail's tunnel is built.)
 - Whether to write to Ziółkowski and Kościuk for their section of the cave

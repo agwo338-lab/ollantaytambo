@@ -64,9 +64,9 @@ export function courtOf(k) {
     for (let i = 0; i < m; i++) { const u = a + KA.room + ((l - 2 * KA.room) * (i + 0.5)) / m; doors.push({ p: along ? [n[0] > 0 ? s1 : s0, u] : [u, n[1] > 0 ? t1 : t0], n, id: `${h.id}|${i}` }); }
   }
   const g = OUT[k.door_], lane = k.houses.some((h) => { const [s0, t0, s1, t1] = h.rect; return g[0] ? Math.abs((g[0] > 0 ? s1 - I.s1 : s0 - I.s0)) < 0.1 : Math.abs((g[1] > 0 ? t1 - I.t1 : t0 - I.t0)) < 0.1; });
-  const from = [k.gate[0] - g[0] * 0.4, k.gate[1] - g[1] * 0.4], deep = lane ? KA.house + 2 : 2.2, mouth = [k.gate[0] - g[0] * deep, k.gate[1] - g[1] * deep];
+  const from = [k.gate[0] - g[0] * 0.4, k.gate[1] - g[1] * 0.4], deep = lane ? (k.depth ?? KA.house) + 2 : 2.2, mouth = [k.gate[0] - g[0] * deep, k.gate[1] - g[1] * deep];
   // One way to each house, to the door nearest the gate; the step before every door.
-  const ways = [[from, mouth]], step = (d) => [d.p[0] + d.n[0] * 1.6, d.p[1] + d.n[1] * 1.6], far = (d) => Math.hypot(d.p[0] - mouth[0], d.p[1] - mouth[1]);
+  const ways = [[from, mouth], ...(k.gates ?? []).slice(1).map(({ side, p }) => { const o = OUT[side], d = (k.depth ?? KA.house) + 2; return [p, [p[0] - o[0] * d, p[1] - o[1] * d]]; })], step = (d) => [d.p[0] + d.n[0] * 1.6, d.p[1] + d.n[1] * 1.6], far = (d) => Math.hypot(d.p[0] - mouth[0], d.p[1] - mouth[1]);
   for (const h of k.houses) { const mine = doors.filter((d) => d.id.startsWith(`${h.id}|`)).sort((a, b) => far(a) - far(b)); ways.push([mouth, step(mine[0])], ...mine.map((d) => [step(d), d.p])); }
   return { I, houses: k.houses.map((h) => h.rect), doors, ways, mouth };
 }
@@ -126,7 +126,7 @@ export function cuscoLife({ blocks, street }) {
   const things = [], plaza = [], trees = [], count = {}, sun = sunDirection(), flat = Math.hypot(sun.x, sun.z), rise = sun.y / flat, steep = Math.tan((KA.pitch * Math.PI) / 180);
   const put = (list, kit, [x, z], y, out, key) => { for (const g of place(kit, x, y, z, Math.atan2(-out[0], out[1]))) list.push({ g, key }); };
   for (const B of blocks) for (const k of B.kanchas) {
-    const F = B.F, C = courtOf(k), { I } = C, rand = random(seedOf(`${B.id}|${k.id}|life`)), use = useOf(B, k), taken = [];
+    const F = B.F, C = courtOf(k), { I } = C, rand = random(seedOf(`${B.id}|${k.id}|life`)), use = useOf(B, k), taken = k.pool ? [k.pool] : [];
     const world = (n) => [F.d[0] * n[0] + F.q[0] * n[1], F.d[1] * n[0] + F.q[1] * n[1]], S = [(sun.x * F.d[0] + sun.z * F.d[1]) / flat, (sun.x * F.q[0] + sun.z * F.q[1]) / flat];
     const inHouse = (s, t, m = 0) => C.houses.some((r) => s > r[0] - m && s < r[2] + m && t > r[1] - m && t < r[3] + m);
     /** Whether the sun reaches a point of the court: against the houses' roofs and the court's wall. */

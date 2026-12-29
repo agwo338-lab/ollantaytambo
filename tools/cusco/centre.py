@@ -127,10 +127,24 @@ B = [  # id, label, outline before the streets are cut out of it, layout {rows, 
     ('ahuacpinta-s', 'Terraced block over the Tullumayu', [(455, 475), (566, 436), (601, 573), (514, 609)], 'Seventeen to twenty-one walled enclosures stood on terraces east of Ahuacpinta (Mar et al. 2021)'),
 ]
 HALLS = {  # block: [id, label, length, depth, doors, eave, ref, which ring edge (a point near it)]
-    'qasana': ('qasana-hall', 'Great hall of Qasana', 62, 23, 8, 5.4, 'The greatest hall of the city held three thousand people (Garcilaso VII, 10); about 25 by 70 m in Mar et al. 2021 (p. 119)', (-60, -56), 38),
-    'kiswarkancha': ('kiswar-hall', 'Great hall of Kiswarkancha', 68, 19, 7, 5.2, 'The hall where the Spaniards were besieged, used as the first church until 1559 (Mar et al. 2021, p. 121); its size is inferred', (36, -45), 42),
+    'qasana': ('qasana-hall', 'Great hall of Qasana', 62, 23, 9, 6.1, 'The greatest hall of the city held three thousand people (Garcilaso VII, 10); about 25 by 70 m in Mar et al. 2021 (p. 119)', (-60, -56), 38),
+    'kiswarkancha': ('kiswar-hall', 'Great hall of Kiswarkancha', 68, 19, 7, 5.9, 'The hall where the Spaniards were besieged, used as the first church until 1559 (Mar et al. 2021, p. 121); its size is inferred', (36, -45), 42),
     'cora-cora': None,
 }
+TOWERS = {'qasana': [{'id': 'qasana-w', 'kind': 'qasana', 'at': [6.6, -6.4]}, {'id': 'qasana-e', 'kind': 'qasana', 'at': [69.4, -6.4]}]}
+HALL_MORE = {'qasana': {'portal': True, 'back': [44.1]}, 'kiswarkancha': {'back': [67.58]}}  # its main door of coloured stone; doors to the courts behind, m along the frame
+SET_BACK = {'qasana': 14}  # m from the plaza to the hall's front: room for the two towers beside the way in
+# The palaces, drawn by hand in their block's frame instead of the grid: [rectangle, doors (the first is the main one), more].
+# First a great court, then a smaller, then the innermost, each reached through the one before it.
+COURTS = {
+    'qasana': [([6.8, -83, 81.4, -39], ['t1', 't0'], {'rank': 'palace', 'pool': True}), ([9.6, -126.4, 89.4, -85], ['t1', 't0', 's0'], {'rank': 'palace'}), ([13.7, -174, 58.4, -128.4], ['t1'], {'rank': 'palace'})],
+    'cora-cora': [([1.7, -30.2, 64, 0], ['s0', 't1'], {'rank': 'palace'}), ([66, -28.9, 132.4, 0], ['t1'], {'rank': 'palace'})],
+    # The platform of the old wall at the west corner, some 61 by 46 m, level with the street's upper end; the slope falls away behind it.
+    'inka-roqa': [([1.05, -79.7, 61, -34], ['t0'], {'rank': 'palace', 'y': 3412.95, 'tone': 'green'}), ([63, -79.1, 105, -41.2], ['t0'], {}), ([0.55, -32, 35.4, 0], ['t1'], {}), ([37.4, -32, 72.7, 0], ['t1'], {}), ([74.7, -39.2, 107.5, 0], ['t1'], {})],
+}
+HAND = {('cora-cora-1', 's0'): (0, 's0', 3, 0)}  # the slanting front on the plaza
+PALACE = {'kiswarkancha-23', 'kiswarkancha-24', 'kiswarkancha-33', 'kiswarkancha-34'}  # the enclosures next to the great hall
+FITTED = {'inka-roqa': {'side-1': (43.3, 104.4), 'side-2': (0, 46.5)}}  # m along the wall that are the old wall of fitted stones
 WALL = {'kiswarkancha': 4.2, 'cora-cora': 3.6, 'qasana': 4.6, 'inka-roqa': 4.8}
 blocks, polys = [], []
 for bid, label, outline, ref in B:
@@ -161,8 +175,8 @@ for bid, label, outline, ref in B:
     # Kanchas on a grid with alleys between them, each cell drawn in until it lies in the block.
     halls, held = [], None
     if bid in HALLS and HALLS[bid]:
-        hid, hl, ln, dp, doors, eave, href, _, pitch = HALLS[bid]; ln = min(ln, L - 5); c = L / 2; lo, hi = sorted([inward * 4.2, inward * (4.2 + dp)])
-        halls.append({'id': hid, 'label': hl, 'rect': [round(c - ln / 2, 2), round(lo, 2), round(c + ln / 2, 2), round(hi, 2)], 'front': '-', 'doors': doors, 'eave': eave, 'pitch': pitch, 'ref': href}); held = inward * (4.2 + dp + 2)
+        hid, hl, ln, dp, doors, eave, href, _, pitch = HALLS[bid]; ln = min(ln, L - 5); c = L / 2; back = SET_BACK.get(bid, 4.2); lo, hi = sorted([inward * back, inward * (back + dp)])
+        halls.append({'id': hid, 'label': hl, 'rect': [round(c - ln / 2, 2), round(lo, 2), round(c + ln / 2, 2), round(hi, 2)], 'front': '-', 'doors': doors, 'eave': eave, 'pitch': pitch, 'ref': href}); held = inward * (back + dp + 2); halls[-1].update({'rank': 'palace', **HALL_MORE.get(bid, {})})
     T = (t0, t1) if held is None else ((held, t1) if inward > 0 else (t0, held)); ALLEY = 2.0
     ns, nt = max(1, round((s1 - s0) / 43)), max(1, round((T[1] - T[0]) / 40)); kan, ways = [], []
     cs, ct = (s1 - s0 - ALLEY * (ns - 1)) / ns, (T[1] - T[0] - ALLEY * (nt - 1)) / nt
@@ -182,18 +196,24 @@ for bid, label, outline, ref in B:
                 c = best[1]
             if c[2] - c[0] < 15 or c[3] - c[1] < 15 or (c[2] - c[0]) * (c[3] - c[1]) < 330: continue
             kan.append({'id': f'{bid}-{i + 1}{j + 1}', 'use': bid, 'rect': [round(v, 2) for v in c]})
+    if bid in COURTS: kan = [{'id': f'{bid}-{i + 1}', 'use': bid, 'rect': c, **more, '_doors': doors} for i, (c, doors, more) in enumerate(COURTS[bid])]; ns = nt = 1
+    for kk in kan:
+        if kk['id'] in PALACE: kk['rank'] = 'palace'
     # Where each opens: the nearest street, else the alley beside it.
     edges = [(R[i], R[(i + 1) % len(R)]) for i in range(len(R))]; openings = [[] for _ in edges]
     for kk in kan:
-        x0, y0, x1, y1 = kk['rect']; sides = {'s0': ((x0, y0), (x0, y1), (-1, 0)), 's1': ((x1, y0), (x1, y1), (1, 0)), 't0': ((x0, y0), (x1, y0), (0, -1)), 't1': ((x0, y1), (x1, y1), (0, 1))}; best = None
+        x0, y0, x1, y1 = kk['rect']; sides = {'s0': ((x0, y0), (x0, y1), (-1, 0)), 's1': ((x1, y0), (x1, y1), (1, 0)), 't0': ((x0, y0), (x1, y0), (0, -1)), 't1': ((x0, y1), (x1, y1), (0, 1))}; best = None; wanted = kk.pop('_doors', None); found = {}
         for name_, (p, q2, nn) in sides.items():
             m = ((p[0] + q2[0]) / 2, (p[1] + q2[1]) / 2)
             for i, (u, v) in enumerate(edges):
                 le = math.dist(u, v); de = ((v[0] - u[0]) / le, (v[1] - u[1]) / le); den = nn[0] * de[1] - nn[1] * de[0]
                 if abs(den) < 0.7: continue
                 h = ((u[0] - m[0]) * de[1] - (u[1] - m[1]) * de[0]) / den; along = ((m[0] + nn[0] * h - u[0]) * de[0] + (m[1] + nn[1] * h - u[1]) * de[1])
-                if -0.1 < h < 60 and 3 < along < le - 3 and not any(box(*o['rect']).buffer(-0.1).crosses(LineString([m, (m[0] + nn[0] * h, m[1] + nn[1] * h)])) for o in kan + [{'rect': z['rect']} for z in halls] if o is not kk) and (best is None or h < best[0]): best = (h, name_, i, along)
+                if -0.1 < h < 60 and 3 < along < le - 3 and not any(box(*o['rect']).buffer(-0.1).crosses(LineString([m, (m[0] + nn[0] * h, m[1] + nn[1] * h)])) for o in kan + [{'rect': z['rect']} for z in halls] if o is not kk):
+                    if best is None or h < best[0]: best = (h, name_, i, along)
+                    if name_ not in found or h < found[name_][0]: found[name_] = (h, name_, i, along)
         kk['door'] = best[1] if best else 's1'; kk['_to'] = best
+        if wanted: kk['door'] = wanted; kk['_to'] = [found.get(w) or HAND.get((kk['id'], w)) for w in wanted]
     # Alleys reach the street through the wall.
     for i in range(1, ns):
         s = s0 + i * (cs + ALLEY) - ALLEY / 2
@@ -210,14 +230,15 @@ for bid, label, outline, ref in B:
     walls = []
     for e in range(len(edges)):
         le = math.dist(*edges[e]); o = [w for w in openings[e] if 2 < w['at'] < le - 2]
-        walls.append({**({'open': True} if bid in HALLS and HALLS[bid] and e == k else {}), 'key': f'side-{e + 1}', 'top': [top, top], 'openings': o, 'ref': (ref + '; ' if ref else '') + 'the wall on the street is inferred'})
-    blocks.append({'id': bid, 'label': label, 'frame': F, 'light': True, 'ref': ref, 'ring': [[round(s, 2), round(t, 2), round(level(*r[i]), 2)] for i, (s, t) in enumerate(R)], 'walls': walls, 'kanchas': kan, 'halls': halls})
+        walls.append({**({'open': True} if bid in HALLS and HALLS[bid] and e == k else {}), **({'fitted': FITTED[bid][f'side-{e + 1}']} if f'side-{e + 1}' in FITTED.get(bid, {}) else {}), 'key': f'side-{e + 1}', 'top': [top, top], 'openings': o, 'ref': (ref + '; ' if ref else '') + 'the wall on the street is inferred'})
+    blocks.append({'id': bid, 'label': label, 'frame': F, 'light': True, 'ref': ref, 'ring': [[round(s, 2), round(t, 2), round(level(*r[i]), 2)] for i, (s, t) in enumerate(R)], 'walls': walls, 'kanchas': kan, 'halls': halls, **({'towers': TOWERS[bid]} if bid in TOWERS else {})})
     blocks[-1]['_f'] = {'origin': [round(a[0], 3), round(a[1], 3)], 'azimuth': round(az, 4), 'right': True}
 frames = {'scene': {'origin': [0, 0], 'azimuth': 90, 'right': True}, **{b['frame']: b.pop('_f') for b in blocks}}
 for b in blocks:
     for kk in b['kanchas']:
         to = kk.pop('_to')
-        if to: kk['to'] = to[2]
+        if isinstance(to, list): kk['to'] = [q[2] if q else None for q in to]
+        elif to: kk['to'] = to[2]
 
 # --- The ground between: the plaza without the river, the stage, the terraces, and what is left over ----------------------
 rings = lambda g: [[[round(v, 2) for v in q] for q in list(p.exterior.coords)[:-1]] for p in (g.geoms if hasattr(g, 'geoms') else [g]) if p.area > 1.5]
@@ -256,7 +277,7 @@ if len(sys.argv) > 1:
         ax.plot(*P.exterior.xy, 'k-', lw=1.2); f = frames[b['frame']]; A = math.radians(f['azimuth']); d = (math.sin(A), -math.cos(A)); q = (-d[1], d[0]); sc = lambda s, t: (f['origin'][0] + d[0] * s + q[0] * t, f['origin'][1] + d[1] * s + q[1] * t)
         for kk in b['kanchas'] + b['halls']:
             s0, t0, s1, t1 = kk['rect']; ax.fill(*zip(*[sc(s0, t0), sc(s1, t0), sc(s1, t1), sc(s0, t1)]), alpha=.35, color='g' if 'use' in kk else 'b')
-            dr = kk.get('door') or kk['front']; m = {'s0': (s0, (t0 + t1) / 2), 's1': (s1, (t0 + t1) / 2), 't0': ((s0 + s1) / 2, t0), 't1': ((s0 + s1) / 2, t1)}[dr]; ax.plot(*sc(*m), 'ro', ms=4)
+            dr = kk.get('door') or kk['front']; dr = dr[0] if isinstance(dr, list) else dr; m = {'s0': (s0, (t0 + t1) / 2), 's1': (s1, (t0 + t1) / 2), 't0': ((s0 + s1) / 2, t0), 't1': ((s0 + s1) / 2, t1)}[dr]; ax.plot(*sc(*m), 'ro', ms=4)
         for e, w in enumerate(b['walls']):
             u, v = b['ring'][e], b['ring'][(e + 1) % len(b['ring'])]; le = math.dist(u[:2], v[:2])
             for o in w['openings']:

@@ -1018,6 +1018,47 @@ surface reflectances in red, green and blue.
 | Baskets of maize beside the platform | 26 | Modelling choice |  |
 | Albedo of the terraces' cut maize fields over the Saphi | (0.2, 0.155, 0.1) | Modelling choice |  |
 
+## Palaces and towers round the plaza: Cusco
+
+| Parameter | Value | Basis | Notes |
+|---|---|---|---|
+| Palace courts: depth of a house | 7.6 m | Modelling choice | Garcilaso (VI, 4) has great halls and small rooms, each standing by itself and fenced from the next. No plan with sizes survives for the palaces on the plaza. |
+| Palace courts: eaves | 4.5 m | Modelling choice |  |
+| Palace courts: dressed stone in the walls, to a height of | 3.35 m | Modelling choice |  |
+| Palace courts: house doors, width at the sill and at the lintel, height | (1.3, 1.1, 2.4) m | Modelling choice | With double jambs, the mark of high rank in Inca building. |
+| Palace courts: pitch of the roofs | 50° | Modelling choice |  |
+| Thickness of the thatch on a royal house | 0.42 m | Documented[^garcilaso1609] | "Nearly a cubit" and more of straw on the royal houses (VI, 4). |
+| Albedo of the plaster over the dressed stone: the wall, its band | (0.44, 0.34, 0.17); (0.26, 0.075, 0.045) | Inferred[^sancho1534] | The four houses of lords round the plaza were "of stone, painted and carved" (Sancho 1534). Yellow and red ochre are the common Inca wall paints; which stood where is a choice. |
+| Height of the painted band | 0.42 m | Modelling choice |  |
+| Halls on the plaza: doors, width at the sill and at the lintel, height | (1.9, 1.62, 3.2) m | Modelling choice |  |
+| Halls on the plaza: the middle door, width at the sill and at the lintel, height | (2.7, 2.3, 3.7) m | Modelling choice | So wide that sixty horsemen could play at canes inside (Garcilaso VII, 10, of Qasana's hall). |
+| Halls on the plaza: dressed stone in the walls, to a height of | 4.6 m | Modelling choice |  |
+| Qasana's main door: albedo of its white, red and dark stones | (0.46, 0.43, 0.38); (0.24, 0.085, 0.06); (0.09, 0.1, 0.085) | Documented[^sancho1534] | The house of Huayna Capac was the best of the four, "and the door of it is of marble white and red and of other colours" (Sancho 1534). Dressed stones of three colours in turn; their order and size are a choice. |
+| Sunturwasi: width inside | 11.5 m | Modelling choice | Garcilaso gives "more than sixty feet clear, straight up" (2nd part, I, 32): read here as the clear height. Read as the width, the house would be 17 m across. |
+| Sunturwasi: height of the wall | 7 m | Documented[^garcilaso1609] | "The walls were about four estados high" (2nd part): an estado is a man's height, about 1.7 m. |
+| Sunturwasi: clear height under the roof | 17 m | Documented[^garcilaso1609] | "More than sixty feet" of 27.9 cm; the roof as high as any tower in Spain but Seville's, he says. |
+| Sunturwasi: eaves beyond the wall | 1.3 m | Modelling choice |  |
+| Sunturwasi: spear on the roof, length and thickness | (5.2, 0.2) m | Modelling choice | Sourced in Garcilaso: "a very tall and thick spear, which added to its height and beauty"; its size is a choice. |
+| Sunturwasi: thickness of the wall | 1.1 m | Modelling choice |  |
+| Sunturwasi: its middle, scene coordinates | (51.5, 44.5) m | Inferred[^garcilaso1609] | "In the plaza, before the house", with no building against it; the distance is a choice. |
+| Qasana's two towers: width inside | 5.6 m | Modelling choice |  |
+| Qasana's two towers: height of the wall | 7.2 m | Modelling choice |  |
+| Qasana's two towers: eaves beyond the wall | 1.67 m | Documented[^pizarro1571] | "The eaves of straw stood out a fathom from the wall", so that horsemen on their rounds sheltered under them from the rain. |
+| Qasana's two towers: pitch of the roofs | 52° | Modelling choice |  |
+| Qasana's two towers: thickness of the wall | 0.95 m | Modelling choice |  |
+| Round towers: door, width at the sill and at the lintel, height | (1.5, 1.25, 2.5) m | Modelling choice |  |
+| Round towers: windows, width at the sill and at the lintel, height, sill | (0.75, 0.6, 1.15, 3.9) m | Modelling choice | Pizarro mentions windows and one door; size and number are a choice. |
+| Round towers: windows round the wall | 5 | Modelling choice |  |
+| Round towers: step round the foot, width and height | (0.55, 0.3) m | Modelling choice |  |
+| Hatunrumiyoq: albedo of the green diorite | (0.118, 0.126, 0.106) | Modelling choice | Judged from openly licensed photographs; not measured. |
+| Hatunrumiyoq: courses in the height of the wall | 6 | Modelling choice |  |
+| Hatunrumiyoq: share of the joints at which the bed steps | 0.62 | Modelling choice | Its stones are cut round one another's corners; the best known has twelve angles. |
+| Hatunrumiyoq: head of the wall over the platform behind it | 3.1 m | Modelling choice |  |
+| Hatunrumiyoq: depth of the joints, width of the rounded edges | (0.03, 0.045) m | Modelling choice |  |
+| Serpents in relief on the lintel: length, height, depth | (1.25, 0.3, 0.045) m | Inferred[^squier1877] | Squier saw serpents carved in relief on the lintel of the main door. Their size and the lintel's are a choice. |
+| Pool in the first court of Qasana: length, width, height of its rim | (9, 6, 0.42) m | Inferred[^cobo1653] | "A palace of Huayna Capac, called Cajana, within which was a lake named Ticcicocha, a chief place of worship" (Cobo XIII, 14). Its form and size are a choice. |
+| Walls that hold the slope beside a street: greatest height, thickness, breast over the ground | (3, 0.9, 0.35) m | Modelling choice |  |
+
 ## Signs of daily life: Cusco
 
 | Parameter | Value | Basis | Notes |
@@ -1540,6 +1581,7 @@ surface reflectances in red, green and blue.
 [^ziolkowski2018]: Ziółkowski, Mariusz and Jacek Kościuk (2018). Astronomical observations in the Inca Temple of Coricancha (Cusco)? A critical review of the hypothesis. *Teka Komisji Urbanistyki i Architektury / Teka* 2018/1, 7–34. https://ph.pollub.pl/index.php/teka/article/view/1737. Measurements from a laser scan of 2011–2014.
 [^cieza1553]: Cieza de León, Pedro (1553). *Crónica del Perú, Primera parte*. Madrid: Calpe, 1922 (archive.org lacrnicadelper00ciez).
 [^mar2021]: Mar, Ricardo, Ramiro Matos and J. Alejandro Beltrán-Caballero (2021). *Arquitectura y urbanismo del Cusco inka*. Braga: UMinho Editora, doi:10.21814/uminho.ed.41.
+[^cobo1653]: Cobo, Bernabé (1964 [1653]). *Historia del Nuevo Mundo*, Bk. 14. Biblioteca de Autores Españoles 91–92. Madrid: Atlas. Read through the quotations in Bray (2003).
 [^fejos1944]: Fejos, Paul (1944). *Archeological Explorations in the Cordillera Vilcabamba, Southeastern Peru*. Viking Fund Publications in Anthropology 3. New York: The Viking Fund. The roads of the Machu Picchu estate, pp. 54–57.
 [^quispecusi2025]: Quispecusi, chapter 11 in Dirección Desconcentrada de Cultura Cusco (2025). *Qhapaq Ñan Cusco: Avances de investigación*. Cusco: Ministerio de Cultura (excavated sections of the Vitkus to Machupicchu road).
 [^floraWiki]: Wikipedia, articles "Salix humboldtiana", "Alnus acuminata", "Schinus molle", "Buddleja coriacea", "Escallonia resinosa" and "Polylepis", accessed 2026-12-07 (heights, crown and habit).

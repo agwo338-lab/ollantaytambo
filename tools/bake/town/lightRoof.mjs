@@ -14,7 +14,7 @@ export function noise(a, b, seed = 0) {
  * many): slopes of 1.1 m cells, lumpy but still along the hips, an eave that curls over to its cut, straw folded over ridge and hips; the
  * straw is the viewer's (attribute slope: fall, wear, course). In the building's frame, ridge along x.
  */
-export function lightRoof({ length: L, span, eave, pitch, over = 0.5, thick = [0.32, 0.2], wear, seed, grain = 1 }) {
+export function lightRoof({ length: L, span, eave, pitch, over = 0.5, thick = [0.32, 0.2], wear, seed, grain = 1, below = true }) {
   const tan = Math.tan(pitch), a = L / 2 + over, b = span / 2 + over, run = Math.max(0, a - b), cx = L / 2, cz = span / 2, up = (d) => (thick[0] + (thick[1] - thick[0]) * (d / b)) / Math.cos(pitch), under = (d) => eave + (d - over) * tan, top = (d) => under(d) + up(d);
   const rows = Math.max(grain < 1.3 ? 3 : 2, Math.round(b / Math.cos(pitch) / (1.05 * grain))), out = { top: [], cut: [], cap: [] };
   const push = (list, p, f, c) => list.push({ p, f, c }), quad = (list, A, B, C, D, want) => { for (const [q, r, t] of [[A, B, C], [A, C, D]]) { const u = [0, 1, 2].map((k) => r.p[k] - q.p[k]), v = [0, 1, 2].map((k) => t.p[k] - q.p[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...n) < 1e-5) continue; if (n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0) list.push(q, r, t); else list.push(q, t, r); } };
@@ -39,7 +39,7 @@ export function lightRoof({ length: L, span, eave, pitch, over = 0.5, thick = [0
       if (grain < 1.3) tri(side(-0.035), side(0.035), { ...q, p: z });
     }
     const n = Math.max(1, Math.round(len / 4)), V = (u, d) => { const p = P(u, d, under(d)); p[1] -= sag(p[0]) * (d / b); return { p, f, c: 0 }; };
-    for (let i = 0; i < n; i++) quad(out.cut, V(i / n, 0), V((i + 1) / n, 0), V((i + 1) / n, b), V(i / n, b), [ox * sin, -Math.cos(pitch), oz * sin]);
+    if (below) for (let i = 0; i < n; i++) quad(out.cut, V(i / n, 0), V((i + 1) / n, 0), V((i + 1) / n, b), V(i / n, b), [-ox * sin, -Math.cos(pitch), -oz * sin]);
   }
   // The caps: straw folded over each line, lying on the slope to either side, its edge sunk into it.
   // (It runs out flat: a steep edge turns from the sun where the slope is only just lit, and draws a dotted dark line along the ridge.)

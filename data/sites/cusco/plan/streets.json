@@ -85,14 +85,14 @@
         { "key": "loreto-west", "top": [4.6, 4.6], "doors": true, "openings": [], "ref": "The west side of Loreto, smaller stones with bulging faces and \"numerous entrances\" (Squier 1877)" },
         { "key": "amaru-south", "top": [3.6, 3.6], "ref": "The south end, inferred" },
         { "key": "amaru-west", "top": [3.6, 3.6], "ref": "The side above the Saphi's terraces, inferred" },
-        { "key": "amaru-front", "top": [3.8, 3.8], "openings": [{ "at": 41, "kind": "gate" }], "ref": "The side to the plaza, inferred" }
+        { "key": "amaru-front", "top": [5.2, 5.2], "openings": [{ "at": 20.5, "kind": "portal" }], "ref": "The side to the plaza, inferred; serpents on the lintel of the main door (Squier 1877)" }
       ],
       "kanchas": [
-        { "id": "amaru-1", "use": "amaru", "rect": [31, -46, 78.5, -1.75], "door": "e" }, { "id": "amaru-2", "use": "amaru", "rect": [80.3, -44.4, 128, -1.75], "door": "e" },
-        { "id": "amaru-3", "use": "amaru", "rect": [129.8, -42.9, 178, -1.75], "door": "e" }, { "id": "amaru-4", "use": "amaru", "rect": [179.8, -41.4, 228.8, -1.75], "door": "e" }
+        { "id": "amaru-1", "use": "amaru", "rect": [31, -46, 78.5, -1.75], "door": ["e", "s0"], "rank": "palace" }, { "id": "amaru-2", "use": "amaru", "rect": [80.3, -44.4, 128, -1.75], "door": "e", "rank": "palace" },
+        { "id": "amaru-3", "use": "amaru", "rect": [129.8, -42.9, 178, -1.75], "door": "e", "rank": "palace" }, { "id": "amaru-4", "use": "amaru", "rect": [179.8, -41.4, 228.8, -1.75], "door": "e", "rank": "palace" }
       ],
       "halls": [
-        { "id": "amaru-hall", "label": "Great hall of Amarukancha", "rect": [8, -44, 24.5, -9], "front": "n", "doors": 6, "eave": 5.2, "ref": "A great hall on the plaza, smaller than the Casana's (Garcilaso VII, 10); its size is inferred" }
+        { "id": "amaru-hall", "label": "Great hall of Amarukancha", "rect": [8, -44, 24.5, -9], "front": "n", "doors": 7, "eave": 5.9, "back": [-23.88], "rank": "palace", "ref": "A great hall on the plaza, smaller than the Casana's (Garcilaso VII, 10); its size is inferred" }
       ]
     }
   ],

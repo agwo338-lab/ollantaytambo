@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { gableRoof, hipRoof } from '/tools/bake/town/thatch.mjs';
 import { longHouse, roundHouse, roofs } from '/tools/bake/village/houses.mjs';
 import { lightRoof } from '/tools/bake/town/lightRoof.mjs';
+import { coneRoof } from '/tools/bake/round-tower.mjs';
+import { megaliths } from '/tools/bake/megalith.mjs';
 import { roofLook } from '/tools/bake/town/roofLook.mjs';
 import { createBakedMaterial } from '/src/render/bakedMaterial.js';
 import { loadStraws, strawsPending } from '/src/render/strawMap.js';
@@ -69,6 +71,15 @@ for (const [x, k, c] of [[36, 0.1, OLD], [50, 0.95, NEW]]) {
   const n0 = triangles;
   for (const g of lightRoof({ length: 11, span: 6, eave: 3, pitch: 0.79, wear: 1 - k, seed: 7 })) add(g, c, null, [x, H, 12], thatch);
   console.log('light hip', k, 'triangles', triangles - n0); box(x, x + 11, 0, 3, 12, 18, [0, H, 0]);
+}
+// Cusco's round towers, and a wall of fitted stones (Hatunrumiyoq).
+for (const [x, r, eave, pitch, over, wear] of [[70, 6.8, 7, 0.97, 1.0, 0.25], [88, 3.75, 5.2, 0.92, 1.67, 0.5]]) {
+  const { geometry } = coneRoof({ r, eave, pitch, over, thick: 0.45, wear, seed: 11 }), n0 = triangles; for (const g of geometry) add(g, MID, null, [x, H, 14], thatch);
+  const g = new THREE.CylinderGeometry(r, r + 0.2, eave, 40).toNonIndexed(); g.translate(0, eave / 2, 0); add(g, [0.2, 0.17, 0.14], null, [x, H, 14]); console.log('cone', r, 'triangles', triangles - n0);
+}
+for (const s of megaliths({ id: 'bench', points: [[60, 34], [84, 34]].reverse(), foot: [0, 0], head: [4, 4], lean: 0.09, courses: 6, grade: 0.92, steps: 0.45, great: 0.16, aspect: [0.95, 1.6], even: 0.3, joint: 0.03, swell: 0, rim: 0.045 })) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(s.pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(s.nor), 3)); g.setIndex([...s.idx]);
+  add(g, [0.118, 0.126, 0.106].map((v) => v * (0.85 + 0.3 * s.tone)), null, [0, H, 0]);
 }
 // A block of Cusco from the air: courts of four, every age.
 if (Q.get('block') !== '0') for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) for (const [dx, dz, L, W, t] of [[0, 0, 17, 6, 0], [0, 22, 17, 6, 0], [6, 7, 14, 5.5, 1], [23, 7, 14, 5.5, 1]]) {

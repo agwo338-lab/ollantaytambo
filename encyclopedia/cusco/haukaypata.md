@@ -52,6 +52,9 @@ the state supplied goods on command.[^lalone]
 - **Cora Cora**, beside Qasana, belonged by Garcilaso's account to Inca Roca.[^garcilaso]
 - **Hatunkancha** and **Amarukancha** closed the south-east side (see [Streets of Cusco](streets-of-cusco.md)).
 
+Two round towers flanked Qasana, and a third, the Sunturwasi, stood free in the square before Amarukancha
+(see [Palaces of Cusco](palaces-of-cusco.md)).
+
 West of the river, beyond Kusipata, Garcilaso knew no houses of the Inca period apart from the outer districts.[^garcilaso]
 
 ## The harvest feast
@@ -66,7 +69,7 @@ The outline of the plaza follows the streets and squares of today, and its level
 as sand with two rows of flags along the buildings. A deck of slabs covers the Saphi between the two halves.
 The place, size and tiers of the ushnu, the place and form of the round stone, and the jars and baskets set out for the harvest feast are
 conjecture. So are the size and place of the market in Kusipata and the cloths under its goods. Ten places of dead kings stand in a row before the great
-hall, each with a mat, a fire, cut wood and jars; the bodies are not shown. The halls of Qasana and Kiswarkancha have the estimated sizes; their doors and roofs are inferred.
+hall, each with a mat, a fire, cut wood and jars; the bodies are not shown. The halls of Qasana and Kiswarkancha have the estimated sizes; their doors and roofs are inferred, as are the palaces behind them.
 
 North and east of the plaza the blocks follow today's street lines, many of which run along Inca walls. The
 houses in them are laid out round courts by rule. They stand for the houses of the royal kin groups, of which no plan
